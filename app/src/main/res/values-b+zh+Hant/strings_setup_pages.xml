@@ -4,7 +4,7 @@
     <string name="setup_home_purpose">Argosy 必須是主畫面應用程式，才能同時執行兩個螢幕。</string>
     <string name="setup_home_body">將 Argosy 設為主畫面應用程式，按主畫面鍵就會開啟它，兩個螢幕也能一起運作。</string>
     <string name="setup_home_body_set">Argosy 已是你的主畫面應用程式。</string>
-    <string name="setup_home_decline_note">不設為主畫面應用程式時，Argosy 仍會下載與同步遊戲，但不會執行第二個螢幕。從其他應用程式啟動的遊戲，只有在關閉 Secure Saves 時才會同步存檔。</string>
+    <string name="setup_home_decline_note">不設為主畫面應用程式時，Argosy 仍會下載與同步遊戲，但只使用一個螢幕。從其他應用程式啟動的遊戲，只有在關閉 Secure Saves 時才會同步存檔。</string>
     <string name="setup_home_button_set">設為主畫面應用程式</string>
     <string name="setup_home_button_decline">不設為主畫面</string>
     <string name="setup_home_button_next">下一步</string>

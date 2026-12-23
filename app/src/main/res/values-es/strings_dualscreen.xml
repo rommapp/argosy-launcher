@@ -3,8 +3,8 @@
 
     <!-- ===== Notification channels and foreground services ===== -->
 
-    <string name="dual_channel_secondary_display_name">Pantalla secundaria</string>
-    <string name="dual_channel_secondary_display_description">Muestra la biblioteca de juegos en la pantalla secundaria</string>
+    <string name="dual_channel_secondary_display_name">Modo de doble pantalla</string>
+    <string name="dual_channel_secondary_display_description">Mantiene Argosy abierto en las dos pantallas</string>
     <string name="dual_channel_screen_capture_name">Captura de pantalla para LED ambiental</string>
     <string name="dual_channel_screen_capture_description">Toma muestras de los colores de la pantalla para la iluminación ambiental</string>
 
@@ -460,7 +460,6 @@
     <string name="dual_detail_save_path_heading">RUTA DE GUARDADO</string>
     <string name="dual_detail_save_path_reset">Restablecer al valor heredado</string>
     <string name="dual_detail_save_path_inherited">Valor heredado</string>
-    <string name="dual_detail_save_path_inherited_hint">Establece una ruta personalizada desde Ajustes por juego en la pantalla principal</string>
     <string name="dual_detail_save_path_current_override">Anulación actual</string>
 
     <string name="dual_detail_display_target_heading">PANTALLA DE DESTINO</string>

@@ -3,12 +3,12 @@
 
     <!-- ===== Notification channels and foreground services ===== -->
 
-    <string name="dual_channel_secondary_display_name">Zweiter Bildschirm</string>
-    <string name="dual_channel_secondary_display_description">Zeigt die Spielbibliothek auf dem zweiten Bildschirm</string>
+    <string name="dual_channel_secondary_display_name">Dual-Screen-Modus</string>
+    <string name="dual_channel_secondary_display_description">Hält Argosy auf beiden Bildschirmen geöffnet</string>
     <string name="dual_channel_screen_capture_name">Ambient-LED-Bildschirmerfassung</string>
     <string name="dual_channel_screen_capture_description">Erfasst Bildschirmfarben für die Ambientebeleuchtung</string>
 
-    <string name="dual_notification_guard_text">Zweiter Bildschirm aktiv</string>
+    <string name="dual_notification_guard_text">Beide Bildschirme aktiv</string>
     <string name="dual_notification_screen_capture_text">Bildschirm wird für Ambient-LEDs erfasst</string>
 
     <!-- ===== Companion dashboard, shown on the second screen while a game runs ===== -->
@@ -451,7 +451,6 @@
     <string name="dual_detail_save_path_heading">SPEICHERPFAD</string>
     <string name="dual_detail_save_path_reset">Auf geerbten Standard zurücksetzen</string>
     <string name="dual_detail_save_path_inherited">Geerbter Standard</string>
-    <string name="dual_detail_save_path_inherited_hint">Legen Sie einen eigenen Pfad in den spielspezifischen Einstellungen auf dem Hauptbildschirm fest</string>
     <string name="dual_detail_save_path_current_override">Aktuelle Überschreibung</string>
 
     <string name="dual_detail_display_target_heading">ZIELBILDSCHIRM</string>

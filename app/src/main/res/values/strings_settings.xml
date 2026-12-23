@@ -858,10 +858,10 @@
     <!-- Second line of that row. A button pressed as the lid closes can wake the device again. -->
     <string name="settings_displays_lid_sleep_subtitle">Puts the device back to sleep if a button press wakes it with the lid closed</string>
 
-    <!-- Row title. Verb phrase: turn on use of a second screen. -->
+    <!-- Row title. Verb phrase: turn on use of two screens. -->
     <string name="settings_displays_dual_screen_title">Enable Dual-screen Mode</string>
-    <!-- Second line of that row on a device whose firmware refuses to host the second screen. -->
-    <string name="settings_displays_dual_screen_subtitle_unsupported">This system does not allow a companion app on the secondary display; toggle off and on to retry</string>
+    <!-- Second line of that row on a device whose firmware lets Argosy draw on one screen only. -->
+    <string name="settings_displays_dual_screen_subtitle_unsupported">This device does not let Argosy run on both screens. Turn this off and on to try again.</string>
 
 
     <!-- Switch row title. When on, a DS game played in the built-in emulator draws both of its
@@ -877,10 +877,8 @@
     <!-- Value of that row: let Argosy decide, which puts control on the built-in screen when a
          television is attached. Adjective, short for "automatic". -->
     <string name="settings_displays_display_roles_auto">Auto</string>
-    <!-- Value of that row: the companion screen, which is the lower one on a two-screen handheld. -->
-    <string name="settings_displays_display_roles_standard">Companion screen</string>
-    <!-- Value of that row: the device's main screen, the upper one on a two-screen handheld. -->
-    <string name="settings_displays_display_roles_swapped">Main screen</string>
+    <!-- Value of that row: one physical screen. %1$d is the number drawn on that screen. -->
+    <string name="settings_displays_display_roles_screen">Screen %1$d</string>
 
     <!-- Row title. Noun phrase: the side menu listing Home, Library, Settings and the rest. -->
     <string name="settings_displays_navigation_menu_title">Navigation Menu</string>
@@ -917,7 +915,7 @@
     <string name="settings_displays_games_target_title">Games</string>
     <!-- Row title: the screen other apps open on unless an app says otherwise. Noun, plural. -->
     <string name="settings_displays_apps_target_title">Apps</string>
-    <!-- Value of those rows. %1$s is a screen role name (Primary, Presentation, App Screen);
+    <!-- Value of those rows. %1$s is a screen role name (Control, Presentation, App Screen);
          %2$d is the number drawn on that screen. -->
     <string name="settings_displays_launch_target_value">%1$s (Screen %2$d)</string>
     <!-- Second line of those rows when the chosen role is held by no screen. %1$s is the screen
@@ -938,7 +936,7 @@
     <string name="settings_launch_targets_title">Display Targets</string>
     <!-- Line at the top of that screen explaining how the list is grouped. -->
     <string name="settings_launch_targets_intro">Grouped by the screen each one opens on now.</string>
-    <!-- Side rail entry naming one screen group. %1$s is a screen role name (Primary,
+    <!-- Side rail entry naming one screen group. %1$s is a screen role name (Control,
          Presentation, App Screen); %2$d is the number drawn on that screen. -->
     <string name="settings_launch_targets_rail">%1$s (Screen %2$d)</string>
     <!-- Spoken description of a screen group heading. %1$d is the number drawn on the screen;
@@ -985,10 +983,11 @@
     <!-- Option in an app's screen picker. %1$d is a screen number; %2$s is the role it holds
          now. -->
     <string name="settings_launch_targets_option_screen">Screen %1$d (%2$s)</string>
-    <!-- Row opening the settings for how the second screen draws the game focused on the first. -->
-    <string name="settings_displays_second_screen_title">Second Screen</string>
+    <!-- Row opening the settings for how the presentation screen draws the game focused on the
+         control screen. -->
+    <string name="settings_displays_presentation_screen_title">Presentation Screen</string>
     <!-- Second line of that row. -->
-    <string name="settings_displays_second_screen_subtitle">How the other screen shows the focused game</string>
+    <string name="settings_displays_presentation_screen_subtitle">How the other screen shows the focused game</string>
     <!-- Section headers on the Interface settings screen: app-wide options, the options that come with
          using Argosy as Android's home app, and the items shown in the top status bar. -->
     <string name="settings_interface_section_general">General</string>
@@ -1003,7 +1002,7 @@
          shows the art and the game's name alone. -->
     <string name="settings_presentation_layout_cinematic">Cinematic</string>
     <string name="settings_presentation_layout_logo">Logo Only</string>
-    <!-- Section headers in the second screen settings. -->
+    <!-- Section headers in the presentation screen settings. -->
     <string name="settings_presentation_section_background">Background</string>
     <string name="settings_presentation_section_artwork">Artwork</string>
     <string name="settings_presentation_section_stats">Stats</string>
@@ -1049,10 +1048,10 @@
     <!-- Badge marking the role a screen already holds. -->
     <string name="settings_screens_role_current">Current</string>
     <!-- Role name: the screen the controller drives. -->
-    <string name="settings_screens_role_primary">Primary</string>
+    <string name="settings_screens_role_primary">Control</string>
     <!-- Its one-line explanation. -->
     <string name="settings_screens_role_primary_detail">Menus open here and the controller drives it</string>
-    <!-- Role name: the screen that shows what the primary one has focused. -->
+    <!-- Role name: the screen that shows what the control screen has focused. -->
     <string name="settings_screens_role_presentation">Presentation</string>
     <!-- Its one-line explanation. -->
     <string name="settings_screens_role_presentation_detail">Shows what you are looking at, with no controls</string>
@@ -1762,8 +1761,8 @@
 
     <!-- Row title. Noun phrase: the pattern drawn behind full screens. -->
     <string name="settings_backdrop_enabled_title">Backdrop</string>
-    <!-- Second line of that row. "Companion screen" is the second display. -->
-    <string name="settings_backdrop_enabled_subtitle">Drawn behind menus and the companion screen</string>
+    <!-- Second line of that row. -->
+    <string name="settings_backdrop_enabled_subtitle">Drawn behind every screen</string>
 
     <!-- Row title. Noun: which repeating shape is drawn. -->
     <string name="settings_backdrop_preset_title">Pattern</string>
@@ -3581,8 +3580,8 @@
     <string name="settings_platform_display_target_default_resolved">Default (%1$s)</string>
     <!-- Value of that row: the screen holding the Presentation role. -->
     <string name="settings_platform_display_target_presentation">Presentation Screen</string>
-    <!-- Value of that row: the screen holding the Primary role. -->
-    <string name="settings_platform_display_target_primary">Primary Screen</string>
+    <!-- Value of that row: the screen holding the Control role. -->
+    <string name="settings_platform_display_target_primary">Control Screen</string>
     <!-- Value of that row: the screen holding the App Screen role. -->
     <string name="settings_platform_display_target_app_screen">App Screen</string>
     <!-- Row title. Noun phrase: an older way of handing the game file over. -->
@@ -6065,10 +6064,12 @@
     <string name="settings_search_crumb_home_screen">Home Screen</string>
     <!-- Path step above a search result, naming the page that leads to the Home Screen, Library and Box Art settings. Noun. -->
     <string name="settings_search_crumb_presentation">Presentation</string>
-    <!-- Path step above a search result, naming the settings screen for how the second screen draws the focused game. Noun phrase. -->
-    <string name="settings_search_crumb_second_screen">Second Screen</string>
-    <!-- Never shown. Finds the Home Screen, Library and Box Art rows by the name of their page, and the Second Screen row by its old name. List both names if they differ. -->
+    <!-- Path step above a search result, naming the settings page for how the presentation screen draws the focused game. Noun phrase. -->
+    <string name="settings_search_crumb_presentation_screen">Presentation Screen</string>
+    <!-- Never shown. Finds the Home Screen, Library and Box Art rows by the name of their page. -->
     <string name="settings_search_keywords_presentation">Presentation</string>
+    <!-- Never shown. Finds the Presentation Screen row by its old name. Add the name of the page that leads to Home Screen, Library and Box Art if it uses another word than the presentation screen does. -->
+    <string name="settings_search_keywords_presentation_screen">Second Screen</string>
     <!-- Path step above a search result, naming the game library view settings screen. Noun. -->
     <string name="settings_search_crumb_library_view">Library</string>
     <!-- Path step above a search result, naming the settings screen for the gamepad in use. Noun. -->

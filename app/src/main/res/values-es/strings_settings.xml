@@ -402,15 +402,14 @@
     <string name="settings_displays_lid_sleep_subtitle">Vuelve a suspender el dispositivo si una pulsación de botón lo despierta con la tapa cerrada</string>
 
     <string name="settings_displays_dual_screen_title">Activar el modo de doble pantalla</string>
-    <string name="settings_displays_dual_screen_subtitle_unsupported">Este sistema no permite una aplicación complementaria en la pantalla secundaria; desactiva y vuelve a activar para reintentarlo</string>
+    <string name="settings_displays_dual_screen_subtitle_unsupported">Este dispositivo no permite que Argosy funcione en las dos pantallas. Desactívalo y vuelve a activarlo para reintentarlo.</string>
 
     <string name="settings_displays_display_roles_title">Pantalla de control</string>
     <string name="settings_displays_display_roles_subtitle">La pantalla donde se abren los menús; la otra muestra lo que estás mirando</string>
     <string name="settings_displays_match_screen_size_title">Igualar el tamaño de las pantallas</string>
     <string name="settings_displays_match_screen_size_subtitle">Las pantallas de DS se ven al mismo tamaño y se unen en la bisagra</string>
     <string name="settings_displays_display_roles_auto">Auto</string>
-    <string name="settings_displays_display_roles_standard">Pantalla complementaria</string>
-    <string name="settings_displays_display_roles_swapped">Pantalla principal</string>
+    <string name="settings_displays_display_roles_screen">Pantalla %1$d</string>
     <string name="settings_displays_navigation_menu_title">Menú de navegación</string>
     <string name="settings_displays_navigation_menu_subtitle">La pantalla donde se abre el menú. El mando sigue manejando la pantalla de control.</string>
     <string name="settings_displays_navigation_menu_control">Pantalla de control</string>
@@ -459,8 +458,8 @@
     <string name="settings_launch_targets_use_default_screen">Usar predeterminado (Pantalla %1$d)</string>
     <string name="settings_launch_targets_option_role">%1$s (Pantalla %2$d)</string>
     <string name="settings_launch_targets_option_screen">Pantalla %1$d (%2$s)</string>
-    <string name="settings_displays_second_screen_title">Segunda pantalla</string>
-    <string name="settings_displays_second_screen_subtitle">Cómo muestra la otra pantalla el juego seleccionado</string>
+    <string name="settings_displays_presentation_screen_title">Pantalla de presentación</string>
+    <string name="settings_displays_presentation_screen_subtitle">Cómo muestra la otra pantalla el juego seleccionado</string>
     <string name="settings_interface_section_general">General</string>
     <string name="settings_interface_section_home_app">Aplicación de inicio</string>
     <string name="settings_interface_section_status_bar">Barra de estado</string>
@@ -496,7 +495,7 @@
     <string name="settings_screens_intro">Cada pantalla se dibuja donde está en el dispositivo. Elige una para cambiar su función.</string>
     <string name="settings_screens_role_modal_title">Pantalla %1$d</string>
     <string name="settings_screens_role_current">Actual</string>
-    <string name="settings_screens_role_primary">Principal</string>
+    <string name="settings_screens_role_primary">Control</string>
     <string name="settings_screens_role_primary_detail">Los menús se abren aquí y el mando la controla</string>
     <string name="settings_screens_role_presentation">Presentación</string>
     <string name="settings_screens_role_presentation_detail">Muestra lo que estás viendo, sin controles</string>
@@ -913,7 +912,7 @@
     <string name="settings_backdrop_section_layers">Capas</string>
 
     <string name="settings_backdrop_enabled_title">Fondo</string>
-    <string name="settings_backdrop_enabled_subtitle">Se dibuja detrás de los menús y la pantalla complementaria</string>
+    <string name="settings_backdrop_enabled_subtitle">Se dibuja detrás de todas las pantallas</string>
 
     <string name="settings_backdrop_preset_title">Patrón</string>
     <string name="settings_backdrop_preset_dots">Puntos</string>
@@ -1919,7 +1918,7 @@
     <string name="settings_platform_display_target_default">Predeterminada</string>
     <string name="settings_platform_display_target_default_resolved">Predeterminada (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Pantalla de presentación</string>
-    <string name="settings_platform_display_target_primary">Pantalla principal</string>
+    <string name="settings_platform_display_target_primary">Pantalla de control</string>
     <string name="settings_platform_display_target_app_screen">Pantalla de apps</string>
     <string name="settings_platform_legacy_mode_title">Modo heredado</string>
     <string name="settings_platform_legacy_mode_subtitle">Usar URI file:// para Drastic</string>
@@ -3217,8 +3216,9 @@
     <string name="settings_search_label_about_changelog">Registro de cambios</string>
     <string name="settings_search_crumb_home_screen">Pantalla de inicio</string>
     <string name="settings_search_crumb_presentation">Presentación</string>
-    <string name="settings_search_crumb_second_screen">Segunda pantalla</string>
+    <string name="settings_search_crumb_presentation_screen">Pantalla de presentación</string>
     <string name="settings_search_keywords_presentation">Presentación</string>
+    <string name="settings_search_keywords_presentation_screen">Segunda pantalla</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_controller">Mando</string>
     <string name="settings_search_crumb_navigation">Navegación</string>

@@ -99,10 +99,7 @@ private data class DeviceSettings(
     val needsRootGrant: Boolean = false
 )
 
-private data class DualScreenFlags(
-    val active: Boolean = false,
-    val rolesSwapped: Boolean = false
-)
+private data class DualScreenFlags(val active: Boolean = false, val rolesSwapped: Boolean = false)
 
 private data class DeviceReadings(
     val settings: DeviceSettings,
@@ -286,6 +283,7 @@ class QuickSettingsController(
             systemVolume = displayLevels[DeviceLevelTarget.PRIMARY_VOLUME] ?: DEFAULT_VOLUME,
             screenBrightness = displayLevels[DeviceLevelTarget.PRIMARY_BRIGHTNESS] ?: DEFAULT_BRIGHTNESS,
             secondaryBrightness = displayLevels[DeviceLevelTarget.SECONDARY_BRIGHTNESS],
+            deviceScreens = displayLevels.screens,
             ledAvailable = ledController.isAvailable,
             ledEnabled = prefs.display.ambientLedEnabled,
             ledBrightness = prefs.display.ambientLedBrightness / LedBrightnessSteps.MAX.toFloat(),

@@ -1,7 +1,6 @@
 package com.nendo.argosy.hardware
 
 import android.os.Build
-import android.view.Display
 import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.util.ScreenCatalog
 import com.nendo.argosy.util.SystemSettings
@@ -48,9 +47,9 @@ class BrightnessController @Inject constructor(
         return RootShell.execute("service call display ${call.set} i32 $displayId f $value").isSuccess
     }
 
-    private fun secondaryPanelId(): Int? = screenCatalog.attachedScreens()
-        .firstOrNull { it.builtIn && it.displayId != Display.DEFAULT_DISPLAY }
-        ?.displayId
+    fun screens(): DeviceScreens = deviceScreensOf(screenCatalog.attachedScreens())
+
+    private fun secondaryPanelId(): Int? = screenCatalog.attachedScreens().secondBuiltInPanel()?.displayId
 
     internal class DisplayServiceCalls(val set: Int, val get: Int)
 

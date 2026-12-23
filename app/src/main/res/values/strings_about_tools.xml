@@ -59,7 +59,7 @@
     <!-- ===== Controller test ===== -->
     <!-- Heading of the controller test. Noun phrase. -->
     <string name="about_tools_controller_heading">Controller Test</string>
-    <!-- Heading of the controller test on the second screen. Noun phrase. -->
+    <!-- Heading of the controller test on the presentation screen. Noun phrase. -->
     <string name="about_tools_controller_companion_title">Controller Test</string>
     <!-- Shown until a controller sends input. -->
     <string name="about_tools_controller_waiting">Press a button on a controller</string>
@@ -103,12 +103,12 @@
     <string name="about_tools_display_kind_external">External</string>
     <!-- Display kind: a display an app or the system created, not a real panel. Adjective. -->
     <string name="about_tools_display_kind_virtual">Virtual</string>
-    <!-- Role of the screen that shows Argosy's menus. Noun phrase. -->
-    <string name="about_tools_display_role_primary">Menus</string>
-    <!-- Role of the screen that describes what the menu screen has selected. Noun. -->
+    <!-- Role of the screen that shows Argosy's menus and that the controller drives. Noun. -->
+    <string name="about_tools_display_role_primary">Control</string>
+    <!-- Role of the screen that describes what the control screen has selected. Noun. -->
     <string name="about_tools_display_role_presentation">Presentation</string>
-    <!-- Role of the screen that games and apps open on. Noun phrase. -->
-    <string name="about_tools_display_role_app_target">Games and apps</string>
+    <!-- Role of the screen that games and apps open on. Noun. -->
+    <string name="about_tools_display_role_app_target">App</string>
     <!-- Role of a screen Argosy draws nothing on. Adjective. -->
     <string name="about_tools_display_role_off">Off</string>
     <!-- Shown when Argosy gives the display no role. -->

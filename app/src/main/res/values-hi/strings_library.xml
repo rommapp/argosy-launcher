@@ -191,5 +191,5 @@
     <string name="library_apps_launch_failed">ऐप नहीं खोला जा सका</string>
     <string name="library_quickmenu_resume_game">फिर से खेलें</string>
     <string name="library_quickmenu_close_game">गेम बंद करें</string>
-    <string name="library_quickmenu_move_to_display">डिस्प्ले %1$d पर ले जाएँ</string>
+    <string name="library_quickmenu_move_to_display">स्क्रीन %1$d पर ले जाएँ</string>
 </resources>

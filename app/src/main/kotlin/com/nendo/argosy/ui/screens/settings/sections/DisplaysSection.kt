@@ -22,6 +22,7 @@ import com.nendo.argosy.domain.model.DockPin
 import com.nendo.argosy.domain.model.NavigationMenuPin
 import com.nendo.argosy.hardware.DisplayBadgeSize
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.screens.settings.ControlScreenNumbers
 import com.nendo.argosy.ui.screens.settings.LaunchTargetKind
 import com.nendo.argosy.ui.screens.settings.LaunchTargetScreens
 import com.nendo.argosy.ui.screens.settings.NavigationMenuChoices
@@ -48,6 +49,8 @@ import com.nendo.argosy.ui.screens.settings.screenRole
 
 private val DIM_AFTER_MINUTES = (1..5).toList()
 
+private data class ControlScreenOption(val choice: DisplayRoleOverride, val screens: ControlScreenNumbers)
+
 private data class NavigationMenuOption(val pin: NavigationMenuPin, val choices: NavigationMenuChoices)
 
 private data class LaunchTargetOption(val target: EmulatorDisplayTarget, val screens: LaunchTargetScreens)
@@ -68,13 +71,13 @@ internal val displaysControllerGripRow = SettingsRow.Link(
     subtitle = { stringResource(R.string.settings_interface_controller_grip_subtitle) }
 )
 
-internal val displaysSecondScreenRow = SettingsRow.Link(
+internal val displaysPresentationScreenRow = SettingsRow.Link(
     key = "presentation",
-    labelRes = R.string.settings_displays_second_screen_title,
+    labelRes = R.string.settings_displays_presentation_screen_title,
     icon = Icons.Outlined.Slideshow,
     open = { it.navigateToPresentation() },
-    subtitle = { stringResource(R.string.settings_displays_second_screen_subtitle) },
-    keywordsRes = R.string.settings_search_keywords_presentation,
+    subtitle = { stringResource(R.string.settings_displays_presentation_screen_subtitle) },
+    keywordsRes = R.string.settings_search_keywords_presentation_screen,
     visibleWhen = {
         it.display.dualScreenEnabled && it.display.hasSecondaryDisplay && !it.display.secondaryDisplayUnsupported
     }
@@ -186,11 +189,14 @@ private fun displaysGroup() = SettingsGroup(
         SettingsRow.ListChoice(
             key = "displayRoles",
             labelRes = R.string.settings_displays_display_roles_title,
-            options = { DisplayRoleOverride.entries },
-            optionLabel = resourceLabel(::displayRoleLabelRes),
-            current = { it.display.displayRoleOverride },
+            options = { state ->
+                val screens = state.display.controlScreens
+                screens.choices.map { ControlScreenOption(it, screens) }
+            },
+            optionLabel = ::controlScreenLabel,
+            current = { ControlScreenOption(it.display.displayRoleOverride, it.display.controlScreens) },
             step = ::routeCycleDisplayRoleOverride,
-            select = ::routeSetDisplayRoleOverride,
+            select = { vm, option -> routeSetDisplayRoleOverride(vm, option.choice) },
             subtitle = { stringResource(R.string.settings_displays_display_roles_subtitle) },
             stepsWhileHeld = false,
             visibleWhen = ::usesSecondScreen
@@ -233,7 +239,7 @@ private fun displaysGroup() = SettingsGroup(
             confirmResult = { InputResult.HANDLED },
             visibleWhen = { it.display.dualScreenEnabled && it.display.dualScreenMatchSizeAvailable }
         ),
-        displaysSecondScreenRow,
+        displaysPresentationScreenRow,
         SettingsRow.Link(
             key = "screenLayout",
             labelRes = R.string.settings_displays_screens_title,
@@ -349,12 +355,10 @@ private fun screenOrientationLabelRes(mode: ScreenOrientationMode): Int = when (
     ScreenOrientationMode.PORTRAIT -> R.string.settings_interface_screen_orientation_portrait
 }
 
-@StringRes
-private fun displayRoleLabelRes(mode: DisplayRoleOverride): Int = when (mode) {
-    DisplayRoleOverride.AUTO -> R.string.settings_displays_display_roles_auto
-    DisplayRoleOverride.STANDARD -> R.string.settings_displays_display_roles_standard
-    DisplayRoleOverride.SWAPPED -> R.string.settings_displays_display_roles_swapped
-}
+private fun controlScreenLabel(context: Context, option: ControlScreenOption): String =
+    option.screens.numberFor(option.choice)
+        ?.let { context.getString(R.string.settings_displays_display_roles_screen, it) }
+        ?: context.getString(R.string.settings_displays_display_roles_auto)
 
 @StringRes
 private fun dockPinLabelRes(pin: DockPin): Int = when (pin) {

@@ -211,5 +211,5 @@
     <string name="library_apps_launch_failed">Не удалось открыть приложение</string>
     <string name="library_quickmenu_resume_game">Продолжить</string>
     <string name="library_quickmenu_close_game">Закрыть игру</string>
-    <string name="library_quickmenu_move_to_display">Перенести на дисплей %1$d</string>
+    <string name="library_quickmenu_move_to_display">Перенести на экран %1$d</string>
 </resources>

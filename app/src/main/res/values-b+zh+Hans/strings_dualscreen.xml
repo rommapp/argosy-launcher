@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dual_channel_secondary_display_name">副屏幕</string>
-    <string name="dual_channel_secondary_display_description">在副屏幕上显示游戏库</string>
+    <string name="dual_channel_secondary_display_name">双屏模式</string>
+    <string name="dual_channel_secondary_display_description">让 Argosy 在两块屏幕上保持打开</string>
     <string name="dual_channel_screen_capture_name">环境灯屏幕采集</string>
     <string name="dual_channel_screen_capture_description">采集屏幕颜色用于环境灯光</string>
 
@@ -407,7 +407,6 @@
     <string name="dual_detail_save_path_heading">存档路径</string>
     <string name="dual_detail_save_path_reset">重置为继承的默认值</string>
     <string name="dual_detail_save_path_inherited">继承的默认值</string>
-    <string name="dual_detail_save_path_inherited_hint">可在主屏幕的“单个游戏设置”中设置自定义路径</string>
     <string name="dual_detail_save_path_current_override">当前自定义路径</string>
 
     <string name="dual_detail_display_target_heading">显示目标</string>

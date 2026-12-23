@@ -394,15 +394,14 @@
     <string name="settings_displays_lid_sleep_subtitle">Снова усыпляет устройство, если нажатие кнопки разбудило его с закрытой крышкой</string>
 
     <string name="settings_displays_dual_screen_title">Включить режим двух экранов</string>
-    <string name="settings_displays_dual_screen_subtitle_unsupported">Эта система не позволяет запускать приложение-компаньон на дополнительном экране; выключите и включите ещё раз, чтобы повторить попытку</string>
+    <string name="settings_displays_dual_screen_subtitle_unsupported">Это устройство не позволяет Argosy работать на обоих экранах. Выключите и включите ещё раз, чтобы повторить попытку.</string>
 
     <string name="settings_displays_display_roles_title">Экран управления</string>
     <string name="settings_displays_display_roles_subtitle">Экран, на котором открываются меню; второй показывает то, что вы смотрите</string>
     <string name="settings_displays_match_screen_size_title">Одинаковый размер игровых экранов</string>
     <string name="settings_displays_match_screen_size_subtitle">Экраны DS показываются одного размера и сходятся у шарнира</string>
     <string name="settings_displays_display_roles_auto">Авто</string>
-    <string name="settings_displays_display_roles_standard">Экран-компаньон</string>
-    <string name="settings_displays_display_roles_swapped">Основной экран</string>
+    <string name="settings_displays_display_roles_screen">Экран %1$d</string>
     <string name="settings_displays_navigation_menu_title">Меню навигации</string>
     <string name="settings_displays_navigation_menu_subtitle">Экран, на котором открывается меню. Контроллер продолжает управлять экраном управления.</string>
     <string name="settings_displays_navigation_menu_control">Экран управления</string>
@@ -453,8 +452,8 @@
     <string name="settings_launch_targets_use_default_screen">По умолчанию (экран %1$d)</string>
     <string name="settings_launch_targets_option_role">%1$s (экран %2$d)</string>
     <string name="settings_launch_targets_option_screen">Экран %1$d (%2$s)</string>
-    <string name="settings_displays_second_screen_title">Второй экран</string>
-    <string name="settings_displays_second_screen_subtitle">Как другой экран показывает выбранную игру</string>
+    <string name="settings_displays_presentation_screen_title">Экран презентации</string>
+    <string name="settings_displays_presentation_screen_subtitle">Как другой экран показывает выбранную игру</string>
     <string name="settings_interface_section_general">Общие</string>
     <string name="settings_interface_section_home_app">Приложение главного экрана</string>
     <string name="settings_interface_section_status_bar">Строка состояния</string>
@@ -490,9 +489,9 @@
     <string name="settings_screens_intro">Каждый экран нарисован там, где он стоит на устройстве. Выберите один, чтобы изменить его задачу.</string>
     <string name="settings_screens_role_modal_title">Экран %1$d</string>
     <string name="settings_screens_role_current">Сейчас</string>
-    <string name="settings_screens_role_primary">Основной</string>
+    <string name="settings_screens_role_primary">Управление</string>
     <string name="settings_screens_role_primary_detail">Меню открываются здесь, и геймпад управляет им</string>
-    <string name="settings_screens_role_presentation">Показ</string>
+    <string name="settings_screens_role_presentation">Презентация</string>
     <string name="settings_screens_role_presentation_detail">Показывает то, что вы смотрите, без элементов управления</string>
     <string name="settings_screens_role_app_target">Экран приложений</string>
     <string name="settings_screens_role_app_target_detail">Игры и приложения, отправленные сюда, открываются здесь без лаунчера</string>
@@ -918,7 +917,7 @@
     <string name="settings_backdrop_section_layers">Слои</string>
 
     <string name="settings_backdrop_enabled_title">Фон экрана</string>
-    <string name="settings_backdrop_enabled_subtitle">Рисуется за меню и на экране-компаньоне</string>
+    <string name="settings_backdrop_enabled_subtitle">Рисуется позади всех экранов</string>
 
     <string name="settings_backdrop_preset_title">Узор</string>
     <string name="settings_backdrop_preset_dots">Точки</string>
@@ -1957,8 +1956,8 @@
     <string name="settings_platform_performance_profile_unavailable">Недоступен на этом устройстве</string>
     <string name="settings_platform_display_target_default">По умолчанию</string>
     <string name="settings_platform_display_target_default_resolved">По умолчанию (%1$s)</string>
-    <string name="settings_platform_display_target_presentation">Экран показа</string>
-    <string name="settings_platform_display_target_primary">Основной экран</string>
+    <string name="settings_platform_display_target_presentation">Экран презентации</string>
+    <string name="settings_platform_display_target_primary">Экран управления</string>
     <string name="settings_platform_display_target_app_screen">Экран приложений</string>
     <string name="settings_platform_legacy_mode_title">Устаревший режим</string>
     <string name="settings_platform_legacy_mode_subtitle">Использовать URI file:// для Drastic</string>
@@ -3291,8 +3290,9 @@
     <string name="settings_search_label_about_changelog">Список изменений</string>
     <string name="settings_search_crumb_home_screen">Главный экран</string>
     <string name="settings_search_crumb_presentation">Отображение</string>
-    <string name="settings_search_crumb_second_screen">Второй экран</string>
+    <string name="settings_search_crumb_presentation_screen">Экран презентации</string>
     <string name="settings_search_keywords_presentation">Отображение, Презентация</string>
+    <string name="settings_search_keywords_presentation_screen">Второй экран, Отображение, Презентация</string>
     <string name="settings_search_crumb_library_view">Библиотека</string>
     <string name="settings_search_crumb_controller">Контроллер</string>
     <string name="settings_search_crumb_navigation">Навигация</string>

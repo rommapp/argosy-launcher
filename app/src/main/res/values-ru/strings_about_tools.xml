@@ -51,9 +51,9 @@
     <string name="about_tools_display_kind_built_in">Встроенный</string>
     <string name="about_tools_display_kind_external">Внешний</string>
     <string name="about_tools_display_kind_virtual">Виртуальный</string>
-    <string name="about_tools_display_role_primary">Меню</string>
+    <string name="about_tools_display_role_primary">Управление</string>
     <string name="about_tools_display_role_presentation">Презентация</string>
-    <string name="about_tools_display_role_app_target">Игры и приложения</string>
+    <string name="about_tools_display_role_app_target">Приложения</string>
     <string name="about_tools_display_role_off">Выключен</string>
     <string name="about_tools_display_role_none">Нет</string>
     <string name="about_tools_display_close">Закрыть</string>

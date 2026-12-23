@@ -211,7 +211,7 @@
     <!-- Quick action menu entry while the game is still running in the background, on a device
          with more than one screen. %1$d is the number drawn on that screen. Verb: to move the
          running game. -->
-    <string name="library_quickmenu_move_to_display">Move to Display %1$d</string>
+    <string name="library_quickmenu_move_to_display">Move to Screen %1$d</string>
     <!-- Top entry of the quick action menu when the game is not on the device yet. Verb,
          fetches it from the server. -->
     <string name="library_quickmenu_download">Download</string>
@@ -322,7 +322,7 @@
     <!-- Entry in an app's action menu. Noun phrase, opens Android's own page about the app. -->
     <string name="library_apps_menu_app_info">App Info</string>
     <!-- Entry in an app's action menu on a device with two screens. Verb phrase, starts the
-         app on the upper screen. -->
+         app on that screen. -->
     <!-- %1$d is the number drawn on that screen while the menu is open -->
     <string name="library_apps_menu_open_on_screen">Open on screen %1$d</string>
     <!-- Entry in an app's action menu when the app is already on Argosy's home screen. Verb
@@ -399,16 +399,16 @@
     <!-- Heading over the covers of the games played last, shown on the search screen before
          anything is typed. Games, past tense of play. -->
     <string name="library_search_heading_recently_played">Recently played</string>
-    <!-- Second screen while search is open, in place of results while the typed query is
+    <!-- Presentation screen while search is open, in place of results while the typed query is
          still too short to search on. Counts characters. -->
     <plurals name="library_search_presentation_min_query_hint">
         <item quantity="one">Type at least %d character to search</item>
         <item quantity="other">Type at least %d characters to search</item>
     </plurals>
-    <!-- Second screen while search is open, in place of results when nothing matched. %1$s is
+    <!-- Presentation screen while search is open, in place of results when nothing matched. %1$s is
          what the user typed, and the quotation marks around it are part of the sentence. -->
     <string name="library_search_presentation_no_results">No results for \"%1$s\"</string>
-    <!-- Second screen while search is open. Heading over the covers of the games played last,
+    <!-- Presentation screen while search is open. Heading over the covers of the games played last,
          shown until a full query is typed. Games, past tense of play. -->
     <string name="library_search_presentation_heading_recently_played">Recently played</string>
     <!-- Two-screen search, above the keyboard. Heading over the queries searched before, which
@@ -425,30 +425,30 @@
         <item quantity="other">%d results</item>
     </plurals>
 
-    <!-- Heading on the second screen while the cell that opens every game at once is highlighted.
+    <!-- Heading on the presentation screen while the cell that opens every game at once is highlighted.
          Noun phrase, not a command. -->
     <string name="library_showcase_all_games">All Games</string>
-    <!-- Label under a number on the second screen while a platform is highlighted. Noun, how many
+    <!-- Label under a number on the presentation screen while a platform is highlighted. Noun, how many
          games that platform holds. -->
     <string name="library_showcase_fact_games">Games</string>
-    <!-- Label under a number on the second screen while a movie library is highlighted. Noun. -->
+    <!-- Label under a number on the presentation screen while a movie library is highlighted. Noun. -->
     <string name="library_showcase_fact_movies">Movies</string>
-    <!-- Label under a number on the second screen while a TV library is highlighted. Noun. -->
+    <!-- Label under a number on the presentation screen while a TV library is highlighted. Noun. -->
     <string name="library_showcase_fact_shows">Shows</string>
-    <!-- Label under a number on the second screen. Noun, how many titles of a video library are
+    <!-- Label under a number on the presentation screen. Noun, how many titles of a video library are
          downloaded to this device. -->
     <string name="library_showcase_fact_downloaded">Downloaded</string>
-    <!-- Label under a number on the second screen. Past participle, how many titles of a video
+    <!-- Label under a number on the presentation screen. Past participle, how many titles of a video
          library have been watched to the end. -->
     <string name="library_showcase_fact_watched">Watched</string>
-    <!-- Label under a number on the second screen. Noun, how many of them are held on this device. -->
+    <!-- Label under a number on the presentation screen. Noun, how many of them are held on this device. -->
     <string name="library_showcase_fact_installed">Installed</string>
-    <!-- Label under a pair of numbers on the second screen, earned over total. -->
+    <!-- Label under a pair of numbers on the presentation screen, earned over total. -->
     <string name="library_showcase_fact_achievements">Achievements</string>
     <!-- Value under that label: achievements earned over the total. %1$s is the earned count and
          %2$s the total, both already formatted with digit grouping. -->
     <string name="library_showcase_fact_achievements_count">%1$s / %2$s</string>
-    <!-- Label under a duration on the second screen. Noun, time spent playing this platform. -->
+    <!-- Label under a duration on the presentation screen. Noun, time spent playing this platform. -->
     <string name="library_showcase_fact_play_time">Play Time</string>
     <!-- A duration under an hour. %1$d is a whole number of minutes. "m" is the unit symbol. -->
     <string name="library_showcase_play_time_minutes">%1$dm</string>

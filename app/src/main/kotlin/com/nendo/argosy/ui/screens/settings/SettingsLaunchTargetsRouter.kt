@@ -19,7 +19,7 @@ internal enum class LaunchTargetKind { GAMES, APPS }
 
 internal fun routeRefreshLaunchTargets(vm: SettingsViewModel) {
     vm.viewModelScope.launch {
-        val (screens, setCount) = withContext(Dispatchers.IO) {
+        val (screens, setCount, controlScreens) = withContext(Dispatchers.IO) {
             val helper = vm.displayAffinityHelper
             val rolesSwapped = SessionStateStore(vm.context).isRolesSwapped()
             val numbers = helper.screenNumbersByDisplayId()
@@ -35,9 +35,9 @@ internal fun routeRefreshLaunchTargets(vm: SettingsViewModel) {
             }
             val appsSet = vm.preferencesRepository.userPreferences.first().app.appDisplayTargets.keys
                 .count { isLaunchTargetApp(vm, it) }
-            screens to platformsSet + appsSet
+            Triple(screens, platformsSet + appsSet, controlScreenNumbersOf(helper.roleDisplayIds, numbers))
         }
-        vm.displayDelegate.setLaunchTargetSummary(screens, setCount)
+        vm.displayDelegate.setScreenSummary(screens, setCount, controlScreens)
     }
 }
 

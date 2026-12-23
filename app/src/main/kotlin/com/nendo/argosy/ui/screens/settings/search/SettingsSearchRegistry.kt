@@ -53,7 +53,7 @@ import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.customizeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysControllerGripRow
-import com.nendo.argosy.ui.screens.settings.sections.displaysSecondScreenRow
+import com.nendo.argosy.ui.screens.settings.sections.displaysPresentationScreenRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesLayoutState
@@ -338,14 +338,14 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
     SettingsSection.PRESENTATION -> SettingsSearchSource.Rows(
         section = SettingsSection.PRESENTATION,
-        path = listOf(R.string.settings_search_crumb_displays, R.string.settings_search_crumb_second_screen),
+        path = listOf(R.string.settings_search_crumb_displays, R.string.settings_search_crumb_presentation_screen),
         layout = presentationSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
-        reachable = { displaysSettings.layout.focusIndexOf(displaysSecondScreenRow, it) >= 0 },
+        reachable = { displaysSettings.layout.focusIndexOf(displaysPresentationScreenRow, it) >= 0 },
         open = { vm ->
             vm.navigateToSection(SettingsSection.DISPLAYS)
-            vm.setFocusIndex(displaysSettings.layout.focusIndexOf(displaysSecondScreenRow, vm.uiState.value))
+            vm.setFocusIndex(displaysSettings.layout.focusIndexOf(displaysPresentationScreenRow, vm.uiState.value))
             vm.navigateToPresentation()
         }
     )

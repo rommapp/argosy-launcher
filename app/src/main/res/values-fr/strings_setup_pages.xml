@@ -4,7 +4,7 @@
     <string name="setup_home_purpose">Argosy doit être votre application d\'accueil pour gérer les deux écrans.</string>
     <string name="setup_home_body">Faites d\'Argosy votre application d\'accueil pour que le bouton d\'accueil l\'ouvre et que les deux écrans fonctionnent ensemble.</string>
     <string name="setup_home_body_set">Argosy est votre application d\'accueil.</string>
-    <string name="setup_home_decline_note">Sans être l\'application d\'accueil, Argosy télécharge et synchronise vos jeux, mais ne gère pas le second écran. Les jeux lancés depuis d\'autres applications ne synchronisent les sauvegardes que si Secure Saves est désactivé.</string>
+    <string name="setup_home_decline_note">Sans être l\'application d\'accueil, Argosy télécharge et synchronise vos jeux, mais n\'utilise qu\'un seul écran. Les jeux lancés depuis d\'autres applications ne synchronisent les sauvegardes que si Secure Saves est désactivé.</string>
     <string name="setup_home_button_set">Définir comme accueil</string>
     <string name="setup_home_button_decline">Utiliser sans accueil</string>
     <string name="setup_home_button_next">Suivant</string>

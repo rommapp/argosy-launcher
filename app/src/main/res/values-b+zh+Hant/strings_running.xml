@@ -7,7 +7,7 @@
     <string name="running_row_screen">螢幕 %1$d</string>
     <string name="running_menu_switch_to">切換至</string>
     <string name="running_menu_close">關閉</string>
-    <string name="running_menu_move_to_display">移至顯示器 %1$d</string>
+    <string name="running_menu_move_to_display">移至螢幕 %1$d</string>
     <string name="running_hint_close">關閉</string>
     <string name="running_hint_close_all">全部關閉</string>
     <string name="running_confirm_close_title">關閉%1$s？</string>

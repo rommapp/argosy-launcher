@@ -7,7 +7,7 @@
     <string name="running_row_screen">स्क्रीन %1$d</string>
     <string name="running_menu_switch_to">इस पर जाएं</string>
     <string name="running_menu_close">बंद करें</string>
-    <string name="running_menu_move_to_display">डिस्प्ले %1$d पर ले जाएँ</string>
+    <string name="running_menu_move_to_display">स्क्रीन %1$d पर ले जाएँ</string>
     <string name="running_hint_close">बंद करें</string>
     <string name="running_hint_close_all">सभी बंद करें</string>
     <string name="running_confirm_close_title">%1$s बंद करें?</string>

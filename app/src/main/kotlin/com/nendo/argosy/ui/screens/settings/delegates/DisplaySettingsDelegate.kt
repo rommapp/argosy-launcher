@@ -56,6 +56,7 @@ import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.HomeLayoutWriter
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
+import com.nendo.argosy.ui.screens.settings.ControlScreenNumbers
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.LaunchTargetScreens
 import com.nendo.argosy.ui.screens.settings.SettingsPreviewGame
@@ -141,8 +142,8 @@ class DisplaySettingsDelegate @Inject constructor(
         scope.launch { displayPreferences.setAppsDisplayTarget(target) }
     }
 
-    fun setLaunchTargetSummary(screens: LaunchTargetScreens, setCount: Int) {
-        _state.update { it.copy(launchTargetScreens = screens, launchTargetSetCount = setCount) }
+    fun setScreenSummary(launch: LaunchTargetScreens, launchSetCount: Int, control: ControlScreenNumbers) {
+        _state.update { it.copy(launchTargetScreens = launch, launchTargetSetCount = launchSetCount, controlScreens = control) }
     }
 
     fun setNavigationMenu(choices: com.nendo.argosy.ui.screens.settings.NavigationMenuChoices) {

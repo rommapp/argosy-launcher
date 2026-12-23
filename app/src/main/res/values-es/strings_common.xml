@@ -676,8 +676,7 @@
     <string name="ui_quick_settings_quaypass">QuayPass</string>
     <string name="ui_quick_settings_volume">Volumen</string>
     <string name="ui_quick_settings_brightness">Brillo</string>
-    <string name="ui_quick_settings_brightness_main">Pantalla principal</string>
-    <string name="ui_quick_settings_brightness_second">Segunda pantalla</string>
+    <string name="ui_quick_settings_brightness_screen">Pantalla %1$d</string>
     <string name="ui_quick_settings_off">Desactivado</string>
     <string name="ui_quick_settings_percent">%1$d %%</string>    <string name="ui_quick_settings_page_performance">Rendimiento</string>
     <string name="ui_quick_settings_page_friends">Amigos</string>

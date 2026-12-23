@@ -687,8 +687,7 @@
     <string name="ui_quick_settings_quaypass">QuayPass</string>
     <string name="ui_quick_settings_volume">Volume</string>
     <string name="ui_quick_settings_brightness">Luminosité</string>
-    <string name="ui_quick_settings_brightness_main">Écran principal</string>
-    <string name="ui_quick_settings_brightness_second">Second écran</string>
+    <string name="ui_quick_settings_brightness_screen">Écran %1$d</string>
     <string name="ui_quick_settings_off">Désactivé</string>
     <string name="ui_quick_settings_percent">%1$d %%</string>    <string name="ui_quick_settings_page_performance">Performances</string>
     <string name="ui_quick_settings_page_friends">Amis</string>

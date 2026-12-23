@@ -392,15 +392,14 @@
     <string name="settings_displays_lid_sleep_subtitle">Remet l\'appareil en veille si une pression de bouton le réveille avec l\'écran fermé</string>
 
     <string name="settings_displays_dual_screen_title">Activer le mode double écran</string>
-    <string name="settings_displays_dual_screen_subtitle_unsupported">Ce système n\'autorise pas d\'application compagnon sur l\'écran secondaire ; désactivez puis réactivez pour réessayer</string>
+    <string name="settings_displays_dual_screen_subtitle_unsupported">Cet appareil ne permet pas à Argosy de fonctionner sur les deux écrans. Désactivez puis réactivez pour réessayer.</string>
 
     <string name="settings_displays_display_roles_title">Écran de contrôle</string>
     <string name="settings_displays_display_roles_subtitle">L\'écran où s\'ouvrent les menus ; l\'autre montre ce que vous regardez</string>
     <string name="settings_displays_match_screen_size_title">Écrans de jeu à la même taille</string>
     <string name="settings_displays_match_screen_size_subtitle">Les écrans DS s\'affichent à la même taille et se rejoignent à la charnière</string>
     <string name="settings_displays_display_roles_auto">Auto</string>
-    <string name="settings_displays_display_roles_standard">Écran compagnon</string>
-    <string name="settings_displays_display_roles_swapped">Écran principal</string>
+    <string name="settings_displays_display_roles_screen">Écran %1$d</string>
     <string name="settings_displays_navigation_menu_title">Menu de navigation</string>
     <string name="settings_displays_navigation_menu_subtitle">L\'écran où s\'ouvre le menu. La manette continue de piloter l\'écran de contrôle.</string>
     <string name="settings_displays_navigation_menu_control">Écran de contrôle</string>
@@ -449,8 +448,8 @@
     <string name="settings_launch_targets_use_default_screen">Par défaut (écran %1$d)</string>
     <string name="settings_launch_targets_option_role">%1$s (écran %2$d)</string>
     <string name="settings_launch_targets_option_screen">Écran %1$d (%2$s)</string>
-    <string name="settings_displays_second_screen_title">Second écran</string>
-    <string name="settings_displays_second_screen_subtitle">Comment l\'autre écran affiche le jeu sélectionné</string>
+    <string name="settings_displays_presentation_screen_title">Écran de présentation</string>
+    <string name="settings_displays_presentation_screen_subtitle">Comment l\'autre écran affiche le jeu sélectionné</string>
     <string name="settings_interface_section_general">Général</string>
     <string name="settings_interface_section_home_app">Application d\'accueil</string>
     <string name="settings_interface_section_status_bar">Barre d\'état</string>
@@ -486,7 +485,7 @@
     <string name="settings_screens_intro">Chaque écran est dessiné à sa place sur l\'appareil. Choisissez-en un pour changer son rôle.</string>
     <string name="settings_screens_role_modal_title">Écran %1$d</string>
     <string name="settings_screens_role_current">Actuel</string>
-    <string name="settings_screens_role_primary">Principal</string>
+    <string name="settings_screens_role_primary">Contrôle</string>
     <string name="settings_screens_role_primary_detail">Les menus s\'ouvrent ici et la manette le pilote</string>
     <string name="settings_screens_role_presentation">Présentation</string>
     <string name="settings_screens_role_presentation_detail">Affiche ce que vous regardez, sans commandes</string>
@@ -903,7 +902,7 @@
     <string name="settings_backdrop_section_layers">Calques</string>
 
     <string name="settings_backdrop_enabled_title">Arrière-plan</string>
-    <string name="settings_backdrop_enabled_subtitle">Affiché derrière les menus et l\'écran compagnon</string>
+    <string name="settings_backdrop_enabled_subtitle">Affiché derrière tous les écrans</string>
 
     <string name="settings_backdrop_preset_title">Motif</string>
     <string name="settings_backdrop_preset_dots">Points</string>
@@ -1909,7 +1908,7 @@
     <string name="settings_platform_display_target_default">Par défaut</string>
     <string name="settings_platform_display_target_default_resolved">Par défaut (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Écran de présentation</string>
-    <string name="settings_platform_display_target_primary">Écran principal</string>
+    <string name="settings_platform_display_target_primary">Écran de contrôle</string>
     <string name="settings_platform_display_target_app_screen">Écran des applis</string>
     <string name="settings_platform_legacy_mode_title">Mode hérité</string>
     <string name="settings_platform_legacy_mode_subtitle">Utiliser l\'URI file:// pour Drastic</string>
@@ -3205,8 +3204,9 @@
     <string name="settings_search_label_about_changelog">Journal des modifications</string>
     <string name="settings_search_crumb_home_screen">Écran d\'accueil</string>
     <string name="settings_search_crumb_presentation">Présentation</string>
-    <string name="settings_search_crumb_second_screen">Second écran</string>
+    <string name="settings_search_crumb_presentation_screen">Écran de présentation</string>
     <string name="settings_search_keywords_presentation">Présentation</string>
+    <string name="settings_search_keywords_presentation_screen">Second écran</string>
     <string name="settings_search_crumb_library_view">Bibliothèque</string>
     <string name="settings_search_crumb_controller">Manette</string>
     <string name="settings_search_crumb_navigation">Navigation</string>

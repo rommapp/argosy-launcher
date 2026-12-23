@@ -223,7 +223,7 @@
 
     <!-- ============================== Secondary home (companion) ========================== -->
 
-    <!-- Heading at the top of the companion screen's app drawer. Noun phrase naming what the
+    <!-- Heading at the top of the other screen's app drawer. Noun phrase naming what the
          drawer lists. -->
     <string name="secondaryhome_drawer_all_apps_title">All Apps</string>
     <!-- Spoken description of the pin badge on an app icon in the drawer, shown when that app is

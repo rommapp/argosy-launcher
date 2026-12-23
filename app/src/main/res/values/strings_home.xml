@@ -545,7 +545,7 @@
          "GB" is the unit symbol. -->
     <string name="home_media_download_size_gigabytes">%1$.1f GB</string>
 
-    <!-- Stat label beside a RetroAchievements point total on the second screen. Noun. -->
+    <!-- Stat label beside a RetroAchievements point total on the presentation screen. Noun. -->
     <string name="home_grid_tile_ra_points_label">Points</string>
     <!-- Stat label beside how many achievements have been earned. Noun. -->
     <string name="home_grid_tile_ra_unlocks_label">Unlocks</string>

@@ -191,5 +191,5 @@
     <string name="library_apps_launch_failed">App konnte nicht geöffnet werden</string>
     <string name="library_quickmenu_resume_game">Fortsetzen</string>
     <string name="library_quickmenu_close_game">Spiel schließen</string>
-    <string name="library_quickmenu_move_to_display">Auf Display %1$d verschieben</string>
+    <string name="library_quickmenu_move_to_display">Auf Bildschirm %1$d verschieben</string>
 </resources>

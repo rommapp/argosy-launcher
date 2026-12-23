@@ -26,6 +26,7 @@ import com.nendo.argosy.data.model.ResolvedOverlayLayout
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.hardware.DeviceScreens
 import com.nendo.argosy.hardware.FanController
 import com.nendo.argosy.hardware.PerformanceMode
 import com.nendo.argosy.hardware.PowerRoute
@@ -97,6 +98,7 @@ data class QuickSettingsState(
     val systemVolume: Float = 1f,
     val screenBrightness: Float = 0.5f,
     val secondaryBrightness: Float? = null,
+    val deviceScreens: DeviceScreens = DeviceScreens(),
     val ledAvailable: Boolean = false,
     val ledEnabled: Boolean = false,
     val ledBrightness: Float = 1f,
@@ -246,11 +248,7 @@ enum class QuickSettingsPage(val icon: ImageVector, val outlineIcon: ImageVector
     CONNECTIONS(Icons.Filled.Wifi, Icons.Outlined.Wifi, R.string.ui_quick_settings_page_connections),
     CONTROLLERS(Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports, R.string.ui_quick_settings_page_controllers),
     MUSIC(Icons.Filled.MusicNote, Icons.Outlined.MusicNote, R.string.ui_quick_settings_page_music),
-    POWER(
-        Icons.Filled.PowerSettingsNew,
-        Icons.Outlined.PowerSettingsNew,
-        R.string.ui_quick_settings_page_power
-    )
+    POWER(Icons.Filled.PowerSettingsNew, Icons.Outlined.PowerSettingsNew, R.string.ui_quick_settings_page_power)
 }
 
 enum class QuickSettingsGroup(val page: QuickSettingsPage, @StringRes val titleRes: Int) {

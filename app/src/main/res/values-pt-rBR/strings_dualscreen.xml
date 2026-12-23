@@ -13,11 +13,12 @@
 
     <!-- ===== Notification channels and foreground services ===== -->
 
-    <!-- Name of the system notification channel for the companion display, listed in Android's
-         own notification settings. Noun phrase naming the second screen. -->
-    <string name="dual_channel_secondary_display_name">Segunda tela</string>
+    <!-- Name of the system notification channel for the notice shown while Argosy runs on two
+         screens, listed in Android's own notification settings. Noun phrase, the name of the mode
+         that a switch in Settings turns on. -->
+    <string name="dual_channel_secondary_display_name">Modo de tela dupla</string>
     <!-- Description of that channel, shown under its name in Android's notification settings. -->
-    <string name="dual_channel_secondary_display_description">Mostra a biblioteca de jogos na segunda tela</string>
+    <string name="dual_channel_secondary_display_description">Mantém o Argosy aberto nas duas telas</string>
     <!-- Name of the system notification channel for the screen sampling that drives the handheld's
          ambient LEDs, listed in Android's own notification settings. "LED" is the lamp on the
          device. -->
@@ -929,9 +930,6 @@
     <string name="dual_detail_save_path_reset">Redefinir para padrão herdado</string>
     <!-- The same row while the game has no override. Noun phrase naming the folder in use. -->
     <string name="dual_detail_save_path_inherited">Padrão herdado</string>
-    <!-- Second line under that row. Instruction addressed to the user. "Per-Game Settings" names a
-         section of the game's page on the handheld's own screen. -->
-    <string name="dual_detail_save_path_inherited_hint">Defina um caminho personalizado em Configurações por Jogo na tela principal</string>
     <!-- Second line under the row showing the game's own folder. Noun phrase describing that
          folder. -->
     <string name="dual_detail_save_path_current_override">Substituição atual</string>

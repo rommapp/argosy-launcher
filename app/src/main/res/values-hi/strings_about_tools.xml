@@ -51,9 +51,9 @@
     <string name="about_tools_display_kind_built_in">अंतर्निर्मित</string>
     <string name="about_tools_display_kind_external">बाहरी</string>
     <string name="about_tools_display_kind_virtual">आभासी</string>
-    <string name="about_tools_display_role_primary">मेनू</string>
-    <string name="about_tools_display_role_presentation">प्रस्तुति</string>
-    <string name="about_tools_display_role_app_target">गेम और ऐप</string>
+    <string name="about_tools_display_role_primary">कंट्रोल</string>
+    <string name="about_tools_display_role_presentation">प्रेज़ेंटेशन</string>
+    <string name="about_tools_display_role_app_target">ऐप</string>
     <string name="about_tools_display_role_off">बंद</string>
     <string name="about_tools_display_role_none">कोई नहीं</string>
     <string name="about_tools_display_close">बंद करें</string>

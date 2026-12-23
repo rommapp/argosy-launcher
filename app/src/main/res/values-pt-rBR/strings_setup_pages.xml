@@ -4,7 +4,7 @@
     <string name="setup_home_purpose">O Argosy precisa ser seu app de início para usar as duas telas.</string>
     <string name="setup_home_body">Torne o Argosy seu app de início para que o botão de início o abra e as duas telas funcionem juntas.</string>
     <string name="setup_home_body_set">O Argosy é seu app de início.</string>
-    <string name="setup_home_decline_note">Sem ser o app de início, o Argosy baixa e sincroniza seus jogos, mas não usa a segunda tela. Jogos abertos por outros apps só sincronizam saves quando o Secure Saves está desativado.</string>
+    <string name="setup_home_decline_note">Sem ser o app de início, o Argosy baixa e sincroniza seus jogos, mas usa só uma tela. Jogos abertos por outros apps só sincronizam saves quando o Secure Saves está desativado.</string>
     <string name="setup_home_button_set">Definir como app de início</string>
     <string name="setup_home_button_decline">Usar sem início</string>
     <string name="setup_home_button_next">Avançar</string>

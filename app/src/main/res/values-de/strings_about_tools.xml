@@ -51,9 +51,9 @@
     <string name="about_tools_display_kind_built_in">Eingebaut</string>
     <string name="about_tools_display_kind_external">Extern</string>
     <string name="about_tools_display_kind_virtual">Virtuell</string>
-    <string name="about_tools_display_role_primary">Menüs</string>
+    <string name="about_tools_display_role_primary">Steuerung</string>
     <string name="about_tools_display_role_presentation">Präsentation</string>
-    <string name="about_tools_display_role_app_target">Spiele und Apps</string>
+    <string name="about_tools_display_role_app_target">App</string>
     <string name="about_tools_display_role_off">Aus</string>
     <string name="about_tools_display_role_none">Keine</string>
     <string name="about_tools_display_close">Schließen</string>

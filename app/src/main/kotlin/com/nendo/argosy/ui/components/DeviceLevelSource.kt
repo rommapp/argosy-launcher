@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.hardware.BrightnessController
+import com.nendo.argosy.hardware.DeviceScreens
 import com.nendo.argosy.hardware.VolumeController
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineDispatcher
@@ -30,7 +31,13 @@ enum class DeviceLevelTarget(val secondScreen: Boolean, val echoGuardMs: Long) {
     }
 }
 
-data class DeviceLevels(val values: Map<DeviceLevelTarget, Float> = emptyMap()) {
+/**
+ * The levels last read or set, and the numbers of the [screens] they belong to.
+ */
+data class DeviceLevels(
+    val values: Map<DeviceLevelTarget, Float> = emptyMap(),
+    val screens: DeviceScreens = DeviceScreens()
+) {
     operator fun get(target: DeviceLevelTarget): Float? = values[target]
 
     fun withLevel(target: DeviceLevelTarget, value: Float?): DeviceLevels =
@@ -67,9 +74,10 @@ class DeviceLevelSource(
     fun refresh(targets: Collection<DeviceLevelTarget>) {
         scope.launch(dispatcher) {
             val read = targets.associateWith(::read)
+            val screens = brightness.screens()
             val now = clock()
             _levels.update { current ->
-                read.entries.fold(current) { levels, (target, value) ->
+                read.entries.fold(current.copy(screens = screens)) { levels, (target, value) ->
                     if (inEchoWindow(target, now)) levels else levels.withRead(target, value)
                 }
             }

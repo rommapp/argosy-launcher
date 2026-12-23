@@ -107,6 +107,6 @@
     <string name="stream_controls_notice_disc_swapped">Disc changed</string>
     <string name="stream_controls_notice_failed">RomM did not accept that.</string>
 
-    <!-- In-game dashboard rail entry on the second screen. -->
+    <!-- In-game dashboard rail entry on the other screen. -->
     <string name="stream_dashboard_rail_next_disc">Next disc</string>
 </resources>

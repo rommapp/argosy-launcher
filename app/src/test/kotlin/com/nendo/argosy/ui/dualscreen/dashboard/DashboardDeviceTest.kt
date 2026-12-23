@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.dualscreen.dashboard
 
+import com.nendo.argosy.hardware.DeviceScreens
 import com.nendo.argosy.ui.components.DeviceLevelTarget
 import com.nendo.argosy.ui.components.DeviceLevels
 import org.junit.Assert.assertEquals

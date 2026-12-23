@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="dual_channel_secondary_display_name">副螢幕</string>
-    <string name="dual_channel_secondary_display_description">在副螢幕上顯示遊戲庫</string>
+    <string name="dual_channel_secondary_display_name">雙螢幕模式</string>
+    <string name="dual_channel_secondary_display_description">讓 Argosy 在兩個螢幕上保持開啟</string>
     <string name="dual_channel_screen_capture_name">環境LED螢幕擷取</string>
     <string name="dual_channel_screen_capture_description">擷取畫面色彩以驅動環境燈光</string>
 
@@ -407,7 +407,6 @@
     <string name="dual_detail_save_path_heading">存檔路徑</string>
     <string name="dual_detail_save_path_reset">重設為繼承的預設值</string>
     <string name="dual_detail_save_path_inherited">繼承的預設值</string>
-    <string name="dual_detail_save_path_inherited_hint">請在主畫面的「個別遊戲設定」中設定自訂路徑</string>
     <string name="dual_detail_save_path_current_override">目前的自訂路徑</string>
 
     <string name="dual_detail_display_target_heading">顯示目標</string>

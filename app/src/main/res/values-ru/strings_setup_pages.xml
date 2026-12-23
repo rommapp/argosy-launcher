@@ -4,7 +4,7 @@
     <string name="setup_home_purpose">Чтобы работали оба экрана, Argosy должен быть приложением главного экрана.</string>
     <string name="setup_home_body">Сделайте Argosy приложением главного экрана, чтобы кнопка «Домой» открывала его, а оба экрана работали вместе.</string>
     <string name="setup_home_body_set">Argosy уже приложение главного экрана.</string>
-    <string name="setup_home_decline_note">Без этого Argosy скачивает и синхронизирует игры, но не управляет вторым экраном. Игры, запущенные из других приложений, синхронизируют сохранения, только когда Secure Saves выключен.</string>
+    <string name="setup_home_decline_note">Без этого Argosy скачивает и синхронизирует игры, но использует только один экран. Игры, запущенные из других приложений, синхронизируют сохранения, только когда Secure Saves выключен.</string>
     <string name="setup_home_button_set">Сделать главным экраном</string>
     <string name="setup_home_button_decline">Без главного экрана</string>
     <string name="setup_home_button_next">Далее</string>

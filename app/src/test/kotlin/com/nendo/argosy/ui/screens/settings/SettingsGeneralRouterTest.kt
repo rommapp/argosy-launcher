@@ -26,12 +26,12 @@ class SettingsGeneralRouterTest {
         try {
             every { routeSetDisplayRoleOverride(vm, capture(selected)) } returns Unit
             val transitions = listOf(
-                Triple(AUTO, 1, STANDARD),
-                Triple(STANDARD, 1, SWAPPED),
-                Triple(SWAPPED, 1, AUTO),
-                Triple(AUTO, -1, SWAPPED),
-                Triple(SWAPPED, -1, STANDARD),
-                Triple(STANDARD, -1, AUTO)
+                Triple(AUTO, 1, SWAPPED),
+                Triple(SWAPPED, 1, STANDARD),
+                Triple(STANDARD, 1, AUTO),
+                Triple(AUTO, -1, STANDARD),
+                Triple(STANDARD, -1, SWAPPED),
+                Triple(SWAPPED, -1, AUTO)
             )
             for ((current, direction, expected) in transitions) {
                 state.value = state.value.copy(display = state.value.display.copy(displayRoleOverride = current))

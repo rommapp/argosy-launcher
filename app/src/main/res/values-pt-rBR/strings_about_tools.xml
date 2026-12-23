@@ -51,9 +51,9 @@
     <string name="about_tools_display_kind_built_in">Integrada</string>
     <string name="about_tools_display_kind_external">Externa</string>
     <string name="about_tools_display_kind_virtual">Virtual</string>
-    <string name="about_tools_display_role_primary">Menus</string>
+    <string name="about_tools_display_role_primary">Controle</string>
     <string name="about_tools_display_role_presentation">Apresentação</string>
-    <string name="about_tools_display_role_app_target">Jogos e apps</string>
+    <string name="about_tools_display_role_app_target">App</string>
     <string name="about_tools_display_role_off">Desligada</string>
     <string name="about_tools_display_role_none">Nenhuma</string>
     <string name="about_tools_display_close">Fechar</string>

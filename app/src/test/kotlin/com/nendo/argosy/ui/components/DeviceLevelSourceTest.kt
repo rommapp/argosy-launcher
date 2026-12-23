@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.hardware.BrightnessController
+import com.nendo.argosy.hardware.DeviceScreens
 import com.nendo.argosy.hardware.DisplayBrightness
 import com.nendo.argosy.hardware.DisplayVolume
 import com.nendo.argosy.hardware.VolumeController
@@ -32,6 +33,7 @@ class DeviceLevelSourceTest {
     private var storedSecondVolume: Float? = 0.5f
 
     private val brightness = mockk<BrightnessController> {
+        every { screens() } returns DeviceScreens(primary = 1, secondary = 2)
         every { getBrightness() } answers { DisplayBrightness(primary = storedBrightness, secondary = null) }
         every { secondaryBrightness() } answers { storedSecondBrightness }
         every { setPrimaryBrightness(any()) } returns true
@@ -185,6 +187,15 @@ class DeviceLevelSourceTest {
         verify(exactly = 0) { volume.secondaryVolume() }
         assertNull(source.level(SECONDARY_BRIGHTNESS))
         assertNull(source.level(SECONDARY_VOLUME))
+    }
+
+    @Test
+    fun `a refresh takes the screen numbers and a level change keeps them`() = runTest {
+        val source = readSource()
+
+        source.set(PRIMARY_BRIGHTNESS, 0.9f)
+
+        assertEquals(DeviceScreens(primary = 1, secondary = 2), source.levels.value.screens)
     }
 
     @Test

@@ -658,10 +658,10 @@
     <!-- Second line of that row. A button pressed as the lid closes can wake the device again. -->
     <string name="settings_displays_lid_sleep_subtitle">Coloca o dispositivo em suspensão novamente se um pressionamento de botão o acordar com a tampa fechada</string>
 
-    <!-- Row title. Verb phrase: turn on use of a second screen. -->
+    <!-- Row title. Verb phrase: turn on use of two screens. -->
     <string name="settings_displays_dual_screen_title">Ativar Modo de Tela Dupla</string>
-    <!-- Second line of that row on a device whose firmware refuses to host the second screen. -->
-    <string name="settings_displays_dual_screen_subtitle_unsupported">Este sistema não permite um app companheiro na tela secundária; desligar e ligar para tentar novamente</string>
+    <!-- Second line of that row on a device whose firmware lets Argosy draw on one screen only. -->
+    <string name="settings_displays_dual_screen_subtitle_unsupported">Este dispositivo não permite que o Argosy funcione nas duas telas. Desative e ative de novo para tentar outra vez.</string>
 
 
     <!-- Switch row title. When on, a DS game played in the built-in emulator draws both of its
@@ -677,10 +677,8 @@
     <!-- Value of that row: let Argosy decide, which puts control on the built-in screen when a
          television is attached. Adjective, short for "automatic". -->
     <string name="settings_displays_display_roles_auto">Automático</string>
-    <!-- Value of that row: the companion screen, which is the lower one on a two-screen handheld. -->
-    <string name="settings_displays_display_roles_standard">Tela companheira</string>
-    <!-- Value of that row: the device\'s main screen, the upper one on a two-screen handheld. -->
-    <string name="settings_displays_display_roles_swapped">Tela principal</string>
+    <!-- Value of that row: one physical screen. %1$d is the number drawn on that screen. -->
+    <string name="settings_displays_display_roles_screen">Tela %1$d</string>
     <string name="settings_displays_navigation_menu_title">Menu de Navegação</string>
     <string name="settings_displays_navigation_menu_subtitle">A tela onde o menu abre. O controle continua comandando a tela de controle.</string>
     <string name="settings_displays_navigation_menu_control">Tela de controle</string>
@@ -704,12 +702,12 @@
     <string name="settings_displays_games_target_title">Jogos</string>
     <!-- Row title: the screen other apps open on unless an app says otherwise. Noun, plural. -->
     <string name="settings_displays_apps_target_title">Apps</string>
-    <!-- Value of those rows. %1$s is a screen role name (Primary, Presentation, App Screen);
+    <!-- Value of those rows. %1$s is a screen role name (Control, Presentation, App Screen);
          %2$d is the number drawn on that screen. -->
     <string name="settings_displays_launch_target_value">%1$s (Tela %2$d)</string>
     <!-- Second line of those rows when the chosen role is held by no screen. %1$s is the screen
          used instead, e.g. "Presentation (Screen 2)". -->
-    <string name="settings_displays_launch_target_no_app_screen">Nenhuma tela é a Tela de App. Abre em %1$s.</string>
+    <string name="settings_displays_launch_target_no_app_screen">Nenhuma tela é a Tela do App. Abre em %1$s.</string>
     <!-- Row opening the per-platform and per-app screen choices. -->
     <string name="settings_displays_by_platform_and_app_title">Por Plataforma e App</string>
     <!-- Second line of that row when no platform or app has its own screen. -->
@@ -726,7 +724,7 @@
     <string name="settings_launch_targets_title">Destinos de Exibição</string>
     <!-- Line at the top of that screen explaining how the list is grouped. -->
     <string name="settings_launch_targets_intro">Agrupados pela tela que cada um abre agora.</string>
-    <!-- Side rail entry naming one screen group. %1$s is a screen role name (Primary,
+    <!-- Side rail entry naming one screen group. %1$s is a screen role name (Control,
          Presentation, App Screen); %2$d is the number drawn on that screen. -->
     <string name="settings_launch_targets_rail">%1$s (Tela %2$d)</string>
     <!-- Spoken description of a screen group heading. %1$d is the number drawn on the screen;
@@ -774,10 +772,11 @@
     <!-- Option in an app\'s screen picker. %1$d is a screen number; %2$s is the role it holds
          now. -->
     <string name="settings_launch_targets_option_screen">Tela %1$d (%2$s)</string>
-    <!-- Row opening the settings for how the second screen draws the game focused on the first. -->
-    <string name="settings_displays_second_screen_title">Segunda Tela</string>
+    <!-- Row opening the settings for how the presentation screen draws the game focused on the
+         control screen. -->
+    <string name="settings_displays_presentation_screen_title">Tela de Apresentação</string>
     <!-- Second line of that row. -->
-    <string name="settings_displays_second_screen_subtitle">Como a outra tela mostra o jogo em foco</string>
+    <string name="settings_displays_presentation_screen_subtitle">Como a outra tela mostra o jogo em foco</string>
     <!-- Section headers on the Interface settings screen: app-wide options, the options that come with
          using Argosy as the Android home app, and the items shown in the top status bar. -->
     <string name="settings_interface_section_general">Geral</string>
@@ -790,7 +789,7 @@
          shows the art and the game\'s name alone. -->
     <string name="settings_presentation_layout_cinematic">Cinemático</string>
     <string name="settings_presentation_layout_logo">Apenas Logo</string>
-    <!-- Section headers in the second screen settings. -->
+    <!-- Section headers in the presentation screen settings. -->
     <string name="settings_presentation_section_background">Fundo</string>
     <string name="settings_presentation_section_artwork">Arte</string>
     <string name="settings_presentation_section_stats">Estatísticas</string>
@@ -835,12 +834,10 @@
     <!-- Badge marking the role a screen already holds. -->
     <string name="settings_screens_role_current">Atual</string>
     <!-- Role name: the screen the controller drives. -->
-    <string name="settings_screens_role_primary">Primária</string>
+    <string name="settings_screens_role_primary">Controle</string>
     <!-- Its one-line explanation. -->
-
-    <!-- Role name: the screen that shows what the primary one has focused. -->
     <string name="settings_screens_role_primary_detail">Menus abrem aqui e o controlador controla isso</string>
-    <!-- Role name: the screen that shows what the primary one has focused. -->
+    <!-- Role name: the screen that shows what the control screen has focused. -->
     <string name="settings_screens_role_presentation">Apresentação</string>
     <!-- Its one-line explanation. -->
     <string name="settings_screens_role_presentation_detail">Mostra o que você está vendo, sem controles</string>
@@ -1504,8 +1501,8 @@
 
     <!-- Row title. Noun phrase: the pattern drawn behind full screens. -->
     <string name="settings_backdrop_enabled_title">Plano de Fundo</string>
-    <!-- Second line of that row. "Companion screen" is the second display. -->
-    <string name="settings_backdrop_enabled_subtitle">Exibido atrás dos menus e da tela secundária</string>
+    <!-- Second line of that row. -->
+    <string name="settings_backdrop_enabled_subtitle">Exibido atrás de todas as telas</string>
 
     <!-- Row title. Noun: which repeating shape is drawn. -->
     <string name="settings_backdrop_preset_title">Padrão</string>
@@ -3220,8 +3217,8 @@
     <string name="settings_platform_display_target_default">Padrão</string>
     <string name="settings_platform_display_target_default_resolved">Padrão (%1$s)</string>
     <string name="settings_platform_display_target_presentation">Tela de apresentação</string>
-    <string name="settings_platform_display_target_primary">Tela principal</string>
-    <string name="settings_platform_display_target_app_screen">Tela do aplicativo</string>
+    <string name="settings_platform_display_target_primary">Tela de controle</string>
+    <string name="settings_platform_display_target_app_screen">Tela do app</string>
     <string name="settings_platform_legacy_mode_title">Modo legado</string>
     <string name="settings_platform_legacy_mode_subtitle">Usar URI file:// para o Drastic</string>
     <string name="settings_platform_launch_args_title">Argumentos de lançamento</string>
@@ -4385,8 +4382,9 @@
     <string name="settings_search_label_about_changelog">Alterações</string>
     <string name="settings_search_crumb_home_screen">Tela Inicial</string>
     <string name="settings_search_crumb_presentation">Apresentação</string>
-    <string name="settings_search_crumb_second_screen">Segunda Tela</string>
+    <string name="settings_search_crumb_presentation_screen">Tela de Apresentação</string>
     <string name="settings_search_keywords_presentation">Apresentação</string>
+    <string name="settings_search_keywords_presentation_screen">Segunda Tela</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_controller">Controle</string>
     <string name="settings_search_crumb_navigation">Navegação</string>

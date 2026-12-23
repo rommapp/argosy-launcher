@@ -37,14 +37,14 @@
     <string name="now_playing_stage_position">Track %1$d of %2$d</string>
     <!-- The title of the track that plays after the current one -->
     <string name="now_playing_stage_up_next">Up next: %1$s</string>
-    <!-- Hint on the second screen: the shoulder buttons jump ten seconds back or forward -->
+    <!-- Hint on the presentation screen: the shoulder buttons jump ten seconds back or forward -->
     <string name="now_playing_stage_hint_skip">Skip 10s</string>
-    <!-- Hint on the second screen: the triggers change to the previous or next track -->
+    <!-- Hint on the presentation screen: the triggers change to the previous or next track -->
     <string name="now_playing_stage_hint_track">Track</string>
-    <!-- Hint on the second screen. Noun: the list of tracks waiting to play -->
+    <!-- Hint on the presentation screen. Noun: the list of tracks waiting to play -->
     <string name="now_playing_stage_hint_queue">Queue</string>
-    <!-- Hint on the second screen: opens the visual style options for the album art -->
+    <!-- Hint on the presentation screen: opens the visual style options for the album art -->
     <string name="now_playing_stage_hint_style">Style</string>
-    <!-- Hint on the second screen: the button trades the roles of the two screens -->
+    <!-- Hint on the presentation screen: the button trades the roles of the two screens -->
     <string name="now_playing_stage_hint_swap">Swap screens</string>
 </resources>

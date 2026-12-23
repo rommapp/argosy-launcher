@@ -1,16 +1,20 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import android.content.Context
+import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowKind
+import com.nendo.argosy.ui.screens.settings.ControlScreenNumbers
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.LaunchTargetScreens
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.StorageState
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.routeNavigateToControllerGrip
 import com.nendo.argosy.ui.screens.settings.routeNavigateToPresentation
 import com.nendo.argosy.ui.screens.settings.routePopSection
@@ -20,6 +24,7 @@ import com.nendo.argosy.ui.screens.settings.routeSetDisplayRoleOverride
 import com.nendo.argosy.ui.screens.settings.routeSetDualScreenEnabled
 import io.mockk.confirmVerified
 import io.mockk.every
+import io.mockk.mockk
 import io.mockk.verify
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -247,17 +252,36 @@ class DisplaysSectionListTest {
             every { routeSetDisplayRoleOverride(any(), any()) } returns Unit
 
             row("displayRoles").adjusts(1, InputResult.HANDLED) {
-                verify(exactly = 1) { routeSetDisplayRoleOverride(vm, DisplayRoleOverride.STANDARD) }
+                verify(exactly = 1) { routeSetDisplayRoleOverride(vm, DisplayRoleOverride.SWAPPED) }
             }
             val picked = row("displayRoles")
             pick(picked, "displayRoles", 2)
-            verify(exactly = 1) { routeSetDisplayRoleOverride(picked.vm, DisplayRoleOverride.SWAPPED) }
+            verify(exactly = 1) { routeSetDisplayRoleOverride(picked.vm, DisplayRoleOverride.STANDARD) }
 
             InputDispatcher.currentIsRepeat = true
             row("displayRoles").adjusts(1, silentResult) {
                 verify(exactly = 0) { routeSetDisplayRoleOverride(vm, any()) }
             }
         }
+    }
+
+    private fun <T> SettingsRow.ListChoice<T>.labels(context: Context, state: SettingsUiState): List<String> =
+        options(state).map { optionLabel(context, it) }
+
+    @Test
+    fun `the control screen choices are named by screen number`() {
+        val context = mockk<Context> {
+            every { getString(R.string.settings_displays_display_roles_auto) } returns "Auto"
+            listOf(1, 3).forEach { number ->
+                every { getString(R.string.settings_displays_display_roles_screen, number) } returns "Screen $number"
+            }
+        }
+        val display = everything.copy(controlScreens = ControlScreenNumbers(standard = 3, swapped = 1))
+
+        assertEquals(
+            listOf("Auto", "Screen 1", "Screen 3"),
+            displaysSettings.listChoice("displayRoles").labels(context, SettingsUiState(display = display))
+        )
     }
 
     @Test

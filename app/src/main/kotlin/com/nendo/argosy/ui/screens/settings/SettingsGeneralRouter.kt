@@ -504,9 +504,9 @@ internal fun routeSetDualScreenEnabled(vm: SettingsViewModel, enabled: Boolean) 
 }
 
 internal fun routeCycleDisplayRoleOverride(vm: SettingsViewModel, direction: Int) {
-    val entries = com.nendo.argosy.data.preferences.DisplayRoleOverride.entries
-    val current = vm._uiState.value.display.displayRoleOverride
-    val next = entries[(current.ordinal + direction).mod(entries.size)]
+    val display = vm._uiState.value.display
+    val choices = display.controlScreens.choices
+    val next = choices[(choices.indexOf(display.displayRoleOverride) + direction).mod(choices.size)]
     routeSetDisplayRoleOverride(vm, next)
 }
 

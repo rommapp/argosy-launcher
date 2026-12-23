@@ -7,7 +7,7 @@
     <string name="running_row_screen">Bildschirm %1$d</string>
     <string name="running_menu_switch_to">Wechseln zu</string>
     <string name="running_menu_close">Schließen</string>
-    <string name="running_menu_move_to_display">Auf Display %1$d verschieben</string>
+    <string name="running_menu_move_to_display">Auf Bildschirm %1$d verschieben</string>
     <string name="running_hint_close">Schließen</string>
     <string name="running_hint_close_all">Alle schließen</string>
     <string name="running_confirm_close_title">%1$s schließen?</string>

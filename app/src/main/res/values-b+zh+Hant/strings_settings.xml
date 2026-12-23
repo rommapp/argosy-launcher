@@ -373,15 +373,14 @@
     <string name="settings_displays_lid_sleep_subtitle">若闔蓋後按鍵將裝置喚醒，則讓其重新休眠</string>
 
     <string name="settings_displays_dual_screen_title">啟用雙螢幕模式</string>
-    <string name="settings_displays_dual_screen_subtitle_unsupported">此系統不允許在第二螢幕上執行隨附應用程式，請關閉再重新開啟以重試</string>
+    <string name="settings_displays_dual_screen_subtitle_unsupported">此裝置不允許 Argosy 在兩個螢幕上同時執行。請關閉再重新開啟以重試。</string>
 
     <string name="settings_displays_display_roles_title">操作螢幕</string>
     <string name="settings_displays_display_roles_subtitle">選單開啟的那個螢幕；另一個顯示你正在看的內容</string>
     <string name="settings_displays_match_screen_size_title">遊戲螢幕同尺寸</string>
     <string name="settings_displays_match_screen_size_subtitle">DS 的兩個螢幕以相同尺寸顯示，並在轉軸處相接</string>
     <string name="settings_displays_display_roles_auto">自動</string>
-    <string name="settings_displays_display_roles_standard">隨附螢幕</string>
-    <string name="settings_displays_display_roles_swapped">主螢幕</string>
+    <string name="settings_displays_display_roles_screen">螢幕 %1$d</string>
     <string name="settings_displays_navigation_menu_title">導覽選單</string>
     <string name="settings_displays_navigation_menu_subtitle">選單開啟的螢幕。控制器仍然操作操作螢幕。</string>
     <string name="settings_displays_navigation_menu_control">操作螢幕</string>
@@ -426,8 +425,8 @@
     <string name="settings_launch_targets_use_default_screen">使用預設（螢幕 %1$d）</string>
     <string name="settings_launch_targets_option_role">%1$s（螢幕 %2$d）</string>
     <string name="settings_launch_targets_option_screen">螢幕 %1$d（%2$s）</string>
-    <string name="settings_displays_second_screen_title">第二螢幕</string>
-    <string name="settings_displays_second_screen_subtitle">另一片螢幕如何展示選取的遊戲</string>
+    <string name="settings_displays_presentation_screen_title">展示螢幕</string>
+    <string name="settings_displays_presentation_screen_subtitle">另一片螢幕如何展示選取的遊戲</string>
     <string name="settings_interface_section_general">一般</string>
     <string name="settings_interface_section_home_app">主畫面應用程式</string>
     <string name="settings_interface_section_status_bar">狀態列</string>
@@ -463,7 +462,7 @@
     <string name="settings_screens_intro">每片螢幕依其在裝置上的位置繪製。選一片以變更其用途。</string>
     <string name="settings_screens_role_modal_title">螢幕 %1$d</string>
     <string name="settings_screens_role_current">目前</string>
-    <string name="settings_screens_role_primary">主控</string>
+    <string name="settings_screens_role_primary">操作</string>
     <string name="settings_screens_role_primary_detail">選單在此開啟，由手把操控</string>
     <string name="settings_screens_role_presentation">展示</string>
     <string name="settings_screens_role_presentation_detail">顯示你正在查看的內容，不含控制項</string>
@@ -835,7 +834,7 @@
     <string name="settings_backdrop_section_layers">圖層</string>
 
     <string name="settings_backdrop_enabled_title">介面背景</string>
-    <string name="settings_backdrop_enabled_subtitle">顯示在選單與隨附螢幕背後</string>
+    <string name="settings_backdrop_enabled_subtitle">顯示在所有畫面背後</string>
 
     <string name="settings_backdrop_preset_title">圖案</string>
     <string name="settings_backdrop_preset_dots">圓點</string>
@@ -1735,7 +1734,7 @@
     <string name="settings_platform_display_target_default">預設</string>
     <string name="settings_platform_display_target_default_resolved">預設（%1$s）</string>
     <string name="settings_platform_display_target_presentation">展示螢幕</string>
-    <string name="settings_platform_display_target_primary">主控螢幕</string>
+    <string name="settings_platform_display_target_primary">操作螢幕</string>
     <string name="settings_platform_display_target_app_screen">應用程式螢幕</string>
     <string name="settings_platform_legacy_mode_title">舊版模式</string>
     <string name="settings_platform_legacy_mode_subtitle">為Drastic使用file://網址格式</string>
@@ -2869,8 +2868,9 @@
     <string name="settings_search_label_about_changelog">更新日誌</string>
     <string name="settings_search_crumb_home_screen">主畫面</string>
     <string name="settings_search_crumb_presentation">展示</string>
-    <string name="settings_search_crumb_second_screen">第二螢幕</string>
+    <string name="settings_search_crumb_presentation_screen">展示螢幕</string>
     <string name="settings_search_keywords_presentation">展示</string>
+    <string name="settings_search_keywords_presentation_screen">第二螢幕</string>
     <string name="settings_search_crumb_library_view">收藏庫</string>
     <string name="settings_search_crumb_controller">控制器</string>
     <string name="settings_search_crumb_navigation">導覽</string>

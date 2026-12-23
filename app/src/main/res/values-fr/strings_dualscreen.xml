@@ -3,8 +3,8 @@
 
     <!-- ===== Notification channels and foreground services ===== -->
 
-    <string name="dual_channel_secondary_display_name">Écran secondaire</string>
-    <string name="dual_channel_secondary_display_description">Affiche la bibliothèque de jeux sur l\'écran secondaire</string>
+    <string name="dual_channel_secondary_display_name">Mode double écran</string>
+    <string name="dual_channel_secondary_display_description">Garde Argosy ouvert sur les deux écrans</string>
     <string name="dual_channel_screen_capture_name">Capture d\'écran pour LED ambiante</string>
     <string name="dual_channel_screen_capture_description">Échantillonne les couleurs de l\'écran pour l\'éclairage ambiant</string>
 
@@ -460,7 +460,6 @@
     <string name="dual_detail_save_path_heading">CHEMIN DE SAUVEGARDE</string>
     <string name="dual_detail_save_path_reset">Réinitialiser à la valeur héritée</string>
     <string name="dual_detail_save_path_inherited">Valeur héritée</string>
-    <string name="dual_detail_save_path_inherited_hint">Définissez un chemin personnalisé depuis les paramètres du jeu sur l\'écran principal</string>
     <string name="dual_detail_save_path_current_override">Substitution actuelle</string>
 
     <string name="dual_detail_display_target_heading">ÉCRAN CIBLE</string>

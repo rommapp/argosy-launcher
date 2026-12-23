@@ -4,7 +4,7 @@
     <string name="setup_home_purpose">Argosy muss deine Start-App sein, um beide Bildschirme zu betreiben.</string>
     <string name="setup_home_body">Mach Argosy zu deiner Start-App, damit die Home-Taste es öffnet und beide Bildschirme zusammenarbeiten.</string>
     <string name="setup_home_body_set">Argosy ist deine Start-App.</string>
-    <string name="setup_home_decline_note">Ohne Start-App lädt und synchronisiert Argosy deine Spiele, betreibt aber den zweiten Bildschirm nicht. Spiele, die aus anderen Apps gestartet werden, synchronisieren Spielstände nur, wenn Secure Saves aus ist.</string>
+    <string name="setup_home_decline_note">Ohne Start-App lädt und synchronisiert Argosy deine Spiele, nutzt aber nur einen Bildschirm. Spiele, die aus anderen Apps gestartet werden, synchronisieren Spielstände nur, wenn Secure Saves aus ist.</string>
     <string name="setup_home_button_set">Als Start-App festlegen</string>
     <string name="setup_home_button_decline">Ohne Start-App nutzen</string>
     <string name="setup_home_button_next">Weiter</string>

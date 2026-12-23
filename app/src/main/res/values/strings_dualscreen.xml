@@ -13,11 +13,12 @@
 
     <!-- ===== Notification channels and foreground services ===== -->
 
-    <!-- Name of the system notification channel for the companion display, listed in Android's
-         own notification settings. Noun phrase naming the second screen. -->
-    <string name="dual_channel_secondary_display_name">Secondary Display</string>
+    <!-- Name of the system notification channel for the notice shown while Argosy runs on two
+         screens, listed in Android's own notification settings. Noun phrase, the name of the mode
+         that a switch in Settings turns on. -->
+    <string name="dual_channel_secondary_display_name">Dual-screen Mode</string>
     <!-- Description of that channel, shown under its name in Android's notification settings. -->
-    <string name="dual_channel_secondary_display_description">Shows game library on secondary display</string>
+    <string name="dual_channel_secondary_display_description">Keeps Argosy open on both screens</string>
     <!-- Name of the system notification channel for the screen sampling that drives the handheld's
          ambient LEDs, listed in Android's own notification settings. "LED" is the lamp on the
          device. -->
@@ -25,14 +26,14 @@
     <!-- Description of that channel, shown under its name in Android's notification settings. -->
     <string name="dual_channel_screen_capture_description">Samples screen colors for ambient lighting</string>
 
-    <!-- Body of the ongoing notification that keeps the companion display alive. Statement about
+    <!-- Body of the ongoing notification that keeps Argosy open on both screens. Statement about
          what the app is doing, not an instruction. -->
     <string name="dual_notification_guard_text">Dual display active</string>
     <!-- Body of the ongoing notification shown while the app reads the screen's colors to drive
          the ambient LEDs. Statement about what the app is doing. -->
     <string name="dual_notification_screen_capture_text">Sampling screen for ambient LEDs</string>
 
-    <!-- ===== Companion dashboard, shown on the second screen while a game runs ===== -->
+    <!-- ===== In-game dashboard, shown on the other screen while a game runs ===== -->
 
     <!-- Button on the in-game dashboard. Verb phrase: writes a save state for the running game. -->
     <string name="dual_companion_quick_action_save_state">Save State</string>
@@ -111,10 +112,10 @@
     <string name="dual_dashboard_latest_achievement">Latest achievement</string>
     <!-- Label over the progress bar before any achievement is earned. Noun, plural. -->
     <string name="dual_dashboard_achievements_label">Achievements</string>
-    <!-- Tab at the top of the second screen while a game runs. Noun: the summary panel with the
+    <!-- Tab at the top of the other screen while a game runs. Noun: the summary panel with the
          cover, clock and stats. -->
     <string name="dual_companion_panel_dashboard">Dashboard</string>
-    <!-- Tab at the top of the second screen while a game runs. Noun, plural: the panel listing
+    <!-- Tab at the top of the other screen while a game runs. Noun, plural: the panel listing
          every RetroAchievement for the running game. -->
     <string name="dual_companion_panel_achievements">Achievements</string>
     <!-- Heading over the earned half of that panel's list. Adjective describing the achievements
@@ -126,7 +127,7 @@
     <!-- Body of that panel when the running game has no achievements on record. Statement, not
          an error. -->
     <string name="dual_companion_achievements_empty">No achievements for this game</string>
-    <!-- Footer hint beside the shoulder buttons on the second screen while a game runs. Noun:
+    <!-- Footer hint beside the shoulder buttons on the other screen while a game runs. Noun:
          the shoulder buttons move between the tabs at the top. -->
     <string name="dual_companion_footer_switch_panel">Panel</string>
 
@@ -159,13 +160,13 @@
     <string name="dual_companion_app_bar_focus_description">Send input to a screen</string>
     <string name="dual_companion_app_bar_tools_description">Dock tools</string>
 
-    <!-- Heading of the sheet listing every installed app on the companion screen. Noun phrase. -->
+    <!-- Heading of the sheet listing every installed app on the other screen. Noun phrase. -->
     <string name="dual_companion_drawer_title">All Apps</string>
     <!-- Spoken description of the pin badge on an app already kept in the companion app bar.
          Adjective describing the app, not a command to pin it. -->
     <string name="dual_companion_drawer_pinned_description">Pinned</string>
 
-    <!-- ===== Footer hints on the showcase screen ===== -->
+    <!-- ===== Footer hints on the presentation screen ===== -->
 
     <!-- Footer hint while the showcase mirrors game details. Noun: the shoulder buttons move
          between the detail screen's tabs. -->
@@ -316,7 +317,7 @@
     <!-- Footer hint in that state. Verb: leaves the current screen. -->
     <string name="dual_detail_hint_default_back">Back</string>
 
-    <!-- ===== Media panel on the companion screen ===== -->
+    <!-- ===== Media panel on the other screen ===== -->
 
     <!-- Footer hint on the media panel while a series is open. Noun: left and right change which
          season's episodes are listed. -->
@@ -413,7 +414,7 @@
         <item quantity="other">%d months ago</item>
     </plurals>
 
-    <!-- Shown on the showcase screen while the other screen has nothing focused. Instruction
+    <!-- Shown on the presentation screen while the other screen has nothing focused. Instruction
          addressed to the user. -->
     <string name="dual_home_showcase_no_selection">Select a game</string>
 
@@ -447,10 +448,10 @@
     <!-- Time spent across a collection, a whole number of hours. %1$d is hours. -->
     <string name="dual_collection_play_time_hours">%1$dh total</string>
 
-    <!-- ===== Home rows on the companion screen ===== -->
+    <!-- ===== Home rows on the other screen ===== -->
 
     <!-- Name of the row of games the user stopped part way through. Verb phrase addressed to the
-         user, drawn on the showcase screen. -->
+         user, drawn on the presentation screen. -->
     <string name="dual_home_section_recent_title">Continue Playing</string>
     <!-- The same row's name on the breadcrumb strip, where space is short. Shortened verb. -->
     <string name="dual_home_section_recent_short">Continue</string>
@@ -497,7 +498,7 @@
     <!-- Row in that menu, for a game already hidden. Verb: puts it back in the visible list. -->
     <string name="dual_library_menu_show">Show</string>
 
-    <!-- ===== Menu over a film or series on the companion screen ===== -->
+    <!-- ===== Menu over a film or series on the other screen ===== -->
 
     <!-- Row in that menu. Verb phrase: opens the page describing the title. -->
     <string name="dual_media_menu_open_info">Open Media Info</string>
@@ -542,7 +543,7 @@
          marks set it apart from the sentence. -->
     <string name="dual_filter_search_active">Filtering by: \"%1$s\"</string>
 
-    <!-- ===== Collection list on the companion screen ===== -->
+    <!-- ===== Collection list on the other screen ===== -->
 
     <!-- Heading over the collections the user made. Noun phrase, drawn in caps in English. -->
     <string name="dual_collections_header_user">MY COLLECTIONS</string>
@@ -585,7 +586,7 @@
          %2$d how many things it holds. -->
     <string name="dual_home_carousel_header">%1$s (%2$d)</string>
 
-    <!-- ===== Curated grid tiles on the companion screen ===== -->
+    <!-- ===== Curated grid tiles on the other screen ===== -->
 
     <!-- Drawn on a tile whose game is no longer in the library. Adjective phrase describing the
          game, not a command to find it. -->
@@ -660,7 +661,7 @@
          short for "application". -->
     <string name="dual_tile_picker_app_other">App</string>
 
-    <!-- ===== Prompt offered when a download finishes on the companion screen ===== -->
+    <!-- ===== Prompt offered when a download finishes on the other screen ===== -->
 
     <!-- Title of that prompt, asking whether the game should get a tile on the curated grid. -->
     <string name="dual_home_tile_add_title">Add to home grid?</string>
@@ -681,7 +682,7 @@
          in caps in English. -->
     <string name="dual_home_media_menu_header">MEDIA</string>
 
-    <!-- ===== Game detail on the companion screen ===== -->
+    <!-- ===== Game detail on the other screen ===== -->
 
     <!-- Tab of the companion game detail screen, listing the game's cloud saves. Noun, plural,
          drawn in caps in English. -->
@@ -924,9 +925,6 @@
     <string name="dual_detail_save_path_reset">Reset to Inherited Default</string>
     <!-- The same row while the game has no override. Noun phrase naming the folder in use. -->
     <string name="dual_detail_save_path_inherited">Inherited Default</string>
-    <!-- Second line under that row. Instruction addressed to the user. "Per-Game Settings" names a
-         section of the game's page on the handheld's own screen. -->
-    <string name="dual_detail_save_path_inherited_hint">Set a custom path from Per-Game Settings on the main screen</string>
     <!-- Second line under the row showing the game's own folder. Noun phrase describing that
          folder. -->
     <string name="dual_detail_save_path_current_override">Current override</string>

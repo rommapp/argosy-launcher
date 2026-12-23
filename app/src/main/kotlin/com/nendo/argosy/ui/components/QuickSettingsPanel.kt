@@ -359,7 +359,7 @@ private fun QuickSettingsItemRow(
 
         QuickSettingsItem.ScreenBrightness -> QuickSliderRow(
             icon = Icons.Default.SettingsBrightness,
-            label = brightnessLabel(state, physicalPrimary = true),
+            label = quickBrightnessLabel(LocalContext.current, state, item),
             valueText = quickPercentLabel(state.screenBrightness),
             fraction = state.screenBrightness,
             isFocused = isFocused,
@@ -369,7 +369,7 @@ private fun QuickSettingsItemRow(
 
         QuickSettingsItem.SecondScreenBrightness -> QuickSliderRow(
             icon = Icons.Default.SettingsBrightness,
-            label = brightnessLabel(state, physicalPrimary = false),
+            label = quickBrightnessLabel(LocalContext.current, state, item),
             valueText = quickPercentLabel(state.secondaryBrightness ?: 0f),
             fraction = state.secondaryBrightness ?: 0f,
             isFocused = isFocused,
@@ -686,15 +686,6 @@ private fun QuickLimitRow(
         onFractionChange = onFractionChange,
         enabled = enabled,
         locked = limit.steps.size <= 1
-    )
-}
-
-@Composable
-private fun brightnessLabel(state: QuickSettingsState, physicalPrimary: Boolean): String {
-    if (!state.isDualScreenActive) return stringResource(R.string.ui_quick_settings_brightness)
-    val isMain = physicalPrimary != state.isRolesSwapped
-    return stringResource(
-        if (isMain) R.string.ui_quick_settings_brightness_main else R.string.ui_quick_settings_brightness_second
     )
 }
 

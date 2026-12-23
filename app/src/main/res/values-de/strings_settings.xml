@@ -399,15 +399,14 @@
     <string name="settings_displays_lid_sleep_subtitle">Versetzt das Gerät wieder in den Ruhezustand, wenn ein Tastendruck es bei geschlossenem Deckel aufweckt</string>
 
     <string name="settings_displays_dual_screen_title">Dual-Screen-Modus aktivieren</string>
-    <string name="settings_displays_dual_screen_subtitle_unsupported">Dieses System erlaubt keine Companion-App auf dem zweiten Bildschirm; zum erneuten Versuch aus- und wieder einschalten</string>
+    <string name="settings_displays_dual_screen_subtitle_unsupported">Auf diesem Gerät kann Argosy nicht auf beiden Bildschirmen laufen. Zum erneuten Versuch aus- und wieder einschalten.</string>
 
     <string name="settings_displays_display_roles_title">Steuerbildschirm</string>
     <string name="settings_displays_display_roles_subtitle">Der Bildschirm, auf dem Menüs erscheinen; der andere zeigt, was du gerade ansiehst</string>
     <string name="settings_displays_match_screen_size_title">Spielbildschirme gleich groß</string>
     <string name="settings_displays_match_screen_size_subtitle">DS-Bildschirme erscheinen gleich groß und treffen sich am Scharnier</string>
     <string name="settings_displays_display_roles_auto">Auto</string>
-    <string name="settings_displays_display_roles_standard">Begleitbildschirm</string>
-    <string name="settings_displays_display_roles_swapped">Hauptbildschirm</string>
+    <string name="settings_displays_display_roles_screen">Bildschirm %1$d</string>
     <string name="settings_displays_navigation_menu_title">Navigationsmenü</string>
     <string name="settings_displays_navigation_menu_subtitle">Der Bildschirm, auf dem das Menü erscheint. Der Controller steuert weiter den Steuerbildschirm.</string>
     <string name="settings_displays_navigation_menu_control">Steuerbildschirm</string>
@@ -454,8 +453,8 @@
     <string name="settings_launch_targets_use_default_screen">Standard verwenden (Bildschirm %1$d)</string>
     <string name="settings_launch_targets_option_role">%1$s (Bildschirm %2$d)</string>
     <string name="settings_launch_targets_option_screen">Bildschirm %1$d (%2$s)</string>
-    <string name="settings_displays_second_screen_title">Zweiter Bildschirm</string>
-    <string name="settings_displays_second_screen_subtitle">Wie der andere Bildschirm das gewählte Spiel zeigt</string>
+    <string name="settings_displays_presentation_screen_title">Präsentationsbildschirm</string>
+    <string name="settings_displays_presentation_screen_subtitle">Wie der andere Bildschirm das gewählte Spiel zeigt</string>
     <string name="settings_interface_section_general">Allgemein</string>
     <string name="settings_interface_section_home_app">Startbildschirm-App</string>
     <string name="settings_interface_section_status_bar">Statusleiste</string>
@@ -491,9 +490,9 @@
     <string name="settings_screens_intro">Jeder Bildschirm wird dort gezeichnet, wo er am Gerät sitzt. Wähle einen aus, um seine Aufgabe zu ändern.</string>
     <string name="settings_screens_role_modal_title">Bildschirm %1$d</string>
     <string name="settings_screens_role_current">Aktuell</string>
-    <string name="settings_screens_role_primary">Primär</string>
+    <string name="settings_screens_role_primary">Steuerung</string>
     <string name="settings_screens_role_primary_detail">Menüs öffnen hier und der Controller steuert ihn</string>
-    <string name="settings_screens_role_presentation">Anzeige</string>
+    <string name="settings_screens_role_presentation">Präsentation</string>
     <string name="settings_screens_role_presentation_detail">Zeigt ohne Bedienelemente, was du gerade ansiehst</string>
     <string name="settings_screens_role_app_target">App-Bildschirm</string>
     <string name="settings_screens_role_app_target_detail">Hierher gesendete Spiele und Apps öffnen hier, ohne Launcher</string>
@@ -895,7 +894,7 @@
     <string name="settings_backdrop_section_layers">Ebenen</string>
 
     <string name="settings_backdrop_enabled_title">Hintergrundmuster</string>
-    <string name="settings_backdrop_enabled_subtitle">Hinter Menüs und dem Begleitbildschirm gezeichnet</string>
+    <string name="settings_backdrop_enabled_subtitle">Wird hinter allen Ansichten gezeichnet</string>
 
     <string name="settings_backdrop_preset_title">Muster</string>
     <string name="settings_backdrop_preset_dots">Punkte</string>
@@ -1866,8 +1865,8 @@
     <string name="settings_platform_performance_profile_unavailable">Auf diesem Gerät nicht nutzbar</string>
     <string name="settings_platform_display_target_default">Standard</string>
     <string name="settings_platform_display_target_default_resolved">Standard (%1$s)</string>
-    <string name="settings_platform_display_target_presentation">Anzeigebildschirm</string>
-    <string name="settings_platform_display_target_primary">Primärbildschirm</string>
+    <string name="settings_platform_display_target_presentation">Präsentationsbildschirm</string>
+    <string name="settings_platform_display_target_primary">Steuerbildschirm</string>
     <string name="settings_platform_display_target_app_screen">App-Bildschirm</string>
     <string name="settings_platform_legacy_mode_title">Legacy-Modus</string>
     <string name="settings_platform_legacy_mode_subtitle">file://-URI für Drastic verwenden</string>
@@ -3129,8 +3128,9 @@
     <string name="settings_search_label_about_changelog">Änderungsprotokoll</string>
     <string name="settings_search_crumb_home_screen">Startbildschirm</string>
     <string name="settings_search_crumb_presentation">Darstellung</string>
-    <string name="settings_search_crumb_second_screen">Zweiter Bildschirm</string>
+    <string name="settings_search_crumb_presentation_screen">Präsentationsbildschirm</string>
     <string name="settings_search_keywords_presentation">Darstellung, Präsentation</string>
+    <string name="settings_search_keywords_presentation_screen">Zweiter Bildschirm, Darstellung</string>
     <string name="settings_search_crumb_library_view">Bibliothek</string>
     <string name="settings_search_crumb_controller">Controller</string>
     <string name="settings_search_crumb_navigation">Navigation</string>

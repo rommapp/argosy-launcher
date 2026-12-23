@@ -51,9 +51,9 @@
     <string name="about_tools_display_kind_built_in">內建</string>
     <string name="about_tools_display_kind_external">外接</string>
     <string name="about_tools_display_kind_virtual">虛擬</string>
-    <string name="about_tools_display_role_primary">選單</string>
+    <string name="about_tools_display_role_primary">操作</string>
     <string name="about_tools_display_role_presentation">展示</string>
-    <string name="about_tools_display_role_app_target">遊戲和應用程式</string>
+    <string name="about_tools_display_role_app_target">應用程式</string>
     <string name="about_tools_display_role_off">關閉</string>
     <string name="about_tools_display_role_none">無</string>
     <string name="about_tools_display_close">關閉</string>

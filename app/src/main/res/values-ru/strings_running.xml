@@ -7,7 +7,7 @@
     <string name="running_row_screen">Экран %1$d</string>
     <string name="running_menu_switch_to">Перейти</string>
     <string name="running_menu_close">Закрыть</string>
-    <string name="running_menu_move_to_display">Перенести на дисплей %1$d</string>
+    <string name="running_menu_move_to_display">Перенести на экран %1$d</string>
     <string name="running_hint_close">Закрыть</string>
     <string name="running_hint_close_all">Закрыть все</string>
     <string name="running_confirm_close_title">Закрыть %1$s?</string>

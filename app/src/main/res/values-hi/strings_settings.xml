@@ -389,15 +389,14 @@
     <string name="settings_displays_lid_sleep_subtitle">ढक्कन बंद रहते बटन दबने से डिवाइस जागे तो उसे फिर से सुला देता है</string>
 
     <string name="settings_displays_dual_screen_title">डुअल-स्क्रीन मोड चालू करें</string>
-    <string name="settings_displays_dual_screen_subtitle_unsupported">यह सिस्टम सेकेंडरी डिस्प्ले पर कम्पैनियन ऐप की अनुमति नहीं देता; फिर से कोशिश करने के लिए बंद करके चालू करें</string>
+    <string name="settings_displays_dual_screen_subtitle_unsupported">यह डिवाइस Argosy को दोनों स्क्रीन पर चलने नहीं देता। फिर से कोशिश करने के लिए इसे बंद करके चालू करें।</string>
 
     <string name="settings_displays_display_roles_title">कंट्रोल स्क्रीन</string>
     <string name="settings_displays_display_roles_subtitle">वह स्क्रीन जिस पर मेन्यू खुलते हैं; दूसरी वह दिखाती है जो आप देख रहे हैं</string>
     <string name="settings_displays_match_screen_size_title">गेम स्क्रीन का आकार मिलाएँ</string>
     <string name="settings_displays_match_screen_size_subtitle">DS की स्क्रीनें एक ही आकार में दिखती हैं और कब्ज़े पर मिलती हैं</string>
     <string name="settings_displays_display_roles_auto">ऑटो</string>
-    <string name="settings_displays_display_roles_standard">कम्पैनियन स्क्रीन</string>
-    <string name="settings_displays_display_roles_swapped">मुख्य स्क्रीन</string>
+    <string name="settings_displays_display_roles_screen">स्क्रीन %1$d</string>
     <string name="settings_displays_navigation_menu_title">नेविगेशन मेन्यू</string>
     <string name="settings_displays_navigation_menu_subtitle">वह स्क्रीन जिस पर मेन्यू खुलता है। कंट्रोलर कंट्रोल स्क्रीन को ही चलाता रहता है।</string>
     <string name="settings_displays_navigation_menu_control">कंट्रोल स्क्रीन</string>
@@ -444,8 +443,8 @@
     <string name="settings_launch_targets_use_default_screen">डिफ़ॉल्ट उपयोग करें (स्क्रीन %1$d)</string>
     <string name="settings_launch_targets_option_role">%1$s (स्क्रीन %2$d)</string>
     <string name="settings_launch_targets_option_screen">स्क्रीन %1$d (%2$s)</string>
-    <string name="settings_displays_second_screen_title">दूसरी स्क्रीन</string>
-    <string name="settings_displays_second_screen_subtitle">दूसरी स्क्रीन चुने गए गेम को कैसे दिखाए</string>
+    <string name="settings_displays_presentation_screen_title">प्रेज़ेंटेशन स्क्रीन</string>
+    <string name="settings_displays_presentation_screen_subtitle">दूसरी स्क्रीन चुने गए गेम को कैसे दिखाए</string>
     <string name="settings_interface_section_general">सामान्य</string>
     <string name="settings_interface_section_home_app">होम ऐप</string>
     <string name="settings_interface_section_status_bar">स्टेटस बार</string>
@@ -481,9 +480,9 @@
     <string name="settings_screens_intro">हर स्क्रीन वहीं दिखाई गई है जहाँ वह डिवाइस पर है। उसका काम बदलने के लिए एक चुनें।</string>
     <string name="settings_screens_role_modal_title">स्क्रीन %1$d</string>
     <string name="settings_screens_role_current">मौजूदा</string>
-    <string name="settings_screens_role_primary">प्राथमिक</string>
+    <string name="settings_screens_role_primary">कंट्रोल</string>
     <string name="settings_screens_role_primary_detail">मेन्यू यहीं खुलते हैं और कंट्रोलर इसे चलाता है</string>
-    <string name="settings_screens_role_presentation">प्रस्तुति</string>
+    <string name="settings_screens_role_presentation">प्रेज़ेंटेशन</string>
     <string name="settings_screens_role_presentation_detail">आप जो देख रहे हैं वह दिखाती है, बिना नियंत्रण के</string>
     <string name="settings_screens_role_app_target">ऐप स्क्रीन</string>
     <string name="settings_screens_role_app_target_detail">यहाँ भेजे गए गेम और ऐप यहीं खुलते हैं, बिना लॉन्चर के</string>
@@ -885,7 +884,7 @@
     <string name="settings_backdrop_section_layers">लेयर</string>
 
     <string name="settings_backdrop_enabled_title">बैकड्रॉप</string>
-    <string name="settings_backdrop_enabled_subtitle">मेनू और कम्पैनियन स्क्रीन के पीछे दिखता है</string>
+    <string name="settings_backdrop_enabled_subtitle">हर स्क्रीन के पीछे दिखता है</string>
 
     <string name="settings_backdrop_preset_title">पैटर्न</string>
     <string name="settings_backdrop_preset_dots">डॉट्स</string>
@@ -1856,8 +1855,8 @@
     <string name="settings_platform_performance_profile_unavailable">इस डिवाइस पर उपलब्ध नहीं</string>
     <string name="settings_platform_display_target_default">डिफ़ॉल्ट</string>
     <string name="settings_platform_display_target_default_resolved">डिफ़ॉल्ट (%1$s)</string>
-    <string name="settings_platform_display_target_presentation">प्रस्तुति स्क्रीन</string>
-    <string name="settings_platform_display_target_primary">प्राथमिक स्क्रीन</string>
+    <string name="settings_platform_display_target_presentation">प्रेज़ेंटेशन स्क्रीन</string>
+    <string name="settings_platform_display_target_primary">कंट्रोल स्क्रीन</string>
     <string name="settings_platform_display_target_app_screen">ऐप स्क्रीन</string>
     <string name="settings_platform_legacy_mode_title">लेगेसी मोड</string>
     <string name="settings_platform_legacy_mode_subtitle">Drastic के लिए file:// URI उपयोग करें</string>
@@ -3120,8 +3119,9 @@
     <string name="settings_search_label_about_changelog">चेंजलॉग</string>
     <string name="settings_search_crumb_home_screen">होम स्क्रीन</string>
     <string name="settings_search_crumb_presentation">प्रस्तुति</string>
-    <string name="settings_search_crumb_second_screen">दूसरी स्क्रीन</string>
+    <string name="settings_search_crumb_presentation_screen">प्रेज़ेंटेशन स्क्रीन</string>
     <string name="settings_search_keywords_presentation">प्रस्तुति</string>
+    <string name="settings_search_keywords_presentation_screen">दूसरी स्क्रीन, प्रस्तुति</string>
     <string name="settings_search_crumb_library_view">लाइब्रेरी</string>
     <string name="settings_search_crumb_controller">कंट्रोलर</string>
     <string name="settings_search_crumb_navigation">नेविगेशन</string>

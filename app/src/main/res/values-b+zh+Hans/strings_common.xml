@@ -634,8 +634,7 @@
     <string name="ui_quick_settings_quaypass">QuayPass</string>
     <string name="ui_quick_settings_volume">音量</string>
     <string name="ui_quick_settings_brightness">亮度</string>
-    <string name="ui_quick_settings_brightness_main">主屏幕</string>
-    <string name="ui_quick_settings_brightness_second">副屏幕</string>
+    <string name="ui_quick_settings_brightness_screen">屏幕 %1$d</string>
     <string name="ui_quick_settings_off">关</string>
     <string name="ui_quick_settings_percent">%1$d%%</string>    <string name="ui_quick_settings_page_performance">性能</string>
     <string name="ui_quick_settings_page_friends">好友</string>

@@ -1478,12 +1478,9 @@
     <string name="ui_quick_settings_volume">Volume</string>
     <!-- Label beside the screen brightness slider on a device with one screen. Noun. -->
     <string name="ui_quick_settings_brightness">Brightness</string>
-    <!-- Label of the brightness slider for the screen that shows the launcher, on a device
-         with two screens. Noun phrase. -->
-    <string name="ui_quick_settings_brightness_main">Main screen</string>
-    <!-- Label of the brightness slider for the other screen, on a device with two screens.
-         Noun phrase. -->
-    <string name="ui_quick_settings_brightness_second">Second screen</string>
+    <!-- Label of one screen's brightness slider on a device with two screens. %1$d is the
+         screen's number, as on the Screen Layout map. -->
+    <string name="ui_quick_settings_brightness_screen">Screen %1$d</string>
     <!-- Value shown on a switched slider while the setting is turned off. Adjective. -->
     <string name="ui_quick_settings_off">Off</string>
     <!-- A slider value as a percentage, for example "40%". %1$d is the number. -->
@@ -2551,21 +2548,21 @@
     <string name="ui_netplay_invite_reason_game_not_local">Local game not found</string>
     <!-- Reason under that heading: the game refused to start. -->
     <string name="ui_netplay_invite_reason_launch_failed">Couldn\'t launch game</string>
-    <!-- Footer hint on the companion display's file picker. Noun: the shoulder buttons move
+    <!-- Footer hint on the presentation screen's file picker. Noun: the shoulder buttons move
          between its tabs. -->
     <string name="ui_dual_file_picker_hint_tab">Tab</string>
-    <!-- Footer hint on the companion display's file picker. Verb: takes the row under the
+    <!-- Footer hint on the presentation screen's file picker. Verb: takes the row under the
          cursor. -->
     <string name="ui_dual_file_picker_hint_select">Select</string>
-    <!-- Footer hint on the companion display's file picker. Verb: leaves it. -->
+    <!-- Footer hint on the presentation screen's file picker. Verb: leaves it. -->
     <string name="ui_dual_file_picker_hint_back">Back</string>
-    <!-- Footer hint on the companion display's collection showcase. Verb: the directions move
+    <!-- Footer hint on the presentation screen's collection showcase. Verb: the directions move
          between collections. -->
     <string name="ui_dual_collections_hint_navigate">Navigate</string>
-    <!-- Footer hint on the companion display's collection showcase. Verb: opens the collection
+    <!-- Footer hint on the presentation screen's collection showcase. Verb: opens the collection
          under the cursor. -->
     <string name="ui_dual_collections_hint_open">Open</string>
-    <!-- Footer hint on the companion display's collection showcase. Verb: leaves it. -->
+    <!-- Footer hint on the presentation screen's collection showcase. Verb: leaves it. -->
     <string name="ui_dual_collections_hint_back">Back</string>
 
     <!-- Transient notifications (ui/notification) -->

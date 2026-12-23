@@ -3,8 +3,8 @@
 
     <!-- ===== Notification channels and foreground services ===== -->
 
-    <string name="dual_channel_secondary_display_name">सेकेंडरी डिस्प्ले</string>
-    <string name="dual_channel_secondary_display_description">सेकेंडरी डिस्प्ले पर गेम लाइब्रेरी दिखाता है</string>
+    <string name="dual_channel_secondary_display_name">डुअल-स्क्रीन मोड</string>
+    <string name="dual_channel_secondary_display_description">Argosy को दोनों स्क्रीन पर खुला रखता है</string>
     <string name="dual_channel_screen_capture_name">एम्बिएंट LED स्क्रीन कैप्चर</string>
     <string name="dual_channel_screen_capture_description">एम्बिएंट लाइटिंग के लिए स्क्रीन के रंग सैंपल करता है</string>
 
@@ -451,7 +451,6 @@
     <string name="dual_detail_save_path_heading">सेव पाथ</string>
     <string name="dual_detail_save_path_reset">इनहेरिटेड डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="dual_detail_save_path_inherited">इनहेरिटेड डिफ़ॉल्ट</string>
-    <string name="dual_detail_save_path_inherited_hint">मुख्य स्क्रीन पर पर-गेम सेटिंग्स से कस्टम पाथ सेट करें</string>
     <string name="dual_detail_save_path_current_override">मौजूदा ओवरराइड</string>
 
     <string name="dual_detail_display_target_heading">डिस्प्ले टार्गेट</string>

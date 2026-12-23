@@ -124,7 +124,7 @@
     <string name="settings_shell_header_game_buttons">BOUTONS DE LA MANETTE</string>
     <string name="settings_shell_header_home_screen">ÉCRAN D\'ACCUEIL</string>
     <string name="settings_shell_header_presentation">PRÉSENTATION</string>
-    <string name="settings_shell_header_second_screen">SECOND ÉCRAN</string>
+    <string name="settings_shell_header_presentation_screen">ÉCRAN DE PRÉSENTATION</string>
     <string name="settings_shell_header_library_view">BIBLIOTHÈQUE</string>
     <string name="settings_shell_header_displays">ÉCRANS</string>
     <string name="settings_shell_header_screens">DISPOSITION DES ÉCRANS</string>

@@ -181,5 +181,5 @@
     <string name="library_apps_launch_failed">無法開啟應用程式</string>
     <string name="library_quickmenu_resume_game">繼續遊戲</string>
     <string name="library_quickmenu_close_game">關閉遊戲</string>
-    <string name="library_quickmenu_move_to_display">移至顯示器 %1$d</string>
+    <string name="library_quickmenu_move_to_display">移至螢幕 %1$d</string>
 </resources>

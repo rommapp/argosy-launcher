@@ -35,6 +35,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -130,7 +131,7 @@ class SettingsSearchRegistryTest {
     private val dualScreen = SettingsUiState(display = DisplayState(dualScreenEnabled = true, hasSecondaryDisplay = true))
 
     @Test
-    fun `the presentation and second screen pages show their new paths and open under them`() {
+    fun `the presentation and presentation screen pages show their new paths and open under them`() {
         class Moved(
             val section: SettingsSection,
             val parent: SettingsSection,
@@ -161,7 +162,7 @@ class SettingsSearchRegistryTest {
             ) { it.navigateToControllerGrip() },
             Moved(
                 SettingsSection.PRESENTATION, SettingsSection.DISPLAYS, displaysSettings, "presentation",
-                listOf(displays, R.string.settings_search_crumb_second_screen)
+                listOf(displays, R.string.settings_search_crumb_presentation_screen)
             ) { it.navigateToPresentation() }
         ).forEach { moved ->
             val source = settingsSearchSource(moved.section) as SettingsSearchSource.Rows<*, *>
@@ -190,15 +191,38 @@ class SettingsSearchRegistryTest {
     }
 
     @Test
-    fun `presentation finds its three pages, and the second screen page while it can be opened`() {
-        fun found(state: SettingsUiState) = buildSettingsSearchIndex(state)
-            .filter { DisplayText.Res(R.string.settings_search_keywords_presentation) in it.keywords }
-            .map { it.target }
+    fun `presentation finds its three pages, and the presentation screen page while it can be opened`() {
+        fun found(state: SettingsUiState) = searchInEnglish(state, "presentation").map { it.entry.target }
         val pages = listOf("homeScreen", "libraryView", "boxArt")
             .map { SettingsSearchTarget.Row(SettingsSection.PRESENTATION_PAGES, it) }
+        val link = SettingsSearchTarget.Row(SettingsSection.DISPLAYS, "presentation")
 
-        assertEquals(pages, found(SettingsUiState()))
-        assertEquals(pages + SettingsSearchTarget.Row(SettingsSection.DISPLAYS, "presentation"), found(dualScreen))
+        assertTrue(found(SettingsUiState()).containsAll(pages))
+        assertFalse(link in found(SettingsUiState()))
+        assertTrue(found(dualScreen).containsAll(pages + link))
+    }
+
+    @Test
+    fun `second screen still finds the presentation screen link`() {
+        val link = searchInEnglish(dualScreen, "second screen").single()
+
+        assertEquals(SettingsSearchTarget.Row(SettingsSection.DISPLAYS, "presentation"), link.entry.target)
+        assertEquals(DisplayText.Res(R.string.settings_displays_presentation_screen_title), link.entry.label)
+    }
+
+    private fun searchInEnglish(state: SettingsUiState, query: String): List<SettingsSearchResult> {
+        val source = listOf(File("src/main/res/values"), File("app/src/main/res/values"))
+            .first { it.isDirectory }
+            .resolve("strings_settings.xml")
+            .readText()
+        val texts = Regex("""<string name="([^"]+)">([^<]*)</string>""").findAll(source)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        val names = R.string::class.java.fields
+            .filter { it.type == Int::class.javaPrimitiveType }
+            .associate { it.getInt(null) to it.name }
+        return matchSettingsSearch(buildSettingsSearchIndex(state), query) { text ->
+            (text as? DisplayText.Res)?.let { texts[names[it.resId]] }.orEmpty()
+        }
     }
 
     @Test

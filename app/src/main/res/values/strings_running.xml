@@ -25,9 +25,9 @@
     <string name="running_menu_switch_to">Switch To</string>
     <!-- Context menu entry that stops the app. Verb: to close an app. -->
     <string name="running_menu_close">Close</string>
-    <!-- Context menu entry that carries the app to another display, on a device with more than
-         one. %1$d is the number drawn on that display. Verb: to move. -->
-    <string name="running_menu_move_to_display">Move to Display %1$d</string>
+    <!-- Context menu entry that carries the app to another screen, on a device with more than
+         one. %1$d is the number drawn on that screen. Verb: to move. -->
+    <string name="running_menu_move_to_display">Move to Screen %1$d</string>
 
     <!-- Corner hint for the button that stops the focused app. Verb: to close an app. -->
     <string name="running_hint_close">Close</string>

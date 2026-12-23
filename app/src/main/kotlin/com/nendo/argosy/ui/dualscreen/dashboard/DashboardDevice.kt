@@ -1,12 +1,13 @@
 package com.nendo.argosy.ui.dualscreen.dashboard
 
-import android.view.Display
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.hardware.BrightnessController
+import com.nendo.argosy.hardware.DeviceScreens
 import com.nendo.argosy.hardware.VolumeController
+import com.nendo.argosy.hardware.deviceScreensOf
 import com.nendo.argosy.ui.components.DeviceLevelSource
 import com.nendo.argosy.ui.components.DeviceLevelTarget
 import com.nendo.argosy.ui.components.DeviceLevels
@@ -23,10 +24,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
-internal data class DeviceScreens(val primary: Int = 1, val secondary: Int? = null) {
-    val levelTargets: List<DeviceLevelTarget>
-        get() = if (secondary != null) DeviceLevelTarget.entries else DeviceLevelTarget.PRIMARY
-}
+internal val DeviceScreens.levelTargets: List<DeviceLevelTarget>
+    get() = if (secondary != null) DeviceLevelTarget.entries else DeviceLevelTarget.PRIMARY
 
 internal data class DeviceCard(
     val screenNumber: Int,
@@ -63,12 +62,7 @@ internal class DashboardDevice(
         levels.refresh(found.levelTargets)
     }
 
-    private fun readScreens(): DeviceScreens {
-        val attached = screenCatalog.attachedScreens()
-        val primary = attached.firstOrNull { it.displayId == Display.DEFAULT_DISPLAY }
-        val secondary = attached.firstOrNull { it.builtIn && it.displayId != Display.DEFAULT_DISPLAY }
-        return DeviceScreens(primary = primary?.number ?: 1, secondary = secondary?.number)
-    }
+    private fun readScreens(): DeviceScreens = deviceScreensOf(screenCatalog.attachedScreens())
 }
 
 @EntryPoint

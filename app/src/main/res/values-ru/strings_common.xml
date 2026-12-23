@@ -682,8 +682,7 @@
     <string name="ui_quick_settings_quaypass">QuayPass</string>
     <string name="ui_quick_settings_volume">Громкость</string>
     <string name="ui_quick_settings_brightness">Яркость</string>
-    <string name="ui_quick_settings_brightness_main">Основной экран</string>
-    <string name="ui_quick_settings_brightness_second">Второй экран</string>
+    <string name="ui_quick_settings_brightness_screen">Экран %1$d</string>
     <string name="ui_quick_settings_off">Выкл.</string>
     <string name="ui_quick_settings_percent">%1$d%%</string>    <string name="ui_quick_settings_page_performance">Производительность</string>
     <string name="ui_quick_settings_page_friends">Друзья</string>

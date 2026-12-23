@@ -11,7 +11,7 @@
     <string name="setup_home_body_set">Argosy is your home app.</string>
     <!-- Explains what declining the home role means. "Secure Saves" is the name of an Argosy
          setting; keep it as a name. -->
-    <string name="setup_home_decline_note">Without Home, Argosy downloads and syncs your games but does not run the second screen. Games started from other apps sync saves only when Secure Saves is off.</string>
+    <string name="setup_home_decline_note">Without Home, Argosy downloads and syncs your games but uses only one screen. Games started from other apps sync saves only when Secure Saves is off.</string>
     <!-- Main button that asks Android to make Argosy the home app. Verb phrase. -->
     <string name="setup_home_button_set">Set as home app</string>
     <!-- Button that continues setup without making Argosy the home app. -->
@@ -38,11 +38,11 @@
     <string name="setup_screens_footer_hold_swap">Hold to swap screens</string>
     <!-- Row on the Screens page that swaps which screen shows menus. Verb phrase. -->
     <string name="setup_screens_swap_row">Swap screens</string>
-    <!-- Heading on the second screen while the Screens page is open. -->
+    <!-- Heading on the presentation screen while the Screens page is open. -->
     <string name="setup_screens_companion_title">Your two screens</string>
-    <!-- What the games screen shows, under its role name on the second screen. -->
+    <!-- What the games screen shows, under its role name on the presentation screen. -->
     <string name="setup_screens_companion_games_blurb">Box art, game info, achievements and media</string>
-    <!-- What the menus screen shows, under its role name on the second screen. -->
+    <!-- What the menus screen shows, under its role name on the presentation screen. -->
     <string name="setup_screens_companion_menus_blurb">Lists, settings and navigation</string>
 
     <!-- ===== Controller ===== -->
@@ -150,11 +150,11 @@
     <string name="setup_look_shape_square">Square</string>
     <string name="setup_look_more_in_settings">More themes, sounds, fonts and backdrops are in Settings.</string>
 
-    <!-- ===== Second screen during setup ===== -->
+    <!-- ===== Presentation screen during setup ===== -->
 
-    <!-- Shown on the second screen while setup runs on the other screen. -->
+    <!-- Shown on the presentation screen while setup runs on the other screen. -->
     <string name="setup_companion_brand">Setup runs on the other screen.</string>
-    <!-- Second-screen summary of the platform picker: how many platforms will sync out of all on
+    <!-- Presentation screen summary of the platform picker: how many platforms will sync out of all on
          the server. %1$d is the selected count, %2$d the total. The plural follows the total. -->
     <plurals name="setup_companion_platforms_selected">
         <item quantity="one">%1$d of %2$d platform selected</item>

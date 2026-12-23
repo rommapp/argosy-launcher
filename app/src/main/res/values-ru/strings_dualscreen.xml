@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="dual_channel_secondary_display_name">Дополнительный экран</string>
-    <string name="dual_channel_secondary_display_description">Показывает библиотеку игр на дополнительном экране</string>
+    <string name="dual_channel_secondary_display_name">Режим двух экранов</string>
+    <string name="dual_channel_secondary_display_description">Держит Argosy открытым на обоих экранах</string>
     <string name="dual_channel_screen_capture_name">Захват экрана для LED-подсветки</string>
     <string name="dual_channel_screen_capture_description">Считывает цвета экрана для фоновой подсветки</string>
 
@@ -435,7 +435,6 @@
     <string name="dual_detail_save_path_heading">ПУТЬ СОХРАНЕНИЯ</string>
     <string name="dual_detail_save_path_reset">Сбросить к унаследованному</string>
     <string name="dual_detail_save_path_inherited">Унаследованный путь</string>
-    <string name="dual_detail_save_path_inherited_hint">Задайте свой путь в настройках игры на главном экране</string>
     <string name="dual_detail_save_path_current_override">Текущее переопределение</string>
 
     <string name="dual_detail_display_target_heading">ЦЕЛЕВОЙ ЭКРАН</string>

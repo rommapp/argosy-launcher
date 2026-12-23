@@ -518,13 +518,11 @@ object ComponentDefaults {
 
     object MediaLibrary {
         const val edgeDp = 40
-        const val headerTopDp = 22
-        const val headerHeightDp = 40
-        const val tabsTopDp = 12
-        const val tabsWidthDp = 620
-        const val tabHeightDp = 40
+        const val compactMaxHeightDp = 760
         const val leadTopDp = 26
+        const val leadTopCompactDp = 14
         const val leadHeightDp = 150
+        const val leadHeightCompactDp = 128
         const val leadWidthDp = 560
         const val artHeightDp = 420
         const val artScrimStartRatio = 0.3f
@@ -534,8 +532,18 @@ object ComponentDefaults {
         const val artFadeStartRatio = 0.48f
         const val shelfCardWidthDp = 276
         const val shelfCardHeightDp = 155
+        const val shelfCardWidthCompactDp = 213
+        const val shelfCardHeightCompactDp = 120
         const val shelfGapDp = 14
         const val shelfHeaderHeightDp = 26
+    }
+
+    object PageTabs {
+        const val topDp = 16
+        const val heightDp = 38
+        const val paddingDp = 14
+        const val gapDp = 4
+        const val countGapDp = 8
     }
 
     object BoxArtBorder {
@@ -1636,11 +1644,6 @@ object ComponentDefaults {
         const val newBorderAlpha = 0.14f
         const val newDashDp = 4
         const val newIconGapDp = 14
-        const val stripTopDp = 16
-        const val tabHeightDp = 38
-        const val tabPaddingDp = 14
-        const val tabGapDp = 4
-        const val tabCountGapDp = 8
         const val shelvesTopDp = 18
         const val jumpListStartDp = 34
         const val jumpListWidthDp = 30

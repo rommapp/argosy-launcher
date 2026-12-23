@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.media.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,20 +13,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -37,6 +31,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
@@ -44,12 +40,8 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.boxArtFrame
-import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.media.MediaBackdropSettings
 import com.nendo.argosy.ui.screens.media.MediaItemUi
-import com.nendo.argosy.ui.screens.media.MediaLibraryTab
 import com.nendo.argosy.ui.screens.media.MediaShelfKind
 import com.nendo.argosy.ui.screens.media.MediaShelfUi
 import com.nendo.argosy.ui.screens.media.episodeLabel
@@ -67,89 +59,7 @@ import com.nendo.argosy.ui.util.scrollEdgeFade
 private const val FACT_SEPARATOR = " · "
 private val Tokens = ComponentDefaults.MediaLibrary
 
-/**
- * The media library's header: the screen title, the Search button, and the strip of tabs under
- * them. [focusedIndex] is the header stop that holds focus, counting the tabs and then Search, or
- * a negative number while focus is in the content.
- */
-@Composable
-fun MediaLibraryHeader(
-    tabs: List<MediaLibraryTab>,
-    selectedIndex: Int,
-    focusedIndex: Int,
-    onStop: (Int) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = Tokens.edgeDp.dp, end = Tokens.edgeDp.dp, top = Tokens.headerTopDp.dp),
-        verticalArrangement = Arrangement.spacedBy(Tokens.tabsTopDp.dp)
-    ) {
-        Row(
-            modifier = Modifier.height(Tokens.headerHeightDp.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.media_library_title),
-                style = type.screenTitle,
-                color = theme.textPrimary,
-                maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
-            ActionButton(
-                label = stringResource(R.string.media_library_header_search),
-                onClick = { onStop(tabs.size) },
-                focused = focusedIndex == tabs.size,
-                icon = Icons.Default.Search,
-                onArt = true
-            )
-        }
-        if (tabs.isNotEmpty()) {
-            val listState = rememberLazyListState()
-            FocusedScroll(listState = listState, focusedIndex = selectedIndex)
-            LazyRow(
-                state = listState,
-                modifier = Modifier
-                    .widthIn(max = Tokens.tabsWidthDp.dp)
-                    .height(Tokens.tabHeightDp.dp),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                itemsIndexed(tabs, key = { _, tab -> tab.key }) { index, tab ->
-                    val selected = index == selectedIndex
-                    val shape = RoundedCornerShape(Dimens.radiusControl)
-                    Box(
-                        modifier = Modifier
-                            .height(Tokens.tabHeightDp.dp)
-                            .clip(shape)
-                            .then(if (selected) Modifier.background(theme.surfaceRaised, shape) else Modifier)
-                            .argosyFocusIndicators(
-                                focused = index == focusedIndex,
-                                indicators = FocusIndicators.TabRow,
-                                shape = shape
-                            )
-                            .clickableNoFocus { onStop(index) }
-                            .padding(horizontal = Dimens.spacingLg),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = when (tab) {
-                                MediaLibraryTab.UpNext -> stringResource(R.string.media_library_tab_up_next)
-                                is MediaLibraryTab.Library -> tab.library.name
-                            },
-                            style = type.body.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold),
-                            color = if (selected) theme.textPrimary else theme.textFaint,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
+fun mediaLibraryIsCompact(height: Dp): Boolean = height < Tokens.compactMaxHeightDp.dp
 
 /**
  * The focused item's art across the top of a library view, fading into the backdrop on the leading
@@ -181,22 +91,30 @@ private val BottomArtFade = Brush.verticalGradient(
 
 /**
  * The focused item named above a library view: its show for an episode, its title, one line of
- * facts and two lines of overview.
+ * facts and two lines of overview. [compact] keeps only as much of the overview as a short screen
+ * has room for.
  */
 @Composable
-fun MediaLibraryLead(item: MediaItemUi?, modifier: Modifier = Modifier) {
+fun MediaLibraryLead(item: MediaItemUi?, modifier: Modifier = Modifier, compact: Boolean = false) {
     Column(
         modifier = modifier
-            .padding(start = Tokens.edgeDp.dp, top = Tokens.leadTopDp.dp)
+            .padding(start = Tokens.edgeDp.dp, top = (if (compact) Tokens.leadTopCompactDp else Tokens.leadTopDp).dp)
             .width(Tokens.leadWidthDp.dp)
-            .height(Tokens.leadHeightDp.dp)
+            .height((if (compact) Tokens.leadHeightCompactDp else Tokens.leadHeightDp).dp)
     ) {
-        if (item != null) MediaLeadText(item = item)
+        if (item != null) {
+            val overviewLines = when {
+                !compact -> 2
+                item.seriesId != null -> 0
+                else -> 1
+            }
+            MediaLeadText(item = item, overviewLines = overviewLines)
+        }
     }
 }
 
 @Composable
-private fun MediaLeadText(item: MediaItemUi) {
+private fun MediaLeadText(item: MediaItemUi, overviewLines: Int) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     Column {
@@ -228,12 +146,12 @@ private fun MediaLeadText(item: MediaItemUi) {
                 modifier = Modifier.padding(top = Dimens.spacingSm)
             )
         }
-        item.overview?.let { overview ->
+        item.overview?.takeIf { overviewLines > 0 }?.let { overview ->
             Text(
                 text = overview,
                 style = type.body,
                 color = theme.textSecondary,
-                maxLines = 2,
+                maxLines = overviewLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = Dimens.spacingSm)
             )
@@ -271,9 +189,15 @@ fun MediaUpNextShelves(
     focusedShelf: Int,
     onCardClick: (shelf: Int, index: Int) -> Unit,
     onCardLongClick: (shelf: Int, index: Int) -> Unit,
-    modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues()
+    contentPadding: PaddingValues,
+    compact: Boolean,
+    modifier: Modifier = Modifier
 ) {
+    val cardSize = if (compact) {
+        DpSize(Tokens.shelfCardWidthCompactDp.dp, Tokens.shelfCardHeightCompactDp.dp)
+    } else {
+        DpSize(Tokens.shelfCardWidthDp.dp, Tokens.shelfCardHeightDp.dp)
+    }
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = focusedShelf)
     LazyColumn(
@@ -287,6 +211,7 @@ fun MediaUpNextShelves(
         itemsIndexed(shelves, key = { _, shelf -> shelf.kind.name }) { index, shelf ->
             MediaShelf(
                 shelf = shelf,
+                cardSize = cardSize,
                 isFocused = index == focusedShelf,
                 onCardClick = { card -> onCardClick(index, card) },
                 onCardLongClick = { card -> onCardLongClick(index, card) }
@@ -298,6 +223,7 @@ fun MediaUpNextShelves(
 @Composable
 private fun MediaShelf(
     shelf: MediaShelfUi,
+    cardSize: DpSize,
     isFocused: Boolean,
     onCardClick: (Int) -> Unit,
     onCardLongClick: (Int) -> Unit
@@ -347,6 +273,7 @@ private fun MediaShelf(
             itemsIndexed(shelf.items, key = { _, item -> item.itemId }) { index, item ->
                 MediaShelfCard(
                     item = item,
+                    size = cardSize,
                     isFocused = isFocused && index == shelf.focusedIndex,
                     onClick = { onCardClick(index) },
                     onLongClick = { onCardLongClick(index) }
@@ -359,6 +286,7 @@ private fun MediaShelf(
 @Composable
 private fun MediaShelfCard(
     item: MediaItemUi,
+    size: DpSize,
     isFocused: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit
@@ -369,12 +297,12 @@ private fun MediaShelfCard(
     val episode = item.episodeLabel(context)
     Column(
         modifier = Modifier
-            .width(Tokens.shelfCardWidthDp.dp)
+            .width(size.width)
             .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
     ) {
         Box(
             modifier = Modifier
-                .size(width = Tokens.shelfCardWidthDp.dp, height = Tokens.shelfCardHeightDp.dp)
+                .size(size)
                 .boxArtFrame(isFocused = isFocused, background = SolidColor(theme.surfaceRaised))
         ) {
             AsyncImage(

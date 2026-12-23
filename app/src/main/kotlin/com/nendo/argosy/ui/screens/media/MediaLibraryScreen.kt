@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.media
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +35,7 @@ import com.nendo.argosy.ui.screens.media.components.MediaLibrarySkeleton
 import com.nendo.argosy.ui.screens.media.components.MediaPosterGrid
 import com.nendo.argosy.ui.screens.media.components.MediaSignedOutState
 import com.nendo.argosy.ui.screens.media.components.MediaUpNextShelves
+import com.nendo.argosy.ui.screens.media.components.mediaLibraryIsCompact
 import com.nendo.argosy.ui.screens.media.modals.MediaItemMenuHost
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -91,7 +93,8 @@ fun MediaLibraryScreen(
     val inContent = uiState.zone == MediaLibraryZone.CONTENT
     val focusedItem = uiState.focusedItem
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val compact = mediaLibraryIsCompact(maxHeight)
         MediaLibraryArt(imageUrl = focusedItem?.backdropUrl.orEmpty(), settings = backdropSettings)
         Column(modifier = Modifier.fillMaxSize()) {
             MediaLibraryHeader(
@@ -103,11 +106,12 @@ fun MediaLibraryScreen(
                     if (index == uiState.searchHeaderIndex) onOpenSearch()
                 }
             )
-            MediaLibraryLead(item = focusedItem)
+            MediaLibraryLead(item = focusedItem, compact = compact)
             Box(modifier = Modifier.fillMaxSize()) {
                 MediaLibraryContent(
                     uiState = uiState,
                     inContent = inContent,
+                    compact = compact,
                     viewModel = viewModel,
                     onPlay = playItem,
                     onItemSelect = onItemSelect
@@ -137,6 +141,7 @@ fun MediaLibraryScreen(
 private fun MediaLibraryContent(
     uiState: MediaLibraryUiState,
     inContent: Boolean,
+    compact: Boolean,
     viewModel: MediaLibraryViewModel,
     onPlay: (String) -> Unit,
     onItemSelect: (String) -> Unit
@@ -156,7 +161,8 @@ private fun MediaLibraryContent(
                 viewModel.focusShelfItem(shelf, index)
                 viewModel.openMenu()
             },
-            contentPadding = PaddingValues(bottom = bottomPadding)
+            contentPadding = PaddingValues(bottom = bottomPadding),
+            compact = compact
         )
         uiState.isLoading -> MediaLibrarySkeleton()
         uiState.errorMessage != null && uiState.items.isEmpty() ->

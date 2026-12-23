@@ -59,13 +59,14 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.CollectionCover
 import com.nendo.argosy.domain.model.CollectionSummary
-import com.nendo.argosy.ui.common.groupedCount
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.PageTab
+import com.nendo.argosy.ui.components.PageTabStrip
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.data.model.GameButtonAction
@@ -227,18 +228,12 @@ fun CollectionsScreen(
                     onClick = { viewModel.gameActions.openViewSettings() }
                 )
             }
-            CollectionsTabStrip(
-                tabs = uiState.tabs,
-                current = tab,
+            PageTabStrip(
+                tabs = uiState.tabs.map { PageTab(it.name, stringResource(it.labelRes), uiState.countOf(it)) },
+                selectedIndex = uiState.tabs.indexOf(tab),
                 focused = showsFocus && uiState.focus.onStrip && !uiState.focus.onViewButton,
-                countOf = uiState::countOf,
-                onSelect = viewModel::selectTab,
-                modifier = Modifier.padding(
-                    start = frame.headerInsetStartDp.dp,
-                    end = frame.headerInsetStartDp.dp,
-                    top = tokens.stripTopDp.dp,
-                    bottom = tokens.shelvesTopDp.dp
-                )
+                onSelect = { index -> uiState.tabs.getOrNull(index)?.let(viewModel::selectTab) },
+                modifier = Modifier.padding(bottom = tokens.shelvesTopDp.dp)
             )
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 when {
@@ -359,56 +354,6 @@ fun CollectionsScreen(
     }
 
     GameSetGameHosts(actions = viewModel.gameActions, hooks = gameHooks, layout = null)
-}
-
-@Composable
-private fun CollectionsTabStrip(
-    tabs: List<CollectionsTab>,
-    current: CollectionsTab,
-    focused: Boolean,
-    countOf: (CollectionsTab) -> Int,
-    onSelect: (CollectionsTab) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val tokens = ComponentDefaults.CollectionShelf
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    val restFill = theme.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(tokens.tabGapDp.dp)) {
-        tabs.forEach { tab ->
-            val isCurrent = tab == current
-            val isFocused = focused && isCurrent
-            Row(
-                modifier = Modifier
-                    .height(tokens.tabHeightDp.dp)
-                    .then(if (isCurrent && !isFocused) Modifier.background(restFill, shape) else Modifier)
-                    .argosyFocusIndicators(
-                        focused = isFocused,
-                        indicators = FocusIndicators.TabRow,
-                        shape = shape
-                    )
-                    .clip(shape)
-                    .clickableNoFocus { onSelect(tab) }
-                    .padding(horizontal = tokens.tabPaddingDp.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(tokens.tabCountGapDp.dp)
-            ) {
-                Text(
-                    text = stringResource(tab.labelRes),
-                    style = type.body.copy(fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold),
-                    color = if (isCurrent) theme.textPrimary else theme.textSecondary,
-                    maxLines = 1
-                )
-                Text(
-                    text = groupedCount(countOf(tab)),
-                    style = type.fact,
-                    color = if (isCurrent) theme.textSecondary else theme.textFaint,
-                    maxLines = 1
-                )
-            }
-        }
-    }
 }
 
 @Composable

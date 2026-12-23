@@ -40,6 +40,8 @@ import com.nendo.argosy.domain.model.MusicGrouping
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LetterJumpOverlay
+import com.nendo.argosy.ui.components.PageTab
+import com.nendo.argosy.ui.components.PageTabStrip
 import com.nendo.argosy.ui.components.ScreenBackdropLayer
 import com.nendo.argosy.ui.components.music.MusicPlaylistPermissionModal
 import com.nendo.argosy.ui.components.music.MusicPlaylistPickerDialogs
@@ -51,7 +53,6 @@ import com.nendo.argosy.ui.dualscreen.selectSwapModeState
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.ChoiceChip
 import com.nendo.argosy.ui.screens.home.homeColumnsSlotCount
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -293,10 +294,15 @@ private fun MusicColumnsPane(
 private fun MusicHeader(uiState: MusicUiState, onOpenSearch: () -> Unit, onOpenListening: () -> Unit) {
     val theme = LocalArgosyTheme.current
     val headerFocused = uiState.zone == MusicZone.HEADER
+    val frame = ComponentDefaults.GamesView
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingLg),
+            .padding(
+                start = frame.headerInsetStartDp.dp,
+                end = frame.headerInsetStartDp.dp,
+                top = frame.headerInsetTopDp.dp
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
@@ -325,22 +331,12 @@ private fun MusicHeader(uiState: MusicUiState, onOpenSearch: () -> Unit, onOpenL
 
 @Composable
 private fun MusicGroupingTabs(selected: MusicGrouping, focused: Boolean, onSelect: (MusicGrouping) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = Dimens.spacingLg, end = Dimens.spacingLg, top = Dimens.spacingSm),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        MusicGrouping.entries.forEach { grouping ->
-            ChoiceChip(
-                label = stringResource(grouping.labelRes),
-                selected = grouping == selected,
-                focused = focused && grouping == selected,
-                onClick = { onSelect(grouping) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
+    PageTabStrip(
+        tabs = MusicGrouping.entries.map { PageTab(it.name, stringResource(it.labelRes)) },
+        selectedIndex = selected.ordinal,
+        focused = focused,
+        onSelect = { index -> onSelect(MusicGrouping.entries[index]) }
+    )
 }
 
 @Composable
@@ -350,8 +346,8 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
     val column = uiState.focusedColumn ?: return
     Column(
         modifier = modifier.padding(
-            start = Dimens.spacingLg,
-            end = Dimens.spacingLg,
+            start = ComponentDefaults.GamesView.headerInsetStartDp.dp,
+            end = ComponentDefaults.GamesView.headerInsetStartDp.dp,
             bottom = withNavBarClearance(0.dp)
         )
     ) {

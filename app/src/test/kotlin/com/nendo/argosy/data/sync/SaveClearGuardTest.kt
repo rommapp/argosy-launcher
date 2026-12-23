@@ -1,10 +1,15 @@
 package com.nendo.argosy.data.sync
 
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class SaveClearGuardTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val eden = "/storage/emulated/0/Android/data/dev.eden.eden_emulator/files"
     private val totk = "$eden/nand/user/save/0000000000000000/0123456789ABCDEF0123456789ABCDEF/0100F2C0115B6000"

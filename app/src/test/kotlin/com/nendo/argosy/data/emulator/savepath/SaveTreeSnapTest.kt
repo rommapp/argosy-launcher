@@ -1,11 +1,15 @@
 package com.nendo.argosy.data.emulator.savepath
 
 import com.nendo.argosy.data.emulator.SavePathRegistry
-import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import org.junit.Assert.assertEquals
+import org.junit.Rule
 import org.junit.Test
 
 class SaveTreeSnapTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val builtin3ds = listOf(listOf("Azahar", "sdmc", "Nintendo 3DS"))
     private val saves = "/storage/emulated/0/Argosy/saves"
@@ -31,10 +35,8 @@ class SaveTreeSnapTest {
         assertEquals(null, SaveTreeSnap.chainOf("{builtinSaves}/{gameId}"))
     }
 
-    private fun snapFor(emulator: String, platform: String, path: String, dirs: Set<String>): String {
-        BundledEmulatorDefinitions.publish()
-        return SaveTreeSnap.snapOverride(path, SavePathRegistry.getConfigForPlatform(emulator, platform)!!) { it in dirs }
-    }
+    private fun snapFor(emulator: String, platform: String, path: String, dirs: Set<String>): String =
+        SaveTreeSnap.snapOverride(path, SavePathRegistry.getConfigForPlatform(emulator, platform)!!) { it in dirs }
 
     @Test
     fun `a gamecube override inside a memory card folder climbs to the GC root`() {

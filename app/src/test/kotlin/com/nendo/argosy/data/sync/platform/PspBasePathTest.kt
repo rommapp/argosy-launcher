@@ -3,7 +3,7 @@ package com.nendo.argosy.data.sync.platform
 import android.content.Context
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
-import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import com.nendo.argosy.data.storage.AndroidDataAccessor
@@ -12,6 +12,7 @@ import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -31,8 +32,10 @@ class PspBasePathTest {
     private val androidDataAccessor = mockk<AndroidDataAccessor>(relaxed = true)
     private val context = mockk<Context>(relaxed = true)
 
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
+
     private val config: SavePathConfig by lazy {
-        BundledEmulatorDefinitions.publish()
         SavePathRegistry.getConfigForPlatform("ppsspp", "psp")!!
     }
 

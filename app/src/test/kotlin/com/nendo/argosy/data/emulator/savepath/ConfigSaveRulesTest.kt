@@ -3,19 +3,17 @@ package com.nendo.argosy.data.emulator.savepath
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.config.ConfigFileLocation
-import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class ConfigSaveRulesTest {
 
-    @Before
-    fun setUp() {
-        BundledEmulatorDefinitions.publish()
-    }
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private fun saveRoot(configId: String, text: String, dataRoot: String = DATA_ROOT): String? =
         ConfigSaveRules.ruleFor(configId)!!.saveRoot(text, dataRoot)

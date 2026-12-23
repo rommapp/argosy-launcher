@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -17,11 +18,15 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import retrofit2.Response
 import java.time.Instant
 
 class SaveDownloaderUnsyncedCoreTest {
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
+
     private val gameId = 7L
     private val serverSaveId = 42L
     private val cachedId = 900L

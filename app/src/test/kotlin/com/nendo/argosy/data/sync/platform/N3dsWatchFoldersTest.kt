@@ -2,7 +2,7 @@ package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
 import com.nendo.argosy.data.emulator.SavePathRegistry
-import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.fixtures.realFsFal
@@ -11,6 +11,7 @@ import io.mockk.mockk
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
@@ -25,9 +26,11 @@ class N3dsWatchFoldersTest {
     private val androidDataAccessor = mockk<AndroidDataAccessor>(relaxed = true)
     private val context = mockk<Context>(relaxed = true)
 
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
+
     private val saveId = "00040000/00054000"
     private val config by lazy {
-        BundledEmulatorDefinitions.publish()
         SavePathRegistry.getConfigForPlatform("azahar", "3ds")!!
     }
 

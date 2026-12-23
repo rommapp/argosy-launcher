@@ -1,15 +1,20 @@
 package com.nendo.argosy.data.sync.platform
 
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.sigil.SigilFileAccess
 import com.nendo.sigil.SigilFileEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 class RenamedAnchorFolderTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val cemuDefault = listOf("/storage/emulated/0/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000")
 

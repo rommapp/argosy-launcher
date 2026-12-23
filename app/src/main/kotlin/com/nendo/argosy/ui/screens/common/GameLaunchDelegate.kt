@@ -54,16 +54,6 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class LaunchResultCallbacks(
-    val start: GameStart,
-    val onSelectDisc: ((List<DiscOption>) -> Unit)? = null,
-    val onSelectVariant: ((List<com.nendo.argosy.data.emulator.VariantOption>) -> Unit)? = null,
-    val onNoEmulator: (() -> Unit)? = null,
-    val onNoCore: (() -> Unit)? = null,
-    val onMissingDiscs: ((List<Int>) -> Unit)? = null,
-    val onLaunchFailed: () -> Unit = {}
-)
-
 data class SyncOverlayState(
     val gameTitle: String,
     val syncProgress: SyncProgress,
@@ -380,6 +370,11 @@ class GameLaunchDelegate @Inject constructor(
 
     suspend fun rememberScreen(gameId: Long, displayId: Int) = gameScreenMemory.remember(gameId, displayId)
 
+    /**
+     * Resumes the game's session, or syncs its saves and starts it. [onProblem] gets a result that
+     * stopped the launch and returns true when the screen answered it, false to show the error.
+     * A disc, version or memory card question goes to its picker state, which every caller shows.
+     */
     fun launchGame(
         scope: CoroutineScope,
         gameId: Long,
@@ -390,6 +385,7 @@ class GameLaunchDelegate @Inject constructor(
         allowVariantPrompt: Boolean = true,
         origin: LaunchOrigin = LaunchOrigin.INTERNAL,
         start: GameStart,
+        onProblem: (LaunchResult) -> Boolean = { false },
         onLaunchFailed: () -> Unit = {}
     ) {
         if (isSyncing) {
@@ -474,7 +470,7 @@ class GameLaunchDelegate @Inject constructor(
                 if (canResume) {
                     playSessionTracker.onGameReturned()
                     val result = launchGameUseCase(gameId, discId, forResume = true, variantFileId = resolvedVariantId, allowVariantPrompt = false, prefetchedGame = game, sessionAtWindow = true)
-                    dispatchPrimaryLaunchResult(result, ticket, channelName, discId, overrideLaunchMode, origin, start, onLaunchFailed)
+                    dispatchLaunchResult(result, ticket, channelName, discId, overrideLaunchMode, origin, start, onProblem, onLaunchFailed)
                     return@launch
                 }
 
@@ -565,14 +561,14 @@ class GameLaunchDelegate @Inject constructor(
                 }
 
                 val result = launchGameUseCase(gameId, discId, variantFileId = resolvedVariantId, allowVariantPrompt = allowVariantPrompt, prefetchedGame = game, origin = origin, savesPrepared = true, sessionAtWindow = true)
-                dispatchPrimaryLaunchResult(result, ticket, channelName, discId, launchMode, origin, start, onLaunchFailed)
+                dispatchLaunchResult(result, ticket, channelName, discId, launchMode, origin, start, onProblem, onLaunchFailed)
             } finally {
                 if (!ticket.isFinished) launchProgressTracker.finish(ticket, launched = false)
             }
         }
     }
 
-    private suspend fun dispatchPrimaryLaunchResult(
+    private suspend fun dispatchLaunchResult(
         result: LaunchResult,
         ticket: LaunchProgressTracker.Ticket,
         channelName: String?,
@@ -580,6 +576,7 @@ class GameLaunchDelegate @Inject constructor(
         launchMode: LaunchMode?,
         origin: LaunchOrigin,
         start: GameStart,
+        onProblem: (LaunchResult) -> Boolean,
         onLaunchFailed: () -> Unit
     ) {
         when (result) {
@@ -605,7 +602,7 @@ class GameLaunchDelegate @Inject constructor(
                     .sortedBy { com.nendo.argosy.data.model.VariantCategory.fromKey(it.category).sortOrder }
                 if (launchable.size <= 1) {
                     val retry = launchGameUseCase(result.gameId, discId, allowVariantPrompt = false, origin = origin, savesPrepared = true, sessionAtWindow = true)
-                    dispatchPrimaryLaunchResult(retry, ticket, channelName, discId, launchMode, origin, start, onLaunchFailed)
+                    dispatchLaunchResult(retry, ticket, channelName, discId, launchMode, origin, start, onProblem, onLaunchFailed)
                 } else {
                     _variantPickerState.value = VariantPickerState(
                         gameId = result.gameId,
@@ -629,7 +626,7 @@ class GameLaunchDelegate @Inject constructor(
                     start = start
                 )
             }
-            else -> dispatchErrorResult(result, onLaunchFailed)
+            else -> if (onProblem(result)) onLaunchFailed() else dispatchErrorResult(result, onLaunchFailed)
         }
     }
 
@@ -798,7 +795,7 @@ class GameLaunchDelegate @Inject constructor(
                 } else {
                     launchGameUseCase(gameId = state.gameId, skipVariantPrompt = true, origin = state.origin, savesPrepared = true, sessionAtWindow = true)
                 }
-                dispatchPrimaryLaunchResult(result, ticket, state.channelName, null, state.launchMode, state.origin, state.start, onFailed)
+                dispatchLaunchResult(result, ticket, state.channelName, null, state.launchMode, state.origin, state.start, { false }, onFailed)
             }
         }
     }
@@ -845,38 +842,42 @@ class GameLaunchDelegate @Inject constructor(
         _onLaunchFailed = null
     }
 
-    fun launchSimple(
+    /**
+     * Ends any running session and starts the game fresh without syncing its saves first: a new
+     * game in [launchMode], or the version picked in the menu. [onProblem] works as in [launchGame].
+     */
+    fun launchFresh(
         scope: CoroutineScope,
         gameId: Long,
-        discId: Long? = null,
-        selectedDiscPath: String? = null,
         variantFileId: Long? = null,
         skipVariantPrompt: Boolean = false,
-        allowVariantPrompt: Boolean = true,
         launchMode: LaunchMode? = null,
         origin: LaunchOrigin = LaunchOrigin.INTERNAL,
-        callbacks: LaunchResultCallbacks
+        start: GameStart,
+        onProblem: (LaunchResult) -> Boolean = { false },
+        onLaunchFailed: () -> Unit = {}
     ) {
+        _onLaunchFailed = onLaunchFailed
         scope.launch {
             val game = gameRepository.getById(gameId)
             val ticket = launchProgressTracker.begin(game?.id, game?.title) ?: run {
-                android.util.Log.d("GameLaunchDelegate", "launchSimple: another launch is in progress")
-                callbacks.onLaunchFailed()
+                android.util.Log.d("GameLaunchDelegate", "launchFresh: another launch is in progress")
+                onLaunchFailed()
                 return@launch
             }
             try {
                 if (!permissionWatch.clearForLaunch()) {
-                    callbacks.onLaunchFailed()
+                    onLaunchFailed()
                     return@launch
                 }
-                val continuesPickedLaunch = selectedDiscPath != null || variantFileId != null || skipVariantPrompt
-                if (game != null && !continuesPickedLaunch && !preLaunchRecapStep.run(ticket, gameId, game.title)) {
-                    callbacks.onLaunchFailed()
+                val versionPicked = variantFileId != null || skipVariantPrompt
+                if (game != null && !versionPicked && !preLaunchRecapStep.run(ticket, gameId, game.title)) {
+                    onLaunchFailed()
                     return@launch
                 }
                 val activeSession = playSessionTracker.activeSession.value
                 val stoppedPackage = activeSession?.let {
-                    android.util.Log.d("GameLaunchDelegate", "launchSimple: ending session for game ${it.gameId} before fresh launch")
+                    android.util.Log.d("GameLaunchDelegate", "launchFresh: ending session for game ${it.gameId} before fresh launch")
                     evictSessionReturningStopped(it)
                 }
                 val emulatorPackage = game?.let {
@@ -889,7 +890,7 @@ class GameLaunchDelegate @Inject constructor(
                     )
                 ) {
                     notificationManager.showError(NotificationText.Res(R.string.notif_gamelaunch_running_copy_not_closed))
-                    callbacks.onLaunchFailed()
+                    onLaunchFailed()
                     return@launch
                 }
                 val cleared = game == null || emulatorClearedForLaunch(
@@ -900,85 +901,27 @@ class GameLaunchDelegate @Inject constructor(
                     platformSlug = game.platformSlug
                 )
                 if (!cleared) {
-                    callbacks.onLaunchFailed()
+                    onLaunchFailed()
                     return@launch
                 }
-                val rememberedVariantId = if (variantFileId == null && !allowVariantPrompt) {
-                    game?.let { variantResolver.resolveVariant(it)?.id }
-                } else {
-                    null
-                }
+                val rememberedVariantId = if (versionPicked) null else game?.let { variantResolver.resolveVariant(it)?.id }
                 if (ticket.isCancelled) {
-                    callbacks.onLaunchFailed()
+                    onLaunchFailed()
                     return@launch
                 }
                 val result = launchGameUseCase(
                     gameId = gameId,
-                    discId = discId,
-                    selectedDiscPath = selectedDiscPath,
                     variantFileId = variantFileId ?: rememberedVariantId,
                     skipVariantPrompt = skipVariantPrompt,
-                    allowVariantPrompt = allowVariantPrompt,
+                    allowVariantPrompt = false,
                     prefetchedGame = game,
                     origin = origin,
                     sessionAtWindow = true
                 )
-                dispatchSimpleResult(result, ticket, launchMode, origin, callbacks)
+                dispatchLaunchResult(result, ticket, null, null, launchMode, origin, start, onProblem, onLaunchFailed)
             } finally {
                 if (!ticket.isFinished) launchProgressTracker.finish(ticket, launched = false)
             }
-        }
-    }
-
-    private suspend fun dispatchSimpleResult(
-        result: LaunchResult,
-        ticket: LaunchProgressTracker.Ticket,
-        launchMode: LaunchMode?,
-        origin: LaunchOrigin,
-        callbacks: LaunchResultCallbacks
-    ) {
-        when (result) {
-            is LaunchResult.Success -> launchHandoff.handOff(
-                ticket,
-                applyLaunchExtras(result.intent, launchMode, origin),
-                callbacks.start,
-                result.session
-            )
-            is LaunchResult.SelectDisc -> {
-                val handler = callbacks.onSelectDisc
-                if (handler != null) handler(result.discs)
-                else dispatchErrorResult(result, callbacks.onLaunchFailed)
-            }
-            is LaunchResult.SelectVariant -> {
-                val handler = callbacks.onSelectVariant
-                if (handler != null) handler(result.variants)
-                else dispatchErrorResult(result, callbacks.onLaunchFailed)
-            }
-            is LaunchResult.SelectMemcard -> {
-                _memcardPickerState.value = MemcardPickerState(
-                    gameId = result.gameId,
-                    emulatorId = result.emulatorId,
-                    platformName = result.platformName,
-                    cards = result.cards,
-                    launchMode = launchMode,
-                    origin = origin,
-                    start = callbacks.start
-                )
-            }
-            is LaunchResult.NoEmulator -> {
-                val handler = callbacks.onNoEmulator
-                if (handler != null) handler() else dispatchErrorResult(result, callbacks.onLaunchFailed)
-            }
-            is LaunchResult.NoCore -> {
-                val handler = callbacks.onNoCore
-                if (handler != null) handler() else dispatchErrorResult(result, callbacks.onLaunchFailed)
-            }
-            is LaunchResult.MissingDiscs -> {
-                val handler = callbacks.onMissingDiscs
-                if (handler != null) handler(result.missingDiscNumbers)
-                else dispatchErrorResult(result, callbacks.onLaunchFailed)
-            }
-            else -> dispatchErrorResult(result, callbacks.onLaunchFailed)
         }
     }
 }

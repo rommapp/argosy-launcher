@@ -321,7 +321,7 @@ internal fun GameDetailModals(
             discs = pickerState.discPickerOptions,
             focusIndex = pickerState.discPickerFocusIndex,
             onSelectDisc = viewModel.pickerModalDelegate::selectDisc,
-            onDismiss = viewModel.pickerModalDelegate::dismissDiscPicker
+            onDismiss = viewModel::dismissDiscPicker
         )
     }
 

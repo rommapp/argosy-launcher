@@ -9,6 +9,7 @@ import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LaunchConfig
 import com.nendo.argosy.data.emulator.LaunchOrigin
+import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.SavePathRegistry
@@ -366,6 +367,11 @@ class GameDetailViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            gameLaunchDelegate.discPickerState.collect { pickerState ->
+                if (pickerState != null) pickerModalDelegate.showDiscPicker(pickerState.discs)
+            }
+        }
+        viewModelScope.launch {
             gameLaunchDelegate.memcardPickerState.collect { pickerState ->
                 _uiState.update { it.copy(memcardPickerState = pickerState) }
             }
@@ -632,25 +638,17 @@ class GameDetailViewModel @Inject constructor(
                 }
                 loadGame(currentGameId)
             }
-            is PickerSelection.Disc -> {
-                if (gameLaunchDelegate.isSessionEndBusy) return
-                gameLaunchDelegate.launchSimple(
-                    scope = viewModelScope,
-                    gameId = currentGameId,
-                    selectedDiscPath = selection.discPath,
-                    origin = pendingLaunchOrigin,
-                    callbacks = makeLaunchCallbacks()
-                )
-            }
+            is PickerSelection.Disc -> gameLaunchDelegate.selectDisc(viewModelScope, selection.discPath)
             is PickerSelection.Variant -> {
                 if (gameLaunchDelegate.isSessionEndBusy) return
-                gameLaunchDelegate.launchSimple(
+                gameLaunchDelegate.launchFresh(
                     scope = viewModelScope,
                     gameId = currentGameId,
                     variantFileId = selection.variantFileId,
                     skipVariantPrompt = true,
                     origin = pendingLaunchOrigin,
-                    callbacks = makeLaunchCallbacks()
+                    start = gameStart(),
+                    onProblem = ::answerLaunchProblem
                 )
             }
         }
@@ -1331,15 +1329,14 @@ class GameDetailViewModel @Inject constructor(
                 }
             }
 
-            val callbacks = makeLaunchCallbacks(overrideDisplayId = displayId)
             gameLaunchDelegate.launchGame(
                 scope = viewModelScope,
                 gameId = currentGameId,
                 discId = discId,
                 allowVariantPrompt = false,
                 origin = pendingLaunchOrigin,
-                start = callbacks.start,
-                onLaunchFailed = { callbacks.onLaunchFailed() }
+                start = gameStart(displayId),
+                onProblem = ::answerLaunchProblem
             )
         }
     }
@@ -1397,7 +1394,6 @@ class GameDetailViewModel @Inject constructor(
         val isResume = launchMode == com.nendo.argosy.libretro.LaunchMode.RESUME ||
             launchMode == com.nendo.argosy.libretro.LaunchMode.RESUME_HARDCORE
         if (isResume) {
-            val callbacks = makeLaunchCallbacks()
             gameLaunchDelegate.launchGame(
                 scope = viewModelScope,
                 gameId = currentGameId,
@@ -1405,42 +1401,42 @@ class GameDetailViewModel @Inject constructor(
                 overrideLaunchMode = launchMode,
                 allowVariantPrompt = false,
                 origin = pendingLaunchOrigin,
-                start = callbacks.start,
-                onLaunchFailed = { callbacks.onLaunchFailed() }
+                start = gameStart(),
+                onProblem = ::answerLaunchProblem
             )
         } else {
-            gameLaunchDelegate.launchSimple(
+            gameLaunchDelegate.launchFresh(
                 scope = viewModelScope,
                 gameId = currentGameId,
-                allowVariantPrompt = false,
                 launchMode = launchMode,
                 origin = pendingLaunchOrigin,
-                callbacks = makeLaunchCallbacks()
+                start = gameStart(),
+                onProblem = ::answerLaunchProblem
             )
         }
     }
 
-    private fun makeLaunchCallbacks(
-        overrideDisplayId: Int? = null
-    ): com.nendo.argosy.ui.screens.common.LaunchResultCallbacks =
-        com.nendo.argosy.ui.screens.common.LaunchResultCallbacks(
-            start = com.nendo.argosy.ui.screens.common.GameStart(
-                gameId = currentGameId,
-                overrideDisplayId = overrideDisplayId,
-                onFailure = { e ->
-                    notificationManager.showError(
-                        e.message?.let { reason ->
-                            NotificationText.Res(R.string.gamedetail_notice_launch_failed, listOf(reason))
-                        } ?: NotificationText.Res(R.string.notif_gamelaunch_launch_failed)
-                    )
-                }
-            ),
-            onSelectDisc = { discs -> pickerModalDelegate.showDiscPicker(discs) },
-            onSelectVariant = { variants -> pickerModalDelegate.showVariantPicker(variants) },
-            onNoEmulator = { showEmulatorPicker() },
-            onNoCore = { showCorePicker() },
-            onMissingDiscs = { missing -> downloadDelegate.showMissingDiscPrompt(missing) }
-        )
+    private fun gameStart(overrideDisplayId: Int? = null) = com.nendo.argosy.ui.screens.common.GameStart(
+        gameId = currentGameId,
+        overrideDisplayId = overrideDisplayId,
+        onFailure = { e ->
+            notificationManager.showError(
+                e.message?.let { reason ->
+                    NotificationText.Res(R.string.gamedetail_notice_launch_failed, listOf(reason))
+                } ?: NotificationText.Res(R.string.notif_gamelaunch_launch_failed)
+            )
+        }
+    )
+
+    private fun answerLaunchProblem(result: LaunchResult): Boolean {
+        when (result) {
+            is LaunchResult.NoEmulator -> showEmulatorPicker()
+            is LaunchResult.NoCore -> showCorePicker()
+            is LaunchResult.MissingDiscs -> downloadDelegate.showMissingDiscPrompt(result.missingDiscNumbers)
+            else -> return false
+        }
+        return true
+    }
 
     // --- More Options delegate forwarding ---
 
@@ -1512,14 +1508,13 @@ class GameDetailViewModel @Inject constructor(
             .getOrNull(_uiState.value.launchDisplayIndex)
             ?.displayId ?: return
         toggleMoreOptions()
-        val callbacks = makeLaunchCallbacks(overrideDisplayId = displayId)
         gameLaunchDelegate.launchGame(
             scope = viewModelScope,
             gameId = currentGameId,
             allowVariantPrompt = false,
             origin = pendingLaunchOrigin,
-            start = callbacks.start,
-            onLaunchFailed = { callbacks.onLaunchFailed() }
+            start = gameStart(displayId),
+            onProblem = ::answerLaunchProblem
         )
     }
 
@@ -2326,7 +2321,10 @@ class GameDetailViewModel @Inject constructor(
             )
         }
     }
-    fun dismissDiscPicker() = pickerModalDelegate.dismissDiscPicker()
+    fun dismissDiscPicker() {
+        pickerModalDelegate.dismissDiscPicker()
+        gameLaunchDelegate.dismissDiscPicker()
+    }
 
     fun selectMemcard(cardPath: String) = gameLaunchDelegate.selectMemcard(viewModelScope, cardPath)
     fun dismissMemcardPicker() = gameLaunchDelegate.dismissMemcardPicker()

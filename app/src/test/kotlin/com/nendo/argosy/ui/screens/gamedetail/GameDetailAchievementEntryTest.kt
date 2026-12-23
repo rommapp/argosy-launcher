@@ -239,6 +239,7 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
     fun stub() {
         every { gameLaunchDelegate.syncOverlayState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.sessionEndRunning } returns MutableStateFlow(false)
+        every { gameLaunchDelegate.discPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.memcardPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.variantPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.isSessionEndBusy } returns false

@@ -79,6 +79,7 @@ class GameDetailPlayOptionsSessionEndTest {
         Dispatchers.setMain(dispatcher)
         every { gameLaunchDelegate.syncOverlayState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.sessionEndRunning } returns MutableStateFlow(false)
+        every { gameLaunchDelegate.discPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.memcardPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.variantPickerState } returns MutableStateFlow(null)
         every { gameLaunchDelegate.isSessionEndBusy } returns false
@@ -229,10 +230,35 @@ class GameDetailPlayOptionsSessionEndTest {
 
             coVerify(exactly = 0) { activeSaveRepository.clearActive(any()) }
             verify(exactly = 0) {
-                gameLaunchDelegate.launchSimple(
-                    any(), any(), any(), any(), any(), any(), any(), any(), any(), any()
-                )
+                gameLaunchDelegate.launchFresh(any(), any(), any(), any(), any(), any(), any(), any(), any())
             }
+        }
+
+    @Test
+    fun `a disc question from a launch opens the disc picker, and its answer goes back to that launch`() =
+        runTest(dispatcher) {
+            val discs = listOf(com.nendo.argosy.data.emulator.DiscOption("disc1.chd", "/roms/disc1.chd", 1))
+            val question = MutableStateFlow<com.nendo.argosy.ui.screens.common.DiscPickerState?>(null)
+            val selection = MutableStateFlow<com.nendo.argosy.ui.screens.gamedetail.delegates.PickerSelection?>(null)
+            every { gameLaunchDelegate.discPickerState } returns question
+            every { pickerModalDelegate.selection } returns selection
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            verify(exactly = 0) { pickerModalDelegate.showDiscPicker(any()) }
+
+            question.value = com.nendo.argosy.ui.screens.common.DiscPickerState(
+                gameId = 1L, discs = discs, start = com.nendo.argosy.ui.screens.common.GameStart(1L)
+            )
+            advanceUntilIdle()
+            verify(exactly = 1) { pickerModalDelegate.showDiscPicker(discs) }
+
+            selection.value =
+                com.nendo.argosy.ui.screens.gamedetail.delegates.PickerSelection.Disc("/roms/disc1.chd")
+            advanceUntilIdle()
+            verify(exactly = 1) { gameLaunchDelegate.selectDisc(any(), "/roms/disc1.chd") }
+
+            viewModel.dismissDiscPicker()
+            verify(exactly = 1) { gameLaunchDelegate.dismissDiscPicker() }
         }
 
     @Test
@@ -246,8 +272,8 @@ class GameDetailPlayOptionsSessionEndTest {
 
             coVerify(exactly = 1) { activeSaveRepository.clearActive(any()) }
             verify(exactly = 1) {
-                gameLaunchDelegate.launchSimple(
-                    any(), any(), any(), any(), any(), any(), any(), LaunchMode.NEW_CASUAL, any(), any()
+                gameLaunchDelegate.launchFresh(
+                    any(), any(), any(), any(), LaunchMode.NEW_CASUAL, any(), any(), any(), any()
                 )
             }
         }

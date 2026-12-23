@@ -172,7 +172,7 @@ class GameLaunchDelegateTest {
             com.nendo.argosy.data.emulator.EmulatorRegistry.BUILTIN_PACKAGE
         val background = backgroundGameLaunch()
 
-        delegate(tracker(), router(), background).launchSimple(this, gameId, callbacks = callbacks())
+        launchFresh(delegate(tracker(), router(), background))
         runCurrent()
 
         coVerifyOrder {
@@ -190,11 +190,7 @@ class GameLaunchDelegateTest {
         coEvery { background.closeSlotHolding(any(), any()) } returns false
         var refused = false
 
-        delegate(tracker(), router(), background).launchSimple(
-            this,
-            gameId,
-            callbacks = callbacks(onLaunchFailed = { refused = true })
-        )
+        launchFresh(delegate(tracker(), router(), background), onLaunchFailed = { refused = true })
         runCurrent()
 
         assertTrue(refused)
@@ -250,11 +246,9 @@ class GameLaunchDelegateTest {
         coEvery { emulatorResolver.getEmulatorPackageForGame(any(), any(), any()) } returns
             com.nendo.argosy.data.emulator.EmulatorRegistry.BUILTIN_PACKAGE
 
-        delegate(tracker(), router()).launchSimple(
-            this,
-            gameId,
-            launchMode = com.nendo.argosy.libretro.LaunchMode.NEW_HARDCORE,
-            callbacks = callbacks()
+        launchFresh(
+            delegate(tracker(), router()),
+            launchMode = com.nendo.argosy.libretro.LaunchMode.NEW_HARDCORE
         )
         runCurrent()
 
@@ -264,11 +258,108 @@ class GameLaunchDelegateTest {
         }
     }
 
-    private fun callbacks(onFailure: (Throwable) -> Unit = {}, onLaunchFailed: () -> Unit = {}) =
-        LaunchResultCallbacks(
-            start = GameStart(gameId, onFailure = onFailure),
-            onLaunchFailed = onLaunchFailed
+    private fun TestScope.launchFresh(
+        delegate: GameLaunchDelegate,
+        launchMode: com.nendo.argosy.libretro.LaunchMode? = null,
+        onFailure: (Throwable) -> Unit = {},
+        onProblem: (LaunchResult) -> Boolean = { false },
+        onLaunchFailed: () -> Unit = {}
+    ) = delegate.launchFresh(
+        this,
+        gameId,
+        launchMode = launchMode,
+        start = GameStart(gameId, onFailure = onFailure),
+        onProblem = onProblem,
+        onLaunchFailed = onLaunchFailed
+    )
+
+    private fun syncOff(): com.nendo.argosy.data.preferences.SyncPreferencesRepository = mockk(relaxed = true) {
+        every { preferences } returns kotlinx.coroutines.flow.flowOf(
+            com.nendo.argosy.data.preferences.SyncPreferences(saveSyncEnabled = false, secureSaves = false)
         )
+    }
+
+    private val discs = listOf(
+        com.nendo.argosy.data.emulator.DiscOption("disc1.chd", "/roms/disc1.chd", 1),
+        com.nendo.argosy.data.emulator.DiscOption("disc2.chd", "/roms/disc2.chd", 2)
+    )
+
+    @Test
+    fun `both launches publish the disc question and the picked disc starts with savesPrepared`() = runTest {
+        val launches = listOf<TestScope.(GameLaunchDelegate) -> Unit>({ launchGame(it) }, { launchFresh(it) })
+        for (launch in launches) {
+            useCaseReturns(LaunchResult.SelectDisc(gameId, discs))
+            val delegate = delegate(tracker(), router(), preferences = syncOff())
+
+            launch(delegate)
+            runCurrent()
+            assertEquals(discs, delegate.discPickerState.value?.discs)
+
+            useCaseReturns(LaunchResult.Success(intent))
+            delegate.selectDisc(this, "/roms/disc2.chd")
+            runCurrent()
+
+            assertNull(delegate.discPickerState.value)
+        }
+        coVerify(exactly = 2) {
+            launchGameUseCase(
+                gameId = gameId,
+                selectedDiscPath = "/roms/disc2.chd",
+                savesPrepared = true,
+                sessionAtWindow = true
+            )
+        }
+    }
+
+    @Test
+    fun `a new hardcore game keeps its mode through the disc question`() = runTest {
+        useCaseReturns(LaunchResult.SelectDisc(gameId, discs))
+        val delegate = delegate(tracker(), router())
+        launchFresh(delegate, launchMode = com.nendo.argosy.libretro.LaunchMode.NEW_HARDCORE)
+        runCurrent()
+
+        useCaseReturns(LaunchResult.Success(intent))
+        delegate.selectDisc(this, "/roms/disc1.chd")
+        runCurrent()
+
+        verify(exactly = 1) { intent.putExtra(com.nendo.argosy.libretro.LaunchMode.EXTRA_LAUNCH_MODE, "NEW_HARDCORE") }
+    }
+
+    @Test
+    fun `dismissing the disc question reports the launch as failed once`() = runTest {
+        useCaseReturns(LaunchResult.SelectDisc(gameId, discs))
+        val delegate = delegate(tracker(), router())
+        var failedCalls = 0
+        launchFresh(delegate, onLaunchFailed = { failedCalls++ })
+        runCurrent()
+
+        delegate.dismissDiscPicker()
+        delegate.dismissDiscPicker()
+
+        assertNull(delegate.discPickerState.value)
+        assertEquals(1, failedCalls)
+    }
+
+    @Test
+    fun `a problem the screen answers ends either launch once and one it declines does too`() = runTest {
+        val refusal = LaunchResult.MissingDiscs(listOf(2))
+        useCaseReturns(refusal)
+        for (answered in listOf(true, false)) {
+            val seen = mutableListOf<LaunchResult>()
+            var failedCalls = 0
+            val onProblem = { result: LaunchResult -> seen += result; answered }
+
+            launchFresh(delegate(tracker(), router()), onProblem = onProblem, onLaunchFailed = { failedCalls++ })
+            runCurrent()
+            delegate(tracker(), router(), preferences = syncOff()).launchGame(
+                this, gameId, start = GameStart(gameId), onProblem = onProblem, onLaunchFailed = { failedCalls++ }
+            )
+            runCurrent()
+
+            assertEquals(listOf<LaunchResult>(refusal, refusal), seen)
+            assertEquals(2, failedCalls)
+        }
+    }
 
     @Test
     fun `a successful launch publishes launching, requests the window once after the veil, and frees the tracker`() = runTest {
@@ -276,7 +367,7 @@ class GameLaunchDelegateTest {
         val tracker = tracker()
         val router = router()
 
-        delegate(tracker, router).launchSimple(this, gameId, callbacks = callbacks())
+        launchFresh(delegate(tracker, router))
         runCurrent()
 
         assertEquals(LaunchStep.Launching, tracker.progress.value?.step)
@@ -304,7 +395,7 @@ class GameLaunchDelegateTest {
         coEvery { playSessionTracker.endSession(any(), any()) } returns com.nendo.argosy.data.emulator.SessionEndResult.Skipped
         val tracker = tracker()
 
-        delegate(tracker, router()).launchSimple(this, gameId, callbacks = callbacks())
+        launchFresh(delegate(tracker, router()))
         runCurrent()
 
         coVerify(exactly = 1) { playSessionTracker.endSession(any(), any()) }
@@ -320,7 +411,7 @@ class GameLaunchDelegateTest {
         val tracker = tracker()
         val router = router()
 
-        delegate(tracker, router).launchSimple(this, gameId, callbacks = callbacks())
+        launchFresh(delegate(tracker, router))
         runCurrent()
 
         coVerify(exactly = 1) {
@@ -347,7 +438,7 @@ class GameLaunchDelegateTest {
         val router = router()
         var failure: Throwable? = null
 
-        delegate(tracker, router).launchSimple(this, gameId, callbacks = callbacks(onFailure = { failure = it }))
+        launchFresh(delegate(tracker, router), onFailure = { failure = it })
         advanceTimeBy(holdMs)
         runCurrent()
 
@@ -375,7 +466,7 @@ class GameLaunchDelegateTest {
         )
         val delegate = delegate(tracker, router)
 
-        delegate.launchSimple(this, gameId, callbacks = callbacks())
+        launchFresh(delegate)
         runCurrent()
         assertNotNull(delegate.memcardPickerState.value)
 
@@ -402,11 +493,7 @@ class GameLaunchDelegateTest {
         val router = router()
         var failedCalls = 0
 
-        delegate(tracker, router).launchSimple(
-            this,
-            gameId,
-            callbacks = callbacks(onLaunchFailed = { failedCalls++ })
-        )
+        launchFresh(delegate(tracker, router), onLaunchFailed = { failedCalls++ })
         advanceTimeBy(holdMs)
         runCurrent()
 

@@ -9,6 +9,9 @@ import com.nendo.argosy.ui.primitives.valueEditResult
 import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinControlsSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSettings
@@ -28,8 +31,8 @@ import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.input.SectionListInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BoxArtSectionInput
-import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinControlsSectionInput
-import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinSavesSectionInput
+import com.nendo.argosy.ui.screens.settings.sections.input.PlatformContextSectionInput
+import com.nendo.argosy.ui.screens.settings.sections.input.SyncSettingsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinVideoSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.EmulatorsSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.FrameSectionInput
@@ -68,9 +71,10 @@ class SettingsInputHandler(
         put(SettingsSection.BUILTIN_VIDEO, BuiltinVideoSectionInput(viewModel))
         put(SettingsSection.PLATFORMS, EmulatorsSectionInput(viewModel))
         put(SettingsSection.PLATFORM_DETAIL, PlatformDetailSectionInput(viewModel))
-        put(SettingsSection.BUILTIN_CONTROLS, BuiltinControlsSectionInput(viewModel))
-        put(SettingsSection.BUILTIN_SAVES, BuiltinSavesSectionInput(viewModel))
+        put(SettingsSection.BUILTIN_CONTROLS, PlatformContextSectionInput(viewModel, builtinControlsSettings))
+        put(SettingsSection.BUILTIN_SAVES, PlatformContextSectionInput(viewModel, builtinSavesSettings))
         put(SettingsSection.BOX_ART, BoxArtSectionInput(viewModel))
+        put(SettingsSection.SYNC_SETTINGS, SyncSettingsSectionInput(viewModel))
         for ((section, list) in listOf(
             SettingsSection.THEME to themeSettings,
             SettingsSection.THEME_BACKDROP to themeBackdropSettings,
@@ -94,7 +98,8 @@ class SettingsInputHandler(
             SettingsSection.CONTROLS to controlsGuideSettings,
             SettingsSection.GAME_BUTTONS to gameButtonsSettings,
             SettingsSection.SAVES to savesSettings,
-            SettingsSection.ABOUT to aboutSettings
+            SettingsSection.ABOUT to aboutSettings,
+            SettingsSection.BUILTIN_EMULATOR to builtinEmulatorSettings
         )) {
             put(section, SectionListInput(viewModel, list, pastLastGroup = InputResult.HANDLED))
         }
@@ -133,11 +138,11 @@ class SettingsInputHandler(
         for (s in listOf(
             SettingsSection.MAIN,
             SettingsSection.ACCOUNTS,
-            SettingsSection.BIOS, SettingsSection.ROMM, SettingsSection.SYNC_SETTINGS,
+            SettingsSection.BIOS, SettingsSection.ROMM,
             SettingsSection.STEAM_SETTINGS, SettingsSection.JELLYFIN,
             SettingsSection.NAVIDROME, SettingsSection.METADATA_PROVIDERS,
             SettingsSection.CORE_MANAGEMENT,
-            SettingsSection.SOCIAL, SettingsSection.BUILTIN_EMULATOR,
+            SettingsSection.SOCIAL,
             SettingsSection.EMULATOR_OPTIONS
         )) {
             put(s, lightHandler)

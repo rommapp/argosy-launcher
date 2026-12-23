@@ -7,7 +7,8 @@ import com.nendo.argosy.libretro.GraphicsBackendRegistry
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.coreoptions.CoreOptionManifestRegistry
 import com.nendo.argosy.ui.screens.settings.search.SettingsSearchCoreOption
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
+import com.nendo.argosy.ui.screens.settings.sections.builtinCoreOptionsRow
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
 import com.nendo.argosy.ui.screens.settings.sections.coreOptionsFocusIndexOfOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
@@ -206,7 +207,7 @@ internal fun routeOpenCoreOption(vm: SettingsViewModel, coreId: String, optionKe
     }
     if (platformIndex < 0) return
     routeNavigateToSection(vm, SettingsSection.BUILTIN_EMULATOR)
-    vm.setFocusIndex(BuiltinEmulatorItem.CORE_OPTIONS.focusIndex)
+    vm.setFocusIndex(builtinEmulatorSettings.layout.focusIndexOf(builtinCoreOptionsRow, vm._uiState.value))
     routeNavigateToSection(vm, SettingsSection.CORE_OPTIONS)
     vm.viewModelScope.launch {
         val cores = buildCoreContexts(vm, platforms[platformIndex].platformSlug)

@@ -26,24 +26,16 @@ import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
-/**
- * Which libretro settings a screen renders. [VIDEO] is every group except saving; [SAVES] is
- * the saving group alone.
- */
-enum class LibretroSettingsScope { VIDEO, SAVES }
-
-private const val SAVING_SECTION = "saving"
+internal const val SAVING_SECTION = "saving"
 
 data class LibretroVisibilityState(
     val platformSlug: String?,
-    val canEnableBFI: Boolean,
-    val scope: LibretroSettingsScope = LibretroSettingsScope.VIDEO
+    val canEnableBFI: Boolean
 )
 
-internal fun isLibretroSettingShown(item: LibretroSettingDef, state: LibretroVisibilityState): Boolean {
-    val inScope = (item.section == SAVING_SECTION) == (state.scope == LibretroSettingsScope.SAVES)
-    return inScope && PlatformWeightRegistry.isSettingVisible(item, state.platformSlug, state.canEnableBFI)
-}
+internal fun isLibretroSettingShown(item: LibretroSettingDef, state: LibretroVisibilityState): Boolean =
+    item.section != SAVING_SECTION &&
+        PlatformWeightRegistry.isSettingVisible(item, state.platformSlug, state.canEnableBFI)
 
 private val libretroSettingsLayout = SettingsLayout<LibretroSettingDef, LibretroVisibilityState>(
     allItems = LibretroSettingDef.ALL,
@@ -58,7 +50,6 @@ fun LibretroSettingsSection(
     focusedIndex: Int,
     platformSlug: String? = null,
     canEnableBFI: Boolean = false,
-    scope: LibretroSettingsScope = LibretroSettingsScope.VIDEO,
     listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier,
     enablePicker: Boolean = true,
@@ -75,8 +66,8 @@ fun LibretroSettingsSection(
     val isPerPlatform = platformSlug != null
     val leadingListCount = if (leadingFocusCount > 0) leadingFocusCount + 1 else 0
 
-    val visibilityState = remember(platformSlug, canEnableBFI, scope) {
-        LibretroVisibilityState(platformSlug, canEnableBFI, scope)
+    val visibilityState = remember(platformSlug, canEnableBFI) {
+        LibretroVisibilityState(platformSlug, canEnableBFI)
     }
 
     val visibleSettings = remember(visibilityState) {
@@ -265,22 +256,16 @@ private fun buildFlatItemSections(
 
 fun libretroSettingsMaxFocusIndex(
     platformSlug: String?,
-    canEnableBFI: Boolean,
-    scope: LibretroSettingsScope = LibretroSettingsScope.VIDEO
+    canEnableBFI: Boolean
 ): Int =
-    libretroSettingsLayout.maxFocusIndex(LibretroVisibilityState(platformSlug, canEnableBFI, scope))
+    libretroSettingsLayout.maxFocusIndex(LibretroVisibilityState(platformSlug, canEnableBFI))
 
-/**
- * Resolves a focus index to a libretro setting. [scope] must match the value the matching
- * [LibretroSettingsSection] renders with, or indices resolve against the other screen's rows.
- */
 fun libretroSettingsItemAtFocusIndex(
     index: Int,
     platformSlug: String?,
-    canEnableBFI: Boolean,
-    scope: LibretroSettingsScope = LibretroSettingsScope.VIDEO
+    canEnableBFI: Boolean
 ): LibretroSettingDef? =
     libretroSettingsLayout.itemAtFocusIndex(
         index,
-        LibretroVisibilityState(platformSlug, canEnableBFI, scope)
+        LibretroVisibilityState(platformSlug, canEnableBFI)
     )

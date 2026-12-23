@@ -22,7 +22,8 @@ import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.core.emulator.AudioLatencySteps
 import com.nendo.argosy.core.emulator.LibretroSettingDef
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinEnableRow
 import com.nendo.argosy.util.AppPaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -77,11 +78,9 @@ internal fun routeSetBuiltinArchitecture(vm: SettingsViewModel, value: String) {
 }
 
 internal fun routeSetBuiltinLibretroEnabled(vm: SettingsViewModel, enabled: Boolean) {
-    vm._uiState.update { state ->
-        state.copy(
-            emulators = state.emulators.copy(builtinLibretroEnabled = enabled),
-            focusedIndex = BuiltinEmulatorItem.ENABLE.focusIndex
-        )
+    vm._uiState.update {
+        val state = it.copy(emulators = it.emulators.copy(builtinLibretroEnabled = enabled))
+        state.copy(focusedIndex = builtinEmulatorSettings.layout.focusIndexOf(builtinEnableRow, state))
     }
     vm.viewModelScope.launch {
         vm.libretroSettingsRepo.setBuiltinLibretroEnabled(enabled)
@@ -391,10 +390,9 @@ internal fun routeSetBuiltinGyroAimInvertY(vm: SettingsViewModel, enabled: Boole
     vm.viewModelScope.launch { vm.libretroSettingsRepo.setBuiltinGyroAimInvertY(enabled) }
 }
 
-internal fun routeStepBuiltinGyroAimSensitivity(vm: SettingsViewModel, direction: Int) {
-    val next = com.nendo.argosy.data.preferences.GyroAimSensitivity.step(
-        vm._uiState.value.builtinControls.gyroAimSensitivity,
-        direction
+internal fun routeAdjustBuiltinGyroAimSensitivity(vm: SettingsViewModel, delta: Int) {
+    val next = com.nendo.argosy.data.preferences.GyroAimSensitivity.clamp(
+        vm._uiState.value.builtinControls.gyroAimSensitivity + delta
     )
     vm._uiState.update { it.copy(builtinControls = it.builtinControls.copy(gyroAimSensitivity = next)) }
     vm.viewModelScope.launch { vm.libretroSettingsRepo.setBuiltinGyroAimSensitivity(next) }
@@ -435,9 +433,11 @@ internal fun routeSetSpeedrunPanelSide(vm: SettingsViewModel, side: String) {
     }
 }
 
+internal val SPEEDRUN_PANEL_WIDTH_RANGE = 20..40
+
 internal fun routeAdjustSpeedrunPanelWidth(vm: SettingsViewModel, delta: Int) {
     val current = vm._uiState.value.builtinControls.speedrunPanelWidthPercent
-    val next = 20 + (current - 20 + delta).mod(25)
+    val next = (current + delta).coerceIn(SPEEDRUN_PANEL_WIDTH_RANGE)
     vm._uiState.update { it.copy(builtinControls = it.builtinControls.copy(speedrunPanelWidthPercent = next)) }
     vm.viewModelScope.launch {
         vm.libretroSettingsRepo.setSpeedrunPanelWidthPercent(next)

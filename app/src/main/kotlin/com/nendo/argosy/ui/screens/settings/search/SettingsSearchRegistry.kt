@@ -7,18 +7,19 @@ import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.PlatformDetailState
-import com.nendo.argosy.ui.screens.settings.inPlatformContext
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.screens.settings.routePushSection
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesLayoutState
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.builtinControlsLayout
-import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.builtinSavesLayout
+import com.nendo.argosy.ui.screens.settings.sections.builtinControlsRow
+import com.nendo.argosy.ui.screens.settings.sections.builtinControlsSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesRow
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesSettings
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoLayout
+import com.nendo.argosy.ui.screens.settings.sections.builtinVideoRow
 import com.nendo.argosy.ui.screens.settings.sections.createPlatformDetailLayout
+import com.nendo.argosy.ui.screens.settings.sections.globalControlsState
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationControlsRow
@@ -46,7 +47,7 @@ import com.nendo.argosy.ui.screens.settings.sections.rommLayout
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.socialLayout
-import com.nendo.argosy.ui.screens.settings.sections.syncSettingsLayout
+import com.nendo.argosy.ui.screens.settings.sections.syncSettingsList
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioCustomizeSoundsRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
@@ -60,7 +61,7 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageCachesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.biosSettingsLayout
-import com.nendo.argosy.ui.screens.settings.sections.boxArtLayout
+import com.nendo.argosy.ui.screens.settings.sections.boxArtSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
@@ -147,8 +148,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.SYNC_SETTINGS -> SettingsSearchSource.Rows(
         section = SettingsSection.SYNC_SETTINGS,
         path = listOf(R.string.settings_search_crumb_romm, R.string.settings_search_crumb_sync_settings),
-        layout = syncSettingsLayout,
-        stateOf = { false },
+        layout = syncSettingsList.layout,
+        stateOf = { it },
         keyOf = { it.key },
         reachable = { RomMLayoutState.from(it).isConnected && !it.server.rommConfiguring },
         open = { vm ->
@@ -303,8 +304,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.BOX_ART -> SettingsSearchSource.Rows(
         section = SettingsSection.BOX_ART,
         path = listOf(R.string.settings_search_crumb_presentation, R.string.settings_search_crumb_box_art),
-        layout = boxArtLayout,
-        stateOf = { it.display },
+        layout = boxArtSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.PRESENTATION_PAGES)
@@ -437,8 +438,8 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.BUILTIN_EMULATOR -> SettingsSearchSource.Rows(
         section = SettingsSection.BUILTIN_EMULATOR,
         path = listOf(R.string.settings_search_crumb_builtin_emulator),
-        layout = builtinEmulatorLayout,
-        stateOf = { BuiltinEmulatorLayoutState.from(it) },
+        layout = builtinEmulatorSettings.layout,
+        stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.BUILTIN_EMULATOR) }
     )
@@ -451,25 +452,25 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         stateOf = { BuiltinVideoLayoutState.global(it.builtinVideo) },
         keyOf = { it.key },
         reachable = { it.emulators.builtinLibretroEnabled },
-        open = { vm -> openBuiltinChild(vm, BuiltinEmulatorItem.VIDEO, SettingsSection.BUILTIN_VIDEO) }
+        open = { vm -> openBuiltinChild(vm, builtinVideoRow,SettingsSection.BUILTIN_VIDEO) }
     )
     SettingsSection.BUILTIN_CONTROLS -> SettingsSearchSource.Rows(
         section = SettingsSection.BUILTIN_CONTROLS,
         path = listOf(R.string.settings_search_crumb_builtin_emulator, R.string.settings_search_crumb_builtin_controls),
-        layout = builtinControlsLayout,
-        stateOf = { it.builtinControls.inPlatformContext(null, false).copy(controllerPorts = emptyList()) },
+        layout = builtinControlsSettings.layout,
+        stateOf = ::globalControlsState,
         keyOf = { it.key },
         reachable = { it.emulators.builtinLibretroEnabled },
-        open = { vm -> openBuiltinChild(vm, BuiltinEmulatorItem.CONTROLS, SettingsSection.BUILTIN_CONTROLS) }
+        open = { vm -> openBuiltinChild(vm, builtinControlsRow,SettingsSection.BUILTIN_CONTROLS) }
     )
     SettingsSection.BUILTIN_SAVES -> SettingsSearchSource.Rows(
         section = SettingsSection.BUILTIN_SAVES,
         path = listOf(R.string.settings_search_crumb_builtin_emulator, R.string.settings_search_crumb_builtin_saves),
-        layout = builtinSavesLayout,
-        stateOf = { BuiltinSavesLayoutState.global(it.builtinVideo) },
+        layout = builtinSavesSettings.layout,
+        stateOf = { it.copy(builtinVideo = it.builtinVideo.copy(platformContextIndex = 0)) },
         keyOf = { it.key },
         reachable = { it.emulators.builtinLibretroEnabled },
-        open = { vm -> openBuiltinChild(vm, BuiltinEmulatorItem.SAVES, SettingsSection.BUILTIN_SAVES) }
+        open = { vm -> openBuiltinChild(vm, builtinSavesRow,SettingsSection.BUILTIN_SAVES) }
     )
     SettingsSection.SHADER_STACK -> SettingsSearchSource.NotSearchable(SettingsSection.SHADER_STACK)
     SettingsSection.FRAME_PICKER -> SettingsSearchSource.NotSearchable(SettingsSection.FRAME_PICKER)
@@ -572,11 +573,11 @@ internal fun enabledPlatformRowEntries(ui: SettingsUiState): List<SettingsSearch
         }
 }
 
-private fun openBuiltinChild(vm: SettingsViewModel, parentRow: BuiltinEmulatorItem, child: SettingsSection) {
+private fun openBuiltinChild(vm: SettingsViewModel, parentRow: SettingsRow, child: SettingsSection) {
     vm.navigateToSection(SettingsSection.BUILTIN_EMULATOR)
     val context = vm.uiState.value.builtinVideo.platformContextIndex
     if (context != 0) vm.cyclePlatformContext(-context)
-    vm.setFocusIndex(parentRow.focusIndex)
+    vm.setFocusIndex(builtinEmulatorSettings.layout.focusIndexOf(parentRow, vm.uiState.value))
     vm.navigateToSection(child)
 }
 

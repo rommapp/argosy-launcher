@@ -911,7 +911,7 @@
     <string name="settings_fonts_section_preview">预览</string>
 
     <string name="settings_fonts_display_slot_title">标题字体</string>
-    <string name="settings_fonts_display_slot_subtitle">标题、页眉与小标签</string>
+    <string name="settings_fonts_display_slot_subtitle">各类标题</string>
     <string name="settings_fonts_slot_default">默认</string>
     <string name="settings_fonts_display_scale_title">标题字体大小</string>
     <string name="settings_fonts_display_revert_title">恢复默认</string>
@@ -921,10 +921,10 @@
     <string name="settings_fonts_body_scale_title">正文字体大小</string>
     <string name="settings_fonts_body_revert_title">恢复默认</string>
 
-    <string name="settings_fonts_guideline_formats">仅支持TTF和OTF文件；导入时会校验字体。</string>
-    <string name="settings_fonts_guideline_legibility">优先选择在电视观看距离下仍清晰可读的字体。</string>
-    <string name="settings_fonts_guideline_weights">请覆盖400、500和600字重，否则标题可能显示为伪粗体。</string>
-    <string name="settings_fonts_guideline_fallback">字体缺失的字符（例如中日韩文字）会按字符回退到系统字体。</string>
+    <string name="settings_fonts_guideline_formats">支持TTF和OTF文件。</string>
+    <string name="settings_fonts_guideline_legibility">建议选择隔着房间也容易看清的字体。</string>
+    <string name="settings_fonts_guideline_weights">字体包含常规、中等和半粗样式时，标题效果最好。</string>
+    <string name="settings_fonts_guideline_fallback">字体中没有的字符会用系统字体显示。</string>
 
     <string name="settings_fonts_preview_heading">继续游戏</string>
     <string name="settings_fonts_preview_body">从上次离开的地方继续。存档、即时存档与游戏时长会在你的整个库中保持同步。</string>
@@ -1627,7 +1627,6 @@
     <string name="settings_speedrun_panel_width_subtitle">面板文字会自动缩放以适应</string>
 
     <string name="settings_touch_enabled_title">无手柄时显示触控操作</string>
-    <string name="settings_touch_current_percent">当前%1$d%%</string>
     <string name="settings_touch_opacity_landscape_title">横屏不透明度</string>
     <string name="settings_touch_opacity_portrait_title">竖屏不透明度</string>
     <string name="settings_touch_size_title">按钮大小</string>
@@ -1650,6 +1649,7 @@
     <string name="settings_box_art_section_inner">内部效果</string>
     <string name="settings_box_art_section_gradient">渐变色</string>
 
+    <string name="settings_box_art_preview_game_title">游戏</string>
     <string name="settings_box_art_shape_title">形状</string>
     <string name="settings_box_art_corner_radius_title">圆角半径</string>
     <string name="settings_box_art_corner_radius_none">无</string>

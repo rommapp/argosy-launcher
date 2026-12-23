@@ -140,6 +140,27 @@ internal class SectionListHarness(
 }
 
 /**
+ * Shoulder presses on a page that edits one platform at a time: they step the platform, and never
+ * jump between groups. [harness] needs a parent section and at least one platform.
+ */
+internal fun stepsPlatformContext(harness: SectionListHarness) {
+    harness.state.value = harness.state.value.let { it.copy(controls = it.controls.copy(quickNavigation = false)) }
+
+    assertEquals(InputResult.HANDLED, harness.handler.onNextSection())
+    verify(exactly = 1) { harness.vm.cyclePlatformContext(1) }
+    assertEquals(InputResult.HANDLED, harness.handler.onPrevSection())
+    verify(exactly = 1) { harness.vm.cyclePlatformContext(-1) }
+
+    harness.state.value = harness.state.value.let {
+        it.copy(builtinVideo = it.builtinVideo.copy(availablePlatforms = emptyList(), platformContextIndex = 0))
+    }
+    assertEquals(InputResult.HANDLED, harness.handler.onNextSection())
+    verify(exactly = 1) { harness.vm.cyclePlatformContext(1) }
+    verify(exactly = 0) { harness.vm.jumpToNextSection(any()) }
+    verify(exactly = 0) { harness.vm.jumpToPrevSection(any()) }
+}
+
+/**
  * Runs [block] with the functions of the file class [fileClass] open to stubbing.
  */
 internal fun withStaticMock(fileClass: String, block: () -> Unit) {

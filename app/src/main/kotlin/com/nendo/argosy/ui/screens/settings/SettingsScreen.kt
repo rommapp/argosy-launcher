@@ -174,8 +174,9 @@ import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSection
 import com.nendo.argosy.ui.screens.settings.sections.focusedSoundType
-import com.nendo.argosy.ui.screens.settings.sections.input.builtinSavesFocusedOverrideResettable
-import com.nendo.argosy.ui.screens.settings.sections.input.focusedBuiltinFolderRow
+import com.nendo.argosy.ui.screens.settings.sections.builtinControlsOverrideResettable
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesFolderResettable
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesOverrideResettable
 import com.nendo.argosy.ui.screens.settings.sections.isResettableFolder
 import com.nendo.argosy.ui.screens.settings.sections.audioMusicLocationRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
@@ -204,7 +205,6 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val networkState by viewModel.networkConnections.state.collectAsState()
-    val imageCacheProgress by viewModel.imageCacheProgress.collectAsState()
     val context = LocalContext.current
 
     LaunchedEffect(initialSection, initialAction, initialPlatformId) {
@@ -680,7 +680,6 @@ fun SettingsScreen(
                 SettingsSectionContent(
                     uiState = rowState,
                     viewModel = viewModel,
-                    imageCacheProgress = imageCacheProgress,
                     onLaunchSavePathPicker = {
                         uiState.emulators.savePathModalInfo?.let { info ->
                             fileBrowserCallback = { path -> viewModel.setEmulatorSavePath(info.emulatorId, path) }
@@ -1823,9 +1822,9 @@ private fun SettingsFooter(
             add(InputButton.DPAD to navigateHint)
         }
         if (uiState.currentSection == SettingsSection.BUILTIN_SAVES) {
-            if (focusedBuiltinFolderRow(uiState)?.resettable == true) {
+            if (builtinSavesFolderResettable(uiState)) {
                 add(InputButton.Y to resetToDefaultBuiltinVideoHint)
-            } else if (builtinSavesFocusedOverrideResettable(uiState)) {
+            } else if (builtinSavesOverrideResettable(uiState)) {
                 add(InputButton.Y to resetBuiltinSavesOverrideHint)
             }
         }
@@ -2028,22 +2027,10 @@ private fun SettingsFooter(
                 add(InputButton.Y to resetBuiltinVideoOverrideHint)
             }
         }
-        if (uiState.currentSection == SettingsSection.BUILTIN_CONTROLS && !uiState.builtinVideo.isGlobalContext) {
-            val item = com.nendo.argosy.ui.screens.settings.sections.builtinControlsItemAtFocusIndex(
-                uiState.focusedIndex, uiState.builtinControls
-            )
-            val platformContext = uiState.builtinVideo.currentPlatformContext
-            val ps = platformContext?.let { uiState.platformLibretro.platformSettings[it.platformId] }
-            val hasOverride = when (item) {
-                com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem.Rumble -> ps?.rumbleEnabled != null
-                com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem.Motion -> ps?.motionEnabled != null
-                com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem.AnalogAsDpad -> ps?.analogAsDpad != null
-                com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem.DpadAsAnalog -> ps?.dpadAsAnalog != null
-                else -> false
-            }
-            if (hasOverride) {
-                add(InputButton.Y to resetBuiltinControlsOverrideHint)
-            }
+        if (uiState.currentSection == SettingsSection.BUILTIN_CONTROLS &&
+            builtinControlsOverrideResettable(uiState)
+        ) {
+            add(InputButton.Y to resetBuiltinControlsOverrideHint)
         }
         add(InputButton.B to backHint)
     }

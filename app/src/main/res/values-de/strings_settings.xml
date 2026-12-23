@@ -937,7 +937,7 @@
     <string name="settings_fonts_section_preview">Vorschau</string>
 
     <string name="settings_fonts_display_slot_title">Titelschrift</string>
-    <string name="settings_fonts_display_slot_subtitle">Titel, Überschriften und Dachzeilen</string>
+    <string name="settings_fonts_display_slot_subtitle">Titel und Überschriften</string>
     <string name="settings_fonts_slot_default">Standard</string>
     <string name="settings_fonts_display_scale_title">Titelschrift-Skalierung</string>
     <string name="settings_fonts_display_revert_title">Auf Standard zurücksetzen</string>
@@ -947,10 +947,10 @@
     <string name="settings_fonts_body_scale_title">Fließtextschrift-Skalierung</string>
     <string name="settings_fonts_body_revert_title">Auf Standard zurücksetzen</string>
 
-    <string name="settings_fonts_guideline_formats">Nur TTF- und OTF-Dateien; Schriftarten werden beim Import geprüft.</string>
-    <string name="settings_fonts_guideline_legibility">Bevorzugen Sie Schriftarten, die auf 3 Meter TV-Entfernung lesbar bleiben.</string>
-    <string name="settings_fonts_guideline_weights">Deckt die Schriftschnitte 400, 500 und 600 ab, sonst wirken Überschriften eventuell unecht fett.</string>
-    <string name="settings_fonts_guideline_fallback">Fehlende Zeichen (z. B. CJK) werden je Zeichen durch die Systemschrift ersetzt.</string>
+    <string name="settings_fonts_guideline_formats">Funktioniert mit TTF- und OTF-Dateien.</string>
+    <string name="settings_fonts_guideline_legibility">Am besten eine Schrift, die auch vom Sofa aus gut lesbar ist.</string>
+    <string name="settings_fonts_guideline_weights">Überschriften sehen am besten aus, wenn die Schrift normale, mittlere und halbfette Schnitte hat.</string>
+    <string name="settings_fonts_guideline_fallback">Zeichen, die der Schrift fehlen, erscheinen in der Systemschrift.</string>
 
     <string name="settings_fonts_preview_heading">Weiterspielen</string>
     <string name="settings_fonts_preview_body">Setzen Sie fort, wo Sie aufgehört haben. Spielstände, Savestates und Spielzeit bleiben über Ihre Bibliothek hinweg synchron.</string>
@@ -1683,7 +1683,6 @@
     <string name="settings_speedrun_panel_width_subtitle">Panel-Text skaliert automatisch</string>
 
     <string name="settings_touch_enabled_title">Touch-Steuerung ohne Gamepad anzeigen</string>
-    <string name="settings_touch_current_percent">Aktuell %1$d%%</string>
     <string name="settings_touch_opacity_landscape_title">Deckkraft im Querformat</string>
     <string name="settings_touch_opacity_portrait_title">Deckkraft im Hochformat</string>
     <string name="settings_touch_size_title">Tastengröße</string>
@@ -1706,6 +1705,7 @@
     <string name="settings_box_art_section_inner">Innerer Effekt</string>
     <string name="settings_box_art_section_gradient">Verlaufsfarben</string>
 
+    <string name="settings_box_art_preview_game_title">Spiel</string>
     <string name="settings_box_art_shape_title">Form</string>
     <string name="settings_box_art_corner_radius_title">Eckenradius</string>
     <string name="settings_box_art_corner_radius_none">Keine</string>

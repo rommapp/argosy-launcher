@@ -34,7 +34,8 @@ import com.nendo.argosy.ui.theme.hueToColorInt
 internal fun SettingsSectionPane(
     section: SettingsSectionList,
     uiState: SettingsUiState,
-    viewModel: SettingsViewModel
+    viewModel: SettingsViewModel,
+    modifier: Modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd)
 ) {
     val context = LocalContext.current
     val layout = section.layout
@@ -50,7 +51,7 @@ internal fun SettingsSectionPane(
         isNavItem = { it is SettingsItem.GroupSpacer },
         isHeader = { section.pinnedHeadings && it is SettingsItem.Header },
         onSectionTap = { viewModel.setFocusIndex(it.focusStartIndex) },
-        modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(
             if (section.wideRowGaps) Dimens.spacingMd else Dimens.spacingSm
         )
@@ -72,7 +73,7 @@ internal fun SettingsSectionPane(
                 uiState = uiState,
                 viewModel = viewModel,
                 focusIndex = layout.focusIndexOf(item, uiState),
-                focusesOnTouch = section.focusesOnTouch
+                section = section
             )
         }
     }
@@ -84,11 +85,11 @@ private fun SettingsRowPreference(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
     focusIndex: Int,
-    focusesOnTouch: Boolean
+    section: SettingsSectionList
 ) {
     val isFocused = uiState.focusedIndex == focusIndex
     val title = stringResource(row.labelRes)
-    val onTouchChange = { if (focusesOnTouch) viewModel.setFocusIndex(focusIndex) }
+    val onTouchChange = { if (section.focusesOnTouch) viewModel.setFocusIndex(focusIndex) }
     when (row) {
         is SettingsRow.Toggle -> SwitchPreference(
             title = title,
@@ -100,7 +101,8 @@ private fun SettingsRowPreference(
                 row.change(viewModel, it)
             }
         )
-        is SettingsRow.Choice<*> -> ChoiceRow(row, title, uiState, viewModel, isFocused, onTouchChange)
+        is SettingsRow.Choice<*> ->
+            ChoiceRow(row, title, uiState, viewModel, isFocused, section.stackedChoices, onTouchChange)
         is SettingsRow.ListChoice<*> -> ListChoiceRow(row, title, uiState, viewModel, isFocused, focusIndex)
         is SettingsRow.CheckList<*> -> CheckListRow(row, title, uiState, viewModel, isFocused)
         is SettingsRow.Slider -> SliderPreference(
@@ -157,6 +159,7 @@ private fun <T> ChoiceRow(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
     isFocused: Boolean,
+    alwaysStacked: Boolean,
     onTouchChange: () -> Unit
 ) {
     SegmentedPreference(
@@ -165,6 +168,7 @@ private fun <T> ChoiceRow(
         options = row.options.map { stringResource(row.optionLabelRes(it)) },
         selectedIndex = row.options.indexOf(row.current(uiState)),
         isFocused = isFocused,
+        alwaysStacked = alwaysStacked,
         onSelect = { index ->
             onTouchChange()
             row.change(viewModel, row.options[index])

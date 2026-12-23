@@ -14,17 +14,16 @@ import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
-import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
-import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
+import com.nendo.argosy.ui.screens.settings.sections.boxArtSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinControlsSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesSettings
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.extraSavePathAt
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.biosMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.BoxArtItem
 import com.nendo.argosy.ui.screens.settings.sections.InstallerItem
 import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
 import com.nendo.argosy.ui.screens.settings.sections.PerformanceEditorItem
@@ -49,7 +48,6 @@ import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.customizeSoundsSettings
-import com.nendo.argosy.ui.screens.settings.sections.boxArtItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
@@ -62,10 +60,7 @@ import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.hasSteamLauncher
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.steamMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.boxArtMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.builtinControlsMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.builtinSavesMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.screensMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsItem
@@ -126,7 +121,6 @@ import com.nendo.argosy.ui.screens.settings.sections.navidromeMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.RomMItem
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
-import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.coreManagementMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.RAItem
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
@@ -135,8 +129,7 @@ import com.nendo.argosy.ui.screens.settings.sections.raMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.RomMLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.rommItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.rommMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.syncSettingsItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.syncSettingsMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.syncSettingsList
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.nendo.argosy.data.remote.ssl.ClientCertTarget
@@ -195,39 +188,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         }
         SettingsSection.METADATA_PROVIDERS -> routeMetadataProvidersConfirm(vm, state)
         SettingsSection.MISSING_ROMS -> routeMissingRomsConfirm(vm, state)
-        SettingsSection.SYNC_SETTINGS -> {
-            when (syncSettingsItemAtFocusIndex(state.focusedIndex)) {
-                SyncSettingsItem.PlatformFilters -> vm.showPlatformFiltersModal()
-                SyncSettingsItem.MetadataFilters -> vm.showSyncFiltersModal()
-                SyncSettingsItem.RegionPriority -> vm.showRegionPriority()
-                SyncSettingsItem.CacheScreenshots -> { vm.toggleSyncScreenshots(); return InputResult.handled(SoundType.TOGGLE) }
-                SyncSettingsItem.CacheBoxArt -> { vm.toggleBoxArtCache(); return InputResult.handled(SoundType.TOGGLE) }
-                SyncSettingsItem.UploadScreenshots -> {
-                    if (!state.server.screenshotUploadSupported) return InputResult.HANDLED
-                    vm.toggleUploadScreenshots()
-                    return InputResult.handled(SoundType.TOGGLE)
-                }
-                SyncSettingsItem.ImageCacheLocation -> {
-                    if (!state.syncSettings.isImageCacheMigrating) {
-                        if (state.syncSettings.imageCacheActionIndex == 0) {
-                            vm.openImageCachePicker()
-                        } else {
-                            vm.resetImageCacheToDefault()
-                        }
-                    }
-                }
-                is SyncSettingsItem.CategoryDefault -> {
-                    val item = syncSettingsItemAtFocusIndex(state.focusedIndex) as SyncSettingsItem.CategoryDefault
-                    val current = state.syncSettings.downloadDefaults[item.categoryKey]
-                        ?: (com.nendo.argosy.data.preferences.DownloadDefaults.FACTORY[item.categoryKey] ?: false)
-                    vm.setDownloadCategoryDefault(item.categoryKey, !current)
-                    return InputResult.handled(SoundType.TOGGLE)
-                }
-                SyncSettingsItem.MediaHeader, SyncSettingsItem.ImageCacheProgressIndicator,
-                SyncSettingsItem.DownloadDefaultsHeader, null -> {}
-            }
-            InputResult.HANDLED
-        }
+        SettingsSection.SYNC_SETTINGS -> syncSettingsList.confirm(vm, state)
         SettingsSection.STORAGE -> routeStorageConfirm(vm, state)
         SettingsSection.STORAGE_GAMES -> routeStorageGamesConfirm(vm, state)
         SettingsSection.STORAGE_MEDIA -> routeStorageMediaConfirm(vm, state)
@@ -250,7 +211,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.HOME_SCREEN -> homeScreenSettings.confirm(vm, state)
         SettingsSection.PRESENTATION -> presentationSettings.confirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> librarySettings.confirm(vm, state)
-        SettingsSection.BOX_ART -> routeBoxArtConfirm(vm, state)
+        SettingsSection.BOX_ART -> boxArtSettings.confirm(vm, state)
         SettingsSection.DISPLAYS -> displaysSettings.confirm(vm, state)
         SettingsSection.AMBIENT_LED -> ambientLedSettings.confirm(vm, state)
         SettingsSection.SCREENS -> {
@@ -267,7 +228,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.SHORTCUTS -> shortcutsSettings.confirm(vm, state)
         SettingsSection.PLATFORMS -> routeEmulatorsConfirm(vm, state)
         SettingsSection.CUSTOM_EMULATORS -> routeCustomEmulatorsConfirm(vm, state)
-        SettingsSection.BUILTIN_EMULATOR -> routeBuiltinEmulatorConfirm(vm, state)
+        SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorSettings.confirm(vm, state)
         SettingsSection.PLATFORM_DETAIL -> routePlatformDetailConfirm(vm, state)
         SettingsSection.EMULATOR_OPTIONS -> routeEmulatorOptionsConfirm(vm, state)
         SettingsSection.BIOS -> routeBiosConfirm(vm, state)
@@ -275,8 +236,8 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.DRIVERS -> InputResult.HANDLED
         SettingsSection.ABOUT -> aboutSettings.confirm(vm, state)
         SettingsSection.BUILTIN_VIDEO -> InputResult.HANDLED
-        SettingsSection.BUILTIN_CONTROLS -> InputResult.HANDLED
-        SettingsSection.BUILTIN_SAVES -> InputResult.HANDLED
+        SettingsSection.BUILTIN_CONTROLS -> builtinControlsSettings.confirm(vm, state)
+        SettingsSection.BUILTIN_SAVES -> builtinSavesSettings.confirm(vm, state)
         SettingsSection.SHADER_STACK -> InputResult.HANDLED
         SettingsSection.FRAME_PICKER -> routeFramePickerConfirm(vm, state)
         SettingsSection.CORE_MANAGEMENT -> {
@@ -836,29 +797,6 @@ private fun routeStorageCachesConfirm(vm: SettingsViewModel, state: SettingsUiSt
     return InputResult.HANDLED
 }
 
-private fun routeBoxArtConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val item = boxArtItemAtFocusIndex(state.focusedIndex, state.display)
-    when (item) {
-        BoxArtItem.Shape, BoxArtItem.BorderThickness, BoxArtItem.BorderStyle, BoxArtItem.GradientPresetItem,
-        BoxArtItem.IndicatorStyle, BoxArtItem.IndicatorContent, BoxArtItem.IconPad, BoxArtItem.OuterEffect,
-        BoxArtItem.OuterThickness, BoxArtItem.GlowColor, BoxArtItem.InnerThickness ->
-            return InputResult.handled(SoundType.SILENT)
-        BoxArtItem.CornerRadius, BoxArtItem.GlassTint, BoxArtItem.IconPos, BoxArtItem.GlowIntensity,
-        BoxArtItem.InnerEffect, BoxArtItem.SampleGrid, BoxArtItem.SampleRadius, BoxArtItem.MinSaturation,
-        BoxArtItem.MinBrightness, BoxArtItem.HueDistance, BoxArtItem.SaturationBoost,
-        BoxArtItem.BrightnessClamp -> {
-            vm.requestEnumPicker(item.key)
-            return InputResult.handled(SoundType.OPEN_MODAL)
-        }
-        BoxArtItem.GradientAdvanced -> {
-            vm.toggleGradientAdvancedMode()
-            return InputResult.handled(SoundType.TOGGLE)
-        }
-        else -> {}
-    }
-    return InputResult.HANDLED
-}
-
 private fun routeEmulatorsConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
     val info = createEmulatorsLayoutInfo(state.emulators.platforms)
     when (val item = emulatorsItemAtFocusIndex(state.focusedIndex, info)) {
@@ -1122,7 +1060,7 @@ internal fun routeMaxFocusIndexOf(
         rommMaxFocusIndex(RomMLayoutState.from(state))
     }
     SettingsSection.SAVES -> savesSettings.layout.maxFocusIndex(state)
-    SettingsSection.SYNC_SETTINGS -> syncSettingsMaxFocusIndex()
+    SettingsSection.SYNC_SETTINGS -> syncSettingsList.layout.maxFocusIndex(state)
     SettingsSection.STEAM_SETTINGS -> steamMaxFocusIndex(state.steam)
     SettingsSection.JELLYFIN -> when {
         state.jellyfin.configuring -> JELLYFIN_CONFIG_CANCEL_INDEX
@@ -1164,7 +1102,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.HOME_SCREEN -> homeScreenSettings.layout.maxFocusIndex(state)
     SettingsSection.PRESENTATION -> presentationSettings.layout.maxFocusIndex(state)
     SettingsSection.LIBRARY_VIEW -> librarySettings.layout.maxFocusIndex(state)
-    SettingsSection.BOX_ART -> boxArtMaxFocusIndex(state.display)
+    SettingsSection.BOX_ART -> boxArtSettings.layout.maxFocusIndex(state)
     SettingsSection.DISPLAYS -> displaysSettings.layout.maxFocusIndex(state)
     SettingsSection.AMBIENT_LED -> ambientLedSettings.layout.maxFocusIndex(state)
     SettingsSection.SCREENS -> screensMaxFocusIndex(state.display.screens)
@@ -1178,13 +1116,13 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.GAME_OVERLAY -> gameOverlayMaxFocusIndex(state)
     SettingsSection.PLATFORMS -> emulatorsMaxFocusIndex(state.emulators.platforms)
     SettingsSection.CUSTOM_EMULATORS -> customEmulatorsMaxFocusIndex(state.customEmulators)
-    SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorMaxFocusIndex(state)
+    SettingsSection.BUILTIN_EMULATOR -> builtinEmulatorSettings.layout.maxFocusIndex(state)
     SettingsSection.PLATFORM_DETAIL -> platformDetailMaxFocusIndex(state)
     SettingsSection.EMULATOR_OPTIONS ->
         com.nendo.argosy.ui.screens.settings.sections.emulatorOptionsMaxFocusIndex(state.emulatorOptions)
     SettingsSection.BUILTIN_VIDEO -> builtinVideoMaxFocusIndex(state.builtinVideo, state.platformLibretro.platformSettings)
-    SettingsSection.BUILTIN_CONTROLS -> builtinControlsMaxFocusIndex(state.builtinControls)
-    SettingsSection.BUILTIN_SAVES -> builtinSavesMaxFocusIndex(state.builtinVideo, state.platformLibretro.platformSettings)
+    SettingsSection.BUILTIN_CONTROLS -> builtinControlsSettings.layout.maxFocusIndex(state)
+    SettingsSection.BUILTIN_SAVES -> builtinSavesSettings.layout.maxFocusIndex(state)
     SettingsSection.CORE_MANAGEMENT -> coreManagementMaxFocusIndex(state.coreManagement)
     SettingsSection.CORE_OPTIONS -> com.nendo.argosy.ui.screens.settings.sections.coreOptionsMaxFocusIndex(state.coreOptions)
     SettingsSection.SHADER_STACK -> com.nendo.argosy.ui.screens.settings.sections.shaderStackMaxFocusIndex(vm.shaderChainManager.shaderStack)
@@ -1336,24 +1274,4 @@ private fun routeEmulatorOptionValueConfirm(
         else -> InputResult.handled(SoundType.SILENT)
     }
 }
-
-private fun routeBuiltinEmulatorConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val builtinEnabled = state.emulators.builtinLibretroEnabled
-    when (builtinEmulatorLayout.itemAtFocusIndex(state.focusedIndex, BuiltinEmulatorLayoutState.from(state))) {
-        BuiltinEmulatorItem.ENABLE -> vm.setBuiltinLibretroEnabled(!builtinEnabled)
-        BuiltinEmulatorItem.ARCHITECTURE -> return InputResult.handled(SoundType.SILENT)
-        BuiltinEmulatorItem.VIDEO -> if (builtinEnabled) vm.navigateToBuiltinVideo()
-        BuiltinEmulatorItem.CONTROLS -> if (builtinEnabled) vm.navigateToBuiltinControls()
-        BuiltinEmulatorItem.SAVES -> if (builtinEnabled) vm.navigateToBuiltinSaves()
-        BuiltinEmulatorItem.CORE_MANAGEMENT -> if (builtinEnabled) vm.navigateToCoreManagement()
-        BuiltinEmulatorItem.CORE_OPTIONS -> if (builtinEnabled) vm.navigateToCoreOptions()
-        BuiltinEmulatorItem.TWO_COLUMN ->
-            if (builtinEnabled) vm.setIngameMenuTwoColumn(!state.emulators.ingameMenuTwoColumn)
-        BuiltinEmulatorItem.OVERLAY -> if (builtinEnabled) return routeToggleOverlay(vm, state)
-        BuiltinEmulatorItem.OVERLAY_EDITOR -> if (builtinEnabled) vm.navigateToGameOverlay()
-        null -> {}
-    }
-    return InputResult.HANDLED
-}
-
 

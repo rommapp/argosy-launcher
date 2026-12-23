@@ -78,12 +78,6 @@ internal fun routeRunOverlayCommand(vm: SettingsViewModel, command: OverlayPageC
             InputResult.handled(SoundType.SILENT)
     }
 
-internal fun routeToggleOverlay(vm: SettingsViewModel, state: SettingsUiState): InputResult {
-    val on = !state.overlay.layout.enabled
-    routeEditOverlay(vm) { it.copy(enabled = on) }
-    return InputResult.toggled(on)
-}
-
 internal fun routeOverlayEditorConfirm(vm: SettingsViewModel, state: SettingsUiState): InputResult =
     routeRunOverlayCommand(vm, OverlayPageActions.confirm(state.overlay.page, state.overlayEditorFocus))
 

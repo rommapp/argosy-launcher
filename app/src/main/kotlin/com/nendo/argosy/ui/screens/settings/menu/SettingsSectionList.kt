@@ -32,7 +32,8 @@ internal class SettingsSectionList(
     val compactHeadings: Boolean = false,
     val pinnedHeadings: Boolean = true,
     val focusesOnTouch: Boolean = false,
-    val wideRowGaps: Boolean = false
+    val wideRowGaps: Boolean = false,
+    val stackedChoices: Boolean = false
 ) {
     val layout: SettingsLayout<SettingsItem, SettingsUiState>
 

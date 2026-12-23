@@ -960,7 +960,7 @@
     <string name="settings_fonts_section_preview">Предпросмотр</string>
 
     <string name="settings_fonts_display_slot_title">Шрифт заголовков</string>
-    <string name="settings_fonts_display_slot_subtitle">Заголовки, шапки и надзаголовки</string>
+    <string name="settings_fonts_display_slot_subtitle">Названия и заголовки</string>
     <string name="settings_fonts_slot_default">По умолчанию</string>
     <string name="settings_fonts_display_scale_title">Масштаб заголовков</string>
     <string name="settings_fonts_display_revert_title">Вернуть по умолчанию</string>
@@ -970,10 +970,10 @@
     <string name="settings_fonts_body_scale_title">Масштаб основного шрифта</string>
     <string name="settings_fonts_body_revert_title">Вернуть по умолчанию</string>
 
-    <string name="settings_fonts_guideline_formats">Только файлы TTF и OTF; шрифты проверяются при импорте.</string>
-    <string name="settings_fonts_guideline_legibility">Выбирайте начертания, которые остаются читаемыми на расстоянии просмотра телевизора.</string>
-    <string name="settings_fonts_guideline_weights">Включите начертания 400, 500 и 600, иначе заголовки могут отображаться с искусственным жирным.</string>
-    <string name="settings_fonts_guideline_fallback">Символы, которых нет в шрифте (например, CJK), заменяются системным шрифтом посимвольно.</string>
+    <string name="settings_fonts_guideline_formats">Подходят файлы TTF и OTF.</string>
+    <string name="settings_fonts_guideline_legibility">Лучше выбрать шрифт, который легко читать с другого конца комнаты.</string>
+    <string name="settings_fonts_guideline_weights">Заголовки выглядят лучше, если в шрифте есть обычное, среднее и полужирное начертания.</string>
+    <string name="settings_fonts_guideline_fallback">Символы, которых нет в шрифте, показываются системным шрифтом.</string>
 
     <string name="settings_fonts_preview_heading">Продолжить игру</string>
     <string name="settings_fonts_preview_body">Продолжайте с того места, где остановились. Сохранения, состояния и время игры синхронизируются по всей библиотеке.</string>
@@ -1770,7 +1770,6 @@
     <string name="settings_speedrun_panel_width_subtitle">Текст панели масштабируется по размеру</string>
 
     <string name="settings_touch_enabled_title">Показывать сенсорное управление без геймпада</string>
-    <string name="settings_touch_current_percent">Сейчас %1$d%%</string>
     <string name="settings_touch_opacity_landscape_title">Непрозрачность в альбомной ориентации</string>
     <string name="settings_touch_opacity_portrait_title">Непрозрачность в портретной ориентации</string>
     <string name="settings_touch_size_title">Размер кнопок</string>
@@ -1793,6 +1792,7 @@
     <string name="settings_box_art_section_inner">Внутренний эффект</string>
     <string name="settings_box_art_section_gradient">Цвета градиента</string>
 
+    <string name="settings_box_art_preview_game_title">Игра</string>
     <string name="settings_box_art_shape_title">Форма</string>
     <string name="settings_box_art_corner_radius_title">Радиус углов</string>
     <string name="settings_box_art_corner_radius_none">Нет</string>

@@ -2,8 +2,6 @@ package com.nendo.argosy.ui.screens.settings
 
 import com.nendo.argosy.libretro.ui.InGameControlsItem
 import com.nendo.argosy.ui.components.QuickSettingsItem
-import com.nendo.argosy.ui.screens.settings.sections.BoxArtItem
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsItem
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
 import com.nendo.argosy.ui.screens.settings.sections.SocialItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesItem
@@ -14,6 +12,11 @@ import com.nendo.argosy.ui.screens.settings.sections.audioCustomizeSoundsRow
 import com.nendo.argosy.ui.screens.settings.sections.audioMusicLocationRow
 import com.nendo.argosy.ui.screens.settings.sections.audioMusicToggleRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
+import com.nendo.argosy.ui.screens.settings.sections.boxArtSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinControlsSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinCoreOptionsRow
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.customizeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
@@ -28,6 +31,7 @@ import com.nendo.argosy.ui.screens.settings.sections.presentationBoxArtRow
 import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
+import com.nendo.argosy.ui.screens.settings.sections.syncSettingsList
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
@@ -69,14 +73,33 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `box art item list survives an item-first class init`() {
-        touchItemFirst(BoxArtItem.Shape)
-        assertUsableList("BoxArtItem", BoxArtItem.ALL)
+        touchItemFirst(boxArtSettings)
+        assertUsableList("boxArtSettings", boxArtSettings.layout.allItems)
     }
 
     @Test
     fun `builtin controls item list survives an item-first class init`() {
-        touchItemFirst(BuiltinControlsItem.ControllerOrder)
-        assertUsableList("BuiltinControlsItem", BuiltinControlsItem.ALL)
+        touchItemFirst(builtinControlsSettings)
+        assertUsableList("builtinControlsSettings", builtinControlsSettings.layout.allItems)
+    }
+
+    @Test
+    fun `builtin emulator item list survives an item-first class init`() {
+        touchItemFirst(builtinCoreOptionsRow)
+        assertUsableList("builtinEmulatorSettings", builtinEmulatorSettings.layout.allItems)
+        assertTrue(builtinEmulatorSettings.layout.allItems.contains(builtinCoreOptionsRow))
+    }
+
+    @Test
+    fun `builtin saves item list survives an item-first class init`() {
+        touchItemFirst(builtinSavesSettings)
+        assertUsableList("builtinSavesSettings", builtinSavesSettings.layout.allItems)
+    }
+
+    @Test
+    fun `sync settings item list survives an item-first class init`() {
+        touchItemFirst(syncSettingsList)
+        assertUsableList("syncSettingsList", syncSettingsList.layout.allItems)
     }
 
     @Test

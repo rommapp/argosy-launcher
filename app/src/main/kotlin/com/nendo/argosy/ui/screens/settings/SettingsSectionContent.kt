@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.screens.settings
 
 import androidx.compose.runtime.Composable
-import com.nendo.argosy.data.cache.ImageCacheProgress
 import com.nendo.argosy.ui.screens.settings.sections.AboutSection
 import com.nendo.argosy.ui.screens.settings.sections.AccountsSection
 import com.nendo.argosy.ui.screens.settings.sections.AmbientLedSection
@@ -68,7 +67,6 @@ import com.nendo.argosy.ui.screens.settings.sections.ThemeSection
 internal fun SettingsSectionContent(
     uiState: SettingsUiState,
     viewModel: SettingsViewModel,
-    imageCacheProgress: ImageCacheProgress,
     onLaunchSavePathPicker: () -> Unit
 ) {
     when (uiState.currentSection) {
@@ -76,7 +74,7 @@ internal fun SettingsSectionContent(
         SettingsSection.ACCOUNTS -> AccountsSection(uiState, viewModel)
         SettingsSection.ROMM -> RomMSection(uiState, viewModel)
         SettingsSection.SAVES -> SavesSection(uiState, viewModel)
-        SettingsSection.SYNC_SETTINGS -> SyncSettingsSection(uiState, viewModel, imageCacheProgress)
+        SettingsSection.SYNC_SETTINGS -> SyncSettingsSection(uiState, viewModel)
         SettingsSection.STEAM_SETTINGS -> SteamSection(uiState, viewModel)
         SettingsSection.JELLYFIN -> JellyfinSection(uiState, viewModel)
         SettingsSection.NAVIDROME -> NavidromeSection(uiState, viewModel)

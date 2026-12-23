@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.screens.settings.sections.input
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MediaStreamingQuality
 import com.nendo.argosy.data.preferences.NotOnDeviceAction
-import com.nendo.argosy.ui.screens.settings.ARCHITECTURE_OPTIONS
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
@@ -11,8 +10,6 @@ import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.rommConfigIndices
 import com.nendo.argosy.ui.screens.settings.sections.BiosItem
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
-import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.biosSections
 import com.nendo.argosy.ui.screens.settings.delegates.EmulatorOptionAdjust
@@ -31,7 +28,6 @@ import com.nendo.argosy.ui.screens.settings.sections.socialSections
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.steamSections
-import com.nendo.argosy.ui.screens.settings.sections.syncSettingsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSections
 
 internal class LightSectionsInput(
@@ -44,10 +40,6 @@ internal class LightSectionsInput(
 
     override fun onContextMenu(): InputResult {
         val state = viewModel.uiState.value
-        if (state.currentSection == SettingsSection.SYNC_SETTINGS) {
-            viewModel.showSyncFiltersModal()
-            return InputResult.HANDLED
-        }
         if (state.currentSection == SettingsSection.STEAM_SETTINGS) {
             val item = steamItemAtFocusIndex(state.focusedIndex, state.steam)
             if (item == SteamItem.SyncLibrary) {
@@ -68,10 +60,8 @@ internal class LightSectionsInput(
             SettingsSection.ACCOUNTS -> handleAccountsLeftRight(direction)
             SettingsSection.BIOS -> handleBiosLeftRight(direction)
             SettingsSection.ROMM -> handleRomMLeftRight(direction)
-            SettingsSection.SYNC_SETTINGS -> handleSyncSettingsLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
             SettingsSection.JELLYFIN -> handleJellyfinLeftRight(direction)
-            SettingsSection.BUILTIN_EMULATOR -> handleBuiltinEmulatorLeftRight(direction)
             SettingsSection.CORE_MANAGEMENT -> handleCoreManagementLeftRight(direction)
             SettingsSection.EMULATOR_OPTIONS -> handleEmulatorOptionsLeftRight(direction)
             else -> InputResult.UNHANDLED
@@ -148,18 +138,6 @@ internal class LightSectionsInput(
         return InputResult.UNHANDLED
     }
 
-    private fun handleSyncSettingsLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        when (syncSettingsItemAtFocusIndex(state.focusedIndex)) {
-            is SyncSettingsItem.ImageCacheLocation -> {
-                viewModel.moveImageCacheActionFocus(direction)
-                return InputResult.HANDLED
-            }
-            else -> {}
-        }
-        return InputResult.UNHANDLED
-    }
-
     private fun handleSteamLeftRight(direction: Int): InputResult {
         val state = viewModel.uiState.value
         if (steamItemAtFocusIndex(state.focusedIndex, state.steam) == SteamItem.GameNativeLibrary &&
@@ -188,20 +166,6 @@ internal class LightSectionsInput(
             else -> return InputResult.UNHANDLED
         }
         return InputResult.HANDLED
-    }
-
-    private fun handleBuiltinEmulatorLeftRight(direction: Int): InputResult {
-        val state = viewModel.uiState.value
-        if (!state.emulators.builtinLibretroEnabled) return InputResult.UNHANDLED
-        return when (state.focusedIndex) {
-            BuiltinEmulatorItem.ARCHITECTURE.focusIndex -> stepOption(
-                ARCHITECTURE_OPTIONS,
-                state.emulators.architectureDisplay,
-                direction,
-                viewModel::setBuiltinArchitecture
-            )
-            else -> InputResult.UNHANDLED
-        }
     }
 
     private fun handleCoreManagementLeftRight(direction: Int): InputResult {

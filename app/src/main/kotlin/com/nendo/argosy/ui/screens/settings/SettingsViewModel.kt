@@ -395,10 +395,6 @@ class SettingsViewModel @Inject constructor(
 
     fun cyclePlatformContext(direction: Int) = routeCyclePlatformContext(this, direction)
 
-    fun stepControllerType(port: Int, delta: Int) = routeStepControllerType(this, port, delta)
-
-    fun selectControllerType(port: Int, index: Int) = routeSelectControllerType(this, port, index)
-
     internal fun loadSettings() = routeLoadSettings(this)
 
     fun refreshEmulators() {
@@ -458,11 +454,6 @@ class SettingsViewModel @Inject constructor(
     fun selectVariant() = emulatorDelegate.selectVariant()
     fun confirmVariantSelection() = emulatorDelegate.selectVariant()
     fun dismissVariantPicker() = emulatorDelegate.dismissVariantPicker()
-    fun navigateToBuiltinVideo() = emulatorDelegate.navigateToBuiltinVideo(viewModelScope)
-    fun navigateToBuiltinControls() = emulatorDelegate.navigateToBuiltinControls(viewModelScope)
-    fun navigateToBuiltinSaves() = emulatorDelegate.navigateToBuiltinSaves(viewModelScope)
-    fun navigateToCoreManagement() = emulatorDelegate.navigateToCoreManagement(viewModelScope)
-    fun navigateToCoreOptions() = emulatorDelegate.navigateToCoreOptions(viewModelScope)
     fun navigateToCoreOptionsForPlatform() {
         val s = _uiState.value
         val currentSlug = s.emulators.platforms.getOrNull(s.platformDetail.platformIndex)?.platform?.slug
@@ -791,11 +782,8 @@ class SettingsViewModel @Inject constructor(
         deleteCore(coreId)
     }
 
-    fun setBuiltinArchitecture(value: String) = routeSetBuiltinArchitecture(this, value)
     fun setBuiltinShader(value: String) = routeSetBuiltinShader(this, value)
     fun setBuiltinFramesEnabled(enabled: Boolean) = routeSetBuiltinFramesEnabled(this, enabled)
-    fun setBuiltinLibretroEnabled(enabled: Boolean) = routeSetBuiltinLibretroEnabled(this, enabled)
-    fun setIngameMenuTwoColumn(enabled: Boolean) = routeSetIngameMenuTwoColumn(this, enabled)
     fun editOverlay(transform: (GameOverlayLayout) -> GameOverlayLayout) = routeEditOverlay(this, transform)
     fun navigateToGameOverlay() = routeNavigateToGameOverlay(this)
     fun focusOverlayEditor(focus: com.nendo.argosy.ui.common.OverlayPageFocus) = routeFocusOverlayEditor(this, focus)
@@ -811,10 +799,6 @@ class SettingsViewModel @Inject constructor(
     fun setBuiltinVSync(enabled: Boolean) = routeSetBuiltinVSync(this, enabled)
     fun setBuiltinFastForwardEnabled(enabled: Boolean) = routeSetBuiltinFastForwardEnabled(this, enabled)
     fun setBuiltinRewindEnabled(enabled: Boolean) = routeSetBuiltinRewindEnabled(this, enabled)
-    fun setBuiltinAutoSaveState(enabled: Boolean) = routeSetBuiltinAutoSaveState(this, enabled)
-    fun setBuiltinAutoRestoreState(enabled: Boolean) = routeSetBuiltinAutoRestoreState(this, enabled)
-    fun setBuiltinPreferNewerServerSave(enabled: Boolean) = routeSetBuiltinPreferNewerServerSave(this, enabled)
-    fun setBuiltinHwCoreSaveStates(enabled: Boolean) = routeSetBuiltinHwCoreSaveStates(this, enabled)
     fun setBuiltinDefaultToHardcore(mode: String) = routeSetBuiltinDefaultToHardcore(this, mode)
     fun cycleRADefaultMode(direction: Int) {
         val options = listOf("ask", "casual", "hardcore")
@@ -828,9 +812,7 @@ class SettingsViewModel @Inject constructor(
     fun setBuiltinStatePath(path: String) = routeSetBuiltinStatePath(this, path)
     fun resetBuiltinStatePath() = routeResetBuiltinStatePath(this)
     fun setPlatformBuiltinSavePath(platformId: Long, path: String) = routeSetPlatformBuiltinSavePath(this, platformId, path)
-    fun resetPlatformBuiltinSavePath(platformId: Long) = routeResetPlatformBuiltinSavePath(this, platformId)
     fun setPlatformBuiltinStatePath(platformId: Long, path: String) = routeSetPlatformBuiltinStatePath(this, platformId, path)
-    fun resetPlatformBuiltinStatePath(platformId: Long) = routeResetPlatformBuiltinStatePath(this, platformId)
 
     fun openLaunchArgsModal(platformId: Long) = routeOpenLaunchArgsModal(this, platformId)
     fun closeLaunchArgsModal() = routeCloseLaunchArgsModal(this)
@@ -853,37 +835,8 @@ class SettingsViewModel @Inject constructor(
     fun toggleAppPickerCreateProfile() = routeToggleAppPickerCreateProfile(this)
     fun confirmAppPickerSelection() = routeConfirmAppPickerSelection(this)
     fun reloadCustomEmulators() = routeReloadCustomEmulators(this)
-    fun setBuiltinRumbleEnabled(enabled: Boolean) = routeSetBuiltinRumbleEnabled(this, enabled)
-    fun setBuiltinMotionEnabled(enabled: Boolean) = routeSetBuiltinMotionEnabled(this, enabled)
-    fun setBuiltinGyroAimInvertX(enabled: Boolean) = routeSetBuiltinGyroAimInvertX(this, enabled)
-    fun setBuiltinGyroAimInvertY(enabled: Boolean) = routeSetBuiltinGyroAimInvertY(this, enabled)
-    fun stepBuiltinGyroAimSensitivity(direction: Int) = routeStepBuiltinGyroAimSensitivity(this, direction)
-    fun setBuiltinLimitHotkeysToPlayer1(enabled: Boolean) = routeSetBuiltinLimitHotkeysToPlayer1(this, enabled)
-    fun setBuiltinConfirmReturnHome(enabled: Boolean) = routeSetBuiltinConfirmReturnHome(this, enabled)
-    fun setSpeedrunStartOnReset(enabled: Boolean) = routeSetSpeedrunStartOnReset(this, enabled)
-    fun setSpeedrunPanelSide(side: String) = routeSetSpeedrunPanelSide(this, side)
-    fun adjustSpeedrunPanelWidth(delta: Int) = routeAdjustSpeedrunPanelWidth(this, delta)
-    fun setBuiltinFastForwardMode(mode: com.nendo.argosy.data.local.entity.FastForwardMode) = routeSetBuiltinFastForwardMode(this, mode)
-    fun setBuiltinFastForwardPreservePitch(enabled: Boolean) = routeSetBuiltinFastForwardPreservePitch(this, enabled)
-    fun setBuiltinSelectAsBack(mode: com.nendo.argosy.data.local.entity.SelectAsBackMode) = routeSetBuiltinSelectAsBack(this, mode)
-    fun setBuiltinAnalogAsDpad(enabled: Boolean) = routeSetBuiltinAnalogAsDpad(this, enabled)
-    fun setBuiltinDpadAsAnalog(enabled: Boolean) = routeSetBuiltinDpadAsAnalog(this, enabled)
-    fun showControllerOrderModal() = routeShowControllerOrderModal(this)
     fun hideControllerOrderModal() = routeHideControllerOrderModal(this)
-    fun showInputMappingModal() = routeShowInputMappingModal(this)
     fun hideInputMappingModal() = routeHideInputMappingModal(this)
-    fun setTouchEnabled(enabled: Boolean) = routeSetTouchEnabled(this, enabled)
-    fun setTouchOpacityLandscape(value: Float) = routeSetTouchOpacityLandscape(this, value)
-    fun setTouchOpacityPortrait(value: Float) = routeSetTouchOpacityPortrait(this, value)
-    fun setTouchSizeScale(value: Float) = routeSetTouchSizeScale(this, value)
-    fun setTouchHaptic(enabled: Boolean) = routeSetTouchHaptic(this, enabled)
-    fun setTouchFadeOnIdle(enabled: Boolean) = routeSetTouchFadeOnIdle(this, enabled)
-    fun setTouchSwapHanded(enabled: Boolean) = routeSetTouchSwapHanded(this, enabled)
-    fun setTouchLockOrientation(enabled: Boolean) = routeSetTouchLockOrientation(this, enabled)
-    fun setTouchMirror180(enabled: Boolean) = routeSetTouchMirror180(this, enabled)
-    fun setTouchColouredFaceButtons(enabled: Boolean) = routeSetTouchColouredFaceButtons(this, enabled)
-    fun setTouchGenesis6Button(enabled: Boolean) = routeSetTouchGenesis6Button(this, enabled)
-    fun showTouchLayoutEditor() = routeShowTouchLayoutEditor(this)
     fun hideTouchLayoutEditor() = routeHideTouchLayoutEditor(this)
     val connectedControllers: StateFlow<List<com.nendo.argosy.data.repository.ControllerInfo>> =
         inputConfigRepository.observeConnectedControllers()
@@ -923,7 +876,6 @@ class SettingsViewModel @Inject constructor(
         inputConfigRepository.applyPreset(device, presetName)
     }
 
-    fun showHotkeysModal() = routeShowHotkeysModal(this)
     fun hideHotkeysModal() = routeHideHotkeysModal(this)
     fun observeHotkeys() = inputConfigRepository.observeHotkeys()
 
@@ -1020,8 +972,6 @@ class SettingsViewModel @Inject constructor(
     fun installVulkanDriver(fileName: String) = routeInstallVulkanDriver(this, fileName)
     fun updatePlatformLibretroSetting(setting: LibretroSettingDef, value: String?) = routeUpdatePlatformLibretroSetting(this, setting, value)
     fun resetAllPlatformLibretroSettings() = routeResetAllPlatformLibretroSettings(this)
-    fun updatePlatformControlSetting(field: String, value: Boolean?) = routeUpdatePlatformControlSetting(this, field, value)
-    fun resetAllPlatformControlSettings() = routeResetAllPlatformControlSettings(this)
     fun loadCoreManagementState(preserveFocus: Boolean = false) = routeLoadCoreManagementState(this, preserveFocus)
     fun moveCoreManagementPlatformFocus(delta: Int): Boolean = routeMoveCoreManagementPlatformFocus(this, delta)
     fun moveCoreManagementCoreFocus(delta: Int): Boolean = routeMoveCoreManagementCoreFocus(this, delta)
@@ -1464,51 +1414,14 @@ class SettingsViewModel @Inject constructor(
         })
     }
 
-    fun setBoxArtShape(shape: com.nendo.argosy.data.preferences.BoxArtShape) =
-        displayDelegate.setBoxArtShape(viewModelScope, shape)
-    fun cycleBoxArtCornerRadius(direction: Int = 1) = displayDelegate.cycleBoxArtCornerRadius(viewModelScope, direction)
-    fun setBoxArtBorderThickness(thickness: com.nendo.argosy.data.preferences.BoxArtBorderThickness) =
-        displayDelegate.setBoxArtBorderThickness(viewModelScope, thickness)
-    fun setBoxArtBorderStyle(style: com.nendo.argosy.data.preferences.BoxArtBorderStyle) =
-        displayDelegate.setBoxArtBorderStyle(viewModelScope, style)
-    fun cycleGlassBorderTint(direction: Int = 1) = displayDelegate.cycleGlassBorderTint(viewModelScope, direction)
-
-    fun setGradientPreset(preset: com.nendo.argosy.data.cache.GradientPreset) = routeSetGradientPreset(this, preset)
-    fun toggleGradientAdvancedMode() = routeToggleGradientAdvancedMode(this)
-
-    fun cycleBoxArtGlowStrength(direction: Int = 1) = displayDelegate.cycleBoxArtGlowStrength(viewModelScope, direction)
-    fun setBoxArtOuterEffect(effect: com.nendo.argosy.data.preferences.BoxArtOuterEffect) =
-        displayDelegate.setBoxArtOuterEffect(viewModelScope, effect)
-    fun setBoxArtOuterEffectThickness(thickness: com.nendo.argosy.data.preferences.BoxArtOuterEffectThickness) =
-        displayDelegate.setBoxArtOuterEffectThickness(viewModelScope, thickness)
     fun setGlowColorMode(mode: com.nendo.argosy.data.preferences.GlowColorMode) {
         displayDelegate.setGlowColorMode(viewModelScope, mode)
         extractGradientForPreview()
     }
-    fun cycleSystemIconPosition(direction: Int = 1) = displayDelegate.cycleSystemIconPosition(viewModelScope, direction)
-    fun setSystemIconPadding(padding: com.nendo.argosy.data.preferences.SystemIconPadding) =
-        displayDelegate.setSystemIconPadding(viewModelScope, padding)
-    fun setPlatformIndicatorStyle(style: com.nendo.argosy.data.preferences.PlatformIndicatorStyle) =
-        displayDelegate.setPlatformIndicatorStyle(viewModelScope, style)
-    fun setPlatformIndicatorContent(content: com.nendo.argosy.data.preferences.PlatformIndicatorContent) =
-        displayDelegate.setPlatformIndicatorContent(viewModelScope, content)
-    fun cycleBoxArtInnerEffect(direction: Int = 1) = displayDelegate.cycleBoxArtInnerEffect(viewModelScope, direction)
-    fun setBoxArtInnerEffectThickness(thickness: com.nendo.argosy.data.preferences.BoxArtInnerEffectThickness) =
-        displayDelegate.setBoxArtInnerEffectThickness(viewModelScope, thickness)
     fun navigateToLibraryView() = routeNavigateToLibraryView(this)
 
     fun loadPreviewGames() = routeLoadPreviewGames(this)
-    fun cyclePrevPreviewGame() = routeCyclePrevPreviewGame(this)
-    fun cycleNextPreviewGame() = routeCycleNextPreviewGame(this)
     fun extractGradientForPreview() = routeExtractGradientForPreview(this)
-
-    fun cycleGradientSampleGrid(direction: Int) = routeCycleGradientSampleGrid(this, direction)
-    fun cycleGradientRadius(direction: Int) = routeCycleGradientRadius(this, direction)
-    fun cycleGradientMinSaturation(direction: Int) = routeCycleGradientMinSaturation(this, direction)
-    fun cycleGradientMinValue(direction: Int) = routeCycleGradientMinValue(this, direction)
-    fun cycleGradientHueDistance(direction: Int) = routeCycleGradientHueDistance(this, direction)
-    fun cycleGradientSaturationBump(direction: Int) = routeCycleGradientSaturationBump(this, direction)
-    fun cycleGradientValueClamp(direction: Int) = routeCycleGradientValueClamp(this, direction)
 
     fun navigateToLaunchTargets() = routeNavigateToLaunchTargets(this)
 
@@ -1683,13 +1596,11 @@ class SettingsViewModel @Inject constructor(
 
     fun refreshPermissions() = permissionsDelegate.refreshPermissions()
 
-    fun showSyncFiltersModal() = routeShowSyncFiltersModal(this)
     fun dismissSyncFiltersModal() = routeDismissSyncFiltersModal(this)
 
     fun moveSyncFiltersModalFocus(delta: Int) = syncDelegate.moveSyncFiltersModalFocus(delta)
     fun confirmSyncFiltersModalSelection() = syncDelegate.confirmSyncFiltersModalSelection(viewModelScope)
 
-    fun showPlatformFiltersModal() = routeShowPlatformFiltersModal(this)
     fun dismissPlatformFiltersModal() = routeDismissPlatformFiltersModal(this)
 
     fun platformFiltersUp() = syncDelegate.platformFiltersUp()
@@ -1715,7 +1626,6 @@ class SettingsViewModel @Inject constructor(
     fun confirmRegionPickerSelection() = syncDelegate.confirmRegionPickerSelection(viewModelScope)
     fun toggleRegion(region: String) = syncDelegate.toggleRegion(viewModelScope, region)
 
-    fun showRegionPriority() = routeShowRegionPriority(this)
     fun backRegionPriority() = routeBackRegionPriority(this)
     fun dismissRegionPriority() = syncDelegate.dismissRegionPriority()
     fun focusRegionPriority(index: Int) = syncDelegate.focusRegionPriority(index)
@@ -1734,12 +1644,9 @@ class SettingsViewModel @Inject constructor(
     fun setDeleteOrphans(delete: Boolean) = syncDelegate.setDeleteOrphans(viewModelScope, delete)
 
     fun toggleSyncScreenshots() = routeToggleSyncScreenshots(this)
-    fun toggleUploadScreenshots() = routeToggleUploadScreenshots(this)
     fun setNotOnDeviceAction(action: com.nendo.argosy.data.preferences.NotOnDeviceAction) =
         routeSetNotOnDeviceAction(this, action)
     fun toggleBoxArtCache() = routeToggleBoxArtCache(this)
-    fun setDownloadCategoryDefault(categoryKey: String, include: Boolean) =
-        syncDelegate.setDownloadCategoryDefault(viewModelScope, categoryKey, include)
 
     fun openPlatformDownloadDefaults(platformSlug: String) {
         _uiState.update {
@@ -1865,7 +1772,6 @@ class SettingsViewModel @Inject constructor(
     fun moveSyncConfirmFocus(delta: Int) = syncDelegate.moveSyncConfirmFocus(delta)
 
     fun openImageCachePicker() = syncDelegate.openImageCachePicker(viewModelScope)
-    fun moveImageCacheActionFocus(delta: Int) = syncDelegate.moveImageCacheActionFocus(delta)
     fun setImageCachePath(path: String) = syncDelegate.onImageCachePathSelected(viewModelScope, path)
     fun resetImageCacheToDefault() = syncDelegate.resetImageCacheToDefault(viewModelScope)
 

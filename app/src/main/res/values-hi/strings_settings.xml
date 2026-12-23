@@ -927,7 +927,7 @@
     <string name="settings_fonts_section_preview">प्रीव्यू</string>
 
     <string name="settings_fonts_display_slot_title">डिस्प्ले फ़ॉन्ट</string>
-    <string name="settings_fonts_display_slot_subtitle">टाइटल, हेडर और आईब्रो</string>
+    <string name="settings_fonts_display_slot_subtitle">टाइटल और हेडिंग</string>
     <string name="settings_fonts_slot_default">डिफ़ॉल्ट</string>
     <string name="settings_fonts_display_scale_title">डिस्प्ले स्केल</string>
     <string name="settings_fonts_display_revert_title">डिफ़ॉल्ट पर लौटें</string>
@@ -937,10 +937,10 @@
     <string name="settings_fonts_body_scale_title">बॉडी स्केल</string>
     <string name="settings_fonts_body_revert_title">डिफ़ॉल्ट पर लौटें</string>
 
-    <string name="settings_fonts_guideline_formats">केवल TTF और OTF फ़ाइलें; इम्पोर्ट पर फ़ॉन्ट सत्यापित किए जाते हैं।</string>
-    <string name="settings_fonts_guideline_legibility">ऐसे फ़ॉन्ट चुनें जो दूर से TV पर भी साफ़ पढ़े जा सकें।</string>
-    <string name="settings_fonts_guideline_weights">400, 500 और 600 वेट कवर करें, वरना हेडिंग नकली-बोल्ड दिख सकती हैं।</string>
-    <string name="settings_fonts_guideline_fallback">फ़ॉन्ट में न मिलने वाले ग्लिफ़ (जैसे CJK) हर ग्लिफ़ के हिसाब से सिस्टम फ़ॉन्ट पर वापस चले जाते हैं।</string>
+    <string name="settings_fonts_guideline_formats">TTF और OTF फ़ाइलों के साथ काम करता है।</string>
+    <string name="settings_fonts_guideline_legibility">ऐसा फ़ॉन्ट चुनें जो कमरे के दूसरे छोर से भी आसानी से पढ़ा जा सके।</string>
+    <string name="settings_fonts_guideline_weights">रेगुलर, मीडियम और सेमीबोल्ड स्टाइल वाले फ़ॉन्ट में हेडिंग सबसे अच्छी दिखती हैं।</string>
+    <string name="settings_fonts_guideline_fallback">जो अक्षर फ़ॉन्ट में नहीं हैं, वे सिस्टम फ़ॉन्ट में दिखते हैं।</string>
 
     <string name="settings_fonts_preview_heading">जारी रखें</string>
     <string name="settings_fonts_preview_body">जहाँ छोड़ा था वहीं से शुरू करें। सेव, स्टेट और प्ले टाइम आपकी पूरी लाइब्रेरी में सिंक बने रहते हैं।</string>
@@ -1673,7 +1673,6 @@
     <string name="settings_speedrun_panel_width_subtitle">पैनल का टेक्स्ट फ़िट होने के लिए स्केल होता है</string>
 
     <string name="settings_touch_enabled_title">गेमपैड न होने पर टच कंट्रोल्स दिखाएँ</string>
-    <string name="settings_touch_current_percent">अभी %1$d%%</string>
     <string name="settings_touch_opacity_landscape_title">लैंडस्केप ओपैसिटी</string>
     <string name="settings_touch_opacity_portrait_title">पोर्ट्रेट ओपैसिटी</string>
     <string name="settings_touch_size_title">बटन का आकार</string>
@@ -1696,6 +1695,7 @@
     <string name="settings_box_art_section_inner">इनर इफ़ेक्ट</string>
     <string name="settings_box_art_section_gradient">ग्रेडिएंट कलर</string>
 
+    <string name="settings_box_art_preview_game_title">गेम</string>
     <string name="settings_box_art_shape_title">शेप</string>
     <string name="settings_box_art_corner_radius_title">कॉर्नर रेडियस</string>
     <string name="settings_box_art_corner_radius_none">कोई नहीं</string>

@@ -955,7 +955,7 @@
     <string name="settings_fonts_section_preview">Vista previa</string>
 
     <string name="settings_fonts_display_slot_title">Fuente de títulos</string>
-    <string name="settings_fonts_display_slot_subtitle">Títulos, encabezados y antetítulos</string>
+    <string name="settings_fonts_display_slot_subtitle">Títulos y encabezados</string>
     <string name="settings_fonts_slot_default">Predeterminada</string>
     <string name="settings_fonts_display_scale_title">Escala de títulos</string>
     <string name="settings_fonts_display_revert_title">Volver a la predeterminada</string>
@@ -965,10 +965,10 @@
     <string name="settings_fonts_body_scale_title">Escala del texto</string>
     <string name="settings_fonts_body_revert_title">Volver a la predeterminada</string>
 
-    <string name="settings_fonts_guideline_formats">Solo archivos TTF y OTF; las fuentes se validan al importarlas.</string>
-    <string name="settings_fonts_guideline_legibility">Prefiere tipografías legibles a la distancia habitual de una TV.</string>
-    <string name="settings_fonts_guideline_weights">Cubre los grosores 400, 500 y 600, o los títulos podrían mostrarse en negrita falsa.</string>
-    <string name="settings_fonts_guideline_fallback">Los glifos que la fuente no tiene (por ejemplo, CJK) usan la fuente del sistema, glifo por glifo.</string>
+    <string name="settings_fonts_guideline_formats">Funciona con archivos TTF y OTF.</string>
+    <string name="settings_fonts_guideline_legibility">Elige una fuente fácil de leer desde el otro lado de la sala.</string>
+    <string name="settings_fonts_guideline_weights">Los títulos se ven mejor con una fuente que tenga los estilos normal, medio y seminegrita.</string>
+    <string name="settings_fonts_guideline_fallback">Los caracteres que la fuente no tiene se muestran con la fuente del sistema.</string>
 
     <string name="settings_fonts_preview_heading">Continuar jugando</string>
     <string name="settings_fonts_preview_body">Retoma donde lo dejaste. Los guardados, estados y el tiempo de juego se mantienen sincronizados en toda tu biblioteca.</string>
@@ -1733,7 +1733,6 @@
     <string name="settings_speedrun_panel_width_subtitle">El texto del panel se ajusta al ancho</string>
 
     <string name="settings_touch_enabled_title">Mostrar controles táctiles sin mando</string>
-    <string name="settings_touch_current_percent">Actualmente %1$d%%</string>
     <string name="settings_touch_opacity_landscape_title">Opacidad en horizontal</string>
     <string name="settings_touch_opacity_portrait_title">Opacidad en vertical</string>
     <string name="settings_touch_size_title">Tamaño de los botones</string>
@@ -1756,6 +1755,7 @@
     <string name="settings_box_art_section_inner">Efecto interior</string>
     <string name="settings_box_art_section_gradient">Colores del degradado</string>
 
+    <string name="settings_box_art_preview_game_title">Juego</string>
     <string name="settings_box_art_shape_title">Forma</string>
     <string name="settings_box_art_corner_radius_title">Radio de esquina</string>
     <string name="settings_box_art_corner_radius_none">Ninguno</string>

@@ -3,8 +3,6 @@ package com.nendo.argosy.ui.screens.settings.search
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
-import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
 import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.screens.settings.BuiltinVideoState
 import com.nendo.argosy.ui.screens.settings.DisplayState
@@ -12,18 +10,15 @@ import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoMaxFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesItem
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailItem
-import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
-import com.nendo.argosy.ui.screens.settings.sections.builtinSavesItemAtFocusIndex
-import com.nendo.argosy.ui.screens.settings.sections.builtinSavesLayout
-import com.nendo.argosy.ui.screens.settings.sections.builtinSavesMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinSavesSettings
+import com.nendo.argosy.ui.screens.settings.sections.focusIndexOfKey
+import com.nendo.argosy.ui.screens.settings.sections.focusableKeys
 import com.nendo.argosy.ui.screens.settings.sections.builtinVideoLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,42 +38,42 @@ class SettingsSearchLauncherSectionsTest {
         )
 
         assertEquals(
-            listOf(BuiltinEmulatorItem.ENABLE.key),
+            listOf("builtin_toggle"),
             off.rowKeysIn(SettingsSection.BUILTIN_EMULATOR)
         )
         assertFalse(off.any { (it.target as? SettingsSearchTarget.Row)?.section in builtinChildren })
-        assertTrue(on.rowKeysIn(SettingsSection.BUILTIN_EMULATOR).contains(BuiltinEmulatorItem.VIDEO.key))
+        assertTrue(on.rowKeysIn(SettingsSection.BUILTIN_EMULATOR).contains("builtin_video"))
         builtinChildren.forEach { section -> assertTrue("$section missing", on.rowKeysIn(section).isNotEmpty()) }
     }
 
     @Test
-    fun `built-in emulator layout keeps focus index equal to the row ordinal`() {
+    fun `built-in emulator rows keep their focus index whatever is hidden`() {
+        val everyRow = builtinEmulatorSettings.focusableKeys(builtinState(builtin = true, overlay = true))
+        assertEquals(10, everyRow.size)
         listOf(false, true).forEach { builtin ->
             listOf(false, true).forEach { overlay ->
-                val state = BuiltinEmulatorLayoutState(EmulatorState(builtinLibretroEnabled = builtin), overlay)
-                builtinEmulatorLayout.focusableItems(state).forEachIndexed { index, item ->
-                    assertEquals(item.focusIndex, index)
-                }
+                val shown = builtinEmulatorSettings.focusableKeys(builtinState(builtin, overlay))
+                assertEquals(everyRow.take(shown.size), shown)
             }
         }
     }
 
+    private fun builtinState(builtin: Boolean, overlay: Boolean) = SettingsUiState(
+        emulators = EmulatorState(builtinLibretroEnabled = builtin),
+        overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = overlay))
+    )
+
     @Test
     fun `built-in emulator overlay switch follows the fixed rows and the editor row the overlay switch`() {
-        val off = SettingsUiState(
-            emulators = EmulatorState(builtinLibretroEnabled = true),
-            overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = false))
-        )
-        val on = off.copy(overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = true)))
-        val builtinOff = on.copy(emulators = EmulatorState(builtinLibretroEnabled = false))
-
-        assertEquals(BuiltinEmulatorItem.OVERLAY.focusIndex, builtinEmulatorMaxFocusIndex(off))
-        assertEquals(BuiltinEmulatorItem.OVERLAY_EDITOR.focusIndex, builtinEmulatorMaxFocusIndex(on))
-        assertEquals(BuiltinEmulatorItem.ENABLE.focusIndex, builtinEmulatorMaxFocusIndex(builtinOff))
-        assertEquals(
-            BuiltinEmulatorItem.OVERLAY_EDITOR,
-            builtinEmulatorLayout.itemAtFocusIndex(builtinEmulatorMaxFocusIndex(on), BuiltinEmulatorLayoutState.from(on))
-        )
+        mapOf(
+            builtinState(builtin = true, overlay = false) to ("builtin_overlay" to 8),
+            builtinState(builtin = true, overlay = true) to ("builtin_overlay_editor" to 9),
+            builtinState(builtin = false, overlay = true) to ("builtin_toggle" to 0)
+        ).forEach { (state, last) ->
+            val (key, index) = last
+            assertEquals(index, builtinEmulatorSettings.layout.maxFocusIndex(state))
+            assertEquals(index, builtinEmulatorSettings.focusIndexOfKey(key, state))
+        }
     }
 
     @Test
@@ -94,14 +89,17 @@ class SettingsSearchLauncherSectionsTest {
 
     @Test
     fun `built-in saves layout orders rows the way the screen focuses them`() {
-        val video = BuiltinVideoState(savePath = "/storage/saves")
-        val items = builtinSavesLayout.focusableItems(BuiltinSavesLayoutState.from(video, emptyMap()))
+        val ui = SettingsUiState(
+            emulators = EmulatorState(builtinLibretroEnabled = true),
+            builtinVideo = BuiltinVideoState(savePath = "/storage/saves")
+        )
+        val keys = listOf(
+            "autoSaveState", "autoRestoreState", "preferNewerServerSave", "hwCoreSaveStates", "save_path", "state_path"
+        )
 
-        assertEquals(builtinSavesMaxFocusIndex(video, emptyMap()), items.lastIndex)
-        assertEquals(listOf(BuiltinSavesItem.SavePath, BuiltinSavesItem.StatePath), items.takeLast(2))
-        items.forEachIndexed { index, item ->
-            if (item is BuiltinSavesItem.Setting) assertEquals(builtinSavesItemAtFocusIndex(index, video), item.def)
-        }
+        assertEquals(keys, builtinSavesSettings.focusableKeys(ui))
+        assertEquals(keys, buildSettingsSearchIndex(ui).rowKeysIn(SettingsSection.BUILTIN_SAVES))
+        assertEquals(keys.lastIndex, builtinSavesSettings.layout.maxFocusIndex(ui))
     }
 
     @Test

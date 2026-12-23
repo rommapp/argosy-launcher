@@ -10,9 +10,8 @@ import com.nendo.argosy.ui.common.nameRes
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorLayoutState
-import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorLayout
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinOverlayEditorRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceOverlayEditorRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 
@@ -31,7 +30,7 @@ private fun hostCrumb(host: SettingsSection): Int =
 
 private fun editorRowFocusIndex(host: SettingsSection, ui: SettingsUiState): Int =
     if (host == SettingsSection.BUILTIN_EMULATOR) {
-        builtinEmulatorLayout.focusIndexOf(BuiltinEmulatorItem.OVERLAY_EDITOR, BuiltinEmulatorLayoutState.from(ui))
+        builtinEmulatorSettings.layout.focusIndexOf(builtinOverlayEditorRow, ui)
     } else {
         interfaceSettings.layout.focusIndexOf(interfaceOverlayEditorRow, ui)
     }

@@ -1581,9 +1581,8 @@
 
     <!-- Row that opens the picker for the heading typeface. Noun phrase. -->
     <string name="settings_fonts_display_slot_title">Fonte de Títulos</string>
-    <!-- Second line of that row, listing where that typeface is used. "Eyebrow" is the small
-         line of type that sits above a heading. -->
-    <string name="settings_fonts_display_slot_subtitle">Títulos, cabeçalhos e textos acima de títulos</string>
+    <!-- Second line of that row, listing where that typeface is used. -->
+    <string name="settings_fonts_display_slot_subtitle">Títulos e cabeçalhos</string>
     <!-- Value shown on either typeface row when the built-in face is in use. Adjective used as a
          noun. -->
     <string name="settings_fonts_slot_default">Padrão</string>
@@ -1603,16 +1602,13 @@
 
     <!-- Advice line about which font files can be added. "TTF" and "OTF" are file formats;
          leave them untranslated. -->
-    <string name="settings_fonts_guideline_formats">Apenas arquivos TTF e OTF; as fontes são validadas na importação.</string>
-    <!-- Advice line about legibility. "10-foot" describes reading a television across a room;
-         convert the distance to whatever unit reads naturally. -->
-    <string name="settings_fonts_guideline_legibility">Prefira fontes legíveis a distância de TV.</string>
-    <!-- Advice line about typeface weights. The numbers are standard weight names. "Faux-bold"
-         is a thickened imitation drawn when a real bold face is missing. -->
-    <string name="settings_fonts_guideline_weights">Inclua os pesos 400, 500 e 600 ou os títulos podem aparecer em negrito falso.</string>
-    <!-- Advice line about missing characters. "Glyph" is one drawn character and "CJK" the
-         Chinese, Japanese and Korean scripts. -->
-    <string name="settings_fonts_guideline_fallback">Glifos ausentes na fonte (ex.: CJK) usam a fonte do sistema por glifo.</string>
+    <string name="settings_fonts_guideline_formats">Funciona com arquivos TTF e OTF.</string>
+    <!-- Advice line about legibility when playing on a television. -->
+    <string name="settings_fonts_guideline_legibility">Escolha uma fonte fácil de ler do outro lado da sala.</string>
+    <!-- Advice line about typeface weights, using their usual names. -->
+    <string name="settings_fonts_guideline_weights">Os títulos ficam melhores com uma fonte que tenha os estilos regular, médio e seminegrito.</string>
+    <!-- Advice line about characters the chosen font does not contain. -->
+    <string name="settings_fonts_guideline_fallback">Caracteres que a fonte não tem aparecem na fonte do sistema.</string>
 
     <!-- Sample heading in the typeface preview, copied from the home screen so both faces are
          shown in place. Verb phrase. -->
@@ -2945,9 +2941,6 @@
 
     <!-- Row title. Verb phrase: draw buttons on the screen when no pad is attached. -->
     <string name="settings_touch_enabled_title">Mostrar controles de toque na ausência de gamepad</string>
-    <!-- Second line shown on the rows below, giving the value in force. %1$d is a
-         percentage. -->
-    <string name="settings_touch_current_percent">Atualmente %1$d%%</string>
     <!-- Row title. Noun phrase: how solid the on-screen buttons are with the screen held
          sideways. -->
     <string name="settings_touch_opacity_landscape_title">Opacidade na paisagem</string>
@@ -2979,6 +2972,8 @@
     <!-- Row title. Noun: the cover\'s proportions. Its values are aspect ratios and are not
           translated. -->
     <string name="settings_box_art_shape_title">Formato</string>
+    <!-- Placeholder title on the sample cover, shown when the library is empty. Noun. -->
+    <string name="settings_box_art_preview_game_title">Jogo</string>
     <!-- Row title. Noun phrase: how rounded the cover\'s corners are. -->
     <string name="settings_box_art_corner_radius_title">Raio do Canto</string>
     <!-- Value of that row: square corners. Pronoun standing for nothing. -->

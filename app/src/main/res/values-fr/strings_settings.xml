@@ -945,7 +945,7 @@
     <string name="settings_fonts_section_preview">Aperçu</string>
 
     <string name="settings_fonts_display_slot_title">Police des titres</string>
-    <string name="settings_fonts_display_slot_subtitle">Titres, en-têtes et surtitres</string>
+    <string name="settings_fonts_display_slot_subtitle">Titres et en-têtes</string>
     <string name="settings_fonts_slot_default">Par défaut</string>
     <string name="settings_fonts_display_scale_title">Échelle des titres</string>
     <string name="settings_fonts_display_revert_title">Revenir à la police par défaut</string>
@@ -955,10 +955,10 @@
     <string name="settings_fonts_body_scale_title">Échelle du texte</string>
     <string name="settings_fonts_body_revert_title">Revenir à la police par défaut</string>
 
-    <string name="settings_fonts_guideline_formats">Fichiers TTF et OTF uniquement ; les polices sont validées à l\'import.</string>
-    <string name="settings_fonts_guideline_legibility">Privilégiez des polices lisibles à 3 mètres sur une TV.</string>
-    <string name="settings_fonts_guideline_weights">Couvrez les graisses 400, 500 et 600, sinon les titres peuvent s\'afficher en faux gras.</string>
-    <string name="settings_fonts_guideline_fallback">Les glyphes absents de la police (par ex. le CJK) reviennent à la police système, glyphe par glyphe.</string>
+    <string name="settings_fonts_guideline_formats">Fonctionne avec les fichiers TTF et OTF.</string>
+    <string name="settings_fonts_guideline_legibility">Choisissez une police facile à lire depuis l\'autre bout de la pièce.</string>
+    <string name="settings_fonts_guideline_weights">Les titres rendent mieux avec une police qui a les styles normal, moyen et demi-gras.</string>
+    <string name="settings_fonts_guideline_fallback">Les caractères absents de la police s\'affichent dans la police du système.</string>
 
     <string name="settings_fonts_preview_heading">Continuer à jouer</string>
     <string name="settings_fonts_preview_body">Reprenez là où vous vous étiez arrêté. Sauvegardes, états et temps de jeu restent synchronisés dans toute votre bibliothèque.</string>
@@ -1723,7 +1723,6 @@
     <string name="settings_speedrun_panel_width_subtitle">Le texte du panneau s\'adapte à la largeur</string>
 
     <string name="settings_touch_enabled_title">Afficher les contrôles tactiles sans manette</string>
-    <string name="settings_touch_current_percent">Actuellement %1$d %%</string>
     <string name="settings_touch_opacity_landscape_title">Opacité en paysage</string>
     <string name="settings_touch_opacity_portrait_title">Opacité en portrait</string>
     <string name="settings_touch_size_title">Taille des boutons</string>
@@ -1746,6 +1745,7 @@
     <string name="settings_box_art_section_inner">Effet intérieur</string>
     <string name="settings_box_art_section_gradient">Couleurs du dégradé</string>
 
+    <string name="settings_box_art_preview_game_title">Jeu</string>
     <string name="settings_box_art_shape_title">Forme</string>
     <string name="settings_box_art_corner_radius_title">Rayon des coins</string>
     <string name="settings_box_art_corner_radius_none">Aucun</string>

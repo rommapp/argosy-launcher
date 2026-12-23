@@ -1,6 +1,9 @@
 package com.nendo.argosy.ui.screens.settings
 
-import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.sections.builtinCoreOptionsRow
+import com.nendo.argosy.ui.screens.settings.sections.builtinEmulatorSettings
+import com.nendo.argosy.ui.screens.settings.sections.builtinVideoRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -10,9 +13,14 @@ class SettingsBackStackTest {
     private fun at(section: SettingsSection, focus: Int) =
         SettingsUiState(currentSection = section, focusedIndex = focus)
 
+    private fun builtinRowIndex(row: SettingsRow): Int =
+        builtinEmulatorSettings.layout.focusIndexOf(row, SettingsUiState())
+
     @Test
     fun `back returns to the row the section was entered from`() {
-        val entered = at(SettingsSection.BUILTIN_EMULATOR, BuiltinEmulatorItem.CORE_OPTIONS.focusIndex)
+        val coreOptions = builtinRowIndex(builtinCoreOptionsRow)
+        assertEquals(6, coreOptions)
+        val entered = at(SettingsSection.BUILTIN_EMULATOR, coreOptions)
             .pushedSection(SettingsSection.CORE_OPTIONS)
 
         assertEquals(SettingsSection.CORE_OPTIONS, entered.currentSection)
@@ -20,13 +28,13 @@ class SettingsBackStackTest {
 
         val back = entered.poppedSection()!!
         assertEquals(SettingsSection.BUILTIN_EMULATOR, back.currentSection)
-        assertEquals(BuiltinEmulatorItem.CORE_OPTIONS.focusIndex, back.focusedIndex)
+        assertEquals(coreOptions, back.focusedIndex)
         assertEquals(emptyList<SettingsNavEntry>(), back.backStack)
     }
 
     @Test
     fun `the same section backs out to whichever parent opened it`() {
-        val fromBuiltin = at(SettingsSection.BUILTIN_EMULATOR, BuiltinEmulatorItem.VIDEO.focusIndex)
+        val fromBuiltin = at(SettingsSection.BUILTIN_EMULATOR, builtinRowIndex(builtinVideoRow))
             .pushedSection(SettingsSection.BUILTIN_VIDEO)
         val fromPlatform = at(SettingsSection.PLATFORM_DETAIL, 7)
             .pushedSection(SettingsSection.BUILTIN_VIDEO)

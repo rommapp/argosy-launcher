@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.sync
 
+import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.BuiltinCoreResolver
 import com.nendo.argosy.data.emulator.CartFeatureScanner
 import com.nendo.argosy.data.emulator.ScummvmGame
@@ -74,6 +75,12 @@ class SaveUnitResolver @Inject constructor(
         return builtinCoreResolver.resolveCoreId(game.id, game.platformId, game.platformSlug)
     }
 
+    /**
+     * The name a layout matches [game]'s saves by under [emulatorId], or null without a file.
+     */
+    fun contentNameOf(game: GameEntity, emulatorId: String?): String? =
+        game.localPath?.let { ArchiveRomNaming.contentName(File(it), game.platformSlug, emulatorId) }
+
     suspend fun resolveForSavePath(
         savePath: String,
         game: GameEntity,
@@ -82,7 +89,7 @@ class SaveUnitResolver @Inject constructor(
         hash: Boolean
     ): ResolvedSaveUnit? {
         val layout = layoutFor(game, emulatorId, coreName) ?: return null
-        val contentName = game.localPath?.let { File(it).name } ?: return null
+        val contentName = contentNameOf(game, emulatorId) ?: return null
         return resolveForMember(savePath, layout, game.platformSlug, contentName, game, hash)
     }
 

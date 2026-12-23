@@ -342,6 +342,30 @@ class SavePathResolverDiscoveryTest {
     }
 
     @Test
+    fun `a zipped game's save unit is looked up by the extracted entry, even beside a save named after the zip`() = runTest {
+        stubBuiltinSettings()
+        val savesDir = File(tempDir, "libretro/saves").apply { mkdirs() }
+        val played = File(savesDir, "Pokemon - Emerald Version (U).srm").apply { writeBytes(byteArrayOf(9)) }
+        File(savesDir, "Pokemon Emerald (USA).srm").writeBytes(byteArrayOf(1))
+        val rom = zipContaining(File(tempDir, "roms/Pokemon Emerald (USA).zip"), "Pokemon - Emerald Version (U).gba")
+
+        val result = resolver.discoverSavePath(
+            emulatorId = "argosy",
+            gameTitle = "Totally Unrelated Title",
+            platformSlug = "gba",
+            romPath = rom.absolutePath,
+            coreName = "mgba",
+            gameId = 1L,
+        )
+
+        assertEquals(played.absolutePath, result)
+        coVerify {
+            saveUnitResolver.resolve(savesDir.absolutePath, "mgba", "gba", "Pokemon - Emerald Version (U).gba", any(), false)
+        }
+        coVerify(exactly = 0) { saveUnitResolver.resolve(any(), any(), any(), rom.name, any(), any()) }
+    }
+
+    @Test
     fun `zipped rom save is found under the extracted entry name`() = runTest {
         stubBuiltinSettings()
         val savesDir = File(tempDir, "libretro/saves").apply { mkdirs() }

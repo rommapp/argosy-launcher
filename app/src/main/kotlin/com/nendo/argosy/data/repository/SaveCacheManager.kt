@@ -479,7 +479,7 @@ class SaveCacheManager @Inject constructor(
         if (isUnitCache(entity) || name == primaryPath.substringAfterLast('/')) return@withContext primaryPath
         val game = gameDao.getById(entity.gameId) ?: return@withContext primaryPath
         val layout = saveUnitResolver.layoutFor(game, entity.emulatorId, null) ?: return@withContext primaryPath
-        val contentName = game.localPath?.let { File(it).name } ?: return@withContext primaryPath
+        val contentName = saveUnitResolver.contentNameOf(game, entity.emulatorId) ?: return@withContext primaryPath
         saveUnitResolver.memberPathBeside(name, primaryPath, layout, game.platformSlug, contentName, game) ?: primaryPath
     }
 
@@ -489,7 +489,7 @@ class SaveCacheManager @Inject constructor(
         val config = SavePathRegistry.getConfigForPlatform(emulatorId, game.platformSlug) ?: return false
         if (config.usesFolderBasedSaves || config.usesGciFormat) return false
         val layout = saveUnitResolver.layoutFor(game, emulatorId, null) ?: return false
-        val contentName = game.localPath?.let { File(it).name } ?: return false
+        val contentName = saveUnitResolver.contentNameOf(game, emulatorId) ?: return false
         val entries = saveArchiver.listFileEntries(zip)
         if (entries.isEmpty()) return false
         val placed = saveUnitResolver.placeEntries(
@@ -621,7 +621,7 @@ class SaveCacheManager @Inject constructor(
     private suspend fun restoreUnit(entity: SaveCacheEntity, cacheFile: File, targetPath: String): Boolean {
         val game = gameDao.getById(entity.gameId) ?: return false
         val layout = saveUnitResolver.layoutFor(game, entity.emulatorId, null) ?: return false
-        val contentName = game.localPath?.let { File(it).name } ?: return false
+        val contentName = saveUnitResolver.contentNameOf(game, entity.emulatorId) ?: return false
         val destinations = saveUnitResolver.placeBundle(
             saveArchiver.listFileEntries(cacheFile), targetPath, layout, game.platformSlug, contentName, game
         )

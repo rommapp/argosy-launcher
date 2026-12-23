@@ -12,7 +12,7 @@ class SnapshotSyncRouterTest {
 
     private val engine = mockk<SnapshotSyncEngine>()
     private val activeSaves = mockk<com.nendo.argosy.data.repository.ActiveSaveRepository>()
-    private val router = SnapshotSyncRouter(engine, activeSaves, mockk(relaxed = true))
+    private val router = SnapshotSyncRouter(engine, activeSaves, mockk(relaxed = true), mockk(relaxed = true))
 
     @Test
     fun `a launch with no channel asked for syncs the active channel on a snapshot server`() = runBlocking {

@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.sync
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.RetroArchConfigParser
 import com.nendo.argosy.data.emulator.RetroArchPathResolver
@@ -226,11 +227,13 @@ class SavePathResolver @Inject constructor(
         layout: String?,
         platformSlug: String,
         romPath: String,
+        emulatorId: String,
         gameId: Long?
     ): String? {
         if (layout == null) return null
         val game = gameId?.let { gameDao.getById(it) }
-        val resolved = saveUnitResolver.resolve(baseDir, layout, platformSlug, File(romPath).name, game, hash = false)
+        val contentName = ArchiveRomNaming.contentName(File(romPath), platformSlug, emulatorId)
+        val resolved = saveUnitResolver.resolve(baseDir, layout, platformSlug, contentName, game, hash = false)
             ?: return null
         val primary = resolved.primaryPath ?: return null
         Logger.debug(TAG, "discoverSavePath: unit primary | path=$primary, members=${resolved.members.size}, shape=${resolved.unit.shape}")
@@ -289,11 +292,11 @@ class SavePathResolver @Inject constructor(
         val perGameDir = perGameSaveDir(gameId, config, platformSlug)
         if (perGameDir != null) {
             if (romPath != null) {
-                unitPrimaryIn(perGameDir, unitLayout, platformSlug, romPath, gameId)?.let {
+                unitPrimaryIn(perGameDir, unitLayout, platformSlug, romPath, config.emulatorId, gameId)?.let {
                     onDecision("perGame+unit", null, perGameDir)
                     return@withContext it
                 }
-                val savePath = findSaveByRomName(perGameDir, romPath, config.saveExtensions, saveIdNames)
+                val savePath = findSaveByRomName(perGameDir, romPath, config.saveExtensions, saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId))
                 if (savePath != null) {
                     onDecision("perGame+romName", null, perGameDir)
                     return@withContext savePath
@@ -350,11 +353,11 @@ class SavePathResolver @Inject constructor(
                 }
             }
             if (romPath != null) {
-                unitPrimaryIn(overrideBaseDir, unitLayout, platformSlug, romPath, gameId)?.let {
+                unitPrimaryIn(overrideBaseDir, unitLayout, platformSlug, romPath, config.emulatorId, gameId)?.let {
                     onDecision("override+unit", selectedMemcardForLog, savePathOverrideForLog)
                     return@withContext it
                 }
-                val savePath = findSaveByRomName(overrideBaseDir, romPath, config.saveExtensions, saveIdNames)
+                val savePath = findSaveByRomName(overrideBaseDir, romPath, config.saveExtensions, saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId))
                 if (savePath != null) {
                     onDecision("override+romName", selectedMemcardForLog, savePathOverrideForLog)
                     return@withContext savePath
@@ -420,13 +423,14 @@ class SavePathResolver @Inject constructor(
         if (romPath != null) {
             val unitRoots = (listOfNotNull(builtinUnitRoot(config, unitLayout, gameId)) + paths).distinct()
             for (basePath in unitRoots) {
-                unitPrimaryIn(basePath, unitLayout, platformSlug, romPath, gameId)?.let {
+                unitPrimaryIn(basePath, unitLayout, platformSlug, romPath, config.emulatorId, gameId)?.let {
                     onDecision("unit", selectedMemcardForLog, savePathOverrideForLog)
                     return@withContext it
                 }
             }
+            val baseNames = saveIdNames + romBaseNames(romPath, platformSlug, config.emulatorId)
             for (basePath in paths) {
-                val savePath = findSaveByRomName(basePath, romPath, config.saveExtensions, saveIdNames)
+                val savePath = findSaveByRomName(basePath, romPath, config.saveExtensions, baseNames)
                 if (savePath != null) {
                     Logger.debug(TAG, "discoverSavePath: ROM-based match found at $savePath")
                     onDecision("byRomName", selectedMemcardForLog, savePathOverrideForLog)
@@ -787,33 +791,27 @@ class SavePathResolver @Inject constructor(
         return extracted.saveId
     }
 
-    /**
-     * [saveIdBaseNames] are the names a platform derives from the disc's own id rather than from
-     * the rom file, and they are tried first: a per-game card named for the disc is the save the
-     * emulator actually writes, while a rom-named file beside it is at best a legacy copy.
-     */
+    private fun romBaseNames(romPath: String, platformSlug: String, emulatorId: String): List<String> {
+        val rom = File(romPath)
+        if (emulatorId == BUILTIN_ID) return listOf(ArchiveRomNaming.liveBaseName(rom, platformSlug))
+        return listOfNotNull(rom.nameWithoutExtension, ArchiveRomNaming.launchBaseName(rom))
+    }
+
     private fun findSaveByRomName(
         basePath: String,
         romPath: String,
         extensions: List<String>,
-        saveIdBaseNames: List<String> = emptyList()
+        baseNames: List<String>
     ): String? {
         if (!fal.exists(basePath) || !fal.isDirectory(basePath)) {
             Logger.verbose(TAG) { "findSaveByRomName: dir does not exist: $basePath" }
             return null
         }
 
-        val romFile = File(romPath)
-        val romName = romFile.nameWithoutExtension
-        val candidateNames = (
-            saveIdBaseNames + listOfNotNull(
-                romName,
-                com.nendo.argosy.data.emulator.ArchiveRomNaming.launchBaseName(romFile)
-            )
-            ).distinct()
+        val candidateNames = baseNames.distinct()
 
         Logger.verbose(TAG) {
-            "findSaveByRomName: romPath=${romFile.name}, candidates=$candidateNames, extensions=$extensions, searchDir=$basePath"
+            "findSaveByRomName: romPath=${File(romPath).name}, candidates=$candidateNames, extensions=$extensions, searchDir=$basePath"
         }
 
         for (candidate in candidateNames) {
@@ -1016,7 +1014,8 @@ class SavePathResolver @Inject constructor(
         if (perGameDir != null && (directoryExists(perGameDir) || saveArchiver.getFileForPath(perGameDir).mkdirs())) {
             val extension = config.saveExtensions.firstOrNull { it != "*" } ?: "sav"
             val baseName = saveIdNames.firstOrNull()
-                ?: if (romPath != null) File(romPath).nameWithoutExtension else sanitizeFileName(gameTitle)
+                ?: romPath?.let { romBaseNames(it, platformSlug, config.emulatorId).first() }
+                ?: sanitizeFileName(gameTitle)
             return "$perGameDir/$baseName.$extension"
         }
 
@@ -1062,7 +1061,7 @@ class SavePathResolver @Inject constructor(
 
         if (besideRomDir != null && romPath != null && !config.usesFolderBasedSaves) {
             val extension = config.saveExtensions.firstOrNull { it != "*" } ?: "sav"
-            val baseName = saveIdNames.firstOrNull() ?: File(romPath).nameWithoutExtension
+            val baseName = saveIdNames.firstOrNull() ?: romBaseNames(romPath, platformSlug, config.emulatorId).first()
             return "$baseDir/$baseName.$extension"
         }
 
@@ -1080,7 +1079,8 @@ class SavePathResolver @Inject constructor(
 
         val extension = config.saveExtensions.firstOrNull { it != "*" } ?: "sav"
         val baseName = saveIdNames.firstOrNull()
-            ?: if (romPath != null) File(romPath).nameWithoutExtension else sanitizeFileName(gameTitle)
+            ?: romPath?.let { romBaseNames(it, platformSlug, config.emulatorId).first() }
+            ?: sanitizeFileName(gameTitle)
         val fileName = "$baseName.$extension"
 
         return "$baseDir/$fileName"

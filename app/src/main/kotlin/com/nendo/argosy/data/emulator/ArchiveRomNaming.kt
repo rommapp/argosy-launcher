@@ -25,14 +25,25 @@ object ArchiveRomNaming {
 
     fun launchFileName(entryName: String): String = File(entryName).name
 
-    fun launchBaseName(archive: File): String? {
+    fun launchBaseName(archive: File): String? = launchedEntry(archive)?.let { File(it).nameWithoutExtension }
+
+    private fun launchedEntry(archive: File): String? {
         if (!archive.isFile) return null
-        val entryName = when {
+        return when {
             ZipExtractor.isZipFile(archive) -> firstZipEntryName(archive)
             ZipExtractor.isSevenZFile(archive) -> firstSevenZEntryName(archive)
             else -> null
-        } ?: return null
-        return File(launchFileName(entryName)).nameWithoutExtension
+        }?.let(::launchFileName)
+    }
+
+    /**
+     * The file name [emulatorId] names its saves for [rom] after: the archive's entry for the
+     * built-in player when it extracts one, else the file itself.
+     */
+    fun contentName(rom: File, platformSlug: String, emulatorId: String?): String {
+        val isExtracted = emulatorId == EmulatorRegistry.BUILTIN_ID &&
+            ZipExtractor.isArchiveFile(rom) && !ZipExtractor.usesZipAsRomFormat(platformSlug)
+        return (if (isExtracted) launchedEntry(rom) else null) ?: rom.name
     }
 
     /**

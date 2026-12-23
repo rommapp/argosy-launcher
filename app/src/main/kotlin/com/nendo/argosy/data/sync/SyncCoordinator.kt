@@ -277,6 +277,7 @@ class SyncCoordinator @Inject constructor(
             }
 
             if (saveSyncEnabled) {
+                snapshotRouter.get().settleSaves()
                 val rewritten = saveSyncRepository.get().rekeySaveSyncToLocalEmulators()
                 if (rewritten > 0) {
                     Logger.info(TAG, "processQueue: Save-sync rekey migration complete | rowsRewritten=$rewritten")

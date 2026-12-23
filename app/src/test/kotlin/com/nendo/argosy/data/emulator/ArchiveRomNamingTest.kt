@@ -51,6 +51,18 @@ class ArchiveRomNamingTest {
     }
 
     @Test
+    fun `only the built-in player names saves after the file inside an archive`() {
+        val zip = zipWith("Game.zip", "Game (USA).gba")
+        val arcade = zipWith("sf2.zip", "sf2.01")
+
+        assertEquals("Game (USA).gba", ArchiveRomNaming.contentName(zip, "gba", EmulatorRegistry.BUILTIN_ID))
+        assertEquals("Game.zip", ArchiveRomNaming.contentName(zip, "gba", "retroarch"))
+        assertEquals("sf2.zip", ArchiveRomNaming.contentName(arcade, "arcade", EmulatorRegistry.BUILTIN_ID))
+        val gone = File(temp.root, "Gone.zip")
+        assertEquals("Gone.zip", ArchiveRomNaming.contentName(gone, "gba", EmulatorRegistry.BUILTIN_ID))
+    }
+
+    @Test
     fun `live base name stays the archive where the zip is the rom`() {
         val zip = zipWith("sf2.zip", "sf2.01")
 

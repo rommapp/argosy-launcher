@@ -1,7 +1,9 @@
 package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
+import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.CartFeatureScanner
 import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
@@ -52,7 +54,8 @@ import javax.inject.Singleton
 /**
  * Where a game's saves are and which Sigil layout reads them. [root] is the folder on this device;
  * Sigil is given [sigilRoot] with [accessThrough]. [openFolder] marks an [OpenSavesFolder] root,
- * and [renamedAnchor] names the layout anchor a [RenamedAnchorFolder] root stands for.
+ * and [renamedAnchor] names the layout anchor a [RenamedAnchorFolder] root stands for. [builtin]
+ * marks the built-in player's saves.
  */
 data class SigilRoute(
     val layout: String,
@@ -62,7 +65,8 @@ data class SigilRoute(
     val options: Map<String, String> = emptyMap(),
     val libretro: Boolean = false,
     val openFolder: Boolean = false,
-    val renamedAnchor: String? = null
+    val renamedAnchor: String? = null,
+    val builtin: Boolean = false
 ) {
     val sigilRoot: String
         get() = when {
@@ -722,7 +726,8 @@ class SigilSaveHandler @Inject constructor(
             emulatorPackage = null,
             profile = null,
             options = options,
-            libretro = true
+            libretro = true,
+            builtin = !retroArch
         )
     }
 
@@ -1204,6 +1209,7 @@ class SigilSaveHandler @Inject constructor(
 
     private fun contentName(route: SigilRoute, game: GameEntity, present: Collection<String>? = null): String {
         val rom = game.localPath?.let(::File) ?: return game.title
+        if (route.builtin) return ArchiveRomNaming.contentName(rom, game.platformSlug, EmulatorRegistry.BUILTIN_ID)
         val emulatorId = route.emulatorPackage?.let(emulatorResolver::resolveEmulatorId)
         if (emulatorId != PokeDaisySaveNames.EMULATOR_ID) return rom.name
         val names = present ?: runCatching { route.accessThrough(fileAccess.whole).list(route.sigilRoot, "") }.getOrNull()

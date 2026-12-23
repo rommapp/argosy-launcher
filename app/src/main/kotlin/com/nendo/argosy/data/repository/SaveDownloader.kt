@@ -77,7 +77,7 @@ class SaveDownloader @Inject constructor(
     ): String? {
         if (emulatorId !in PlatformSaveHandlerRegistry.UNIT_EMULATOR_IDS) return null
         val layout = saveUnitResolver.layoutFor(game, emulatorId, coreName)?.takeIf { it.isNotBlank() } ?: return null
-        val contentName = game.localPath?.let { File(it).name } ?: return null
+        val contentName = saveUnitResolver.contentNameOf(game, emulatorId) ?: return null
         return saveUnitResolver.expectedPrimaryPath(anchorPath, layout, game.platformSlug, contentName, game)
             ?.takeIf { it.isNotBlank() }
     }

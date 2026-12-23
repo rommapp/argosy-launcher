@@ -4,6 +4,7 @@ import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncResult
+import com.nendo.argosy.data.sync.ZippedSaveRepair
 import com.nendo.argosy.util.Logger
 import java.io.File
 import java.time.Instant
@@ -19,8 +20,15 @@ import javax.inject.Singleton
 class SnapshotSyncRouter @Inject constructor(
     private val engine: SnapshotSyncEngine,
     private val activeSaveRepository: ActiveSaveRepository,
-    private val heldSnapshots: HeldSnapshots
+    private val heldSnapshots: HeldSnapshots,
+    private val zippedSaveRepair: ZippedSaveRepair
 ) {
+    /**
+     * Settles what earlier sessions left on this device, which every sync has to run before it
+     * reads a save.
+     */
+    suspend fun settleSaves() = zippedSaveRepair.repairOnce()
+
     suspend fun pushHeld() = heldSnapshots.pushAll()
 
     suspend fun handles(gameId: Long): Boolean = engine.isEligible(gameId)

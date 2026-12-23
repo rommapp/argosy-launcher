@@ -24,6 +24,19 @@ has no touch at all.
 7. Players can swap buttons, so never write a button letter in text. Draw `InputGlyph`. Say "gamepad",
    not "game buttons".
 
+## Popups
+
+What's inside a popup decides which kind it is. Set the `OverlayTier`, and `Overlay` picks the container.
+
+| Kind | Use it for | Examples | Tier |
+|---|---|---|---|
+| Modal | A list of choices or actions, or a yes or no question | Game options, a sort list, a list with check marks | `List` |
+| Drawer | Mixed controls or several parts, up to 40% of the screen width | Save management, choosing artwork | `Rich` |
+| Takeover | Anything that needs more room than that, and typing with the on-screen keyboard | Editing text | `Takeover` |
+
+A `Rich` popup becomes a takeover by itself when it doesn't fit, so don't write a separate version for
+small screens. The navigation menu and the quick panel stay drawers at any size, with the `Drawer` tier.
+
 ## Look
 
 8. Reuse the shared pieces: `Modal` and `Overlay` for popups, `FocusIndicators` for focus,

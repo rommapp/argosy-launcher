@@ -62,6 +62,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
+import com.nendo.argosy.ui.util.fadedBy
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 private const val FACT_SEPARATOR = " · "
@@ -152,34 +153,32 @@ fun MediaLibraryHeader(
 }
 
 /**
- * The focused item's art across the top of a library view, fading into the base on the leading
+ * The focused item's art across the top of a library view, fading into the backdrop on the leading
  * side and along its bottom edge.
  */
 @Composable
 fun MediaLibraryArt(imageUrl: String, settings: MediaBackdropSettings, modifier: Modifier = Modifier) {
-    val base = LocalArgosyTheme.current.surfaceBase
-    Box(modifier = modifier.fillMaxWidth().height(Tokens.artHeightDp.dp)) {
-        MediaBackdrop(imageUrl = imageUrl, settings = settings, modifier = Modifier.fillMaxSize())
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.horizontalGradient(
-                        0f to base,
-                        Tokens.artScrimStartRatio to base,
-                        Tokens.artScrimMidRatio to base.copy(alpha = Tokens.artScrimMidAlpha),
-                        1f to base.copy(alpha = Tokens.artScrimEndAlpha)
-                    )
-                )
-                .background(
-                    Brush.verticalGradient(
-                        Tokens.artFadeStartRatio to Color.Transparent,
-                        1f to base
-                    )
-                )
-        )
-    }
+    MediaBackdrop(
+        imageUrl = imageUrl,
+        settings = settings,
+        modifier = modifier
+            .fillMaxWidth()
+            .height(Tokens.artHeightDp.dp)
+            .fadedBy(LeadingArtFade, BottomArtFade)
+    )
 }
+
+private val LeadingArtFade = Brush.horizontalGradient(
+    0f to Color.Transparent,
+    Tokens.artScrimStartRatio to Color.Transparent,
+    Tokens.artScrimMidRatio to Color.Black.copy(alpha = 1f - Tokens.artScrimMidAlpha),
+    1f to Color.Black.copy(alpha = 1f - Tokens.artScrimEndAlpha)
+)
+
+private val BottomArtFade = Brush.verticalGradient(
+    Tokens.artFadeStartRatio to Color.Black,
+    1f to Color.Transparent
+)
 
 /**
  * The focused item named above a library view: its show for an episode, its title, one line of

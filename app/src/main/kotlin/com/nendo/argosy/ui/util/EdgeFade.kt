@@ -113,6 +113,16 @@ fun Modifier.bottomEdgeFade(fraction: Float): Modifier =
             drawVerticalEdge(1f, size.height * fraction, top = false)
         }
 
+/**
+ * Fades the content by the alpha of each of [masks], so what lies under it shows through.
+ */
+fun Modifier.fadedBy(vararg masks: Brush): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            masks.forEach { drawRect(brush = it, blendMode = BlendMode.DstIn) }
+        }
+
 private fun ContentDrawScope.drawHorizontalEdge(amount: Float, fadePx: Float, left: Boolean) {
     if (amount <= 0f || fadePx <= 0f) return
     val solid = Color.Black

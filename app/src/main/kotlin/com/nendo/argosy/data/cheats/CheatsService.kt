@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.cheats
 
 import com.nendo.argosy.BuildConfig
+import com.nendo.argosy.data.remote.ApiRequestSigner
 import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.util.Logger
 import com.squareup.moshi.Moshi
@@ -17,7 +18,7 @@ private const val TAG = "CheatsService"
 
 @Singleton
 class CheatsService @Inject constructor(
-    private val requestSigner: CheatsRequestSigner,
+    private val requestSigner: ApiRequestSigner,
     private val moshi: Moshi
 ) {
     private val baseUrl: String = BuildConfig.TITLEDB_API_URL
@@ -34,7 +35,7 @@ class CheatsService @Inject constructor(
         moshi.adapter(CheatsLookupResult::class.java)
     }
 
-    fun isConfigured(): Boolean = requestSigner.isConfigured() && baseUrl.isNotBlank()
+    fun isConfigured(): Boolean = BuildConfig.CHEATSDB_API_SECRET.isNotBlank() && baseUrl.isNotBlank()
 
     suspend fun lookupByName(
         name: String,
@@ -48,7 +49,7 @@ class CheatsService @Inject constructor(
             return@withContext null
         }
 
-        val signed = requestSigner.sign(deviceToken, name)
+        val signed = requestSigner.sign(BuildConfig.CHEATSDB_API_SECRET, deviceToken, name)
         if (signed == null) {
             Logger.debug(TAG, "Failed to sign request")
             return@withContext null

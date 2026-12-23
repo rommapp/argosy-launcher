@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.titledb
 
 import com.nendo.argosy.BuildConfig
+import com.nendo.argosy.data.remote.ApiRequestSigner
 import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.nendo.argosy.util.Logger
 import com.squareup.moshi.Moshi
@@ -17,7 +18,7 @@ private const val TAG = "TitleDbService"
 
 @Singleton
 class TitleDbService @Inject constructor(
-    private val requestSigner: RequestSigner,
+    private val requestSigner: ApiRequestSigner,
     private val moshi: Moshi
 ) {
     private val baseUrl: String = BuildConfig.TITLEDB_API_URL
@@ -38,7 +39,7 @@ class TitleDbService @Inject constructor(
         moshi.adapter(TitleVariantsResult::class.java)
     }
 
-    fun isConfigured(): Boolean = requestSigner.isConfigured() && baseUrl.isNotBlank()
+    fun isConfigured(): Boolean = BuildConfig.TITLEDB_API_SECRET.isNotBlank() && baseUrl.isNotBlank()
 
     suspend fun lookupByName(
         name: String,
@@ -50,7 +51,7 @@ class TitleDbService @Inject constructor(
             return@withContext null
         }
 
-        val signed = requestSigner.sign(deviceToken, name)
+        val signed = requestSigner.sign(BuildConfig.TITLEDB_API_SECRET, deviceToken, name)
         if (signed == null) {
             Logger.debug(TAG, "Failed to sign request")
             return@withContext null
@@ -99,7 +100,7 @@ class TitleDbService @Inject constructor(
             return@withContext null
         }
 
-        val signed = requestSigner.sign(deviceToken, titleId)
+        val signed = requestSigner.sign(BuildConfig.TITLEDB_API_SECRET, deviceToken, titleId)
         if (signed == null) {
             return@withContext null
         }
@@ -139,7 +140,7 @@ class TitleDbService @Inject constructor(
             return@withContext null
         }
 
-        val signed = requestSigner.sign(deviceToken, name)
+        val signed = requestSigner.sign(BuildConfig.TITLEDB_API_SECRET, deviceToken, name)
         if (signed == null) {
             Logger.debug(TAG, "Failed to sign variants request")
             return@withContext null

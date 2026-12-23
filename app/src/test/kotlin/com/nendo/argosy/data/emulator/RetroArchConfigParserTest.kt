@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.storage.FileAccessLayer
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
@@ -12,6 +13,9 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class RetroArchConfigParserTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     @get:Rule
     val tempFolder = TemporaryFolder()

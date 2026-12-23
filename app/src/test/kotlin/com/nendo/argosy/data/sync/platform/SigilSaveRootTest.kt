@@ -1,22 +1,19 @@
 package com.nendo.argosy.data.sync.platform
 
-import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
-import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
-import org.junit.After
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class SigilSaveRootTest {
 
     private val data = "/storage/emulated/0/Android/data"
 
-    @After
-    fun tearDown() {
-        CustomEmulatorOverlays.clear()
-    }
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     @Test
     fun `each standalone save path roots where its layout expects`() {
@@ -84,7 +81,6 @@ class SigilSaveRootTest {
 
     @Test
     fun `layouts follow the emulator and platform`() {
-        BundledEmulatorDefinitions.publish()
         assertEquals("dolphin_standalone", SigilSaveHandler.layoutFor("dolphin", "ngc"))
         assertNull(SigilSaveHandler.layoutFor("dolphin", "wii"))
         assertEquals("pcsx2_standalone", SigilSaveHandler.layoutFor("armsx2", "ps2"))
@@ -100,7 +96,6 @@ class SigilSaveRootTest {
 
     @Test
     fun `ARMSX1 cards root at the data folder holding psxlab and stay protected`() {
-        BundledEmulatorDefinitions.publish()
         val files = "$data/com.nanodata.armsx/files"
         val root = SigilSaveHandler.rootFor("$files/psxlab/cards", "armsx1")
 
@@ -113,8 +108,7 @@ class SigilSaveRootTest {
 
     @Test
     fun `the built-in ARMSX2 core saves through the libretro pcsx2 layout`() {
-        BundledEmulatorDefinitions.publish()
-        assertEquals("pcsx2", SigilSaveHandler.libretroLayoutFor("ps2", "armsx2", retroArch = false))
+        assertEquals("pcsx2",SigilSaveHandler.libretroLayoutFor("ps2", "armsx2", retroArch = false))
         assertEquals("pcsx2", SigilSaveHandler.libretroLayoutFor("playstation2", "armsx2", retroArch = false))
         assertNull(SigilSaveHandler.libretroLayoutFor("ps2", "armsx2", retroArch = true))
         assertNull(SigilSaveHandler.genericLibretroLayoutFor("ps2", "armsx2"))

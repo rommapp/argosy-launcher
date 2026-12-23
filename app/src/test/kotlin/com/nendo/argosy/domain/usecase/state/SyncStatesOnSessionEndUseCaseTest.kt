@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.StateSerialResolver
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
@@ -26,6 +27,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.time.Instant
@@ -36,6 +38,9 @@ import java.time.Instant
  * it would upload a second server copy of the same state.
  */
 class SyncStatesOnSessionEndUseCaseTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val stateCacheManager = mockk<StateCacheManager>(relaxed = true)
     private val gameDao = mockk<GameDao>()

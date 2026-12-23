@@ -19,7 +19,8 @@ class EmulatorDefinitionLayer(
     val unrecommended: Set<String> = emptySet(),
     val downloadsNotOffered: Set<String> = emptySet(),
     val saveKeysById: Map<String, String> = emptyMap(),
-    val saveIdsById: Map<String, String> = emptyMap()
+    val saveIdsById: Map<String, String> = emptyMap(),
+    val saveRules: SaveRules = SaveRules.EMPTY
 ) {
     val emulatorsById: Map<String, EmulatorDef> = emulators.associateBy { it.id }
     val emulatorsByPackage: Map<String, EmulatorDef> = emulators.associateBy { it.packageName }
@@ -87,6 +88,9 @@ object CustomEmulatorOverlays {
 
     val user: EmulatorDefinitionLayer?
         get() = current?.user
+
+    val saveRules: SaveRules
+        get() = trusted?.saveRules ?: SaveRules.EMPTY
 
     fun publish(overlay: CustomEmulatorOverlay) {
         current = overlay.takeUnless { it.isEmpty }

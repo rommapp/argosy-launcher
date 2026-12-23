@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.TitleIdReader
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
@@ -25,11 +26,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import kotlin.io.path.createTempDirectory
 
 class SigilCollectRootTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private lateinit var tempDir: File
     private lateinit var files: File

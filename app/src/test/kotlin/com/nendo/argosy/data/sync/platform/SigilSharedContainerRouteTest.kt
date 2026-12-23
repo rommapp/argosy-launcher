@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -35,12 +36,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import retrofit2.Response
 import java.io.File
 import kotlin.io.path.createTempDirectory
 
 class SigilSharedContainerRouteTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private lateinit var tempDir: File
     private lateinit var memcards: File

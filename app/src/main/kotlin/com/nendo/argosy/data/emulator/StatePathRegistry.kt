@@ -258,51 +258,6 @@ object StatePathRegistry {
             defaultPaths = listOf("{filesDir}/${AppPaths.LIBRETRO_STATES_SUBDIR}"),
             slotPattern = StateSlotPattern.BuiltinLibretro,
             maxSlots = 10
-        ),
-        "retroarch" to StatePathConfig(
-            emulatorId = "retroarch",
-            defaultPaths = listOf(
-                "{extStorage}/RetroArch/states/{core}",
-                "{extStorage}/Android/data/com.retroarch/files/states/{core}",
-                "/data/data/com.retroarch/states/{core}",
-                "{extStorage}/RetroArch/states",
-                "{extStorage}/Android/data/com.retroarch/files/states",
-                "/data/data/com.retroarch/states"
-            ),
-            slotPattern = StateSlotPattern.SuffixNumber(
-                extension = "state",
-                autoSlotSuffix = "auto"
-            ),
-            usesCore = true,
-            maxSlots = 10
-        ),
-        "retroarch_64" to StatePathConfig(
-            emulatorId = "retroarch_64",
-            defaultPaths = listOf(
-                "{extStorage}/RetroArch/states/{core}",
-                "{extStorage}/Android/data/com.retroarch.aarch64/files/states/{core}",
-                "/data/data/com.retroarch.aarch64/states/{core}"
-            ),
-            slotPattern = StateSlotPattern.SuffixNumber(
-                extension = "state",
-                autoSlotSuffix = "auto"
-            ),
-            usesCore = true,
-            maxSlots = 10
-        ),
-        "retroarch_32" to StatePathConfig(
-            emulatorId = "retroarch_32",
-            defaultPaths = listOf(
-                "{extStorage}/RetroArch/states/{core}",
-                "{extStorage}/Android/data/com.retroarch.ra32/files/states/{core}",
-                "/data/data/com.retroarch.ra32/states/{core}"
-            ),
-            slotPattern = StateSlotPattern.SuffixNumber(
-                extension = "state",
-                autoSlotSuffix = "auto"
-            ),
-            usesCore = true,
-            maxSlots = 10
         )
     )
 

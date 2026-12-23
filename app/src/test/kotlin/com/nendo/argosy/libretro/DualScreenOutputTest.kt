@@ -1,12 +1,17 @@
 package com.nendo.argosy.libretro
 
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Rule
 import org.junit.Test
 
 class DualScreenOutputTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     @Test
     fun `melonDS DS splits across both displays held to a single Top-Bottom layout`() {

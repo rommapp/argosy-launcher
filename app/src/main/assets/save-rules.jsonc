@@ -1,0 +1,299 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/docs/save-rules.schema.json",
+  "schemaVersion": "3.12.0",
+
+  // Where each emulator keeps its saves and save states, keyed by emulator id.
+  "emulators": {
+    // ---- RetroArch ----
+    // {core} is the core's folder from "cores" below.
+    "retroarch": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm", "sav"],
+        "defaultPaths": [
+          "{extStorage}/RetroArch/saves/{core}",
+          "{extStorage}/Android/data/com.retroarch/files/saves/{core}",
+          "/data/data/com.retroarch/saves/{core}"
+        ]
+      },
+      "platformSaves": {
+        "ngc": {
+          "handler": "gc_gci",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/dolphin-emu/User/GC",
+            "{extStorage}/Android/data/com.retroarch/files/saves/dolphin-emu/User/GC"
+          ]
+        },
+        "wii": {
+          "handler": "wii_nand",
+          "coreSubpath": "User/Wii/title/00010000",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/dolphin-emu/User/Wii/title/00010000",
+            "{extStorage}/Android/data/com.retroarch/files/saves/dolphin-emu/User/Wii/title/00010000",
+            "{extStorage}/RetroArch/saves/User/Wii/title/00010000",
+            "{extStorage}/Android/data/com.retroarch/files/saves/User/Wii/title/00010000"
+          ]
+        },
+        "psp": {
+          "handler": "psp_savedata",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/PPSSPP/PSP/SAVEDATA",
+            "{extStorage}/Android/data/com.retroarch/files/saves/PPSSPP/PSP/SAVEDATA"
+          ]
+        },
+        "3ds": {
+          "handler": "3ds_sdmc",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/Citra/sdmc/Nintendo 3DS",
+            "{extStorage}/Android/data/com.retroarch/files/saves/Citra/sdmc/Nintendo 3DS"
+          ]
+        }
+      },
+      "states": {
+        "handler": "retroarch_state",
+        "defaultPaths": [
+          "{extStorage}/RetroArch/states/{core}",
+          "{extStorage}/Android/data/com.retroarch/files/states/{core}",
+          "/data/data/com.retroarch/states/{core}",
+          "{extStorage}/RetroArch/states",
+          "{extStorage}/Android/data/com.retroarch/files/states",
+          "/data/data/com.retroarch/states"
+        ]
+      }
+    },
+    "retroarch_64": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm", "sav"],
+        "defaultPaths": [
+          "{extStorage}/RetroArch/saves/{core}",
+          "{extStorage}/Android/data/com.retroarch.aarch64/files/saves/{core}",
+          "/data/data/com.retroarch.aarch64/saves/{core}"
+        ]
+      },
+      "platformSaves": {
+        "ngc": {
+          "handler": "gc_gci",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/dolphin-emu/User/GC",
+            "{extStorage}/Android/data/com.retroarch.aarch64/files/saves/dolphin-emu/User/GC"
+          ]
+        },
+        "wii": {
+          "handler": "wii_nand",
+          "coreSubpath": "User/Wii/title/00010000",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/dolphin-emu/User/Wii/title/00010000",
+            "{extStorage}/Android/data/com.retroarch.aarch64/files/saves/dolphin-emu/User/Wii/title/00010000",
+            "{extStorage}/RetroArch/saves/User/Wii/title/00010000",
+            "{extStorage}/Android/data/com.retroarch.aarch64/files/saves/User/Wii/title/00010000"
+          ]
+        },
+        "psp": {
+          "handler": "psp_savedata",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/PPSSPP/PSP/SAVEDATA",
+            "{extStorage}/Android/data/com.retroarch.aarch64/files/saves/PPSSPP/PSP/SAVEDATA"
+          ]
+        },
+        "3ds": {
+          "handler": "3ds_sdmc",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/Citra/sdmc/Nintendo 3DS",
+            "{extStorage}/Android/data/com.retroarch.aarch64/files/saves/Citra/sdmc/Nintendo 3DS"
+          ]
+        }
+      },
+      "states": {
+        "handler": "retroarch_state",
+        "defaultPaths": [
+          "{extStorage}/RetroArch/states/{core}",
+          "{extStorage}/Android/data/com.retroarch.aarch64/files/states/{core}",
+          "/data/data/com.retroarch.aarch64/states/{core}"
+        ]
+      }
+    },
+    "retroarch_32": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["srm", "sav"],
+        "defaultPaths": [
+          "{extStorage}/RetroArch/saves/{core}",
+          "{extStorage}/Android/data/com.retroarch.ra32/files/saves/{core}",
+          "/data/data/com.retroarch.ra32/saves/{core}"
+        ]
+      },
+      "platformSaves": {
+        "ngc": {
+          "handler": "gc_gci",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/dolphin-emu/User/GC",
+            "{extStorage}/Android/data/com.retroarch.ra32/files/saves/dolphin-emu/User/GC"
+          ]
+        },
+        "wii": {
+          "handler": "wii_nand",
+          "coreSubpath": "User/Wii/title/00010000",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/dolphin-emu/User/Wii/title/00010000",
+            "{extStorage}/Android/data/com.retroarch.ra32/files/saves/dolphin-emu/User/Wii/title/00010000",
+            "{extStorage}/RetroArch/saves/User/Wii/title/00010000",
+            "{extStorage}/Android/data/com.retroarch.ra32/files/saves/User/Wii/title/00010000"
+          ]
+        },
+        "psp": {
+          "handler": "psp_savedata",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/PPSSPP/PSP/SAVEDATA",
+            "{extStorage}/Android/data/com.retroarch.ra32/files/saves/PPSSPP/PSP/SAVEDATA"
+          ]
+        },
+        "3ds": {
+          "handler": "3ds_sdmc",
+          "defaultPaths": [
+            "{extStorage}/RetroArch/saves/Citra/sdmc/Nintendo 3DS",
+            "{extStorage}/Android/data/com.retroarch.ra32/files/saves/Citra/sdmc/Nintendo 3DS"
+          ]
+        }
+      },
+      "states": {
+        "handler": "retroarch_state",
+        "defaultPaths": [
+          "{extStorage}/RetroArch/states/{core}",
+          "{extStorage}/Android/data/com.retroarch.ra32/files/states/{core}",
+          "/data/data/com.retroarch.ra32/states/{core}"
+        ]
+      }
+    },
+
+    // ---- Nintendo 3DS ----
+    // Lime3DS has no emulator entry. Players who used it still have saves under this id.
+    "lime3ds": {
+      "platforms": ["3ds"],
+      "saves": {
+        "handler": "3ds_sdmc",
+        "defaultPaths": [
+          "{extStorage}/Android/data/io.github.lime3ds.android/files/sdmc/Nintendo 3DS"
+        ],
+        "layout": "lime3ds"
+      }
+    }
+  },
+
+  // The folders each Sigil layout looks for inside a save root.
+  // "packages" limits the folder names to those apps, for a name as common as "saves".
+  // "coreFolder" is the folder a libretro core adds inside its save directory.
+  "layouts": {
+    "dolphin_standalone": { "folders": ["GC", "Wii"] },
+    "duckstation": { "folders": ["memcards"] },
+    "armsx1": { "folders": ["psxlab/cards"] },
+    "pcsx2_standalone": { "folders": ["memcards"] },
+    "ppsspp_standalone": { "folders": ["PSP"] },
+    "vita3k": { "folders": ["ux0"] },
+    "aps3e": { "folders": ["dev_hdd0"] },
+    "armsx3": { "folders": ["dev_hdd0"] },
+    "yuzu": { "folders": ["nand"] },
+    "eden": { "folders": ["nand"] },
+    "citron": { "folders": ["nand"] },
+    "sudachi": { "folders": ["nand"] },
+    "lemon": { "folders": ["nand"] },
+    "skyline": { "folders": ["switch"] },
+    "strato": { "folders": ["switch"] },
+    "peanuts": {
+      "folders": ["saves"],
+      "packages": ["dev.nxnative.android.peanuts", "dev.bananative.android"]
+    },
+    "ryujinx": { "folders": ["bis"] },
+    "kenjinx": { "folders": ["bis"] },
+    "cemu": { "folders": ["mlc01"] },
+    "citra": { "folders": ["sdmc"], "coreFolder": "Citra" },
+    "azahar": { "folders": ["sdmc"], "coreFolder": "Azahar" },
+    "lime3ds": { "folders": ["sdmc"] }
+  },
+
+  // Libretro cores, keyed by core id. A core that needs none of these has no entry.
+  // "folder" is the core's save folder in RetroArch, its corename. Sources: docs/save-id-to-path.md.
+  // "sync": false marks a core whose RetroArch save location is not verified.
+  // "layout" is the Sigil layout name when it differs from the core id.
+  "cores": {
+    "snes9x2010": { "folder": "Snes9x 2010" },
+    "bsnes2014_accuracy": { "folder": "bsnes 2014 Accuracy" },
+    "mupen64plus_next": { "folder": "Mupen64Plus-Next" },
+    "mupen64plus_next_gles3": { "folder": "Mupen64Plus-Next", "layout": "mupen64plus_next" },
+    "mupen64plus_next_gles2": { "folder": "Mupen64Plus-Next", "layout": "mupen64plus_next" },
+    "parallel_n64": { "folder": "ParaLLEl N64" },
+    "tgbdual": { "folder": "TGB Dual" },
+    "armgba": { "folder": "armGBA" },
+    "gba_ds": { "folder": "GBA DS" },
+    "vba_next": { "folder": "VBA Next" },
+    "vbam": { "folder": "VBA-M" },
+    "skyemu": { "sync": false },
+    "desmume2015": { "folder": "DeSmuME 2015" },
+    "melondsds": { "folder": "melonDS DS" },
+    "noods": { "sync": false },
+    "citra2018": { "folder": "Citra 2018", "sync": false },
+    "panda3ds": { "sync": false },
+    "cemu": { "sync": false },
+    "genesis_plus_gx": { "folder": "Genesis Plus GX" },
+    "pcsx_rearmed": { "folder": "PCSX-ReARMed" },
+    "mednafen_psx": { "folder": "Beetle PSX" },
+    "mednafen_psx_hw": { "folder": "Beetle PSX HW" },
+    "pcsx2": { "folder": "LRPS2", "sync": false },
+    "armsx2": { "layout": "pcsx2", "sync": false },
+    "play": { "folder": "Play!", "sync": false },
+    "rpcs3": { "sync": false },
+    "vita3k": { "sync": false },
+    "mednafen_saturn": { "folder": "Beetle Saturn" },
+    "ymir": { "folder": "Emir", "sync": false },
+    "mednafen_pce": { "folder": "Beetle PCE" },
+    "mednafen_pce_fast": { "folder": "Beetle PCE Fast" },
+    "mednafen_pcfx": { "folder": "Beetle PC-FX" },
+    "mednafen_supergrafx": { "folder": "Beetle SuperGrafx" },
+    "mednafen_lynx": { "folder": "Beetle Lynx" },
+    "mednafen_ngp": { "folder": "Beetle NeoPop" },
+    "mednafen_wswan": { "folder": "Beetle WonderSwan" },
+    "ardens": { "folder": "Ardens" },
+    "stella2014": { "folder": "Stella 2014" },
+    "virtualjaguar": { "folder": "Virtual Jaguar" },
+    "mesen2": { "folder": "MesenCE", "sync": false },
+    "dosbox_pure": { "folder": "DOSBox-pure" },
+    "dosbox_core": { "folder": "DOSBox-core" },
+    "dosbox_svn": { "folder": "DOSBox-SVN" },
+    "fbneo": { "folder": "FinalBurn Neo" },
+    "fbalpha2012": { "folder": "FB Alpha 2012" },
+    "fbalpha2012_neogeo": { "folder": "FB Alpha 2012 Neo Geo" },
+    "fbalpha2012_cps1": { "folder": "FB Alpha 2012 CPS-1" },
+    "fbalpha2012_cps2": { "folder": "FB Alpha 2012 CPS-2" },
+    "fbalpha2012_cps3": { "folder": "FB Alpha 2012 CPS-3" },
+    "geolith": { "sync": false },
+    "supermodel": { "folder": "Supermodel" },
+    "cannonball": { "folder": "Cannonball" },
+    "mamearcade": { "folder": "MAME" },
+    "mame2003_plus": { "folder": "MAME 2003-Plus" },
+    "mame2010": { "folder": "MAME 2010 (0.139)" },
+    "cap32": { "folder": "Caprice32" },
+    "vice_x64": { "folder": "VICE x64" },
+    "vice_x64sc": { "folder": "VICE x64sc" },
+    "vice_xvic": { "folder": "VICE xvic" },
+    "np2kai": { "folder": "Neko Project II Kai" },
+    "xenia_edge": { "folder": "Xenia Edge", "sync": false }
+  },
+
+  // The libretro cores whose saves Sigil has a layout for, per platform.
+  // "builtinCores" are routed only in Argosy's built-in player, never in RetroArch.
+  "platforms": {
+    "gb": { "cores": ["gambatte", "mgba", "vbam", "sameboy", "tgbdual", "armgba"] },
+    "gbc": { "cores": ["gambatte", "mgba", "vbam", "sameboy", "tgbdual", "armgba"] },
+    "gba": { "cores": ["mgba", "vbam", "gpsp", "vba_next"] },
+    "n64": { "cores": ["mupen64plus_next", "parallel_n64"] },
+    "gc": { "builtinCores": ["dolphin"] },
+    "wii": { "cores": ["dolphin"] },
+    "3ds": { "cores": ["citra"], "builtinCores": ["azahar"] },
+    "scd": { "cores": ["genesis_plus_gx"] },
+    "saturn": { "cores": ["mednafen_saturn", "kronos", "yabause", "yabasanshiro"] },
+    "dreamcast": { "cores": ["flycast"] },
+    "psx": { "builtinCores": ["mednafen_psx_hw", "pcsx_rearmed", "swanstation"] },
+    "ps2": { "builtinCores": ["pcsx2"] },
+    "psp": { "cores": ["ppsspp"] }
+  }
+}

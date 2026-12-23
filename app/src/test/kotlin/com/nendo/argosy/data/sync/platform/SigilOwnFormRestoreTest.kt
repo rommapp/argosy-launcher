@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinSaveBase
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
@@ -17,10 +18,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 class SigilOwnFormRestoreTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val gameDao = mockk<GameDao>(relaxed = true)
     private val emulatorResolver = mockk<EmulatorResolver>(relaxed = true)

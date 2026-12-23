@@ -54,6 +54,9 @@ internal object CustomEmulatorOverlayBuilder {
             val saveKey = family.saveKey?.takeIf { it in saveConfigs } ?: continue
             family.packagePatterns.forEach { pattern -> savePackagePatterns += pattern to saveKey }
         }
+        result.saveRules.saveConfigs.forEach { (key, config) -> saveConfigs.putIfAbsent(key, config) }
+        result.saveRules.stateConfigs.forEach { (key, config) -> stateConfigs.putIfAbsent(key, config) }
+        result.saveRules.sigilLayouts.forEach { (key, layout) -> sigilLayouts.putIfAbsent(key, layout) }
 
         return EmulatorDefinitionLayer(
             emulators = definitions.map { it.toEmulatorDef() },
@@ -72,7 +75,8 @@ internal object CustomEmulatorOverlayBuilder {
             downloadsNotOffered = definitions.filterNot { it.offerDownload }.map { it.id }.toSet(),
             saveKeysById = definitions.filter { it.saveKey != it.id && it.saveKey in saveConfigs }
                 .associate { it.id to it.saveKey },
-            saveIdsById = rootSaveIds(definitions, saveConfigs.keys)
+            saveIdsById = rootSaveIds(definitions, saveConfigs.keys),
+            saveRules = result.saveRules.rules
         )
     }
 

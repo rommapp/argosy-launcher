@@ -86,7 +86,9 @@ class CustomEmulatorRepository @Inject constructor(
         if (CustomEmulatorOverlays.current != null) return
         val started = System.nanoTime()
         CustomEmulatorOverlays.publish(CustomEmulatorOverlayBuilder.build(trusted(), DefinitionLoadResult.EMPTY))
-        Logger.info(TAG, "Trusted emulator definitions published in ${(System.nanoTime() - started) / 1_000_000} ms")
+        val layoutCount = CustomEmulatorOverlays.saveRules.layouts.size
+        val elapsed = (System.nanoTime() - started) / 1_000_000
+        Logger.info(TAG, "Trusted emulator definitions and $layoutCount save layouts published in $elapsed ms")
     }
 
     /**

@@ -32,7 +32,7 @@ class CustomEmulatorRepositoryTest {
         tempDir = createTempDirectory("custom_emulator_repo").toFile()
         folder = File(tempDir, CustomEmulatorRepository.RELATIVE_DIR)
         val store = CustomEmulatorFileStore(realFsFal()) { tempDir.absolutePath }
-        val trustedStore = TrustedDefinitionStore({ BundledEmulatorDefinitions.text() }, File(tempDir, "private"), 1L)
+        val trustedStore = TrustedDefinitionStore(BundledEmulatorDefinitions::text,File(tempDir, "private"), 1L)
         val resolver = mockk<InstalledAppResolver>(relaxed = true)
         every { resolver.resolveUniqueViewActivity(any(), any()) } returns null
         repository = CustomEmulatorRepository(store, trustedStore, resolver)

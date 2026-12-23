@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.state
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StateSerialResolver
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferences
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import java.time.Instant
 
@@ -29,6 +31,9 @@ import java.time.Instant
  * newest state the running core can read, instead of being left empty.
  */
 class PreLaunchOtherCoreFallbackTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val stateCacheManager = mockk<StateCacheManager>(relaxed = true)
     private val saveSyncRepository = mockk<SaveSyncRepository>()

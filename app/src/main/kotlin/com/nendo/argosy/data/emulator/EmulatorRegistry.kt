@@ -1318,62 +1318,6 @@ object EmulatorRegistry {
             getSelectableCores(platformId, false).firstOrNull()
         }
 
-    private val retroArchSaveDirByCore: Map<String, String> = mapOf(
-        "snes9x2010" to "Snes9x 2010",
-        "bsnes2014_accuracy" to "bsnes 2014 Accuracy",
-        "mupen64plus_next" to "Mupen64Plus-Next",
-        "mupen64plus_next_gles3" to "Mupen64Plus-Next",
-        "mupen64plus_next_gles2" to "Mupen64Plus-Next",
-        "parallel_n64" to "ParaLLEl N64",
-        "tgbdual" to "TGB Dual",
-        "armgba" to "armGBA",
-        "gba_ds" to "GBA DS",
-        "vba_next" to "VBA Next",
-        "vbam" to "VBA-M",
-        "desmume2015" to "DeSmuME 2015",
-        "melondsds" to "melonDS DS",
-        "genesis_plus_gx" to "Genesis Plus GX",
-        "pcsx_rearmed" to "PCSX-ReARMed",
-        "mednafen_psx" to "Beetle PSX",
-        "mednafen_psx_hw" to "Beetle PSX HW",
-        "mednafen_saturn" to "Beetle Saturn",
-        "mednafen_pce" to "Beetle PCE",
-        "mednafen_pce_fast" to "Beetle PCE Fast",
-        "mednafen_pcfx" to "Beetle PC-FX",
-        "mednafen_lynx" to "Beetle Lynx",
-        "mednafen_ngp" to "Beetle NeoPop",
-        "mednafen_supergrafx" to "Beetle SuperGrafx",
-        "ardens" to "Ardens",
-        "mednafen_wswan" to "Beetle WonderSwan",
-        "stella2014" to "Stella 2014",
-        "dosbox_pure" to "DOSBox-pure",
-        "dosbox_core" to "DOSBox-core",
-        "dosbox_svn" to "DOSBox-SVN",
-        "fbneo" to "FinalBurn Neo",
-        "fbalpha2012" to "FB Alpha 2012",
-        "fbalpha2012_neogeo" to "FB Alpha 2012 Neo Geo",
-        "fbalpha2012_cps1" to "FB Alpha 2012 CPS-1",
-        "fbalpha2012_cps2" to "FB Alpha 2012 CPS-2",
-        "fbalpha2012_cps3" to "FB Alpha 2012 CPS-3",
-        "supermodel" to "Supermodel",
-        "cannonball" to "Cannonball",
-        "mamearcade" to "MAME",
-        "mame2003_plus" to "MAME 2003-Plus",
-        "mame2010" to "MAME 2010 (0.139)",
-        "cap32" to "Caprice32",
-        "vice_x64" to "VICE x64",
-        "vice_x64sc" to "VICE x64sc",
-        "vice_xvic" to "VICE xvic",
-        "virtualjaguar" to "Virtual Jaguar",
-        "np2kai" to "Neko Project II Kai",
-        "mesen2" to "MesenCE",
-        "citra2018" to "Citra 2018",
-        "ymir" to "Emir",
-        "pcsx2" to "LRPS2",
-        "play" to "Play!",
-        "xenia_edge" to "Xenia Edge"
-    )
-
     /**
      * On-disk save/state folder name RetroArch uses for a core when sort-into-folders is on: the
      * libretro `corename`, which is decoupled from the core id used for config/server identity.
@@ -1381,7 +1325,7 @@ object EmulatorRegistry {
      * Upstream sources for each entry: docs/save-id-to-path.md.
      */
     fun getRetroArchSaveDirName(coreId: String): String =
-        retroArchSaveDirByCore[coreId] ?: coreId
+        CustomEmulatorOverlays.saveRules.cores[coreId]?.folder ?: coreId
 
     private val retroArchSideloadedCores = setOf("gba_ds")
 
@@ -1391,16 +1335,12 @@ object EmulatorRegistry {
      */
     fun isSideloadedRetroArchCore(coreId: String): Boolean = coreId in retroArchSideloadedCores
 
-    private val retroArchCoresWithoutSaveSync = setOf(
-        "mesen2", "skyemu", "noods", "panda3ds", "citra2018", "ymir", "geolith",
-        "pcsx2", "play", "armsx2", "rpcs3", "vita3k", "cemu", "xenia_edge"
-    )
-
     /**
      * Whether Argosy syncs saves for a RetroArch core. False for cores whose save location is not
      * verified (docs/save-id-to-path.md).
      */
-    fun retroArchCoreSyncsSaves(coreId: String): Boolean = coreId !in retroArchCoresWithoutSaveSync
+    fun retroArchCoreSyncsSaves(coreId: String): Boolean =
+        CustomEmulatorOverlays.saveRules.cores[coreId]?.sync ?: true
 
     private val libretroHostEmulators = setOf(BUILTIN_ID, "retroarch", "retroarch_64", "retroarch_32")
 

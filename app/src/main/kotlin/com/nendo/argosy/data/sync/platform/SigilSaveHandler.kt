@@ -8,8 +8,8 @@ import com.nendo.argosy.data.emulator.EmulatorDefinitionLayer
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.BananaNative
 import com.nendo.argosy.data.emulator.NativeBuildApp
-import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.RetroArchPathResolver
+import com.nendo.argosy.data.emulator.SaveRules
 import com.nendo.argosy.data.emulator.TitleIdReader
 import com.nendo.argosy.data.local.dao.SigilSyncStateDao
 import com.nendo.argosy.data.local.entity.SigilSyncStateEntity
@@ -218,71 +218,14 @@ class SigilSaveHandler @Inject constructor(
             return footered || length == VBA_NEXT_FILE_SIZE
         }
 
-        private val LAYOUTS: Map<String, Map<String, String>> = mapOf(
-            "3ds" to mapOf("lime3ds" to "lime3ds")
-        )
-
-        private val ROOT_ANCHORS: Map<String, List<String>> = mapOf(
-            "dolphin_standalone" to listOf("GC", "Wii"),
-            "duckstation" to listOf("memcards"),
-            "armsx1" to listOf("psxlab/cards"),
-            "pcsx2_standalone" to listOf("memcards"),
-            "ppsspp_standalone" to listOf("PSP"),
-            "vita3k" to listOf("ux0"),
-            "aps3e" to listOf("dev_hdd0"),
-            "armsx3" to listOf("dev_hdd0"),
-            "yuzu" to listOf("nand"),
-            "eden" to listOf("nand"),
-            "citron" to listOf("nand"),
-            "sudachi" to listOf("nand"),
-            "lemon" to listOf("nand"),
-            "skyline" to listOf("switch"),
-            "strato" to listOf("switch"),
-            "peanuts" to listOf("saves"),
-            "ryujinx" to listOf("bis"),
-            "kenjinx" to listOf("bis"),
-            "cemu" to listOf("mlc01"),
-            "citra" to listOf("sdmc"),
-            "azahar" to listOf("sdmc"),
-            "lime3ds" to listOf("sdmc")
-        )
-
-        private val PACKAGE_SCOPED_ANCHORS: Map<String, Set<String>> =
-            mapOf("peanuts" to setOf(PeanutsNative.PACKAGE, BananaNative.PACKAGE))
-
-        private val GB_CORES = setOf("gambatte", "mgba", "vbam", "sameboy", "tgbdual", "armgba")
-
-        private val LIBRETRO_LAYOUTS: Map<String, Set<String>> = mapOf(
-            "saturn" to setOf("mednafen_saturn", "kronos", "yabause", "yabasanshiro"),
-            "scd" to setOf("genesis_plus_gx"),
-            "dreamcast" to setOf("flycast"),
-            "gb" to GB_CORES,
-            "gbc" to GB_CORES,
-            "gba" to setOf("mgba", "vbam", "gpsp", "vba_next"),
-            "n64" to setOf("mupen64plus_next", "parallel_n64"),
-            "wii" to setOf("dolphin"),
-            "psp" to setOf("ppsspp"),
-            "3ds" to setOf("citra")
-        )
-
-        private val BUILTIN_LIBRETRO_LAYOUTS: Map<String, Set<String>> = mapOf(
-            "psx" to setOf("mednafen_psx_hw", "pcsx_rearmed", "swanstation"),
-            "3ds" to setOf("azahar"),
-            "gc" to setOf("dolphin"),
-            "ps2" to setOf("pcsx2")
-        )
-
         const val GENERIC_LIBRETRO_LAYOUT = "libretro"
 
-        private val LIBRETRO_USER_DIRS: Map<String, String> = mapOf("azahar" to "Azahar", "citra" to "Citra")
+        private val rules: SaveRules get() = CustomEmulatorOverlays.saveRules
 
-        private val LIBRETRO_LAYOUT_ALIASES: Map<String, String> = mapOf(
-            "mupen64plus_next_gles3" to "mupen64plus_next",
-            "mupen64plus_next_gles2" to "mupen64plus_next",
-            "armsx2" to "pcsx2"
-        )
+        private fun anchorFolders(layout: String): List<String>? =
+            rules.layouts[layout]?.folders?.takeIf { it.isNotEmpty() }
 
-        internal fun libretroUserDir(layout: String): String? = LIBRETRO_USER_DIRS[layout]
+        internal fun libretroUserDir(layout: String): String? = rules.layouts[layout]?.coreFolder
 
         private const val PCSX2_LAYOUT = "pcsx2"
         private const val PCSX2_MEMCARD_DIR = "pcsx2/memcards"
@@ -419,14 +362,12 @@ class SigilSaveHandler @Inject constructor(
             emulatorId: String,
             trusted: EmulatorDefinitionLayer? = CustomEmulatorOverlays.trusted
         ): Boolean =
-            LAYOUTS.values.any { emulatorId in it } ||
-                trusted?.sigilLayouts?.keys?.any { (_, id) -> id == emulatorId } == true
+            trusted?.sigilLayouts?.keys?.any { (_, id) -> id == emulatorId } == true
 
         fun layoutFor(emulatorId: String, platformSlug: String): String? {
             val platform = layoutPlatformKey(platformSlug)
             val current = CustomEmulatorOverlays.current
             return current?.trusted?.sigilLayouts?.get(platform to emulatorId)
-                ?: LAYOUTS[platform]?.get(emulatorId)
                 ?: current?.user?.sigilLayouts?.get(platform to emulatorId)
         }
 
@@ -435,17 +376,16 @@ class SigilSaveHandler @Inject constructor(
          * route it. The built-in-only layouts never route under RetroArch.
          */
         fun libretroLayoutFor(platformSlug: String, core: String, retroArch: Boolean): String? {
-            val platform = PlatformDefinitions.getCanonicalSlug(platformSlug)
-            val builtinOnly = if (retroArch) emptySet() else BUILTIN_LIBRETRO_LAYOUTS[platform].orEmpty()
-            val cores = LIBRETRO_LAYOUTS[platform].orEmpty() + builtinOnly
-            return libretroLayoutName(core).takeIf { it in cores }
+            val rule = rules.platforms[PlatformDefinitions.getCanonicalSlug(platformSlug)] ?: return null
+            val covered = if (retroArch) rule.cores else rule.cores + rule.builtinCores
+            return libretroLayoutName(core).takeIf { it in covered }
         }
 
         /**
          * The name Sigil knows a libretro [core]'s save layout by. Core option overrides stay keyed
          * by [core] itself.
          */
-        fun libretroLayoutName(core: String): String = LIBRETRO_LAYOUT_ALIASES[core] ?: core
+        fun libretroLayoutName(core: String): String = rules.cores[core]?.layout ?: core
 
         /**
          * Sigil's generic libretro layout ({stem}.srm and {stem}.rtc) for a [core] that has no layout
@@ -453,9 +393,8 @@ class SigilSaveHandler @Inject constructor(
          * layout places saves on this device only and never decides what travels to RomM.
          */
         fun genericLibretroLayoutFor(platformSlug: String, core: String): String? {
-            val platform = PlatformDefinitions.getCanonicalSlug(platformSlug)
-            val covered = LIBRETRO_LAYOUTS[platform].orEmpty() + BUILTIN_LIBRETRO_LAYOUTS[platform].orEmpty()
-            return GENERIC_LIBRETRO_LAYOUT.takeUnless { libretroLayoutName(core) in covered }
+            val hasOwn = libretroLayoutFor(platformSlug, core, retroArch = false) != null
+            return GENERIC_LIBRETRO_LAYOUT.takeUnless { hasOwn }
         }
 
         internal fun nativeArrangements(
@@ -516,7 +455,7 @@ class SigilSaveHandler @Inject constructor(
             File(libretroSystemDir, PCSX2_MEMCARD_DIR).absolutePath
 
         fun rootFor(basePath: String, layout: String): String? =
-            ROOT_ANCHORS[layout]?.let { rootFor(basePath, it) }
+            anchorFolders(layout)?.let { rootFor(basePath, it) }
 
         /**
          * The save root for a path set above the layout's folders: [path] itself, when one of the
@@ -524,7 +463,7 @@ class SigilSaveHandler @Inject constructor(
          */
         fun rootAbove(path: String, layout: String, isDirectory: (String) -> Boolean): String? {
             val root = path.trimEnd('/')
-            val anchors = ROOT_ANCHORS[layout] ?: return null
+            val anchors = anchorFolders(layout) ?: return null
             return root.takeIf { anchors.any { anchor -> isDirectory("$root/${anchor.substringBefore('/')}") } }
         }
 
@@ -566,9 +505,9 @@ class SigilSaveHandler @Inject constructor(
         }
 
         private fun anchorsFor(path: String): List<String> =
-            ROOT_ANCHORS
-                .filterKeys { layout -> PACKAGE_SCOPED_ANCHORS[layout]?.any { "/$it/" in "$path/" } ?: true }
-                .values.flatten().distinct()
+            rules.layouts.values
+                .filter { rule -> rule.packages.isEmpty() || rule.packages.any { "/$it/" in "$path/" } }
+                .flatMap { it.folders }.distinct()
 
         internal fun missingRoot(fal: FileAccessLayer, root: String): SigilCollect? = when {
             fal.isDirectory(root) -> null
@@ -583,7 +522,7 @@ class SigilSaveHandler @Inject constructor(
          * no packaged path runs through a one-folder anchor or [path] ends differently.
          */
         fun renamedAnchorRoot(path: String, layout: String, defaultPaths: List<String>): EmulatorSaveRoot? {
-            val anchors = ROOT_ANCHORS[layout].orEmpty().filter { '/' !in it }
+            val anchors = anchorFolders(layout).orEmpty().filter { '/' !in it }
             val (anchor, below) = defaultPaths.firstNotNullOfOrNull { default ->
                 val trimmed = default.trimEnd('/')
                 anchors.firstNotNullOfOrNull { anchor ->

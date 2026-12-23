@@ -1,8 +1,10 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -12,6 +14,9 @@ import org.junit.Test
  * ends up reading another RetroArch's saves.
  */
 class RetroArchVariantParityTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val variantIds = listOf("retroarch", "retroarch_64", "retroarch_32")
 

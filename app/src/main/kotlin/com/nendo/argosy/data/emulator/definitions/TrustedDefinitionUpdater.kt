@@ -43,7 +43,7 @@ class TrustedDefinitionUpdater internal constructor(
     private val store: TrustedDefinitionStore,
     private val repository: CustomEmulatorRepository,
     private val rescanInstalled: suspend () -> Unit = {},
-    private val fetch: (etag: String?) -> TrustedDefinitionFetch
+    private val fetch: (file: TrustedFile, etag: String?) -> TrustedDefinitionFetch
 ) {
     @Inject
     constructor(
@@ -65,34 +65,47 @@ class TrustedDefinitionUpdater internal constructor(
     }
 
     /**
-     * Asks for the published file with the stored ETag. A changed file that loads without an
-     * error replaces the downloaded copy, republishes every tier once and rescans the installed
-     * emulators against it.
+     * Asks for each published file with its stored ETag. A changed file that loads without an
+     * error replaces the downloaded copy. When any file changed, every tier is republished once and
+     * the installed emulators are rescanned against it. The answer is the first of updated, failed,
+     * needs a newer app and unchanged that any file gave.
      */
     suspend fun refresh(): TrustedDefinitionRefresh = withContext(Dispatchers.IO) {
-        when (val response = fetch(store.etag())) {
+        val outcomes = TrustedFile.entries.map(::refreshFile)
+        if (TrustedDefinitionRefresh.UPDATED in outcomes) {
+            repository.reloadTrusted()
+            rescanInstalled()
+        }
+        REPORT_ORDER.first { it in outcomes }
+    }
+
+    private fun refreshFile(file: TrustedFile): TrustedDefinitionRefresh =
+        when (val response = fetch(file, store.etag(file))) {
             TrustedDefinitionFetch.NotModified -> TrustedDefinitionRefresh.UNCHANGED
             is TrustedDefinitionFetch.Failed -> {
-                Logger.warn(TAG, "Emulator definitions update failed: ${response.reason}")
+                Logger.warn(TAG, "Update of ${file.assetName} failed: ${response.reason}")
                 TrustedDefinitionRefresh.FAILED
             }
-            is TrustedDefinitionFetch.Fetched -> when (store.replaceDownloaded(response.bytes, response.etag)) {
-                DownloadedReplacement.REPLACED -> {
-                    repository.reloadTrusted()
-                    rescanInstalled()
-                    TrustedDefinitionRefresh.UPDATED
-                }
+            is TrustedDefinitionFetch.Fetched -> when (store.replaceDownloaded(file, response.bytes, response.etag)) {
+                DownloadedReplacement.REPLACED -> TrustedDefinitionRefresh.UPDATED
                 DownloadedReplacement.OLDER_THAN_BUNDLED -> TrustedDefinitionRefresh.UNCHANGED
                 DownloadedReplacement.NEEDS_NEWER_APP -> TrustedDefinitionRefresh.NEEDS_NEWER_APP
                 DownloadedReplacement.INVALID, DownloadedReplacement.WRITE_FAILED -> TrustedDefinitionRefresh.FAILED
             }
         }
-    }
 
     companion object {
         private const val TAG = "TrustedDefinitionUpdater"
-        const val SOURCE_URL =
-            "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/app/src/main/assets/emulators.jsonc"
+        private const val SOURCE_DIR =
+            "https://raw.githubusercontent.com/rommapp/argosy-launcher/main/app/src/main/assets"
+        private val REPORT_ORDER = listOf(
+            TrustedDefinitionRefresh.UPDATED,
+            TrustedDefinitionRefresh.FAILED,
+            TrustedDefinitionRefresh.NEEDS_NEWER_APP,
+            TrustedDefinitionRefresh.UNCHANGED
+        )
+
+        fun sourceUrl(file: TrustedFile): String = "$SOURCE_DIR/${file.assetName}"
         const val REFRESH_INTERVAL_MS = 24L * 60L * 60L * 1000L
         const val MAX_BYTES = 4L * 1024L * 1024L
     }
@@ -107,9 +120,9 @@ private class OkHttpDefinitionFetcher {
             .build()
     }
 
-    fun fetch(etag: String?): TrustedDefinitionFetch {
+    fun fetch(file: TrustedFile, etag: String?): TrustedDefinitionFetch {
         val request = Request.Builder()
-            .url(TrustedDefinitionUpdater.SOURCE_URL)
+            .url(TrustedDefinitionUpdater.sourceUrl(file))
             .apply { if (!etag.isNullOrBlank()) header("If-None-Match", etag) }
             .get()
             .build()

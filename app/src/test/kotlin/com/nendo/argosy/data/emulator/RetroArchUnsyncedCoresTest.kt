@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.emulator
 
+import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import io.mockk.coEvery
 import io.mockk.every
@@ -9,9 +10,13 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class RetroArchUnsyncedCoresTest {
+
+    @get:Rule
+    val definitions = BundledDefinitionsRule()
 
     private val parser = mockk<RetroArchConfigParser>()
     private val saveConfigDao = mockk<EmulatorSaveConfigDao>()

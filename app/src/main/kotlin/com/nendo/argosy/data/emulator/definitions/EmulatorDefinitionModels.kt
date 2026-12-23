@@ -211,12 +211,14 @@ data class SaveSpecDefinition(
     val requiresRoot: Boolean = false,
     val layout: String? = null,
     val settingsKey: String? = null,
-    val sharedMemoryCard: Boolean = false
+    val sharedMemoryCard: Boolean = false,
+    val coreSubpath: String? = null
 ) {
     fun toSavePathConfig(configId: String): SavePathConfig? {
         val built = handlerConfig(settingsKey ?: configId) ?: return null
         val config = built.copy(
             handler = handler,
+            retroArchCoreSubpath = coreSubpath,
             requiresRoot = built.requiresRoot || requiresRoot,
             usesSharedMemoryCard = built.usesSharedMemoryCard || sharedMemoryCard
         )
@@ -553,7 +555,8 @@ data class DefinitionLoadResult(
     val definitions: List<EmulatorDefinition>,
     val families: List<EmulatorFamilyDefinition>,
     val files: List<DefinitionFileReport>,
-    val folderErrors: List<DefinitionLoadError> = emptyList()
+    val folderErrors: List<DefinitionLoadError> = emptyList(),
+    val saveRules: LoadedSaveRules = LoadedSaveRules.EMPTY
 ) {
     val errors: List<DefinitionLoadError>
         get() = folderErrors + files.flatMap { it.errors }

@@ -1257,13 +1257,15 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    private suspend fun steamLauncherCandidates(game: GameEntity): List<String> = withContext(Dispatchers.IO) {
-        if (!game.isSteamGame) return@withContext emptyList()
-        val reporting = if (game.hasSteamLauncherPin) emptyList() else game.steamAppId?.let {
-            steamInstallReports.launchersReporting(it)
-        }.orEmpty()
-        game.steamLaunchCandidates(reporting) { pkg ->
-            SteamLaunchers.getByPackage(pkg)?.isInstalled(context) == true
+    private suspend fun steamLauncherCandidates(game: GameEntity): List<String> {
+        if (!game.isSteamGame) return emptyList()
+        return withContext(Dispatchers.IO) {
+            val reporting = if (game.hasSteamLauncherPin) emptyList() else game.steamAppId?.let {
+                steamInstallReports.launchersReporting(it)
+            }.orEmpty()
+            game.steamLaunchCandidates(reporting) { pkg ->
+                SteamLaunchers.getByPackage(pkg)?.isInstalled(context) == true
+            }
         }
     }
 

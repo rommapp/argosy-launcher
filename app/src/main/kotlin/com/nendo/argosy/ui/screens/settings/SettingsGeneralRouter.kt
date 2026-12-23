@@ -28,6 +28,8 @@ import com.nendo.argosy.ui.screens.settings.sections.BiosItem
 import com.nendo.argosy.ui.screens.settings.sections.RAItem
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
 import com.nendo.argosy.ui.screens.settings.sections.raFocusIndexOf
+import com.nendo.argosy.ui.screens.settings.sections.audioMusicToggleRow
+import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.biosItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.navigation.Screen
@@ -241,12 +243,9 @@ internal fun routeNavigateToAmbientLed(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.AMBIENT_LED)
 }
 
-internal fun routeNavigateToThemeSounds(vm: SettingsViewModel) {
-    routePushSection(vm, SettingsSection.THEME_SOUNDS)
-}
-
-internal fun routeNavigateToThemeMusic(vm: SettingsViewModel) {
-    routePushSection(vm, SettingsSection.THEME_MUSIC)
+internal fun routeNavigateToMusic(vm: SettingsViewModel) {
+    val musicSwitch = audioSettings.layout.focusIndexOf(audioMusicToggleRow, vm._uiState.value)
+    routePushSection(vm, SettingsSection.AUDIO, entryFocus = musicSwitch)
 }
 
 internal fun routeNavigateToStorageGames(vm: SettingsViewModel) {

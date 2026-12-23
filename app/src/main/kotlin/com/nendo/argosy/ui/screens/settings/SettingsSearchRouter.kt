@@ -28,7 +28,7 @@ internal fun matchSettingsSearch(
             val labelIndex = resolve(entry.label).indexOf(needle, ignoreCase = true)
             when {
                 labelIndex >= 0 -> SettingsSearchResult(entry, labelIndex, needle.length)
-                entry.keywords?.let { resolve(it).contains(needle, ignoreCase = true) } == true ->
+                entry.keywords.any { resolve(it).contains(needle, ignoreCase = true) } ->
                     SettingsSearchResult(entry, -1, 0)
                 else -> null
             }

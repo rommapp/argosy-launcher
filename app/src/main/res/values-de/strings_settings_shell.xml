@@ -112,8 +112,7 @@
     <string name="settings_shell_header_storage_caches">CACHES &amp; SYSTEM</string>
     <string name="settings_shell_header_theme">DESIGN</string>
     <string name="settings_shell_header_audio">AUDIO</string>
-    <string name="settings_shell_header_theme_sounds">SOUNDS</string>
-    <string name="settings_shell_header_theme_music">MUSIK</string>
+    <string name="settings_shell_header_customize_sounds">SOUNDS ANPASSEN</string>
     <string name="settings_shell_header_theme_fonts">SCHRIFTARTEN</string>
     <string name="settings_shell_header_theme_backdrop">HINTERGRUND</string>
     <string name="settings_shell_header_interface">OBERFLÄCHE</string>

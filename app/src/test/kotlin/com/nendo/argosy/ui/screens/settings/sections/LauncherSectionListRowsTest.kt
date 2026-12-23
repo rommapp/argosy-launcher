@@ -30,12 +30,6 @@ class LauncherSectionListRowsTest {
     private fun library(display: DisplayState) = librarySettings.visibleKeys(ui(display))
 
     @Test
-    fun `audio is two rows without a heading`() {
-        assertEquals(listOf("sounds", "music"), audioSettings.visibleKeys(ui()))
-        assertEquals(listOf(null), audioSettings.layout.buildSections(ui()).map { it.name })
-    }
-
-    @Test
     fun `backdrop off shows the switch alone`() {
         assertEquals(listOf("patternHeader", "backdropEnabled"), backdrop(BackdropConfig(enabled = false)))
     }
@@ -144,8 +138,8 @@ class LauncherSectionListRowsTest {
     @Test
     fun `every focusable item is a row and no key repeats`() {
         listOf(
-            audioSettings, themeBackdropSettings, controllerGripSettings, librarySettings, interfaceSettings,
-            presentationPagesSettings, displaysSettings
+            audioSettings, customizeSoundsSettings, themeBackdropSettings, controllerGripSettings, librarySettings,
+            interfaceSettings, presentationPagesSettings, displaysSettings
         ).forEach { section ->
             val items = section.layout.allItems
             assertTrue(items.filter(section.layout.isFocusable).all { it is SettingsRow })

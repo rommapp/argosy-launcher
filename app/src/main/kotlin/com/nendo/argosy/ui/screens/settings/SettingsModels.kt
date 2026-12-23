@@ -57,7 +57,7 @@ import com.nendo.argosy.data.preferences.MediaSubtitleMode
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.VideoWallpaperDim
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.data.preferences.SyncFilterPreferences
 import com.nendo.argosy.data.preferences.PlatformIndicatorContent
 import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
@@ -128,8 +128,7 @@ enum class SettingsSection {
     BIOS,
     THEME,
     AUDIO,
-    THEME_SOUNDS,
-    THEME_MUSIC,
+    CUSTOMIZE_SOUNDS,
     THEME_FONTS,
     THEME_BACKDROP,
     PRESENTATION_PAGES,
@@ -360,9 +359,8 @@ data class DisplayState(
     val homeArtBlur: Int = 0,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
-    val useGameBackground: Boolean = true,
     val customBackgroundPath: String? = null,
-    val homeBackgroundMode: HomeBackgroundMode = HomeBackgroundMode.GAME_ART,
+    val homeBackground: HomeBackground = HomeBackground.GAME_ART,
     val homeLayout: com.nendo.argosy.domain.model.HomeLayoutSettings =
         com.nendo.argosy.domain.model.HomeLayoutSettings(),
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =

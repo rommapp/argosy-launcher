@@ -111,12 +111,12 @@
 
     <!-- ===== Audio section ===== -->
 
-    <string name="settings_audio_sounds_title">音效</string>
-    <string name="settings_audio_sounds_subtitle_on">开启，%1$d%%</string>
-    <string name="settings_audio_sounds_subtitle_off">关闭</string>
-    <string name="settings_audio_music_title">音乐</string>
-    <string name="settings_audio_music_subtitle_on">开启，%1$d%%</string>
-    <string name="settings_audio_music_subtitle_off">关闭</string>
+    <string name="settings_row_check_list_count">已选 %1$d/%2$d</string>
+    <string name="settings_audio_section_sounds">音效</string>
+    <string name="settings_audio_section_music">音乐</string>
+    <string name="settings_audio_section_playback">播放</string>
+    <string name="settings_audio_section_playlist">播放列表</string>
+    <string name="settings_audio_customize_sounds_title">自定义音效</string>
 
     <!-- ===== Theme section ===== -->
 
@@ -450,6 +450,7 @@
     <string name="settings_presentation_section_background">背景</string>
     <string name="settings_presentation_section_artwork">封面图</string>
     <string name="settings_presentation_section_stats">信息</string>
+    <string name="settings_presentation_stats_title">信息</string>
     <string name="settings_presentation_scrim_title">遮罩</string>
     <string name="settings_presentation_scrim_gradient">渐变</string>
     <string name="settings_presentation_scrim_solid">纯色</string>
@@ -535,9 +536,8 @@
 
     <string name="settings_home_screen_background_title">背景</string>
     <string name="settings_home_screen_background_mode_game_art">游戏美术图</string>
-    <string name="settings_home_screen_background_mode_pattern">图案</string>
-    <string name="settings_home_screen_game_artwork_title">游戏美术图</string>
-    <string name="settings_home_screen_game_artwork_subtitle">使用游戏封面作为背景</string>
+    <string name="settings_home_screen_background_mode_backdrop">背景图案</string>
+    <string name="settings_home_screen_background_mode_custom_image">自定义图片</string>
     <string name="settings_home_screen_custom_image_title">自定义图片</string>
     <string name="settings_home_screen_custom_image_subtitle_set">已选择自定义图片</string>
     <string name="settings_home_screen_custom_image_subtitle_empty">未选择图片</string>
@@ -545,6 +545,8 @@
     <string name="settings_home_screen_blur_title">模糊</string>
     <string name="settings_home_screen_saturation_title">饱和度</string>
     <string name="settings_home_screen_opacity_title">不透明度</string>
+    <string name="settings_home_screen_opacity_subtitle">调低后能看到更多背景图案</string>
+    <string name="settings_home_screen_columns_title">分栏</string>
 
     <string name="settings_home_screen_video_wallpaper_title">显示视频壁纸</string>
     <string name="settings_home_screen_video_delay_title">播放前延迟</string>
@@ -932,11 +934,8 @@
 
     <!-- ===== Background music section ===== -->
 
-    <string name="settings_music_section_music">背景音乐</string>
-    <string name="settings_music_section_storage">存储</string>
-
     <string name="settings_music_toggle_title">背景音乐</string>
-    <string name="settings_music_volume_title">音量</string>
+    <string name="settings_music_volume_title">音乐音量</string>
     <string name="settings_music_game_volume_title">游戏中的音乐音量</string>
 
     <string name="settings_music_playlist_title">音乐播放列表</string>
@@ -956,9 +955,6 @@
     <string name="settings_music_game_themes_subtitle">在游戏详情页播放该游戏的主题曲</string>
 
     <!-- ===== Interface sounds section ===== -->
-
-    <string name="settings_sounds_section_ui_sounds">界面音效</string>
-    <string name="settings_sounds_section_customize">自定义</string>
 
     <string name="settings_sounds_toggle_title">界面音效</string>
     <string name="settings_sounds_volume_title">音量</string>
@@ -3022,8 +3018,7 @@
     <string name="settings_search_crumb_storage">存储</string>
     <string name="settings_search_crumb_storage_caches">缓存与系统</string>
     <string name="settings_search_crumb_bios">BIOS文件</string>
-    <string name="settings_search_crumb_sounds">音效</string>
-    <string name="settings_search_crumb_music">音乐</string>
+    <string name="settings_search_crumb_customize_sounds">自定义音效</string>
     <string name="settings_search_crumb_fonts">字体</string>
     <string name="settings_search_crumb_backdrop">背景图案</string>
     <string name="settings_search_crumb_interface">界面</string>
@@ -3048,6 +3043,9 @@
     <string name="settings_search_crumb_shortcuts">快捷键</string>
     <string name="settings_search_keywords_navigation_pages">导航页面</string>
     <string name="settings_search_keywords_quick_settings">快捷设置</string>
+    <string name="settings_search_keywords_sounds">音效</string>
+    <string name="settings_search_keywords_music">音乐</string>
+    <string name="settings_search_keywords_home_background">游戏美术图, 图案</string>
     <string name="settings_search_crumb_game_buttons">手柄按键</string>
     <string name="settings_search_crumb_builtin_video">音视频与性能</string>
     <string name="settings_search_crumb_builtin_controls">控制</string>

@@ -114,8 +114,7 @@
     <string name="settings_shell_header_storage_caches">CACHES ET SYSTÈME</string>
     <string name="settings_shell_header_theme">THÈME</string>
     <string name="settings_shell_header_audio">AUDIO</string>
-    <string name="settings_shell_header_theme_sounds">SONS</string>
-    <string name="settings_shell_header_theme_music">MUSIQUE</string>
+    <string name="settings_shell_header_customize_sounds">PERSONNALISER LES SONS</string>
     <string name="settings_shell_header_theme_fonts">POLICES</string>
     <string name="settings_shell_header_theme_backdrop">ARRIÈRE-PLAN</string>
     <string name="settings_shell_header_interface">INTERFACE</string>

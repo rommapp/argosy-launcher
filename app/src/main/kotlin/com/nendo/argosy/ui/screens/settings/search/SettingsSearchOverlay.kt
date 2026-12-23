@@ -64,7 +64,7 @@ internal fun overlayEditorEntries(ui: SettingsUiState): List<SettingsSearchEntry
             SettingsSearchEntry(
                 target = SettingsSearchTarget.OverlayRow(host, key),
                 label = DisplayText.Res(label),
-                keywords = null,
+                keywords = emptyList(),
                 path = crumbs
             )
         }

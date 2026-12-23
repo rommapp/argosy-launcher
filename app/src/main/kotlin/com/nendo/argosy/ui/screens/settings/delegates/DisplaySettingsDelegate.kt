@@ -32,7 +32,7 @@ import com.nendo.argosy.data.preferences.BoxArtOuterEffect
 import com.nendo.argosy.data.preferences.BoxArtOuterEffectThickness
 import com.nendo.argosy.data.preferences.FontSlot
 import com.nendo.argosy.data.preferences.GridDensity
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.data.preferences.GlowColorMode
 import com.nendo.argosy.data.preferences.PlatformIndicatorContent
 import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
@@ -443,17 +443,10 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
-    fun setUseGameBackground(scope: CoroutineScope, use: Boolean) {
+    fun setHomeBackground(scope: CoroutineScope, background: HomeBackground) {
         scope.launch {
-            displayPreferences.setUseGameBackground(use)
-            _state.update { it.copy(useGameBackground = use) }
-        }
-    }
-
-    fun setHomeBackgroundMode(scope: CoroutineScope, mode: HomeBackgroundMode) {
-        scope.launch {
-            displayPreferences.setHomeBackgroundMode(mode)
-            _state.update { it.copy(homeBackgroundMode = mode) }
+            displayPreferences.setHomeBackground(background)
+            _state.update { it.copy(homeBackground = background) }
         }
     }
 

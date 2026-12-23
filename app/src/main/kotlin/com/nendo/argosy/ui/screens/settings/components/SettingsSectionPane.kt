@@ -13,6 +13,7 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.CyclePreference
 import com.nendo.argosy.ui.components.HueSliderPreference
+import com.nendo.argosy.ui.components.MultiSelectPreference
 import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.components.SegmentedPreference
 import com.nendo.argosy.ui.components.SliderPreference
@@ -101,12 +102,14 @@ private fun SettingsRowPreference(
         )
         is SettingsRow.Choice<*> -> ChoiceRow(row, title, uiState, viewModel, isFocused, onTouchChange)
         is SettingsRow.ListChoice<*> -> ListChoiceRow(row, title, uiState, viewModel, isFocused, focusIndex)
+        is SettingsRow.CheckList<*> -> CheckListRow(row, title, uiState, viewModel, isFocused)
         is SettingsRow.Slider -> SliderPreference(
             title = title,
+            subtitle = row.subtitle?.invoke(uiState),
             value = row.value(uiState),
             minValue = row.range.first,
             maxValue = row.range.last,
-            suffix = row.suffix,
+            valueLabel = row.valueText(LocalContext.current, uiState),
             isFocused = isFocused,
             onAdjust = { direction ->
                 onTouchChange()
@@ -166,6 +169,28 @@ private fun <T> ChoiceRow(
             onTouchChange()
             row.change(viewModel, row.options[index])
         }
+    )
+}
+
+@Composable
+private fun <T> CheckListRow(
+    row: SettingsRow.CheckList<T>,
+    title: String,
+    uiState: SettingsUiState,
+    viewModel: SettingsViewModel,
+    isFocused: Boolean
+) {
+    val context = LocalContext.current
+    val options = row.options(uiState)
+    MultiSelectPreference(
+        title = title,
+        value = row.valueText(context, uiState),
+        isFocused = isFocused,
+        options = remember(row, options, context) { options.map { row.optionLabel(context, it) } },
+        selected = remember(row, uiState) { row.checkedIndices(uiState) },
+        onToggle = { index -> row.toggleAt(viewModel, uiState, index) },
+        emptyText = row.emptyTextRes?.let { stringResource(it) }.orEmpty(),
+        pickerRequestToken = uiState.pickerTokenFor(row.key)
     )
 }
 

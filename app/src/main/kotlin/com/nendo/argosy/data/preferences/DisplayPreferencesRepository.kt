@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-
 data class DisplayPreferences(
     val showStatusClock: Boolean = true,
     val showStatusBattery: Boolean = true,
@@ -73,9 +72,8 @@ data class DisplayPreferences(
     val homeArtBlur: Int = ComponentDefaults.Background.homeArtBlur,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
-    val useGameBackground: Boolean = true,
     val customBackgroundPath: String? = null,
-    val homeBackgroundMode: HomeBackgroundMode = HomeBackgroundMode.GAME_ART,
+    val homeBackground: HomeBackground = HomeBackground.GAME_ART,
     val homeLayout: com.nendo.argosy.domain.model.HomeLayoutSettings =
         com.nendo.argosy.domain.model.HomeLayoutSettings(),
     val presentationStyle: com.nendo.argosy.domain.model.PresentationStyle =
@@ -334,9 +332,8 @@ class DisplayPreferencesRepository @Inject constructor(
                 ?: ComponentDefaults.Background.homeArtBlur,
             backgroundSaturation = prefs[Keys.BACKGROUND_SATURATION] ?: 100,
             backgroundOpacity = prefs[Keys.BACKGROUND_OPACITY] ?: 100,
-            useGameBackground = prefs[Keys.USE_GAME_BACKGROUND] ?: true,
             customBackgroundPath = prefs[Keys.CUSTOM_BACKGROUND_PATH],
-            homeBackgroundMode = HomeBackgroundMode.fromString(prefs[Keys.HOME_BACKGROUND_MODE]),
+            homeBackground = homeBackgroundIn(prefs),
             homeLayout = com.nendo.argosy.domain.model.HomeLayoutSettings.fromJson(
                 prefs[Keys.HOME_LAYOUT_CONFIG]
             ),
@@ -461,8 +458,12 @@ class DisplayPreferencesRepository @Inject constructor(
     private fun backdropPresetIn(prefs: Preferences): BackdropPreset =
         if (backdropUntouched(prefs)) BackdropPreset.COVER_GLOW else BackdropPreset.fromString(prefs[Keys.BACKDROP_PRESET])
 
+    private fun homeBackgroundIn(prefs: Preferences): HomeBackground =
+        HomeBackground.fromStored(prefs[Keys.HOME_BACKGROUND_MODE], prefs[Keys.USE_GAME_BACKGROUND], backdropEnabledIn(prefs))
+
     suspend fun setBackdropEnabled(enabled: Boolean) {
         dataStore.edit {
+            if (Keys.HOME_BACKGROUND_MODE in it) it[Keys.HOME_BACKGROUND_MODE] = homeBackgroundIn(it).storedMode
             it[Keys.BACKDROP_PRESET] = backdropPresetIn(it).name
             it[Keys.BACKDROP_ENABLED] = enabled
         }
@@ -662,10 +663,6 @@ class DisplayPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.BACKGROUND_OPACITY] = opacity.coerceIn(0, 100) }
     }
 
-    suspend fun setUseGameBackground(use: Boolean) {
-        dataStore.edit { it[Keys.USE_GAME_BACKGROUND] = use }
-    }
-
     suspend fun setCustomBackgroundPath(path: String?) {
         dataStore.edit { prefs ->
             if (path != null) prefs[Keys.CUSTOM_BACKGROUND_PATH] = path
@@ -673,8 +670,11 @@ class DisplayPreferencesRepository @Inject constructor(
         }
     }
 
-    suspend fun setHomeBackgroundMode(mode: HomeBackgroundMode) {
-        dataStore.edit { it[Keys.HOME_BACKGROUND_MODE] = mode.name }
+    suspend fun setHomeBackground(background: HomeBackground) {
+        dataStore.edit { prefs ->
+            prefs[Keys.HOME_BACKGROUND_MODE] = background.storedMode
+            background.usesGameArt?.let { prefs[Keys.USE_GAME_BACKGROUND] = it }
+        }
     }
 
     suspend fun setHomeLayout(settings: com.nendo.argosy.domain.model.HomeLayoutSettings) {

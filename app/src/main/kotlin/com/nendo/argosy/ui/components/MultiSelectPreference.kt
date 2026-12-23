@@ -1,19 +1,11 @@
 package com.nendo.argosy.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -33,26 +25,22 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.primitives.RowValue
-import com.nendo.argosy.ui.primitives.OverlayBackdrop
-import com.nendo.argosy.ui.primitives.OverlayPanel
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.motionDuration
 import com.nendo.argosy.ui.util.clickableNoFocus
-
-private const val MODAL_SCRIM_ALPHA = 0.55f
-private const val MODAL_MAX_HEIGHT_SHARE = 0.85f
+import kotlinx.coroutines.delay
 
 /**
  * A settings row whose value is any subset of [options]. A or a tap opens a picker where A toggles
@@ -102,6 +90,59 @@ fun MultiSelectPreference(
     )
 }
 
+internal class MultiSelectListInput(
+    private val optionCount: () -> Int,
+    private val onToggle: (Int) -> Unit,
+    private val onDismiss: () -> Unit
+) : InputHandler {
+    var focusedIndex by mutableIntStateOf(0)
+        private set
+
+    fun focusFirst() {
+        focusedIndex = 0
+    }
+
+    fun tap(index: Int) {
+        focusedIndex = index
+        onToggle(index)
+    }
+
+    override fun onUp(): InputResult = moveFocus(-1)
+
+    override fun onDown(): InputResult = moveFocus(1)
+
+    override fun onConfirm(): InputResult {
+        if (optionCount() == 0) return InputResult.handled(SoundType.BOUNDARY)
+        onToggle(focusedIndex)
+        return InputResult.handled(SoundType.TOGGLE)
+    }
+
+    override fun onBack(): InputResult {
+        onDismiss()
+        return InputResult.handled(SoundType.CLOSE_MODAL)
+    }
+
+    override fun onLeft(): InputResult = InputResult.HANDLED
+    override fun onRight(): InputResult = InputResult.HANDLED
+    override fun onMenu(): InputResult = InputResult.HANDLED
+    override fun onSecondaryAction(): InputResult = InputResult.HANDLED
+    override fun onContextMenu(): InputResult = InputResult.HANDLED
+    override fun onPrevSection(): InputResult = InputResult.HANDLED
+    override fun onNextSection(): InputResult = InputResult.HANDLED
+    override fun onPrevTrigger(): InputResult = InputResult.HANDLED
+    override fun onNextTrigger(): InputResult = InputResult.HANDLED
+    override fun onSelect(): InputResult = InputResult.HANDLED
+    override fun onLeftStickClick(): InputResult = InputResult.HANDLED
+    override fun onRightStickClick(): InputResult = InputResult.HANDLED
+    override fun onLongConfirm(): InputResult = InputResult.HANDLED
+
+    private fun moveFocus(delta: Int): InputResult {
+        val count = optionCount()
+        if (count > 0) focusedIndex = (focusedIndex + delta).mod(count)
+        return InputResult.HANDLED
+    }
+}
+
 @Composable
 private fun MultiSelectPickerModal(
     title: String,
@@ -112,109 +153,59 @@ private fun MultiSelectPickerModal(
     onDismiss: () -> Unit,
     visible: Boolean
 ) {
-    val visibleState = remember { MutableTransitionState(false) }
-    visibleState.targetState = visible
-    if (!visibleState.currentState && !visibleState.targetState) return
+    var drawn by remember { mutableStateOf(false) }
+    val fadeMs = motionDuration(ComponentDefaults.Overlay.fadeMs)
+    LaunchedEffect(visible) {
+        if (!visible) delay(fadeMs.toLong())
+        drawn = visible
+    }
+    if (!visible && !drawn) return
 
-    var focusedIndex by remember { mutableIntStateOf(0) }
     val optionCount by rememberUpdatedState(options.size)
     val currentOnToggle by rememberUpdatedState(onToggle)
     val currentOnDismiss by rememberUpdatedState(onDismiss)
-
+    val input = remember {
+        MultiSelectListInput(
+            optionCount = { optionCount },
+            onToggle = { currentOnToggle(it) },
+            onDismiss = { currentOnDismiss() }
+        )
+    }
     LaunchedEffect(visible) {
-        if (visible) focusedIndex = 0
+        if (visible) input.focusFirst()
     }
-
-    val inputHandler = remember {
-        object : InputHandler {
-            override fun onUp(): InputResult {
-                if (optionCount > 0) focusedIndex = (focusedIndex - 1).mod(optionCount)
-                return InputResult.HANDLED
-            }
-
-            override fun onDown(): InputResult {
-                if (optionCount > 0) focusedIndex = (focusedIndex + 1).mod(optionCount)
-                return InputResult.HANDLED
-            }
-
-            override fun onConfirm(): InputResult {
-                if (optionCount == 0) return InputResult.handled(SoundType.BOUNDARY)
-                currentOnToggle(focusedIndex)
-                return InputResult.handled(SoundType.TOGGLE)
-            }
-
-            override fun onBack(): InputResult {
-                currentOnDismiss()
-                return InputResult.handled(SoundType.CLOSE_MODAL)
-            }
-
-            override fun onLeft(): InputResult = InputResult.HANDLED
-            override fun onRight(): InputResult = InputResult.HANDLED
-            override fun onMenu(): InputResult = InputResult.HANDLED
-            override fun onSecondaryAction(): InputResult = InputResult.HANDLED
-            override fun onContextMenu(): InputResult = InputResult.HANDLED
-            override fun onPrevSection(): InputResult = InputResult.HANDLED
-            override fun onNextSection(): InputResult = InputResult.HANDLED
-            override fun onPrevTrigger(): InputResult = InputResult.HANDLED
-            override fun onNextTrigger(): InputResult = InputResult.HANDLED
-            override fun onSelect(): InputResult = InputResult.HANDLED
-            override fun onLeftStickClick(): InputResult = InputResult.HANDLED
-            override fun onRightStickClick(): InputResult = InputResult.HANDLED
-            override fun onLongConfirm(): InputResult = InputResult.HANDLED
-        }
-    }
-
-    ModalInputEffect(active = visible, handler = inputHandler)
+    ModalInputEffect(active = visible, handler = input)
 
     InFullWindowLayer { layerPadding ->
-        val theme = LocalArgosyTheme.current
-        val duration = Motion.durationDrawer / 2
-        AnimatedVisibility(
-            visibleState = visibleState,
-            enter = fadeIn(animationSpec = tween(duration, easing = Motion.argosyEase)),
-            exit = fadeOut(animationSpec = tween(duration, easing = Motion.argosyEase))
+        Modal(
+            title = title,
+            visible = visible,
+            tier = OverlayTier.List,
+            baseWidth = Dimens.modalWidthLg,
+            onDismiss = onDismiss,
+            contentPadding = layerPadding
         ) {
-            OverlayBackdrop(
-                onDismiss = onDismiss,
-                contentPadding = layerPadding
-            ) {
-                Box(
-                    modifier = Modifier
-                        .widthIn(max = Dimens.modalWidthLg)
-                        .heightIn(max = maxHeight * MODAL_MAX_HEIGHT_SHARE)
-                        .clickableNoFocus { }
+            if (options.isEmpty()) {
+                Text(
+                    text = emptyText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LocalArgosyTheme.current.textSecondary
+                )
+            } else {
+                val listState = rememberLazyListState()
+                FocusedScroll(listState = listState, focusedIndex = input.focusedIndex)
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
                 ) {
-                    OverlayPanel {
-                        Column(modifier = Modifier.modalChromePadding()) {
-                            ModalHeading(title = title)
-                            if (options.isEmpty()) {
-                                Text(
-                                    text = emptyText,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = theme.textSecondary
-                                )
-                            } else {
-                                val listState = rememberLazyListState()
-                                FocusedScroll(listState = listState, focusedIndex = focusedIndex)
-                                LazyColumn(
-                                    state = listState,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-                                ) {
-                                    itemsIndexed(options, key = { index, _ -> index }) { index, option ->
-                                        MultiSelectRow(
-                                            label = option,
-                                            focused = index == focusedIndex,
-                                            checked = index in selected,
-                                            onClick = {
-                                                focusedIndex = index
-                                                onToggle(index)
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                    itemsIndexed(options, key = { index, _ -> index }) { index, option ->
+                        MultiSelectRow(
+                            label = option,
+                            focused = index == input.focusedIndex,
+                            checked = index in selected,
+                            onClick = { input.tap(index) }
+                        )
                     }
                 }
             }

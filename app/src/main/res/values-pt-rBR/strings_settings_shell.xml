@@ -77,8 +77,7 @@
     <string name="settings_shell_header_play_time_games">JOGAR POR JOGO</string>
     <string name="settings_shell_header_theme">TEMA</string>
     <string name="settings_shell_header_audio">ÁUDIO</string>
-    <string name="settings_shell_header_theme_sounds">SONS</string>
-    <string name="settings_shell_header_theme_music">MÚSICA</string>
+    <string name="settings_shell_header_customize_sounds">PERSONALIZAR SONS</string>
     <string name="settings_shell_header_theme_fonts">FONTES</string>
     <string name="settings_shell_header_theme_backdrop">FUNDO DA INTERFACE</string>
     <string name="settings_shell_header_interface">INTERFACE</string>

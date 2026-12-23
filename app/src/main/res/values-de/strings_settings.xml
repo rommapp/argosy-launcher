@@ -123,12 +123,12 @@
 
     <!-- ===== Audio section ===== -->
 
-    <string name="settings_audio_sounds_title">Sounds</string>
-    <string name="settings_audio_sounds_subtitle_on">An, %1$d%%</string>
-    <string name="settings_audio_sounds_subtitle_off">Aus</string>
-    <string name="settings_audio_music_title">Musik</string>
-    <string name="settings_audio_music_subtitle_on">An, %1$d%%</string>
-    <string name="settings_audio_music_subtitle_off">Aus</string>
+    <string name="settings_row_check_list_count">%1$d von %2$d</string>
+    <string name="settings_audio_section_sounds">Sounds</string>
+    <string name="settings_audio_section_music">Musik</string>
+    <string name="settings_audio_section_playback">Wiedergabe</string>
+    <string name="settings_audio_section_playlist">Playlist</string>
+    <string name="settings_audio_customize_sounds_title">Sounds anpassen</string>
 
     <!-- ===== Theme section ===== -->
 
@@ -465,6 +465,7 @@
     <string name="settings_presentation_section_background">Hintergrund</string>
     <string name="settings_presentation_section_artwork">Bildmaterial</string>
     <string name="settings_presentation_section_stats">Werte</string>
+    <string name="settings_presentation_stats_title">Werte</string>
     <string name="settings_presentation_scrim_title">Abdunkelung</string>
     <string name="settings_presentation_scrim_gradient">Verlauf</string>
     <string name="settings_presentation_scrim_solid">Gleichmäßig</string>
@@ -551,9 +552,8 @@
 
     <string name="settings_home_screen_background_title">Hintergrund</string>
     <string name="settings_home_screen_background_mode_game_art">Spielgrafik</string>
-    <string name="settings_home_screen_background_mode_pattern">Muster</string>
-    <string name="settings_home_screen_game_artwork_title">Spielgrafik</string>
-    <string name="settings_home_screen_game_artwork_subtitle">Spielcover als Hintergrund verwenden</string>
+    <string name="settings_home_screen_background_mode_backdrop">Hintergrundmuster</string>
+    <string name="settings_home_screen_background_mode_custom_image">Eigenes Bild</string>
     <string name="settings_home_screen_custom_image_title">Eigenes Bild</string>
     <string name="settings_home_screen_custom_image_subtitle_set">Eigenes Bild ausgewählt</string>
     <string name="settings_home_screen_custom_image_subtitle_empty">Kein Bild ausgewählt</string>
@@ -561,6 +561,8 @@
     <string name="settings_home_screen_blur_title">Unschärfe</string>
     <string name="settings_home_screen_saturation_title">Sättigung</string>
     <string name="settings_home_screen_opacity_title">Deckkraft</string>
+    <string name="settings_home_screen_opacity_subtitle">Je niedriger, desto mehr siehst du vom Hintergrundmuster</string>
+    <string name="settings_home_screen_columns_title">Spalten</string>
 
     <string name="settings_home_screen_video_wallpaper_title">Video-Hintergrund anzeigen</string>
     <string name="settings_home_screen_video_delay_title">Verzögerung vor Wiedergabe</string>
@@ -958,11 +960,8 @@
 
     <!-- ===== Background music section ===== -->
 
-    <string name="settings_music_section_music">Hintergrundmusik</string>
-    <string name="settings_music_section_storage">Speicher</string>
-
     <string name="settings_music_toggle_title">Hintergrundmusik</string>
-    <string name="settings_music_volume_title">Lautstärke</string>
+    <string name="settings_music_volume_title">Musiklautstärke</string>
     <string name="settings_music_game_volume_title">Musiklautstärke in Spielen</string>
 
     <string name="settings_music_playlist_title">Musik-Playlist</string>
@@ -983,9 +982,6 @@
     <string name="settings_music_game_themes_subtitle">Titelmelodie eines Spiels auf seiner Detailseite abspielen</string>
 
     <!-- ===== Interface sounds section ===== -->
-
-    <string name="settings_sounds_section_ui_sounds">UI-Sounds</string>
-    <string name="settings_sounds_section_customize">Anpassen</string>
 
     <string name="settings_sounds_toggle_title">UI-Sounds</string>
     <string name="settings_sounds_volume_title">Lautstärke</string>
@@ -3116,8 +3112,7 @@
     <string name="settings_search_crumb_storage">Speicher</string>
     <string name="settings_search_crumb_storage_caches">Caches &amp; System</string>
     <string name="settings_search_crumb_bios">BIOS-Dateien</string>
-    <string name="settings_search_crumb_sounds">Sounds</string>
-    <string name="settings_search_crumb_music">Musik</string>
+    <string name="settings_search_crumb_customize_sounds">Sounds anpassen</string>
     <string name="settings_search_crumb_fonts">Schriftarten</string>
     <string name="settings_search_crumb_backdrop">Hintergrundmuster</string>
     <string name="settings_search_crumb_interface">Oberfläche</string>
@@ -3142,6 +3137,9 @@
     <string name="settings_search_crumb_shortcuts">Tastenkürzel</string>
     <string name="settings_search_keywords_navigation_pages">Navigationsseiten</string>
     <string name="settings_search_keywords_quick_settings">Schnelleinstellungen</string>
+    <string name="settings_search_keywords_sounds">Sounds</string>
+    <string name="settings_search_keywords_music">Musik</string>
+    <string name="settings_search_keywords_home_background">Spielgrafik, Muster</string>
     <string name="settings_search_crumb_game_buttons">Controller-Tasten</string>
     <string name="settings_search_crumb_builtin_video">A/V &amp; Leistung</string>
     <string name="settings_search_crumb_builtin_controls">Steuerung</string>

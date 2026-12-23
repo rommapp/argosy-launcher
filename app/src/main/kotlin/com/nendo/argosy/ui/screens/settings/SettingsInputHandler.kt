@@ -12,6 +12,7 @@ import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSettings
+import com.nendo.argosy.ui.screens.settings.sections.customizeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
@@ -24,9 +25,7 @@ import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.input.SectionListInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BoxArtSectionInput
 import com.nendo.argosy.ui.screens.settings.sections.input.BuiltinControlsSectionInput
@@ -76,7 +75,6 @@ class SettingsInputHandler(
             SettingsSection.THEME to themeSettings,
             SettingsSection.THEME_BACKDROP to themeBackdropSettings,
             SettingsSection.THEME_FONTS to themeFontsSettings,
-            SettingsSection.THEME_MUSIC to themeMusicSettings,
             SettingsSection.INTERFACE to interfaceSettings,
             SettingsSection.DISPLAYS to displaysSettings,
             SettingsSection.AMBIENT_LED to ambientLedSettings
@@ -101,10 +99,10 @@ class SettingsInputHandler(
             put(section, SectionListInput(viewModel, list, pastLastGroup = InputResult.HANDLED))
         }
         put(
-            SettingsSection.THEME_SOUNDS,
+            SettingsSection.CUSTOMIZE_SOUNDS,
             SectionListInput(
                 viewModel,
-                themeSoundsSettings,
+                customizeSoundsSettings,
                 pastLastGroup = InputResult.UNHANDLED,
                 unusedButton = InputResult.handled(SoundType.SILENT)
             )

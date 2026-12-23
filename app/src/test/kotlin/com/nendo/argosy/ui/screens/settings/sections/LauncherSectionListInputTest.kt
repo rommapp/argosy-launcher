@@ -38,9 +38,6 @@ class LauncherSectionListInputTest {
         vertexIcons = BackdropVertexIcon.NONE
     )
 
-    private fun audio(key: String) =
-        SectionListHarness(SettingsSection.AUDIO, audioSettings, key, SettingsUiState())
-
     private fun backdrop(key: String, config: BackdropConfig = drift) = SectionListHarness(
         SettingsSection.THEME_BACKDROP,
         themeBackdropSettings,
@@ -68,14 +65,6 @@ class LauncherSectionListInputTest {
         SettingsUiState(display = display, emulators = EmulatorState(platforms = platforms)),
         parent = SettingsSection.PRESENTATION_PAGES
     )
-
-    @Test
-    fun `audio rows open their sections and have no Right`() {
-        audio("sounds").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToThemeSounds() } }
-        audio("music").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToThemeMusic() } }
-        assertEquals(InputResult.UNHANDLED, audio("sounds").handler.onRight())
-        assertEquals(InputResult.UNHANDLED, audio("music").handler.onRight())
-    }
 
     @Test
     fun `the backdrop switch flips and reshuffle runs on A`() {

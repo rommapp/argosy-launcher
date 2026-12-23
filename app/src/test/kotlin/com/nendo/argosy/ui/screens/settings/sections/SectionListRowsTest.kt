@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
 import com.nendo.argosy.domain.model.GamesLayoutConfig
 import com.nendo.argosy.domain.model.GamesLayoutMode
@@ -17,7 +17,7 @@ import org.junit.Test
 
 class SectionListRowsTest {
 
-    private val artRows = listOf("backgroundHeader", "gameArtwork", "blur", "saturation", "opacity")
+    private val artRows = listOf("backgroundHeader", "homeBackground", "blur", "saturation", "opacity")
     private val railRows = listOf(
         "layoutField_RAIL_RECOMMENDATIONS",
         "layoutField_RAIL_MEDIA_LIBRARIES",
@@ -111,12 +111,7 @@ class SectionListRowsTest {
         assertEquals(
             listOf(
                 "layoutHeader", "layoutPreview", "layoutSelector",
-                "layoutField_COLUMNS_INFO_BAND", "layoutField_COLUMNS_COUNT",
-                "layoutField_COLUMNS_THEME_CONTINUE", "layoutField_COLUMNS_THEME_RECOMMENDATIONS",
-                "layoutField_COLUMNS_THEME_PLAY_IT_AGAIN", "layoutField_COLUMNS_THEME_ALMOST_THERE",
-                "layoutField_COLUMNS_THEME_FRIENDS_PLAYING", "layoutField_COLUMNS_THEME_JUST_ADDED",
-                "layoutField_COLUMNS_THEME_GATHERING_DUST", "layoutField_COLUMNS_THEME_FAVORITES",
-                "layoutField_COLUMNS_THEME_PINNED_COLLECTION", "layoutField_COLUMNS_THEME_MOST_PLAYED_GENRE",
+                "layoutField_COLUMNS_INFO_BAND", "layoutField_COLUMNS_COUNT", "homeColumns",
                 "layoutField_COLUMNS_PLATFORMS",
                 "contentHeader", "installedOnly", "layoutField_RAIL_CONTINUE_WATCHING", "layoutField_RAIL_NEXT_UP",
                 "videoHeader", "videoWallpaper"
@@ -135,25 +130,32 @@ class SectionListRowsTest {
     }
 
     @Test
-    fun `background rows follow the backdrop, its mode and the game artwork switch`() {
-        val off = display(HomeLayoutKind.CAROUSEL)
-        val gameArt = off.copy(surfaceBackdrop = BackdropConfig(enabled = true))
-        fun background(display: DisplayState) =
-            homeKeys(display).dropWhile { it != "backgroundHeader" }.takeWhile { it != "videoHeader" }
+    fun `background rows follow the choice, with Theme's backdrop on or off`() {
+        val expected = mapOf(
+            HomeBackground.BACKDROP to listOf("backgroundHeader", "homeBackground"),
+            HomeBackground.GAME_ART to artRows,
+            HomeBackground.CUSTOM_IMAGE to
+                listOf("backgroundHeader", "homeBackground", "customImage", "blur", "saturation", "opacity")
+        )
 
-        assertEquals(artRows, background(off))
-        assertEquals(
-            listOf("backgroundHeader", "gameArtwork", "customImage", "blur", "saturation", "opacity"),
-            background(off.copy(useGameBackground = false))
-        )
-        assertEquals(
-            listOf("backgroundHeader", "homeBackgroundMode", "gameArtwork", "blur", "saturation", "opacity"),
-            background(gameArt.copy(homeBackgroundMode = HomeBackgroundMode.GAME_ART))
-        )
-        assertEquals(
-            listOf("backgroundHeader", "homeBackgroundMode"),
-            background(gameArt.copy(homeBackgroundMode = HomeBackgroundMode.PATTERN))
-        )
+        assertEquals(HomeBackground.entries.toSet(), expected.keys)
+        listOf(HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID).forEach { kind ->
+            listOf(true, false).forEach { backdropEnabled ->
+                expected.forEach { (choice, rows) ->
+                    val shown = homeKeys(
+                        display(kind).copy(
+                            surfaceBackdrop = BackdropConfig(enabled = backdropEnabled),
+                            homeBackground = choice
+                        )
+                    )
+                    assertEquals(
+                        "$kind, $choice, backdrop $backdropEnabled",
+                        rows,
+                        shown.dropWhile { it != "backgroundHeader" }.takeWhile { it != "videoHeader" }
+                    )
+                }
+            }
+        }
     }
 
     @Test

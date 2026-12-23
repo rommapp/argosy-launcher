@@ -105,8 +105,7 @@
     <string name="settings_shell_header_storage_caches">कैश और सिस्टम</string>
     <string name="settings_shell_header_theme">थीम</string>
     <string name="settings_shell_header_audio">ऑडियो</string>
-    <string name="settings_shell_header_theme_sounds">साउंड</string>
-    <string name="settings_shell_header_theme_music">संगीत</string>
+    <string name="settings_shell_header_customize_sounds">साउंड कस्टमाइज़ करें</string>
     <string name="settings_shell_header_theme_fonts">फ़ॉन्ट</string>
     <string name="settings_shell_header_theme_backdrop">सरफ़ेस बैकड्रॉप</string>
     <string name="settings_shell_header_interface">इंटरफ़ेस</string>

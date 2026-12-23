@@ -116,8 +116,7 @@
     <string name="settings_shell_header_storage_caches">КЭШИ И СИСТЕМА</string>
     <string name="settings_shell_header_theme">ТЕМА</string>
     <string name="settings_shell_header_audio">АУДИО</string>
-    <string name="settings_shell_header_theme_sounds">ЗВУКИ</string>
-    <string name="settings_shell_header_theme_music">МУЗЫКА</string>
+    <string name="settings_shell_header_customize_sounds">НАСТРОИТЬ ЗВУКИ</string>
     <string name="settings_shell_header_theme_fonts">ШРИФТЫ</string>
     <string name="settings_shell_header_theme_backdrop">ФОН ЭКРАНА</string>
     <string name="settings_shell_header_interface">ИНТЕРФЕЙС</string>

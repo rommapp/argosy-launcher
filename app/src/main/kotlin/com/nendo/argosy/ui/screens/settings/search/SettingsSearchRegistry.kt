@@ -9,6 +9,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.PlatformDetailState
 import com.nendo.argosy.ui.screens.settings.inPlatformContext
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
+import com.nendo.argosy.ui.screens.settings.routePushSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorItem
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoLayoutState
@@ -47,9 +48,9 @@ import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.socialLayout
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
-import com.nendo.argosy.ui.screens.settings.sections.audioMusicRow
+import com.nendo.argosy.ui.screens.settings.sections.audioCustomizeSoundsRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
-import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
+import com.nendo.argosy.ui.screens.settings.sections.customizeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysControllerGripRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysSecondScreenRow
@@ -75,8 +76,6 @@ import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsSettings
 
 internal enum class SettingsSearchProvider {
     ENABLED_PLATFORMS,
@@ -105,7 +104,7 @@ internal sealed interface SettingsSearchSource {
                 SettingsSearchEntry(
                     target = SettingsSearchTarget.Row(section, keyOf(item)),
                     label = DisplayText.Res(row.shownLabelRes(glyphs)),
-                    keywords = row.keywordsRes?.let { DisplayText.Res(it) },
+                    keywords = row.searchKeywords(),
                     path = crumbs
                 )
             }
@@ -249,28 +248,16 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.AUDIO) }
     )
-    SettingsSection.THEME_SOUNDS -> SettingsSearchSource.Rows(
-        section = SettingsSection.THEME_SOUNDS,
-        path = listOf(R.string.settings_search_crumb_audio, R.string.settings_search_crumb_sounds),
-        layout = themeSoundsSettings.layout,
+    SettingsSection.CUSTOMIZE_SOUNDS -> SettingsSearchSource.Rows(
+        section = SettingsSection.CUSTOMIZE_SOUNDS,
+        path = listOf(R.string.settings_search_crumb_audio, R.string.settings_search_crumb_customize_sounds),
+        layout = customizeSoundsSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
             vm.navigateToSection(SettingsSection.AUDIO)
-            vm.setFocusIndex(audioSettings.layout.focusIndexOf(audioSoundsRow, vm.uiState.value))
-            vm.navigateToThemeSounds()
-        }
-    )
-    SettingsSection.THEME_MUSIC -> SettingsSearchSource.Rows(
-        section = SettingsSection.THEME_MUSIC,
-        path = listOf(R.string.settings_search_crumb_audio, R.string.settings_search_crumb_music),
-        layout = themeMusicSettings.layout,
-        stateOf = { it },
-        keyOf = { it.key },
-        open = { vm ->
-            vm.navigateToSection(SettingsSection.AUDIO)
-            vm.setFocusIndex(audioSettings.layout.focusIndexOf(audioMusicRow, vm.uiState.value))
-            vm.navigateToThemeMusic()
+            vm.setFocusIndex(audioSettings.layout.focusIndexOf(audioCustomizeSoundsRow, vm.uiState.value))
+            routePushSection(vm, SettingsSection.CUSTOMIZE_SOUNDS)
         }
     )
     SettingsSection.THEME_FONTS -> SettingsSearchSource.Rows(
@@ -537,6 +524,9 @@ internal fun buildSettingsSearchIndex(
         }
     }
 
+private fun SearchableSetting.searchKeywords(): List<DisplayText> =
+    (listOfNotNull(keywordsRes) + optionNamesRes).map { DisplayText.Res(it) }
+
 private fun providedEntries(provider: SettingsSearchProvider, ui: SettingsUiState): List<SettingsSearchEntry> =
     when (provider) {
         SettingsSearchProvider.ENABLED_PLATFORMS -> enabledPlatformEntries(ui)
@@ -554,7 +544,7 @@ internal fun enabledPlatformEntries(ui: SettingsUiState): List<SettingsSearchEnt
             SettingsSearchEntry(
                 target = SettingsSearchTarget.Platform(config.platform.id),
                 label = DisplayText.Raw(config.platform.name),
-                keywords = DisplayText.Raw(config.platform.shortName),
+                keywords = listOf(DisplayText.Raw(config.platform.shortName)),
                 path = crumbs
             )
         }
@@ -575,7 +565,7 @@ internal fun enabledPlatformRowEntries(ui: SettingsUiState): List<SettingsSearch
                     SettingsSearchEntry(
                         target = SettingsSearchTarget.Platform(config.platform.id, item.key),
                         label = DisplayText.Res(row.labelRes),
-                        keywords = row.keywordsRes?.let { DisplayText.Res(it) },
+                        keywords = row.searchKeywords(),
                         path = crumbs
                     )
                 }
@@ -595,7 +585,7 @@ internal fun coreOptionEntries(options: List<SettingsSearchCoreOption>): List<Se
         SettingsSearchEntry(
             target = SettingsSearchTarget.CoreOption(option.coreId, option.optionKey),
             label = DisplayText.Raw(option.optionName),
-            keywords = null,
+            keywords = emptyList(),
             path = listOf(
                 DisplayText.Res(R.string.settings_search_crumb_builtin_emulator),
                 DisplayText.Res(R.string.settings_search_crumb_core_options),

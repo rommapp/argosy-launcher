@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.components
 
 import com.nendo.argosy.domain.model.ColumnsConfig
 import com.nendo.argosy.domain.model.GamesLayoutCount
-import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import org.junit.Assert.assertEquals
@@ -15,36 +14,11 @@ class HomeLayoutColumnsFieldsTest {
     private val columns = HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS)
 
     @Test
-    fun `columns offers a switch for every picked theme`() {
-        val themes = homeLayoutFieldsFor(HomeLayoutKind.COLUMNS).mapNotNull { it.columnTheme }
-
-        assertEquals(HomeColumnTheme.entries, themes)
-    }
-
-    @Test
     fun `every columns field is shown only while columns is selected`() {
         homeLayoutFieldsFor(HomeLayoutKind.COLUMNS).forEach { field ->
             assertTrue(isHomeLayoutFieldShown(columns, field))
             assertFalse(isHomeLayoutFieldShown(columns.copy(selected = HomeLayoutKind.CAROUSEL), field))
         }
-    }
-
-    @Test
-    fun `confirm on a theme switch hides it and confirm again shows it`() {
-        val hidden = toggleHomeLayoutField(columns, HomeLayoutSettingField.COLUMNS_THEME_GATHERING_DUST)
-        val shown = toggleHomeLayoutField(hidden, HomeLayoutSettingField.COLUMNS_THEME_GATHERING_DUST)
-
-        assertEquals(setOf(HomeColumnTheme.GATHERING_DUST), hidden.columns.hiddenThemes)
-        assertTrue(shown.columns.hiddenThemes.isEmpty())
-    }
-
-    @Test
-    fun `left and right leave a theme switch alone`() {
-        val field = HomeLayoutSettingField.COLUMNS_THEME_FAVORITES
-
-        assertTrue(field.isToggle)
-        assertEquals(columns, adjustHomeLayoutField(columns, field, -1))
-        assertEquals(columns, adjustHomeLayoutField(columns, field, 1))
     }
 
     @Test

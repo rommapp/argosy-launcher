@@ -116,12 +116,12 @@
 
     <!-- ===== Audio section ===== -->
 
-    <string name="settings_audio_sounds_title">Звуки</string>
-    <string name="settings_audio_sounds_subtitle_on">Вкл, %1$d%%</string>
-    <string name="settings_audio_sounds_subtitle_off">Выкл</string>
-    <string name="settings_audio_music_title">Музыка</string>
-    <string name="settings_audio_music_subtitle_on">Вкл, %1$d%%</string>
-    <string name="settings_audio_music_subtitle_off">Выкл</string>
+    <string name="settings_row_check_list_count">%1$d из %2$d</string>
+    <string name="settings_audio_section_sounds">Звуки</string>
+    <string name="settings_audio_section_music">Музыка</string>
+    <string name="settings_audio_section_playback">Воспроизведение</string>
+    <string name="settings_audio_section_playlist">Плейлист</string>
+    <string name="settings_audio_customize_sounds_title">Настроить звуки</string>
 
     <!-- ===== Theme section ===== -->
 
@@ -464,6 +464,7 @@
     <string name="settings_presentation_section_background">Фон</string>
     <string name="settings_presentation_section_artwork">Обложка</string>
     <string name="settings_presentation_section_stats">Сведения</string>
+    <string name="settings_presentation_stats_title">Сведения</string>
     <string name="settings_presentation_scrim_title">Затемнение</string>
     <string name="settings_presentation_scrim_gradient">Градиент</string>
     <string name="settings_presentation_scrim_solid">Сплошное</string>
@@ -552,9 +553,8 @@
 
     <string name="settings_home_screen_background_title">Фон</string>
     <string name="settings_home_screen_background_mode_game_art">Арт игры</string>
-    <string name="settings_home_screen_background_mode_pattern">Узор</string>
-    <string name="settings_home_screen_game_artwork_title">Арт игры</string>
-    <string name="settings_home_screen_game_artwork_subtitle">Использовать обложку игры как фон</string>
+    <string name="settings_home_screen_background_mode_backdrop">Фон экрана</string>
+    <string name="settings_home_screen_background_mode_custom_image">Своё изображение</string>
     <string name="settings_home_screen_custom_image_title">Своё изображение</string>
     <string name="settings_home_screen_custom_image_subtitle_set">Своё изображение выбрано</string>
     <string name="settings_home_screen_custom_image_subtitle_empty">Изображение не выбрано</string>
@@ -562,6 +562,8 @@
     <string name="settings_home_screen_blur_title">Размытие</string>
     <string name="settings_home_screen_saturation_title">Насыщенность</string>
     <string name="settings_home_screen_opacity_title">Непрозрачность</string>
+    <string name="settings_home_screen_opacity_subtitle">Чем ниже, тем лучше виден фон экрана</string>
+    <string name="settings_home_screen_columns_title">Колонки</string>
 
     <string name="settings_home_screen_video_wallpaper_title">Показывать видеообои</string>
     <string name="settings_home_screen_video_delay_title">Задержка перед воспроизведением</string>
@@ -981,11 +983,8 @@
 
     <!-- ===== Background music section ===== -->
 
-    <string name="settings_music_section_music">Фоновая музыка</string>
-    <string name="settings_music_section_storage">Хранилище</string>
-
     <string name="settings_music_toggle_title">Фоновая музыка</string>
-    <string name="settings_music_volume_title">Громкость</string>
+    <string name="settings_music_volume_title">Громкость музыки</string>
     <string name="settings_music_game_volume_title">Громкость музыки в играх</string>
 
     <string name="settings_music_playlist_title">Плейлист музыки</string>
@@ -1008,9 +1007,6 @@
     <string name="settings_music_game_themes_subtitle">Воспроизводить музыкальную тему игры на странице сведений</string>
 
     <!-- ===== Interface sounds section ===== -->
-
-    <string name="settings_sounds_section_ui_sounds">Звуки интерфейса</string>
-    <string name="settings_sounds_section_customize">Настроить</string>
 
     <string name="settings_sounds_toggle_title">Звуки интерфейса</string>
     <string name="settings_sounds_volume_title">Громкость</string>
@@ -3278,8 +3274,7 @@
     <string name="settings_search_crumb_storage">Хранилище</string>
     <string name="settings_search_crumb_storage_caches">Кэши и система</string>
     <string name="settings_search_crumb_bios">Файлы BIOS</string>
-    <string name="settings_search_crumb_sounds">Звуки</string>
-    <string name="settings_search_crumb_music">Музыка</string>
+    <string name="settings_search_crumb_customize_sounds">Настроить звуки</string>
     <string name="settings_search_crumb_fonts">Шрифты</string>
     <string name="settings_search_crumb_backdrop">Фон экрана</string>
     <string name="settings_search_crumb_interface">Интерфейс</string>
@@ -3304,6 +3299,9 @@
     <string name="settings_search_crumb_shortcuts">Быстрые кнопки</string>
     <string name="settings_search_keywords_navigation_pages">Страницы навигации</string>
     <string name="settings_search_keywords_quick_settings">Быстрые настройки</string>
+    <string name="settings_search_keywords_sounds">Звуки</string>
+    <string name="settings_search_keywords_music">Музыка</string>
+    <string name="settings_search_keywords_home_background">Арт игры, Узор</string>
     <string name="settings_search_crumb_game_buttons">Кнопки контроллера</string>
     <string name="settings_search_crumb_builtin_video">A/V и производительность</string>
     <string name="settings_search_crumb_builtin_controls">Управление</string>

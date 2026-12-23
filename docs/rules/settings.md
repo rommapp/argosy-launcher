@@ -4,8 +4,9 @@
 
 1. A settings page is one `SettingsSectionList`, drawn by `SettingsSectionPane`. Drawing, touch,
    gamepad and search all read that list, so each row is written once.
-2. The row types are in `ui/screens/settings/menu/SettingsRows.kt`: Toggle, Choice, ListChoice, Slider,
-   Hue, Link, Action and Custom. Use Custom only when none of the others fits.
+2. The row types are in `ui/screens/settings/menu/SettingsRows.kt`: Toggle, Choice, ListChoice,
+   CheckList, Slider, Hue, Link, Action and Custom. Use Custom only when none of the others fits. A run
+   of on/off switches about one thing is a single CheckList.
 3. Rows read the state they're given and call the delegate that owns the setting. Don't add functions
    to `SettingsViewModel` that only pass a call along.
 4. A new page is a `SettingsSection` entry, connected in `SettingsSectionContent`,

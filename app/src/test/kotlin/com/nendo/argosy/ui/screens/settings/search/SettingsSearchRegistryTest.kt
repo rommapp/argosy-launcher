@@ -4,8 +4,13 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.OverlayDetail
+import com.nendo.argosy.domain.model.HomeColumnTheme
+import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
+import com.nendo.argosy.ui.screens.settings.SoundState
 import com.nendo.argosy.ui.common.DisplayText
+import com.nendo.argosy.ui.common.settingTitleRes
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.FaceIcons
@@ -21,6 +26,7 @@ import com.nendo.argosy.ui.screens.settings.ServerState
 import com.nendo.argosy.ui.screens.settings.sections.RAItem
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.focusIndexOfKey
 import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
@@ -186,7 +192,7 @@ class SettingsSearchRegistryTest {
     @Test
     fun `presentation finds its three pages, and the second screen page while it can be opened`() {
         fun found(state: SettingsUiState) = buildSettingsSearchIndex(state)
-            .filter { (it.keywords as? DisplayText.Res)?.resId == R.string.settings_search_keywords_presentation }
+            .filter { DisplayText.Res(R.string.settings_search_keywords_presentation) in it.keywords }
             .map { it.target }
         val pages = listOf("homeScreen", "libraryView", "boxArt")
             .map { SettingsSearchTarget.Row(SettingsSection.PRESENTATION_PAGES, it) }
@@ -199,15 +205,68 @@ class SettingsSearchRegistryTest {
     fun `the old names of renamed rows are still keywords`() {
         val index = buildSettingsSearchIndex(SettingsUiState())
         fun keywordsOf(section: SettingsSection, key: String) =
-            (index.single { it.target == SettingsSearchTarget.Row(section, key) }.keywords as DisplayText.Res).resId
+            (index.single { it.target == SettingsSearchTarget.Row(section, key) }.keywords.single() as DisplayText.Res)
+                .resId
+
+        listOf(
+            Triple(SettingsSection.NAVIGATION, "drawerPages", R.string.settings_search_keywords_navigation_pages),
+            Triple(SettingsSection.SHORTCUTS, "selectLCombo", R.string.settings_search_keywords_quick_settings),
+            Triple(SettingsSection.SHORTCUTS, "selectRCombo", R.string.settings_search_keywords_quick_settings),
+            Triple(SettingsSection.AUDIO, "uiSoundsToggle", R.string.settings_search_keywords_sounds),
+            Triple(SettingsSection.AUDIO, "bgmToggle", R.string.settings_search_keywords_music),
+            Triple(SettingsSection.HOME_SCREEN, "homeBackground", R.string.settings_search_keywords_home_background)
+        ).forEach { (section, key, keywords) -> assertEquals(key, keywords, keywordsOf(section, key)) }
+    }
+
+    @Test
+    fun `every column and stat name finds the row that lists it`() {
+        val columns = SettingsUiState(
+            display = DisplayState(homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS))
+        )
+        fun foundIn(state: SettingsUiState, section: SettingsSection, key: String): List<DisplayText> =
+            buildSettingsSearchIndex(state).single { it.target == SettingsSearchTarget.Row(section, key) }.keywords
 
         assertEquals(
-            R.string.settings_search_keywords_navigation_pages,
-            keywordsOf(SettingsSection.NAVIGATION, "drawerPages")
+            HomeColumnTheme.entries.map { DisplayText.Res(it.settingTitleRes) },
+            foundIn(columns, SettingsSection.HOME_SCREEN, "homeColumns")
         )
-        listOf("selectLCombo", "selectRCombo").forEach { key ->
-            assertEquals(R.string.settings_search_keywords_quick_settings, keywordsOf(SettingsSection.SHORTCUTS, key))
+        assertEquals(
+            listOf(
+                R.string.settings_presentation_stat_developer, R.string.settings_presentation_stat_release_year,
+                R.string.settings_presentation_stat_players, R.string.settings_presentation_stat_genre,
+                R.string.settings_presentation_stat_community_rating, R.string.settings_presentation_stat_user_rating,
+                R.string.settings_presentation_stat_difficulty, R.string.settings_presentation_stat_play_time,
+                R.string.settings_presentation_stat_time_to_beat, R.string.settings_presentation_stat_achievements,
+                R.string.settings_presentation_stat_friends
+            ).map { DisplayText.Res(it) },
+            foundIn(dualScreen, SettingsSection.PRESENTATION, "presentationStats")
+        )
+    }
+
+    @Test
+    fun `sound rows are found under audio and open customize sounds over it`() {
+        val soundsOn = SettingsUiState(sounds = SoundState(enabled = true))
+        val source = settingsSearchSource(SettingsSection.CUSTOMIZE_SOUNDS) as SettingsSearchSource.Rows<*, *>
+        fun soundRows(state: SettingsUiState) = buildSettingsSearchIndex(state)
+            .count { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.CUSTOMIZE_SOUNDS }
+
+        assertEquals(
+            listOf(R.string.settings_search_crumb_audio, R.string.settings_search_crumb_customize_sounds),
+            source.path
+        )
+        assertEquals(16, soundRows(soundsOn))
+        assertEquals(0, soundRows(SettingsUiState()))
+
+        val state = MutableStateFlow(soundsOn)
+        val vm = mockk<SettingsViewModel>(relaxed = true)
+        every { vm.uiState } returns state
+        every { vm._uiState } returns state
+        source.open(vm)
+        verifyOrder {
+            vm.navigateToSection(SettingsSection.AUDIO)
+            vm.setFocusIndex(audioSettings.focusIndexOfKey("customizeSounds", soundsOn))
         }
+        assertEquals(SettingsSection.CUSTOMIZE_SOUNDS, state.value.currentSection)
     }
 
     @Test
@@ -394,7 +453,7 @@ class SettingsSearchRegistryTest {
     private fun entry(key: String, label: String, keywords: String? = null) = SettingsSearchEntry(
         target = SettingsSearchTarget.Row(SettingsSection.DISPLAYS, key),
         label = DisplayText.Raw(label),
-        keywords = keywords?.let { DisplayText.Raw(it) },
+        keywords = listOfNotNull(keywords).map { DisplayText.Raw(it) },
         path = emptyList()
     )
 

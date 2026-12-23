@@ -21,6 +21,7 @@ import com.nendo.argosy.ui.screens.settings.sections.DisplaysSection
 import com.nendo.argosy.ui.screens.settings.sections.DriversSection
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorOptionsSection
 import com.nendo.argosy.ui.screens.settings.sections.CustomEmulatorsSection
+import com.nendo.argosy.ui.screens.settings.sections.CustomizeSoundsSection
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsSection
 import com.nendo.argosy.ui.screens.settings.sections.FrameSection
 import com.nendo.argosy.ui.screens.settings.sections.GameButtonsSection
@@ -61,9 +62,7 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageSection
 import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeBackdropSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeFontsSection
-import com.nendo.argosy.ui.screens.settings.sections.ThemeMusicSection
 import com.nendo.argosy.ui.screens.settings.sections.ThemeSection
-import com.nendo.argosy.ui.screens.settings.sections.ThemeSoundsSection
 
 @Composable
 internal fun SettingsSectionContent(
@@ -96,8 +95,7 @@ internal fun SettingsSectionContent(
         SettingsSection.PLAY_TIME_GAMES -> PlayTimeListSection(uiState, viewModel, PlayTimeListKind.GAMES)
         SettingsSection.THEME -> ThemeSection(uiState, viewModel)
         SettingsSection.AUDIO -> AudioSection(uiState, viewModel)
-        SettingsSection.THEME_SOUNDS -> ThemeSoundsSection(uiState, viewModel)
-        SettingsSection.THEME_MUSIC -> ThemeMusicSection(uiState, viewModel)
+        SettingsSection.CUSTOMIZE_SOUNDS -> CustomizeSoundsSection(uiState, viewModel)
         SettingsSection.THEME_FONTS -> ThemeFontsSection(uiState, viewModel)
         SettingsSection.THEME_BACKDROP -> ThemeBackdropSection(uiState, viewModel)
         SettingsSection.PRESENTATION_PAGES -> PresentationPagesSection(uiState, viewModel)

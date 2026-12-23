@@ -30,7 +30,7 @@ sealed interface SettingsSearchTarget {
 data class SettingsSearchEntry(
     val target: SettingsSearchTarget,
     val label: DisplayText,
-    val keywords: DisplayText?,
+    val keywords: List<DisplayText>,
     val path: List<DisplayText>
 )
 

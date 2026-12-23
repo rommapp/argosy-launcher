@@ -314,20 +314,22 @@
     <!-- Second line of that row. %1$s is the version number. -->
     <string name="settings_main_about_subtitle">Version %1$s</string>
 
+    <!-- Value of a row that opens a list with check marks. %1$d is how many options are on, %2$d is
+         how many there are. -->
+    <string name="settings_row_check_list_count">%1$d of %2$d</string>
+
     <!-- ===== Audio section ===== -->
 
-    <!-- Row opening the settings for the short noises the launcher makes. Noun, plural. -->
-    <string name="settings_audio_sounds_title">Sounds</string>
-    <!-- Second line of that row when they play. %1$d is the volume as a percentage. -->
-    <string name="settings_audio_sounds_subtitle_on">On, %1$d%%</string>
-    <!-- Second line of that row when they are silenced. Adverb. -->
-    <string name="settings_audio_sounds_subtitle_off">Off</string>
-    <!-- Row opening the settings for the background music. Noun. -->
-    <string name="settings_audio_music_title">Music</string>
-    <!-- Second line of that row when it plays. %1$d is the volume as a percentage. -->
-    <string name="settings_audio_music_subtitle_on">On, %1$d%%</string>
-    <!-- Second line of that row when it is silenced. Adverb. -->
-    <string name="settings_audio_music_subtitle_off">Off</string>
+    <!-- Heading over the rows about the short noises the launcher makes. Noun, plural. -->
+    <string name="settings_audio_section_sounds">Sounds</string>
+    <!-- Heading over the switch and volume of the background music. Noun. -->
+    <string name="settings_audio_section_music">Music</string>
+    <!-- Heading over the rows about when and how the music plays. Noun. -->
+    <string name="settings_audio_section_playback">Playback</string>
+    <!-- Heading over the rows that choose which tracks play. Noun. -->
+    <string name="settings_audio_section_playlist">Playlist</string>
+    <!-- Row opening the page where each moment in the launcher gets its own noise. Verb phrase. -->
+    <string name="settings_audio_customize_sounds_title">Customize Sounds</string>
 
     <!-- ===== Theme section ===== -->
 
@@ -1022,7 +1024,9 @@
     <string name="settings_presentation_art_cover">Cover</string>
     <string name="settings_presentation_art_box_3d">3D Box</string>
     <string name="settings_presentation_art_title_only">Title Only</string>
-    <!-- Toggles for which facts about the focused game appear. -->
+    <!-- Row opening the list of facts to show about the focused game. Noun, plural. -->
+    <string name="settings_presentation_stats_title">Stats</string>
+    <!-- Options in that list, each a fact about the focused game. -->
     <string name="settings_presentation_stat_developer">Developer</string>
     <string name="settings_presentation_stat_release_year">Release Year</string>
     <!-- Toggle for how many people can play the focused game. -->
@@ -1111,12 +1115,11 @@
     <string name="settings_home_screen_background_title">Background</string>
     <!-- Value of that row: the artwork of the game under the cursor. Noun phrase. -->
     <string name="settings_home_screen_background_mode_game_art">Game Art</string>
-    <!-- Value of that row: the repeating theme pattern. Noun. -->
-    <string name="settings_home_screen_background_mode_pattern">Pattern</string>
-    <!-- Row title. Noun phrase: the picture that comes with a game. -->
-    <string name="settings_home_screen_game_artwork_title">Game Artwork</string>
-    <!-- Second line of that row. -->
-    <string name="settings_home_screen_game_artwork_subtitle">Use game cover as background</string>
+    <!-- Value of that row: only the backdrop picked in Theme, with no picture on it. Noun. Use the
+         name the Theme page gives it, unless that is also the title of this row. -->
+    <string name="settings_home_screen_background_mode_backdrop">Backdrop</string>
+    <!-- Value of that row: a picture the user picks themselves. Noun phrase. -->
+    <string name="settings_home_screen_background_mode_custom_image">Custom Image</string>
     <!-- Row title. Noun phrase: a picture the user picks themselves. -->
     <string name="settings_home_screen_custom_image_title">Custom Image</string>
     <!-- Second line of that row once a picture has been picked. -->
@@ -1130,6 +1133,10 @@
     <string name="settings_home_screen_saturation_title">Saturation</string>
     <!-- Row title. Noun: how solid the background picture is, the opposite of see-through. -->
     <string name="settings_home_screen_opacity_title">Opacity</string>
+    <!-- Second line of that row. "It" is the opacity; the backdrop is what lies under the picture. -->
+    <string name="settings_home_screen_opacity_subtitle">Lower it to see more of the backdrop</string>
+    <!-- Row opening the list of columns the Columns layout shows. Noun, plural. -->
+    <string name="settings_home_screen_columns_title">Columns</string>
 
     <!-- Row title. Verb phrase: play a moving background. -->
     <string name="settings_home_screen_video_wallpaper_title">Show Video Wallpaper</string>
@@ -1883,15 +1890,12 @@
 
     <!-- ===== Background music section ===== -->
 
-    <!-- Heading over the rows about music played while browsing. Noun phrase. -->
-    <string name="settings_music_section_music">Background Music</string>
-    <!-- Heading over the row naming where the music files are kept. Noun. -->
-    <string name="settings_music_section_storage">Storage</string>
-
     <!-- Row title. Noun phrase: music played while browsing. -->
     <string name="settings_music_toggle_title">Background Music</string>
-    <!-- Row title. Noun: how loud that music is. -->
-    <string name="settings_music_volume_title">Volume</string>
+    <!-- Row title. Noun phrase: how loud that music is. -->
+    <string name="settings_music_volume_title">Music Volume</string>
+    <!-- Value of that row. %1$d is the step it is on, %2$d is how many steps there are. -->
+    <string name="settings_music_volume_step" translatable="false">%1$d / %2$d</string>
     <string name="settings_music_game_volume_title">Music Volume During Games</string>
 
     <!-- Row opening the list of tracks. Noun phrase. -->
@@ -1926,13 +1930,7 @@
          Each name below labels one moment in the launcher and stands in a list of such moments,
          so keep them short and parallel. -->
 
-    <!-- Heading over the rows about the launcher's own noises. "UI" is short for "user
-         interface". -->
-    <string name="settings_sounds_section_ui_sounds">UI Sounds</string>
-    <!-- Heading over the rows that assign a noise to each moment. Verb. -->
-    <string name="settings_sounds_section_customize">Customize</string>
-
-    <!-- Row title. Noun phrase: the launcher's own noises. -->
+    <!-- Row title. Noun phrase: the launcher's own noises. "UI" is short for "user interface". -->
     <string name="settings_sounds_toggle_title">UI Sounds</string>
     <!-- Row title. Noun: how loud those noises are. -->
     <string name="settings_sounds_volume_title">Volume</string>
@@ -6025,10 +6023,8 @@
     <string name="settings_search_crumb_storage_caches">Caches &amp; System</string>
     <!-- Path step above a search result, naming the BIOS files screen. -->
     <string name="settings_search_crumb_bios">BIOS Files</string>
-    <!-- Path step above a search result, naming the interface sound effects screen. Noun, plural. -->
-    <string name="settings_search_crumb_sounds">Sounds</string>
-    <!-- Path step above a search result, naming the background music screen. Noun. -->
-    <string name="settings_search_crumb_music">Music</string>
+    <!-- Path step above a search result, naming the screen that sets the noise for each moment in the launcher. Verb phrase. -->
+    <string name="settings_search_crumb_customize_sounds">Customize Sounds</string>
     <!-- Path step above a search result, naming the typeface settings screen. Noun, plural. -->
     <string name="settings_search_crumb_fonts">Fonts</string>
     <!-- Path step above a search result, naming the screen for the pattern drawn behind menus. Noun. -->
@@ -6085,6 +6081,12 @@
     <string name="settings_search_keywords_navigation_pages">Navigation Pages</string>
     <!-- Never shown. The old name of the quick panel in the Select + L and Select + R rows, so searching for it still finds them. -->
     <string name="settings_search_keywords_quick_settings">Quick Settings</string>
+    <!-- Never shown. The name of the old sound settings page, so searching for it still finds the UI Sounds switch. -->
+    <string name="settings_search_keywords_sounds">Sounds</string>
+    <!-- Never shown. The name of the old music settings page, so searching for it still finds the Background Music switch. -->
+    <string name="settings_search_keywords_music">Music</string>
+    <!-- Never shown. Old names of the home screen Background row, so searching for either still finds it. -->
+    <string name="settings_search_keywords_home_background">Game Artwork, Pattern</string>
     <!-- Path step above a search result, naming the screen that sets what each controller button does to a highlighted game. Noun phrase. -->
     <string name="settings_search_crumb_game_buttons">Gamepad Buttons</string>
     <!-- Path step above a search result, naming the built-in emulator's audio, video and performance screen. -->

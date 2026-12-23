@@ -12,6 +12,7 @@ import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import io.mockk.confirmVerified
 import io.mockk.verify
 import org.junit.Assert.assertEquals
@@ -26,11 +27,6 @@ class PresentationSectionTest {
     val viewModelScopeRule = ViewModelScopeRule()
 
     private val scope = settingsTestScope
-
-    private val statKeys = listOf(
-        "DEVELOPER", "RELEASE_YEAR", "PLAYERS", "GENRE", "COMMUNITY_RATING", "USER_RATING", "DIFFICULTY",
-        "PLAY_TIME", "TIME_TO_BEAT", "ACHIEVEMENTS", "FRIENDS"
-    ).map { "presentationStat_$it" }
 
     private fun ui(style: PresentationStyle) = SettingsUiState(display = DisplayState(presentationStyle = style))
 
@@ -52,8 +48,8 @@ class PresentationSectionTest {
         assertEquals(
             listOf(
                 "presentationLayout", "backgroundHeader", "presentationScrim", "presentationScrimStrength",
-                "presentationBackgroundBlur", "artworkHeader", "presentationArt", "statsHeader"
-            ) + statKeys,
+                "presentationBackgroundBlur", "artworkHeader", "presentationArt", "statsHeader", "presentationStats"
+            ),
             keys(PresentationStyle())
         )
     }
@@ -133,16 +129,18 @@ class PresentationSectionTest {
     }
 
     @Test
-    fun `every stat flips on A and ignores Right`() {
-        PresentationStat.entries.forEach { stat ->
-            val key = "presentationStat_${stat.name}"
-            val shown = PresentationStyle(hiddenStats = emptySet())
-            val hidden = PresentationStyle(hiddenStats = setOf(stat))
+    fun `the stats list keeps the order the stats had as switches`() {
+        val stats = presentationSettings.item("presentationStats") as SettingsRow.CheckList<*>
 
-            row(key, shown).confirms(toggleResult) { stores(hidden) }
-            row(key, hidden).confirms(toggleResult) { stores(shown) }
-            assertEquals(key, InputResult.UNHANDLED, row(key).handler.onRight())
-        }
+        assertEquals(
+            listOf(
+                PresentationStat.DEVELOPER, PresentationStat.RELEASE_YEAR, PresentationStat.PLAYERS,
+                PresentationStat.GENRE, PresentationStat.COMMUNITY_RATING, PresentationStat.USER_RATING,
+                PresentationStat.DIFFICULTY, PresentationStat.PLAY_TIME, PresentationStat.TIME_TO_BEAT,
+                PresentationStat.ACHIEVEMENTS, PresentationStat.FRIENDS
+            ),
+            stats.options(ui(PresentationStyle()))
+        )
     }
 
     @Test

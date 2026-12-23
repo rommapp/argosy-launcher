@@ -64,7 +64,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.theme.backdrop.LocalSurfaceBackdrop
@@ -549,18 +549,18 @@ fun HomeScreen(
         HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
         HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
     }
-    val showArtLayer = drawsScreenArt &&
-        (!backdropEnabled || uiState.homeBackgroundMode == HomeBackgroundMode.GAME_ART)
+    val showArtLayer = drawsScreenArt && uiState.homeBackground != HomeBackground.BACKDROP
+    val usesGameArt = uiState.homeBackground == HomeBackground.GAME_ART
 
     var backgroundIsScreenshot = false
     val runningFrame = uiState.focusedGame
-        ?.takeIf { uiState.useGameBackground }
+        ?.takeIf { usesGameArt }
         ?.let { com.nendo.argosy.ui.common.LocalRunningGames.current.markFor(it.id) }
         ?.takeIf { it.snapshotPath != null }
     val runningFrameKey = runningFrame?.let { "${it.snapshotPath}@${it.snapshotTakenAtMillis}" }
     val effectiveBackgroundPath = if (runningFrame != null) {
         runningFrame.snapshotPath
-    } else if (uiState.useGameBackground) {
+    } else if (usesGameArt) {
         uiState.focusedGame?.let { game ->
             val art = rememberHomeBackgroundArt(game)
             backgroundIsScreenshot = art?.isScreenshot == true
@@ -569,7 +569,7 @@ fun HomeScreen(
     } else {
         uiState.customBackgroundPath
     }
-    val carouselArtIsLaunchPicture = isCarousel && showArtLayer && uiState.useGameBackground && runningFrame == null
+    val carouselArtIsLaunchPicture = isCarousel && usesGameArt && runningFrame == null
     OfferHomeLaunchHero(
         enabled = (isColumns && !uiState.videoPreviewPhase.isExpanded) || carouselArtIsLaunchPicture,
         item = if (isColumns) uiState.columns.focusedItem else uiState.focusedItem,

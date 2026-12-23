@@ -18,13 +18,15 @@ import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.RecentNewGamesLimit
 import com.nendo.argosy.data.preferences.VideoWallpaperDim
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
+import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.settingTitleRes
 import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.HomeLayoutSelectorRow
 import com.nendo.argosy.ui.components.HomeLayoutSettingField
@@ -51,7 +53,9 @@ import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.SettingsRowText
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.menu.resourceLabel
 import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundOpacity
 import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundSaturation
 import com.nendo.argosy.ui.screens.settings.routeAdjustHomeArtBlur
@@ -86,10 +90,7 @@ internal val homeScreenSettings = SettingsSectionList(
                     subtitle = { stringResource(R.string.settings_home_screen_box_art_subtitle) },
                     visibleWhen = { it.display.box3dCapableGames > 0 || it.display.homeLayout.boxArt3d }
                 )
-            ) + HomeLayoutKind.entries
-                .flatMap { homeLayoutFieldsFor(it) }
-                .distinct()
-                .map { field -> layoutFieldRow(field) { isHomeLayoutFieldShown(it.display.homeLayout, field) } }
+            ) + layoutFieldRows()
         ),
         SettingsGroup(
             key = "content",
@@ -132,21 +133,16 @@ internal val homeScreenSettings = SettingsSectionList(
             titleRes = R.string.settings_home_screen_section_background,
             items = listOf(
                 SettingsRow.Choice(
-                    key = "homeBackgroundMode",
+                    key = "homeBackground",
                     labelRes = R.string.settings_home_screen_background_title,
-                    options = HomeBackgroundMode.entries,
-                    optionLabelRes = ::homeBackgroundModeLabelRes,
-                    current = { it.display.homeBackgroundMode },
-                    change = { vm, mode -> vm.displayDelegate.setHomeBackgroundMode(vm.viewModelScope, mode) },
-                    visibleWhen = { it.display.surfaceBackdrop.enabled && drawsBackgroundArt(it.display) }
-                ),
-                SettingsRow.Toggle(
-                    key = "gameArtwork",
-                    labelRes = R.string.settings_home_screen_game_artwork_title,
-                    isOn = { it.display.useGameBackground },
-                    change = { vm, on -> vm.displayDelegate.setUseGameBackground(vm.viewModelScope, on) },
-                    subtitle = { stringResource(R.string.settings_home_screen_game_artwork_subtitle) },
-                    visibleWhen = { showsArtLayer(it.display) }
+                    options = HomeBackground.entries,
+                    optionLabelRes = ::homeBackgroundLabelRes,
+                    current = { it.display.homeBackground },
+                    change = { vm, background ->
+                        vm.displayDelegate.setHomeBackground(vm.viewModelScope, background)
+                    },
+                    keywordsRes = R.string.settings_search_keywords_home_background,
+                    visibleWhen = { drawsBackgroundArt(it.display) }
                 ),
                 SettingsRow.Action(
                     key = "customImage",
@@ -162,7 +158,9 @@ internal val homeScreenSettings = SettingsSectionList(
                             }
                         )
                     },
-                    visibleWhen = { showsArtLayer(it.display) && !it.display.useGameBackground }
+                    visibleWhen = {
+                        drawsBackgroundArt(it.display) && it.display.homeBackground == HomeBackground.CUSTOM_IMAGE
+                    }
                 ),
                 artLayerSlider(
                     key = "blur",
@@ -180,7 +178,8 @@ internal val homeScreenSettings = SettingsSectionList(
                     key = "opacity",
                     labelRes = R.string.settings_home_screen_opacity_title,
                     percent = { it.backgroundOpacity },
-                    change = ::routeAdjustBackgroundOpacity
+                    change = ::routeAdjustBackgroundOpacity,
+                    subtitle = { stringResource(R.string.settings_home_screen_opacity_subtitle) }
                 )
             )
         ),
@@ -285,6 +284,29 @@ private fun layoutSelectorRow() = SettingsRow.Custom(
     }
 )
 
+private fun layoutFieldRows(): List<SettingsRow> = HomeLayoutKind.entries
+    .flatMap { homeLayoutFieldsFor(it) }
+    .distinct()
+    .flatMap { field ->
+        val row = layoutFieldRow(field) { isHomeLayoutFieldShown(it.display.homeLayout, field) }
+        if (field == HomeLayoutSettingField.COLUMNS_PLATFORMS) listOf(columnsRow(), row) else listOf(row)
+    }
+
+private fun columnsRow() = SettingsRow.CheckList<HomeColumnTheme>(
+    key = "homeColumns",
+    labelRes = R.string.settings_home_screen_columns_title,
+    options = { HomeColumnTheme.entries },
+    optionLabel = resourceLabel { it.settingTitleRes },
+    isOn = { state, theme -> state.display.homeLayout.columns.showsTheme(theme) },
+    toggle = { vm, theme ->
+        val layout = vm.uiState.value.display.homeLayout
+        val columns = layout.columns
+        vm.setHomeLayout(layout.copy(columns = columns.withTheme(theme, shown = !columns.showsTheme(theme))))
+    },
+    optionNamesRes = HomeColumnTheme.entries.map { it.settingTitleRes },
+    visibleWhen = { it.display.homeLayout.selected == HomeLayoutKind.COLUMNS }
+)
+
 private fun layoutFieldRow(
     field: HomeLayoutSettingField,
     visibleWhen: (SettingsUiState) -> Boolean
@@ -335,7 +357,8 @@ private fun artLayerSlider(
     key: String,
     @StringRes labelRes: Int,
     percent: (DisplayState) -> Int,
-    change: (SettingsViewModel, Int) -> Unit
+    change: (SettingsViewModel, Int) -> Unit,
+    subtitle: SettingsRowText? = null
 ) = SettingsRow.Slider(
     key = key,
     labelRes = labelRes,
@@ -343,12 +366,9 @@ private fun artLayerSlider(
     range = 0..10,
     stepSize = SettingsInputHandler.SLIDER_STEP,
     change = change,
-    visibleWhen = { showsArtLayer(it.display) }
+    subtitle = subtitle,
+    visibleWhen = { drawsBackgroundArt(it.display) && it.display.homeBackground != HomeBackground.BACKDROP }
 )
-
-private fun showsArtLayer(display: DisplayState): Boolean =
-    drawsBackgroundArt(display) &&
-        (!display.surfaceBackdrop.enabled || display.homeBackgroundMode == HomeBackgroundMode.GAME_ART)
 
 private fun drawsBackgroundArt(display: DisplayState): Boolean = when (display.homeLayout.selected) {
     HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
@@ -378,9 +398,10 @@ private fun boxArtLabelRes(is3d: Boolean): Int =
     if (is3d) R.string.settings_home_screen_box_art_option_3d else R.string.settings_home_screen_box_art_option_2d
 
 @StringRes
-private fun homeBackgroundModeLabelRes(mode: HomeBackgroundMode): Int = when (mode) {
-    HomeBackgroundMode.GAME_ART -> R.string.settings_home_screen_background_mode_game_art
-    HomeBackgroundMode.PATTERN -> R.string.settings_home_screen_background_mode_pattern
+private fun homeBackgroundLabelRes(background: HomeBackground): Int = when (background) {
+    HomeBackground.BACKDROP -> R.string.settings_home_screen_background_mode_backdrop
+    HomeBackground.GAME_ART -> R.string.settings_home_screen_background_mode_game_art
+    HomeBackground.CUSTOM_IMAGE -> R.string.settings_home_screen_background_mode_custom_image
 }
 
 @StringRes

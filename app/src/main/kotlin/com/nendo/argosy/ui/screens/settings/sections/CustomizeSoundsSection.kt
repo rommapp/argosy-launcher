@@ -13,11 +13,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.lifecycle.viewModelScope
-import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.resolve
-import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.RowText
@@ -27,11 +25,9 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.SoundValueLabel
 import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
-import com.nendo.argosy.ui.screens.settings.delegates.VolumeLevels
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
-import com.nendo.argosy.ui.screens.settings.routeAdjustSoundVolume
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -39,71 +35,23 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 private val soundTypeByRowKey: Map<String, SoundType> =
     SoundType.entries.filterNot { it == SoundType.SILENT }.associateBy { "soundType_${it.name}" }
 
-internal val themeSoundsSettings = SettingsSectionList(
-    spacedGroups = true,
+internal val customizeSoundsSettings = SettingsSectionList(
     groups = listOf(
         SettingsGroup(
-            key = "uiSounds",
-            titleRes = R.string.settings_sounds_section_ui_sounds,
-            drawsHeading = false,
-            items = listOf(
-                uiSoundsRow(),
-                SettingsRow.Slider(
-                    key = "uiVolume",
-                    labelRes = R.string.settings_sounds_volume_title,
-                    value = { state ->
-                        val levels = VolumeLevels.UI_SOUNDS
-                        levels.firstOrNull { it >= state.sounds.volume } ?: levels.first()
-                    },
-                    range = VolumeLevels.UI_SOUNDS.first()..VolumeLevels.UI_SOUNDS.last(),
-                    stepSize = 1,
-                    change = ::routeAdjustSoundVolume,
-                    suffix = "%",
-                    visibleWhen = { it.sounds.enabled }
-                )
-            )
-        ),
-        SettingsGroup(
-            key = "customize",
-            titleRes = R.string.settings_sounds_section_customize,
+            key = "soundTypes",
+            titleRes = null,
             items = soundTypeByRowKey.map { (key, type) -> soundTypeRow(key, type) }
         )
     )
 )
 
-/**
- * The sound the focused row customizes, or null when the focused row is not a sound.
- */
 internal fun focusedSoundType(state: SettingsUiState): SoundType? =
-    themeSoundsSettings.focusedRow(state)?.let { soundTypeByRowKey[it.key] }
+    customizeSoundsSettings.focusedRow(state)?.let { soundTypeByRowKey[it.key] }
 
 @Composable
-fun ThemeSoundsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    SettingsSectionPane(themeSoundsSettings, uiState, viewModel)
+fun CustomizeSoundsSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
+    SettingsSectionPane(customizeSoundsSettings, uiState, viewModel)
 }
-
-private fun uiSoundsRow() = SettingsRow.Custom(
-    key = "uiSoundsToggle",
-    labelRes = R.string.settings_sounds_toggle_title,
-    onConfirm = { vm, state ->
-        val turnedOn = !state.sounds.enabled
-        vm.soundsDelegate.setSoundEnabled(vm.viewModelScope, turnedOn)
-        if (turnedOn) {
-            vm.soundManager.setEnabled(true)
-            vm.soundManager.playSound(SoundType.TOGGLE)
-        }
-        InputResult.toggled(turnedOn, SoundType.SILENT)
-    },
-    onAdjust = { _, _, _ -> InputResult.UNHANDLED },
-    content = { uiState, viewModel, isFocused, _ ->
-        SwitchPreference(
-            title = stringResource(R.string.settings_sounds_toggle_title),
-            isEnabled = uiState.sounds.enabled,
-            isFocused = isFocused,
-            onToggle = { viewModel.soundsDelegate.setSoundEnabled(viewModel.viewModelScope, it) }
-        )
-    }
-)
 
 private fun soundTypeRow(key: String, type: SoundType) = SettingsRow.Custom(
     key = key,

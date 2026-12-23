@@ -2,7 +2,7 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.IconPack
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
@@ -50,8 +50,7 @@ class SectionListInputTest {
     private val videoHome = DisplayState(
         homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.CAROUSEL),
         surfaceBackdrop = BackdropConfig(enabled = true),
-        homeBackgroundMode = HomeBackgroundMode.GAME_ART,
-        useGameBackground = false,
+        homeBackground = HomeBackground.CUSTOM_IMAGE,
         homeArtBlur = 50,
         backgroundSaturation = 50,
         backgroundOpacity = 50,
@@ -115,7 +114,7 @@ class SectionListInputTest {
             verify(exactly = 1) { delegate.resetToDefaultColor(scope) }
         }
         listOf(
-            "homeBackgroundMode", "blur", "saturation", "opacity", "videoStyle", "videoDim",
+            "homeBackground", "blur", "saturation", "opacity", "videoStyle", "videoDim",
             "newBadge", "homeBoxArt", "layoutSelector"
         ).forEach { key ->
             home(key).confirms(silent) {
@@ -160,14 +159,13 @@ class SectionListInputTest {
 
     @Test
     fun `home toggles flip on A and ignore Right`() {
-        home("gameArtwork").confirms(toggled) { verify(exactly = 1) { delegate.setUseGameBackground(scope, true) } }
         home("videoWallpaper").confirms(toggled) {
             verify(exactly = 1) { delegate.setVideoWallpaperEnabled(scope, false) }
         }
         home("videoMuted").confirms(toggled) { verify(exactly = 1) { delegate.setVideoWallpaperMuted(scope, false) } }
         home("installedOnly").confirms(toggled) { verify(exactly = 1) { delegate.setInstalledOnlyHome(scope, true) } }
 
-        listOf("gameArtwork", "videoWallpaper", "videoMuted", "installedOnly", "customImage").forEach { key ->
+        listOf("videoWallpaper", "videoMuted", "installedOnly", "customImage").forEach { key ->
             assertEquals(key, InputResult.UNHANDLED, home(key).handler.onRight())
         }
     }
@@ -210,8 +208,15 @@ class SectionListInputTest {
 
     @Test
     fun `home choices step in edit mode and stop at the ends`() {
-        home("homeBackgroundMode").adjusts(1, InputResult.HANDLED) {
-            verify(exactly = 1) { delegate.setHomeBackgroundMode(scope, HomeBackgroundMode.PATTERN) }
+        val gameArt = videoHome.copy(homeBackground = HomeBackground.GAME_ART)
+        home("homeBackground", gameArt).adjusts(1, InputResult.HANDLED) {
+            verify(exactly = 1) { delegate.setHomeBackground(scope, HomeBackground.CUSTOM_IMAGE) }
+        }
+        home("homeBackground", gameArt).adjusts(-1, InputResult.HANDLED) {
+            verify(exactly = 1) { delegate.setHomeBackground(scope, HomeBackground.BACKDROP) }
+        }
+        home("homeBackground", videoHome.copy(homeBackground = HomeBackground.BACKDROP)).adjusts(-1, boundary) {
+            confirmVerified(delegate)
         }
         home("videoStyle").adjusts(-1, InputResult.HANDLED) {
             verify(exactly = 1) { delegate.setVideoWallpaperStyle(scope, VideoWallpaperStyle.FULL_SCREEN) }
@@ -224,7 +229,7 @@ class SectionListInputTest {
         }
         home("homeBoxArt").adjusts(1, InputResult.HANDLED) { verify(exactly = 1) { vm.setHomeBoxArt3d(true) } }
 
-        listOf("homeBackgroundMode" to -1, "videoStyle" to 1, "videoDim" to -1, "newBadge" to -1, "homeBoxArt" to -1)
+        listOf("homeBackground" to 1,"videoStyle" to 1, "videoDim" to -1, "newBadge" to -1, "homeBoxArt" to -1)
             .forEach { (key, direction) ->
                 home(key).adjusts(direction, boundary) {
                     confirmVerified(delegate)
@@ -329,7 +334,7 @@ class SectionListInputTest {
                 when (row) {
                     is SettingsRow.Choice<*>, is SettingsRow.ListChoice<*>,
                     is SettingsRow.Slider, is SettingsRow.Hue -> assertTrue(row.key, adjusts)
-                    is SettingsRow.Toggle, is SettingsRow.Link, is SettingsRow.Action ->
+                    is SettingsRow.Toggle, is SettingsRow.CheckList<*>, is SettingsRow.Link, is SettingsRow.Action ->
                         assertFalse(row.key, adjusts)
                     is SettingsRow.Custom -> Unit
                 }

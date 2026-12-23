@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.InputDispatcher
@@ -93,8 +94,9 @@ internal sealed class SettingsRow(
         val change: (SettingsViewModel, Boolean) -> Unit,
         val subtitle: SettingsRowText? = null,
         private val confirmResult: (Boolean) -> InputResult = { InputResult.handled(SoundType.TOGGLE) },
+        @StringRes keywordsRes: Int? = null,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
-    ) : SettingsRow(key, labelRes, visibleWhen) {
+    ) : SettingsRow(key, labelRes, visibleWhen, keywordsRes) {
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
             val turnedOn = !isOn(state)
             change(viewModel, turnedOn)
@@ -175,10 +177,51 @@ internal sealed class SettingsRow(
     }
 
     /**
+     * A list with a check mark on every option that is on, opened by A or a tap. [toggle] flips one
+     * option and the list stays open. The row's value is how many options are on, or [summary] when
+     * it has one. [optionNamesRes] names the options for search, and [emptyTextRes] is shown in
+     * place of an empty list.
+     */
+    class CheckList<T>(
+        key: String,
+        @StringRes labelRes: Int,
+        val options: (SettingsUiState) -> List<T>,
+        val optionLabel: (Context, T) -> String,
+        private val isOn: (SettingsUiState, T) -> Boolean,
+        private val toggle: (SettingsViewModel, T) -> Unit,
+        private val summary: ((Context, SettingsUiState) -> String)? = null,
+        @StringRes val emptyTextRes: Int? = null,
+        override val optionNamesRes: List<Int> = emptyList(),
+        visibleWhen: (SettingsUiState) -> Boolean = { true }
+    ) : SettingsRow(key, labelRes, visibleWhen) {
+        fun checkedIndices(state: SettingsUiState): Set<Int> {
+            val shown = options(state)
+            return shown.indices.filter { isOn(state, shown[it]) }.toSet()
+        }
+
+        fun valueText(context: Context, state: SettingsUiState): String =
+            summary?.invoke(context, state) ?: context.getString(
+                R.string.settings_row_check_list_count,
+                checkedIndices(state).size,
+                options(state).size
+            )
+
+        fun toggleAt(viewModel: SettingsViewModel, state: SettingsUiState, index: Int) {
+            options(state).getOrNull(index)?.let { toggle(viewModel, it) }
+        }
+
+        override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
+            viewModel.requestEnumPicker(key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
+    }
+
+    /**
      * A stepped number. [value] and [range] are in display units; [change] receives a signed
-     * amount in stored units, [stepSize] per press. [confirmResult] answers an A press that reaches
-     * the row. With [boundarySound], a Left or Right press at the end of [range] skips [change] and
-     * plays the boundary sound.
+     * amount in stored units, [stepSize] per press. The value is drawn with [suffix], or as
+     * [valueLabel] when the row has one. [confirmResult] answers an A press that reaches the row.
+     * With [boundarySound], a Left or Right press at the end of [range] skips [change] and plays the
+     * boundary sound.
      */
     class Slider(
         key: String,
@@ -187,11 +230,16 @@ internal sealed class SettingsRow(
         val range: IntRange,
         private val stepSize: Int,
         private val change: (SettingsViewModel, Int) -> Unit,
-        val suffix: String? = null,
+        private val suffix: String? = null,
+        private val valueLabel: ((Context, SettingsUiState) -> String)? = null,
+        val subtitle: SettingsRowText? = null,
         private val confirmResult: InputResult = InputResult.handled(SoundType.SILENT),
         private val boundarySound: Boolean = false,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
+        fun valueText(context: Context, state: SettingsUiState): String =
+            valueLabel?.invoke(context, state) ?: "${value(state)}${suffix.orEmpty()}"
+
         fun step(viewModel: SettingsViewModel, direction: Int) = change(viewModel, direction * stepSize)
 
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult = confirmResult
@@ -285,9 +333,10 @@ internal sealed class SettingsRow(
         private val onContextMenu: (SettingsViewModel, SettingsUiState) -> InputResult? = { _, _ -> null },
         private val onSecondaryAction: (SettingsViewModel, SettingsUiState) -> InputResult? = { _, _ -> null },
         private val glyphLabelRes: ((ButtonGlyphs) -> Int)? = null,
+        @StringRes keywordsRes: Int? = null,
         visibleWhen: (SettingsUiState) -> Boolean = { true },
         val content: SettingsRowContent
-    ) : SettingsRow(key, labelRes, visibleWhen) {
+    ) : SettingsRow(key, labelRes, visibleWhen, keywordsRes) {
         override fun shownLabelRes(glyphs: ButtonGlyphs): Int = glyphLabelRes?.invoke(glyphs) ?: labelRes
 
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult =

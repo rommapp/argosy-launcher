@@ -373,15 +373,15 @@ fun SliderPreference(
     maxValue: Int,
     isFocused: Boolean,
     step: Int = 1,
-    suffix: String? = null,
+    subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     onAdjust: ((Int) -> Unit)? = null,
     valueLabel: String? = null
 ) {
     SettingsRow(isFocused = isFocused, onClick = onClick) {
-        RowText(label = title, focused = isFocused, modifier = Modifier.weight(1f))
+        RowText(label = title, supporting = subtitle, focused = isFocused, modifier = Modifier.weight(1f))
         StepperControl(
-            display = valueLabel ?: "$value${suffix.orEmpty()}",
+            display = valueLabel ?: value.toString(),
             focused = isFocused,
             numericValue = value,
             onDecrement = { onAdjust?.invoke(-step) },

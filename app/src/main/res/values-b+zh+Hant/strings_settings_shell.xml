@@ -110,8 +110,7 @@
     <string name="settings_shell_header_storage_caches">快取與系統</string>
     <string name="settings_shell_header_theme">主題</string>
     <string name="settings_shell_header_audio">音訊</string>
-    <string name="settings_shell_header_theme_sounds">音效</string>
-    <string name="settings_shell_header_theme_music">音樂</string>
+    <string name="settings_shell_header_customize_sounds">自訂音效</string>
     <string name="settings_shell_header_theme_fonts">字型</string>
     <string name="settings_shell_header_theme_backdrop">介面背景</string>
     <string name="settings_shell_header_interface">介面</string>

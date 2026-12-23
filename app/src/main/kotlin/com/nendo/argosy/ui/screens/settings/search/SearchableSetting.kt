@@ -17,6 +17,12 @@ interface SearchableSetting {
         get() = null
 
     /**
+     * Names of the options inside the row's list. Searching for one finds the row.
+     */
+    val optionNamesRes: List<Int>
+        get() = emptyList()
+
+    /**
      * The label the row shows under [glyphs]. Differs from [labelRes] only on a row named after a
      * controller button.
      */

@@ -10,9 +10,12 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageCachesItem
 import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
+import com.nendo.argosy.ui.screens.settings.sections.audioCustomizeSoundsRow
+import com.nendo.argosy.ui.screens.settings.sections.audioMusicLocationRow
+import com.nendo.argosy.ui.screens.settings.sections.audioMusicToggleRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
-import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
 import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
+import com.nendo.argosy.ui.screens.settings.sections.customizeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
@@ -28,10 +31,7 @@ import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicLocationRow
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsSettings
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,9 +61,10 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `audio item list survives an item-first class init`() {
-        touchItemFirst(audioSoundsRow)
+        val rows = listOf(audioCustomizeSoundsRow, audioMusicToggleRow, audioMusicLocationRow)
+        rows.forEach(::touchItemFirst)
         assertUsableList("audioSettings", audioSettings.layout.allItems)
-        assertTrue(audioSettings.layout.allItems.contains(audioSoundsRow))
+        assertTrue(audioSettings.layout.allItems.containsAll(rows))
     }
 
     @Test
@@ -192,16 +193,9 @@ class SettingsItemListInitializationTest {
     }
 
     @Test
-    fun `theme music item list survives an item-first class init`() {
-        touchItemFirst(themeMusicLocationRow)
-        assertUsableList("themeMusicSettings", themeMusicSettings.layout.allItems)
-        assertTrue(themeMusicSettings.layout.allItems.contains(themeMusicLocationRow))
-    }
-
-    @Test
-    fun `theme sounds item list survives an item-first class init`() {
-        touchItemFirst(themeSoundsSettings)
-        assertUsableList("themeSoundsSettings", themeSoundsSettings.layout.allItems)
+    fun `customize sounds item list survives an item-first class init`() {
+        touchItemFirst(customizeSoundsSettings)
+        assertUsableList("customizeSoundsSettings", customizeSoundsSettings.layout.allItems)
     }
 
     private fun touchItemFirst(item: Any) {

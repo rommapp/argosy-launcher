@@ -176,8 +176,7 @@
     <string name="settings_shell_header_play_time_games">Play by Game</string>
     <string name="settings_shell_header_theme">Theme</string>
     <string name="settings_shell_header_audio">Audio</string>
-    <string name="settings_shell_header_theme_sounds">Sounds</string>
-    <string name="settings_shell_header_theme_music">Music</string>
+    <string name="settings_shell_header_customize_sounds">Customize Sounds</string>
     <string name="settings_shell_header_theme_fonts">Fonts</string>
     <string name="settings_shell_header_theme_backdrop">Surface Backdrop</string>
     <string name="settings_shell_header_interface">Interface</string>

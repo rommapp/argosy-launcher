@@ -114,8 +114,7 @@
     <string name="settings_shell_header_storage_caches">CACHÉ Y SISTEMA</string>
     <string name="settings_shell_header_theme">TEMA</string>
     <string name="settings_shell_header_audio">AUDIO</string>
-    <string name="settings_shell_header_theme_sounds">SONIDOS</string>
-    <string name="settings_shell_header_theme_music">MÚSICA</string>
+    <string name="settings_shell_header_customize_sounds">PERSONALIZAR SONIDOS</string>
     <string name="settings_shell_header_theme_fonts">FUENTES</string>
     <string name="settings_shell_header_theme_backdrop">FONDO</string>
     <string name="settings_shell_header_interface">INTERFAZ</string>

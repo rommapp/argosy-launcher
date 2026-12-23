@@ -103,8 +103,7 @@
     <string name="settings_shell_header_storage_caches">缓存与系统</string>
     <string name="settings_shell_header_theme">主题</string>
     <string name="settings_shell_header_audio">音频</string>
-    <string name="settings_shell_header_theme_sounds">音效</string>
-    <string name="settings_shell_header_theme_music">音乐</string>
+    <string name="settings_shell_header_customize_sounds">自定义音效</string>
     <string name="settings_shell_header_theme_fonts">字体</string>
     <string name="settings_shell_header_theme_backdrop">背景图案</string>
     <string name="settings_shell_header_interface">界面</string>

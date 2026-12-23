@@ -48,8 +48,7 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageItem
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
-import com.nendo.argosy.ui.screens.settings.sections.themeSoundsSettings
+import com.nendo.argosy.ui.screens.settings.sections.customizeSoundsSettings
 import com.nendo.argosy.ui.screens.settings.sections.boxArtItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
@@ -240,8 +239,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.PLAY_TIME_GAMES -> InputResult.HANDLED
         SettingsSection.THEME -> themeSettings.confirm(vm, state)
         SettingsSection.AUDIO -> audioSettings.confirm(vm, state)
-        SettingsSection.THEME_SOUNDS -> themeSoundsSettings.confirm(vm, state)
-        SettingsSection.THEME_MUSIC -> themeMusicSettings.confirm(vm, state)
+        SettingsSection.CUSTOMIZE_SOUNDS -> customizeSoundsSettings.confirm(vm, state)
         SettingsSection.THEME_FONTS -> themeFontsSettings.confirm(vm, state)
         SettingsSection.THEME_BACKDROP -> themeBackdropSettings.confirm(vm, state)
         SettingsSection.PRESENTATION_PAGES -> presentationPagesSettings.confirm(vm, state)
@@ -680,7 +678,7 @@ private fun routeStorageConfirm(vm: SettingsViewModel, state: SettingsUiState): 
         StorageItem.RecomputeRow -> if (!state.attribution.isRefreshing) vm.refreshStorageAttribution()
         StorageItem.GamesTile -> vm.navigateToStorageGames()
         StorageItem.MediaTile -> vm.navigateToStorageMedia()
-        StorageItem.MusicTile -> vm.navigateToThemeMusic()
+        StorageItem.MusicTile -> routeNavigateToMusic(vm)
         StorageItem.CachesTile -> vm.navigateToStorageCaches()
         StorageItem.SteamTile -> vm.navigateToSection(SettingsSection.STEAM_SETTINGS)
         StorageItem.GlobalRomPath -> vm.openFolderPicker()
@@ -1155,8 +1153,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.PLAY_TIME_GAMES -> playTimeListMaxFocusIndex(createPlayTimeListLayoutInfo(state, PlayTimeListKind.GAMES))
     SettingsSection.THEME -> themeSettings.layout.maxFocusIndex(state)
     SettingsSection.AUDIO -> audioSettings.layout.maxFocusIndex(state)
-    SettingsSection.THEME_SOUNDS -> themeSoundsSettings.layout.maxFocusIndex(state)
-    SettingsSection.THEME_MUSIC -> themeMusicSettings.layout.maxFocusIndex(state)
+    SettingsSection.CUSTOMIZE_SOUNDS -> customizeSoundsSettings.layout.maxFocusIndex(state)
     SettingsSection.THEME_FONTS -> themeFontsSettings.layout.maxFocusIndex(state)
     SettingsSection.THEME_BACKDROP -> themeBackdropSettings.layout.maxFocusIndex(state)
     SettingsSection.PRESENTATION_PAGES -> presentationPagesSettings.layout.maxFocusIndex(state)

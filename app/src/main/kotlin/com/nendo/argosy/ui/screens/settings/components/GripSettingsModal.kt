@@ -172,7 +172,7 @@ fun GripSettingsModal(
                         maxValue = GRIP_RESERVE_MAX_PERCENT,
                         isFocused = rowFocused,
                         step = GRIP_RESERVE_PERCENT_STEP,
-                        suffix = "%",
+                        valueLabel = "$reservePercent%",
                         onAdjust = onAdjustPercent
                     )
                 }

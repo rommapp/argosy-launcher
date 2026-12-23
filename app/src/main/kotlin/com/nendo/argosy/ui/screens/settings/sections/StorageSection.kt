@@ -73,6 +73,7 @@ import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SectionPaneLayout
 import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
+import com.nendo.argosy.ui.screens.settings.routeNavigateToMusic
 import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -560,7 +561,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 secondaryStat = stringResource(R.string.settings_storage_music_tile_action),
                 isFocused = isFocused(item),
                 isWorking = walkProgress[StorageCategory.MUSIC].isActiveWalk(),
-                onClick = { openFrom(item) { viewModel.navigateToThemeMusic() } }
+                onClick = { openFrom(item) { routeNavigateToMusic(viewModel) } }
             )
 
             is StorageItem.CachesTile -> CategoryTile(

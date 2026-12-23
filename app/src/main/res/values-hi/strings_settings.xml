@@ -113,12 +113,12 @@
 
     <!-- ===== Audio section ===== -->
 
-    <string name="settings_audio_sounds_title">साउंड</string>
-    <string name="settings_audio_sounds_subtitle_on">चालू, %1$d%%</string>
-    <string name="settings_audio_sounds_subtitle_off">बंद</string>
-    <string name="settings_audio_music_title">संगीत</string>
-    <string name="settings_audio_music_subtitle_on">चालू, %1$d%%</string>
-    <string name="settings_audio_music_subtitle_off">बंद</string>
+    <string name="settings_row_check_list_count">%2$d में से %1$d</string>
+    <string name="settings_audio_section_sounds">साउंड</string>
+    <string name="settings_audio_section_music">संगीत</string>
+    <string name="settings_audio_section_playback">प्लेबैक</string>
+    <string name="settings_audio_section_playlist">प्लेलिस्ट</string>
+    <string name="settings_audio_customize_sounds_title">साउंड कस्टमाइज़ करें</string>
 
     <!-- ===== Theme section ===== -->
 
@@ -455,6 +455,7 @@
     <string name="settings_presentation_section_background">पृष्ठभूमि</string>
     <string name="settings_presentation_section_artwork">आर्टवर्क</string>
     <string name="settings_presentation_section_stats">आँकड़े</string>
+    <string name="settings_presentation_stats_title">आँकड़े</string>
     <string name="settings_presentation_scrim_title">छाया</string>
     <string name="settings_presentation_scrim_gradient">ग्रेडिएंट</string>
     <string name="settings_presentation_scrim_solid">एकसमान</string>
@@ -541,9 +542,8 @@
 
     <string name="settings_home_screen_background_title">बैकग्राउंड</string>
     <string name="settings_home_screen_background_mode_game_art">गेम आर्ट</string>
-    <string name="settings_home_screen_background_mode_pattern">पैटर्न</string>
-    <string name="settings_home_screen_game_artwork_title">गेम आर्टवर्क</string>
-    <string name="settings_home_screen_game_artwork_subtitle">बैकग्राउंड के रूप में गेम कवर का उपयोग करें</string>
+    <string name="settings_home_screen_background_mode_backdrop">बैकड्रॉप</string>
+    <string name="settings_home_screen_background_mode_custom_image">कस्टम इमेज</string>
     <string name="settings_home_screen_custom_image_title">कस्टम इमेज</string>
     <string name="settings_home_screen_custom_image_subtitle_set">कस्टम इमेज चुनी गई</string>
     <string name="settings_home_screen_custom_image_subtitle_empty">कोई इमेज चुनी नहीं गई</string>
@@ -551,6 +551,8 @@
     <string name="settings_home_screen_blur_title">ब्लर</string>
     <string name="settings_home_screen_saturation_title">सैचुरेशन</string>
     <string name="settings_home_screen_opacity_title">ओपैसिटी</string>
+    <string name="settings_home_screen_opacity_subtitle">कम करने पर बैकड्रॉप ज़्यादा दिखता है</string>
+    <string name="settings_home_screen_columns_title">कॉलम</string>
 
     <string name="settings_home_screen_video_wallpaper_title">वीडियो वॉलपेपर दिखाएँ</string>
     <string name="settings_home_screen_video_delay_title">प्लेबैक से पहले देरी</string>
@@ -948,11 +950,8 @@
 
     <!-- ===== Background music section ===== -->
 
-    <string name="settings_music_section_music">बैकग्राउंड संगीत</string>
-    <string name="settings_music_section_storage">स्टोरेज</string>
-
     <string name="settings_music_toggle_title">बैकग्राउंड संगीत</string>
-    <string name="settings_music_volume_title">वॉल्यूम</string>
+    <string name="settings_music_volume_title">संगीत वॉल्यूम</string>
     <string name="settings_music_game_volume_title">गेम में संगीत वॉल्यूम</string>
 
     <string name="settings_music_playlist_title">संगीत प्लेलिस्ट</string>
@@ -973,9 +972,6 @@
     <string name="settings_music_game_themes_subtitle">गेम के डिटेल पेज पर उसका टाइटल थीम बजाएँ</string>
 
     <!-- ===== Interface sounds section ===== -->
-
-    <string name="settings_sounds_section_ui_sounds">UI साउंड</string>
-    <string name="settings_sounds_section_customize">कस्टमाइज़ करें</string>
 
     <string name="settings_sounds_toggle_title">UI साउंड</string>
     <string name="settings_sounds_volume_title">वॉल्यूम</string>
@@ -3107,8 +3103,7 @@
     <string name="settings_search_crumb_storage">स्टोरेज</string>
     <string name="settings_search_crumb_storage_caches">कैश और सिस्टम</string>
     <string name="settings_search_crumb_bios">BIOS फ़ाइलें</string>
-    <string name="settings_search_crumb_sounds">साउंड</string>
-    <string name="settings_search_crumb_music">संगीत</string>
+    <string name="settings_search_crumb_customize_sounds">साउंड कस्टमाइज़ करें</string>
     <string name="settings_search_crumb_fonts">फ़ॉन्ट</string>
     <string name="settings_search_crumb_backdrop">बैकड्रॉप</string>
     <string name="settings_search_crumb_interface">इंटरफ़ेस</string>
@@ -3133,6 +3128,9 @@
     <string name="settings_search_crumb_shortcuts">शॉर्टकट</string>
     <string name="settings_search_keywords_navigation_pages">नेविगेशन पेज</string>
     <string name="settings_search_keywords_quick_settings">क्विक सेटिंग्स</string>
+    <string name="settings_search_keywords_sounds">साउंड</string>
+    <string name="settings_search_keywords_music">संगीत</string>
+    <string name="settings_search_keywords_home_background">गेम आर्टवर्क, पैटर्न</string>
     <string name="settings_search_crumb_game_buttons">कंट्रोलर बटन</string>
     <string name="settings_search_crumb_builtin_video">A/V और परफ़ॉर्मेंस</string>
     <string name="settings_search_crumb_builtin_controls">कंट्रोल्स</string>

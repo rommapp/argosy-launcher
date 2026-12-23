@@ -3,21 +3,16 @@ package com.nendo.argosy.ui.screens.settings.sections
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
-import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.domain.model.PlayerCountBucket
 import com.nendo.argosy.ui.common.labelRes
-import com.nendo.argosy.ui.components.MultiSelectPreference
 import com.nendo.argosy.ui.gamesview.GamesViewDensity
-import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.library.toGridDensity
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -26,15 +21,12 @@ import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
-import com.nendo.argosy.ui.screens.settings.menu.pickerTokenFor
 import com.nendo.argosy.ui.screens.settings.menu.resourceLabel
 
 private const val SOURCE_ALL = "ALL"
 private const val SOURCE_PLAYABLE = "PLAYABLE"
 private const val SOURCE_FAVORITES = "FAVORITES"
 private val SOURCES = listOf(SOURCE_ALL, SOURCE_PLAYABLE, SOURCE_FAVORITES)
-
-private const val DEFAULT_REGION_KEY = "libraryDefaultRegion"
 
 private val SORT_POSITIONS = (0 until SortOption.entries.size * 2).toList()
 
@@ -137,7 +129,16 @@ internal val librarySettings = SettingsSectionList(
                     current = { state -> state.display.libraryDefaultSource.takeIf { it in SOURCES } ?: SOURCE_ALL },
                     change = { vm, source -> vm.displayDelegate.setLibraryDefaultSource(vm.viewModelScope, source) }
                 ),
-                defaultRegionRow(),
+                SettingsRow.CheckList<String>(
+                    key = "libraryDefaultRegion",
+                    labelRes = R.string.settings_library_default_region_title,
+                    options = { it.display.libraryRegionOptions },
+                    optionLabel = { _, region -> region },
+                    isOn = { state, region -> region in state.display.libraryDefaultRegions },
+                    toggle = { vm, region -> vm.displayDelegate.toggleLibraryDefaultRegion(vm.viewModelScope, region) },
+                    summary = { context, state -> regionSummary(context, state.display.libraryDefaultRegions) },
+                    emptyTextRes = R.string.settings_library_default_region_none_available
+                ),
                 SettingsRow.ListChoice(
                     key = "libraryDefaultPlayers",
                     labelRes = R.string.settings_library_default_players_title,
@@ -157,37 +158,14 @@ fun LibrarySection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     SettingsSectionPane(librarySettings, uiState, viewModel)
 }
 
-private fun defaultRegionRow() = SettingsRow.Custom(
-    key = DEFAULT_REGION_KEY,
-    labelRes = R.string.settings_library_default_region_title,
-    onConfirm = { vm, _ ->
-        vm.requestEnumPicker(DEFAULT_REGION_KEY)
-        InputResult.handled(SoundType.OPEN_MODAL)
-    },
-    onAdjust = { _, _, _ -> InputResult.UNHANDLED },
-    content = { uiState, viewModel, isFocused, _ ->
-        val regions = uiState.display.libraryRegionOptions
-        val chosen = uiState.display.libraryDefaultRegions
-        MultiSelectPreference(
-            title = stringResource(R.string.settings_library_default_region_title),
-            value = regionSummary(chosen),
-            isFocused = isFocused,
-            options = regions,
-            selected = remember(regions, chosen) { regions.indices.filter { regions[it] in chosen }.toSet() },
-            onToggle = {
-                viewModel.displayDelegate.toggleLibraryDefaultRegion(viewModel.viewModelScope, regions[it])
-            },
-            emptyText = stringResource(R.string.settings_library_default_region_none_available),
-            pickerRequestToken = uiState.pickerTokenFor(DEFAULT_REGION_KEY)
-        )
-    }
-)
-
-@Composable
-private fun regionSummary(selected: Set<String>): String = when (selected.size) {
-    0 -> stringResource(R.string.settings_library_default_region_any)
+private fun regionSummary(context: Context, selected: Set<String>): String = when (selected.size) {
+    0 -> context.getString(R.string.settings_library_default_region_any)
     1 -> selected.first()
-    else -> pluralStringResource(R.plurals.settings_library_default_region_count, selected.size, selected.size)
+    else -> context.resources.getQuantityString(
+        R.plurals.settings_library_default_region_count,
+        selected.size,
+        selected.size
+    )
 }
 
 private fun libraryPlatformOptions(state: SettingsUiState): List<LibraryPlatformOption?> =

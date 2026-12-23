@@ -49,13 +49,3 @@ enum class BackdropMotion(val displayName: String) {
             entries.find { it.name == value } ?: OFF
     }
 }
-
-enum class HomeBackgroundMode(val displayName: String) {
-    GAME_ART("Game Art"),
-    PATTERN("Pattern");
-
-    companion object {
-        fun fromString(value: String?): HomeBackgroundMode =
-            entries.find { it.name == value } ?: GAME_ART
-    }
-}

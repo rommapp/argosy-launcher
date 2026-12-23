@@ -10,7 +10,7 @@ import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.media.MediaAvailability
 import com.nendo.argosy.data.model.SortableProps
 import com.nendo.argosy.data.platform.PlatformDefinitions
-import com.nendo.argosy.data.preferences.HomeBackgroundMode
+import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.domain.model.HomeSectionKind
 import com.nendo.argosy.domain.model.PinnedCollection
 import com.nendo.argosy.domain.model.customCover
@@ -389,9 +389,8 @@ data class HomeUiState(
     val homeArtBlur: Int = 0,
     val backgroundSaturation: Int = 100,
     val backgroundOpacity: Int = 100,
-    val useGameBackground: Boolean = true,
     val customBackgroundPath: String? = null,
-    val homeBackgroundMode: HomeBackgroundMode = HomeBackgroundMode.GAME_ART,
+    val homeBackground: HomeBackground = HomeBackground.GAME_ART,
     val syncOverlayState: SyncOverlayState? = null,
     val discPickerState: DiscPickerState? = null,
     val discPickerFocusIndex: Int = 0,

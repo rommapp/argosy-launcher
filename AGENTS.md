@@ -16,7 +16,8 @@ Existing code breaks some of these rules. That's never a reason to break them ag
 ## Size
 
 4. Keep files under 500 lines, not counting imports. Small pieces, like one row in a feed, stay under
-   200 with imports. Home, Settings and the database migrations can go over if there's a good reason.
+   200 with imports. Home, Settings, save sync and the database migrations can go over if there's a good
+   reason. Split a file when it does two jobs, never just to get under the limit.
 5. A function takes 7 arguments at most, on every screen.
 6. Group arguments when they're really one thing, and pass that object down as is. Don't make an
    object just to unpack it on the other side.

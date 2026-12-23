@@ -5,7 +5,11 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
+import com.nendo.argosy.data.emulator.ArchiveRomNaming
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.libretro.LibretroStateFormat
+import com.nendo.argosy.libretro.LibretroStateSlots
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
@@ -19,6 +23,7 @@ import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMRomFile
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotSave
+import com.nendo.argosy.data.remote.romm.RomMSnapshotState
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveDownloader
 import com.nendo.argosy.data.repository.SaveSyncApiClient
@@ -107,7 +112,8 @@ class SnapshotSyncEngine @Inject constructor(
     private val pusher: SnapshotPusher,
     private val fileResolver: SnapshotFileResolver,
     private val saveScreenshots: com.nendo.argosy.hardware.SaveScreenshotCapture,
-    private val stateBank: SnapshotStateBank,
+    private val builtinCoreResolver: com.nendo.argosy.data.emulator.BuiltinCoreResolver,
+    private val statePaths: com.nendo.argosy.data.emulator.LibretroStatePathResolver,
     private val emulatorStamper: SnapshotEmulatorStamper,
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
     private val notificationManager: NotificationManager,
@@ -268,7 +274,7 @@ class SnapshotSyncEngine @Inject constructor(
         val live = liveStates(ctx, emulatorId) ?: return null
         val unchanged = if (ctx.current == null && held == null) SnapshotSyncResult.Empty else SnapshotSyncResult.UpToDate
         if (isHardcore) return unchanged
-        val current = ctx.current?.let { StatesPoint(it.id, stateBank.slotsOf(it, live.core), hasSave = it.save != null) }
+        val current = ctx.current?.let { StatesPoint(it.id, slotsOf(it, live.core), hasSave = it.save != null) }
         val heldStates = held?.let { StatesPoint(it.id, heldSlots(ctx, it.id, live.core), byChoice = it.byChoice) }
         val action = SnapshotDecision.decideStates(heldStates, current, live.slots)
         Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} channel=${ctx.label}/${ctx.channelId} held=${held?.id} current=${ctx.current?.id} states=${live.slots.keys} no save | $action")
@@ -293,7 +299,7 @@ class SnapshotSyncEngine @Inject constructor(
         if (isHardcore || current.isHardcore || (held.id != current.id && !held.byChoice)) return null
         val live = liveStates(ctx, emulatorId)?.takeIf { it.slots.isNotEmpty() } ?: return null
         val heldSlots = heldSlots(ctx, held.id, live.core) ?: return null
-        val changedByHand = live.slots - SnapshotStateBank.AUTO_SLOT != heldSlots - SnapshotStateBank.AUTO_SLOT
+        val changedByHand = live.slots - AUTO_SLOT != heldSlots - AUTO_SLOT
         if (!changedByHand) return null
         return push(ctx, null, PushSource(emulatorId), current.id, false, false, held.id, live)
     }
@@ -320,7 +326,10 @@ class SnapshotSyncEngine @Inject constructor(
             ?: runCatchingCancellable { ctx.api.getSnapshot(id, ctx.deviceId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
 
     private suspend fun heldSlots(ctx: ChannelView, heldId: Long, core: String): Map<String, String>? =
-        snapshotOf(ctx, heldId)?.let { stateBank.slotsOf(it, core) }
+        snapshotOf(ctx, heldId)?.let { slotsOf(it, core) }
+
+    private fun slotsOf(snapshot: RomMSnapshot, core: String): Map<String, String> =
+        snapshot.states[core].orEmpty().mapNotNull { (slot, state) -> state.contentHash?.let { slot to it } }.toMap()
 
     /**
      * Resolves a conflict for the local save: pushed on top of the channel's current, which
@@ -572,7 +581,7 @@ class SnapshotSyncEngine @Inject constructor(
             Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${game.id} | the save is not held: ${packed.reason}")
         }
         val save = (packed as? PackedSave.Packed)?.unit
-        val states = if (isHardcore) emptyList() else stateBank.live(game, emulatorId, null)?.parts.orEmpty()
+        val states = if (isHardcore) emptyList() else liveStates(game, emulatorId, null)?.parts.orEmpty()
         if (save == null && states.isEmpty()) return@withContext null
         HeldSnapshot(
             ownerUserId = owner,
@@ -633,7 +642,7 @@ class SnapshotSyncEngine @Inject constructor(
         val save = held.save
         if (save != null && refusedAsTooLarge(ctx, save.contentHash)) return tooLarge(ctx)
         val states = held.states.map { part ->
-            part.copy(serverHasIt = ctx.current?.let { part.hash in stateBank.slotsOf(it, part.core).values } == true)
+            part.copy(serverHasIt = ctx.current?.let { part.hash in slotsOf(it, part.core).values } == true)
         }
         val pushed = send(
             ctx, save, PushSource(held.emulatorId), ctx.current?.id, held.isHardcore, false, parentSnapshotId, states
@@ -645,7 +654,7 @@ class SnapshotSyncEngine @Inject constructor(
     private fun HeldSnapshot.isIn(snapshot: RomMSnapshot?): Boolean {
         if (snapshot == null) return false
         val hasSave = save == null || isSaveOf(snapshot)
-        return hasSave && states.all { stateBank.slotsOf(snapshot, it.core)[it.slot] == it.hash }
+        return hasSave && states.all { slotsOf(snapshot, it.core)[it.slot] == it.hash }
     }
 
     private fun HeldSnapshot.isSaveOf(snapshot: RomMSnapshot): Boolean {
@@ -659,8 +668,8 @@ class SnapshotSyncEngine @Inject constructor(
         if (current == null || !isSaveOf(current)) return false
         return states.groupBy { it.core }.all { (core, parts) ->
             val mine = parts.associate { it.slot to it.hash }
-            val before = parent?.let { stateBank.slotsOf(it, core) }.orEmpty()
-            stateBank.slotsOf(current, core).all { (slot, hash) -> mine[slot] == hash || before[slot] == hash }
+            val before = parent?.let { slotsOf(it, core) }.orEmpty()
+            slotsOf(current, core).all { (slot, hash) -> mine[slot] == hash || before[slot] == hash }
         }
     }
 
@@ -728,8 +737,35 @@ class SnapshotSyncEngine @Inject constructor(
         return SnapshotUnit(SaveBytes.Temporary(stripped), file.name, hash, hash, shape, format)
     }
 
+    private class LiveStates(val core: String, val parts: List<StatePart>) {
+        val slots: Map<String, String> = parts.associate { it.slot to it.hash }
+    }
+
     private suspend fun liveStates(ctx: ChannelView, emulatorId: String): LiveStates? =
-        stateBank.live(ctx.game, emulatorId, ctx.current)
+        liveStates(ctx.game, emulatorId, ctx.current)
+
+    private suspend fun liveStates(game: GameEntity, emulatorId: String, current: RomMSnapshot?): LiveStates? {
+        if (emulatorId != EmulatorRegistry.BUILTIN_ID) return null
+        val romBaseName = liveBaseName(game) ?: return null
+        val core = builtinCoreResolver.resolveCoreId(game.id, game.platformId, game.platformSlug)
+            ?: return null
+        val dir = statePaths.liveStateBaseDir(game.id)
+        val onServer = current?.let { slotsOf(it, core) }.orEmpty().values.toSet()
+        val parts = liveSlots(dir, romBaseName).toSortedMap().mapNotNull { (slot, file) ->
+            val key = bankKey(slot) ?: return@mapNotNull null
+            if (file.length() == 0L || !LibretroStateFormat.readableBy(core, file)) return@mapNotNull null
+            val hash = saveArchiver.calculateContentHash(file)
+            StatePart(
+                core = core,
+                slot = key,
+                file = file,
+                hash = hash,
+                screenshot = File(dir, "${file.name}$STATE_SCREENSHOT_EXTENSION").takeIf { it.isFile },
+                serverHasIt = hash in onServer
+            )
+        }
+        return LiveStates(core, parts)
+    }
 
     private class PushSource(
         val emulatorId: String,
@@ -895,7 +931,7 @@ class SnapshotSyncEngine @Inject constructor(
         val snapshot = runCatchingCancellable { ctx.api.getSnapshot(snapshotId, ctx.deviceId, hold = true) }
             .getOrNull()?.takeIf { it.isSuccessful }?.body()
             ?: return SnapshotSyncResult.Failed("could not read snapshot #$snapshotId")
-        val staged = when (val stage = stateBank.stage(ctx.api, ctx.game, snapshot, emulatorId)) {
+        val staged = when (val stage = stageBank(ctx, snapshot, emulatorId)) {
             BankStage.None -> null
             is BankStage.Failed -> return SnapshotSyncResult.Failed(stage.reason)
             is BankStage.Staged -> stage.bank
@@ -916,7 +952,7 @@ class SnapshotSyncEngine @Inject constructor(
                     else -> return SnapshotSyncResult.Failed("save ${save.id} was not placed: ${placed::class.simpleName}")
                 }
             }
-            if (staged != null && !stateBank.commit(staged)) {
+            if (staged != null && !commitBank(staged)) {
                 return SnapshotSyncResult.Failed("the states of snapshot #${snapshot.id} could not be moved into place")
             }
         } finally {
@@ -940,6 +976,112 @@ class SnapshotSyncEngine @Inject constructor(
         }
         val activated = activeSaveRepository.activateCache(ctx.game.id, row.id)
         Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | active cache id=${row.id} for save $serverSaveId (ok=$activated)")
+    }
+
+    private fun liveBaseName(game: GameEntity): String? =
+        game.localPath?.let { ArchiveRomNaming.liveBaseName(File(it), game.platformSlug) }
+
+    private fun bankSlot(key: String): Int? =
+        if (key == AUTO_SLOT) LibretroStateSlots.AUTO_SLOT else key.toIntOrNull()?.takeIf { it in 0..LibretroStateSlots.MAX_SLOT }
+
+    private fun bankKey(slot: Int): String? = when (slot) {
+        LibretroStateSlots.AUTO_SLOT -> AUTO_SLOT
+        in 0..LibretroStateSlots.MAX_SLOT -> slot.toString()
+        else -> null
+    }
+
+    private class StagedBank(
+        val dir: File,
+        val romBaseName: String,
+        val kept: Set<Int>,
+        val staging: File,
+        val placements: List<Pair<File, File>>,
+        val written: Int,
+        val size: Int
+    )
+
+    private sealed class BankStage {
+        data object None : BankStage()
+        class Staged(val bank: StagedBank) : BankStage()
+        class Failed(val reason: String) : BankStage()
+    }
+
+    private fun liveSlots(dir: File, romBaseName: String): Map<Int, File> =
+        dir.listFiles().orEmpty().filter { it.isFile }.mapNotNull { file ->
+            LibretroStateSlots.parseSlotNumber(romBaseName, file.name)?.let { it to file }
+        }.toMap()
+
+    private suspend fun stageBank(ctx: ChannelView, snapshot: RomMSnapshot, emulatorId: String): BankStage {
+        if (emulatorId != EmulatorRegistry.BUILTIN_ID) return BankStage.None
+        val romBaseName = liveBaseName(ctx.game) ?: return BankStage.None
+        val core = builtinCoreResolver.resolveCoreId(ctx.game.id, ctx.game.platformId, ctx.game.platformSlug)
+            ?: return BankStage.None
+        val dir = statePaths.liveStateBaseDir(ctx.game.id)
+        val bank: Map<Int, RomMSnapshotState> = if (snapshot.isHardcore) {
+            emptyMap()
+        } else {
+            snapshot.states[core].orEmpty().mapNotNull { (key, state) -> bankSlot(key)?.let { it to state } }.toMap()
+        }
+        val kept = liveSlots(dir, romBaseName).filter { (slot, file) ->
+            val banked = bank[slot]?.contentHash
+            banked != null && saveArchiver.calculateContentHash(file) == banked
+        }.keys.toMutableSet()
+        val staging = File(dir, "$STAGING_PREFIX${System.nanoTime()}")
+        val placements = mutableListOf<Pair<File, File>>()
+        var written = 0
+        for ((slot, banked) in bank) {
+            if (slot in kept) continue
+            val path = banked.downloadPath ?: continue
+            val target = statePaths.liveStateFile(dir, romBaseName, slot)
+            val wanted = listOfNotNull(
+                path to target,
+                banked.screenshot?.downloadPath?.let { it to File(dir, "${target.name}$STATE_SCREENSHOT_EXTENSION") }
+            )
+            val fetched = mutableListOf<Pair<File, File>>()
+            for ((download, destination) in wanted) {
+                val temp = File(staging, destination.name)
+                if (!fetchTo(ctx.api, download, temp)) {
+                    staging.deleteRecursively()
+                    return BankStage.Failed("could not fetch $download for slot $slot of snapshot #${snapshot.id} ($core)")
+                }
+                fetched += temp to destination
+            }
+            if (!LibretroStateFormat.readableBy(core, fetched.first().first)) {
+                Logger.warn(TAG, "Snapshot #${snapshot.id} slot $slot was saved by another core; $core keeps its live state")
+                fetched.forEach { (temp, _) -> temp.delete() }
+                kept += slot
+                continue
+            }
+            placements += fetched
+            written++
+        }
+        return BankStage.Staged(StagedBank(dir, romBaseName, kept, staging, placements, written, bank.size))
+    }
+
+    private fun commitBank(staged: StagedBank): Boolean {
+        val dropped = liveSlots(staged.dir, staged.romBaseName).filterKeys { it !in staged.kept }.values
+        val placed = staged.placements.all { (temp, target) ->
+            temp.renameTo(target) || runCatching { temp.copyTo(target, overwrite = true); true }.getOrDefault(false)
+        }
+        if (!placed) return false
+        val targets = staged.placements.map { (_, target) -> target.absolutePath }.toSet()
+        dropped.filterNot { it.absolutePath in targets }.forEach { file ->
+            file.delete()
+            File(staged.dir, "${file.name}$STATE_SCREENSHOT_EXTENSION").delete()
+        }
+        return true
+    }
+
+    private suspend fun fetchTo(api: RomMApi, downloadPath: String, target: File): Boolean = withContext(Dispatchers.IO) {
+        val response = runCatchingCancellable { api.downloadRaw(downloadPath.trimStart('/')) }.getOrNull()
+            ?.takeIf { it.isSuccessful } ?: return@withContext false
+        val body = response.body() ?: return@withContext false
+        val temp = File(target.parentFile, "${target.name}.part")
+        runCatching {
+            target.parentFile?.mkdirs()
+            body.byteStream().use { input -> temp.outputStream().use { input.copyTo(it) } }
+            temp.renameTo(target) || run { temp.copyTo(target, overwrite = true); temp.delete() }
+        }.getOrElse { temp.delete(); false }
     }
 
     private fun RomMSnapshotSave.hashes(): SaveHashes? = contentHash?.let { content ->
@@ -999,6 +1141,9 @@ class SnapshotSyncEngine @Inject constructor(
 
     companion object {
         private const val TAG = "SnapshotSyncEngine"
+        private const val AUTO_SLOT = "auto"
+        private const val STATE_SCREENSHOT_EXTENSION = ".png"
+        private const val STAGING_PREFIX = ".snapshot-bank-"
         private const val NO_CACHE_ID = -1L
         private const val TOO_LARGE_REASON = "the server refused this save as too large"
         private const val NO_SAVE_ON_DISK_REASON = "no save on disk to push"

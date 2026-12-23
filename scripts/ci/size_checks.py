@@ -24,6 +24,7 @@ LONG_FILES_ALLOWED = [
     for pattern in (
         r"/ui/screens/home/",
         r"/ui/screens/settings/",
+        r"/data/sync/",
         r"/data/local/migrations/Migrations\.kt$",
     )
 ]

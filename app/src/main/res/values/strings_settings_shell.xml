@@ -187,7 +187,10 @@
     <string name="settings_shell_header_game_overlay">Game Overlay</string>
     <string name="settings_shell_header_game_buttons">Gamepad Buttons</string>
     <string name="settings_shell_header_home_screen">Home Screen</string>
+    <!-- Heading of the page that leads to the Home Screen, Library and Box Art settings. Noun. -->
     <string name="settings_shell_header_presentation">Presentation</string>
+    <!-- Heading of the settings page for how the second screen draws the focused game. Noun phrase. -->
+    <string name="settings_shell_header_second_screen">Second Screen</string>
     <string name="settings_shell_header_library_view">Library</string>
     <string name="settings_shell_header_displays">Displays</string>
     <string name="settings_shell_header_screens">Screen Layout</string>

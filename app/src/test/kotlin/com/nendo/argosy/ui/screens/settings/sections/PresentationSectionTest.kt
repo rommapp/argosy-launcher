@@ -41,7 +41,7 @@ class PresentationSectionTest {
         presentationSettings,
         key,
         ui(style),
-        parent = SettingsSection.INTERFACE
+        parent = SettingsSection.DISPLAYS
     )
 
     private fun SectionListHarness.stores(style: PresentationStyle) =

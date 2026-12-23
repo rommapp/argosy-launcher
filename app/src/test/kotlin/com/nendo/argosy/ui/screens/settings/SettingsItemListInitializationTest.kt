@@ -16,11 +16,13 @@ import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
-import com.nendo.argosy.ui.screens.settings.sections.interfaceBoxArtRow
+import com.nendo.argosy.ui.screens.settings.sections.interfaceOverlayEditorRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationControlsRow
 import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
+import com.nendo.argosy.ui.screens.settings.sections.presentationBoxArtRow
+import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
@@ -103,9 +105,16 @@ class SettingsItemListInitializationTest {
 
     @Test
     fun `interface item list survives an item-first class init`() {
-        touchItemFirst(interfaceBoxArtRow)
+        touchItemFirst(interfaceOverlayEditorRow)
         assertUsableList("interfaceSettings", interfaceSettings.layout.allItems)
-        assertTrue(interfaceSettings.layout.allItems.contains(interfaceBoxArtRow))
+        assertTrue(interfaceSettings.layout.allItems.contains(interfaceOverlayEditorRow))
+    }
+
+    @Test
+    fun `presentation pages item list survives an item-first class init`() {
+        touchItemFirst(presentationBoxArtRow)
+        assertUsableList("presentationPagesSettings", presentationPagesSettings.layout.allItems)
+        assertTrue(presentationPagesSettings.layout.allItems.contains(presentationBoxArtRow))
     }
 
     @Test

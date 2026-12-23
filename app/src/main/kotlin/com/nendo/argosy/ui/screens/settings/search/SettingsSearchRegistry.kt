@@ -51,6 +51,8 @@ import com.nendo.argosy.ui.screens.settings.sections.audioMusicRow
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
+import com.nendo.argosy.ui.screens.settings.sections.displaysControllerGripRow
+import com.nendo.argosy.ui.screens.settings.sections.displaysSecondScreenRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeSettings
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesLayoutState
@@ -61,12 +63,11 @@ import com.nendo.argosy.ui.screens.settings.sections.boxArtLayout
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
-import com.nendo.argosy.ui.screens.settings.sections.interfaceBoxArtRow
-import com.nendo.argosy.ui.screens.settings.sections.interfaceControllerGripRow
-import com.nendo.argosy.ui.screens.settings.sections.interfaceHomeScreenRow
-import com.nendo.argosy.ui.screens.settings.sections.interfaceLibraryViewRow
-import com.nendo.argosy.ui.screens.settings.sections.interfacePresentationRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
+import com.nendo.argosy.ui.screens.settings.sections.presentationBoxArtRow
+import com.nendo.argosy.ui.screens.settings.sections.presentationHomeScreenRow
+import com.nendo.argosy.ui.screens.settings.sections.presentationLibraryRow
+import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
 import com.nendo.argosy.ui.screens.settings.sections.storageCachesLayout
 import com.nendo.argosy.ui.screens.settings.sections.storageFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.storageLayout
@@ -296,6 +297,14 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
             vm.navigateToThemeBackdrop()
         }
     )
+    SettingsSection.PRESENTATION_PAGES -> SettingsSearchSource.Rows(
+        section = SettingsSection.PRESENTATION_PAGES,
+        path = listOf(R.string.settings_search_crumb_presentation),
+        layout = presentationPagesSettings.layout,
+        stateOf = { it },
+        keyOf = { it.key },
+        open = { it.navigateToSection(SettingsSection.PRESENTATION_PAGES) }
+    )
     SettingsSection.INTERFACE -> SettingsSearchSource.Rows(
         section = SettingsSection.INTERFACE,
         path = listOf(R.string.settings_search_crumb_interface),
@@ -306,62 +315,62 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
     SettingsSection.BOX_ART -> SettingsSearchSource.Rows(
         section = SettingsSection.BOX_ART,
-        path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_box_art),
+        path = listOf(R.string.settings_search_crumb_presentation, R.string.settings_search_crumb_box_art),
         layout = boxArtLayout,
         stateOf = { it.display },
         keyOf = { it.key },
         open = { vm ->
-            vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceBoxArtRow, vm.uiState.value))
+            vm.navigateToSection(SettingsSection.PRESENTATION_PAGES)
+            vm.setFocusIndex(presentationPagesSettings.layout.focusIndexOf(presentationBoxArtRow, vm.uiState.value))
             vm.navigateToBoxArt()
         }
     )
     SettingsSection.CONTROLLER_GRIP -> SettingsSearchSource.Rows(
         section = SettingsSection.CONTROLLER_GRIP,
-        path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_controller_grip),
+        path = listOf(R.string.settings_search_crumb_displays, R.string.settings_search_crumb_controller_grip),
         layout = controllerGripSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
-            vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceControllerGripRow, vm.uiState.value))
+            vm.navigateToSection(SettingsSection.DISPLAYS)
+            vm.setFocusIndex(displaysSettings.layout.focusIndexOf(displaysControllerGripRow, vm.uiState.value))
             vm.navigateToControllerGrip()
         }
     )
     SettingsSection.HOME_SCREEN -> SettingsSearchSource.Rows(
         section = SettingsSection.HOME_SCREEN,
-        path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_home_screen),
+        path = listOf(R.string.settings_search_crumb_presentation, R.string.settings_search_crumb_home_screen),
         layout = homeScreenSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
-            vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceHomeScreenRow, vm.uiState.value))
+            vm.navigateToSection(SettingsSection.PRESENTATION_PAGES)
+            vm.setFocusIndex(presentationPagesSettings.layout.focusIndexOf(presentationHomeScreenRow, vm.uiState.value))
             vm.navigateToHomeScreen()
         }
     )
     SettingsSection.PRESENTATION -> SettingsSearchSource.Rows(
         section = SettingsSection.PRESENTATION,
-        path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_presentation),
+        path = listOf(R.string.settings_search_crumb_displays, R.string.settings_search_crumb_second_screen),
         layout = presentationSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
-        reachable = { interfaceSettings.layout.focusIndexOf(interfacePresentationRow, it) >= 0 },
+        reachable = { displaysSettings.layout.focusIndexOf(displaysSecondScreenRow, it) >= 0 },
         open = { vm ->
-            vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfacePresentationRow, vm.uiState.value))
+            vm.navigateToSection(SettingsSection.DISPLAYS)
+            vm.setFocusIndex(displaysSettings.layout.focusIndexOf(displaysSecondScreenRow, vm.uiState.value))
             vm.navigateToPresentation()
         }
     )
     SettingsSection.LIBRARY_VIEW -> SettingsSearchSource.Rows(
         section = SettingsSection.LIBRARY_VIEW,
-        path = listOf(R.string.settings_search_crumb_interface, R.string.settings_search_crumb_library_view),
+        path = listOf(R.string.settings_search_crumb_presentation, R.string.settings_search_crumb_library_view),
         layout = librarySettings.layout,
         stateOf = { it },
         keyOf = { it.key },
         open = { vm ->
-            vm.navigateToSection(SettingsSection.INTERFACE)
-            vm.setFocusIndex(interfaceSettings.layout.focusIndexOf(interfaceLibraryViewRow, vm.uiState.value))
+            vm.navigateToSection(SettingsSection.PRESENTATION_PAGES)
+            vm.setFocusIndex(presentationPagesSettings.layout.focusIndexOf(presentationLibraryRow, vm.uiState.value))
             vm.navigateToLibraryView()
         }
     )

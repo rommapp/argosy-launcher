@@ -31,7 +31,10 @@
     <string name="settings_main_theme_title">Tema</string>
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_main_theme_subtitle">Cores, fundo, fontes</string>
-    <!-- Row opening the settings for how the launcher\'s screens are laid out. Noun. -->
+    <!-- Row opening the page that leads to the Home Screen, Library and Box Art settings. Noun. -->
+    <string name="settings_main_presentation_title">Apresentação</string>
+    <!-- Row opening the app-wide settings: language, scale, home app, status bar, notifications.
+         Noun. -->
     <string name="settings_main_interface_title">Interface</string>
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_main_interface_subtitle">Densidade da grade, escala, tela inicial</string>
@@ -631,6 +634,9 @@
 
     <!-- ===== Displays section ===== -->
 
+    <!-- Heading over the rows about how Argosy fits the screen: orientation, controller grip and
+         the Android system bars. Noun. -->
+    <string name="settings_displays_section_screen">Tela</string>
     <!-- Heading over the rows that protect the screen from a still image being burned into
          it. Noun phrase. -->
     <string name="settings_displays_section_screen_safety">Segurança da Tela</string>
@@ -774,16 +780,14 @@
          now. -->
     <string name="settings_launch_targets_option_screen">Tela %1$d (%2$s)</string>
     <!-- Row opening the settings for how the second screen draws the game focused on the first. -->
-    <string name="settings_interface_presentation_title">Apresentação</string>
+    <string name="settings_displays_second_screen_title">Segunda Tela</string>
     <!-- Second line of that row. -->
-    <string name="settings_interface_presentation_subtitle">Como a outra tela mostra o jogo em foco</string>
-    <!-- Section headers on the Interface settings screen: app-wide options, the screens that can be
-         customised, and the items shown in the top status bar. -->
+    <string name="settings_displays_second_screen_subtitle">Como a outra tela mostra o jogo em foco</string>
+    <!-- Section headers on the Interface settings screen: app-wide options, the options that come with
+         using Argosy as the Android home app, and the items shown in the top status bar. -->
     <string name="settings_interface_section_general">Geral</string>
-    <string name="settings_interface_section_screens">Telas</string>
+    <string name="settings_interface_section_home_app">App Inicial</string>
     <string name="settings_interface_section_status_bar">Barra de Status</string>
-    <!-- Group heading for the settings that show a summary of past play. Noun, plural. -->
-    <string name="settings_interface_section_recaps">Resumos</string>
 
     <!-- Row choosing how the presentation screen arranges the focused game. -->
     <string name="settings_presentation_layout_title">Layout</string>
@@ -791,7 +795,7 @@
          shows the art and the game\'s name alone. -->
     <string name="settings_presentation_layout_cinematic">Cinemático</string>
     <string name="settings_presentation_layout_logo">Apenas Logo</string>
-    <!-- Section headers in the presentation settings. -->
+    <!-- Section headers in the second screen settings. -->
     <string name="settings_presentation_section_background">Fundo</string>
     <string name="settings_presentation_section_artwork">Arte</string>
     <string name="settings_presentation_section_stats">Estatísticas</string>
@@ -4399,6 +4403,8 @@
     <string name="settings_search_label_about_changelog">Alterações</string>
     <string name="settings_search_crumb_home_screen">Tela Inicial</string>
     <string name="settings_search_crumb_presentation">Apresentação</string>
+    <string name="settings_search_crumb_second_screen">Segunda Tela</string>
+    <string name="settings_search_keywords_presentation">Apresentação</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
     <string name="settings_search_crumb_controller">Controle</string>
     <string name="settings_search_crumb_navigation">Navegação</string>

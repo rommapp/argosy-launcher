@@ -58,6 +58,7 @@ import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
+import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
 import com.nendo.argosy.ui.screens.settings.sections.SteamItem
 import com.nendo.argosy.ui.screens.settings.sections.hasSteamLauncher
 import com.nendo.argosy.ui.screens.settings.sections.steamItemAtFocusIndex
@@ -243,6 +244,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.THEME_MUSIC -> themeMusicSettings.confirm(vm, state)
         SettingsSection.THEME_FONTS -> themeFontsSettings.confirm(vm, state)
         SettingsSection.THEME_BACKDROP -> themeBackdropSettings.confirm(vm, state)
+        SettingsSection.PRESENTATION_PAGES -> presentationPagesSettings.confirm(vm, state)
         SettingsSection.INTERFACE -> interfaceSettings.confirm(vm, state)
         SettingsSection.CONTROLLER_GRIP -> controllerGripSettings.confirm(vm, state)
         SettingsSection.GAME_BUTTONS -> gameButtonsSettings.confirm(vm, state)
@@ -1157,6 +1159,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.THEME_MUSIC -> themeMusicSettings.layout.maxFocusIndex(state)
     SettingsSection.THEME_FONTS -> themeFontsSettings.layout.maxFocusIndex(state)
     SettingsSection.THEME_BACKDROP -> themeBackdropSettings.layout.maxFocusIndex(state)
+    SettingsSection.PRESENTATION_PAGES -> presentationPagesSettings.layout.maxFocusIndex(state)
     SettingsSection.INTERFACE -> interfaceSettings.layout.maxFocusIndex(state)
     SettingsSection.CONTROLLER_GRIP -> controllerGripSettings.layout.maxFocusIndex(state)
     SettingsSection.GAME_BUTTONS -> gameButtonsSettings.layout.maxFocusIndex(state)

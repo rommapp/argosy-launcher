@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
+import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
 import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
@@ -83,6 +84,7 @@ class SettingsInputHandler(
             put(section, SectionListInput(viewModel, list, pastLastGroup = InputResult.UNHANDLED))
         }
         for ((section, list) in listOf(
+            SettingsSection.PRESENTATION_PAGES to presentationPagesSettings,
             SettingsSection.HOME_SCREEN to homeScreenSettings,
             SettingsSection.AUDIO to audioSettings,
             SettingsSection.CONTROLLER_GRIP to controllerGripSettings,

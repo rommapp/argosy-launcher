@@ -5,7 +5,6 @@ import com.nendo.argosy.ui.screens.settings.sections.focusIndexOfKey
 import com.nendo.argosy.ui.screens.settings.sections.focusableKeys
 import com.nendo.argosy.ui.screens.settings.sections.headingAbove
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
-import com.nendo.argosy.ui.screens.settings.sections.item
 import com.nendo.argosy.ui.screens.settings.sections.visibleKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,14 +26,6 @@ class InterfaceRowLayoutTest {
     private fun keyAt(index: Int, state: SettingsUiState = defaults) = layout.itemAtFocusIndex(index, state)?.key
 
     @Test
-    fun `the screen rows keep their declared order after ui scale`() {
-        val laterRows = listOf("homeScreen", "libraryView", "boxArt").map { focusIndex(it) }
-
-        assertTrue("all sit after ui scale", laterRows.all { it > focusIndex("uiScale") })
-        assertEquals("and in the order they are declared", laterRows.sorted(), laterRows)
-    }
-
-    @Test
     fun `every visible interface row stays reachable by focus index`() {
         val visible = layout.allItems.filter { it.visibleWhen(defaults) && layout.isFocusable(it) }
 
@@ -45,46 +36,40 @@ class InterfaceRowLayoutTest {
     }
 
     @Test
-    fun `presentation shows only while dual screen has a second display`() {
-        val off = state(DisplayState(dualScreenEnabled = false, hasSecondaryDisplay = true))
-        val noScreen = state(DisplayState(dualScreenEnabled = true, hasSecondaryDisplay = false))
-        val on = state(DisplayState(dualScreenEnabled = true, hasSecondaryDisplay = true))
-
-        assertFalse(shows("presentation", off))
-        assertFalse(shows("presentation", noScreen))
-        assertTrue(shows("presentation", on))
-        assertTrue("presentation" in interfaceSettings.focusableKeys(on))
+    fun `a group jump lands on general, home app, status bar, notifications and overlay in turn`() {
+        assertEquals(
+            listOf("language", "homeApp", "statusClock", "notifications", "overlayEnabled"),
+            layout.buildSections(defaults).map { keyAt(it.focusStartIndex) }
+        )
     }
 
     @Test
-    fun `the screen reads general, then screens, then the status bar, then recaps, then notifications`() {
-        val order = listOf(
-            "language", "controllerGrip", "homeScreen", "boxArt", "statusClock", "statusNetwork", "compactStatusBar",
-            "preLaunchRecaps", "monthlyRecap", "notifications", "notifyDownloadsFinished", "notifyBattery",
-            "notifyCharging", "notifyControllers"
-        ).map { focusIndex(it) }
+    fun `the recap rows close the notifications group and stay while notices are off`() {
+        val off = state(DisplayState(notificationsEnabled = false))
 
-        assertTrue(order.all { it >= 0 })
-        assertEquals(order.sorted(), order)
-        assertEquals(6, layout.buildSections(defaults).size)
+        listOf("preLaunchRecaps", "monthlyRecap").forEach { key ->
+            assertEquals("notificationsHeader", interfaceSettings.headingAbove(key))
+            assertTrue(key, shows(key, off))
+        }
+        assertEquals(focusIndex("notifyControllers") + 1, focusIndex("preLaunchRecaps"))
+        assertEquals(focusIndex("notifyControllers") + 2, focusIndex("monthlyRecap"))
     }
 
     @Test
-    fun `the overlay group follows notifications with its switch, and the editor row only while it is on`() {
+    fun `the overlay group closes the page with its switch, and the editor row only while it is on`() {
         fun overlay(enabled: Boolean) =
             SettingsUiState(overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = enabled)))
 
         val off = overlay(false)
         val on = overlay(true)
-        val notifyControllers = focusIndex("notifyControllers", on)
+        val lastNotification = focusIndex("monthlyRecap", on)
 
-        assertEquals("overlayEnabled", keyAt(notifyControllers + 1, on))
-        assertEquals("overlayEditor", keyAt(notifyControllers + 2, on))
-        assertEquals(notifyControllers + 2, layout.maxFocusIndex(on))
+        assertEquals("overlayEnabled", keyAt(lastNotification + 1, on))
+        assertEquals("overlayEditor", keyAt(lastNotification + 2, on))
+        assertEquals(lastNotification + 2, layout.maxFocusIndex(on))
         assertFalse(shows("overlayEditor", off))
         assertEquals("overlayEnabled", keyAt(layout.maxFocusIndex(off), off))
-        assertEquals(focusIndex("notifyControllers", off) + 1, layout.maxFocusIndex(off))
-        assertEquals(6, layout.buildSections(off).size)
+        assertEquals(focusIndex("monthlyRecap", off) + 1, layout.maxFocusIndex(off))
     }
 
     @Test
@@ -111,29 +96,10 @@ class InterfaceRowLayoutTest {
     }
 
     @Test
-    fun `the system bar rows follow ui scale in the general group`() {
-        val uiScale = focusIndex("uiScale")
+    fun `the general group opens the page in order`() {
+        val general = listOf("language", "uiScale", "keyboardSize", "reducedMotion", "filePicker")
 
-        assertEquals(uiScale + 1, focusIndex("hideSystemNavigationBar"))
-        assertEquals(uiScale + 2, focusIndex("hideSystemStatusBar"))
-        assertEquals(uiScale + 3, focusIndex("controllerGrip"))
-        listOf("uiScale", "hideSystemNavigationBar", "hideSystemStatusBar").forEach { key ->
-            assertEquals("generalHeader", interfaceSettings.headingAbove(key))
-        }
-    }
-
-    @Test
-    fun `reduced motion is a general row directly before ui scale`() {
-        assertTrue(layout.isFocusable(interfaceSettings.item("reducedMotion")))
-        assertEquals("generalHeader", interfaceSettings.headingAbove("reducedMotion"))
-        assertEquals("reducedMotion", keyAt(focusIndex("uiScale") - 1))
-    }
-
-    @Test
-    fun `the controller grip submenu row is reachable like its siblings`() {
-        val index = focusIndex("controllerGrip")
-
-        assertTrue(index > 0)
-        assertEquals("controllerGrip", keyAt(index))
+        assertEquals(general, interfaceSettings.focusableKeys(defaults).take(general.size))
+        general.forEach { key -> assertEquals(key, "generalHeader", interfaceSettings.headingAbove(key)) }
     }
 }

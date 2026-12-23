@@ -122,7 +122,8 @@
     <string name="settings_shell_header_game_overlay">SPIEL-OVERLAY</string>
     <string name="settings_shell_header_game_buttons">CONTROLLER-TASTEN</string>
     <string name="settings_shell_header_home_screen">STARTBILDSCHIRM</string>
-    <string name="settings_shell_header_presentation">PRÄSENTATION</string>
+    <string name="settings_shell_header_presentation">DARSTELLUNG</string>
+    <string name="settings_shell_header_second_screen">ZWEITER BILDSCHIRM</string>
     <string name="settings_shell_header_library_view">BIBLIOTHEK</string>
     <string name="settings_shell_header_displays">BILDSCHIRME</string>
     <string name="settings_shell_header_screens">BILDSCHIRMANORDNUNG</string>

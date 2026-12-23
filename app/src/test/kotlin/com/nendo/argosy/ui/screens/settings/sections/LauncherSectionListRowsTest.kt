@@ -99,13 +99,11 @@ class LauncherSectionListRowsTest {
     fun `interface rows on a phone that is not the home app`() {
         assertEquals(
             listOf(
-                "generalHeader", "language", "reducedMotion", "uiScale", "hideSystemNavigationBar",
-                "hideSystemStatusBar", "controllerGrip", "screenOrientation", "filePicker",
-                "screensHeader", "homeScreen", "libraryView", "boxArt", "lockScreenArt", "homeApp", "keyboardSize",
+                "generalHeader", "language", "uiScale", "keyboardSize", "reducedMotion", "filePicker",
+                "homeAppHeader", "homeApp", "lockScreenArt",
                 "statusBarHeader", "statusClock", "statusBattery", "statusNetwork", "compactStatusBar",
-                "recapsHeader", "preLaunchRecaps", "monthlyRecap",
                 "notificationsHeader", "notifications", "noticeCorner", "notifyDownloadsFinished", "notifyBattery",
-                "notifyCharging", "notifyControllers",
+                "notifyCharging", "notifyControllers", "preLaunchRecaps", "monthlyRecap",
                 "overlayHeader", "overlayEnabled"
             ),
             interfaceSettings.visibleKeys(ui())
@@ -115,12 +113,7 @@ class LauncherSectionListRowsTest {
     @Test
     fun `interface rows with every optional row on screen`() {
         val state = SettingsUiState(
-            display = DisplayState(
-                dualScreenEnabled = true,
-                hasSecondaryDisplay = true,
-                isDefaultHome = true,
-                notificationsEnabled = false
-            ),
+            display = DisplayState(isDefaultHome = true, notificationsEnabled = false),
             permissions = PermissionsState(
                 snapshot = PermissionSnapshot(
                     availability = mapOf(ArgosyPermission.LIVE_WALLPAPER to PermissionAvailability.GRANTED),
@@ -134,14 +127,14 @@ class LauncherSectionListRowsTest {
 
         assertEquals(
             listOf(
-                "screensHeader", "homeScreen", "libraryView", "boxArt", "presentation", "lockScreenArt",
-                "lockScreenStyle", "homeAppLocked", "argosyKeyboard", "keyboardSize"
+                "homeAppHeader", "homeAppLocked", "lockScreenArt", "lockScreenStyle", "argosyKeyboard"
             ),
-            keys.dropWhile { it != "screensHeader" }.takeWhile { it != "statusBarHeader" }
+            keys.dropWhile { it != "homeAppHeader" }.takeWhile { it != "statusBarHeader" }
         )
         assertEquals(
             listOf(
-                "notificationsHeader", "notifications", "noticeCorner", "notifyBattery",
+                "notificationsHeader", "notifications", "noticeCorner", "notifyBattery", "preLaunchRecaps",
+                "monthlyRecap",
                 "overlayHeader", "overlayEnabled", "overlayEditor"
             ),
             keys.dropWhile { it != "notificationsHeader" }
@@ -151,7 +144,8 @@ class LauncherSectionListRowsTest {
     @Test
     fun `every focusable item is a row and no key repeats`() {
         listOf(
-            audioSettings, themeBackdropSettings, controllerGripSettings, librarySettings, interfaceSettings
+            audioSettings, themeBackdropSettings, controllerGripSettings, librarySettings, interfaceSettings,
+            presentationPagesSettings, displaysSettings
         ).forEach { section ->
             val items = section.layout.allItems
             assertTrue(items.filter(section.layout.isFocusable).all { it is SettingsRow })

@@ -126,7 +126,8 @@
     <string name="settings_shell_header_game_overlay">ИГРОВОЙ ОВЕРЛЕЙ</string>
     <string name="settings_shell_header_game_buttons">КНОПКИ КОНТРОЛЛЕРА</string>
     <string name="settings_shell_header_home_screen">ГЛАВНЫЙ ЭКРАН</string>
-    <string name="settings_shell_header_presentation">ПРЕЗЕНТАЦИЯ</string>
+    <string name="settings_shell_header_presentation">ОТОБРАЖЕНИЕ</string>
+    <string name="settings_shell_header_second_screen">ВТОРОЙ ЭКРАН</string>
     <string name="settings_shell_header_library_view">БИБЛИОТЕКА</string>
     <string name="settings_shell_header_displays">ЭКРАНЫ</string>
     <string name="settings_shell_header_screens">РАСПОЛОЖЕНИЕ ЭКРАНОВ</string>

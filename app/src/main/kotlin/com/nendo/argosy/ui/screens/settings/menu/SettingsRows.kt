@@ -241,8 +241,9 @@ internal sealed class SettingsRow(
         val subtitle: SettingsRowText? = null,
         val focusesOnTap: Boolean = true,
         private val confirmResult: InputResult = InputResult.HANDLED,
+        @StringRes keywordsRes: Int? = null,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
-    ) : SettingsRow(key, labelRes, visibleWhen) {
+    ) : SettingsRow(key, labelRes, visibleWhen, keywordsRes) {
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
             open(viewModel)
             return confirmResult

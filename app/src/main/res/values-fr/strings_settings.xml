@@ -13,6 +13,7 @@
 
     <string name="settings_main_theme_title">Thème</string>
     <string name="settings_main_theme_subtitle">Couleurs, arrière-plan, polices</string>
+    <string name="settings_main_presentation_title">Présentation</string>
     <string name="settings_main_interface_title">Interface</string>
     <string name="settings_main_interface_subtitle">Densité de la grille, échelle, écran d\'accueil</string>
     <string name="settings_main_controller_title">Manette</string>
@@ -374,6 +375,7 @@
 
     <!-- ===== Section Ecrans ===== -->
 
+    <string name="settings_displays_section_screen">Écran</string>
     <string name="settings_displays_section_screen_safety">Protection de l\'écran</string>
     <string name="settings_displays_section_displays">Écrans</string>
 
@@ -447,12 +449,11 @@
     <string name="settings_launch_targets_use_default_screen">Par défaut (écran %1$d)</string>
     <string name="settings_launch_targets_option_role">%1$s (écran %2$d)</string>
     <string name="settings_launch_targets_option_screen">Écran %1$d (%2$s)</string>
-    <string name="settings_interface_presentation_title">Présentation</string>
-    <string name="settings_interface_presentation_subtitle">Comment l\'autre écran affiche le jeu sélectionné</string>
+    <string name="settings_displays_second_screen_title">Second écran</string>
+    <string name="settings_displays_second_screen_subtitle">Comment l\'autre écran affiche le jeu sélectionné</string>
     <string name="settings_interface_section_general">Général</string>
-    <string name="settings_interface_section_screens">Écrans</string>
+    <string name="settings_interface_section_home_app">Application d\'accueil</string>
     <string name="settings_interface_section_status_bar">Barre d\'état</string>
-    <string name="settings_interface_section_recaps">Récapitulatifs</string>
     <string name="settings_presentation_layout_title">Disposition</string>
     <string name="settings_presentation_layout_cinematic">Cinéma</string>
     <string name="settings_presentation_layout_logo">Logo seul</string>
@@ -2146,7 +2147,7 @@
     <string name="settings_grip_modal_controllers_title">Manettes</string>
     <string name="settings_grip_modal_reserved_height_title">Hauteur réservée</string>
 
-    <!-- ===== Section Bibliotheque (Parametres > Interface > Bibliotheque) ===== -->
+    <!-- ===== Section Bibliotheque (Parametres > Presentation > Bibliotheque) ===== -->
 
     <string name="settings_library_section_layout">Disposition</string>
     <string name="settings_library_section_defaults">Défauts</string>
@@ -3209,6 +3210,8 @@
     <string name="settings_search_label_about_changelog">Journal des modifications</string>
     <string name="settings_search_crumb_home_screen">Écran d\'accueil</string>
     <string name="settings_search_crumb_presentation">Présentation</string>
+    <string name="settings_search_crumb_second_screen">Second écran</string>
+    <string name="settings_search_keywords_presentation">Présentation</string>
     <string name="settings_search_crumb_library_view">Bibliothèque</string>
     <string name="settings_search_crumb_controller">Manette</string>
     <string name="settings_search_crumb_navigation">Navigation</string>

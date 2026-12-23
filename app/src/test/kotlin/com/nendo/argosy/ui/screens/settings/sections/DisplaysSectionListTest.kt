@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
+import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowKind
@@ -10,6 +11,9 @@ import com.nendo.argosy.ui.screens.settings.LaunchTargetScreens
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.StorageState
+import com.nendo.argosy.ui.screens.settings.routeNavigateToControllerGrip
+import com.nendo.argosy.ui.screens.settings.routeNavigateToPresentation
+import com.nendo.argosy.ui.screens.settings.routePopSection
 import com.nendo.argosy.ui.screens.settings.routeSelectDockPin
 import com.nendo.argosy.ui.screens.settings.routeSelectNavigationMenu
 import com.nendo.argosy.ui.screens.settings.routeSetDisplayRoleOverride
@@ -44,9 +48,19 @@ class DisplaysSectionListTest {
         launchTargetScreens = LaunchTargetScreens(primary = 1, presentation = 2)
     )
 
-    private val lists = listOf("dimAfter", "displayRoles", "navigationMenu", "dock", "gamesTarget", "appsTarget")
-    private val switches = listOf("screenDimmer", "lidSleep", "dualScreenEnabled", "dualScreenMatchSize")
-    private val links = listOf("screenLayout", "ambientLedSettings", "byPlatformAndApp")
+    private val screenRows = listOf(
+        "screenHeader", "screenOrientation", "controllerGrip", "hideSystemNavigationBar", "hideSystemStatusBar"
+    )
+    private val lists = listOf(
+        "screenOrientation", "dimAfter", "displayRoles", "navigationMenu", "dock", "gamesTarget", "appsTarget"
+    )
+    private val switches = listOf(
+        "hideSystemNavigationBar", "hideSystemStatusBar", "screenDimmer", "lidSleep", "dualScreenEnabled",
+        "dualScreenMatchSize"
+    )
+    private val links = listOf(
+        "controllerGrip", "presentation", "screenLayout", "ambientLedSettings", "byPlatformAndApp"
+    )
 
     private fun keys(display: DisplayState) = displaysSettings.visibleKeys(SettingsUiState(display = display))
 
@@ -72,10 +86,10 @@ class DisplaysSectionListTest {
     }
 
     @Test
-    fun `a single screen device shows the dimmer and the dual screen switch`() {
+    fun `a single screen device shows the screen rows, the dimmer and the dual screen switch`() {
         assertEquals(
-            listOf(
-                "screenSafetyHeader", "screenDimmer", "dimAfter", "dimLevel",
+            screenRows + listOf(
+                "screenSafetySpacer", "screenSafetyHeader", "screenDimmer", "dimAfter", "dimLevel",
                 "displaysSpacer", "displaysHeader", "dualScreenEnabled"
             ),
             keys(DisplayState())
@@ -85,10 +99,10 @@ class DisplaysSectionListTest {
     @Test
     fun `every row is on screen in order`() {
         assertEquals(
-            listOf(
-                "screenSafetyHeader", "screenDimmer", "dimAfter", "dimLevel", "lidSleep",
+            screenRows + listOf(
+                "screenSafetySpacer", "screenSafetyHeader", "screenDimmer", "dimAfter", "dimLevel", "lidSleep",
                 "displaysSpacer", "displaysHeader", "dualScreenEnabled", "displayRoles", "navigationMenu", "dock",
-                "dualScreenMatchSize", "screenLayout", "ambientLedSettings",
+                "dualScreenMatchSize", "presentation", "screenLayout", "ambientLedSettings",
                 "displayTargetsSpacer", "displayTargetsHeader", "gamesTarget", "appsTarget", "byPlatformAndApp"
             ),
             keys(everything)
@@ -120,7 +134,54 @@ class DisplaysSectionListTest {
     }
 
     @Test
+    fun `the second screen link needs dual screen on and a second display to draw on`() {
+        val noSecondDisplay = everything.copy(hasSecondaryDisplay = false, hasPhysicalSecondaryDisplay = false)
+
+        assertTrue("presentation" in keys(everything))
+        assertFalse("presentation" in keys(everything.copy(dualScreenEnabled = false)))
+        assertFalse("presentation" in keys(everything.copy(hasSecondaryDisplay = false)))
+        assertFalse("presentation" in keys(noSecondDisplay))
+    }
+
+    @Test
+    fun `back from controller grip and second screen returns to the row that opened it`() {
+        val grip = row("controllerGrip")
+        val secondScreen = row("presentation")
+        every { grip.vm.navigateToControllerGrip() } answers { routeNavigateToControllerGrip(grip.vm) }
+        every { secondScreen.vm.navigateToPresentation() } answers { routeNavigateToPresentation(secondScreen.vm) }
+
+        listOf(
+            grip to SettingsSection.CONTROLLER_GRIP,
+            secondScreen to SettingsSection.PRESENTATION
+        ).forEach { (harness, opened) ->
+            val focus = harness.state.value.focusedIndex
+            harness.handler.onConfirm()
+            assertEquals(opened, harness.state.value.currentSection)
+
+            assertTrue(routePopSection(harness.vm))
+            assertEquals(SettingsSection.DISPLAYS, harness.state.value.currentSection)
+            assertEquals(focus, harness.state.value.focusedIndex)
+        }
+    }
+
+    @Test
+    fun `screen orientation steps in edit mode and writes the picked option`() {
+        row("screenOrientation").adjusts(-1, InputResult.HANDLED) {
+            verify(exactly = 1) { delegate.cycleScreenOrientation(scope, -1) }
+        }
+        val picked = row("screenOrientation")
+        pick(picked, "screenOrientation", 1)
+        verify(exactly = 1) { picked.delegate.setScreenOrientation(scope, ScreenOrientationMode.LANDSCAPE) }
+    }
+
+    @Test
     fun `switches flip on A with the default sound and ignore Right`() {
+        row("hideSystemNavigationBar").confirms(InputResult.HANDLED) {
+            verify(exactly = 1) { delegate.setHideSystemNavigationBar(scope, !everything.hideSystemNavigationBar) }
+        }
+        row("hideSystemStatusBar").confirms(InputResult.HANDLED) {
+            verify(exactly = 1) { delegate.setHideSystemStatusBar(scope, !everything.hideSystemStatusBar) }
+        }
         row("screenDimmer").confirms(InputResult.HANDLED) {
             verify(exactly = 1) { storage.toggleScreenDimmer(scope) }
         }
@@ -141,6 +202,8 @@ class DisplaysSectionListTest {
 
     @Test
     fun `links open their sections on A and ignore Right`() {
+        row("controllerGrip").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToControllerGrip() } }
+        row("presentation").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToPresentation() } }
         row("screenLayout").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToScreens() } }
         row("ambientLedSettings").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToAmbientLed() } }
         row("byPlatformAndApp").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToLaunchTargets() } }

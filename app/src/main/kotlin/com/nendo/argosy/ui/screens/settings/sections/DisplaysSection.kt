@@ -3,7 +3,9 @@ package com.nendo.argosy.ui.screens.settings.sections
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Gamepad
 import androidx.compose.material.icons.outlined.Monitor
+import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
+import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.domain.model.DockPin
 import com.nendo.argosy.domain.model.NavigationMenuPin
 import com.nendo.argosy.hardware.DisplayBadgeSize
@@ -25,6 +28,7 @@ import com.nendo.argosy.ui.screens.settings.NavigationMenuChoices
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
+import com.nendo.argosy.ui.screens.settings.delegates.DisplaySettingsDelegate
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
@@ -56,15 +60,67 @@ internal val displaysAmbientLedRow = SettingsRow.Link(
     visibleWhen = { it.display.ambientLedAvailable }
 )
 
+internal val displaysControllerGripRow = SettingsRow.Link(
+    key = "controllerGrip",
+    labelRes = R.string.settings_interface_controller_grip_title,
+    icon = Icons.Outlined.Gamepad,
+    open = { it.navigateToControllerGrip() },
+    subtitle = { stringResource(R.string.settings_interface_controller_grip_subtitle) }
+)
+
+internal val displaysSecondScreenRow = SettingsRow.Link(
+    key = "presentation",
+    labelRes = R.string.settings_displays_second_screen_title,
+    icon = Icons.Outlined.Slideshow,
+    open = { it.navigateToPresentation() },
+    subtitle = { stringResource(R.string.settings_displays_second_screen_subtitle) },
+    keywordsRes = R.string.settings_search_keywords_presentation,
+    visibleWhen = {
+        it.display.dualScreenEnabled && it.display.hasSecondaryDisplay && !it.display.secondaryDisplayUnsupported
+    }
+)
+
 internal val displaysSettings = SettingsSectionList(
     spacedGroups = true,
-    groups = listOf(screenSafetyGroup(), displaysGroup(), displayTargetsGroup())
+    groups = listOf(screenGroup(), screenSafetyGroup(), displaysGroup(), displayTargetsGroup())
 )
 
 @Composable
 fun DisplaysSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     SettingsSectionPane(displaysSettings, uiState, viewModel)
 }
+
+private fun screenGroup() = SettingsGroup(
+    key = "screen",
+    titleRes = R.string.settings_displays_section_screen,
+    items = listOf(
+        SettingsRow.ListChoice(
+            key = "screenOrientation",
+            labelRes = R.string.settings_interface_screen_orientation_title,
+            options = { ScreenOrientationMode.entries },
+            optionLabel = resourceLabel(::screenOrientationLabelRes),
+            current = { it.display.screenOrientation },
+            step = { vm, places -> vm.displayDelegate.cycleScreenOrientation(vm.viewModelScope, places) },
+            select = { vm, mode -> vm.displayDelegate.setScreenOrientation(vm.viewModelScope, mode) },
+            subtitle = { stringResource(R.string.settings_interface_screen_orientation_subtitle) }
+        ),
+        displaysControllerGripRow,
+        displaySwitch(
+            key = "hideSystemNavigationBar",
+            labelRes = R.string.settings_interface_hide_system_nav_bar_title,
+            subtitleRes = R.string.settings_interface_hide_system_nav_bar_subtitle,
+            isOn = { it.hideSystemNavigationBar },
+            change = DisplaySettingsDelegate::setHideSystemNavigationBar
+        ),
+        displaySwitch(
+            key = "hideSystemStatusBar",
+            labelRes = R.string.settings_interface_hide_system_status_bar_title,
+            subtitleRes = R.string.settings_interface_hide_system_status_bar_subtitle,
+            isOn = { it.hideSystemStatusBar },
+            change = DisplaySettingsDelegate::setHideSystemStatusBar
+        )
+    )
+)
 
 private fun screenSafetyGroup() = SettingsGroup(
     key = "screenSafety",
@@ -177,6 +233,7 @@ private fun displaysGroup() = SettingsGroup(
             confirmResult = { InputResult.HANDLED },
             visibleWhen = { it.display.dualScreenEnabled && it.display.dualScreenMatchSizeAvailable }
         ),
+        displaysSecondScreenRow,
         SettingsRow.Link(
             key = "screenLayout",
             labelRes = R.string.settings_displays_screens_title,
@@ -284,6 +341,13 @@ private fun navigationMenuLabel(context: Context, pin: NavigationMenuPin, choice
             ?: context.getString(R.string.settings_displays_navigation_menu_control)
         NavigationMenuPin.Control -> context.getString(R.string.settings_displays_navigation_menu_control)
     }
+
+@StringRes
+private fun screenOrientationLabelRes(mode: ScreenOrientationMode): Int = when (mode) {
+    ScreenOrientationMode.AUTO -> R.string.settings_interface_screen_orientation_auto
+    ScreenOrientationMode.LANDSCAPE -> R.string.settings_interface_screen_orientation_landscape
+    ScreenOrientationMode.PORTRAIT -> R.string.settings_interface_screen_orientation_portrait
+}
 
 @StringRes
 private fun displayRoleLabelRes(mode: DisplayRoleOverride): Int = when (mode) {

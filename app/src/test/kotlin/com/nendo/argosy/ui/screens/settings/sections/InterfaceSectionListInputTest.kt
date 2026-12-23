@@ -4,7 +4,6 @@ import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.preferences.FilePickerMode
 import com.nendo.argosy.data.preferences.LockScreenStyle
 import com.nendo.argosy.data.preferences.NoticeCorner
-import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.SystemKeyboardSize
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.ArgosyPermission
@@ -47,7 +46,6 @@ class InterfaceSectionListInputTest {
     private val scope = settingsTestScope
 
     private val everything = SettingsUiState(
-        display = DisplayState(dualScreenEnabled = true, hasSecondaryDisplay = true),
         permissions = PermissionsState(
             snapshot = PermissionSnapshot(
                 availability = mapOf(ArgosyPermission.LIVE_WALLPAPER to PermissionAvailability.GRANTED),
@@ -58,7 +56,7 @@ class InterfaceSectionListInputTest {
     )
 
     private val listRows = listOf(
-        "language", "uiScale", "screenOrientation", "filePicker", "lockScreenStyle", "keyboardSize", "noticeCorner"
+        "language", "uiScale", "keyboardSize", "filePicker", "lockScreenStyle", "noticeCorner"
     )
 
     private class Switch(
@@ -67,16 +65,8 @@ class InterfaceSectionListInputTest {
         val write: (DisplaySettingsDelegate, CoroutineScope, Boolean) -> Unit
     )
 
-    private class Link(val key: String, val open: (SettingsViewModel) -> Unit)
-
     private val switches = listOf(
         Switch("reducedMotion", { it.reduceAnimations }, DisplaySettingsDelegate::setReduceAnimations),
-        Switch(
-            "hideSystemNavigationBar",
-            { it.hideSystemNavigationBar },
-            DisplaySettingsDelegate::setHideSystemNavigationBar
-        ),
-        Switch("hideSystemStatusBar", { it.hideSystemStatusBar }, DisplaySettingsDelegate::setHideSystemStatusBar),
         Switch("lockScreenArt", { it.lockScreen.showsArt }, DisplaySettingsDelegate::setLockScreenArt),
         Switch("homeApp", { it.homeAppAvailable }, DisplaySettingsDelegate::setHomeAppAvailable),
         Switch("statusClock", { it.showStatusClock }, DisplaySettingsDelegate::setShowStatusClock),
@@ -94,15 +84,6 @@ class InterfaceSectionListInputTest {
         Switch("notifyBattery", { it.notifyBattery }, DisplaySettingsDelegate::setNotifyBattery),
         Switch("notifyCharging", { it.notifyCharging }, DisplaySettingsDelegate::setNotifyCharging),
         Switch("notifyControllers", { it.notifyControllers }, DisplaySettingsDelegate::setNotifyControllers)
-    )
-
-    private val links = listOf(
-        Link("controllerGrip") { it.navigateToControllerGrip() },
-        Link("homeScreen") { it.navigateToHomeScreen() },
-        Link("libraryView") { it.navigateToLibraryView() },
-        Link("boxArt") { it.navigateToBoxArt() },
-        Link("presentation") { it.navigateToPresentation() },
-        Link("overlayEditor") { it.navigateToGameOverlay() }
     )
 
     private fun row(key: String, ui: SettingsUiState = everything) =
@@ -141,11 +122,9 @@ class InterfaceSectionListInputTest {
     }
 
     @Test
-    fun `links open their sections on A and ignore Right`() {
-        links.forEach { link ->
-            row(link.key).confirms(InputResult.HANDLED) { verify(exactly = 1) { link.open(vm) } }
-            assertEquals(link.key, InputResult.UNHANDLED, row(link.key).handler.onRight())
-        }
+    fun `the overlay editor row opens the editor on A and ignores Right`() {
+        row("overlayEditor").confirms(InputResult.HANDLED) { verify(exactly = 1) { vm.navigateToGameOverlay() } }
+        assertEquals(InputResult.UNHANDLED, row("overlayEditor").handler.onRight())
     }
 
     @Test
@@ -165,9 +144,6 @@ class InterfaceSectionListInputTest {
     fun `lists cycle in edit mode`() {
         row("uiScale").adjusts(1, InputResult.HANDLED) {
             verify(exactly = 1) { delegate.cycleUiScaleStep(scope, 1) }
-        }
-        row("screenOrientation").adjusts(-1, InputResult.HANDLED) {
-            verify(exactly = 1) { delegate.cycleScreenOrientation(scope, -1) }
         }
         row("filePicker").adjusts(1, InputResult.HANDLED) {
             verify(exactly = 1) { delegate.cycleFilePicker(scope, 1) }
@@ -190,14 +166,12 @@ class InterfaceSectionListInputTest {
             interfaceSettings.listChoice(key).selectAt(harness.vm, harness.state.value, index)
 
         pick("uiScale", 2)
-        pick("screenOrientation", 1)
         pick("filePicker", 0)
         pick("lockScreenStyle", 2)
         pick("noticeCorner", 0)
         pick("keyboardSize", 1)
 
         verify(exactly = 1) { harness.delegate.setUiScaleStep(scope, UiScaleStep.LARGE) }
-        verify(exactly = 1) { harness.delegate.setScreenOrientation(scope, ScreenOrientationMode.LANDSCAPE) }
         verify(exactly = 1) { harness.delegate.setFilePicker(scope, FilePickerMode.BUILT_IN) }
         verify(exactly = 1) { harness.delegate.setLockScreenStyle(scope, LockScreenStyle.GAME_HALL) }
         verify(exactly = 1) { harness.delegate.setNoticeCorner(scope, NoticeCorner.TOP_START) }
@@ -231,8 +205,8 @@ class InterfaceSectionListInputTest {
 
     @Test
     fun `every focusable interface row is covered here`() {
-        val covered = switches.map { it.key } + listRows + links.map { it.key } +
-            listOf("overlayEnabled", "argosyKeyboard")
+        val covered = switches.map { it.key } + listRows +
+            listOf("overlayEnabled", "overlayEditor", "argosyKeyboard")
 
         assertEquals(
             interfaceSettings.layout.allItems.filter(interfaceSettings.layout.isFocusable).map { it.key }.toSet(),

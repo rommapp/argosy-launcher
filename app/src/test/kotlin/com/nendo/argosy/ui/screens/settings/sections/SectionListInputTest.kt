@@ -73,7 +73,7 @@ class SectionListInputTest {
         homeScreenSettings,
         key,
         SettingsUiState(display = display),
-        parent = SettingsSection.INTERFACE
+        parent = SettingsSection.PRESENTATION_PAGES
     )
 
     @Test
@@ -303,7 +303,7 @@ class SectionListInputTest {
         toggle.handler.onLeft()
 
         assertTrue(fonts.state.value.railFocused)
-        assertEquals(SettingsSection.INTERFACE, toggle.state.value.currentSection)
+        assertEquals(SettingsSection.PRESENTATION_PAGES, toggle.state.value.currentSection)
     }
 
     @Test

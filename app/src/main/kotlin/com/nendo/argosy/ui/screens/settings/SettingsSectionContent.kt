@@ -43,6 +43,7 @@ import com.nendo.argosy.ui.screens.settings.sections.PermissionsSection
 import com.nendo.argosy.ui.screens.settings.sections.PlatformDetailSection
 import com.nendo.argosy.ui.screens.settings.sections.PlayTimeListSection
 import com.nendo.argosy.ui.screens.settings.sections.PlayTimeSection
+import com.nendo.argosy.ui.screens.settings.sections.PresentationPagesSection
 import com.nendo.argosy.ui.screens.settings.sections.PresentationSection
 import com.nendo.argosy.ui.screens.settings.sections.RASettingsSection
 import com.nendo.argosy.ui.screens.settings.sections.RomMSection
@@ -99,6 +100,7 @@ internal fun SettingsSectionContent(
         SettingsSection.THEME_MUSIC -> ThemeMusicSection(uiState, viewModel)
         SettingsSection.THEME_FONTS -> ThemeFontsSection(uiState, viewModel)
         SettingsSection.THEME_BACKDROP -> ThemeBackdropSection(uiState, viewModel)
+        SettingsSection.PRESENTATION_PAGES -> PresentationPagesSection(uiState, viewModel)
         SettingsSection.INTERFACE -> InterfaceSection(uiState, viewModel)
         SettingsSection.BOX_ART -> BoxArtSection(uiState, viewModel)
         SettingsSection.CONTROLLER_GRIP -> ControllerGripSection(uiState, viewModel)

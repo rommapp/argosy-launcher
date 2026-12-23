@@ -23,6 +23,11 @@ enum class SettingsRailEntry(
 ) {
     SEARCH(null, R.string.settings_search_row_title, SettingsSection.MAIN),
     THEME(SettingsRailGroup.LAUNCHER, R.string.settings_main_theme_title, SettingsSection.THEME),
+    PRESENTATION(
+        SettingsRailGroup.LAUNCHER,
+        R.string.settings_main_presentation_title,
+        SettingsSection.PRESENTATION_PAGES
+    ),
     INTERFACE(SettingsRailGroup.LAUNCHER, R.string.settings_main_interface_title, SettingsSection.INTERFACE),
     CONTROLLER(SettingsRailGroup.LAUNCHER, R.string.settings_main_controller_title, SettingsSection.CONTROLLER),
     NAVIGATION(SettingsRailGroup.LAUNCHER, R.string.settings_main_navigation_title, SettingsSection.NAVIGATION),

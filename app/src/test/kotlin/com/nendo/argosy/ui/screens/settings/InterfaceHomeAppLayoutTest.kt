@@ -41,25 +41,21 @@ class InterfaceHomeAppLayoutTest {
     }
 
     @Test
-    fun `the home app row sits in the screens group after the lock screen rows`() {
-        val lockScreenArt = declaredIndex("lockScreenArt")
-        assertEquals(lockScreenArt + 1, declaredIndex("lockScreenStyle"))
-        assertEquals(lockScreenArt + 2, declaredIndex("homeApp"))
-        listOf("lockScreenArt", "homeApp", "homeAppLocked").forEach { key ->
-            assertEquals("screensHeader", interfaceSettings.headingAbove(key))
+    fun `the home app group holds the home app, lock screen and keyboard rows in order`() {
+        val keys = listOf("homeApp", "homeAppLocked", "lockScreenArt", "lockScreenStyle", "argosyKeyboard")
+
+        keys.forEachIndexed { index, key ->
+            assertEquals(key, declaredIndex("homeApp") + index, declaredIndex(key))
+            assertEquals(key, "homeAppHeader", interfaceSettings.headingAbove(key))
         }
     }
 
     @Test
-    fun `the keyboard rows follow the home app rows and show by keyboard status`() {
+    fun `the argosy keyboard row shows by status, and the size row always shows under general`() {
         fun state(isHome: Boolean, status: ArgosyKeyboardStatus) = SettingsUiState(
             display = DisplayState(isDefaultHome = isHome),
             argosyKeyboard = ArgosyKeyboardSettingsState(status = status)
         )
-
-        val homeAppLocked = declaredIndex("homeAppLocked")
-        assertEquals(homeAppLocked + 1, declaredIndex("argosyKeyboard"))
-        assertEquals(homeAppLocked + 2, declaredIndex("keyboardSize"))
 
         assertFalse(shows("argosyKeyboard", state(true, ArgosyKeyboardStatus.UNAVAILABLE)))
         assertFalse(shows("argosyKeyboard", state(false, ArgosyKeyboardStatus.OFF)))
@@ -72,9 +68,8 @@ class InterfaceHomeAppLayoutTest {
             }
         }
 
-        val enabled = interfaceSettings.focusableKeys(state(true, ArgosyKeyboardStatus.ENABLED))
-        assertTrue("argosyKeyboard" in enabled)
-        assertEquals("keyboardSize", enabled[enabled.indexOf("argosyKeyboard") + 1])
+        assertEquals("generalHeader", interfaceSettings.headingAbove("keyboardSize"))
+        assertTrue("argosyKeyboard" in interfaceSettings.focusableKeys(state(true, ArgosyKeyboardStatus.ENABLED)))
     }
 
     @Test

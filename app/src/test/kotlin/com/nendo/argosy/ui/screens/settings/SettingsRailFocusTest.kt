@@ -65,20 +65,22 @@ class SettingsRailFocusTest {
     }
 
     @Test
-    fun `controller, navigation and shortcuts sit together between interface and audio`() {
-        val entries = settingsRailEntries(SettingsUiState())
-        val first = entries.indexOf(SettingsRailEntry.INTERFACE)
-
+    fun `the launcher group runs from theme and presentation to displays`() {
         assertEquals(
             listOf(
+                SettingsRailEntry.THEME,
+                SettingsRailEntry.PRESENTATION,
                 SettingsRailEntry.INTERFACE,
                 SettingsRailEntry.CONTROLLER,
                 SettingsRailEntry.NAVIGATION,
                 SettingsRailEntry.SHORTCUTS,
-                SettingsRailEntry.AUDIO
+                SettingsRailEntry.AUDIO,
+                SettingsRailEntry.DISPLAYS
             ),
-            entries.subList(first, first + 5)
+            settingsRailEntries(SettingsUiState()).filter { it.group == SettingsRailGroup.LAUNCHER }
         )
+        assertEquals(SettingsRailEntry.PRESENTATION, settingsRailEntryFor(SettingsSection.PRESENTATION_PAGES))
+        assertNull(settingsRailEntryFor(SettingsSection.PRESENTATION))
         assertEquals(SettingsRailEntry.CONTROLLER, settingsRailEntryFor(SettingsSection.CONTROLLER))
         assertEquals(SettingsRailEntry.NAVIGATION, settingsRailEntryFor(SettingsSection.NAVIGATION))
         assertEquals(SettingsRailEntry.SHORTCUTS, settingsRailEntryFor(SettingsSection.SHORTCUTS))
@@ -101,10 +103,10 @@ class SettingsRailFocusTest {
         val vm = viewModelOn(state)
 
         assertEquals(InputResult.HANDLED, routeRailStep(vm, 1, nowMs = 1_000))
-        assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
+        assertEquals(SettingsSection.PRESENTATION_PAGES, state.value.currentSection)
 
         routeRailStep(vm, 1, nowMs = 1_200)
-        assertEquals(SettingsSection.CONTROLLER, state.value.currentSection)
+        assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
         assertTrue(state.value.railFocused)
         assertFalse(state.value.railAhead)
     }
@@ -117,13 +119,13 @@ class SettingsRailFocusTest {
         routeRailStep(vm, 1, nowMs = 1_000)
         routeRailStep(vm, 1, nowMs = 1_100)
 
-        assertEquals(SettingsRailEntry.CONTROLLER, state.value.railEntry)
-        assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
+        assertEquals(SettingsRailEntry.INTERFACE, state.value.railEntry)
+        assertEquals(SettingsSection.PRESENTATION_PAGES, state.value.currentSection)
         assertTrue(state.value.railAhead)
 
         routeRailSettle(vm)
 
-        assertEquals(SettingsSection.CONTROLLER, state.value.currentSection)
+        assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
         assertEquals(0, state.value.focusedIndex)
         assertTrue(state.value.railFocused)
         assertFalse(state.value.railAhead)
@@ -138,7 +140,7 @@ class SettingsRailFocusTest {
         routeRailStep(vm, 1, nowMs = 1_100)
         routeRailEnterRows(vm)
 
-        assertEquals(SettingsSection.CONTROLLER, state.value.currentSection)
+        assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
         assertFalse(state.value.railFocused)
     }
 
@@ -192,7 +194,7 @@ class SettingsRailFocusTest {
 
     @Test
     fun `a sub-section keeps focus off the rail until it is popped`() {
-        val sub = rows(SettingsSection.INTERFACE, focus = 7).pushedSection(SettingsSection.BOX_ART)
+        val sub = rows(SettingsSection.PRESENTATION_PAGES, focus = 2).pushedSection(SettingsSection.BOX_ART)
 
         assertFalse(sub.isRailRoot)
         assertFalse(sub.railReturned().railFocused)
@@ -270,7 +272,7 @@ class SettingsRailFocusTest {
     fun `section stepping moves the rail from the rail and from top-level rows only`() {
         assertTrue(stepsRail(SettingsUiState()))
         assertTrue(stepsRail(rows(SettingsSection.THEME)))
-        assertFalse(stepsRail(rows(SettingsSection.INTERFACE).pushedSection(SettingsSection.BOX_ART)))
+        assertFalse(stepsRail(rows(SettingsSection.PRESENTATION_PAGES).pushedSection(SettingsSection.BOX_ART)))
         assertFalse(stepsRail(rows(SettingsSection.NETWORK_BLUETOOTH)))
         assertTrue(stepsRail(rows(SettingsSection.NETWORK_BLUETOOTH).copy(railFocused = true)))
     }

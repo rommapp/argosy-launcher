@@ -10,6 +10,7 @@
 
     <string name="settings_main_theme_title">主題</string>
     <string name="settings_main_theme_subtitle">色彩、背景、字型</string>
+    <string name="settings_main_presentation_title">展示</string>
     <string name="settings_main_interface_title">介面</string>
     <string name="settings_main_interface_subtitle">格線密度、縮放、主畫面</string>
     <string name="settings_main_controller_title">控制器</string>
@@ -357,6 +358,7 @@
     <string name="settings_navigation_system_screenshot_subtitle">先按住前面的按鍵，再按最後一個。在任何應用程式中都可用</string>
     <string name="settings_navigation_system_combo_capture_prompt">依序按住 2 或 3 個按鍵...</string>
 
+    <string name="settings_displays_section_screen">螢幕</string>
     <string name="settings_displays_section_screen_safety">螢幕保護</string>
     <string name="settings_displays_section_displays">顯示器</string>
 
@@ -424,12 +426,11 @@
     <string name="settings_launch_targets_use_default_screen">使用預設（螢幕 %1$d）</string>
     <string name="settings_launch_targets_option_role">%1$s（螢幕 %2$d）</string>
     <string name="settings_launch_targets_option_screen">螢幕 %1$d（%2$s）</string>
-    <string name="settings_interface_presentation_title">展示</string>
-    <string name="settings_interface_presentation_subtitle">另一片螢幕如何展示選取的遊戲</string>
+    <string name="settings_displays_second_screen_title">第二螢幕</string>
+    <string name="settings_displays_second_screen_subtitle">另一片螢幕如何展示選取的遊戲</string>
     <string name="settings_interface_section_general">一般</string>
-    <string name="settings_interface_section_screens">螢幕</string>
+    <string name="settings_interface_section_home_app">主畫面應用程式</string>
     <string name="settings_interface_section_status_bar">狀態列</string>
-    <string name="settings_interface_section_recaps">回顧</string>
     <string name="settings_presentation_layout_title">版面</string>
     <string name="settings_presentation_layout_cinematic">影院</string>
     <string name="settings_presentation_layout_logo">僅標誌</string>
@@ -2873,6 +2874,8 @@
     <string name="settings_search_label_about_changelog">更新日誌</string>
     <string name="settings_search_crumb_home_screen">主畫面</string>
     <string name="settings_search_crumb_presentation">展示</string>
+    <string name="settings_search_crumb_second_screen">第二螢幕</string>
+    <string name="settings_search_keywords_presentation">展示</string>
     <string name="settings_search_crumb_library_view">收藏庫</string>
     <string name="settings_search_crumb_controller">控制器</string>
     <string name="settings_search_crumb_navigation">導覽</string>

@@ -29,7 +29,11 @@
     <string name="settings_main_theme_title">Theme</string>
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_main_theme_subtitle">Colors, backdrop, fonts</string>
-    <!-- Row opening the settings for how the launcher's screens are laid out. Noun. -->
+    <!-- Row opening the page that leads to the Home Screen, Library and Box Art settings. Noun: how
+         games are presented, not a slideshow or a talk. -->
+    <string name="settings_main_presentation_title">Presentation</string>
+    <!-- Row opening the app-wide settings: language, scale, home app, status bar, notifications.
+         Noun. -->
     <string name="settings_main_interface_title">Interface</string>
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_main_interface_subtitle">Grid density, scale, home screen</string>
@@ -824,6 +828,9 @@
 
     <!-- ===== Displays section ===== -->
 
+    <!-- Heading over the rows about how Argosy fits the screen: orientation, controller grip and
+         Android's own bars. Noun. -->
+    <string name="settings_displays_section_screen">Screen</string>
     <!-- Heading over the rows that protect the screen from a still image being burned into
          it. Noun phrase. -->
     <string name="settings_displays_section_screen_safety">Screen Safety</string>
@@ -977,16 +984,14 @@
          now. -->
     <string name="settings_launch_targets_option_screen">Screen %1$d (%2$s)</string>
     <!-- Row opening the settings for how the second screen draws the game focused on the first. -->
-    <string name="settings_interface_presentation_title">Presentation</string>
+    <string name="settings_displays_second_screen_title">Second Screen</string>
     <!-- Second line of that row. -->
-    <string name="settings_interface_presentation_subtitle">How the other screen shows the focused game</string>
-    <!-- Section headers on the Interface settings screen: app-wide options, the screens that can be
-         customised, and the items shown in the top status bar. -->
+    <string name="settings_displays_second_screen_subtitle">How the other screen shows the focused game</string>
+    <!-- Section headers on the Interface settings screen: app-wide options, the options that come with
+         using Argosy as Android's home app, and the items shown in the top status bar. -->
     <string name="settings_interface_section_general">General</string>
-    <string name="settings_interface_section_screens">Screens</string>
+    <string name="settings_interface_section_home_app">Home App</string>
     <string name="settings_interface_section_status_bar">Status Bar</string>
-    <!-- Group heading for the settings that show a summary of past play. Noun, plural. -->
-    <string name="settings_interface_section_recaps">Recaps</string>
     <!-- Group heading for the settings of the stats overlay drawn over a running game. Noun phrase. -->
     <string name="settings_interface_section_overlay">Overlay</string>
 
@@ -996,7 +1001,7 @@
          shows the art and the game's name alone. -->
     <string name="settings_presentation_layout_cinematic">Cinematic</string>
     <string name="settings_presentation_layout_logo">Logo Only</string>
-    <!-- Section headers in the presentation settings. -->
+    <!-- Section headers in the second screen settings. -->
     <string name="settings_presentation_section_background">Background</string>
     <string name="settings_presentation_section_artwork">Artwork</string>
     <string name="settings_presentation_section_stats">Stats</string>
@@ -4019,7 +4024,7 @@
     <!-- Row in that panel. Noun phrase: how much of the screen bottom is kept clear. -->
     <string name="settings_grip_modal_reserved_height_title">Reserved Height</string>
 
-    <!-- ===== Library view section (Settings > Interface > Library) ===== -->
+    <!-- ===== Library view section (Settings > Presentation > Library) ===== -->
 
     <!-- Heading over the rows that decide how the library grid is drawn. Noun. -->
     <string name="settings_library_section_layout">Layout</string>
@@ -6062,8 +6067,12 @@
     <string name="settings_search_label_privileged_access" translatable="false">Magisk / Shizuku</string>
     <!-- Path step above a search result, naming the home screen layout settings screen. -->
     <string name="settings_search_crumb_home_screen">Home Screen</string>
-    <!-- Path step above a search result, naming the second-screen game presentation settings screen. Noun. -->
+    <!-- Path step above a search result, naming the page that leads to the Home Screen, Library and Box Art settings. Noun. -->
     <string name="settings_search_crumb_presentation">Presentation</string>
+    <!-- Path step above a search result, naming the settings screen for how the second screen draws the focused game. Noun phrase. -->
+    <string name="settings_search_crumb_second_screen">Second Screen</string>
+    <!-- Never shown. Finds the Home Screen, Library and Box Art rows by the name of their page, and the Second Screen row by its old name. List both names if they differ. -->
+    <string name="settings_search_keywords_presentation">Presentation</string>
     <!-- Path step above a search result, naming the game library view settings screen. Noun. -->
     <string name="settings_search_crumb_library_view">Library</string>
     <!-- Path step above a search result, naming the settings screen for the gamepad in use. Noun. -->

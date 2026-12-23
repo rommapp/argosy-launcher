@@ -1,12 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
-import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Gamepad
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Image
-import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +16,6 @@ import com.nendo.argosy.data.preferences.AppLanguage
 import com.nendo.argosy.data.preferences.FilePickerMode
 import com.nendo.argosy.data.preferences.LockScreenStyle
 import com.nendo.argosy.data.preferences.NoticeCorner
-import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.SystemKeyboardSize
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.ArgosyPermission
@@ -32,7 +25,6 @@ import com.nendo.argosy.ui.components.ActionPreference
 import com.nendo.argosy.ui.components.InfoPreference
 import com.nendo.argosy.ui.components.PowerMeter
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
@@ -44,50 +36,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.screens.settings.menu.resourceLabel
 import com.nendo.argosy.ui.screens.settings.routeCycleAppLanguage
 import com.nendo.argosy.ui.screens.settings.routeSetAppLanguage
-import kotlinx.coroutines.CoroutineScope
-
-internal val interfaceControllerGripRow = SettingsRow.Link(
-    key = "controllerGrip",
-    labelRes = R.string.settings_interface_controller_grip_title,
-    icon = Icons.Outlined.Gamepad,
-    open = { it.navigateToControllerGrip() },
-    subtitle = { stringResource(R.string.settings_interface_controller_grip_subtitle) }
-)
-
-internal val interfaceHomeScreenRow = SettingsRow.Link(
-    key = "homeScreen",
-    labelRes = R.string.settings_interface_home_screen_title,
-    icon = Icons.Outlined.Home,
-    open = { it.navigateToHomeScreen() },
-    subtitle = { stringResource(R.string.settings_interface_home_screen_subtitle) }
-)
-
-internal val interfaceLibraryViewRow = SettingsRow.Link(
-    key = "libraryView",
-    labelRes = R.string.settings_interface_library_view_title,
-    icon = Icons.Outlined.GridView,
-    open = { it.navigateToLibraryView() },
-    subtitle = { stringResource(R.string.settings_interface_library_view_subtitle) }
-)
-
-internal val interfaceBoxArtRow = SettingsRow.Link(
-    key = "boxArt",
-    labelRes = R.string.settings_interface_box_art_title,
-    icon = Icons.Outlined.Image,
-    open = { it.navigateToBoxArt() },
-    subtitle = { stringResource(R.string.settings_interface_box_art_subtitle) }
-)
-
-internal val interfacePresentationRow = SettingsRow.Link(
-    key = "presentation",
-    labelRes = R.string.settings_interface_presentation_title,
-    icon = Icons.Outlined.Slideshow,
-    open = { it.navigateToPresentation() },
-    subtitle = { stringResource(R.string.settings_interface_presentation_subtitle) },
-    visibleWhen = {
-        it.display.dualScreenEnabled && it.display.hasSecondaryDisplay && !it.display.secondaryDisplayUnsupported
-    }
-)
 
 internal val interfaceOverlayEditorRow = SettingsRow.Link(
     key = "overlayEditor",
@@ -100,9 +48,8 @@ internal val interfaceOverlayEditorRow = SettingsRow.Link(
 internal val interfaceSettings = SettingsSectionList(
     groups = listOf(
         generalGroup(),
-        screensGroup(),
+        homeAppGroup(),
         statusBarGroup(),
-        recapsGroup(),
         notificationsGroup(),
         overlayGroup()
     )
@@ -141,13 +88,6 @@ private fun generalGroup() = SettingsGroup(
             step = ::routeCycleAppLanguage,
             select = { vm, language -> routeSetAppLanguage(vm, language.tag) }
         ),
-        displaySwitch(
-            key = "reducedMotion",
-            labelRes = R.string.settings_interface_reduced_motion,
-            subtitleRes = R.string.settings_interface_reduced_motion_subtitle,
-            isOn = { it.reduceAnimations },
-            change = DisplaySettingsDelegate::setReduceAnimations
-        ),
         SettingsRow.ListChoice(
             key = "uiScale",
             labelRes = R.string.settings_interface_ui_scale_title,
@@ -157,30 +97,22 @@ private fun generalGroup() = SettingsGroup(
             step = { vm, places -> vm.displayDelegate.cycleUiScaleStep(vm.viewModelScope, places) },
             select = { vm, scale -> vm.displayDelegate.setUiScaleStep(vm.viewModelScope, scale) }
         ),
-        displaySwitch(
-            key = "hideSystemNavigationBar",
-            labelRes = R.string.settings_interface_hide_system_nav_bar_title,
-            subtitleRes = R.string.settings_interface_hide_system_nav_bar_subtitle,
-            isOn = { it.hideSystemNavigationBar },
-            change = DisplaySettingsDelegate::setHideSystemNavigationBar
-        ),
-        displaySwitch(
-            key = "hideSystemStatusBar",
-            labelRes = R.string.settings_interface_hide_system_status_bar_title,
-            subtitleRes = R.string.settings_interface_hide_system_status_bar_subtitle,
-            isOn = { it.hideSystemStatusBar },
-            change = DisplaySettingsDelegate::setHideSystemStatusBar
-        ),
-        interfaceControllerGripRow,
         SettingsRow.ListChoice(
-            key = "screenOrientation",
-            labelRes = R.string.settings_interface_screen_orientation_title,
-            options = { ScreenOrientationMode.entries },
-            optionLabel = resourceLabel(::screenOrientationLabelRes),
-            current = { it.display.screenOrientation },
-            step = { vm, places -> vm.displayDelegate.cycleScreenOrientation(vm.viewModelScope, places) },
-            select = { vm, mode -> vm.displayDelegate.setScreenOrientation(vm.viewModelScope, mode) },
-            subtitle = { stringResource(R.string.settings_interface_screen_orientation_subtitle) }
+            key = "keyboardSize",
+            labelRes = R.string.settings_interface_keyboard_size_title,
+            options = { SystemKeyboardSize.entries },
+            optionLabel = resourceLabel(::systemKeyboardSizeLabelRes),
+            current = { it.argosyKeyboard.size },
+            step = { vm, places -> vm.argosyKeyboardDelegate.cycleSize(vm.viewModelScope, places) },
+            select = { vm, size -> vm.argosyKeyboardDelegate.setSize(vm.viewModelScope, size) },
+            subtitle = { stringResource(R.string.settings_interface_keyboard_size_subtitle) }
+        ),
+        displaySwitch(
+            key = "reducedMotion",
+            labelRes = R.string.settings_interface_reduced_motion,
+            subtitleRes = R.string.settings_interface_reduced_motion_subtitle,
+            isOn = { it.reduceAnimations },
+            change = DisplaySettingsDelegate::setReduceAnimations
         ),
         SettingsRow.ListChoice(
             key = "filePicker",
@@ -195,14 +127,26 @@ private fun generalGroup() = SettingsGroup(
     )
 )
 
-private fun screensGroup() = SettingsGroup(
-    key = "screens",
-    titleRes = R.string.settings_interface_section_screens,
+private fun homeAppGroup() = SettingsGroup(
+    key = "homeApp",
+    titleRes = R.string.settings_interface_section_home_app,
     items = listOf(
-        interfaceHomeScreenRow,
-        interfaceLibraryViewRow,
-        interfaceBoxArtRow,
-        interfacePresentationRow,
+        displaySwitch(
+            key = "homeApp",
+            labelRes = R.string.settings_interface_home_app_title,
+            subtitleRes = R.string.settings_interface_home_app_subtitle,
+            isOn = { it.homeAppAvailable },
+            change = DisplaySettingsDelegate::setHomeAppAvailable,
+            visibleWhen = { !it.isDefaultHome }
+        ),
+        SettingsItem.Display(key = "homeAppLocked", visibleWhen = { it.display.isDefaultHome }) {
+            InfoPreference(
+                title = stringResource(R.string.settings_interface_home_app_title),
+                value = stringResource(R.string.settings_interface_home_app_locked_value),
+                subtitle = stringResource(R.string.settings_interface_home_app_locked_subtitle),
+                isFocused = false
+            )
+        },
         displaySwitch(
             key = "lockScreenArt",
             labelRes = R.string.settings_interface_lock_screen_art_title,
@@ -225,33 +169,7 @@ private fun screensGroup() = SettingsGroup(
             },
             visibleWhen = ::drawsLockScreen
         ),
-        displaySwitch(
-            key = "homeApp",
-            labelRes = R.string.settings_interface_home_app_title,
-            subtitleRes = R.string.settings_interface_home_app_subtitle,
-            isOn = { it.homeAppAvailable },
-            change = DisplaySettingsDelegate::setHomeAppAvailable,
-            visibleWhen = { !it.isDefaultHome }
-        ),
-        SettingsItem.Display(key = "homeAppLocked", visibleWhen = { it.display.isDefaultHome }) {
-            InfoPreference(
-                title = stringResource(R.string.settings_interface_home_app_title),
-                value = stringResource(R.string.settings_interface_home_app_locked_value),
-                subtitle = stringResource(R.string.settings_interface_home_app_locked_subtitle),
-                isFocused = false
-            )
-        },
-        argosyKeyboardRow(),
-        SettingsRow.ListChoice(
-            key = "keyboardSize",
-            labelRes = R.string.settings_interface_keyboard_size_title,
-            options = { SystemKeyboardSize.entries },
-            optionLabel = resourceLabel(::systemKeyboardSizeLabelRes),
-            current = { it.argosyKeyboard.size },
-            step = { vm, places -> vm.argosyKeyboardDelegate.cycleSize(vm.viewModelScope, places) },
-            select = { vm, size -> vm.argosyKeyboardDelegate.setSize(vm.viewModelScope, size) },
-            subtitle = { stringResource(R.string.settings_interface_keyboard_size_subtitle) }
-        )
+        argosyKeyboardRow()
     )
 )
 
@@ -283,27 +201,6 @@ private fun statusBarGroup() = SettingsGroup(
             subtitleRes = R.string.settings_interface_compact_status_bar_subtitle,
             isOn = { it.compactStatusBar },
             change = DisplaySettingsDelegate::setCompactStatusBar
-        )
-    )
-)
-
-private fun recapsGroup() = SettingsGroup(
-    key = "recaps",
-    titleRes = R.string.settings_interface_section_recaps,
-    items = listOf(
-        displaySwitch(
-            key = "preLaunchRecaps",
-            labelRes = R.string.settings_interface_pre_launch_recaps_title,
-            subtitleRes = R.string.settings_interface_pre_launch_recaps_subtitle,
-            isOn = { it.preLaunchRecaps },
-            change = DisplaySettingsDelegate::setPreLaunchRecaps
-        ),
-        displaySwitch(
-            key = "monthlyRecap",
-            labelRes = R.string.settings_interface_monthly_recap_title,
-            subtitleRes = R.string.settings_interface_monthly_recap_subtitle,
-            isOn = { it.monthlyRecap },
-            change = DisplaySettingsDelegate::setMonthlyRecap
         )
     )
 )
@@ -357,6 +254,20 @@ private fun notificationsGroup() = SettingsGroup(
             isOn = { it.notifyControllers },
             change = DisplaySettingsDelegate::setNotifyControllers,
             visibleWhen = { it.notificationsEnabled }
+        ),
+        displaySwitch(
+            key = "preLaunchRecaps",
+            labelRes = R.string.settings_interface_pre_launch_recaps_title,
+            subtitleRes = R.string.settings_interface_pre_launch_recaps_subtitle,
+            isOn = { it.preLaunchRecaps },
+            change = DisplaySettingsDelegate::setPreLaunchRecaps
+        ),
+        displaySwitch(
+            key = "monthlyRecap",
+            labelRes = R.string.settings_interface_monthly_recap_title,
+            subtitleRes = R.string.settings_interface_monthly_recap_subtitle,
+            isOn = { it.monthlyRecap },
+            change = DisplaySettingsDelegate::setMonthlyRecap
         )
     )
 )
@@ -381,23 +292,6 @@ private fun drawsLockScreen(state: SettingsUiState): Boolean {
     return ArgosyPermission.LIVE_WALLPAPER in permissions.relevant &&
         permissions.isGranted(ArgosyPermission.LIVE_WALLPAPER)
 }
-
-private fun displaySwitch(
-    key: String,
-    @StringRes labelRes: Int,
-    isOn: (DisplayState) -> Boolean,
-    change: (DisplaySettingsDelegate, CoroutineScope, Boolean) -> Unit,
-    @StringRes subtitleRes: Int? = null,
-    visibleWhen: (DisplayState) -> Boolean = { true }
-) = SettingsRow.Toggle(
-    key = key,
-    labelRes = labelRes,
-    isOn = { isOn(it.display) },
-    change = { vm, on -> change(vm.displayDelegate, vm.viewModelScope, on) },
-    subtitle = { subtitleRes?.let { stringResource(it) } },
-    confirmResult = { InputResult.HANDLED },
-    visibleWhen = { visibleWhen(it.display) }
-)
 
 private fun argosyKeyboardRow() = SettingsRow.Custom(
     key = "argosyKeyboard",

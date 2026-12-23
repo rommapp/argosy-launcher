@@ -6,7 +6,6 @@ import com.nendo.argosy.data.preferences.AppLanguage
 import com.nendo.argosy.data.preferences.FilePickerMode
 import com.nendo.argosy.data.preferences.LockScreenStyle
 import com.nendo.argosy.data.preferences.NoticeCorner
-import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.SystemKeyboardSize
 import com.nendo.argosy.ime.ArgosyKeyboardStatus
 import com.nendo.argosy.ui.components.PowerUse
@@ -23,13 +22,6 @@ internal fun languageLabelRes(language: AppLanguage): Int = when (language) {
     AppLanguage.RUSSIAN -> R.string.settings_main_language_name_ru
     AppLanguage.HINDI -> R.string.settings_main_language_name_hi
     AppLanguage.PORTUGUESE_BRAZIL -> R.string.settings_main_language_name_pt_br
-}
-
-@StringRes
-internal fun screenOrientationLabelRes(mode: ScreenOrientationMode): Int = when (mode) {
-    ScreenOrientationMode.AUTO -> R.string.settings_interface_screen_orientation_auto
-    ScreenOrientationMode.LANDSCAPE -> R.string.settings_interface_screen_orientation_landscape
-    ScreenOrientationMode.PORTRAIT -> R.string.settings_interface_screen_orientation_portrait
 }
 
 @StringRes

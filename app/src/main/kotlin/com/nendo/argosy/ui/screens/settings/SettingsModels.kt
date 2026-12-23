@@ -132,6 +132,7 @@ enum class SettingsSection {
     THEME_MUSIC,
     THEME_FONTS,
     THEME_BACKDROP,
+    PRESENTATION_PAGES,
     INTERFACE,
     BOX_ART,
     CONTROLLER_GRIP,

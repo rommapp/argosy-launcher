@@ -114,6 +114,7 @@
     <string name="settings_shell_header_game_buttons">手柄按键</string>
     <string name="settings_shell_header_home_screen">主屏幕</string>
     <string name="settings_shell_header_presentation">展示</string>
+    <string name="settings_shell_header_second_screen">第二屏幕</string>
     <string name="settings_shell_header_library_view">库</string>
     <string name="settings_shell_header_displays">显示屏</string>
     <string name="settings_shell_header_screens">屏幕布局</string>

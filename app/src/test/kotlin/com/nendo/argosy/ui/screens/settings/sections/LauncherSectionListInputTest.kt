@@ -54,7 +54,7 @@ class LauncherSectionListInputTest {
         controllerGripSettings,
         key,
         SettingsUiState(display = DisplayState(gripReserveMode = mode, gripReservePercent = 20)),
-        parent = SettingsSection.INTERFACE
+        parent = SettingsSection.DISPLAYS
     )
 
     private fun library(
@@ -66,7 +66,7 @@ class LauncherSectionListInputTest {
         librarySettings,
         key,
         SettingsUiState(display = display, emulators = EmulatorState(platforms = platforms)),
-        parent = SettingsSection.INTERFACE
+        parent = SettingsSection.PRESENTATION_PAGES
     )
 
     @Test

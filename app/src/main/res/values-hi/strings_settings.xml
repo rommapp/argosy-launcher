@@ -13,6 +13,7 @@
 
     <string name="settings_main_theme_title">थीम</string>
     <string name="settings_main_theme_subtitle">रंग, बैकड्रॉप, फ़ॉन्ट</string>
+    <string name="settings_main_presentation_title">प्रस्तुति</string>
     <string name="settings_main_interface_title">इंटरफ़ेस</string>
     <string name="settings_main_interface_subtitle">ग्रिड डेंसिटी, स्केल, होम स्क्रीन</string>
     <string name="settings_main_controller_title">कंट्रोलर</string>
@@ -372,6 +373,7 @@
 
     <!-- ===== Displays section ===== -->
 
+    <string name="settings_displays_section_screen">स्क्रीन</string>
     <string name="settings_displays_section_screen_safety">स्क्रीन सुरक्षा</string>
     <string name="settings_displays_section_displays">डिस्प्ले</string>
 
@@ -442,12 +444,11 @@
     <string name="settings_launch_targets_use_default_screen">डिफ़ॉल्ट उपयोग करें (स्क्रीन %1$d)</string>
     <string name="settings_launch_targets_option_role">%1$s (स्क्रीन %2$d)</string>
     <string name="settings_launch_targets_option_screen">स्क्रीन %1$d (%2$s)</string>
-    <string name="settings_interface_presentation_title">प्रस्तुति</string>
-    <string name="settings_interface_presentation_subtitle">दूसरी स्क्रीन चुने गए गेम को कैसे दिखाए</string>
+    <string name="settings_displays_second_screen_title">दूसरी स्क्रीन</string>
+    <string name="settings_displays_second_screen_subtitle">दूसरी स्क्रीन चुने गए गेम को कैसे दिखाए</string>
     <string name="settings_interface_section_general">सामान्य</string>
-    <string name="settings_interface_section_screens">स्क्रीन</string>
+    <string name="settings_interface_section_home_app">होम ऐप</string>
     <string name="settings_interface_section_status_bar">स्टेटस बार</string>
-    <string name="settings_interface_section_recaps">रीकैप</string>
     <string name="settings_presentation_layout_title">लेआउट</string>
     <string name="settings_presentation_layout_cinematic">सिनेमैटिक</string>
     <string name="settings_presentation_layout_logo">केवल लोगो</string>
@@ -2087,7 +2088,7 @@
     <string name="settings_grip_modal_controllers_title">कंट्रोलर</string>
     <string name="settings_grip_modal_reserved_height_title">आरक्षित ऊँचाई</string>
 
-    <!-- ===== Library view section (Settings > Interface > Library) ===== -->
+    <!-- ===== Library view section (Settings > Presentation > Library) ===== -->
 
     <string name="settings_library_section_layout">लेआउट</string>
     <string name="settings_library_section_defaults">डिफ़ॉल्ट</string>
@@ -3124,6 +3125,8 @@
     <string name="settings_search_label_about_changelog">चेंजलॉग</string>
     <string name="settings_search_crumb_home_screen">होम स्क्रीन</string>
     <string name="settings_search_crumb_presentation">प्रस्तुति</string>
+    <string name="settings_search_crumb_second_screen">दूसरी स्क्रीन</string>
+    <string name="settings_search_keywords_presentation">प्रस्तुति</string>
     <string name="settings_search_crumb_library_view">लाइब्रेरी</string>
     <string name="settings_search_crumb_controller">कंट्रोलर</string>
     <string name="settings_search_crumb_navigation">नेविगेशन</string>

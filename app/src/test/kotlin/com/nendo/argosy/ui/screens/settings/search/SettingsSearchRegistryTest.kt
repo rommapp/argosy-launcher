@@ -20,9 +20,16 @@ import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.ServerState
 import com.nendo.argosy.ui.screens.settings.sections.RAItem
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
+import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
+import com.nendo.argosy.ui.screens.settings.sections.focusIndexOfKey
+import com.nendo.argosy.ui.screens.settings.sections.presentationPagesSettings
 import com.nendo.argosy.ui.screens.settings.sections.raLayout
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import io.mockk.verifyOrder
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -112,6 +119,80 @@ class SettingsSearchRegistryTest {
             (settingsSearchSource(section) as SettingsSearchSource.Rows<*, *>).open(vm)
             verify(exactly = 1) { vm.navigateToSection(section) }
         }
+    }
+
+    private val dualScreen = SettingsUiState(display = DisplayState(dualScreenEnabled = true, hasSecondaryDisplay = true))
+
+    @Test
+    fun `the presentation and second screen pages show their new paths and open under them`() {
+        class Moved(
+            val section: SettingsSection,
+            val parent: SettingsSection,
+            val rows: SettingsSectionList,
+            val rowKey: String,
+            val crumbs: List<Int>,
+            val open: (SettingsViewModel) -> Unit
+        )
+        val presentation = R.string.settings_search_crumb_presentation
+        val displays = R.string.settings_search_crumb_displays
+
+        listOf(
+            Moved(
+                SettingsSection.HOME_SCREEN, SettingsSection.PRESENTATION_PAGES, presentationPagesSettings, "homeScreen",
+                listOf(presentation, R.string.settings_search_crumb_home_screen)
+            ) { it.navigateToHomeScreen() },
+            Moved(
+                SettingsSection.LIBRARY_VIEW, SettingsSection.PRESENTATION_PAGES, presentationPagesSettings, "libraryView",
+                listOf(presentation, R.string.settings_search_crumb_library_view)
+            ) { it.navigateToLibraryView() },
+            Moved(
+                SettingsSection.BOX_ART, SettingsSection.PRESENTATION_PAGES, presentationPagesSettings, "boxArt",
+                listOf(presentation, R.string.settings_search_crumb_box_art)
+            ) { it.navigateToBoxArt() },
+            Moved(
+                SettingsSection.CONTROLLER_GRIP, SettingsSection.DISPLAYS, displaysSettings, "controllerGrip",
+                listOf(displays, R.string.settings_search_crumb_controller_grip)
+            ) { it.navigateToControllerGrip() },
+            Moved(
+                SettingsSection.PRESENTATION, SettingsSection.DISPLAYS, displaysSettings, "presentation",
+                listOf(displays, R.string.settings_search_crumb_second_screen)
+            ) { it.navigateToPresentation() }
+        ).forEach { moved ->
+            val source = settingsSearchSource(moved.section) as SettingsSearchSource.Rows<*, *>
+            assertEquals(moved.crumbs, source.path)
+
+            val vm = mockk<SettingsViewModel>(relaxed = true)
+            every { vm.uiState } returns MutableStateFlow(dualScreen)
+            source.open(vm)
+            verifyOrder {
+                vm.navigateToSection(moved.parent)
+                vm.setFocusIndex(moved.rows.focusIndexOfKey(moved.rowKey, dualScreen))
+                moved.open(vm)
+            }
+        }
+    }
+
+    @Test
+    fun `rows moved off the interface page are found under displays`() {
+        val index = buildSettingsSearchIndex(SettingsUiState())
+
+        listOf("screenOrientation", "controllerGrip", "hideSystemNavigationBar", "hideSystemStatusBar").forEach { key ->
+            val entry = index.single { (it.target as? SettingsSearchTarget.Row)?.key == key }
+            assertEquals(SettingsSearchTarget.Row(SettingsSection.DISPLAYS, key), entry.target)
+            assertEquals(listOf(DisplayText.Res(R.string.settings_search_crumb_displays)), entry.path)
+        }
+    }
+
+    @Test
+    fun `presentation finds its three pages, and the second screen page while it can be opened`() {
+        fun found(state: SettingsUiState) = buildSettingsSearchIndex(state)
+            .filter { (it.keywords as? DisplayText.Res)?.resId == R.string.settings_search_keywords_presentation }
+            .map { it.target }
+        val pages = listOf("homeScreen", "libraryView", "boxArt")
+            .map { SettingsSearchTarget.Row(SettingsSection.PRESENTATION_PAGES, it) }
+
+        assertEquals(pages, found(SettingsUiState()))
+        assertEquals(pages + SettingsSearchTarget.Row(SettingsSection.DISPLAYS, "presentation"), found(dualScreen))
     }
 
     @Test

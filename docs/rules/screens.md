@@ -24,6 +24,12 @@ has no touch at all.
 7. Players can swap buttons, so never write a button letter in text. Draw `InputGlyph`. Say "gamepad",
    not "game buttons".
 
+## Background
+
+The backdrop the player picked in Theme is the default background of every screen. A screen covers it only
+when it has something of its own that has to be there, such as a game's art on game details. Don't paint a
+plain color over it.
+
 ## Popups
 
 What's inside a popup decides which kind it is. Set the `OverlayTier`, and `Overlay` picks the container.

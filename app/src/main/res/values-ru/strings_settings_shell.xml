@@ -131,7 +131,9 @@
     <string name="settings_shell_header_displays">ЭКРАНЫ</string>
     <string name="settings_shell_header_screens">РАСПОЛОЖЕНИЕ ЭКРАНОВ</string>
     <string name="settings_shell_header_ambient_led">УПРАВЛЕНИЕ LED</string>
+    <string name="settings_shell_header_controller">КОНТРОЛЛЕР</string>
     <string name="settings_shell_header_navigation">НАВИГАЦИЯ</string>
+    <string name="settings_shell_header_shortcuts">БЫСТРЫЕ КНОПКИ</string>
     <string name="settings_shell_header_platforms">ПЛАТФОРМЫ</string>
     <string name="settings_shell_header_builtin_emulator">ВСТРОЕННЫЙ ЭМУЛЯТОР</string>
     <string name="settings_shell_header_platform_detail_fallback">ПЛАТФОРМА</string>

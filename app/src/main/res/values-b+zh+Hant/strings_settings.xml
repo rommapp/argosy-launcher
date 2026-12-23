@@ -12,8 +12,9 @@
     <string name="settings_main_theme_subtitle">色彩、背景、字型</string>
     <string name="settings_main_interface_title">介面</string>
     <string name="settings_main_interface_subtitle">格線密度、縮放、主畫面</string>
+    <string name="settings_main_controller_title">控制器</string>
     <string name="settings_main_navigation_title">導覽</string>
-    <string name="settings_main_navigation_subtitle">按鍵配置、震動回饋</string>
+    <string name="settings_main_shortcuts_title">快捷鍵</string>
     <string name="settings_main_installers_title">受管安裝程式</string>
     <string name="settings_main_installers_subtitle">從 GitHub 版本安裝與更新應用程式</string>
     <string name="settings_main_audio_title">音訊</string>
@@ -159,7 +160,7 @@
     <string name="settings_interface_file_picker_builtin">Argosy</string>
     <string name="settings_interface_file_picker_system">系統</string>
     <string name="settings_interface_quick_panel_in_emulators_title">在其他模擬器中使用快速面板</string>
-    <string name="settings_interface_quick_panel_in_emulators_subtitle">在 Argosy 啟動的模擬器中長按返回即可開啟快速面板。需要 Argosy 的無障礙服務</string>
+    <string name="settings_interface_quick_panel_in_emulators_subtitle">在 Argosy 啟動的模擬器中長按返回</string>
     <string name="settings_interface_quick_panel_in_emulators_service_off">無障礙服務已關閉。請在權限中開啟</string>
     <string name="settings_interface_lock_screen_art_title">鎖定畫面圖片</string>
     <string name="settings_interface_lock_screen_art_subtitle">當 Argosy 是你的主畫面應用程式時，鎖定畫面會顯示你的遊戲庫或尚未結束的遊戲。會永久取代你的鎖定畫面桌布。</string>
@@ -195,16 +196,16 @@
     <string name="settings_interface_box_art_title">封面圖</string>
     <string name="settings_interface_box_art_subtitle">封面外型、邊框與效果</string>
 
-    <string name="settings_navigation_section_controller">控制器</string>
-    <string name="settings_navigation_section_feedback">回饋</string>
-    <string name="settings_navigation_section_menus">選單</string>
-    <string name="settings_navigation_section_nav_bar">導覽列</string>
+    <string name="settings_controller_section_this_controller">此控制器</string>
+    <string name="settings_controller_section_vibration_touchpad">震動與觸控板</string>
+    <string name="settings_navigation_section_gamepad">控制器</string>
+    <string name="settings_navigation_section_menus_nav_bar">選單與導覽列</string>
     <string name="settings_navigation_nav_bar_pages_title">導覽列頁面</string>
-    <string name="settings_navigation_nav_bar_pages_subtitle">選擇並排列導覽列與肩鍵切換的頁面</string>
+    <string name="settings_navigation_nav_bar_pages_subtitle">選擇並排列導覽列中的頁面</string>
     <string name="settings_navigation_quick_navigation_title">快速導覽</string>
-    <string name="settings_navigation_quick_navigation_subtitle">肩鍵透過導覽列切換頁面。關閉時，肩鍵切換平台與分頁，扳機鍵在字母間跳轉</string>
+    <string name="settings_navigation_quick_navigation_subtitle">肩鍵切換頁面。關閉時，肩鍵切換平台與分頁</string>
     <string name="settings_navigation_nav_bar_keep_title">保持顯示導覽列</string>
-    <string name="settings_navigation_nav_bar_keep_subtitle">導覽列固定顯示在其所屬每個頁面的底部。關閉時，切換頁面數秒後導覽列會隱藏</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">關閉時，導覽列會在幾秒後隱藏</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">導覽列頁面</string>
     <string name="settings_nav_ring_modal_subtitle">開啟或關閉頁面並設定順序</string>
@@ -212,10 +213,10 @@
     <string name="settings_nav_ring_hint_reorder">重新排序</string>
     <string name="settings_nav_ring_hint_move">移動</string>
     <string name="settings_nav_ring_hint_cancel">取消</string>
-    <string name="settings_navigation_drawer_pages_title">導覽頁面</string>
-    <string name="settings_navigation_drawer_pages_subtitle">選擇導覽選單與導覽列顯示的頁面</string>
+    <string name="settings_navigation_drawer_pages_title">選單頁面</string>
+    <string name="settings_navigation_drawer_pages_subtitle">在此隱藏的頁面也會從導覽列消失</string>
     <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
-    <string name="settings_drawer_pages_modal_title">導覽頁面</string>
+    <string name="settings_drawer_pages_modal_title">選單頁面</string>
     <string name="settings_drawer_pages_modal_subtitle">在導覽選單與導覽列中顯示或隱藏頁面</string>
     <string name="settings_drawer_pages_fixed">永遠顯示</string>
     <string name="settings_shell_header_installers">受管安裝程式</string>
@@ -273,9 +274,9 @@
     <string name="settings_navigation_swap_xy_title">交換X／Y鍵</string>
     <string name="settings_navigation_swap_start_select_title">交換Start／Select鍵</string>
     <string name="settings_navigation_forget_controller_title">忘記此控制器</string>
-    <string name="settings_navigation_forget_controller_subtitle">讓此控制器恢復預設配置、按鍵交換與圖示設定</string>
+    <string name="settings_navigation_forget_controller_subtitle">恢復預設配置、按鍵交換與圖示</string>
     <string name="settings_navigation_ignore_controller_touchpad_title">遊戲中忽略觸控板</string>
-    <string name="settings_navigation_ignore_controller_touchpad_subtitle">遊戲執行時，控制器觸控板無法點擊啟動器</string>
+    <string name="settings_navigation_ignore_controller_touchpad_subtitle">遊戲執行時，觸控板無法點擊啟動器</string>
 
     <string name="settings_navigation_haptic_title">震動回饋</string>
     <string name="settings_navigation_vibration_title">震動強度</string>
@@ -289,7 +290,7 @@
     <string name="settings_navigation_select_l_combo_title">Select + L</string>
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
     <string name="settings_navigation_combo_quick_menu">快速選單</string>
-    <string name="settings_navigation_combo_quick_settings">快速設定</string>
+    <string name="settings_navigation_combo_quick_panel">快速面板</string>
     <string name="settings_navigation_combo_none">無</string>
     <string name="settings_navigation_game_buttons_title">控制器按鍵</string>
     <string name="settings_navigation_game_buttons_subtitle">選擇每個按鍵對清單中的遊戲執行的操作</string>
@@ -330,7 +331,7 @@
     <string name="settings_navigation_select_swap_title">交換螢幕</string>
     <string name="settings_navigation_select_swap_hold">長按 Select</string>
     <string name="settings_navigation_select_swap_tap">按下 Select</string>
-    <string name="settings_navigation_section_shortcuts">快捷鍵</string>
+    <string name="settings_shortcuts_section_in_argosy">在 Argosy 中</string>
     <string name="settings_navigation_open_navigation_title">開啟導覽</string>
     <string name="settings_navigation_open_quick_panel_title">開啟快速面板</string>
     <string name="settings_navigation_shortcut_unassigned">未指派</string>
@@ -339,13 +340,13 @@
     <string name="settings_navigation_shortcut_capture_subtitle">此按鍵在 Argosy 選單中將不再執行其他動作</string>
     <string name="settings_navigation_shortcut_capture_reserved">%1$s 用於選單導覽，無法指派</string>
     <string name="settings_navigation_shortcut_capture_hint_cancel">取消</string>
-    <string name="settings_navigation_section_system_buttons">全域快速鍵</string>
+    <string name="settings_shortcuts_section_other_apps">在遊戲與其他應用程式中</string>
     <string name="settings_navigation_system_hotkeys_title">系統組合鍵</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">用於主畫面、返回和截圖的控制器組合鍵。主畫面和返回在其他應用程式開啟時生效</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">用於主畫面、返回和截圖的控制器組合鍵</string>
     <string name="settings_navigation_home_button_in_games_title">長按主畫面鍵開啟遊戲切換器</string>
-    <string name="settings_navigation_home_button_in_games_subtitle">在 Argosy 啟動的遊戲中長按裝置的主畫面鍵可開啟遊戲切換器。關閉後主畫面鍵交還給裝置。需要 root</string>
+    <string name="settings_navigation_home_button_in_games_subtitle">適用於 Argosy 啟動的遊戲。需要 root</string>
     <string name="settings_navigation_system_hotkeys_access_title">無障礙服務</string>
-    <string name="settings_navigation_system_hotkeys_access_subtitle">組合鍵透過 Argosy 的無障礙服務作用於其他應用程式</string>
+    <string name="settings_navigation_system_hotkeys_access_subtitle">在其他應用程式中使用快捷鍵時需要</string>
     <string name="settings_navigation_system_hotkeys_access_on">已開啟</string>
     <string name="settings_navigation_system_hotkeys_access_needed">需要無障礙權限</string>
     <string name="settings_navigation_system_home_title">主畫面</string>
@@ -2873,7 +2874,11 @@
     <string name="settings_search_crumb_home_screen">主畫面</string>
     <string name="settings_search_crumb_presentation">展示</string>
     <string name="settings_search_crumb_library_view">收藏庫</string>
+    <string name="settings_search_crumb_controller">控制器</string>
     <string name="settings_search_crumb_navigation">導覽</string>
+    <string name="settings_search_crumb_shortcuts">快捷鍵</string>
+    <string name="settings_search_keywords_navigation_pages">導覽頁面</string>
+    <string name="settings_search_keywords_quick_settings">快速設定</string>
     <string name="settings_search_crumb_game_buttons">控制器按鍵</string>
     <string name="settings_search_crumb_builtin_video">影音與效能</string>
     <string name="settings_search_crumb_builtin_controls">控制</string>

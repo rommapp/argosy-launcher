@@ -8,15 +8,13 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 /**
  * Rows under one heading. [key] is unique within the section and prefixes the keys of the group's
  * heading and spacer. A null [titleRes] leaves the group unnamed and without a heading;
- * [drawsHeading] false names the group and draws no heading. In a section with spaced groups,
- * [spacerWhen] decides whether the spacer above this group shows.
+ * [drawsHeading] false names the group and draws no heading.
  */
 internal class SettingsGroup(
     val key: String,
     @StringRes val titleRes: Int?,
     val items: List<SettingsItem>,
-    val drawsHeading: Boolean = true,
-    val spacerWhen: (SettingsUiState) -> Boolean = { true }
+    val drawsHeading: Boolean = true
 )
 
 /**
@@ -42,7 +40,7 @@ internal class SettingsSectionList(
         val itemsByGroup: List<Pair<String, List<SettingsItem>>> = groups.mapIndexed { index, group ->
             val leading = listOfNotNull<SettingsItem>(
                 if (spacedGroups && index > 0) {
-                    SettingsItem.GroupSpacer("${group.key}Spacer", group.spacerWhen)
+                    SettingsItem.GroupSpacer("${group.key}Spacer")
                 } else {
                     null
                 },

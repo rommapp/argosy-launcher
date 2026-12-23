@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_vpad_section">वर्चुअल कंट्रोलर</string>
     <string name="settings_vpad_toggle_title">वर्चुअल कंट्रोलर</string>
-    <string name="settings_vpad_toggle_subtitle">हर कंट्रोलर गेम तक Argosy P1 से P4 के रूप में पहुँचता है, आपके सीट क्रम और आपकी बटन मैपिंग के साथ</string>
+    <string name="settings_vpad_toggle_subtitle">कंट्रोलर गेम तक Argosy P1 से P4 के रूप में, आपके सीट क्रम में पहुँचते हैं</string>
     <string name="settings_vpad_toggle_turns_off_later">गेम बंद होने पर बंद हो जाएगा</string>
     <string name="settings_vpad_close_and_turn_off_title">गेम बंद करके बंद करें</string>
     <string name="settings_vpad_close_and_turn_off_subtitle">चल रहे गेम को बंद करता है, फिर हर एमुलेटर की अपनी कंट्रोलर सेटिंग वापस लगाता है</string>

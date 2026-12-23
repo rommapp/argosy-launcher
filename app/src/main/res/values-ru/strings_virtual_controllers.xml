@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_vpad_section">Виртуальные контроллеры</string>
     <string name="settings_vpad_toggle_title">Виртуальные контроллеры</string>
-    <string name="settings_vpad_toggle_subtitle">Каждый контроллер попадает в игры как Argosy с P1 по P4, в вашем порядке мест и с вашими назначениями кнопок</string>
+    <string name="settings_vpad_toggle_subtitle">Контроллеры попадают в игры как Argosy с P1 по P4, в вашем порядке мест</string>
     <string name="settings_vpad_toggle_turns_off_later">Отключится, когда игра закроется</string>
     <string name="settings_vpad_close_and_turn_off_title">Закрыть игру и отключить</string>
     <string name="settings_vpad_close_and_turn_off_subtitle">Завершает запущенную игру, затем возвращает собственные настройки контроллеров каждого эмулятора</string>

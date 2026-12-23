@@ -207,7 +207,7 @@ class ControlsSettingsDelegate @Inject constructor(
         @StringRes
         fun comboDisplayNameRes(value: String): Int = when (value) {
             "quick_menu" -> R.string.settings_navigation_combo_quick_menu
-            "quick_settings" -> R.string.settings_navigation_combo_quick_settings
+            "quick_settings" -> R.string.settings_navigation_combo_quick_panel
             else -> R.string.settings_navigation_combo_none
         }
 

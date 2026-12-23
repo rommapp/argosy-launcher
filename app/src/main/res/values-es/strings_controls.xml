@@ -24,7 +24,8 @@
     <string name="controls_guide_view_home">Inicio</string>
     <string name="controls_guide_view_library">Biblioteca</string>
     <string name="controls_guide_view_collections">Colecciones</string>
-    <string name="controls_guide_change_title">Cambiar botones del mando</string>    <string name="settings_navigation_controls_title">Controles</string>    <string name="settings_shell_header_controls">CONTROLES</string>
+    <string name="controls_guide_change_title">Cambiar botones del mando</string>    <string name="settings_navigation_controls_title">Controles</string>
+    <string name="settings_navigation_controls_subtitle">Qué hace cada botón ahora mismo</string>    <string name="settings_shell_header_controls">CONTROLES</string>
     <string name="settings_search_crumb_controls">Controles</string>
     <string name="setup_controls_title">Tus controles</string>
     <string name="setup_controls_purpose">Lo que hace cada botón. Puedes volver a verlo en Ajustes.</string>

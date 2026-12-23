@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ===== Settings > Controls, virtual controllers group (rooted devices only) ===== -->
+    <!-- ===== Settings > Controller, virtual controllers group (rooted devices only) ===== -->
     <!-- Heading over the virtual controller rows. "Virtual controllers" are four software gamepads, Argosy P1 to P4, that Argosy creates and feeds from the real controllers. Noun phrase. -->
     <string name="settings_vpad_section">Virtual Controllers</string>
     <!-- Switch title for the same feature. Noun phrase. -->
     <string name="settings_vpad_toggle_title">Virtual Controllers</string>
     <!-- Second line of that switch. "Argosy P1 to P4" are the names of the four virtual gamepads and stay as written. -->
-    <string name="settings_vpad_toggle_subtitle">Every controller reaches games as Argosy P1 to P4, in your seat order and with your button mappings</string>
+    <string name="settings_vpad_toggle_subtitle">Games see controllers as Argosy P1 to P4, in seat order</string>
     <!-- Second line of the switch after the player turned it off while a game is still running. -->
     <string name="settings_vpad_toggle_turns_off_later">Turns off when the game closes</string>
     <!-- Row title. Closes the running game so virtual controllers can turn off. Verb phrase. -->

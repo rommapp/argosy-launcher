@@ -127,7 +127,9 @@
     <string name="settings_shell_header_displays">BILDSCHIRME</string>
     <string name="settings_shell_header_screens">BILDSCHIRMANORDNUNG</string>
     <string name="settings_shell_header_ambient_led">LED-STEUERUNG</string>
+    <string name="settings_shell_header_controller">CONTROLLER</string>
     <string name="settings_shell_header_navigation">NAVIGATION</string>
+    <string name="settings_shell_header_shortcuts">TASTENKÜRZEL</string>
     <string name="settings_shell_header_platforms">PLATTFORMEN</string>
     <string name="settings_shell_header_builtin_emulator">INTEGRIERTER EMULATOR</string>
     <string name="settings_shell_header_platform_detail_fallback">PLATTFORM</string>

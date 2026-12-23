@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_vpad_section">Virtuelle Controller</string>
     <string name="settings_vpad_toggle_title">Virtuelle Controller</string>
-    <string name="settings_vpad_toggle_subtitle">Jeder Controller erreicht Spiele als Argosy P1 bis P4, in deiner Platzreihenfolge und mit deinen Tastenbelegungen</string>
+    <string name="settings_vpad_toggle_subtitle">Controller erreichen Spiele als Argosy P1 bis P4, in deiner Platzreihenfolge</string>
     <string name="settings_vpad_toggle_turns_off_later">Schaltet sich aus, wenn das Spiel geschlossen wird</string>
     <string name="settings_vpad_close_and_turn_off_title">Spiel schließen und ausschalten</string>
     <string name="settings_vpad_close_and_turn_off_subtitle">Beendet das laufende Spiel und stellt dann die eigenen Controller-Einstellungen jedes Emulators wieder her</string>

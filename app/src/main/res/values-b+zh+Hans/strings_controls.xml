@@ -24,7 +24,8 @@
     <string name="controls_guide_view_home">主页</string>
     <string name="controls_guide_view_library">游戏库</string>
     <string name="controls_guide_view_collections">合集</string>
-    <string name="controls_guide_change_title">更改手柄按键</string>    <string name="settings_navigation_controls_title">操作说明</string>    <string name="settings_shell_header_controls">操作说明</string>
+    <string name="controls_guide_change_title">更改手柄按键</string>    <string name="settings_navigation_controls_title">操作说明</string>
+    <string name="settings_navigation_controls_subtitle">每个按键目前的作用</string>    <string name="settings_shell_header_controls">操作说明</string>
     <string name="settings_search_crumb_controls">操作说明</string>
     <string name="setup_controls_title">你的操作方式</string>
     <string name="setup_controls_purpose">每个按键的作用。以后可以在设置中再次查看。</string>

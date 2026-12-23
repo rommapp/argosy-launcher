@@ -168,7 +168,9 @@
     <string name="settings_shell_header_displays">Monitores</string>
     <string name="settings_shell_header_screens">Layout da tela</string>
     <string name="settings_shell_header_ambient_led">Controle do LED</string>
+    <string name="settings_shell_header_controller">Controle</string>
     <string name="settings_shell_header_navigation">Navegação</string>
+    <string name="settings_shell_header_shortcuts">Atalhos</string>
     <string name="settings_shell_header_platforms">Plataformas</string>
     <string name="settings_shell_header_builtin_emulator">Emulador integrado</string>
     <string name="settings_shell_header_platform_detail_fallback">Plataforma</string>

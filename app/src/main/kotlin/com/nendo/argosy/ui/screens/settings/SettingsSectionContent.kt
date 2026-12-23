@@ -13,6 +13,7 @@ import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoSection
 import com.nendo.argosy.ui.screens.settings.sections.ControllerGripSection
+import com.nendo.argosy.ui.screens.settings.sections.ControllerSection
 import com.nendo.argosy.ui.screens.settings.sections.ControlsGuideSection
 import com.nendo.argosy.ui.screens.settings.sections.CoreManagementSection
 import com.nendo.argosy.ui.screens.settings.sections.CoreOptionsSection
@@ -48,6 +49,7 @@ import com.nendo.argosy.ui.screens.settings.sections.RomMSection
 import com.nendo.argosy.ui.screens.settings.sections.SavesSection
 import com.nendo.argosy.ui.screens.settings.sections.ScreensSection
 import com.nendo.argosy.ui.screens.settings.sections.ShaderStackSection
+import com.nendo.argosy.ui.screens.settings.sections.ShortcutsSection
 import com.nendo.argosy.ui.screens.settings.sections.SocialSection
 import com.nendo.argosy.ui.screens.settings.sections.SteamSection
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesSection
@@ -109,7 +111,9 @@ internal fun SettingsSectionContent(
         SettingsSection.SCREENS -> ScreensSection(uiState, viewModel)
         SettingsSection.LAUNCH_TARGETS -> LaunchTargetsSection(uiState, viewModel)
         SettingsSection.AMBIENT_LED -> AmbientLedSection(uiState, viewModel)
+        SettingsSection.CONTROLLER -> ControllerSection(uiState, viewModel)
         SettingsSection.NAVIGATION -> NavigationSection(uiState, viewModel)
+        SettingsSection.SHORTCUTS -> ShortcutsSection(uiState, viewModel)
         SettingsSection.MANAGED_INSTALLERS -> ManagedInstallersSection(uiState, viewModel)
         SettingsSection.BUILTIN_EMULATOR -> BuiltinEmulatorSection(uiState, viewModel)
         SettingsSection.PLATFORMS -> EmulatorsSection(

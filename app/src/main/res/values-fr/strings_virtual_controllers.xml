@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_vpad_section">Manettes virtuelles</string>
     <string name="settings_vpad_toggle_title">Manettes virtuelles</string>
-    <string name="settings_vpad_toggle_subtitle">Chaque manette arrive dans les jeux comme Argosy P1 à P4, dans votre ordre de places et avec vos assignations de boutons</string>
+    <string name="settings_vpad_toggle_subtitle">Les manettes arrivent dans les jeux comme Argosy P1 à P4, dans votre ordre de places</string>
     <string name="settings_vpad_toggle_turns_off_later">Se désactive à la fermeture du jeu</string>
     <string name="settings_vpad_close_and_turn_off_title">Fermer le jeu et désactiver</string>
     <string name="settings_vpad_close_and_turn_off_subtitle">Ferme le jeu en cours, puis rétablit les réglages de manette propres à chaque émulateur</string>

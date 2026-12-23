@@ -15,8 +15,9 @@
     <string name="settings_main_theme_subtitle">रंग, बैकड्रॉप, फ़ॉन्ट</string>
     <string name="settings_main_interface_title">इंटरफ़ेस</string>
     <string name="settings_main_interface_subtitle">ग्रिड डेंसिटी, स्केल, होम स्क्रीन</string>
+    <string name="settings_main_controller_title">कंट्रोलर</string>
     <string name="settings_main_navigation_title">नेविगेशन</string>
-    <string name="settings_main_navigation_subtitle">बटन लेआउट, हैप्टिक फ़ीडबैक</string>
+    <string name="settings_main_shortcuts_title">शॉर्टकट</string>
     <string name="settings_main_installers_title">प्रबंधित इंस्टॉलर</string>
     <string name="settings_main_installers_subtitle">GitHub रिलीज़ से ऐप इंस्टॉल और अपडेट करें</string>
     <string name="settings_main_audio_title">ऑडियो</string>
@@ -170,7 +171,7 @@
     <string name="settings_interface_file_picker_builtin">Argosy</string>
     <string name="settings_interface_file_picker_system">सिस्टम</string>
     <string name="settings_interface_quick_panel_in_emulators_title">अन्य एमुलेटर में क्विक पैनल</string>
-    <string name="settings_interface_quick_panel_in_emulators_subtitle">क्विक पैनल खोलने के लिए Argosy से खोले गए एमुलेटर में वापस को दबाए रखें। Argosy की एक्सेसिबिलिटी सेवा ज़रूरी है</string>
+    <string name="settings_interface_quick_panel_in_emulators_subtitle">Argosy से खोले गए एमुलेटर में वापस को दबाए रखें</string>
     <string name="settings_interface_quick_panel_in_emulators_service_off">एक्सेसिबिलिटी सेवा बंद है। इसे अनुमतियों में चालू करें</string>
     <string name="settings_interface_lock_screen_art_title">लॉक स्क्रीन चित्र</string>
     <string name="settings_interface_lock_screen_art_subtitle">जब Argosy आपका होम ऐप हो, लॉक स्क्रीन पर आपकी लाइब्रेरी या चालू छोड़ा गया गेम दिखता है। यह आपके लॉक स्क्रीन वॉलपेपर की जगह हमेशा के लिए ले लेता है।</string>
@@ -208,16 +209,16 @@
 
     <!-- ===== Navigation section ===== -->
 
-    <string name="settings_navigation_section_controller">कंट्रोलर</string>
-    <string name="settings_navigation_section_feedback">फ़ीडबैक</string>
-    <string name="settings_navigation_section_menus">मेनू</string>
-    <string name="settings_navigation_section_nav_bar">नेविगेशन बार</string>
+    <string name="settings_controller_section_this_controller">यह कंट्रोलर</string>
+    <string name="settings_controller_section_vibration_touchpad">वाइब्रेशन और टचपैड</string>
+    <string name="settings_navigation_section_gamepad">गेमपैड</string>
+    <string name="settings_navigation_section_menus_nav_bar">मेनू और नेविगेशन बार</string>
     <string name="settings_navigation_nav_bar_pages_title">नेविगेशन बार पेज</string>
-    <string name="settings_navigation_nav_bar_pages_subtitle">चुनें और क्रम तय करें कि नेविगेशन बार और शोल्डर बटन किन पेजों के बीच बदलें</string>
+    <string name="settings_navigation_nav_bar_pages_subtitle">नेविगेशन बार के पेज चुनें और उनका क्रम तय करें</string>
     <string name="settings_navigation_quick_navigation_title">क्विक नेविगेशन</string>
-    <string name="settings_navigation_quick_navigation_subtitle">शोल्डर बटन नेविगेशन बार से पेज बदलते हैं। बंद होने पर वे प्लेटफ़ॉर्म और टैब बदलते हैं, और ट्रिगर अक्षरों के बीच जाते हैं</string>
+    <string name="settings_navigation_quick_navigation_subtitle">शोल्डर बटन पेज बदलते हैं। बंद होने पर वे प्लेटफ़ॉर्म और टैब बदलते हैं</string>
     <string name="settings_navigation_nav_bar_keep_title">नेविगेशन बार स्क्रीन पर रखें</string>
-    <string name="settings_navigation_nav_bar_keep_subtitle">नेविगेशन बार अपने हर पेज के नीचे बना रहता है। बंद होने पर पेज बदलने के कुछ सेकंड बाद यह छिप जाता है</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">बंद होने पर नेविगेशन बार कुछ सेकंड बाद छिप जाता है</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">नेविगेशन बार पेज</string>
     <string name="settings_nav_ring_modal_subtitle">पेज चालू या बंद करें और उनका क्रम तय करें</string>
@@ -225,10 +226,10 @@
     <string name="settings_nav_ring_hint_reorder">क्रम बदलें</string>
     <string name="settings_nav_ring_hint_move">खिसकाएँ</string>
     <string name="settings_nav_ring_hint_cancel">रद्द करें</string>
-    <string name="settings_navigation_drawer_pages_title">नेविगेशन पेज</string>
-    <string name="settings_navigation_drawer_pages_subtitle">चुनें कि नेविगेशन मेनू और नेविगेशन बार में कौन से पेज दिखें</string>
+    <string name="settings_navigation_drawer_pages_title">मेनू पेज</string>
+    <string name="settings_navigation_drawer_pages_subtitle">यहाँ छिपाए गए पेज नेविगेशन बार से भी हट जाते हैं</string>
     <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
-    <string name="settings_drawer_pages_modal_title">नेविगेशन पेज</string>
+    <string name="settings_drawer_pages_modal_title">मेनू पेज</string>
     <string name="settings_drawer_pages_modal_subtitle">नेविगेशन मेनू और नेविगेशन बार में पेज दिखाएँ या छिपाएँ</string>
     <string name="settings_drawer_pages_fixed">हमेशा दिखता है</string>
     <string name="settings_shell_header_installers">प्रबंधित इंस्टॉलर</string>
@@ -286,9 +287,9 @@
     <string name="settings_navigation_swap_xy_title">X/Y बदलें</string>
     <string name="settings_navigation_swap_start_select_title">Start/Select बदलें</string>
     <string name="settings_navigation_forget_controller_title">इस कंट्रोलर को भूलें</string>
-    <string name="settings_navigation_forget_controller_subtitle">इस कंट्रोलर को डिफ़ॉल्ट लेआउट, बटन अदला-बदली और आइकन पर वापस लाएँ</string>
+    <string name="settings_navigation_forget_controller_subtitle">डिफ़ॉल्ट लेआउट, अदला-बदली और आइकन पर वापस जाएँ</string>
     <string name="settings_navigation_ignore_controller_touchpad_title">गेम में टचपैड अनदेखा करें</string>
-    <string name="settings_navigation_ignore_controller_touchpad_subtitle">गेम चलते समय कंट्रोलर का टचपैड लॉन्चर पर क्लिक नहीं कर सकता</string>
+    <string name="settings_navigation_ignore_controller_touchpad_subtitle">गेम के दौरान टचपैड लॉन्चर पर क्लिक नहीं कर सकता</string>
 
     <string name="settings_navigation_haptic_title">हैप्टिक फ़ीडबैक</string>
     <string name="settings_navigation_vibration_title">वाइब्रेशन तीव्रता</string>
@@ -302,7 +303,7 @@
     <string name="settings_navigation_select_l_combo_title">Select + L</string>
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
     <string name="settings_navigation_combo_quick_menu">क्विक मेनू</string>
-    <string name="settings_navigation_combo_quick_settings">क्विक सेटिंग्स</string>
+    <string name="settings_navigation_combo_quick_panel">क्विक पैनल</string>
     <string name="settings_navigation_combo_none">कुछ नहीं</string>
     <string name="settings_navigation_game_buttons_title">कंट्रोलर बटन</string>
     <string name="settings_navigation_game_buttons_subtitle">चुनें कि सूची में किसी गेम पर हर बटन क्या करे</string>
@@ -343,7 +344,7 @@
     <string name="settings_navigation_select_swap_title">स्क्रीन बदलना</string>
     <string name="settings_navigation_select_swap_hold">Select दबाए रखें</string>
     <string name="settings_navigation_select_swap_tap">Select दबाएँ</string>
-    <string name="settings_navigation_section_shortcuts">शॉर्टकट</string>
+    <string name="settings_shortcuts_section_in_argosy">Argosy में</string>
     <string name="settings_navigation_open_navigation_title">नेविगेशन खोलें</string>
     <string name="settings_navigation_open_quick_panel_title">क्विक पैनल खोलें</string>
     <string name="settings_navigation_shortcut_unassigned">असाइन नहीं</string>
@@ -352,13 +353,13 @@
     <string name="settings_navigation_shortcut_capture_subtitle">Argosy के मेनू में यह बटन कोई और काम नहीं करेगा</string>
     <string name="settings_navigation_shortcut_capture_reserved">%1$s मेनू में चलने के लिए है और असाइन नहीं किया जा सकता</string>
     <string name="settings_navigation_shortcut_capture_hint_cancel">रद्द करें</string>
-    <string name="settings_navigation_section_system_buttons">ग्लोबल हॉटकी</string>
+    <string name="settings_shortcuts_section_other_apps">गेम और दूसरे ऐप में</string>
     <string name="settings_navigation_system_hotkeys_title">सिस्टम कॉम्बो</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">होम, वापस और स्क्रीनशॉट के लिए कंट्रोलर कॉम्बो। होम और वापस किसी दूसरे ऐप के खुले रहने पर काम करते हैं</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">होम, वापस और स्क्रीनशॉट के लिए कंट्रोलर कॉम्बो</string>
     <string name="settings_navigation_home_button_in_games_title">गेम स्विचर के लिए होम दबाए रखें</string>
-    <string name="settings_navigation_home_button_in_games_subtitle">Argosy से खोले गए गेम में डिवाइस का होम बटन दबाए रखें, गेम स्विचर खुलेगा। होम को डिवाइस पर छोड़ने के लिए बंद करें। रूट ज़रूरी है</string>
+    <string name="settings_navigation_home_button_in_games_subtitle">Argosy से खोले गए गेम में। रूट ज़रूरी है</string>
     <string name="settings_navigation_system_hotkeys_access_title">एक्सेसिबिलिटी सेवा</string>
-    <string name="settings_navigation_system_hotkeys_access_subtitle">कॉम्बो Argosy की एक्सेसिबिलिटी सेवा के ज़रिए दूसरे ऐप तक पहुँचते हैं</string>
+    <string name="settings_navigation_system_hotkeys_access_subtitle">दूसरे ऐप में शॉर्टकट के लिए ज़रूरी</string>
     <string name="settings_navigation_system_hotkeys_access_on">चालू</string>
     <string name="settings_navigation_system_hotkeys_access_needed">एक्सेसिबिलिटी चाहिए</string>
     <string name="settings_navigation_system_home_title">होम</string>
@@ -3124,7 +3125,11 @@
     <string name="settings_search_crumb_home_screen">होम स्क्रीन</string>
     <string name="settings_search_crumb_presentation">प्रस्तुति</string>
     <string name="settings_search_crumb_library_view">लाइब्रेरी</string>
+    <string name="settings_search_crumb_controller">कंट्रोलर</string>
     <string name="settings_search_crumb_navigation">नेविगेशन</string>
+    <string name="settings_search_crumb_shortcuts">शॉर्टकट</string>
+    <string name="settings_search_keywords_navigation_pages">नेविगेशन पेज</string>
+    <string name="settings_search_keywords_quick_settings">क्विक सेटिंग्स</string>
     <string name="settings_search_crumb_game_buttons">कंट्रोलर बटन</string>
     <string name="settings_search_crumb_builtin_video">A/V और परफ़ॉर्मेंस</string>
     <string name="settings_search_crumb_builtin_controls">कंट्रोल्स</string>

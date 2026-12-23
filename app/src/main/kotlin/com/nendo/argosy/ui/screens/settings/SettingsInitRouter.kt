@@ -58,7 +58,14 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
     combine(vm.controlsDelegate.state, vm.virtualControllers.state) { controls, virtualControllers ->
         controls.copy(virtualControllers = virtualControllers)
     }.onEach { controls ->
-        vm._uiState.update { it.copy(controls = controls) }
+        vm._uiState.update { state ->
+            val updated = state.copy(controls = controls)
+            if (state.currentSection == SettingsSection.CONTROLLER) {
+                updated.copy(focusedIndex = updated.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
+            } else {
+                updated
+            }
+        }
     }.launchIn(vm.viewModelScope)
 
     vm.installerDelegate.state.onEach { installers ->

@@ -25,8 +25,9 @@
     <string name="settings_main_theme_subtitle">Colores, fondo, fuentes</string>
     <string name="settings_main_interface_title">Interfaz</string>
     <string name="settings_main_interface_subtitle">Densidad de cuadrícula, escala, pantalla de inicio</string>
+    <string name="settings_main_controller_title">Mando</string>
     <string name="settings_main_navigation_title">Navegación</string>
-    <string name="settings_main_navigation_subtitle">Disposición de botones, respuesta háptica</string>
+    <string name="settings_main_shortcuts_title">Atajos</string>
     <string name="settings_main_installers_title">Instaladores gestionados</string>
     <string name="settings_main_installers_subtitle">Instala y actualiza apps desde versiones de GitHub</string>
     <string name="settings_main_audio_title">Audio</string>
@@ -182,7 +183,7 @@
     <string name="settings_interface_file_picker_builtin">Argosy</string>
     <string name="settings_interface_file_picker_system">Sistema</string>
     <string name="settings_interface_quick_panel_in_emulators_title">Panel rápido en otros emuladores</string>
-    <string name="settings_interface_quick_panel_in_emulators_subtitle">Mantén Atrás en un emulador que Argosy abrió para mostrar el panel rápido. Requiere el servicio de accesibilidad de Argosy</string>
+    <string name="settings_interface_quick_panel_in_emulators_subtitle">Mantén Atrás en un emulador que Argosy abrió</string>
     <string name="settings_interface_quick_panel_in_emulators_service_off">El servicio de accesibilidad está desactivado. Actívalo en Permisos</string>
     <string name="settings_interface_lock_screen_art_title">Imagen de la pantalla de bloqueo</string>
     <string name="settings_interface_lock_screen_art_subtitle">Mientras Argosy sea tu aplicación de inicio, la pantalla de bloqueo muestra tu biblioteca o el juego que dejaste en curso. Sustituye tu fondo de pantalla de bloqueo de forma permanente.</string>
@@ -220,16 +221,16 @@
 
     <!-- ===== Navigation section ===== -->
 
-    <string name="settings_navigation_section_controller">Mando</string>
-    <string name="settings_navigation_section_feedback">Respuesta</string>
-    <string name="settings_navigation_section_menus">Menús</string>
-    <string name="settings_navigation_section_nav_bar">Barra de navegación</string>
+    <string name="settings_controller_section_this_controller">Este mando</string>
+    <string name="settings_controller_section_vibration_touchpad">Vibración y panel táctil</string>
+    <string name="settings_navigation_section_gamepad">Mando</string>
+    <string name="settings_navigation_section_menus_nav_bar">Menús y barra de navegación</string>
     <string name="settings_navigation_nav_bar_pages_title">Páginas de la barra de navegación</string>
-    <string name="settings_navigation_nav_bar_pages_subtitle">Elige y ordena las páginas que recorren la barra de navegación y los botones superiores</string>
+    <string name="settings_navigation_nav_bar_pages_subtitle">Elige y ordena las páginas de la barra de navegación</string>
     <string name="settings_navigation_quick_navigation_title">Navegación rápida</string>
-    <string name="settings_navigation_quick_navigation_subtitle">Los botones superiores cambian de página con la barra de navegación. Si se desactiva, cambian de plataforma y de pestaña, y los gatillos saltan entre letras</string>
+    <string name="settings_navigation_quick_navigation_subtitle">Los botones superiores cambian de página. Si se desactiva, cambian de plataforma y de pestaña</string>
     <string name="settings_navigation_nav_bar_keep_title">Mantener la barra de navegación en pantalla</string>
-    <string name="settings_navigation_nav_bar_keep_subtitle">La barra de navegación permanece en la parte inferior de cada página que atiende. Si se desactiva, se oculta unos segundos después de cambiar de página</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">Si se desactiva, la barra de navegación se oculta a los pocos segundos</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">Páginas de la barra de navegación</string>
     <string name="settings_nav_ring_modal_subtitle">Activa o desactiva páginas y define su orden</string>
@@ -237,10 +238,10 @@
     <string name="settings_nav_ring_hint_reorder">Reordenar</string>
     <string name="settings_nav_ring_hint_move">Mover</string>
     <string name="settings_nav_ring_hint_cancel">Cancelar</string>
-    <string name="settings_navigation_drawer_pages_title">Páginas de navegación</string>
-    <string name="settings_navigation_drawer_pages_subtitle">Elige qué páginas muestran el menú y la barra de navegación</string>
+    <string name="settings_navigation_drawer_pages_title">Páginas del menú</string>
+    <string name="settings_navigation_drawer_pages_subtitle">Las páginas ocultas aquí también desaparecen de la barra de navegación</string>
     <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
-    <string name="settings_drawer_pages_modal_title">Páginas de navegación</string>
+    <string name="settings_drawer_pages_modal_title">Páginas del menú</string>
     <string name="settings_drawer_pages_modal_subtitle">Muestra u oculta páginas en el menú y la barra de navegación</string>
     <string name="settings_drawer_pages_fixed">Siempre visible</string>
     <string name="settings_shell_header_installers">INSTALADORES GESTIONADOS</string>
@@ -298,9 +299,9 @@
     <string name="settings_navigation_swap_xy_title">Intercambiar X/Y</string>
     <string name="settings_navigation_swap_start_select_title">Intercambiar Start/Select</string>
     <string name="settings_navigation_forget_controller_title">Olvidar este mando</string>
-    <string name="settings_navigation_forget_controller_subtitle">Devolver este mando a la distribución, los intercambios de botones y los iconos predeterminados</string>
+    <string name="settings_navigation_forget_controller_subtitle">Volver a la distribución, los intercambios y los iconos predeterminados</string>
     <string name="settings_navigation_ignore_controller_touchpad_title">Ignorar el panel táctil en juego</string>
-    <string name="settings_navigation_ignore_controller_touchpad_subtitle">El panel táctil de un mando no puede hacer clic en el launcher mientras se juega</string>
+    <string name="settings_navigation_ignore_controller_touchpad_subtitle">El panel táctil no puede hacer clic en el launcher durante un juego</string>
 
     <string name="settings_navigation_haptic_title">Respuesta háptica</string>
     <string name="settings_navigation_vibration_title">Intensidad de vibración</string>
@@ -314,7 +315,7 @@
     <string name="settings_navigation_select_l_combo_title">Select + L</string>
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
     <string name="settings_navigation_combo_quick_menu">Menú rápido</string>
-    <string name="settings_navigation_combo_quick_settings">Ajustes rápidos</string>
+    <string name="settings_navigation_combo_quick_panel">Panel rápido</string>
     <string name="settings_navigation_combo_none">Ninguno</string>
     <string name="settings_navigation_game_buttons_title">Botones del mando</string>
     <string name="settings_navigation_game_buttons_subtitle">Elige qué hace cada botón con un juego de una lista</string>
@@ -355,7 +356,7 @@
     <string name="settings_navigation_select_swap_title">Cambio de pantallas</string>
     <string name="settings_navigation_select_swap_hold">Mantener Select</string>
     <string name="settings_navigation_select_swap_tap">Pulsar Select</string>
-    <string name="settings_navigation_section_shortcuts">Atajos</string>
+    <string name="settings_shortcuts_section_in_argosy">En Argosy</string>
     <string name="settings_navigation_open_navigation_title">Abrir navegación</string>
     <string name="settings_navigation_open_quick_panel_title">Abrir panel rápido</string>
     <string name="settings_navigation_shortcut_unassigned">Sin asignar</string>
@@ -364,13 +365,13 @@
     <string name="settings_navigation_shortcut_capture_subtitle">El botón deja de hacer cualquier otra cosa en los menús de Argosy</string>
     <string name="settings_navigation_shortcut_capture_reserved">%1$s sirve para moverse por los menús y no se puede asignar</string>
     <string name="settings_navigation_shortcut_capture_hint_cancel">Cancelar</string>
-    <string name="settings_navigation_section_system_buttons">Atajos globales</string>
+    <string name="settings_shortcuts_section_other_apps">En juegos y otras apps</string>
     <string name="settings_navigation_system_hotkeys_title">Combinaciones del sistema</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Combinaciones del mando para Inicio, Atrás y capturas de pantalla. Inicio y Atrás funcionan mientras otra app está abierta</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Combinaciones del mando para Inicio, Atrás y capturas de pantalla</string>
     <string name="settings_navigation_home_button_in_games_title">Mantener Inicio para cambiar de juego</string>
-    <string name="settings_navigation_home_button_in_games_subtitle">Mantén el botón Inicio del dispositivo en un juego que Argosy abrió para mostrar el selector de juegos. Desactívalo para dejar Inicio al dispositivo. Requiere root</string>
+    <string name="settings_navigation_home_button_in_games_subtitle">En juegos que Argosy abrió. Requiere root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Servicio de accesibilidad</string>
-    <string name="settings_navigation_system_hotkeys_access_subtitle">Las combinaciones llegan a otras apps a través del servicio de accesibilidad de Argosy</string>
+    <string name="settings_navigation_system_hotkeys_access_subtitle">Necesario para los atajos en otras apps</string>
     <string name="settings_navigation_system_hotkeys_access_on">Activado</string>
     <string name="settings_navigation_system_hotkeys_access_needed">Requiere accesibilidad</string>
     <string name="settings_navigation_system_home_title">Inicio</string>
@@ -3221,7 +3222,11 @@
     <string name="settings_search_crumb_home_screen">Pantalla de inicio</string>
     <string name="settings_search_crumb_presentation">Presentación</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
+    <string name="settings_search_crumb_controller">Mando</string>
     <string name="settings_search_crumb_navigation">Navegación</string>
+    <string name="settings_search_crumb_shortcuts">Atajos</string>
+    <string name="settings_search_keywords_navigation_pages">Páginas de navegación</string>
+    <string name="settings_search_keywords_quick_settings">Ajustes rápidos</string>
     <string name="settings_search_crumb_game_buttons">Botones del mando</string>
     <string name="settings_search_crumb_builtin_video">A/V y rendimiento</string>
     <string name="settings_search_crumb_builtin_controls">Controles</string>

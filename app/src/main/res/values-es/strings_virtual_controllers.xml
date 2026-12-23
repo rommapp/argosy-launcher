@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_vpad_section">Mandos virtuales</string>
     <string name="settings_vpad_toggle_title">Mandos virtuales</string>
-    <string name="settings_vpad_toggle_subtitle">Todos los mandos llegan a los juegos como Argosy P1 a P4, en tu orden de puestos y con tus asignaciones de botones</string>
+    <string name="settings_vpad_toggle_subtitle">Los mandos llegan a los juegos como Argosy P1 a P4, en tu orden de puestos</string>
     <string name="settings_vpad_toggle_turns_off_later">Se desactiva cuando se cierre el juego</string>
     <string name="settings_vpad_close_and_turn_off_title">Cerrar juego y desactivar</string>
     <string name="settings_vpad_close_and_turn_off_subtitle">Cierra el juego en curso y luego restaura la configuración de mandos propia de cada emulador</string>

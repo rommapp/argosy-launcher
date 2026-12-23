@@ -35,10 +35,9 @@
     <string name="settings_main_interface_title">Interface</string>
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_main_interface_subtitle">Densidade da grade, escala, tela inicial</string>
-    <!-- Row opening the settings for how the controller moves around the launcher. Noun. -->
+    <string name="settings_main_controller_title">Controle</string>
     <string name="settings_main_navigation_title">Navegação</string>
-    <!-- Second line of that row, listing what is inside. -->
-    <string name="settings_main_navigation_subtitle">Layout de botões, feedback háptico</string>
+    <string name="settings_main_shortcuts_title">Atalhos</string>
     <!-- Row title on the settings home. Noun phrase: apps Argosy installs and keeps updated. -->
     <string name="settings_main_installers_title">Instaladores Gerenciados</string>
     <!-- Subtitle of that row. -->
@@ -358,7 +357,7 @@
          means standalone emulator apps, as opposed to the emulators built into Argosy. -->
     <string name="settings_interface_quick_panel_in_emulators_title">Painel Rápido em Outros Emuladores</string>
     <!-- Second line of that row. "Back" is the controller or system Back button. -->
-    <string name="settings_interface_quick_panel_in_emulators_subtitle">Segure Voltar em um emulador iniciado pelo Argosy para abrir o painel rápido. Precisa do serviço de acessibilidade do Argosy</string>
+    <string name="settings_interface_quick_panel_in_emulators_subtitle">Segure Voltar em um emulador iniciado pelo Argosy</string>
     <!-- Replaces that second line when the row is on but Android\'s accessibility service for Argosy
          is switched off. Shown as a warning. -->
     <string name="settings_interface_quick_panel_in_emulators_service_off">Serviço de acessibilidade está desligado. Ative-o em Permissões</string>
@@ -446,26 +445,22 @@
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_interface_box_art_subtitle">Formato da capa, bordas e efeitos</string>
 
-    <!-- ===== Navigation section ===== -->
+    <!-- ===== Controller, Navigation and Shortcuts sections ===== -->
 
-    <!-- Heading over the rows about the gamepad. Noun. -->
-    <string name="settings_navigation_section_controller">Controle</string>
-    <!-- Heading over the rows about what the device does back, meaning vibration. Noun. -->
-    <string name="settings_navigation_section_feedback">Feedback</string>
-    <!-- Heading over the rows about moving through lists. Noun, plural. -->
-    <string name="settings_navigation_section_menus">Menus</string>
-    <!-- Heading over the row that configures the floating bar of page icons at the bottom of the screen. Noun phrase. -->
-    <string name="settings_navigation_section_nav_bar">Barra de Navegação</string>
+    <string name="settings_controller_section_this_controller">Este Controle</string>
+    <string name="settings_controller_section_vibration_touchpad">Vibração e Touchpad</string>
+    <string name="settings_navigation_section_gamepad">Controle</string>
+    <string name="settings_navigation_section_menus_nav_bar">Menus e Barra de Navegação</string>
     <!-- Row title: opens a list of app pages (Home, Library, Settings and so on) to show in the floating nav bar. Noun phrase. -->
     <string name="settings_navigation_nav_bar_pages_title">Páginas da Barra de Navegação</string>
-    <!-- Second line of that row. "Shoulder buttons" are the LB e RB buttons on the top edge of the controller. -->
-    <string name="settings_navigation_nav_bar_pages_subtitle">Escolha e ordene as páginas que a barra de navegação e os botões dos ombros alternam</string>
+    <!-- Second line of that row. -->
+    <string name="settings_navigation_nav_bar_pages_subtitle">Escolha e ordene as páginas da barra de navegação</string>
     <!-- Switch title. On, the shoulder buttons move between app pages through a floating nav bar. -->
     <string name="settings_navigation_quick_navigation_title">Navegação Rápida</string>
-    <!-- Switch subtitle explaining what the shoulder buttons and triggers do in each state. -->
-    <string name="settings_navigation_quick_navigation_subtitle">Botões dos ombros movem entre páginas com a barra de navegação. Desligado, alternam plataformas e abas, e os gatilhos pulam entre letras</string>
+    <!-- Switch subtitle explaining what the shoulder buttons (LB and RB) do in each state. -->
+    <string name="settings_navigation_quick_navigation_subtitle">Botões dos ombros trocam de página. Desligado, alternam plataformas e abas</string>
     <string name="settings_navigation_nav_bar_keep_title">Manter Barra de Navegação na Tela</string>
-    <string name="settings_navigation_nav_bar_keep_subtitle">A barra de navegação fica na parte de baixo de cada página que ela atende. Desligado, ela some alguns segundos depois de trocar de página</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">Desligado, a barra de navegação some depois de alguns segundos</string>
     <!-- Value of that row: pages turned on, then total pages. %1$d and %2$d are whole numbers, shown as "7 / 11". -->
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <!-- Title of the dialog listing every page with an on/off state and an order. Noun phrase. -->
@@ -480,10 +475,10 @@
     <string name="settings_nav_ring_hint_move">Mover</string>
     <!-- Footer hint beside a button: puts the picked-up page back where it was. Verb. -->
     <string name="settings_nav_ring_hint_cancel">Cancelar</string>
-    <string name="settings_navigation_drawer_pages_title">Páginas de Navegação</string>
-    <string name="settings_navigation_drawer_pages_subtitle">Escolha quais páginas o menu e a barra de navegação mostram</string>
+    <string name="settings_navigation_drawer_pages_title">Páginas do Menu</string>
+    <string name="settings_navigation_drawer_pages_subtitle">Páginas ocultas aqui também somem da barra de navegação</string>
     <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
-    <string name="settings_drawer_pages_modal_title">Páginas de Navegação</string>
+    <string name="settings_drawer_pages_modal_title">Páginas do Menu</string>
     <string name="settings_drawer_pages_modal_subtitle">Mostre ou oculte páginas no menu e na barra de navegação</string>
     <string name="settings_drawer_pages_fixed">Sempre visível</string>
 
@@ -518,12 +513,12 @@
          words printed on the controller itself; translate only "Swap". -->
     <string name="settings_navigation_swap_start_select_title">Trocar Start/Select</string>
     <string name="settings_navigation_forget_controller_title">Esquecer este controle</string>
-    <string name="settings_navigation_forget_controller_subtitle">Voltar este controle ao layout, às inversões de botões e aos ícones padrão</string>
+    <string name="settings_navigation_forget_controller_subtitle">Voltar ao layout, às trocas e aos ícones padrão</string>
     <!-- Row title. Switch: while a game runs, the touchpad on a PlayStation-style controller does
          not act as a mouse on the launcher. -->
     <string name="settings_navigation_ignore_controller_touchpad_title">Ignorar Touchpad nos Jogos</string>
     <!-- Second line of that row. -->
-    <string name="settings_navigation_ignore_controller_touchpad_subtitle">Um touchpad do controle não pode clicar no launcher enquanto um jogo está em execução</string>
+    <string name="settings_navigation_ignore_controller_touchpad_subtitle">O touchpad não clica no launcher durante um jogo</string>
 
     <!-- Row title. Noun phrase: the short buzz the device gives when something is pressed. -->
     <string name="settings_navigation_haptic_title">Feedback Háptico</string>
@@ -551,7 +546,7 @@
     <!-- Value of the two rows above: that press opens the in-game menu. Noun phrase. -->
     <string name="settings_navigation_combo_quick_menu">Menu Rápido</string>
     <!-- Value of those rows: that press opens the small settings panel. Noun phrase. -->
-    <string name="settings_navigation_combo_quick_settings">Configurações Rápidas</string>
+    <string name="settings_navigation_combo_quick_panel">Painel Rápido</string>
     <!-- Value of those rows: that press does nothing. Pronoun standing for no action. -->
     <string name="settings_navigation_combo_none">Nenhum</string>
     <string name="settings_navigation_game_buttons_title">Botões do Controle</string>
@@ -599,9 +594,7 @@
     <!-- Value of that row: a quick press of Select swaps the screens. Verb phrase. Select is the
          button\'s printed name. -->
     <string name="settings_navigation_select_swap_tap">Pressionar Select</string>
-    <!-- Heading over the rows that pick a controller button for opening menus from anywhere.
-         Noun. -->
-    <string name="settings_navigation_section_shortcuts">Atalhos</string>
+    <string name="settings_shortcuts_section_in_argosy">No Argosy</string>
     <!-- Row title: the button that opens the side navigation drawer. Verb phrase. -->
     <string name="settings_navigation_open_navigation_title">Abrir Navegação</string>
     <!-- Row title: the button that opens the small settings panel. Verb phrase. -->
@@ -619,13 +612,13 @@
     <string name="settings_navigation_shortcut_capture_reserved">%1$s move pelos menus e não pode ser atribuído</string>
     <!-- Button hint that closes that dialog without assigning. Verb. -->
     <string name="settings_navigation_shortcut_capture_hint_cancel">Cancelar</string>
-    <string name="settings_navigation_section_system_buttons">Atalhos globais</string>
+    <string name="settings_shortcuts_section_other_apps">Em Jogos e Outros Apps</string>
     <string name="settings_navigation_system_hotkeys_title">Combinações do sistema</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Combinações do controle para Início, Voltar e capturas de tela. Início e Voltar funcionam enquanto outro app está aberto</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Combinações do controle para Início, Voltar e capturas de tela</string>
     <string name="settings_navigation_home_button_in_games_title">Segurar Início para trocar de jogo</string>
-    <string name="settings_navigation_home_button_in_games_subtitle">Segure o botão Início do aparelho em um jogo aberto pelo Argosy para abrir o seletor de jogos. Desative para deixar o Início com o aparelho. Requer root</string>
+    <string name="settings_navigation_home_button_in_games_subtitle">Em jogos abertos pelo Argosy. Requer root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Serviço de acessibilidade</string>
-    <string name="settings_navigation_system_hotkeys_access_subtitle">As combinações chegam a outros apps pelo serviço de acessibilidade do Argosy</string>
+    <string name="settings_navigation_system_hotkeys_access_subtitle">Necessário para atalhos em outros apps</string>
     <string name="settings_navigation_system_hotkeys_access_on">Ativado</string>
     <string name="settings_navigation_system_hotkeys_access_needed">Precisa de acessibilidade</string>
     <string name="settings_navigation_system_home_title">Início</string>
@@ -4407,7 +4400,11 @@
     <string name="settings_search_crumb_home_screen">Tela Inicial</string>
     <string name="settings_search_crumb_presentation">Apresentação</string>
     <string name="settings_search_crumb_library_view">Biblioteca</string>
+    <string name="settings_search_crumb_controller">Controle</string>
     <string name="settings_search_crumb_navigation">Navegação</string>
+    <string name="settings_search_crumb_shortcuts">Atalhos</string>
+    <string name="settings_search_keywords_navigation_pages">Páginas de Navegação</string>
+    <string name="settings_search_keywords_quick_settings">Configurações Rápidas</string>
     <string name="settings_search_crumb_game_buttons">Botões do Controle</string>
     <string name="settings_search_crumb_builtin_video">A/V &amp; Desempenho</string>
     <string name="settings_search_crumb_builtin_controls">Controles</string>

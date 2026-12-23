@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_vpad_section">虚拟手柄</string>
     <string name="settings_vpad_toggle_title">虚拟手柄</string>
-    <string name="settings_vpad_toggle_subtitle">每个手柄都以 Argosy P1 到 P4 的身份进入游戏，按照你的座位顺序并使用你的按键映射</string>
+    <string name="settings_vpad_toggle_subtitle">手柄按你的座位顺序，以 Argosy P1 到 P4 的身份进入游戏</string>
     <string name="settings_vpad_toggle_turns_off_later">游戏关闭后关闭</string>
     <string name="settings_vpad_close_and_turn_off_title">关闭游戏并停用</string>
     <string name="settings_vpad_close_and_turn_off_subtitle">结束正在运行的游戏，然后恢复每个模拟器自己的手柄设置</string>

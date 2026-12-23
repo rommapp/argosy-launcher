@@ -129,7 +129,9 @@
     <string name="settings_shell_header_displays">PANTALLAS</string>
     <string name="settings_shell_header_screens">DISPOSICIÓN DE PANTALLAS</string>
     <string name="settings_shell_header_ambient_led">CONTROL LED</string>
+    <string name="settings_shell_header_controller">MANDO</string>
     <string name="settings_shell_header_navigation">NAVEGACIÓN</string>
+    <string name="settings_shell_header_shortcuts">ATAJOS</string>
     <string name="settings_shell_header_platforms">PLATAFORMAS</string>
     <string name="settings_shell_header_builtin_emulator">EMULADOR INTEGRADO</string>
     <string name="settings_shell_header_platform_detail_fallback">PLATAFORMA</string>

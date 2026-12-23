@@ -45,6 +45,7 @@ class SettingsRailFocusTest {
     @Test
     fun `a section opened from outside settings marks the rail entry that owns it`() {
         assertEquals(SettingsRailEntry.ROMM, settingsRailParentOf(SettingsSection.ACCOUNTS))
+        assertEquals(SettingsRailEntry.NAVIGATION, settingsRailParentOf(SettingsSection.CONTROLS))
         SettingsSection.entries.filter { settingsRailEntryFor(it) != null }.forEach { section ->
             assertNull(settingsRailParentOf(section))
         }
@@ -61,6 +62,26 @@ class SettingsRailFocusTest {
             SettingsRailGroup.entries.toList(),
             settingsRailRows(entries).filterIsInstance<SettingsRailRow.Header>().map { it.group }
         )
+    }
+
+    @Test
+    fun `controller, navigation and shortcuts sit together between interface and audio`() {
+        val entries = settingsRailEntries(SettingsUiState())
+        val first = entries.indexOf(SettingsRailEntry.INTERFACE)
+
+        assertEquals(
+            listOf(
+                SettingsRailEntry.INTERFACE,
+                SettingsRailEntry.CONTROLLER,
+                SettingsRailEntry.NAVIGATION,
+                SettingsRailEntry.SHORTCUTS,
+                SettingsRailEntry.AUDIO
+            ),
+            entries.subList(first, first + 5)
+        )
+        assertEquals(SettingsRailEntry.CONTROLLER, settingsRailEntryFor(SettingsSection.CONTROLLER))
+        assertEquals(SettingsRailEntry.NAVIGATION, settingsRailEntryFor(SettingsSection.NAVIGATION))
+        assertEquals(SettingsRailEntry.SHORTCUTS, settingsRailEntryFor(SettingsSection.SHORTCUTS))
     }
 
     @Test
@@ -83,7 +104,7 @@ class SettingsRailFocusTest {
         assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
 
         routeRailStep(vm, 1, nowMs = 1_200)
-        assertEquals(SettingsSection.NAVIGATION, state.value.currentSection)
+        assertEquals(SettingsSection.CONTROLLER, state.value.currentSection)
         assertTrue(state.value.railFocused)
         assertFalse(state.value.railAhead)
     }
@@ -96,13 +117,13 @@ class SettingsRailFocusTest {
         routeRailStep(vm, 1, nowMs = 1_000)
         routeRailStep(vm, 1, nowMs = 1_100)
 
-        assertEquals(SettingsRailEntry.NAVIGATION, state.value.railEntry)
+        assertEquals(SettingsRailEntry.CONTROLLER, state.value.railEntry)
         assertEquals(SettingsSection.INTERFACE, state.value.currentSection)
         assertTrue(state.value.railAhead)
 
         routeRailSettle(vm)
 
-        assertEquals(SettingsSection.NAVIGATION, state.value.currentSection)
+        assertEquals(SettingsSection.CONTROLLER, state.value.currentSection)
         assertEquals(0, state.value.focusedIndex)
         assertTrue(state.value.railFocused)
         assertFalse(state.value.railAhead)
@@ -117,7 +138,7 @@ class SettingsRailFocusTest {
         routeRailStep(vm, 1, nowMs = 1_100)
         routeRailEnterRows(vm)
 
-        assertEquals(SettingsSection.NAVIGATION, state.value.currentSection)
+        assertEquals(SettingsSection.CONTROLLER, state.value.currentSection)
         assertFalse(state.value.railFocused)
     }
 
@@ -127,7 +148,7 @@ class SettingsRailFocusTest {
 
         routeRailStep(viewModelOn(state), 1)
 
-        assertEquals(SettingsSection.NAVIGATION, state.value.currentSection)
+        assertEquals(SettingsSection.CONTROLLER, state.value.currentSection)
         assertEquals(0, state.value.focusedIndex)
         assertFalse(state.value.railFocused)
     }

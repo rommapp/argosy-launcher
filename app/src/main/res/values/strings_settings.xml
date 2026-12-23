@@ -33,10 +33,12 @@
     <string name="settings_main_interface_title">Interface</string>
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_main_interface_subtitle">Grid density, scale, home screen</string>
-    <!-- Row opening the settings for how the controller moves around the launcher. Noun. -->
+    <!-- Row opening the settings for the gamepad in use: layout, icons, vibration. Noun. -->
+    <string name="settings_main_controller_title">Controller</string>
+    <!-- Row opening the settings for menus, the nav bar and what buttons do. Noun. -->
     <string name="settings_main_navigation_title">Navigation</string>
-    <!-- Second line of that row, listing what is inside. -->
-    <string name="settings_main_navigation_subtitle">Button layout, haptic feedback</string>
+    <!-- Row opening the settings for button shortcuts. Noun, plural. -->
+    <string name="settings_main_shortcuts_title">Shortcuts</string>
     <!-- Row title on the settings home. Noun phrase: apps Argosy installs and keeps updated. -->
     <string name="settings_main_installers_title">Managed Installers</string>
     <!-- Subtitle of that row. -->
@@ -420,7 +422,7 @@
          means standalone emulator apps, as opposed to the emulators built into Argosy. -->
     <string name="settings_interface_quick_panel_in_emulators_title">Quick Panel in Other Emulators</string>
     <!-- Second line of that row. "Back" is the controller or system Back button. -->
-    <string name="settings_interface_quick_panel_in_emulators_subtitle">Hold Back in an emulator Argosy launched to open the quick panel. Needs Argosy\'s accessibility service</string>
+    <string name="settings_interface_quick_panel_in_emulators_subtitle">Hold Back in an emulator Argosy launched</string>
     <!-- Replaces that second line when the row is on but Android's accessibility service for Argosy
          is switched off. Shown as a warning. -->
     <string name="settings_interface_quick_panel_in_emulators_service_off">Accessibility service is off. Turn it on in Permissions</string>
@@ -549,28 +551,28 @@
     <!-- Second line of that row, listing what is inside. -->
     <string name="settings_interface_box_art_subtitle">Cover shape, borders and effects</string>
 
-    <!-- ===== Navigation section ===== -->
+    <!-- ===== Controller, Navigation and Shortcuts sections ===== -->
 
-    <!-- Heading over the rows about the gamepad. Noun. -->
-    <string name="settings_navigation_section_controller">Controller</string>
-    <!-- Heading over the rows about what the device does back, meaning vibration. Noun. -->
-    <string name="settings_navigation_section_feedback">Feedback</string>
-    <!-- Heading over the rows about moving through lists. Noun, plural. -->
-    <string name="settings_navigation_section_menus">Menus</string>
-    <!-- Heading over the row that configures the floating bar of page icons at the bottom of the screen. Noun phrase. -->
-    <string name="settings_navigation_section_nav_bar">Nav Bar</string>
+    <!-- Heading on the Controller page over the rows about the gamepad in use. Noun phrase. -->
+    <string name="settings_controller_section_this_controller">This Controller</string>
+    <!-- Heading on the Controller page over the rows about vibration and a controller's touchpad. Noun phrase. -->
+    <string name="settings_controller_section_vibration_touchpad">Vibration and Touchpad</string>
+    <!-- Heading on the Navigation page over the rows that open the pages about gamepad buttons. Noun. -->
+    <string name="settings_navigation_section_gamepad">Gamepad</string>
+    <!-- Heading on the Navigation page over the rows about menus and the floating bar of page icons at the bottom of the screen. Noun phrase. -->
+    <string name="settings_navigation_section_menus_nav_bar">Menus and Nav Bar</string>
     <!-- Row title: opens a list of app pages (Home, Library, Settings and so on) to show in the floating nav bar. Noun phrase. -->
     <string name="settings_navigation_nav_bar_pages_title">Nav Bar Pages</string>
-    <!-- Second line of that row. "Shoulder buttons" are the LB and RB buttons on the top edge of the controller. -->
-    <string name="settings_navigation_nav_bar_pages_subtitle">Choose and order the pages the nav bar and shoulder buttons cycle through</string>
+    <!-- Second line of that row. -->
+    <string name="settings_navigation_nav_bar_pages_subtitle">Choose and order the pages in the nav bar</string>
     <!-- Switch title. On, the shoulder buttons move between app pages through a floating nav bar. -->
     <string name="settings_navigation_quick_navigation_title">Quick Navigation</string>
-    <!-- Switch subtitle explaining what the shoulder buttons and triggers do in each state. -->
-    <string name="settings_navigation_quick_navigation_subtitle">Shoulder buttons move between pages with the nav bar. When off, they switch platforms and tabs, and the triggers jump between letters</string>
+    <!-- Switch subtitle explaining what the shoulder buttons (LB and RB, on the top edge of the controller) do in each state. -->
+    <string name="settings_navigation_quick_navigation_subtitle">Shoulder buttons change pages. When off, they switch platforms and tabs</string>
     <!-- Switch title. On, the floating nav bar stays on screen; off, it slides away a few seconds after it appears. "Keep" is a verb. -->
     <string name="settings_navigation_nav_bar_keep_title">Keep Nav Bar on Screen</string>
     <!-- Switch subtitle for the row above. -->
-    <string name="settings_navigation_nav_bar_keep_subtitle">The nav bar stays at the bottom of every page it serves. When off, it slides away a few seconds after you change pages</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">When off, the nav bar slides away after a few seconds</string>
     <!-- Value of that row: pages turned on, then total pages. %1$d and %2$d are whole numbers, shown as "7 / 11". -->
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <!-- Title of the dialog listing every page with an on/off state and an order. Noun phrase. -->
@@ -586,13 +588,13 @@
     <!-- Footer hint beside a button: puts the picked-up page back where it was. Verb. -->
     <string name="settings_nav_ring_hint_cancel">Cancel</string>
     <!-- Row title: opens a list of app pages (Social, Music, Check-In and so on) to show or hide in the side navigation menu. Noun phrase. -->
-    <string name="settings_navigation_drawer_pages_title">Navigation Pages</string>
-    <!-- Second line of that row. The "navigation menu" is the side menu that lists the app pages; the "nav bar" is the floating bar of page icons. -->
-    <string name="settings_navigation_drawer_pages_subtitle">Choose which pages the navigation menu and nav bar list</string>
+    <string name="settings_navigation_drawer_pages_title">Menu Pages</string>
+    <!-- Second line of that row. The "nav bar" is the floating bar of page icons, so a page hidden in the side menu goes from there too. -->
+    <string name="settings_navigation_drawer_pages_subtitle">Pages hidden here also leave the nav bar</string>
     <!-- Value of that row: pages shown, then total pages. %1$d and %2$d are whole numbers, shown as "9 / 13". -->
     <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
     <!-- Title of the dialog listing every app page with a shown or hidden state. Noun phrase. -->
-    <string name="settings_drawer_pages_modal_title">Navigation Pages</string>
+    <string name="settings_drawer_pages_modal_title">Menu Pages</string>
     <!-- Second line of that dialog. "Pages" are app screens; a hidden page still opens from its other shortcuts. -->
     <string name="settings_drawer_pages_modal_subtitle">Show or hide pages in the navigation menu and nav bar</string>
     <!-- Marker on pages that cannot be hidden from the navigation menu. Adjective phrase. -->
@@ -640,12 +642,12 @@
          paired device. -->
     <string name="settings_navigation_forget_controller_title">Forget This Controller</string>
     <!-- Second line of that row. -->
-    <string name="settings_navigation_forget_controller_subtitle">Return this controller to the default layout, button swaps and icons</string>
+    <string name="settings_navigation_forget_controller_subtitle">Go back to the default layout, swaps and icons</string>
     <!-- Row title. Switch: while a game runs, the touchpad on a PlayStation-style controller does
          not act as a mouse on the launcher. -->
     <string name="settings_navigation_ignore_controller_touchpad_title">Ignore Touchpad in Games</string>
     <!-- Second line of that row. -->
-    <string name="settings_navigation_ignore_controller_touchpad_subtitle">A controller touchpad can\'t click the launcher while a game is running</string>
+    <string name="settings_navigation_ignore_controller_touchpad_subtitle">The touchpad can\'t click the launcher during a game</string>
 
     <!-- Row title. Noun phrase: the short buzz the device gives when something is pressed. -->
     <string name="settings_navigation_haptic_title">Haptic Feedback</string>
@@ -672,8 +674,8 @@
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
     <!-- Value of the two rows above: that press opens the in-game menu. Noun phrase. -->
     <string name="settings_navigation_combo_quick_menu">Quick Menu</string>
-    <!-- Value of those rows: that press opens the small settings panel. Noun phrase. -->
-    <string name="settings_navigation_combo_quick_settings">Quick Settings</string>
+    <!-- Value of those rows: that press opens the quick panel, the small side panel of settings. Noun phrase. -->
+    <string name="settings_navigation_combo_quick_panel">Quick Panel</string>
     <!-- Value of those rows: that press does nothing. Pronoun standing for no action. -->
     <string name="settings_navigation_combo_none">None</string>
     <!-- Row title. Opens the page that sets what each controller button does while a game is
@@ -770,9 +772,8 @@
     <!-- Value of that row: a quick press of Select swaps the screens. Verb phrase. Select is the
          button's printed name. -->
     <string name="settings_navigation_select_swap_tap">Press Select</string>
-    <!-- Heading over the rows that pick a controller button for opening menus from anywhere.
-         Noun. -->
-    <string name="settings_navigation_section_shortcuts">Shortcuts</string>
+    <!-- Heading on the Shortcuts page over the button shortcuts that work inside Argosy. -->
+    <string name="settings_shortcuts_section_in_argosy">In Argosy</string>
     <!-- Row title: the button that opens the side navigation drawer. Verb phrase. -->
     <string name="settings_navigation_open_navigation_title">Open Navigation</string>
     <!-- Row title: the button that opens the small settings panel. Verb phrase. -->
@@ -790,18 +791,18 @@
     <string name="settings_navigation_shortcut_capture_reserved">%1$s moves through the menus and can\'t be assigned</string>
     <!-- Button hint that closes that dialog without assigning. Verb. -->
     <string name="settings_navigation_shortcut_capture_hint_cancel">Cancel</string>
-    <!-- Section header for controller combos that act as the Android Home and Back buttons. Noun phrase. -->
-    <string name="settings_navigation_section_system_buttons">Global Hotkeys</string>
+    <!-- Heading on the Shortcuts page over the button shortcuts that work while a game or another app is open. -->
+    <string name="settings_shortcuts_section_other_apps">In Games and Other Apps</string>
     <!-- Switch title. On, held button combos act as the Android Home and Back buttons while another app is open, and take a screenshot over any app. -->
     <string name="settings_navigation_system_hotkeys_title">System Combos</string>
     <!-- Second line of that switch. -->
-    <string name="settings_navigation_system_hotkeys_subtitle">Controller combos for Home, Back and screenshots. Home and Back work while another app is open</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Controller combos for Home, Back and screenshots</string>
     <string name="settings_navigation_home_button_in_games_title">Hold Home for Game Switcher</string>
-    <string name="settings_navigation_home_button_in_games_subtitle">Hold the device\'s Home button in a game Argosy launched to open the game switcher. Turn off to leave Home to the device. Needs root</string>
+    <string name="settings_navigation_home_button_in_games_subtitle">In games Argosy launched. Needs root</string>
     <!-- Row title. Noun phrase: the Android accessibility service Argosy uses to read buttons in other apps. -->
     <string name="settings_navigation_system_hotkeys_access_title">Accessibility Service</string>
     <!-- Second line of that row. Selecting the row opens the system accessibility settings. -->
-    <string name="settings_navigation_system_hotkeys_access_subtitle">The combos reach other apps through Argosy\'s accessibility service</string>
+    <string name="settings_navigation_system_hotkeys_access_subtitle">Needed for shortcuts in other apps</string>
     <!-- Value of that row when the service is switched on. Adjective. -->
     <string name="settings_navigation_system_hotkeys_access_on">On</string>
     <!-- Value of that row when the service is off and the combos cannot work. Short phrase. -->
@@ -6065,8 +6066,16 @@
     <string name="settings_search_crumb_presentation">Presentation</string>
     <!-- Path step above a search result, naming the game library view settings screen. Noun. -->
     <string name="settings_search_crumb_library_view">Library</string>
-    <!-- Path step above a search result, naming the controller and menu navigation settings screen. Noun. -->
+    <!-- Path step above a search result, naming the settings screen for the gamepad in use. Noun. -->
+    <string name="settings_search_crumb_controller">Controller</string>
+    <!-- Path step above a search result, naming the menu and nav bar settings screen. Noun. -->
     <string name="settings_search_crumb_navigation">Navigation</string>
+    <!-- Path step above a search result, naming the button shortcuts settings screen. Noun, plural. -->
+    <string name="settings_search_crumb_shortcuts">Shortcuts</string>
+    <!-- Never shown. The old name of the Menu Pages row, so searching for it still finds the row. -->
+    <string name="settings_search_keywords_navigation_pages">Navigation Pages</string>
+    <!-- Never shown. The old name of the quick panel in the Select + L and Select + R rows, so searching for it still finds them. -->
+    <string name="settings_search_keywords_quick_settings">Quick Settings</string>
     <!-- Path step above a search result, naming the screen that sets what each controller button does to a highlighted game. Noun phrase. -->
     <string name="settings_search_crumb_game_buttons">Gamepad Buttons</string>
     <!-- Path step above a search result, naming the built-in emulator's audio, video and performance screen. -->

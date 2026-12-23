@@ -193,7 +193,11 @@
     <string name="settings_shell_header_screens">Screen Layout</string>
     <!-- "LED" is the RGB light strip on some handhelds; commonly left untranslated. -->
     <string name="settings_shell_header_ambient_led">LED Control</string>
+    <!-- Heading of the settings page for the gamepad in use. Noun. -->
+    <string name="settings_shell_header_controller">Controller</string>
     <string name="settings_shell_header_navigation">Navigation</string>
+    <!-- Heading of the settings page for button shortcuts. Noun, plural. -->
+    <string name="settings_shell_header_shortcuts">Shortcuts</string>
     <string name="settings_shell_header_platforms">Platforms</string>
     <string name="settings_shell_header_builtin_emulator">Built-in Emulator</string>
     <!-- Fallback heading for a platform detail screen when the platform's own name is unknown. -->

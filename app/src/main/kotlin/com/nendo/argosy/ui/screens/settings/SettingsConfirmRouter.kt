@@ -54,6 +54,7 @@ import com.nendo.argosy.ui.screens.settings.sections.boxArtItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
+import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
 import com.nendo.argosy.ui.screens.settings.sections.interfaceSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
@@ -124,6 +125,7 @@ import com.nendo.argosy.ui.screens.settings.sections.navidromeItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.navidromeMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.RomMItem
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
+import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.SyncSettingsItem
 import com.nendo.argosy.ui.screens.settings.sections.coreManagementMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.RAItem
@@ -260,7 +262,9 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         } else {
             InputResult.handled(SoundType.SILENT)
         }
+        SettingsSection.CONTROLLER -> controllerSettings.confirm(vm, state)
         SettingsSection.NAVIGATION -> navigationSettings.confirm(vm, state)
+        SettingsSection.SHORTCUTS -> shortcutsSettings.confirm(vm, state)
         SettingsSection.PLATFORMS -> routeEmulatorsConfirm(vm, state)
         SettingsSection.CUSTOM_EMULATORS -> routeCustomEmulatorsConfirm(vm, state)
         SettingsSection.BUILTIN_EMULATOR -> routeBuiltinEmulatorConfirm(vm, state)
@@ -1165,7 +1169,9 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.AMBIENT_LED -> ambientLedSettings.layout.maxFocusIndex(state)
     SettingsSection.SCREENS -> screensMaxFocusIndex(state.display.screens)
     SettingsSection.LAUNCH_TARGETS -> launchTargetsLayout(state.launchTargets).maxFocusIndex
+    SettingsSection.CONTROLLER -> controllerSettings.layout.maxFocusIndex(state)
     SettingsSection.NAVIGATION -> navigationSettings.layout.maxFocusIndex(state)
+    SettingsSection.SHORTCUTS -> shortcutsSettings.layout.maxFocusIndex(state)
     SettingsSection.MANAGED_INSTALLERS -> installersMaxFocusIndex(state.managedInstallers)
     SettingsSection.PERFORMANCE_PROFILES -> performanceProfilesMaxFocusIndex(state.performanceProfiles)
     SettingsSection.PERFORMANCE_PROFILE_EDITOR -> performanceEditorMaxFocusIndex(state.performanceProfiles.editor)

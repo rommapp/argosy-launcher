@@ -43,6 +43,7 @@ import com.nendo.argosy.ui.screens.settings.sections.raLayout
 import com.nendo.argosy.ui.screens.settings.sections.rommFocusIndexOf
 import com.nendo.argosy.ui.screens.settings.sections.rommLayout
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
+import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.socialLayout
 import com.nendo.argosy.ui.screens.settings.sections.syncSettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
@@ -58,6 +59,7 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageLayoutState
 import com.nendo.argosy.ui.screens.settings.sections.biosSettingsLayout
 import com.nendo.argosy.ui.screens.settings.sections.boxArtLayout
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
+import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.createStorageLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.interfaceBoxArtRow
 import com.nendo.argosy.ui.screens.settings.sections.interfaceControllerGripRow
@@ -386,6 +388,14 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
             vm.navigateToAmbientLed()
         }
     )
+    SettingsSection.CONTROLLER -> SettingsSearchSource.Rows(
+        section = SettingsSection.CONTROLLER,
+        path = listOf(R.string.settings_search_crumb_controller),
+        layout = controllerSettings.layout,
+        stateOf = { it },
+        keyOf = { it.key },
+        open = { it.navigateToSection(SettingsSection.CONTROLLER) }
+    )
     SettingsSection.NAVIGATION -> SettingsSearchSource.Rows(
         section = SettingsSection.NAVIGATION,
         path = listOf(R.string.settings_search_crumb_navigation),
@@ -393,6 +403,14 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         stateOf = { it },
         keyOf = { it.key },
         open = { it.navigateToSection(SettingsSection.NAVIGATION) }
+    )
+    SettingsSection.SHORTCUTS -> SettingsSearchSource.Rows(
+        section = SettingsSection.SHORTCUTS,
+        path = listOf(R.string.settings_search_crumb_shortcuts),
+        layout = shortcutsSettings.layout,
+        stateOf = { it },
+        keyOf = { it.key },
+        open = { it.navigateToSection(SettingsSection.SHORTCUTS) }
     )
     SettingsSection.GAME_BUTTONS -> SettingsSearchSource.Rows(
         section = SettingsSection.GAME_BUTTONS,

@@ -14,8 +14,9 @@
     <string name="settings_main_theme_subtitle">Цвета, фон, шрифты</string>
     <string name="settings_main_interface_title">Интерфейс</string>
     <string name="settings_main_interface_subtitle">Плотность сетки, масштаб, главный экран</string>
+    <string name="settings_main_controller_title">Контроллер</string>
     <string name="settings_main_navigation_title">Навигация</string>
-    <string name="settings_main_navigation_subtitle">Раскладка кнопок, вибрация</string>
+    <string name="settings_main_shortcuts_title">Быстрые кнопки</string>
     <string name="settings_main_installers_title">Управляемые установщики</string>
     <string name="settings_main_installers_subtitle">Установка и обновление приложений из релизов GitHub</string>
     <string name="settings_main_audio_title">Аудио</string>
@@ -173,7 +174,7 @@
     <string name="settings_interface_file_picker_builtin">Argosy</string>
     <string name="settings_interface_file_picker_system">Система</string>
     <string name="settings_interface_quick_panel_in_emulators_title">Быстрая панель в других эмуляторах</string>
-    <string name="settings_interface_quick_panel_in_emulators_subtitle">Удерживайте Назад в эмуляторе, запущенном из Argosy, чтобы открыть быструю панель. Нужна служба специальных возможностей Argosy</string>
+    <string name="settings_interface_quick_panel_in_emulators_subtitle">Удерживайте Назад в эмуляторе, запущенном из Argosy</string>
     <string name="settings_interface_quick_panel_in_emulators_service_off">Служба специальных возможностей выключена. Включите её в разделе «Разрешения»</string>
     <string name="settings_interface_lock_screen_art_title">Картинка экрана блокировки</string>
     <string name="settings_interface_lock_screen_art_subtitle">Пока Argosy — ваше приложение главного экрана, на экране блокировки показывается ваша библиотека или незакрытая игра. Заменяет обои экрана блокировки безвозвратно.</string>
@@ -211,16 +212,16 @@
 
     <!-- ===== Navigation section ===== -->
 
-    <string name="settings_navigation_section_controller">Контроллер</string>
-    <string name="settings_navigation_section_feedback">Отклик</string>
-    <string name="settings_navigation_section_menus">Меню</string>
-    <string name="settings_navigation_section_nav_bar">Панель навигации</string>
+    <string name="settings_controller_section_this_controller">Этот контроллер</string>
+    <string name="settings_controller_section_vibration_touchpad">Вибрация и тачпад</string>
+    <string name="settings_navigation_section_gamepad">Геймпад</string>
+    <string name="settings_navigation_section_menus_nav_bar">Меню и панель навигации</string>
     <string name="settings_navigation_nav_bar_pages_title">Страницы панели навигации</string>
-    <string name="settings_navigation_nav_bar_pages_subtitle">Выберите и упорядочите страницы, между которыми переключают панель навигации и плечевые кнопки</string>
+    <string name="settings_navigation_nav_bar_pages_subtitle">Выберите страницы панели навигации и их порядок</string>
     <string name="settings_navigation_quick_navigation_title">Быстрая навигация</string>
-    <string name="settings_navigation_quick_navigation_subtitle">Плечевые кнопки переключают страницы через панель навигации. Если выключено, они переключают платформы и вкладки, а курки переходят по буквам</string>
+    <string name="settings_navigation_quick_navigation_subtitle">Плечевые кнопки переключают страницы. Если выключено, они переключают платформы и вкладки</string>
     <string name="settings_navigation_nav_bar_keep_title">Не скрывать панель навигации</string>
-    <string name="settings_navigation_nav_bar_keep_subtitle">Панель навигации остаётся внизу каждой своей страницы. Если выключено, она скрывается через несколько секунд после смены страницы</string>
+    <string name="settings_navigation_nav_bar_keep_subtitle">Если выключено, панель навигации скрывается через несколько секунд</string>
     <string name="settings_navigation_nav_bar_pages_count">%1$d / %2$d</string>
     <string name="settings_nav_ring_modal_title">Страницы панели навигации</string>
     <string name="settings_nav_ring_modal_subtitle">Включайте и отключайте страницы и задавайте их порядок</string>
@@ -228,10 +229,10 @@
     <string name="settings_nav_ring_hint_reorder">Порядок</string>
     <string name="settings_nav_ring_hint_move">Переместить</string>
     <string name="settings_nav_ring_hint_cancel">Отмена</string>
-    <string name="settings_navigation_drawer_pages_title">Страницы навигации</string>
-    <string name="settings_navigation_drawer_pages_subtitle">Выберите, какие страницы показывают меню и панель навигации</string>
+    <string name="settings_navigation_drawer_pages_title">Страницы меню</string>
+    <string name="settings_navigation_drawer_pages_subtitle">Скрытые здесь страницы пропадают и с панели навигации</string>
     <string name="settings_navigation_drawer_pages_count">%1$d / %2$d</string>
-    <string name="settings_drawer_pages_modal_title">Страницы навигации</string>
+    <string name="settings_drawer_pages_modal_title">Страницы меню</string>
     <string name="settings_drawer_pages_modal_subtitle">Показывайте или скрывайте страницы в меню и на панели навигации</string>
     <string name="settings_drawer_pages_fixed">Всегда видна</string>
     <string name="settings_shell_header_installers">УПРАВЛЯЕМЫЕ УСТАНОВЩИКИ</string>
@@ -289,9 +290,9 @@
     <string name="settings_navigation_swap_xy_title">Поменять местами X/Y</string>
     <string name="settings_navigation_swap_start_select_title">Поменять местами Start/Select</string>
     <string name="settings_navigation_forget_controller_title">Забыть этот контроллер</string>
-    <string name="settings_navigation_forget_controller_subtitle">Вернуть этому контроллеру раскладку, замену кнопок и значки по умолчанию</string>
+    <string name="settings_navigation_forget_controller_subtitle">Вернуть раскладку, замену кнопок и значки по умолчанию</string>
     <string name="settings_navigation_ignore_controller_touchpad_title">Игнорировать тачпад в игре</string>
-    <string name="settings_navigation_ignore_controller_touchpad_subtitle">Тачпад контроллера не нажимает на лаунчер, пока идёт игра</string>
+    <string name="settings_navigation_ignore_controller_touchpad_subtitle">Тачпад не нажимает на лаунчер во время игры</string>
 
     <string name="settings_navigation_haptic_title">Вибрация</string>
     <string name="settings_navigation_vibration_title">Сила вибрации</string>
@@ -305,7 +306,7 @@
     <string name="settings_navigation_select_l_combo_title">Select + L</string>
     <string name="settings_navigation_select_r_combo_title">Select + R</string>
     <string name="settings_navigation_combo_quick_menu">Быстрое меню</string>
-    <string name="settings_navigation_combo_quick_settings">Быстрые настройки</string>
+    <string name="settings_navigation_combo_quick_panel">Быстрая панель</string>
     <string name="settings_navigation_combo_none">Нет</string>
     <string name="settings_navigation_game_buttons_title">Кнопки контроллера</string>
     <string name="settings_navigation_game_buttons_subtitle">Выберите, что делает каждая кнопка с игрой в списке</string>
@@ -346,7 +347,7 @@
     <string name="settings_navigation_select_swap_title">Смена экранов</string>
     <string name="settings_navigation_select_swap_hold">Удерживать Select</string>
     <string name="settings_navigation_select_swap_tap">Нажать Select</string>
-    <string name="settings_navigation_section_shortcuts">Быстрые кнопки</string>
+    <string name="settings_shortcuts_section_in_argosy">В Argosy</string>
     <string name="settings_navigation_open_navigation_title">Открыть навигацию</string>
     <string name="settings_navigation_open_quick_panel_title">Открыть быструю панель</string>
     <string name="settings_navigation_shortcut_unassigned">Не назначено</string>
@@ -355,13 +356,13 @@
     <string name="settings_navigation_shortcut_capture_subtitle">В меню Argosy кнопка больше не будет делать ничего другого</string>
     <string name="settings_navigation_shortcut_capture_reserved">%1$s нужна для перемещения по меню и не может быть назначена</string>
     <string name="settings_navigation_shortcut_capture_hint_cancel">Отмена</string>
-    <string name="settings_navigation_section_system_buttons">Глобальные сочетания</string>
+    <string name="settings_shortcuts_section_other_apps">В играх и других приложениях</string>
     <string name="settings_navigation_system_hotkeys_title">Системные комбинации</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Комбинации кнопок контроллера для Домой, Назад и снимков экрана. Домой и Назад работают, пока открыто другое приложение</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Комбинации кнопок контроллера для Домой, Назад и снимков экрана</string>
     <string name="settings_navigation_home_button_in_games_title">Удерживать Домой для смены игры</string>
-    <string name="settings_navigation_home_button_in_games_subtitle">Удерживайте кнопку Домой на устройстве в игре, запущенной Argosy, чтобы открыть переключатель игр. Выключите, чтобы оставить кнопку Домой устройству. Нужен root</string>
+    <string name="settings_navigation_home_button_in_games_subtitle">В играх, запущенных из Argosy. Нужен root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Служба специальных возможностей</string>
-    <string name="settings_navigation_system_hotkeys_access_subtitle">Комбинации доходят до других приложений через службу специальных возможностей Argosy</string>
+    <string name="settings_navigation_system_hotkeys_access_subtitle">Нужна для быстрых кнопок в других приложениях</string>
     <string name="settings_navigation_system_hotkeys_access_on">Вкл.</string>
     <string name="settings_navigation_system_hotkeys_access_needed">Нужны спец. возможности</string>
     <string name="settings_navigation_system_home_title">Домой</string>
@@ -3295,7 +3296,11 @@
     <string name="settings_search_crumb_home_screen">Главный экран</string>
     <string name="settings_search_crumb_presentation">Презентация</string>
     <string name="settings_search_crumb_library_view">Библиотека</string>
+    <string name="settings_search_crumb_controller">Контроллер</string>
     <string name="settings_search_crumb_navigation">Навигация</string>
+    <string name="settings_search_crumb_shortcuts">Быстрые кнопки</string>
+    <string name="settings_search_keywords_navigation_pages">Страницы навигации</string>
+    <string name="settings_search_keywords_quick_settings">Быстрые настройки</string>
     <string name="settings_search_crumb_game_buttons">Кнопки контроллера</string>
     <string name="settings_search_crumb_builtin_video">A/V и производительность</string>
     <string name="settings_search_crumb_builtin_controls">Управление</string>

@@ -54,7 +54,10 @@
     <!-- Row at the bottom of the Controls page that opens the Gamepad Buttons settings. Verb. -->
     <string name="controls_guide_change_title">Change Gamepad Buttons</string>
     <!-- Settings row that opens the page showing what every button does. Plural noun. -->
-    <string name="settings_navigation_controls_title">Controls</string>    <!-- Title at the top of that page. Plural noun. -->
+    <string name="settings_navigation_controls_title">Controls</string>
+    <!-- Second line of that row. -->
+    <string name="settings_navigation_controls_subtitle">What every button does right now</string>
+    <!-- Title at the top of that page. Plural noun. -->
     <string name="settings_shell_header_controls">Controls</string>
     <!-- Location shown under a settings search result that comes from that page. Plural noun. -->
     <string name="settings_search_crumb_controls">Controls</string>

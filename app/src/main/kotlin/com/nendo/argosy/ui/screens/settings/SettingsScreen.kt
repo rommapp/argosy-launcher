@@ -1837,7 +1837,7 @@ private fun SettingsFooter(
         if (networkForgetFocused) {
             add(InputButton.X to networkForgetHint)
         }
-        if (uiState.currentSection == SettingsSection.NAVIGATION) {
+        if (uiState.currentSection == SettingsSection.SHORTCUTS) {
             val shortcut = focusedShortcut(uiState)
             val systemCombo = focusedSystemCombo(uiState)
             if (shortcut != null && UiShortcutKeys.isBindable(uiState.controls.shortcutKey(shortcut))) {

@@ -2,7 +2,7 @@
 <resources>
     <string name="settings_vpad_section">Controles Virtuais</string>
     <string name="settings_vpad_toggle_title">Controles Virtuais</string>
-    <string name="settings_vpad_toggle_subtitle">Todo controle chega aos jogos como Argosy P1 a P4, na sua ordem de vagas e com seus mapeamentos de botões</string>
+    <string name="settings_vpad_toggle_subtitle">Os controles chegam aos jogos como Argosy P1 a P4, na sua ordem de vagas</string>
     <string name="settings_vpad_toggle_turns_off_later">Desativa quando o jogo fechar</string>
     <string name="settings_vpad_close_and_turn_off_title">Fechar Jogo e Desativar</string>
     <string name="settings_vpad_close_and_turn_off_subtitle">Encerra o jogo em execução e depois restaura as configurações de controle próprias de cada emulador</string>

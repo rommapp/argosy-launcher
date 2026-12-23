@@ -24,7 +24,8 @@
     <string name="controls_guide_view_home">Accueil</string>
     <string name="controls_guide_view_library">Bibliothèque</string>
     <string name="controls_guide_view_collections">Collections</string>
-    <string name="controls_guide_change_title">Modifier les boutons de la manette</string>    <string name="settings_navigation_controls_title">Commandes</string>    <string name="settings_shell_header_controls">COMMANDES</string>
+    <string name="controls_guide_change_title">Modifier les boutons de la manette</string>    <string name="settings_navigation_controls_title">Commandes</string>
+    <string name="settings_navigation_controls_subtitle">Ce que fait chaque bouton en ce moment</string>    <string name="settings_shell_header_controls">COMMANDES</string>
     <string name="settings_search_crumb_controls">Commandes</string>
     <string name="setup_controls_title">Vos commandes</string>
     <string name="setup_controls_purpose">Ce que fait chaque bouton. Vous retrouverez cette page dans les paramètres.</string>

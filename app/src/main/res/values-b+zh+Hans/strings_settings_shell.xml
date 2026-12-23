@@ -118,7 +118,9 @@
     <string name="settings_shell_header_displays">显示屏</string>
     <string name="settings_shell_header_screens">屏幕布局</string>
     <string name="settings_shell_header_ambient_led">LED控制</string>
+    <string name="settings_shell_header_controller">手柄</string>
     <string name="settings_shell_header_navigation">导航</string>
+    <string name="settings_shell_header_shortcuts">快捷键</string>
     <string name="settings_shell_header_platforms">平台</string>
     <string name="settings_shell_header_builtin_emulator">内置模拟器</string>
     <string name="settings_shell_header_platform_detail_fallback">平台</string>

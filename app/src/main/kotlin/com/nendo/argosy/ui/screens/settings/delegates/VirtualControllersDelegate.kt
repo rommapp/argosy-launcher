@@ -108,7 +108,7 @@ data class VirtualControllersBindingsList(
 )
 
 /**
- * The virtual controllers group of Settings > Controls. [available] is false without root or on a
+ * The virtual controllers group of Settings > Controller. [available] is false without root or on a
  * 32-bit system, which hides the group. [enabled] is the switch the player set; [gatekeeper] is
  * the mode the daemon last reported, so the two differ while a turn-off waits for a game to close.
  */
@@ -136,7 +136,7 @@ data class VirtualControllersUi(
 }
 
 /**
- * Owns the virtual controllers group of Settings > Controls: the switch with its turn-on dialog,
+ * Owns the virtual controllers group of Settings > Controller: the switch with its turn-on dialog,
  * the status row, and the emulator bindings list. Each open dialog holds the input stack through
  * its own handler.
  */

@@ -14,12 +14,15 @@ import com.nendo.argosy.ui.screens.settings.EmulatorState
 import com.nendo.argosy.ui.screens.settings.PlatformEmulatorConfig
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
+import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.matchSettingsSearch
 import com.nendo.argosy.ui.screens.settings.ConnectionStatus
 import com.nendo.argosy.ui.screens.settings.ServerState
 import com.nendo.argosy.ui.screens.settings.sections.RAItem
 import com.nendo.argosy.ui.screens.settings.sections.RALayoutState
 import com.nendo.argosy.ui.screens.settings.sections.raLayout
+import io.mockk.mockk
+import io.mockk.verify
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -89,6 +92,41 @@ class SettingsSearchRegistryTest {
         assertFalse(hidden.any { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.AMBIENT_LED })
         assertTrue(shown.any { it.target == ledRow })
         assertTrue(shown.any { (it.target as? SettingsSearchTarget.Row)?.section == SettingsSection.AMBIENT_LED })
+    }
+
+    @Test
+    fun `controller, navigation and shortcut rows are found under the page that holds them`() {
+        val index = buildSettingsSearchIndex(SettingsUiState())
+        val pages = listOf(
+            Triple(SettingsSection.CONTROLLER, "swapAB", R.string.settings_search_crumb_controller),
+            Triple(SettingsSection.NAVIGATION, "menuWrap", R.string.settings_search_crumb_navigation),
+            Triple(SettingsSection.SHORTCUTS, "systemHotkeys", R.string.settings_search_crumb_shortcuts)
+        )
+
+        pages.forEach { (section, key, crumb) ->
+            val entry = index.single { (it.target as? SettingsSearchTarget.Row)?.key == key }
+            assertEquals(SettingsSearchTarget.Row(section, key), entry.target)
+            assertEquals(listOf(crumb), entry.path.map { (it as DisplayText.Res).resId })
+
+            val vm = mockk<SettingsViewModel>(relaxed = true)
+            (settingsSearchSource(section) as SettingsSearchSource.Rows<*, *>).open(vm)
+            verify(exactly = 1) { vm.navigateToSection(section) }
+        }
+    }
+
+    @Test
+    fun `the old names of renamed rows are still keywords`() {
+        val index = buildSettingsSearchIndex(SettingsUiState())
+        fun keywordsOf(section: SettingsSection, key: String) =
+            (index.single { it.target == SettingsSearchTarget.Row(section, key) }.keywords as DisplayText.Res).resId
+
+        assertEquals(
+            R.string.settings_search_keywords_navigation_pages,
+            keywordsOf(SettingsSection.NAVIGATION, "drawerPages")
+        )
+        listOf("selectLCombo", "selectRCombo").forEach { key ->
+            assertEquals(R.string.settings_search_keywords_quick_settings, keywordsOf(SettingsSection.SHORTCUTS, key))
+        }
     }
 
     @Test

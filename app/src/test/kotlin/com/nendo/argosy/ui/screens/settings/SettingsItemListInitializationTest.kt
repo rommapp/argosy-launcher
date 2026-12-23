@@ -12,6 +12,7 @@ import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSoundsRow
+import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysAmbientLedRow
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.homeScreenSettings
@@ -21,6 +22,7 @@ import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationControlsRow
 import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
+import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsRow
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
@@ -72,6 +74,12 @@ class SettingsItemListInitializationTest {
     fun `builtin controls item list survives an item-first class init`() {
         touchItemFirst(BuiltinControlsItem.ControllerOrder)
         assertUsableList("BuiltinControlsItem", BuiltinControlsItem.ALL)
+    }
+
+    @Test
+    fun `controller item list survives an item-first class init`() {
+        touchItemFirst(controllerSettings)
+        assertUsableList("controllerSettings", controllerSettings.layout.allItems)
     }
 
     @Test
@@ -129,6 +137,12 @@ class SettingsItemListInitializationTest {
     fun `saves item list survives an item-first class init`() {
         touchItemFirst(savesSettings)
         assertUsableList("savesSettings", savesSettings.layout.allItems)
+    }
+
+    @Test
+    fun `shortcuts item list survives an item-first class init`() {
+        touchItemFirst(shortcutsSettings)
+        assertUsableList("shortcutsSettings", shortcutsSettings.layout.allItems)
     }
 
     @Test

@@ -10,6 +10,7 @@ import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
 import com.nendo.argosy.ui.screens.settings.sections.controllerGripSettings
+import com.nendo.argosy.ui.screens.settings.sections.controllerSettings
 import com.nendo.argosy.ui.screens.settings.sections.controlsGuideSettings
 import com.nendo.argosy.ui.screens.settings.sections.displaysSettings
 import com.nendo.argosy.ui.screens.settings.sections.gameButtonsSettings
@@ -19,6 +20,7 @@ import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.navigationSettings
 import com.nendo.argosy.ui.screens.settings.sections.presentationSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
+import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeBackdropSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeFontsSettings
 import com.nendo.argosy.ui.screens.settings.sections.themeMusicSettings
@@ -86,7 +88,9 @@ class SettingsInputHandler(
             SettingsSection.CONTROLLER_GRIP to controllerGripSettings,
             SettingsSection.PRESENTATION to presentationSettings,
             SettingsSection.LIBRARY_VIEW to librarySettings,
+            SettingsSection.CONTROLLER to controllerSettings,
             SettingsSection.NAVIGATION to navigationSettings,
+            SettingsSection.SHORTCUTS to shortcutsSettings,
             SettingsSection.CONTROLS to controlsGuideSettings,
             SettingsSection.GAME_BUTTONS to gameButtonsSettings,
             SettingsSection.SAVES to savesSettings,

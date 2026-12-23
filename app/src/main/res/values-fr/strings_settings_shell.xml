@@ -129,7 +129,9 @@
     <string name="settings_shell_header_displays">ÉCRANS</string>
     <string name="settings_shell_header_screens">DISPOSITION DES ÉCRANS</string>
     <string name="settings_shell_header_ambient_led">CONTRÔLE LED</string>
+    <string name="settings_shell_header_controller">MANETTE</string>
     <string name="settings_shell_header_navigation">NAVIGATION</string>
+    <string name="settings_shell_header_shortcuts">RACCOURCIS</string>
     <string name="settings_shell_header_platforms">PLATEFORMES</string>
     <string name="settings_shell_header_builtin_emulator">ÉMULATEUR INTÉGRÉ</string>
     <string name="settings_shell_header_platform_detail_fallback">PLATEFORME</string>

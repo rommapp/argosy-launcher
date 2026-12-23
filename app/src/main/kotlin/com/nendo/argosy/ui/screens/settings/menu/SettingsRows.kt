@@ -44,10 +44,7 @@ internal sealed class SettingsItem(
 ) {
     class Header(key: String, @StringRes val titleRes: Int) : SettingsItem(key, { true })
 
-    class GroupSpacer(
-        key: String,
-        visibleWhen: (SettingsUiState) -> Boolean = { true }
-    ) : SettingsItem(key, visibleWhen)
+    class GroupSpacer(key: String) : SettingsItem(key, { true })
 
     /**
      * Something drawn among the rows that takes no focus and no input.
@@ -67,7 +64,8 @@ internal sealed class SettingsItem(
 internal sealed class SettingsRow(
     key: String,
     @StringRes override val labelRes: Int,
-    visibleWhen: (SettingsUiState) -> Boolean
+    visibleWhen: (SettingsUiState) -> Boolean,
+    @StringRes override val keywordsRes: Int? = null
 ) : SettingsItem(key, visibleWhen), SearchableSetting {
 
     abstract fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult
@@ -115,8 +113,9 @@ internal sealed class SettingsRow(
         val current: (SettingsUiState) -> T,
         val change: (SettingsViewModel, T) -> Unit,
         val subtitle: SettingsRowText? = null,
+        @StringRes keywordsRes: Int? = null,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
-    ) : SettingsRow(key, labelRes, visibleWhen) {
+    ) : SettingsRow(key, labelRes, visibleWhen, keywordsRes) {
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult =
             InputResult.handled(SoundType.SILENT)
 
@@ -263,8 +262,9 @@ internal sealed class SettingsRow(
         val trailingText: SettingsRowText? = null,
         val focusesOnTap: Boolean = false,
         private val confirmResult: InputResult = InputResult.HANDLED,
+        @StringRes keywordsRes: Int? = null,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
-    ) : SettingsRow(key, labelRes, visibleWhen) {
+    ) : SettingsRow(key, labelRes, visibleWhen, keywordsRes) {
         override fun confirm(viewModel: SettingsViewModel, state: SettingsUiState): InputResult {
             perform(viewModel)
             return confirmResult

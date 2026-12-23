@@ -20,10 +20,10 @@
     <string name="dual_dashboard_rail_trophies">Trofeos</string>
     <string name="dual_dashboard_rail_manual">Manual</string>
     <string name="dual_dashboard_rail_guide">Guía</string>
-    <string name="dual_dashboard_rail_device">Device</string>
-    <string name="dual_dashboard_device_screen">Screen %1$d</string>
-    <string name="dual_dashboard_device_brightness">Brightness</string>
-    <string name="dual_dashboard_device_volume">Volume</string>
+    <string name="dual_dashboard_rail_device">Equipo</string>
+    <string name="dual_dashboard_device_screen">Pantalla %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brillo</string>
+    <string name="dual_dashboard_device_volume">Volumen</string>
     <string name="dual_dashboard_rail_cheats">Trucos</string>
     <string name="dual_dashboard_rail_settings">Ajustes</string>
     <string name="dual_dashboard_rail_quit">Salir</string>

@@ -16,10 +16,10 @@
     <string name="dual_dashboard_rail_trophies">Трофеи</string>
     <string name="dual_dashboard_rail_manual">Руководство</string>
     <string name="dual_dashboard_rail_guide">Гайд</string>
-    <string name="dual_dashboard_rail_device">Device</string>
-    <string name="dual_dashboard_device_screen">Screen %1$d</string>
-    <string name="dual_dashboard_device_brightness">Brightness</string>
-    <string name="dual_dashboard_device_volume">Volume</string>
+    <string name="dual_dashboard_rail_device">Устройство</string>
+    <string name="dual_dashboard_device_screen">Экран %1$d</string>
+    <string name="dual_dashboard_device_brightness">Яркость</string>
+    <string name="dual_dashboard_device_volume">Громкость</string>
     <string name="dual_dashboard_rail_cheats">Читы</string>
     <string name="dual_dashboard_rail_settings">Настройки</string>
     <string name="dual_dashboard_rail_quit">Выйти</string>

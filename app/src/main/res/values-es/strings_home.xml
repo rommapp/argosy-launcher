@@ -14,19 +14,19 @@
     <string name="home_footer_grid_stack_play">Jugar</string>
     <string name="home_footer_grid_stack_view_all">Ver todo</string>
     <string name="home_footer_grid_stack_leave">Salir</string>
-    <string name="home_footer_grid_stack_open_all">Open All</string>
+    <string name="home_footer_grid_stack_open_all">Abrir todo</string>
     <plurals name="home_grid_stack_count">
-        <item quantity="one">%d game</item>
-        <item quantity="many">%d games</item>
-        <item quantity="other">%d games</item>
+        <item quantity="one">%d juego</item>
+        <item quantity="many">%d juegos</item>
+        <item quantity="other">%d juegos</item>
     </plurals>
-    <string name="home_grid_stack_position">%1$d of %2$d</string>
+    <string name="home_grid_stack_position">%1$d de %2$d</string>
     <string name="home_grid_stack_tag">%1$s · %2$s</string>
     <string name="home_grid_stack_rating">%1$d%%</string>
     <plurals name="home_tile_menu_open_all">
-        <item quantity="one">Open %d Game</item>
-        <item quantity="many">Open All %d Games</item>
-        <item quantity="other">Open All %d Games</item>
+        <item quantity="one">Abrir %d juego</item>
+        <item quantity="many">Abrir los %d juegos</item>
+        <item quantity="other">Abrir los %d juegos</item>
     </plurals>
 
     <string name="home_footer_media_notice_choose">Elegir</string>

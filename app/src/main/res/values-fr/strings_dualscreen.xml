@@ -20,9 +20,9 @@
     <string name="dual_dashboard_rail_trophies">Trophées</string>
     <string name="dual_dashboard_rail_manual">Manuel</string>
     <string name="dual_dashboard_rail_guide">Soluce</string>
-    <string name="dual_dashboard_rail_device">Device</string>
-    <string name="dual_dashboard_device_screen">Screen %1$d</string>
-    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_rail_device">Appareil</string>
+    <string name="dual_dashboard_device_screen">Écran %1$d</string>
+    <string name="dual_dashboard_device_brightness">Luminosité</string>
     <string name="dual_dashboard_device_volume">Volume</string>
     <string name="dual_dashboard_rail_cheats">Codes</string>
     <string name="dual_dashboard_rail_settings">Réglages</string>

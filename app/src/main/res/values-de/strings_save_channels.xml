@@ -108,9 +108,9 @@
     <string name="save_channels_notice_hardcore_kept">Hardcore-Spielstand behalten</string>
     <string name="save_channels_notice_offline">Server nicht erreichbar</string>
     <string name="save_channels_notice_history_failed">Verlauf konnte nicht geladen werden</string>
-    <string name="save_channels_drawer_action_sync">Sync</string>
-    <string name="save_channels_drawer_title">Saves</string>
-    <string name="save_channels_drawer_status_syncing">Syncing</string>
-    <string name="save_channels_delete_confirm_cancel">Cancel</string>
-    <string name="save_channels_panel_action_open">Save Actions</string>
+    <string name="save_channels_drawer_action_sync">Synchronisieren</string>
+    <string name="save_channels_drawer_title">Spielstände</string>
+    <string name="save_channels_drawer_status_syncing">Wird synchronisiert</string>
+    <string name="save_channels_delete_confirm_cancel">Abbrechen</string>
+    <string name="save_channels_panel_action_open">Spielstand-Aktionen</string>
 </resources>

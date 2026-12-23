@@ -54,9 +54,9 @@
     <string name="dual_dashboard_rail_manual">Manual</string>
     <!-- Rail entry that opens the game's walkthrough. Noun. Keep very short. -->
     <string name="dual_dashboard_rail_guide">Guia</string>
-    <string name="dual_dashboard_rail_device">Device</string>
-    <string name="dual_dashboard_device_screen">Screen %1$d</string>
-    <string name="dual_dashboard_device_brightness">Brightness</string>
+    <string name="dual_dashboard_rail_device">Aparelho</string>
+    <string name="dual_dashboard_device_screen">Tela %1$d</string>
+    <string name="dual_dashboard_device_brightness">Brilho</string>
     <string name="dual_dashboard_device_volume">Volume</string>
     <!-- Rail entry that opens the cheat list on the game's screen. Noun, plural. Keep very short. -->
     <string name="dual_dashboard_rail_cheats">Trapaças</string>

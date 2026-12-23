@@ -31,8 +31,8 @@
 
     <string name="syncmonitor_footer_sync_all">Alle synchronisieren</string>
     <string name="syncmonitor_footer_back">Zurück</string>
-    <string name="syncmonitor_verdict_syncing">Syncing %1$s</string>
-    <string name="syncmonitor_action_sync_everything">Sync Everything</string>
+    <string name="syncmonitor_verdict_syncing">%1$s wird synchronisiert</string>
+    <string name="syncmonitor_action_sync_everything">Alles synchronisieren</string>
     <plurals name="syncmonitor_row_games">
         <item quantity="one">%1$d Spiel</item>
         <item quantity="other">%1$d Spiele</item>
@@ -41,24 +41,24 @@
         <item quantity="one">%1$d Spiel, %2$d neu</item>
         <item quantity="other">%1$d Spiele, %2$d neu</item>
     </plurals>
-    <string name="syncmonitor_state_waiting">Waiting</string>
-    <string name="syncmonitor_state_syncing_of">%1$d of %2$d</string>
-    <string name="syncmonitor_group_synced">Synced</string>
-    <string name="syncmonitor_group_platforms">Platforms</string>
-    <string name="syncmonitor_pane_games">Games</string>
-    <string name="syncmonitor_pane_on_device">On this device</string>
-    <string name="syncmonitor_pane_with_saves">With saves</string>
-    <string name="syncmonitor_pane_added">Added</string>
-    <string name="syncmonitor_verdict_up_to_date">Up to date</string>
-    <string name="syncmonitor_verdict_syncing_word">Syncing</string>
-    <string name="syncmonitor_verdict_waiting">Waiting</string>
-    <string name="syncmonitor_header_facts">%1$,d games · %2$,d platforms</string>
-    <string name="syncmonitor_header_facts_synced">Synced %1$s · %2$,d games · %3$,d platforms</string>
-    <string name="syncmonitor_header_progress">%1$s · %2$d of %3$d platforms</string>
-    <string name="syncmonitor_row_done">Done</string>
-    <string name="syncmonitor_row_progress">%1$,d of %2$,d games</string>
-    <string name="syncmonitor_action_sync_now">Sync Now</string>
-    <string name="syncmonitor_pane_background">Continues in the background</string>
-    <string name="syncmonitor_detail_close">Close</string>
-    <string name="syncmonitor_pane_added_value">%1$,d games</string>
+    <string name="syncmonitor_state_waiting">Wartend</string>
+    <string name="syncmonitor_state_syncing_of">%1$d von %2$d</string>
+    <string name="syncmonitor_group_synced">Synchronisiert</string>
+    <string name="syncmonitor_group_platforms">Plattformen</string>
+    <string name="syncmonitor_pane_games">Spiele</string>
+    <string name="syncmonitor_pane_on_device">Auf diesem Gerät</string>
+    <string name="syncmonitor_pane_with_saves">Mit Spielständen</string>
+    <string name="syncmonitor_pane_added">Hinzugefügt</string>
+    <string name="syncmonitor_verdict_up_to_date">Aktuell</string>
+    <string name="syncmonitor_verdict_syncing_word">Synchronisierung</string>
+    <string name="syncmonitor_verdict_waiting">Wartend</string>
+    <string name="syncmonitor_header_facts">%1$,d Spiele · %2$,d Plattformen</string>
+    <string name="syncmonitor_header_facts_synced">Synchronisiert %1$s · %2$,d Spiele · %3$,d Plattformen</string>
+    <string name="syncmonitor_header_progress">%1$s · %2$d von %3$d Plattformen</string>
+    <string name="syncmonitor_row_done">Fertig</string>
+    <string name="syncmonitor_row_progress">%1$,d von %2$,d Spielen</string>
+    <string name="syncmonitor_action_sync_now">Jetzt synchronisieren</string>
+    <string name="syncmonitor_pane_background">Läuft im Hintergrund weiter</string>
+    <string name="syncmonitor_detail_close">Schließen</string>
+    <string name="syncmonitor_pane_added_value">%1$,d Spiele</string>
 </resources>

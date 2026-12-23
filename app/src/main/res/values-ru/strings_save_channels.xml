@@ -108,9 +108,9 @@
     <string name="save_channels_notice_hardcore_kept">Хардкорное сохранение оставлено</string>
     <string name="save_channels_notice_offline">Сервер недоступен</string>
     <string name="save_channels_notice_history_failed">Не удалось загрузить историю</string>
-    <string name="save_channels_drawer_action_sync">Sync</string>
-    <string name="save_channels_drawer_title">Saves</string>
-    <string name="save_channels_drawer_status_syncing">Syncing</string>
-    <string name="save_channels_delete_confirm_cancel">Cancel</string>
-    <string name="save_channels_panel_action_open">Save Actions</string>
+    <string name="save_channels_drawer_action_sync">Синхронизировать</string>
+    <string name="save_channels_drawer_title">Сохранения</string>
+    <string name="save_channels_drawer_status_syncing">Синхронизация</string>
+    <string name="save_channels_delete_confirm_cancel">Отмена</string>
+    <string name="save_channels_panel_action_open">Действия с сохранением</string>
 </resources>

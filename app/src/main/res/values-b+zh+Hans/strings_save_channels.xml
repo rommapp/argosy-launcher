@@ -108,9 +108,9 @@
     <string name="save_channels_notice_hardcore_kept">已保留硬核存档</string>
     <string name="save_channels_notice_offline">无法连接服务器</string>
     <string name="save_channels_notice_history_failed">无法加载历史记录</string>
-    <string name="save_channels_drawer_action_sync">Sync</string>
-    <string name="save_channels_drawer_title">Saves</string>
-    <string name="save_channels_drawer_status_syncing">Syncing</string>
-    <string name="save_channels_delete_confirm_cancel">Cancel</string>
-    <string name="save_channels_panel_action_open">Save Actions</string>
+    <string name="save_channels_drawer_action_sync">同步</string>
+    <string name="save_channels_drawer_title">存档</string>
+    <string name="save_channels_drawer_status_syncing">正在同步</string>
+    <string name="save_channels_delete_confirm_cancel">取消</string>
+    <string name="save_channels_panel_action_open">存档操作</string>
 </resources>

@@ -1,30 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_games_layout_name">Games</string>
-    <string name="home_games_settings_title">Home Settings</string>
-    <string name="game_options_home_settings">Home Settings</string>
+    <string name="home_games_layout_name">遊戲</string>
+    <string name="home_games_settings_title">主畫面設定</string>
+    <string name="game_options_home_settings">主畫面設定</string>
     <plurals name="home_games_header_count">
-        <item quantity="other">%d Games</item>
+        <item quantity="other">%d 款遊戲</item>
     </plurals>
     <plurals name="home_games_header_count_of">
-        <item quantity="other">%1$d of %2$d Games</item>
+        <item quantity="other">%1$d/%2$d 款遊戲</item>
     </plurals>
 
-    <string name="gamesview_settings_scroll">Scroll</string>
-    <string name="gamesview_settings_scroll_vertical">Vertical</string>
-    <string name="gamesview_settings_scroll_horizontal">Horizontal</string>
-    <string name="gamesview_settings_count">Show</string>
-    <string name="gamesview_settings_count_all">All</string>
+    <string name="gamesview_settings_scroll">捲動</string>
+    <string name="gamesview_settings_scroll_vertical">垂直</string>
+    <string name="gamesview_settings_scroll_horizontal">水平</string>
+    <string name="gamesview_settings_count">顯示</string>
+    <string name="gamesview_settings_count_all">全部</string>
 
-    <string name="ui_home_layout_games_mode">Layout</string>
-    <string name="ui_home_layout_games_mode_grid">Grid</string>
-    <string name="ui_home_layout_games_mode_list">List</string>
-    <string name="ui_home_layout_games_density">Density</string>
+    <string name="ui_home_layout_games_mode">版面配置</string>
+    <string name="ui_home_layout_games_mode_grid">格線</string>
+    <string name="ui_home_layout_games_mode_list">清單</string>
+    <string name="ui_home_layout_games_density">密度</string>
     <string name="ui_home_layout_games_density_large">大</string>
     <string name="ui_home_layout_games_density_medium">中</string>
     <string name="ui_home_layout_games_density_small">小</string>
-    <string name="ui_home_layout_games_count">Show</string>
-    <string name="ui_home_layout_games_count_all">All</string>
-    <string name="ui_home_layout_games_titles">Titles Under Covers</string>
-    <string name="ui_home_layout_games_pane">Details Pane</string>
+    <string name="ui_home_layout_games_count">顯示</string>
+    <string name="ui_home_layout_games_count_all">全部</string>
+    <string name="ui_home_layout_games_titles">封面下方顯示標題</string>
+    <string name="ui_home_layout_games_pane">詳細資訊面板</string>
 </resources>

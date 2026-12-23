@@ -108,9 +108,9 @@
     <string name="save_channels_notice_hardcore_kept">Save hardcore mantido</string>
     <string name="save_channels_notice_offline">Servidor inacessível</string>
     <string name="save_channels_notice_history_failed">Não foi possível carregar o histórico</string>
-    <string name="save_channels_drawer_action_sync">Sync</string>
+    <string name="save_channels_drawer_action_sync">Sincronizar</string>
     <string name="save_channels_drawer_title">Saves</string>
-    <string name="save_channels_drawer_status_syncing">Syncing</string>
-    <string name="save_channels_delete_confirm_cancel">Cancel</string>
-    <string name="save_channels_panel_action_open">Save Actions</string>
+    <string name="save_channels_drawer_status_syncing">Sincronizando</string>
+    <string name="save_channels_delete_confirm_cancel">Cancelar</string>
+    <string name="save_channels_panel_action_open">Ações do save</string>
 </resources>

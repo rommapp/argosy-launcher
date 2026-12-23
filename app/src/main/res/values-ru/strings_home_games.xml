@@ -1,36 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_games_layout_name">Games</string>
-    <string name="home_games_settings_title">Home Settings</string>
-    <string name="game_options_home_settings">Home Settings</string>
+    <string name="home_games_layout_name">Игры</string>
+    <string name="home_games_settings_title">Настройки главного экрана</string>
+    <string name="game_options_home_settings">Настройки главного экрана</string>
     <plurals name="home_games_header_count">
-        <item quantity="one">%d Game</item>
-        <item quantity="few">%d Games</item>
-        <item quantity="many">%d Games</item>
-        <item quantity="other">%d Games</item>
+        <item quantity="one">%d игра</item>
+        <item quantity="few">%d игры</item>
+        <item quantity="many">%d игр</item>
+        <item quantity="other">%d игры</item>
     </plurals>
     <plurals name="home_games_header_count_of">
-        <item quantity="one">%1$d of %2$d Game</item>
-        <item quantity="few">%1$d of %2$d Games</item>
-        <item quantity="many">%1$d of %2$d Games</item>
-        <item quantity="other">%1$d of %2$d Games</item>
+        <item quantity="one">%1$d из %2$d игры</item>
+        <item quantity="few">%1$d из %2$d игр</item>
+        <item quantity="many">%1$d из %2$d игр</item>
+        <item quantity="other">%1$d из %2$d игры</item>
     </plurals>
 
-    <string name="gamesview_settings_scroll">Scroll</string>
-    <string name="gamesview_settings_scroll_vertical">Vertical</string>
-    <string name="gamesview_settings_scroll_horizontal">Horizontal</string>
-    <string name="gamesview_settings_count">Show</string>
-    <string name="gamesview_settings_count_all">All</string>
+    <string name="gamesview_settings_scroll">Прокрутка</string>
+    <string name="gamesview_settings_scroll_vertical">Вертикальная</string>
+    <string name="gamesview_settings_scroll_horizontal">Горизонтальная</string>
+    <string name="gamesview_settings_count">Показывать</string>
+    <string name="gamesview_settings_count_all">Все</string>
 
-    <string name="ui_home_layout_games_mode">Layout</string>
-    <string name="ui_home_layout_games_mode_grid">Grid</string>
-    <string name="ui_home_layout_games_mode_list">List</string>
-    <string name="ui_home_layout_games_density">Density</string>
+    <string name="ui_home_layout_games_mode">Раскладка</string>
+    <string name="ui_home_layout_games_mode_grid">Сетка</string>
+    <string name="ui_home_layout_games_mode_list">Список</string>
+    <string name="ui_home_layout_games_density">Плотность</string>
     <string name="ui_home_layout_games_density_large">Крупная</string>
     <string name="ui_home_layout_games_density_medium">Средняя</string>
     <string name="ui_home_layout_games_density_small">Мелкая</string>
-    <string name="ui_home_layout_games_count">Show</string>
-    <string name="ui_home_layout_games_count_all">All</string>
-    <string name="ui_home_layout_games_titles">Titles Under Covers</string>
-    <string name="ui_home_layout_games_pane">Details Pane</string>
+    <string name="ui_home_layout_games_count">Показывать</string>
+    <string name="ui_home_layout_games_count_all">Все</string>
+    <string name="ui_home_layout_games_titles">Названия под обложками</string>
+    <string name="ui_home_layout_games_pane">Панель сведений</string>
 </resources>

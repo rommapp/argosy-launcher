@@ -82,6 +82,54 @@ config vita3k-zx = SavePathConfig(emulatorId=vita3k-zx, defaultPaths=[{extStorag
 config xendroid = SavePathConfig(emulatorId=xendroid, defaultPaths=[{extStorage}/Android/data/xendroid.compose/files/compose/content], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=XBOX360_CONTENT)
 config xendroid-plus = SavePathConfig(emulatorId=xendroid-plus, defaultPaths=[{extStorage}/Android/data/xendroid.compose.fork/files/compose/content], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=XBOX360_CONTENT)
 config yuzu = SavePathConfig(emulatorId=yuzu, defaultPaths=[{extStorage}/Android/data/{package}/files/nand/user/save], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SWITCH_YUZU)
+stateConfig argosy = StatePathConfig(emulatorId=argosy, defaultPaths=[{filesDir}/libretro/states], slotPattern=BuiltinLibretro, usesCore=false, maxSlots=10, supported=true)
+stateConfig drastic = StatePathConfig(emulatorId=drastic, defaultPaths=[{extStorage}/DraStic/savestates, {extStorage}/Android/data/com.dsemu.drastic/files/savestates], slotPattern=NameAndSlot(separator=_, extension=dss), usesCore=false, maxSlots=-1, supported=true)
+stateConfig duckstation = StatePathConfig(emulatorId=duckstation, defaultPaths=[{extStorage}/duckstation/savestates, {extStorage}/Android/data/com.github.stenzek.duckstation/files/savestates], slotPattern=DuckStationSerial, usesCore=false, maxSlots=10, supported=true)
+stateConfig melonds = StatePathConfig(emulatorId=melonds, defaultPaths=[{extStorage}/melonDS/states, {extStorage}/Android/data/me.magnum.melonds/files/states], slotPattern=NameAndSlot(separator=., extension=mln), usesCore=false, maxSlots=8, supported=true)
+stateConfig melondualds = StatePathConfig(emulatorId=melondualds, defaultPaths=[{extStorage}/melonDS/states, {extStorage}/Android/data/me.magnum.melondualds/files/states], slotPattern=NameAndSlot(separator=., extension=mln), usesCore=false, maxSlots=8, supported=true)
+stateConfig pizza_boy_gb = StatePathConfig(emulatorId=pizza_boy_gb, defaultPaths=[{extStorage}/PizzaBoy/states, {extStorage}/Android/data/it.dbtecno.pizzaboy/files/states], slotPattern=NameAndSlot(separator=_, extension=state), usesCore=false, maxSlots=10, supported=true)
+stateConfig pizza_boy_gb_pro = StatePathConfig(emulatorId=pizza_boy_gb_pro, defaultPaths=[{extStorage}/PizzaBoy/states, {extStorage}/Android/data/it.dbtecno.pizzaboypro/files/states], slotPattern=NameAndSlot(separator=_, extension=state), usesCore=false, maxSlots=10, supported=true)
+stateConfig pizza_boy_gba = StatePathConfig(emulatorId=pizza_boy_gba, defaultPaths=[{extStorage}/PizzaBoyGBA/states, {extStorage}/Android/data/it.dbtecno.pizzaboygba/files/states], slotPattern=NameAndSlot(separator=_, extension=state), usesCore=false, maxSlots=10, supported=true)
+stateConfig pizza_boy_gba_pro = StatePathConfig(emulatorId=pizza_boy_gba_pro, defaultPaths=[{extStorage}/PizzaBoyGBA/states, {extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/states], slotPattern=NameAndSlot(separator=_, extension=state), usesCore=false, maxSlots=10, supported=true)
+stateConfig ppsspp = StatePathConfig(emulatorId=ppsspp, defaultPaths=[{extStorage}/PSP/PPSSPP_STATE, {extStorage}/Android/data/org.ppsspp.ppsspp/files/PSP/PPSSPP_STATE], slotPattern=PpssppSerial, usesCore=false, maxSlots=5, supported=true)
+stateConfig ppsspp_gold = StatePathConfig(emulatorId=ppsspp_gold, defaultPaths=[{extStorage}/PSP/PPSSPP_STATE, {extStorage}/Android/data/org.ppsspp.ppssppgold/files/PSP/PPSSPP_STATE], slotPattern=PpssppSerial, usesCore=false, maxSlots=5, supported=true)
+stateConfig ppsspp_legacy = StatePathConfig(emulatorId=ppsspp_legacy, defaultPaths=[{extStorage}/PSP/PPSSPP_STATE, {extStorage}/Android/data/org.ppsspp.ppsspplegacy/files/PSP/PPSSPP_STATE], slotPattern=PpssppSerial, usesCore=false, maxSlots=5, supported=true)
+stateConfig retroarch = StatePathConfig(emulatorId=retroarch, defaultPaths=[{extStorage}/RetroArch/states/{core}, {extStorage}/Android/data/com.retroarch/files/states/{core}, /data/data/com.retroarch/states/{core}, {extStorage}/RetroArch/states, {extStorage}/Android/data/com.retroarch/files/states, /data/data/com.retroarch/states], slotPattern=SuffixNumber(extension=state, autoSlotSuffix=auto), usesCore=true, maxSlots=10, supported=true)
+stateConfig retroarch_32 = StatePathConfig(emulatorId=retroarch_32, defaultPaths=[{extStorage}/RetroArch/states/{core}, {extStorage}/Android/data/com.retroarch.ra32/files/states/{core}, /data/data/com.retroarch.ra32/states/{core}], slotPattern=SuffixNumber(extension=state, autoSlotSuffix=auto), usesCore=true, maxSlots=10, supported=true)
+stateConfig retroarch_64 = StatePathConfig(emulatorId=retroarch_64, defaultPaths=[{extStorage}/RetroArch/states/{core}, {extStorage}/Android/data/com.retroarch.aarch64/files/states/{core}, /data/data/com.retroarch.aarch64/states/{core}], slotPattern=SuffixNumber(extension=state, autoSlotSuffix=auto), usesCore=true, maxSlots=10, supported=true)
+legacyLayout lime3ds@3ds = lime3ds
+anchors aps3e = [dev_hdd0], above [dev_hdd0], coreFolder null
+anchors armsx1 = [psxlab/cards], above [psxlab/cards], coreFolder null
+anchors armsx3 = [dev_hdd0], above [dev_hdd0], coreFolder null
+anchors azahar = [sdmc], above [sdmc], coreFolder Azahar
+anchors cemu = [mlc01], above [mlc01], coreFolder null
+anchors citra = [sdmc], above [sdmc], coreFolder Citra
+anchors citron = [nand], above [nand], coreFolder null
+anchors dolphin = [], above [], coreFolder null
+anchors dolphin_standalone = [GC, Wii], above [GC, Wii], coreFolder null
+anchors duckstation = [memcards], above [memcards], coreFolder null
+anchors eden = [nand], above [nand], coreFolder null
+anchors flycast = [], above [], coreFolder null
+anchors flycast_standalone = [], above [], coreFolder null
+anchors kenjinx = [bis], above [bis], coreFolder null
+anchors lemon = [nand], above [nand], coreFolder null
+anchors libretro = [], above [], coreFolder null
+anchors lime3ds = [sdmc], above [sdmc], coreFolder null
+anchors mgba_standalone = [], above [], coreFolder null
+anchors pcsx2 = [], above [], coreFolder null
+anchors pcsx2_standalone = [memcards], above [memcards], coreFolder null
+anchors peanuts = [saves], above [saves], coreFolder null
+anchors ppsspp = [], above [], coreFolder null
+anchors ppsspp_standalone = [PSP], above [PSP], coreFolder null
+anchors ryujinx = [bis], above [bis], coreFolder null
+anchors skyline = [switch], above [switch], coreFolder null
+anchors strato = [switch], above [switch], coreFolder null
+anchors sudachi = [nand], above [nand], coreFolder null
+anchors vita3k = [ux0], above [ux0], coreFolder null
+anchors yuzu = [nand], above [nand], coreFolder null
+protected dev.nxnative.android.peanuts = [GC, Wii, PSP, bis, dev_hdd0, memcards, mlc01, nand, psxlab/cards, saves, sdmc, switch, ux0]
+protected dev.bananative.android = [GC, Wii, PSP, bis, dev_hdd0, memcards, mlc01, nand, psxlab/cards, saves, sdmc, switch, ux0]
+protected org.example.other = [GC, Wii, PSP, bis, dev_hdd0, memcards, mlc01, nand, psxlab/cards, sdmc, switch, ux0]
 paths aethersx2@playstation-2 = [/ext/Android/data/xyz.aethersx2.android/files/memcards]
 handler aethersx2@playstation-2 = Ps2FolderHandler
 layout aethersx2@playstation-2 = pcsx2_standalone
@@ -5761,8 +5809,10 @@ core arduous = dir arduous, syncs true, layoutName arduous
 core armgba = dir armGBA, syncs true, layoutName armgba
 core armsx2 = dir armsx2, syncs false, layoutName pcsx2
 core atari800 = dir atari800, syncs true, layoutName atari800
+core azahar = dir azahar, syncs true, layoutName azahar
 core bluemsx = dir bluemsx, syncs true, layoutName bluemsx
 core bsnes = dir bsnes, syncs true, layoutName bsnes
+core bsnes2014_accuracy = dir bsnes 2014 Accuracy, syncs true, layoutName bsnes2014_accuracy
 core cannonball = dir Cannonball, syncs true, layoutName cannonball
 core cap32 = dir Caprice32, syncs true, layoutName cap32
 core cemu = dir cemu, syncs false, layoutName cemu
@@ -5770,6 +5820,7 @@ core citra = dir citra, syncs true, layoutName citra
 core citra2018 = dir Citra 2018, syncs false, layoutName citra2018
 core crocods = dir crocods, syncs true, layoutName crocods
 core desmume = dir desmume, syncs true, layoutName desmume
+core desmume2015 = dir DeSmuME 2015, syncs true, layoutName desmume2015
 core dolphin = dir dolphin, syncs true, layoutName dolphin
 core dosbox_core = dir DOSBox-core, syncs true, layoutName dosbox_core
 core dosbox_pure = dir DOSBox-pure, syncs true, layoutName dosbox_pure
@@ -5780,6 +5831,7 @@ core fbalpha2012 = dir FB Alpha 2012, syncs true, layoutName fbalpha2012
 core fbalpha2012_cps1 = dir FB Alpha 2012 CPS-1, syncs true, layoutName fbalpha2012_cps1
 core fbalpha2012_cps2 = dir FB Alpha 2012 CPS-2, syncs true, layoutName fbalpha2012_cps2
 core fbalpha2012_cps3 = dir FB Alpha 2012 CPS-3, syncs true, layoutName fbalpha2012_cps3
+core fbalpha2012_neogeo = dir FB Alpha 2012 Neo Geo, syncs true, layoutName fbalpha2012_neogeo
 core fbneo = dir FinalBurn Neo, syncs true, layoutName fbneo
 core fceumm = dir fceumm, syncs true, layoutName fceumm
 core flycast = dir flycast, syncs true, layoutName flycast
@@ -5795,6 +5847,7 @@ core geolith = dir geolith, syncs false, layoutName geolith
 core gpsp = dir gpsp, syncs true, layoutName gpsp
 core gw = dir gw, syncs true, layoutName gw
 core handy = dir handy, syncs true, layoutName handy
+core kronos = dir kronos, syncs true, layoutName kronos
 core mame = dir mame, syncs true, layoutName mame
 core mame2003_plus = dir MAME 2003-Plus, syncs true, layoutName mame2003_plus
 core mame2010 = dir MAME 2010 (0.139), syncs true, layoutName mame2010
@@ -5803,8 +5856,10 @@ core mamemess = dir mamemess, syncs true, layoutName mamemess
 core mednafen_lynx = dir Beetle Lynx, syncs true, layoutName mednafen_lynx
 core mednafen_ngp = dir Beetle NeoPop, syncs true, layoutName mednafen_ngp
 core mednafen_pce = dir Beetle PCE, syncs true, layoutName mednafen_pce
+core mednafen_pce_fast = dir Beetle PCE Fast, syncs true, layoutName mednafen_pce_fast
 core mednafen_pcfx = dir Beetle PC-FX, syncs true, layoutName mednafen_pcfx
 core mednafen_psx = dir Beetle PSX, syncs true, layoutName mednafen_psx
+core mednafen_psx_hw = dir Beetle PSX HW, syncs true, layoutName mednafen_psx_hw
 core mednafen_saturn = dir Beetle Saturn, syncs true, layoutName mednafen_saturn
 core mednafen_supergrafx = dir Beetle SuperGrafx, syncs true, layoutName mednafen_supergrafx
 core mednafen_wswan = dir Beetle WonderSwan, syncs true, layoutName mednafen_wswan
@@ -5814,6 +5869,7 @@ core mesen = dir mesen, syncs true, layoutName mesen
 core mesen2 = dir MesenCE, syncs false, layoutName mesen2
 core mgba = dir mgba, syncs true, layoutName mgba
 core minivmac = dir minivmac, syncs true, layoutName minivmac
+core mupen64plus_next = dir Mupen64Plus-Next, syncs true, layoutName mupen64plus_next
 core mupen64plus_next_gles2 = dir Mupen64Plus-Next, syncs true, layoutName mupen64plus_next
 core mupen64plus_next_gles3 = dir Mupen64Plus-Next, syncs true, layoutName mupen64plus_next
 core neocd = dir neocd, syncs true, layoutName neocd
@@ -5842,11 +5898,14 @@ core sameboy = dir sameboy, syncs true, layoutName sameboy
 core sameduck = dir sameduck, syncs true, layoutName sameduck
 core skyemu = dir skyemu, syncs false, layoutName skyemu
 core snes9x = dir snes9x, syncs true, layoutName snes9x
+core snes9x2010 = dir Snes9x 2010, syncs true, layoutName snes9x2010
 core squirreljme = dir squirreljme, syncs true, layoutName squirreljme
 core stella = dir stella, syncs true, layoutName stella
+core stella2014 = dir Stella 2014, syncs true, layoutName stella2014
 core supermodel = dir Supermodel, syncs true, layoutName supermodel
 core swanstation = dir swanstation, syncs true, layoutName swanstation
 core tgbdual = dir TGB Dual, syncs true, layoutName tgbdual
+core vba_next = dir VBA Next, syncs true, layoutName vba_next
 core vbam = dir VBA-M, syncs true, layoutName vbam
 core vice_x128 = dir vice_x128, syncs true, layoutName vice_x128
 core vice_x64 = dir VICE x64, syncs true, layoutName vice_x64
@@ -5860,6 +5919,7 @@ core xenia_edge = dir Xenia Edge, syncs false, layoutName xenia_edge
 core yabasanshiro = dir yabasanshiro, syncs true, layoutName yabasanshiro
 core yabause = dir yabause, syncs true, layoutName yabause
 core ymir = dir Emir, syncs false, layoutName ymir
+coreLayout 3ds/azahar = builtin azahar, retroarch null
 coreLayout 3ds/citra = builtin citra, retroarch citra
 coreLayout dreamcast/flycast = builtin flycast, retroarch flycast
 coreLayout gb/armgba = builtin armgba, retroarch armgba
@@ -5870,6 +5930,7 @@ coreLayout gb/tgbdual = builtin tgbdual, retroarch tgbdual
 coreLayout gb/vbam = builtin vbam, retroarch vbam
 coreLayout gba/gpsp = builtin gpsp, retroarch gpsp
 coreLayout gba/mgba = builtin mgba, retroarch mgba
+coreLayout gba/vba_next = builtin vba_next, retroarch vba_next
 coreLayout gba/vbam = builtin vbam, retroarch vbam
 coreLayout gbc/armgba = builtin armgba, retroarch armgba
 coreLayout gbc/gambatte = builtin gambatte, retroarch gambatte
@@ -5878,15 +5939,19 @@ coreLayout gbc/sameboy = builtin sameboy, retroarch sameboy
 coreLayout gbc/tgbdual = builtin tgbdual, retroarch tgbdual
 coreLayout gbc/vbam = builtin vbam, retroarch vbam
 coreLayout gc/dolphin = builtin dolphin, retroarch null
+coreLayout n3ds/azahar = builtin azahar, retroarch null
 coreLayout n3ds/citra = builtin citra, retroarch citra
+coreLayout n64/mupen64plus_next = builtin mupen64plus_next, retroarch mupen64plus_next
 coreLayout n64/mupen64plus_next_gles2 = builtin mupen64plus_next, retroarch mupen64plus_next
 coreLayout n64/mupen64plus_next_gles3 = builtin mupen64plus_next, retroarch mupen64plus_next
 coreLayout n64/parallel_n64 = builtin parallel_n64, retroarch parallel_n64
 coreLayout ps2/armsx2 = builtin pcsx2, retroarch null
 coreLayout ps2/pcsx2 = builtin pcsx2, retroarch null
 coreLayout psp/ppsspp = builtin ppsspp, retroarch ppsspp
+coreLayout psx/mednafen_psx_hw = builtin mednafen_psx_hw, retroarch null
 coreLayout psx/pcsx_rearmed = builtin pcsx_rearmed, retroarch null
 coreLayout psx/swanstation = builtin swanstation, retroarch null
+coreLayout saturn/kronos = builtin kronos, retroarch kronos
 coreLayout saturn/mednafen_saturn = builtin mednafen_saturn, retroarch mednafen_saturn
 coreLayout saturn/yabasanshiro = builtin yabasanshiro, retroarch yabasanshiro
 coreLayout saturn/yabause = builtin yabause, retroarch yabause

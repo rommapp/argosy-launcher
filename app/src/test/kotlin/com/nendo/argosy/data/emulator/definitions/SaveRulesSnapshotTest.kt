@@ -108,7 +108,7 @@ class SaveRulesSnapshotTest {
 
     private fun StringBuilder.coreRules() {
         val patterns = EmulatorRegistry.getRetroArchCorePatterns().toSortedMap()
-        val cores = patterns.values.flatten().toSortedSet()
+        val cores = (patterns.values.flatten() + CORE_PROBES).toSortedSet()
         for (core in cores) {
             appendLine(
                 "core $core = dir ${EmulatorRegistry.getRetroArchSaveDirName(core)}, " +
@@ -127,8 +127,25 @@ class SaveRulesSnapshotTest {
         }
     }
 
+    private fun StringBuilder.layoutRules() {
+        appendLine("legacyLayout lime3ds@3ds = ${SigilSaveHandler.layoutFor("lime3ds", "3ds")}")
+        for (layout in LAYOUT_PROBES) {
+            val anchors = ANCHOR_PROBES.filter { SigilSaveHandler.rootFor("/r/$it/x", layout) != null }
+            val above = ANCHOR_PROBES.filter { probe ->
+                SigilSaveHandler.rootAbove("/r", layout) { it == "/r/${probe.substringBefore('/')}" } != null
+            }
+            appendLine("anchors $layout = $anchors, above $above, coreFolder ${SigilSaveHandler.libretroUserDir(layout)}")
+        }
+        for (owner in PACKAGE_PROBES) {
+            val held = ANCHOR_PROBES.filter { SigilSaveHandler.isProtectedSavePath("/ext/Android/data/$owner/files/$it") }
+            appendLine("protected $owner = $held")
+        }
+    }
+
     private fun snapshot(): String = buildString {
         for ((key, config) in SavePathRegistry.getAllConfigs().toSortedMap()) appendLine("config $key = $config")
+        for ((key, config) in StatePathRegistry.getAllConfigs().toSortedMap()) appendLine("stateConfig $key = $config")
+        layoutRules()
         for (def in EmulatorRegistry.getAll().sortedBy { it.id }) {
             val slugs = def.supportedPlatforms.flatMap(PlatformDefinitions::getSlugsForCanonical).distinct().sorted()
             emulatorRules(def.id, def.packageName, slugs)
@@ -154,5 +171,28 @@ class SaveRulesSnapshotTest {
         const val RECORD = "ARGOSY_RECORD_GOLDEN"
         const val FILES_DIR = "/files"
         val STORAGE_ROOTS = listOf("/ext", "/sd")
+        val LAYOUT_PROBES = listOf(
+            "aps3e", "armsx1", "armsx3", "azahar", "cemu", "citra", "citron", "dolphin", "dolphin_standalone",
+            "duckstation", "eden", "flycast", "flycast_standalone", "kenjinx", "lemon", "libretro", "lime3ds",
+            "mgba_standalone", "pcsx2", "pcsx2_standalone", "peanuts", "ppsspp", "ppsspp_standalone", "ryujinx",
+            "skyline", "strato", "sudachi", "vita3k", "yuzu"
+        )
+        val ANCHOR_PROBES = listOf(
+            "GC", "Wii", "PSP", "bis", "dev_hdd0", "memcards", "mlc01", "nand", "psxlab/cards", "saves", "sdmc",
+            "switch", "ux0"
+        )
+        val PACKAGE_PROBES = listOf("dev.nxnative.android.peanuts", "dev.bananative.android", "org.example.other")
+        val CORE_PROBES = listOf(
+            "ardens", "armgba", "armsx2", "azahar", "bsnes2014_accuracy", "cannonball", "cap32", "citra", "citra2018",
+            "desmume2015", "dolphin", "dosbox_core", "dosbox_pure", "dosbox_svn", "fbalpha2012", "fbalpha2012_cps1",
+            "fbalpha2012_cps2", "fbalpha2012_cps3", "fbalpha2012_neogeo", "fbneo", "flycast", "gambatte", "gba_ds",
+            "genesis_plus_gx", "gpsp", "kronos", "mame2003_plus", "mame2010", "mamearcade", "mednafen_lynx",
+            "mednafen_ngp", "mednafen_pce", "mednafen_pce_fast", "mednafen_pcfx", "mednafen_psx", "mednafen_psx_hw",
+            "mednafen_saturn", "mednafen_supergrafx", "mednafen_wswan", "melondsds", "mesen2", "mgba",
+            "mupen64plus_next", "mupen64plus_next_gles2", "mupen64plus_next_gles3", "np2kai", "parallel_n64",
+            "pcsx2", "pcsx_rearmed", "play", "ppsspp", "sameboy", "snes9x2010", "stella2014", "supermodel",
+            "swanstation", "tgbdual", "vba_next", "vbam", "vice_x64", "vice_x64sc", "vice_xvic", "virtualjaguar",
+            "xenia_edge", "yabasanshiro", "yabause", "ymir"
+        )
     }
 }

@@ -282,6 +282,8 @@ class SigilSaveHandler @Inject constructor(
             "armsx2" to "pcsx2"
         )
 
+        internal fun libretroUserDir(layout: String): String? = LIBRETRO_USER_DIRS[layout]
+
         private const val PCSX2_LAYOUT = "pcsx2"
         private const val PCSX2_MEMCARD_DIR = "pcsx2/memcards"
         const val PCSX2_STANDALONE_LAYOUT = "pcsx2_standalone"
@@ -803,7 +805,7 @@ class SigilSaveHandler @Inject constructor(
     }
 
     private fun withUserDir(saveDir: String, layout: String): String =
-        LIBRETRO_USER_DIRS[layout]?.let { File(saveDir, it).absolutePath } ?: saveDir
+        libretroUserDir(layout)?.let { File(saveDir, it).absolutePath } ?: saveDir
 
     private suspend fun optionsFor(
         layout: String,

@@ -65,6 +65,14 @@ the most recent save and the hardcore save) both act on its verdict. The built-i
 it offline too, and treats a disk save it cannot read as one it must not write over. It still
 skips GameCube entirely.
 
+A save is the same save when only its cartridge clock moved. `LocalSaveProbe.Present` carries both
+hashes, the content hash of everything that travels and the identity hash of the save alone, and
+`isAnyOf` matches on either.
+
+With Secure Saves on, `reconcileDisk` adopts one differing disk save instead of restoring over it: the
+one `MissedSessionSaves` finds newer than the active version, absent from the history, and last written
+while this device had the game running. The usual pre-launch sync then uploads it.
+
 With Secure Saves off, `refreshCacheFromSystem` runs instead and does the opposite of step 2:
 a differing disk save becomes a new active row flagged for upload. Folder saves are judged
 dirty on newest mtime alone.

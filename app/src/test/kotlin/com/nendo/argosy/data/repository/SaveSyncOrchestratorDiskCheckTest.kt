@@ -52,6 +52,9 @@ class SaveSyncOrchestratorDiskCheckTest {
     private val saveHandlerRegistry: com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry =
         mockk(relaxed = true) { io.mockk.every { sigil } returns this@SaveSyncOrchestratorDiskCheckTest.sigil }
 
+    private val missedSaves = mockk<com.nendo.argosy.data.sync.MissedSessionSaves> {
+        coEvery { isMissed(any(), any(), any(), any(), any()) } returns false
+    }
     private val orchestrator = SaveSyncOrchestrator(
         saveSyncDao = saveSyncDao,
         saveCacheDao = saveCacheDao,
@@ -75,7 +78,8 @@ class SaveSyncOrchestratorDiskCheckTest {
         gameArtDao = mockk(relaxed = true),
         diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership, gameDao),
         liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
-        sharedSaves = com.nendo.argosy.data.sync.fixtures.noSharedSaves()
+        sharedSaves = com.nendo.argosy.data.sync.fixtures.noSharedSaves(),
+        missedSaves = missedSaves
     )
 
     private val active = SaveCacheEntity(
@@ -132,6 +136,37 @@ class SaveSyncOrchestratorDiskCheckTest {
             apiClient.clearSavesBeforeRestore(savePath, "snes", any(), any(), gameId, emulatorId)
             saveCacheManager.restoreSave(active.id, savePath, emulatorId)
         }
+    }
+
+    @Test
+    fun `Secure Saves on keeps a newer save a session here never recorded`() = runTest {
+        coEvery { missedSaves.isMissed(savePath, emulatorId, any(), active, owner) } returns true
+        coEvery {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveCacheManager.CacheResult.Created(0L, 70L)
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Adopted, check(secureSaves = true))
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheManager.cacheAsRollback(any(), any(), any()) }
+    }
+
+    @Test
+    fun `a missed save that could not be kept is left on disk`() = runTest {
+        coEvery { missedSaves.isMissed(any(), any(), any(), any(), any()) } returns true
+        coEvery {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns SaveCacheManager.CacheResult.Failed
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Failed, check(secureSaves = true))
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+    }
+
+    @Test
+    fun `another game's save there is never taken for a missed one`() = runTest {
+        coEvery { missedSaves.isMissed(any(), any(), any(), any(), any()) } returns true
+        coEvery { ownership.otherGameAt(any(), any(), any()) } returns 2L
+
+        assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = true))
     }
 
     @Test

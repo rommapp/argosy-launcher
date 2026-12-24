@@ -15,6 +15,7 @@ import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.LiveSavePath
+import com.nendo.argosy.data.sync.MissedSessionSaves
 import com.nendo.argosy.data.sync.SaveAccessNotices
 import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveFilePayload
@@ -71,7 +72,8 @@ class SaveSyncOrchestrator @Inject constructor(
     private val diskJudge: ActiveSaveDiskJudge,
     private val liveSavePath: LiveSavePath,
     private val versionFiles: VersionFileResolver,
-    private val sharedSaves: SharedVersionSaves
+    private val sharedSaves: SharedVersionSaves,
+    private val missedSaves: MissedSessionSaves
 ) {
     sealed interface RefreshOutcome {
         data object Dirtied : RefreshOutcome
@@ -514,7 +516,13 @@ class SaveSyncOrchestrator @Inject constructor(
                 cacheSystemSave(version, emulatorId, savePath, channelName)
                 return@withContext DiskCheck.Adopted
             }
-            DiskVerdict.ProtectThenRestore -> Unit
+            DiskVerdict.ProtectThenRestore -> if (
+                !isLastOfAnother(savePath, emulatorId, version) &&
+                missedSaves.isMissed(savePath, emulatorId, disk, active, ownerUserId)
+            ) {
+                Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | disk holds a newer save from a session here that was never kept, adopting it over cache id=${active.id} | path=$savePath")
+                return@withContext if (cacheSystemSave(version, emulatorId, savePath, channelName)) DiskCheck.Adopted else DiskCheck.Failed
+            }
         }
 
         if (!hasExtension(savePath, expectedExtension)) return@withContext DiskCheck.Failed

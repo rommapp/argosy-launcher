@@ -17,6 +17,15 @@ interface PlaySessionDao {
     @Query("SELECT EXISTS(SELECT 1 FROM play_sessions WHERE gameId = :gameId AND startTime = :startTime)")
     suspend fun existsByGameAndStart(gameId: Long, startTime: Instant): Boolean
 
+    @Query("""
+        SELECT EXISTS(
+            SELECT 1 FROM play_sessions
+            WHERE gameId = :gameId AND ownerUserId IS :ownerUserId AND deviceId = :deviceId
+              AND startTime <= :startedBy AND endTime >= :endedAfter
+        )
+    """)
+    suspend fun wasRunningAt(gameId: Long, ownerUserId: Long?, deviceId: String, startedBy: Instant, endedAfter: Instant): Boolean
+
     @Query("SELECT * FROM play_sessions WHERE gameId = :gameId ORDER BY startTime DESC")
     fun observeByGame(gameId: Long): Flow<List<PlaySessionEntity>>
 

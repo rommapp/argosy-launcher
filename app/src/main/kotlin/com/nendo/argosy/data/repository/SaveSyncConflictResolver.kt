@@ -284,7 +284,10 @@ class SaveSyncConflictResolver @Inject constructor(
             && localHash != null
             && localHash == syncEntity.localContentHash
 
-        if (localMatchesAnchor) {
+        val localIdentityMatchesAnchor = syncEntity?.localIdentityHash != null &&
+            saveCacheManager.get().calculateLocalSaveIdentity(localPath, version, emulatorId) == syncEntity.localIdentityHash
+
+        if (localMatchesAnchor || localIdentityMatchesAnchor) {
             return@withContext SyncAnalysis.InSync
         }
 

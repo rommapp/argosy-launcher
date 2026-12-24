@@ -39,7 +39,7 @@ class ActiveSaveDiskJudge @Inject constructor(
         emulatorId: String,
         channelName: String?,
         savePath: String,
-        diskHash: String,
+        disk: SaveCacheManager.LocalSaveProbe.Present,
         target: SaveCacheEntity,
         secureSaves: Boolean,
         ownerUserId: Long?
@@ -49,17 +49,21 @@ class ActiveSaveDiskJudge @Inject constructor(
         val syncRow = saveSyncDao.getByGameEmulatorAndChannel(
             gameId, romFileId, emulatorId, SaveSyncApiClient.syncKeyOf(channel), ownerUserId
         )
+        val placed = syncRow?.takeIf { it.rommSaveId != null && it.rommSaveId == target.rommSaveId }
         val knownForms = setOfNotNull(
             target.contentHash,
             target.identityHash,
-            syncRow?.localContentHash?.takeIf { syncRow.rommSaveId != null && syncRow.rommSaveId == target.rommSaveId }
+            placed?.localContentHash,
+            placed?.localIdentityHash
         )
-        if (diskHash in knownForms) return DiskJudgement(DiskVerdict.Matches, syncRow)
+        if (disk.isAnyOf(knownForms)) return DiskJudgement(DiskVerdict.Matches, syncRow)
 
         val serverBacked = gameDao.isServerBacked(gameId)
-        val newerUnsynced = saveCacheDao
-            .getAllByGameChannelAndHash(gameId, romFileId, ownerUserId, target.channelName, diskHash)
-            .firstOrNull { (it.needsRemoteSync || !serverBacked) && !it.cachedAt.isBefore(target.cachedAt) }
+        val sameSaves = saveCacheDao.getAllByGameChannelAndHash(gameId, romFileId, ownerUserId, target.channelName, disk.contentHash) +
+            listOfNotNull(disk.identityHash?.let {
+                saveCacheDao.getLatestByGameChannelAndIdentity(gameId, romFileId, ownerUserId, target.channelName, it)
+            })
+        val newerUnsynced = sameSaves.firstOrNull { (it.needsRemoteSync || !serverBacked) && !it.cachedAt.isBefore(target.cachedAt) }
         if (newerUnsynced != null) return DiskJudgement(DiskVerdict.Progress(newerUnsynced.id), syncRow)
 
         val lastWasAnother = saveOwnershipTracker.otherGameAt(savePath, emulatorId, target.version) != null ||

@@ -124,7 +124,17 @@ class SaveCacheManager @Inject constructor(
     sealed interface LocalSaveProbe {
         data object Absent : LocalSaveProbe
         data object Unreadable : LocalSaveProbe
-        data class Present(val contentHash: String) : LocalSaveProbe
+
+        /**
+         * [contentHash] covers everything the save travels with, a cartridge clock included.
+         * [identityHash] covers the save alone, null when nothing tells the two apart.
+         */
+        data class Present(val contentHash: String, val identityHash: String? = null) : LocalSaveProbe {
+            /**
+             * Whether this is the save the known hashes in [known] belong to, its clock aside.
+             */
+            fun isAnyOf(known: Collection<String?>): Boolean = contentHash in known || (identityHash != null && identityHash in known)
+        }
     }
 
     private val cacheBaseDir: File
@@ -808,8 +818,12 @@ class SaveCacheManager @Inject constructor(
     private suspend fun isSigilRouteRoot(version: SaveVersion, emulatorId: String, path: String): Boolean =
         sigilSaveHandler.localRoute(version, emulatorId)?.root?.trimEnd('/') == path.trimEnd('/')
 
-    suspend fun findCachedByHash(version: SaveVersion, contentHash: String): SaveCacheEntity? =
-        withContext(Dispatchers.IO) { getByGameAndHash(version, contentHash) }
+    suspend fun findCachedByHash(version: SaveVersion, contentHash: String, identityHash: String? = null): SaveCacheEntity? =
+        withContext(Dispatchers.IO) {
+            getByGameAndHash(version, contentHash) ?: identityHash?.let {
+                saveCacheDao.getLatestByGameAndIdentity(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId(), it)
+            }
+        }
 
     /**
      * Writes cache [cacheId] to [targetPath] for [targetEmulatorId], the emulator that reads the
@@ -1650,7 +1664,10 @@ class SaveCacheManager @Inject constructor(
         if (saveVersion != null) {
             when (val collected = sigilSaveHandler.collectHashes(saveVersion, emulatorId ?: owner?.emulatorId)) {
                 SigilCollect.NotRouted -> Unit
-                is SigilCollect.Found -> return@withContext LocalSaveProbe.Present(collected.contentHash)
+                is SigilCollect.Found -> return@withContext LocalSaveProbe.Present(
+                    collected.contentHash,
+                    collected.identityHash.takeIf { it.isNotEmpty() }
+                )
                 SigilCollect.Absent -> return@withContext LocalSaveProbe.Absent
                 is SigilCollect.Unreadable -> return@withContext if (isEmptySaveFile(savePath)) {
                     LocalSaveProbe.Absent

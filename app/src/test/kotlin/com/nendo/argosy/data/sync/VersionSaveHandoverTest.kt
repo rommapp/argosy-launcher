@@ -109,7 +109,9 @@ class VersionSaveHandoverTest {
 
     private fun stubCache() {
         coEvery { cache.probeLocalSave(PATH, any(), EMULATOR) } answers { disk?.let { LocalSaveProbe.Present(it) } ?: LocalSaveProbe.Absent }
-        coEvery { cache.findCachedByHash(any(), any()) } answers { savesOf(firstArg()).firstOrNull { it.bytes == secondArg<String>() }?.row }
+        coEvery { cache.findCachedByHash(any(), any(), any()) } answers {
+            savesOf(firstArg()).firstOrNull { it.bytes == secondArg<String>() || it.row.identityHash == thirdArg<String?>() }?.row
+        }
         coEvery { cache.getMostRecentSave(any()) } answers { savesOf(firstArg()).lastOrNull { !it.row.isRollback }?.row }
         coEvery { cache.archiveRootNames(any()) } returns null
         every { cache.getCacheFile(any()) } answers { temp.newFile() }
@@ -303,6 +305,18 @@ class VersionSaveHandoverTest {
         assertEquals(false, handover.isStillAnothers(FRENCH, EMULATOR, PATH))
 
         disk = "saved in this session"
+        assertEquals(false, handover.isStillAnothers(MAIN, EMULATOR, PATH))
+    }
+
+    @Test
+    fun `a clock that moved does not make another version's save the session's`() = runTest {
+        coEvery { ownership.recordedHash(PATH, EMULATOR) } returns "french 1"
+        play(FRENCH, "french 1")
+
+        coEvery { cache.probeLocalSave(PATH, any(), EMULATOR) } returns LocalSaveProbe.Present("french 1, later clock", "french 1")
+        assertEquals(true, handover.isStillAnothers(MAIN, EMULATOR, PATH))
+
+        coEvery { cache.probeLocalSave(PATH, any(), EMULATOR) } returns LocalSaveProbe.Present("us 1, later clock", "us 1")
         assertEquals(false, handover.isStillAnothers(MAIN, EMULATOR, PATH))
     }
 

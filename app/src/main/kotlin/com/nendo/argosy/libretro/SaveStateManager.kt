@@ -369,16 +369,16 @@ class SaveStateManager(
 
     private suspend fun placeCachedSave(entity: SaveCacheEntity): Placement {
         val primaryPath = primarySaveFile.absolutePath
-        val diskHash = when (val disk = saveCacheManager.probeLocalSave(primaryPath, version, EmulatorRegistry.BUILTIN_ID)) {
+        val disk = when (val probe = saveCacheManager.probeLocalSave(primaryPath, version, EmulatorRegistry.BUILTIN_ID)) {
             SaveCacheManager.LocalSaveProbe.Absent -> return Placement(writeCachedSave(entity), targetInPlay = true)
             SaveCacheManager.LocalSaveProbe.Unreadable -> {
                 Log.w(TAG, "[SRAM] save on disk could not be read, writing nothing over it | cache=${entity.id} file=$primaryPath")
                 return keepDisk()
             }
-            is SaveCacheManager.LocalSaveProbe.Present -> disk.contentHash
+            is SaveCacheManager.LocalSaveProbe.Present -> probe
         }
         val judgement = diskJudge.judge(
-            gameId, EmulatorRegistry.BUILTIN_ID, channelName, primaryPath, diskHash, entity, secureSaves, ownerUserId
+            gameId, EmulatorRegistry.BUILTIN_ID, channelName, primaryPath, disk, entity, secureSaves, ownerUserId
         )
         return when (val verdict = judgement.verdict) {
             DiskVerdict.Matches -> Placement(diskBytes(), targetInPlay = true)

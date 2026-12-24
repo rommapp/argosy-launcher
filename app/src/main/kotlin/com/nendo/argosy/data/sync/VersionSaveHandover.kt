@@ -38,7 +38,12 @@ class VersionSaveHandover @Inject constructor(
      */
     enum class Outcome { NOT_NEEDED, HANDED_OVER, FAILED }
 
-    private class Place(val file: VersionFile, val emulatorId: String, val savePath: String, val diskHash: String) {
+    private class Place(
+        val file: VersionFile,
+        val emulatorId: String,
+        val savePath: String,
+        val disk: SaveCacheManager.LocalSaveProbe.Present
+    ) {
         val version: SaveVersion get() = file.version
     }
 
@@ -60,10 +65,12 @@ class VersionSaveHandover @Inject constructor(
     suspend fun isStillAnothers(version: SaveVersion, emulatorId: String, savePath: String): Boolean {
         val other = sharedSaves.otherVersionAt(savePath, emulatorId, version) ?: return false
         val probe = saveCacheManager.probeLocalSave(savePath, version, emulatorId)
-        val diskHash = (probe as? SaveCacheManager.LocalSaveProbe.Present)?.contentHash ?: return false
-        return diskHash == saveOwnershipTracker.recordedHash(savePath, emulatorId) ||
-            saveCacheManager.findCachedByHash(other, diskHash) != null
+        val disk = probe as? SaveCacheManager.LocalSaveProbe.Present ?: return false
+        return disk.isAnyOf(setOf(saveOwnershipTracker.recordedHash(savePath, emulatorId))) || isInHistoryOf(other, disk)
     }
+
+    private suspend fun isInHistoryOf(version: SaveVersion, disk: SaveCacheManager.LocalSaveProbe.Present): Boolean =
+        saveCacheManager.findCachedByHash(version, disk.contentHash, disk.identityHash) != null
 
     /**
      * Puts [version]'s own save in the place it shares. When this device has none, [fetchOwnSave]
@@ -92,7 +99,7 @@ class VersionSaveHandover @Inject constructor(
             SaveCacheManager.LocalSaveProbe.Absent -> return Outcome.NOT_NEEDED
             SaveCacheManager.LocalSaveProbe.Unreadable ->
                 return if (sharedSaves.otherVersionAt(savePath, emulatorId, file.version) == null) Outcome.NOT_NEEDED else Outcome.FAILED
-            is SaveCacheManager.LocalSaveProbe.Present -> Place(file, emulatorId, savePath, probe.contentHash)
+            is SaveCacheManager.LocalSaveProbe.Present -> Place(file, emulatorId, savePath, probe)
         }
         val previous = previousOwnerAt(place) ?: return Outcome.NOT_NEEDED
         val keptId = withContext(NonCancellable) { keepFor(previous, place) } ?: run {
@@ -107,15 +114,15 @@ class VersionSaveHandover @Inject constructor(
         val version = place.version
         sharedSaves.otherVersionAt(place.savePath, place.emulatorId, version)?.let { return it }
         val last = saveOwnershipTracker.lastVersionAt(place.savePath, place.emulatorId)
-        if (last?.gameId == version.gameId || saveCacheManager.findCachedByHash(version, place.diskHash) != null) return null
+        if (last?.gameId == version.gameId || isInHistoryOf(version, place.disk)) return null
         val sharing = sharedSaves.sharingWith(version, place.emulatorId)
-        return sharing.firstOrNull { saveCacheManager.findCachedByHash(it, place.diskHash) != null }
+        return sharing.firstOrNull { isInHistoryOf(it, place.disk) }
             ?: sharing.firstOrNull().takeIf { last == null && !place.file.isMain }
     }
 
     private suspend fun keepFor(previous: SaveVersion, place: Place): Long? {
         val active = activeSaveRepository.getActiveRow(previous)
-        val isActiveCopy = active != null && (place.diskHash == active.contentHash || place.diskHash == active.identityHash)
+        val isActiveCopy = active != null && place.disk.isAnyOf(setOf(active.contentHash, active.identityHash))
         if (active != null && isActiveCopy && saveCacheManager.getCacheFile(active).isFile) return active.id
         val isItsProgress = active == null || (!active.isHardcore && !syncPreferencesRepository.isSecureSaves())
         val kept = if (isItsProgress) {
@@ -196,7 +203,7 @@ class VersionSaveHandover @Inject constructor(
         Logger.info(TAG, "[SaveSync] SHARED gameId=${place.version.gameId} | ${place.version} has no save yet and starts from the one on the device | cached=$first")
         if (!first.success) {
             saveOwnershipTracker.record(
-                place.savePath, place.emulatorId, place.diskHash, place.version, channel,
+                place.savePath, place.emulatorId, place.disk.contentHash, place.version, channel,
                 deviceScoped = !place.file.game.isServerBacked
             )
         }

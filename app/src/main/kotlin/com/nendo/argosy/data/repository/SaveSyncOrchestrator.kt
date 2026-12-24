@@ -387,8 +387,12 @@ class SaveSyncOrchestrator @Inject constructor(
     private suspend fun systemDiffersFromCache(savePath: String, latest: SaveCacheEntity): Boolean {
         val systemHash = saveCacheManager.get().calculateLocalSaveHash(savePath, latest.version, latest.emulatorId)
             ?: return false
-        return systemHash != latest.contentHash
+        return systemHash != latest.contentHash &&
+            !hasIdentity(latest.identityHash, savePath, latest.version, latest.emulatorId)
     }
+
+    private suspend fun hasIdentity(known: String?, savePath: String, version: SaveVersion, emulatorId: String): Boolean =
+        known != null && saveCacheManager.get().calculateLocalSaveIdentity(savePath, version, emulatorId) == known
 
     sealed interface DiskCheck {
         data object Matches : DiskCheck
@@ -475,8 +479,8 @@ class SaveSyncOrchestrator @Inject constructor(
             }
         }
 
-        val diskHash = when (val probe = cacheManager.probeLocalSave(savePath, version, emulatorId)) {
-            is SaveCacheManager.LocalSaveProbe.Present -> probe.contentHash
+        val disk = when (val probe = cacheManager.probeLocalSave(savePath, version, emulatorId)) {
+            is SaveCacheManager.LocalSaveProbe.Present -> probe
             SaveCacheManager.LocalSaveProbe.Unreadable -> return@withContext DiskCheck.Untouched
             SaveCacheManager.LocalSaveProbe.Absent -> {
                 if (active == null) return@withContext DiskCheck.Untouched
@@ -495,7 +499,7 @@ class SaveSyncOrchestrator @Inject constructor(
             return@withContext if (cacheSystemSave(version, emulatorId, savePath, channelName)) DiskCheck.Adopted else DiskCheck.Untouched
         }
 
-        val judgement = diskJudge.judge(game.id, emulatorId, channel, savePath, diskHash, active, secureSaves, ownerUserId)
+        val judgement = diskJudge.judge(game.id, emulatorId, channel, savePath, disk, active, secureSaves, ownerUserId)
         val syncRow = judgement.syncRow
         when (val verdict = judgement.verdict) {
             DiskVerdict.Matches -> return@withContext DiskCheck.Matches
@@ -828,7 +832,7 @@ class SaveSyncOrchestrator @Inject constructor(
         val transferredForms = setOfNotNull(existing.lastUploadedHash, existing.localContentHash)
         if (transferredForms.isEmpty() || !fileAccessLayer.exists(path)) return false
         val liveHash = saveCacheManager.get().calculateLocalSaveHash(path, version, emulatorId) ?: return false
-        return liveHash !in transferredForms
+        return liveHash !in transferredForms && !hasIdentity(existing.localIdentityHash, path, version, emulatorId)
     }
 
     /**

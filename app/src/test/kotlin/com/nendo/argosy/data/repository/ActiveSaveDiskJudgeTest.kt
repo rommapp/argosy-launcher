@@ -54,8 +54,9 @@ class ActiveSaveDiskJudgeTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(rommId = 100L)
     }
 
-    private suspend fun verdict(diskHash: String, secureSaves: Boolean) =
-        judge.judge(GAME_ID, EMULATOR, null, PATH, diskHash, target, secureSaves, OWNER).verdict
+    private suspend fun verdict(diskHash: String, secureSaves: Boolean, diskIdentity: String? = null) = judge.judge(
+        GAME_ID, EMULATOR, null, PATH, SaveCacheManager.LocalSaveProbe.Present(diskHash, diskIdentity), target, secureSaves, OWNER
+    ).verdict
 
     private fun syncRow(rommSaveId: Long?) = SaveSyncEntity(
         id = 4L, gameId = GAME_ID, rommId = 100L, emulatorId = EMULATOR, channelName = "autosave",
@@ -68,6 +69,23 @@ class ActiveSaveDiskJudgeTest {
             assertEquals(DiskVerdict.Matches, verdict("cached", secure))
             assertEquals(DiskVerdict.Matches, verdict("cached-identity", secure))
         }
+    }
+
+    @Test
+    fun `a disk where only the clock moved is still the same save`() = runTest {
+        for (secure in listOf(true, false)) {
+            assertEquals(DiskVerdict.Matches, verdict("later-clock", secure, diskIdentity = "cached-identity"))
+            assertEquals(DiskVerdict.Matches, verdict("later-clock", secure, diskIdentity = "cached"))
+        }
+        assertEquals(DiskVerdict.ProtectThenRestore, verdict("later-clock", secureSaves = true, diskIdentity = "other-save"))
+    }
+
+    @Test
+    fun `an unsynced newer save is progress when only its clock moved since`() = runTest {
+        val newer = target.copy(id = 65L, cachedAt = Instant.parse("2026-10-02T00:00:00Z"), contentHash = "disk", needsRemoteSync = true)
+        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(GAME_ID, 0L, OWNER, "autosave", "newer-identity") } returns newer
+
+        assertEquals(DiskVerdict.Progress(65L), verdict("later-clock", secureSaves = true, diskIdentity = "newer-identity"))
     }
 
     @Test

@@ -590,7 +590,10 @@ open class LibretroActivity : ComponentActivity() {
                 onCloseRequested = ::saveAndCloseForHost,
                 onGuideKey = ::onSystemGuideKey,
                 onNotice = ::showLauncherNotice
-            ).also { it.connect() }
+            ).also {
+                it.carrySocial(argosSocialService, socialRepository)
+                it.connect()
+            }
         } else {
             com.nendo.argosy.libretro.slot.LocalGameSessionLink(
                 playSessionTracker,
@@ -784,6 +787,9 @@ open class LibretroActivity : ComponentActivity() {
             context = this
         )
         netplay.start()
+        if (netplay.isCoreSupported()) {
+            (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)?.requestFriends()
+        }
         setupRetroViewListeners()
         audioController = LibretroAudioController(this, getRetroView = { retroView })
         configureRetroView(settings)

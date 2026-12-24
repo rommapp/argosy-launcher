@@ -304,11 +304,45 @@ class ArgosSocialService @Inject constructor(
 
     internal fun handleMessageForTest(text: String) = handleMessage(text)
 
+    private val _sessionMessages = MutableSharedFlow<SessionMessage>(extraBufferCapacity = SESSION_MESSAGE_BUFFER)
+
+    /**
+     * The server's netplay answers and errors as they arrived, for the process of a game that has
+     * no connection of its own.
+     */
+    val sessionMessages: SharedFlow<SessionMessage> = _sessionMessages.asSharedFlow()
+
+    data class SessionMessage(val type: String, val payload: JSONObject?, val text: String)
+
+    private var carrier: ((String) -> Unit)? = null
+
+    /**
+     * Sends every message through [send], another process's connection. Its holder reports the
+     * connection with [onCarrierConnected] and passes answers to [onCarried].
+     */
+    fun carryThrough(send: (String) -> Unit) {
+        carrier = send
+    }
+
+    fun onCarrierConnected(connected: Boolean) {
+        _connectionState.value = if (connected) ConnectionState.Connected else ConnectionState.Disconnected
+    }
+
+    fun onCarried(text: String) = handleMessage(text)
+
+    fun sendText(text: String): Boolean {
+        val carry = carrier ?: return webSocket?.send(text) ?: false
+        if (!isConnected()) return false
+        carry(text)
+        return true
+    }
+
     private fun handleMessage(text: String) {
         try {
             val json = JSONObject(text)
             val type = json.getString("type")
             val payload = json.optJSONObject("payload")
+            if (type in SESSION_MESSAGE_TYPES) _sessionMessages.tryEmit(SessionMessage(type, payload, text))
 
             val message = when (type) {
                 MessageTypes.AUTH_SUCCESS -> {
@@ -993,7 +1027,7 @@ class ArgosSocialService @Inject constructor(
             put("type", type)
             put("payload", JSONObject(payload))
         }
-        val sent = webSocket?.send(json.toString()) ?: false
+        val sent = sendText(json.toString())
         if (!sent) {
             Log.w(TAG, "Failed to send message: $type (webSocket=${webSocket != null})")
         }
@@ -1941,7 +1975,7 @@ class ArgosSocialService @Inject constructor(
                 put("candidates", candidatesJson)
             })
         }
-        return webSocket?.send(json.toString()) ?: false
+        return sendText(json.toString())
     }
 
     fun sendNetplayHandshakeResult(payload: NetplayHandshakeResultPayload): Boolean {
@@ -2004,6 +2038,19 @@ class ArgosSocialService @Inject constructor(
         private const val HEARTBEAT_INTERVAL_MS = 30_000L
         private const val PONG_TIMEOUT_MS = 10_000L
         private const val ACTIVE_GAMES_TIMEOUT_MS = 8_000L
+        private const val SESSION_MESSAGE_BUFFER = 64
+        private val SESSION_MESSAGE_TYPES = setOf(
+            MessageTypes.ERROR,
+            MessageTypes.NETPLAY_READY,
+            MessageTypes.NETPLAY_JOIN_REQUESTED,
+            MessageTypes.NETPLAY_JOIN_DECLINED,
+            MessageTypes.NETPLAY_PEER_CANDIDATES,
+            MessageTypes.NETPLAY_PUNCH_START,
+            MessageTypes.NETPLAY_HANDSHAKE_FAILED,
+            MessageTypes.NETPLAY_KICKED,
+            MessageTypes.NETPLAY_SESSION_ENDED,
+            MessageTypes.NETPLAY_GUEST_LEFT
+        )
         private const val AUTH_REFUSED = "authentication_failed"
         internal const val AUTH_REFUSALS_BEFORE_LOGOUT = 3
     }

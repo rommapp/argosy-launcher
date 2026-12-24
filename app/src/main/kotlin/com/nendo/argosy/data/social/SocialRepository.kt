@@ -101,6 +101,13 @@ class SocialRepository @Inject constructor(
     private val _friends = MutableStateFlow<List<Friend>>(emptyList())
     val friends: StateFlow<List<Friend>> = _friends.asStateFlow()
 
+    /**
+     * Takes [friends] as the list, in a game's process, where no connection keeps it current.
+     */
+    fun onCarriedFriends(friends: List<Friend>) {
+        _friends.value = friends
+    }
+
     private val _recentPlaysByFriend = MutableStateFlow<Map<String, List<ActiveGameRow>>>(emptyMap())
     private var recentPlaysFetchedAtMillis = 0L
 

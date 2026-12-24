@@ -13,6 +13,8 @@ import android.os.Messenger
 import android.os.RemoteException
 import androidx.core.os.bundleOf
 import com.nendo.argosy.core.notification.ResolvedNotice
+import com.nendo.argosy.data.social.ArgosSocialService
+import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.hardware.SaveTargets
 import com.nendo.argosy.hardware.TuningPanel
 import com.nendo.argosy.hardware.pad.PadSessionReport
@@ -48,6 +50,7 @@ class RemoteGameSessionLink(
     private val requestIds = AtomicInteger()
     private var host: Messenger? = null
     private var bound = false
+    private var socialClient: SlotSocialClient? = null
     private var resumeOverlayClosed: ((Boolean) -> Unit)? = null
 
     private val _playClockStart = MutableStateFlow<Instant?>(null)
@@ -71,6 +74,7 @@ class RemoteGameSessionLink(
         override fun onServiceDisconnected(name: ComponentName?) {
             host = null
             Logger.warn(TAG, "slot $slotIndex lost Argosy's session host")
+            socialClient?.onConnection(connected = false)
             finishResumeOverlay(shown = true)
         }
     }
@@ -80,6 +84,17 @@ class RemoteGameSessionLink(
         bound = context.bindService(Intent(context, SlotHostService::class.java), connection, Context.BIND_AUTO_CREATE)
         if (!bound) Logger.error(TAG, "slot $slotIndex could not bind Argosy's session host")
     }
+
+    /**
+     * Gives this process's [social] and [repository] the main process's connection and friends.
+     */
+    fun carrySocial(social: ArgosSocialService, repository: SocialRepository) {
+        socialClient = SlotSocialClient(social, repository) { text ->
+            send(SlotProtocol.SOCIAL_SEND, bundleOf(SlotProtocol.KEY_TEXT to text))
+        }
+    }
+
+    fun requestFriends() = send(SlotProtocol.SOCIAL_FRIENDS_WANTED, Bundle())
 
     /**
      * Tells the host which game this slot holds, so the launcher lists it and can resume or close it.
@@ -238,6 +253,9 @@ class RemoteGameSessionLink(
             SlotProtocol.NOTICE -> ResolvedNotice.fromBundle(data)?.let(onNotice)
             SlotProtocol.RESUME_CLOSED -> finishResumeOverlay(data.getBoolean(SlotProtocol.KEY_SHOWN))
             SlotProtocol.TUNING_STATE -> receiveTuningState(data)
+            SlotProtocol.SOCIAL_CONNECTION -> socialClient?.onConnection(data.getBoolean(SlotProtocol.KEY_CONNECTED))
+            SlotProtocol.SOCIAL_MESSAGE -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialClient?.onMessage(it) }
+            SlotProtocol.SOCIAL_FRIENDS -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialClient?.onFriends(it) }
             else -> return false
         }
         return true

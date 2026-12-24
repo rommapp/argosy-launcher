@@ -55,6 +55,7 @@ class SlotHostService : Service() {
     @Inject lateinit var documentLoader: GameDocumentLoader
     @Inject lateinit var tuning: PerformanceProfileSession
     @Inject lateinit var padSessions: VpadSessionPublisher
+    @Inject lateinit var socialRelay: SlotSocialRelay
 
     private val documentRemote by lazy { RomMDocumentRemote(gameRepository, romMRepository) }
 
@@ -64,6 +65,7 @@ class SlotHostService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        socialRelay.start(scope, socialSlots())
         scope.launch { tracker.playClockStart.collect { pushSessionState() } }
         scope.launch {
             combine(tuning.panel, tuning.saveTargets) { panel, targets -> tuningBundle(panel, targets) }
@@ -159,6 +161,7 @@ class SlotHostService : Service() {
                 ended?.let { forgetFrame(it.taskId) }
                 registry.remove(slotIndex)
                 padSessions.onSlotGone(slotIndex)
+                socialRelay.onSlotGone(slotIndex)
                 ended?.let { retireProcess(it) }
             }
             SlotProtocol.SHOW_RESUME -> showResume(slotIndex, data.getInt(SlotProtocol.KEY_DISPLAY_ID))
@@ -173,6 +176,8 @@ class SlotHostService : Service() {
             SlotProtocol.TUNING_CALL -> scope.launch {
                 reply(slotIndex, data, bundleOf(SlotProtocol.KEY_OK to runTuningCall(tuning, data)))
             }
+            SlotProtocol.SOCIAL_SEND -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialRelay.onSend(slotIndex, it) }
+            SlotProtocol.SOCIAL_FRIENDS_WANTED -> socialRelay.onFriendsWanted(slotIndex)
             else -> return false
         }
         return true
@@ -198,6 +203,7 @@ class SlotHostService : Service() {
         }
         pushSessionState()
         send(slotIndex, SlotProtocol.TUNING_STATE, Bundle(tuningState))
+        socialRelay.onRegistered(slotIndex)
         Logger.debug(TAG, "slot $slotIndex holds game ${slot.gameId} in pid ${slot.pid}")
     }
 
@@ -207,6 +213,7 @@ class SlotHostService : Service() {
             if (registry.slots.value[slot.slotIndex]?.pid == slot.pid) {
                 registry.remove(slot.slotIndex)
                 padSessions.onSlotGone(slot.slotIndex)
+                socialRelay.onSlotGone(slot.slotIndex)
                 ResumedGameRouter.release(resumedOwner(slot.slotIndex))
                 registry.reportDied(slot)
             }
@@ -214,6 +221,19 @@ class SlotHostService : Service() {
             removeTask(slot.taskId)
             forgetFrame(slot.taskId)
         }
+    }
+
+    private fun socialSlots() = object : SlotSocialRelay.Slots {
+        override fun live(): Set<Int> = registry.slots.value.keys
+
+        override fun onConnection(slotIndex: Int, connected: Boolean) =
+            send(slotIndex, SlotProtocol.SOCIAL_CONNECTION, bundleOf(SlotProtocol.KEY_CONNECTED to connected))
+
+        override fun onMessage(slotIndex: Int, text: String) =
+            send(slotIndex, SlotProtocol.SOCIAL_MESSAGE, bundleOf(SlotProtocol.KEY_TEXT to text))
+
+        override fun onFriends(slotIndex: Int, friends: String) =
+            send(slotIndex, SlotProtocol.SOCIAL_FRIENDS, bundleOf(SlotProtocol.KEY_TEXT to friends))
     }
 
     private fun showResume(slotIndex: Int, displayId: Int) {

@@ -20,6 +20,8 @@ internal object SlotProtocol {
     const val CONTENT_FPS = 15
     const val MENU_PAUSE = 16
     const val PAD_SESSION = 17
+    const val SOCIAL_SEND = 18
+    const val SOCIAL_FRIENDS_WANTED = 19
 
     const val SESSION_STATE = 101
     const val SAVE_WRITTEN_PUSH = 102
@@ -29,6 +31,9 @@ internal object SlotProtocol {
     const val NOTICE = 106
     const val RESUME_CLOSED = 107
     const val TUNING_STATE = 108
+    const val SOCIAL_CONNECTION = 109
+    const val SOCIAL_MESSAGE = 110
+    const val SOCIAL_FRIENDS = 111
 
     const val TUNING_PICK = "pick"
     const val TUNING_SET_LIMITS = "setLimits"
@@ -77,6 +82,8 @@ internal object SlotProtocol {
     const val KEY_SUSPENDED = "suspended"
     const val KEY_MAPPINGS = "mappings"
     const val KEY_HOTKEY_COMBOS = "hotkeyCombos"
+    const val KEY_CONNECTED = "connected"
+    const val KEY_TEXT = "text"
 
     const val NONE = -1L
     const val NO_FPS = -1

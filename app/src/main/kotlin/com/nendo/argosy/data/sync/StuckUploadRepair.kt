@@ -76,7 +76,7 @@ class StuckUploadRepair @Inject constructor(
 
     private suspend fun repair(record: SaveSyncEntity, ownerUserId: Long?, readsDisk: Boolean): Boolean {
         val game = gameDao.getById(record.gameId) ?: return false
-        if (!game.runsOnThisDevice || !snapshotRouter.get().handles(game.id)) return false
+        if (!game.runsOnThisDevice || !snapshotRouter.get().handles(record.version)) return false
         if (orchestrator.isUnusedArchivedSlot(record)) {
             saveSyncDao.deleteById(record.id)
             Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | archived save, not a slot; dropped its sync record")
@@ -84,7 +84,7 @@ class StuckUploadRepair @Inject constructor(
         }
         val channelKey = SaveSyncApiClient.syncKeyOf(record.channelName)
         val isActive = record.romFileId == SaveVersionKeys.ofMainFile(game) &&
-            SaveSyncApiClient.syncKeyOf(activeSaveRepository.getActiveChannel(game.id)) == channelKey
+            SaveSyncApiClient.syncKeyOf(activeSaveRepository.getActiveChannel(record.version)) == channelKey
         return if (isActive && readsDisk) {
             syncDisk(record, game, ownerUserId)
         } else {
@@ -110,30 +110,31 @@ class StuckUploadRepair @Inject constructor(
     private suspend fun syncDisk(record: SaveSyncEntity, game: GameEntity, ownerUserId: Long?): Boolean {
         val emulatorId = saveSyncRepository.get().resolveEmulatorForGame(game)
         if (emulatorId != record.emulatorId) return false
-        val lookup = orchestrator.lookupSystemSave(game, emulatorId)
+        val version = record.version
+        val lookup = orchestrator.lookupSystemSave(VersionFile.ofMain(game), emulatorId)
         if (lookup !is SaveLookup.Found) {
             Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | no readable save on disk, left waiting | $lookup")
             return false
         }
         if (saveOwnershipTracker.claim(lookup.path, emulatorId) is SaveClaim.Foreign ||
-            saveOwnershipTracker.otherGameAt(lookup.path, emulatorId, game.id) != null
+            saveOwnershipTracker.otherGameAt(lookup.path, emulatorId, version) != null
         ) {
             Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | save on disk belongs to another account or game, left waiting")
             return false
         }
         if (isAlreadyAsked(record, ownerUserId)) return false
 
-        val activeRow = activeSaveRepository.getActiveRow(game.id)
+        val activeRow = activeSaveRepository.getActiveRow(version)
         val isHardcore = activeRow?.isHardcore == true
         if (isHardcore) {
-            val diskHash = saveCacheManager.get().calculateLocalSaveHash(lookup.path, game.id, emulatorId)
+            val diskHash = saveCacheManager.get().calculateLocalSaveHash(lookup.path, version, emulatorId)
             if (diskHash == null || diskHash != activeRow?.contentHash) {
                 Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | save on disk differs from the active hardcore save ${activeRow?.id}, left waiting")
                 return false
             }
         }
         val result = saveSyncRepository.get().uploadSave(
-            gameId = game.id,
+            version = version,
             emulatorId = emulatorId,
             channelName = record.channelName,
             isHardcore = isHardcore

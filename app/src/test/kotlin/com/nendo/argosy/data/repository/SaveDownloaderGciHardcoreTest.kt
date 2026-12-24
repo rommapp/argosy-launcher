@@ -9,6 +9,11 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.fixtures.cacheServerDownload
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.downloadToCache
+import com.nendo.argosy.data.sync.fixtures.hasHardcoreSave
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -50,6 +55,7 @@ class SaveDownloaderGciHardcoreTest {
             saveCacheDao = mockk(relaxed = true),
             emulatorResolver = emulatorResolver,
             gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             activeSaveRepository = mockk(relaxed = true),
             titleDbRepository = mockk(relaxed = true),
             titleIdExtractor = mockk(relaxed = true),

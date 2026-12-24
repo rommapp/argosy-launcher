@@ -16,6 +16,7 @@ import com.nendo.argosy.data.launcher.SteamLaunchers
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.LaunchPromptOption
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.MakeRoomCandidate
@@ -157,7 +158,7 @@ class BackgroundGameLaunch @Inject constructor(
                 title = gameRepository.getById(game.gameId)?.title,
                 snapshotPath = snapshot?.path,
                 snapshotTakenAtMillis = snapshot?.takenAtMillis ?: 0L,
-                lastSavedAtMillis = saveCacheManager.getMostRecentSave(game.gameId)?.cachedAt?.toEpochMilli()
+                lastSavedAtMillis = saveCacheManager.getMostRecentSave(SaveVersionKeys.mainOf(game.gameId))?.cachedAt?.toEpochMilli()
             )
         }
         val oldestTaskId = open.minByOrNull { it.runStartedAtMillis ?: Long.MAX_VALUE }?.taskId

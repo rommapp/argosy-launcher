@@ -53,7 +53,7 @@ class SaveChannelStatesDelegate @Inject constructor(
     ): List<UnifiedStateEntry> {
         if (!supportsStatesFor(emulatorId)) return emptyList()
         return getUnifiedStatesUseCase(
-            gameId = currentGameId,
+            version = holder.currentVersion,
             emulatorId = emulatorId,
             channelName = channelName,
             currentCoreId = currentCoreId
@@ -318,7 +318,7 @@ class SaveChannelStatesDelegate @Inject constructor(
             emulatorResolver.getEmulatorIdForGame(currentGameId, it.platformId, it.platformSlug)
         } ?: state.emulatorId
         val states = getUnifiedStatesUseCase(
-            gameId = currentGameId,
+            version = holder.currentVersion,
             emulatorId = resolvedEmulatorId,
             channelName = state.activeChannel,
             currentCoreId = state.currentCoreId

@@ -44,22 +44,22 @@ class SaveOwnershipTracker @Inject constructor(
 
     /**
      * Records the signed-in account as the owner of the bytes now at [savePath], or no account
-     * when [deviceScoped] is set. A row an account switch is part-way through keeps its
-     * transition state and has only its hash, game and channel refreshed.
+     * when [deviceScoped] is set, and [version] as the version they are the save of. A null
+     * [version] leaves the recorded one. A row an account switch is part-way through keeps its
+     * transition state and has only its hash, version and channel refreshed.
      */
     suspend fun record(
         savePath: String,
         emulatorId: String,
         contentHash: String?,
-        gameId: Long? = null,
+        version: SaveVersion?,
         channelName: String? = null,
         deviceScoped: Boolean = false
     ) {
         val ownerUserId = if (deviceScoped) null else signedInUserId() ?: return
         val existing = saveOwnershipDao.get(savePath, emulatorId)
-        val romFileId = gameId?.let { SaveVersionKeys.ofMainFile(gameDao.getById(it)) }
-            ?: existing?.romFileId
-            ?: SaveVersionKeys.MAIN_FILE
+        val gameId = version?.gameId
+        val romFileId = version?.let { recordedFileId(it) } ?: existing?.romFileId ?: SaveVersionKeys.MAIN_FILE
         if (existing != null && existing.transitionState != SaveOwnershipEntity.STATE_STABLE) {
             saveOwnershipDao.upsert(
                 existing.copy(
@@ -93,17 +93,38 @@ class SaveOwnershipTracker @Inject constructor(
     }
 
     /**
-     * The library game other than [gameId] that last wrote the save at [savePath] for
-     * [emulatorId], or null when [gameId] wrote it, nothing is recorded, or that game is gone.
-     * For a folder many games save into, only a game that writes the same save as [gameId] counts.
+     * The library game other than [version]'s that last wrote the save at [savePath] for
+     * [emulatorId], or null when [version]'s game wrote it, nothing is recorded, or that game is
+     * gone. For a folder many games save into, only one that writes the same save as [version] counts.
      */
-    suspend fun otherGameAt(savePath: String, emulatorId: String, gameId: Long): Long? {
-        val record = saveOwnershipDao.get(savePath, emulatorId) ?: return null
-        val other = record.gameId?.takeIf { it != gameId && gameDao.getById(it) != null } ?: return null
-        val own = sigilSaveHandler.get().saveWithin(SaveVersionKeys.mainOf(gameId), emulatorId, savePath) ?: return other
-        val otherVersion = SaveVersionKeys.ofRecord(other, record.romFileId)
-        return other.takeIf { sigilSaveHandler.get().saveWithin(otherVersion, emulatorId, savePath)?.key == own.key }
+    suspend fun otherGameAt(savePath: String, emulatorId: String, version: SaveVersion): Long? {
+        val last = lastVersionAt(savePath, emulatorId)?.takeIf { it.gameId != version.gameId } ?: return null
+        return last.gameId.takeIf { gameDao.getById(it) != null && isSameSave(savePath, emulatorId, version, last) }
     }
+
+    /**
+     * The other version of the same game that last had the save at [savePath] for [emulatorId], or
+     * null when [version] had it, another game did, or nothing is recorded. For a folder many games
+     * save into, only one that writes the same save as [version] counts.
+     */
+    suspend fun otherVersionAt(savePath: String, emulatorId: String, version: SaveVersion): SaveVersion? {
+        val last = lastVersionAt(savePath, emulatorId)?.takeIf { it.gameId == version.gameId } ?: return null
+        val mainFileId = SaveVersionKeys.ofMainFile(gameDao.getById(version.gameId))
+        if (last.fileIdWhen(mainFileId) == version.fileIdWhen(mainFileId)) return null
+        return last.takeIf { isSameSave(savePath, emulatorId, version, last) }
+    }
+
+    suspend fun lastVersionAt(savePath: String, emulatorId: String): SaveVersion? =
+        saveOwnershipDao.get(savePath, emulatorId)?.version
+
+    private suspend fun isSameSave(savePath: String, emulatorId: String, version: SaveVersion, last: SaveVersion): Boolean {
+        val own = sigilSaveHandler.get().saveWithin(version, emulatorId, savePath) ?: return true
+        return sigilSaveHandler.get().saveWithin(last, emulatorId, savePath)?.key == own.key
+    }
+
+    private suspend fun recordedFileId(version: SaveVersion): Long =
+        if (version.romFileId != SaveVersionKeys.MAIN_FILE) version.romFileId
+        else SaveVersionKeys.ofMainFile(gameDao.getById(version.gameId))
 
     suspend fun recordedHash(savePath: String, emulatorId: String): String? =
         saveOwnershipDao.get(savePath, emulatorId)?.contentHash

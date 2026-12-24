@@ -28,6 +28,7 @@ import com.nendo.argosy.data.remote.romm.RomMCoverArtType
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
 import com.nendo.argosy.ui.components.TextEntryRow
@@ -759,8 +760,9 @@ class GameDetailViewModel @Inject constructor(
                     platformSlug = game.platformSlug
                 )
 
-            val activeSave = activeSaveRepository.getActiveRow(gameId)
-            val activeSaveChannel = activeSaveRepository.getActiveChannel(gameId)
+            val version = SaveVersionKeys.mainOf(gameId)
+            val activeSave = activeSaveRepository.getActiveRow(version)
+            val activeSaveChannel = activeSaveRepository.getActiveChannel(version)
             val saveStatusInfo = if (canManageSaves) {
                 saveManagement.loadSaveStatusInfo(
                     gameId,
@@ -995,8 +997,9 @@ class GameDetailViewModel @Inject constructor(
     private fun observeActiveSave(gameId: Long) {
         activeSaveObserverJob?.cancel()
         activeSaveObserverJob = viewModelScope.launch {
-            activeSaveRepository.observeActiveRow(gameId).collect { activeSave ->
-                val newChannel = activeSaveRepository.getActiveChannel(gameId)
+            val version = SaveVersionKeys.mainOf(gameId)
+            activeSaveRepository.observeActiveRow(version).collect { activeSave ->
+                val newChannel = activeSaveRepository.getActiveChannel(version)
                 val newTimestamp = activeSave?.cachedAt?.toEpochMilli()
                 _uiState.update { state ->
                     val oldTimestamp = state.saveStatusInfo?.activeSaveTimestamp
@@ -1381,7 +1384,7 @@ class GameDetailViewModel @Inject constructor(
         if (gameLaunchDelegate.isSessionEndBusy) return
         if (launchMode.isNewGame &&
             gameRepository.getById(currentGameId)?.let { variantResolver.resolveVariant(it) } == null) {
-            activeSaveRepository.clearActive(currentGameId)
+            activeSaveRepository.clearActive(SaveVersionKeys.mainOf(currentGameId))
             _uiState.update { state ->
                 state.copy(
                     saveChannel = state.saveChannel.copy(activeChannel = null),

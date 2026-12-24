@@ -46,7 +46,7 @@ class LaunchGameUseCaseTest {
         libraryPointerRepair = mockk(relaxed = true)
         lockScreenArtManager = mockk(relaxed = true)
         migrator = mockk(relaxed = true)
-        coEvery { migrator.migrateBeforeLaunch(any()) } returns CrossEmulatorSaveMigrator.Outcome.Untouched
+        coEvery { migrator.migrateMainFileBeforeLaunch(any()) } returns CrossEmulatorSaveMigrator.Outcome.Untouched
         permissionWatch = mockk(relaxed = true)
         coEvery { permissionWatch.clearForLaunch() } returns true
         tracker = LaunchProgressTracker(CoroutineScope(UnconfinedTestDispatcher()))
@@ -84,7 +84,7 @@ class LaunchGameUseCaseTest {
         useCase(123L, variantFileId = 50L)
 
         coVerify(exactly = 0) { saveNameRepair.repair(any()) }
-        coVerify(exactly = 0) { migrator.migrateBeforeLaunch(any()) }
+        coVerify(exactly = 0) { migrator.migrateMainFileBeforeLaunch(any()) }
         coVerify(exactly = 1) { gameLauncher.launch(123L, any(), any(), any(), 50L, any(), any(), any()) }
     }
 
@@ -95,7 +95,7 @@ class LaunchGameUseCaseTest {
         val result = useCase(123L)
 
         assertEquals(LaunchResult.Cancelled, result)
-        coVerify(exactly = 0) { migrator.migrateBeforeLaunch(any()) }
+        coVerify(exactly = 0) { migrator.migrateMainFileBeforeLaunch(any()) }
         coVerify(exactly = 0) { gameLauncher.launch(any(), any(), any(), any(), any(), any(), any(), any()) }
     }
 
@@ -115,7 +115,7 @@ class LaunchGameUseCaseTest {
         useCase(123L)
 
         coVerifyOrder {
-            migrator.migrateBeforeLaunch(123L)
+            migrator.migrateMainFileBeforeLaunch(123L)
             gameLauncher.launch(123L, null, any(), any(), any(), any(), any(), any())
         }
     }
@@ -127,7 +127,7 @@ class LaunchGameUseCaseTest {
         useCase(123L, forResume = true)
         useCase(123L, savesPrepared = true)
 
-        coVerify(exactly = 0) { migrator.migrateBeforeLaunch(any()) }
+        coVerify(exactly = 0) { migrator.migrateMainFileBeforeLaunch(any()) }
     }
 
     @Test

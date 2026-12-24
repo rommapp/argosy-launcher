@@ -31,6 +31,13 @@ class SaveVersionKeys @Inject constructor(
         if (variantFileId == null) mainOf(gameId) else SaveVersion(gameId, ofSession(gameId, variantFileId))
 
     /**
+     * The version a session's save picture is stored under: the file's own ID, for the main file too
+     * once RomM's ID for it is known.
+     */
+    suspend fun pictureVersionOf(gameId: Long, variantFileId: Long?): SaveVersion =
+        SaveVersion(gameId, ofSession(gameId, variantFileId))
+
+    /**
      * Records [rommFileId] as the RomM file of the game's main file. Does nothing when [localPath]
      * is not the game's own path.
      */

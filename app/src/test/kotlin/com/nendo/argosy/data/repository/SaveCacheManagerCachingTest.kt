@@ -8,8 +8,19 @@ import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.fixtures.cacheArchive
+import com.nendo.argosy.data.sync.fixtures.cacheAsRollback
+import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveHash
+import com.nendo.argosy.data.sync.fixtures.channelsHoldingHash
 import com.nendo.argosy.data.sync.fixtures.legacyServer
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.otherGameAt
+import com.nendo.argosy.data.sync.fixtures.probeLocalSave
+import com.nendo.argosy.data.sync.fixtures.protectBeforeOverwrite
+import com.nendo.argosy.data.sync.fixtures.pruneOldCaches
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.argosy.data.sync.fixtures.record
 import com.nendo.argosy.data.sync.fixtures.snapshotServer
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
@@ -67,13 +78,17 @@ class SaveCacheManagerCachingTest {
 
     private val archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
 
-    private fun managerOn(server: dagger.Lazy<RomMConnectionManager>) =
+    private fun managerOn(
+        server: dagger.Lazy<RomMConnectionManager>,
+        versionFiles: com.nendo.argosy.data.sync.VersionFileResolver = mainVersionFiles(gameDao)
+    ) =
         SaveCacheManager(
             context = context,
             saveCacheDao = saveCacheDao,
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = pendingSyncQueueDao,
             gameDao = gameDao,
+            versionFiles = versionFiles,
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = savePathResolver,
             saveArchiver = archiver,
@@ -87,6 +102,74 @@ class SaveCacheManagerCachingTest {
             emulatorResolver = mockk(relaxed = true),
             connectionManager = server,
         )
+
+    private val us = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L)
+    private val french = com.nendo.argosy.data.sync.SaveVersion(1L, 62L)
+
+    private fun twoVersionManager(): SaveCacheManager {
+        coEvery { gameDao.getById(1L) } returns com.nendo.argosy.data.local.entity.GameEntity(
+            id = 1L, title = "Lunar", sortTitle = "lunar", platformId = 1L, platformSlug = "snes",
+            rommId = 10L, igdbId = null, localPath = "/roms/Lunar (USA).sfc",
+            source = com.nendo.argosy.data.model.GameSource.ROMM_SYNCED
+        )
+        coEvery { ownershipTracker.otherVersionAt(any(), any(), any()) } returns null
+        return managerOn(
+            legacyServer(),
+            com.nendo.argosy.data.sync.fixtures.versionFilesWith(gameDao, french, "/roms/Lunar (France).sfc")
+        )
+    }
+
+    private fun saveNamed(name: String, vararg bytes: Byte): File =
+        File(tempDir, "saves/$name").apply { parentFile?.mkdirs(); writeBytes(bytes) }
+
+    @Test
+    fun `two versions cache, activate and restore their own saves`() = runTest {
+        val manager = twoVersionManager()
+        val rows = mutableListOf<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(rows)) } returnsMany listOf(11L, 12L)
+        val usSave = saveNamed("Lunar (USA).srm", 1, 1)
+        val frenchSave = saveNamed("Lunar (France).srm", 2, 2)
+
+        manager.cacheCurrentSave(us, "builtin", usSave.path)
+        manager.cacheCurrentSave(french, "builtin", frenchSave.path)
+
+        assertEquals(listOf(0L, 62L), rows.map { it.romFileId })
+        assertTrue(rows[0].cachePath, rows[0].cachePath.endsWith("/${usSave.name}") && "variants" !in rows[0].cachePath)
+        assertTrue(rows[1].cachePath, "1/variants/62/" in rows[1].cachePath)
+        coVerify(exactly = 1) { saveCacheDao.setActiveRow(1L, 0L, any(), 11L) }
+        coVerify(exactly = 1) { saveCacheDao.setActiveRow(1L, 62L, any(), 12L) }
+
+        coEvery { saveCacheDao.getById(12L) } returns rows[1].copy(id = 12L)
+        frenchSave.delete()
+        assertTrue(manager.restoreSave(12L, frenchSave.path, "builtin"))
+
+        assertArrayEquals(byteArrayOf(2, 2), frenchSave.readBytes())
+        coVerify(exactly = 2) {
+            ownershipTracker.record(frenchSave.path, "builtin", any(), french, any(), deviceScoped = false)
+        }
+        assertArrayEquals(byteArrayOf(1, 1), usSave.readBytes())
+    }
+
+    @Test
+    fun `pruning one version leaves the other's copies`() = runTest {
+        val manager = twoVersionManager()
+        every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
+        fun rowsOf(file: Long, ids: LongRange) = ids.map {
+            SaveCacheEntity(
+                id = it, gameId = 1L, romFileId = file, emulatorId = "builtin", cachedAt = Instant.ofEpochSecond(it),
+                saveSize = 1L, cachePath = "1/$it/a.srm"
+            )
+        }
+        coEvery { saveCacheDao.getByGameAndOwner(1L, 0L, 3L) } returns rowsOf(0L, 1L..9L)
+        coEvery { saveCacheDao.getByGameAndOwner(1L, 62L, 3L) } returns rowsOf(62L, 21L..29L)
+        coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(1L, 62L, 3L, any()) } returns rowsOf(62L, 21L..29L)
+
+        manager.pruneOldCaches(french, 3L)
+
+        coVerify(exactly = 1) { saveCacheDao.deleteByIds(listOf(21L, 22L, 23L, 24L)) }
+        coVerify(exactly = 1) { saveCacheDao.deleteByIds(any()) }
+        coVerify(exactly = 0) { saveCacheDao.getOldestUnlockedForOwnerExcluding(1L, 0L, any(), any()) }
+    }
 
     private fun hardcoreSave(): File =
         File(tempDir, "saves/game.srm").apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(4, 5, 6)) }

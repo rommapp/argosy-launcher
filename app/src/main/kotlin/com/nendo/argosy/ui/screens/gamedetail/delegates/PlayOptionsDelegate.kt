@@ -73,7 +73,7 @@ class PlayOptionsDelegate @Inject constructor(
     fun showPlayOptions(scope: CoroutineScope, gameId: Long, hasAchievements: Boolean) {
         scope.launch {
             val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
-            val entries = getUnifiedSavesUseCase(gameId, expandHistory = false, includeServer = isOnline)
+            val entries = getUnifiedSavesUseCase(SaveVersionKeys.mainOf(gameId), expandHistory = false, includeServer = isOnline)
             val hasCasualSaves = entries.any { !it.isHardcore }
             val hasHardcoreSave = entries.any { it.isHardcore }
             val isRALoggedIn = raRepository.isLoggedIn()
@@ -160,7 +160,7 @@ class PlayOptionsDelegate @Inject constructor(
         if (pref != "ask") return false
         if (stateCacheManager.hasStatesForGame(SaveVersionKeys.mainOf(gameId))) return false
         val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
-        return getUnifiedSavesUseCase(gameId, expandHistory = false, includeServer = isOnline).isEmpty()
+        return getUnifiedSavesUseCase(SaveVersionKeys.mainOf(gameId), expandHistory = false, includeServer = isOnline).isEmpty()
     }
 
     fun showFreshGameModeSelection(scope: CoroutineScope, gameId: Long) {

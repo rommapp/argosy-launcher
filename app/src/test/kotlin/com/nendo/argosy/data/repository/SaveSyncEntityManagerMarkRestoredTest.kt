@@ -4,6 +4,9 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.fixtures.createOrUpdateSyncEntity
+import com.nendo.argosy.data.sync.fixtures.markRestored
+import com.nendo.argosy.data.sync.fixtures.markUserSelectedRestorePoint
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

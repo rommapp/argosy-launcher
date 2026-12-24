@@ -18,6 +18,7 @@ import com.nendo.argosy.data.repository.AppsRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.streaming.StreamSessionManager
 import com.nendo.argosy.domain.model.MakeRoomStage
@@ -333,7 +334,7 @@ class RunningAppsController private constructor(
             raEarned = game.earnedAchievementCount,
             raTotal = game.achievementCount,
             hardcore = app.hardcore,
-            lastSavedAtMillis = deps.saveCacheManager.getMostRecentSave(game.id)?.cachedAt?.toEpochMilli(),
+            lastSavedAtMillis = deps.saveCacheManager.getMostRecentSave(SaveVersionKeys.mainOf(game.id))?.cachedAt?.toEpochMilli(),
             friendsPlaying = friendsPlaying(game.igdbId)
         )
 

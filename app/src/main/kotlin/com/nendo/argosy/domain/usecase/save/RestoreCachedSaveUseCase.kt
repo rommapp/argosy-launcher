@@ -2,11 +2,11 @@ package com.nendo.argosy.domain.usecase.save
 
 import android.util.Log
 import com.nendo.argosy.data.emulator.EmulatorResolver
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
-import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import javax.inject.Inject
 
@@ -26,7 +26,7 @@ sealed class RestoreCachedSaveFailureReason {
 class RestoreCachedSaveUseCase @Inject constructor(
     private val saveCacheManager: SaveCacheManager,
     private val saveSyncRepository: SaveSyncRepository,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
     private val emulatorResolver: EmulatorResolver
 ) {
@@ -40,12 +40,14 @@ class RestoreCachedSaveUseCase @Inject constructor(
 
     suspend operator fun invoke(
         entry: UnifiedSaveEntry,
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         syncToServer: Boolean
     ): Result {
-        val game = gameDao.getById(gameId)
+        val gameId = version.gameId
+        val file = versionFiles.resolve(version)
             ?: return Result.Error(RestoreCachedSaveFailureReason.GameNotFound)
+        val game = file.game
         if (!game.runsOnThisDevice) {
             Log.d(TAG, "Skipping restore: game $gameId has no local ROM")
             return Result.Error(RestoreCachedSaveFailureReason.NoLocalCopy)
@@ -54,7 +56,6 @@ class RestoreCachedSaveUseCase @Inject constructor(
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
         val coreName = saveSyncRepository.resolveCoreForGame(gameId)
 
-        val file = VersionFile.ofMain(game)
         val targetPath = saveSyncRepository.discoverSavePath(
             file, emulatorId, coreName, emulatorPackage
         ) ?: saveSyncRepository.constructSavePath(
@@ -70,17 +71,17 @@ class RestoreCachedSaveUseCase @Inject constructor(
             UnifiedSaveEntry.Source.SERVER -> {
                 val serverSaveId = entry.serverSaveId
                     ?: return Result.Error(RestoreCachedSaveFailureReason.NoServerSaveId)
-                saveSyncRepository.downloadToCache(serverSaveId, gameId, entry.channelName)
+                saveSyncRepository.downloadToCache(serverSaveId, version, entry.channelName)
                     ?: return Result.Error(RestoreCachedSaveFailureReason.RestoreFailed)
             }
         }
 
-        if (!saveCacheManager.protectBeforeOverwrite(gameId, emulatorId, targetPath)) {
+        if (!saveCacheManager.protectBeforeOverwrite(version, emulatorId, targetPath)) {
             return Result.Error(RestoreCachedSaveFailureReason.ClearExistingSaveFailed)
         }
 
         val archiveRoots = saveCacheManager.archiveRootNames(restoredCacheId)
-        if (!saveSyncRepository.clearSavesBeforeRestore(targetPath, game.platformSlug, game.saveId ?: game.titleId, archiveRoots, gameId, emulatorId)) {
+        if (!saveSyncRepository.clearSavesBeforeRestore(targetPath, game.platformSlug, file.lookupId, archiveRoots, version, emulatorId)) {
             return Result.Error(RestoreCachedSaveFailureReason.ClearExistingSaveFailed)
         }
 
@@ -89,15 +90,15 @@ class RestoreCachedSaveUseCase @Inject constructor(
         }
 
         val restoredContentHash = saveCacheManager.getCacheById(restoredCacheId)?.contentHash
-            ?: saveCacheManager.calculateLocalSaveHash(targetPath, gameId, emulatorId)
+            ?: saveCacheManager.calculateLocalSaveHash(targetPath, version, emulatorId)
 
         val targetChannel = entry.channelName
             ?: com.nendo.argosy.data.repository.SaveSyncApiClient.AUTOSAVE_SLOT_NAME
-        activeSaveRepository.activateCache(gameId, restoredCacheId)
+        activeSaveRepository.activateCache(version, restoredCacheId)
 
         if (game.rommId != null) {
             saveSyncRepository.markRestored(
-                gameId = gameId,
+                version = version,
                 rommId = game.rommId,
                 emulatorId = emulatorId,
                 channelName = targetChannel,
@@ -109,11 +110,11 @@ class RestoreCachedSaveUseCase @Inject constructor(
         }
 
         if (entry.serverSaveId != null) {
-            saveSyncRepository.confirmOrQueueDeviceSync(gameId, entry.serverSaveId)
+            saveSyncRepository.confirmOrQueueDeviceSync(version, entry.serverSaveId)
         }
 
         if (syncToServer && game.rommId != null) {
-            return when (val uploadResult = saveSyncRepository.uploadSave(gameId, emulatorId, targetChannel)) {
+            return when (val uploadResult = saveSyncRepository.uploadSave(version, emulatorId, targetChannel)) {
                 is SaveSyncResult.Success -> Result.RestoredAndSynced
                 is SaveSyncResult.Error -> {
                     Log.w(TAG, "Restored but failed to sync: ${uploadResult.message}")
@@ -126,16 +127,17 @@ class RestoreCachedSaveUseCase @Inject constructor(
         return Result.Restored
     }
 
-    suspend fun clearActiveSave(gameId: Long, emulatorId: String): Boolean {
-        val game = gameDao.getById(gameId) ?: return true
+    suspend fun clearActiveSave(version: SaveVersion, emulatorId: String): Boolean {
+        val file = versionFiles.resolve(version) ?: return true
+        val game = file.game
         if (!game.runsOnThisDevice) return true
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
-            gameId, game.platformId, game.platformSlug
+            game.id, game.platformId, game.platformSlug
         )
-        val coreName = saveSyncRepository.resolveCoreForGame(gameId)
+        val coreName = saveSyncRepository.resolveCoreForGame(game.id)
         val targetPath = saveSyncRepository.discoverSavePath(
-            VersionFile.ofMain(game), emulatorId, coreName, emulatorPackage
+            file, emulatorId, coreName, emulatorPackage
         ) ?: return true
-        return saveSyncRepository.clearSavesForTitle(targetPath, game.platformSlug, game.saveId ?: game.titleId, gameId, emulatorId)
+        return saveSyncRepository.clearSavesForTitle(targetPath, game.platformSlug, file.lookupId, version, emulatorId)
     }
 }

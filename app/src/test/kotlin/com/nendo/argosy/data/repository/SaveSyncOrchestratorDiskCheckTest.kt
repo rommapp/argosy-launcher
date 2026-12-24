@@ -12,8 +12,18 @@ import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.fixtures.activateCache
+import com.nendo.argosy.data.sync.fixtures.cacheAsRollback
+import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveHash
+import com.nendo.argosy.data.sync.fixtures.checkDiskAgainstActive
+import com.nendo.argosy.data.sync.fixtures.clearSavesBeforeRestore
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
 import com.nendo.argosy.data.sync.fixtures.isRootWithoutUnclaimedSaves
 import com.nendo.argosy.data.sync.fixtures.lacksEmulatorUser
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.probeLocalSave
+import com.nendo.argosy.data.sync.fixtures.reconcileDisk
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -50,6 +60,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         serverSaveGate = ServerSaveGate(activeSaveRepository, saveSyncDao, mockk(relaxed = true)),
         pendingSyncQueueDao = mockk(relaxed = true),
         gameDao = gameDao,
+        versionFiles = mainVersionFiles(gameDao),
         emulatorResolver = mockk(relaxed = true),
         savePathResolver = savePathResolver,
         syncPreferencesRepository = mockk(relaxed = true),

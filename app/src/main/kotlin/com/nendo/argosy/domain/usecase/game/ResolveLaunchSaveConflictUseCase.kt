@@ -5,6 +5,7 @@ import com.nendo.argosy.data.repository.HardcoreResolutionChoice
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.usecase.savechannel.ResolveSnapshotConflictUseCase
@@ -43,26 +44,27 @@ class ResolveLaunchSaveConflictUseCase @Inject constructor(
     private val activeSaveRepository: ActiveSaveRepository,
     private val resolveSnapshotConflict: ResolveSnapshotConflictUseCase
 ) {
-    suspend operator fun invoke(gameId: Long, emulatorId: String?, answer: LaunchSaveAnswer) {
+    suspend operator fun invoke(version: SaveVersion, emulatorId: String?, answer: LaunchSaveAnswer) {
         when (answer) {
-            is LaunchSaveAnswer.Hardcore -> resolveHardcore(answer)
+            is LaunchSaveAnswer.Hardcore -> resolveHardcore(version, answer)
             is LaunchSaveAnswer.Snapshot -> if (emulatorId != null) {
-                resolveSnapshotConflict(gameId, emulatorId, answer.conflict.channelName, answer.choice)
+                resolveSnapshotConflict(version, emulatorId, answer.conflict.channelName, answer.choice)
             }
             is LaunchSaveAnswer.LocalModified -> when (answer.choice) {
                 LocalModifiedChoice.KEEP_LOCAL ->
-                    if (emulatorId != null) keepLocal(gameId, emulatorId, answer.conflict)
+                    if (emulatorId != null) keepLocal(version, emulatorId, answer.conflict)
                 LocalModifiedChoice.RESTORE_SELECTED ->
-                    if (emulatorId != null) restoreServer(gameId, emulatorId, answer.conflict)
+                    if (emulatorId != null) restoreServer(version, emulatorId, answer.conflict)
                 LocalModifiedChoice.LAUNCH_WITHOUT_SYNC ->
-                    Logger.debug(TAG, "gameId=$gameId launches with the save on disk; nothing uploaded")
+                    Logger.debug(TAG, "gameId=${version.gameId} launches with the save on disk; nothing uploaded")
             }
         }
     }
 
-    private suspend fun resolveHardcore(answer: LaunchSaveAnswer.Hardcore) {
+    private suspend fun resolveHardcore(version: SaveVersion, answer: LaunchSaveAnswer.Hardcore) {
         val conflict = answer.conflict
         val result = saveSyncRepository.resolveHardcoreConflict(
+            version,
             SaveSyncResult.NeedsHardcoreResolution(
                 tempFilePath = conflict.tempFilePath,
                 unitName = conflict.unitName,
@@ -78,34 +80,34 @@ class ResolveLaunchSaveConflictUseCase @Inject constructor(
         Logger.debug(TAG, "gameId=${conflict.gameId} hardcore conflict ${answer.choice} -> $result")
     }
 
-    private suspend fun keepLocal(gameId: Long, emulatorId: String, conflict: SyncProgress.LocalModified) {
+    private suspend fun keepLocal(version: SaveVersion, emulatorId: String, conflict: SyncProgress.LocalModified) {
         val cached = saveCacheManager.cacheCurrentSave(
-            gameId = gameId,
+            version = version,
             emulatorId = emulatorId,
             savePath = conflict.localSavePath,
             channelName = conflict.channelName
         )
         if (cached is SaveCacheManager.CacheResult.Created) {
-            activeSaveRepository.activateCache(gameId, cached.cacheId)
+            activeSaveRepository.activateCache(version, cached.cacheId)
         }
-        activeSaveRepository.setActiveSaveApplied(gameId, true)
+        activeSaveRepository.setActiveSaveApplied(version, true)
         val uploaded = saveSyncRepository.uploadSave(
-            gameId = gameId,
+            version = version,
             emulatorId = emulatorId,
             channelName = conflict.channelName,
             forceOverwrite = true
         )
-        Logger.debug(TAG, "gameId=$gameId kept the local save | cache=$cached upload=$uploaded")
+        Logger.debug(TAG, "gameId=${version.gameId} kept the local save | cache=$cached upload=$uploaded")
     }
 
-    private suspend fun restoreServer(gameId: Long, emulatorId: String, conflict: SyncProgress.LocalModified) {
-        saveCacheManager.cacheAsRollback(gameId, emulatorId, conflict.localSavePath)
+    private suspend fun restoreServer(version: SaveVersion, emulatorId: String, conflict: SyncProgress.LocalModified) {
+        saveCacheManager.cacheAsRollback(version, emulatorId, conflict.localSavePath)
         val downloaded = saveSyncRepository.downloadSave(
-            gameId, emulatorId, conflict.channelName,
+            version, emulatorId, conflict.channelName,
             knownServerSaveId = conflict.serverSaveId
         )
-        activeSaveRepository.setActiveSaveApplied(gameId, true)
-        Logger.debug(TAG, "gameId=$gameId restored the selected save | download=$downloaded")
+        activeSaveRepository.setActiveSaveApplied(version, true)
+        Logger.debug(TAG, "gameId=${version.gameId} restored the selected save | download=$downloaded")
     }
 
     private companion object {

@@ -4,6 +4,14 @@ import com.nendo.argosy.data.local.dao.PendingConflictDao
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.fixtures.activateChannel
+import com.nendo.argosy.data.sync.fixtures.branch
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.keepLocal
+import com.nendo.argosy.data.sync.fixtures.keepServer
+import com.nendo.argosy.data.sync.fixtures.registerChannel
+import com.nendo.argosy.data.sync.fixtures.revert
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncEngine
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncResult
 import com.nendo.argosy.domain.model.SnapshotConflictChoice

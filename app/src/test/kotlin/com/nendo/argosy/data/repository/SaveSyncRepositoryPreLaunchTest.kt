@@ -5,7 +5,11 @@ import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.remote.romm.RomMDeviceSync
 import com.nendo.argosy.data.remote.romm.RomMSave
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.fixtures.checkSavesForGame
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.preLaunchSyncForGame
 import com.nendo.argosy.data.sync.strategy.LegacySaveSyncStrategy
 import com.nendo.argosy.data.sync.strategy.NegotiatorSaveSyncStrategy
 import com.nendo.argosy.data.sync.strategy.ReconcileAction
@@ -50,28 +54,54 @@ class SaveSyncRepositoryPreLaunchTest {
         val launch = async { repo.preLaunchSyncForGame(gameId, rommId, emulatorId, null, secureSaves = true) }
         kotlinx.coroutines.yield()
 
-        coVerify(exactly = 0) { orchestrator.checkDiskAgainstActive(any<Long>(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { orchestrator.checkDiskAgainstActive(any<SaveVersion>(), any(), any(), any(), any()) }
 
         recoveryGate.releaseSessionEnd()
         launch.await()
-        coVerify(exactly = 1) { orchestrator.checkDiskAgainstActive(any<Long>(), any(), any(), any(), any()) }
+        coVerify(exactly = 1) { orchestrator.checkDiskAgainstActive(any<SaveVersion>(), any(), any(), any(), any()) }
     }
 
     @Before
     fun setUp() {
-        repo = SaveSyncRepository(
-            apiClient, conflictResolver, orchestrator, entityManager,
-            stateCacheManager, syncQueueManager, saveSyncDao, saveCacheDao,
-            mockk(relaxed = true), strategySelector, mockk(relaxed = true), recoveryGate,
-            com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
-            mockk(relaxed = true),
-        )
+        repo = repoWith(mainVersionFiles(mockk(relaxed = true)))
         every { strategySelector.current() } returns mockk<LegacySaveSyncStrategy>(relaxed = true)
         every { apiClient.getDeviceId() } returns "device-1"
         coEvery { apiClient.checkSavesForGame(any(), any()) } returns emptyList()
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         coEvery { saveCacheDao.hasNeedingRemoteSync(any(), any(), any(), any()) } returns false
+    }
+
+    private fun repoWith(versionFiles: com.nendo.argosy.data.sync.VersionFileResolver) = SaveSyncRepository(
+        apiClient, conflictResolver, orchestrator, entityManager,
+        stateCacheManager, syncQueueManager, saveSyncDao, saveCacheDao,
+        mockk(relaxed = true), strategySelector, mockk(relaxed = true), recoveryGate,
+        com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
+        com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
+        mockk(relaxed = true),
+        versionFiles,
+    )
+
+    @Test
+    fun `another version with an empty snapshot channel never falls back to the game's older saves`() = runTest {
+        val french = SaveVersion(gameId, 62L)
+        val gameDao = mockk<com.nendo.argosy.data.local.dao.GameDao> {
+            coEvery { getById(gameId) } returns com.nendo.argosy.data.local.entity.GameEntity(
+                id = gameId, platformId = 1L, platformSlug = "gba", title = "Emerald", sortTitle = "emerald",
+                localPath = "/roms/Emerald (USA).gba", rommId = rommId, igdbId = null,
+                source = com.nendo.argosy.data.model.GameSource.ROMM_SYNCED
+            )
+        }
+        coEvery { apiClient.checkSavesForGame(any(), any()) } returns
+            listOf(makeServerSave(deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = false))))
+        val repo = repoWith(
+            com.nendo.argosy.data.sync.fixtures.versionFilesWith(gameDao, french, "/roms/Emerald (France).gba")
+        )
+
+        val result = repo.preLaunchSyncForGame(french, rommId, emulatorId, channelName = null, secureSaves = true)
+
+        assertEquals(PreLaunchSyncResult.NoServerSave, result)
+        coVerify(exactly = 0) { apiClient.checkSavesForGame(any(), any()) }
+        coVerify(exactly = 0) { apiClient.flushPendingDeviceSync(any()) }
     }
 
     private fun makeServerSave(
@@ -122,7 +152,7 @@ class SaveSyncRepositoryPreLaunchTest {
 
     @Test
     fun `a save that could not be restored asks which save to use instead of launching`() = runTest {
-        coEvery { orchestrator.checkDiskAgainstActive(any<Long>(), any(), any(), any(), any()) } returns
+        coEvery { orchestrator.checkDiskAgainstActive(any<SaveVersion>(), any(), any(), any(), any()) } returns
             SaveSyncOrchestrator.DiskCheck.Failed
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns
             storedRow(SaveSyncEntity.STATUS_SYNCED)
@@ -137,7 +167,7 @@ class SaveSyncRepositoryPreLaunchTest {
 
     @Test
     fun `an emulator with no user yet asks how to launch and says why`() = runTest {
-        coEvery { orchestrator.checkDiskAgainstActive(any<Long>(), any(), any(), any(), any()) } returns
+        coEvery { orchestrator.checkDiskAgainstActive(any<SaveVersion>(), any(), any(), any(), any()) } returns
             SaveSyncOrchestrator.DiskCheck.NoEmulatorUser
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns
             storedRow(SaveSyncEntity.STATUS_SYNCED)
@@ -151,7 +181,7 @@ class SaveSyncRepositoryPreLaunchTest {
 
     @Test
     fun `an unreadable save folder launches without touching sync`() = runTest {
-        coEvery { orchestrator.checkDiskAgainstActive(any<Long>(), any(), any(), any(), any()) } returns
+        coEvery { orchestrator.checkDiskAgainstActive(any<SaveVersion>(), any(), any(), any(), any()) } returns
             SaveSyncOrchestrator.DiskCheck.Unreadable("/saves")
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)

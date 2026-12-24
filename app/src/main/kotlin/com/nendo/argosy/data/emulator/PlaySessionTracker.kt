@@ -26,6 +26,7 @@ import com.nendo.argosy.data.streaming.StreamClaim
 import com.nendo.argosy.data.streaming.StreamClaimReleaser
 import com.nendo.argosy.data.streaming.StreamSessionManager
 import com.nendo.argosy.data.sync.SaveLookup
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.domain.usecase.state.StateSyncResult
@@ -642,9 +643,10 @@ class PlaySessionTracker @Inject constructor(
         scope.launch {
             sessionServiceMutex.withLock {
                 val game = gameDao.getById(gameId)
-                val activeSave = activeSaveRepository.getActiveRow(gameId)
+                val version = SaveVersionKeys.mainOf(gameId)
+                val activeSave = activeSaveRepository.getActiveRow(version)
                 val channelName = if (variantFileId != null) null
-                else snapshotRouter.get().sessionChannel(gameId, isHardcore, activeSave?.channelName)
+                else snapshotRouter.get().sessionChannel(version, isHardcore, activeSave?.channelName)
 
                 _activeSession.update { current ->
                     if (current?.startTime == startTime) current.copy(channelName = channelName) else current
@@ -750,9 +752,10 @@ class PlaySessionTracker @Inject constructor(
                 val session = _activeSession.value ?: return@withLock
                 val isSameGame = session.gameId == gameId && session.variantFileId == variantFileId
                 if (session.isStream || !isSameGame || session.isHardcore == isHardcore) return@withLock
-                val activeSave = activeSaveRepository.getActiveRow(gameId)
+                val version = SaveVersionKeys.mainOf(gameId)
+                val activeSave = activeSaveRepository.getActiveRow(version)
                 val channelName = if (session.variantFileId != null) null
-                else snapshotRouter.get().sessionChannel(gameId, isHardcore, activeSave?.channelName)
+                else snapshotRouter.get().sessionChannel(version, isHardcore, activeSave?.channelName)
                 val updated = session.copy(isHardcore = isHardcore, channelName = channelName)
                 _activeSession.update { current ->
                     if (current?.startTime == session.startTime) {
@@ -800,7 +803,8 @@ class PlaySessionTracker @Inject constructor(
         val watch = saveWatchFor(game, emulatorPackage, coreName)
 
         val liveHardcore = _activeSession.value?.takeIf { it.gameId == gameId }?.isHardcore ?: isHardcore
-        val channelName = snapshotRouter.get().sessionChannel(gameId, liveHardcore, activeSaveRepository.getActiveChannel(gameId))
+        val version = SaveVersionKeys.mainOf(gameId)
+        val channelName = snapshotRouter.get().sessionChannel(version, liveHardcore, activeSaveRepository.getActiveChannel(version))
 
         Logger.debug(TAG, "[GameSession] Starting service for gameId=$gameId | watchPaths=${watch.watchPaths} | savePath=${watch.savePath} | hardcore=$liveHardcore")
         GameSessionService.start(
@@ -1108,7 +1112,7 @@ class PlaySessionTracker @Inject constructor(
     }
 
     private suspend fun syncStateData(gameId: Long, emulatorPackage: String) {
-        val result = syncStatesOnSessionEndUseCase.get()(gameId, emulatorPackage)
+        val result = syncStatesOnSessionEndUseCase.get()(SaveVersionKeys.mainOf(gameId), emulatorPackage)
         when (result) {
             is StateSyncResult.Cached -> Logger.debug(TAG, "Cached ${result.count} states for game $gameId")
             is StateSyncResult.NoStatesFound -> Logger.debug(TAG, "No states found for game $gameId")
@@ -1273,16 +1277,17 @@ class PlaySessionTracker @Inject constructor(
         val emulatorId = emulatorResolver.resolveSessionEmulator(
             game.id, game.platformId, game.platformSlug, session.emulatorPackage
         )?.emulatorId ?: return null
+        val file = VersionFile.ofMain(game)
         val savePath = saveSyncRepository.get().discoverSavePath(
-            file = VersionFile.ofMain(game),
+            file = file,
             emulatorId = emulatorId,
             coreName = session.coreName,
             emulatorPackage = session.emulatorPackage
         ) ?: return null
-        val activeChannel = snapshotRouter.get().sessionChannel(session.gameId, session.isHardcore, session.channelName)
+        val activeChannel = snapshotRouter.get().sessionChannel(file.version, session.isHardcore, session.channelName)
         return try {
             saveCacheManager.get().cacheCurrentSave(
-                gameId = session.gameId,
+                version = file.version,
                 emulatorId = emulatorId,
                 savePath = savePath,
                 channelName = activeChannel,
@@ -1311,7 +1316,7 @@ class PlaySessionTracker @Inject constructor(
         val session = _activeSession.value ?: return
         if (session.variantFileId != null || session.isStream) return
         val result = syncStatesOnSessionEndUseCase.get()(
-            session.gameId,
+            SaveVersionKeys.mainOf(session.gameId),
             session.emulatorPackage,
             queueUploads = false
         )

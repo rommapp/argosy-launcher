@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
+import com.nendo.argosy.data.sync.version
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -61,7 +62,7 @@ class ActiveSaveDiskJudge @Inject constructor(
             .firstOrNull { (it.needsRemoteSync || !serverBacked) && !it.cachedAt.isBefore(target.cachedAt) }
         if (newerUnsynced != null) return DiskJudgement(DiskVerdict.Progress(newerUnsynced.id), syncRow)
 
-        if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, gameId) != null) {
+        if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, target.version) != null) {
             return DiskJudgement(DiskVerdict.ProtectThenRestore, syncRow)
         }
         if (!secureSaves) {

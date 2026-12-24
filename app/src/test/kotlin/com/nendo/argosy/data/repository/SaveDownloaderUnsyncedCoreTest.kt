@@ -11,6 +11,9 @@ import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.findCachedByHash
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -48,6 +51,7 @@ class SaveDownloaderUnsyncedCoreTest {
         saveCacheDao = mockk(relaxed = true),
         emulatorResolver = mockk(relaxed = true),
         gameDao = gameDao,
+        versionFiles = mainVersionFiles(gameDao),
         activeSaveRepository = mockk(relaxed = true),
         titleDbRepository = mockk(relaxed = true),
         titleIdExtractor = mockk(relaxed = true),

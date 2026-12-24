@@ -15,6 +15,8 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.repository.StateCacheManager.StateCloudResult
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import io.mockk.MockKMatcherScope
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -79,7 +81,7 @@ class PreLaunchOtherCoreFallbackTest {
         useCase = PreLaunchStateSyncUseCase(
             stateCacheManager = stateCacheManager,
             saveSyncRepository = saveSyncRepository,
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             emulatorResolver = emulatorResolver,
             coreVersionExtractor = mockk { coEvery { getCoreIdForEmulator(any(), any()) } returns "fceumm" },
             syncPreferencesRepository = preferencesRepository,

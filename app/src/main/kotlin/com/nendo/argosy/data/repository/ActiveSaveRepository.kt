@@ -4,7 +4,7 @@ import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveChannelDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
+import com.nendo.argosy.data.sync.SaveVersion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -14,9 +14,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The save a game's main file resumes from, for the signed-in RomM account: a `save_cache` row whose
- * `channelName` is the channel and whose `cachedAt` is the restore point. The slot registry answers
- * for an empty slot.
+ * The save one version of a game resumes from, for the signed-in RomM account: a `save_cache` row
+ * whose `channelName` is the channel and whose `cachedAt` is the restore point. The slot registry
+ * answers for an empty slot.
  */
 @Singleton
 class ActiveSaveRepository @Inject constructor(
@@ -26,81 +26,85 @@ class ActiveSaveRepository @Inject constructor(
 ) {
     suspend fun activeOwnerId(): Long? = syncPreferencesRepository.getRommUserId()
 
-    suspend fun getActiveRow(gameId: Long): SaveCacheEntity? =
-        saveCacheDao.getActive(gameId, MAIN_FILE, activeOwnerId())
+    suspend fun getActiveRow(version: SaveVersion): SaveCacheEntity? =
+        saveCacheDao.getActive(version.gameId, version.romFileId, activeOwnerId())
 
-    suspend fun getActiveChannel(gameId: Long): String? =
-        getActiveRow(gameId)?.channelName
-            ?: saveChannelDao.getActiveChannel(gameId, MAIN_FILE, activeOwnerId())
+    suspend fun getActiveChannel(version: SaveVersion): String? =
+        getActiveRow(version)?.channelName
+            ?: saveChannelDao.getActiveChannel(version.gameId, version.romFileId, activeOwnerId())
 
-    suspend fun getActiveTimestamp(gameId: Long): Long? =
-        getActiveRow(gameId)?.cachedAt?.toEpochMilli()
+    suspend fun getActiveTimestamp(version: SaveVersion): Long? =
+        getActiveRow(version)?.cachedAt?.toEpochMilli()
 
-    suspend fun isActiveSaveApplied(gameId: Long): Boolean =
-        saveCacheDao.hasActiveSaveApplied(gameId, MAIN_FILE, activeOwnerId())
+    suspend fun isActiveSaveApplied(version: SaveVersion): Boolean =
+        saveCacheDao.hasActiveSaveApplied(version.gameId, version.romFileId, activeOwnerId())
 
-    suspend fun getPendingDeviceSyncSaveId(gameId: Long): Long? =
-        getActiveRow(gameId)?.pendingDeviceSyncSaveId
+    suspend fun getPendingDeviceSyncSaveId(version: SaveVersion): Long? =
+        getActiveRow(version)?.pendingDeviceSyncSaveId
 
     /**
      * Re-emits whenever the active row changes or its own contents change, which covers both a
      * different save becoming active and the active save's timestamp being rewritten by a sync.
      */
-    fun observeActiveRow(gameId: Long): Flow<SaveCacheEntity?> = flow {
+    fun observeActiveRow(version: SaveVersion): Flow<SaveCacheEntity?> = flow {
         val ownerUserId = activeOwnerId()
-        emitAll(saveCacheDao.observeActive(gameId, MAIN_FILE, ownerUserId).map { it.firstOrNull() }.distinctUntilChanged())
+        emitAll(
+            saveCacheDao.observeActive(version.gameId, version.romFileId, ownerUserId)
+                .map { it.firstOrNull() }.distinctUntilChanged()
+        )
     }
 
     /**
      * False when [cacheId] belongs to another owner, in which case nothing is activated.
      */
-    suspend fun activateCache(gameId: Long, cacheId: Long): Boolean =
-        saveCacheDao.setActiveRow(gameId, MAIN_FILE, activeOwnerId(), cacheId)
+    suspend fun activateCache(version: SaveVersion, cacheId: Long): Boolean =
+        saveCacheDao.setActiveRow(version.gameId, version.romFileId, activeOwnerId(), cacheId)
 
-    suspend fun activateChannel(gameId: Long, channelName: String?): Boolean {
+    suspend fun activateChannel(version: SaveVersion, channelName: String?): Boolean {
+        val (gameId, romFileId) = version
         val ownerUserId = activeOwnerId()
-        saveChannelDao.setActive(gameId, MAIN_FILE, channelName, ownerUserId)
-        val cacheId = saveCacheDao.getNewestIdInChannelForOwner(gameId, MAIN_FILE, ownerUserId, channelName)
+        saveChannelDao.setActive(gameId, romFileId, channelName, ownerUserId)
+        val cacheId = saveCacheDao.getNewestIdInChannelForOwner(gameId, romFileId, ownerUserId, channelName)
         if (cacheId == null) {
             SaveSyncApiClient.namedChannelOrNull(channelName)?.let {
-                saveChannelDao.registerAndActivate(gameId, MAIN_FILE, it, ownerUserId)
+                saveChannelDao.registerAndActivate(gameId, romFileId, it, ownerUserId)
             }
-            saveCacheDao.clearActive(gameId, MAIN_FILE, ownerUserId)
+            saveCacheDao.clearActive(gameId, romFileId, ownerUserId)
             return false
         }
-        saveCacheDao.setActiveRow(gameId, MAIN_FILE, ownerUserId, cacheId)
+        saveCacheDao.setActiveRow(gameId, romFileId, ownerUserId, cacheId)
         return true
     }
 
     /**
-     * Records a slot that holds nothing yet and points this game at it.
+     * Records a slot that holds nothing yet and points this version at it.
      */
-    suspend fun createChannel(gameId: Long, channelName: String) {
+    suspend fun createChannel(version: SaveVersion, channelName: String) {
         val ownerUserId = activeOwnerId()
-        saveChannelDao.registerAndActivate(gameId, MAIN_FILE, channelName, ownerUserId)
-        saveCacheDao.clearActive(gameId, MAIN_FILE, ownerUserId)
+        saveChannelDao.registerAndActivate(version.gameId, version.romFileId, channelName, ownerUserId)
+        saveCacheDao.clearActive(version.gameId, version.romFileId, ownerUserId)
     }
 
-    suspend fun registerChannel(gameId: Long, channelName: String) {
-        saveChannelDao.registerAndActivate(gameId, MAIN_FILE, channelName, activeOwnerId())
+    suspend fun registerChannel(version: SaveVersion, channelName: String) {
+        saveChannelDao.registerAndActivate(version.gameId, version.romFileId, channelName, activeOwnerId())
     }
 
     /**
-     * Every slot this device knows of for a game, including ones nothing has been saved into.
+     * Every slot this device knows of for a version, including ones nothing has been saved into.
      */
-    suspend fun registeredChannels(gameId: Long): List<String> =
-        saveChannelDao.getForGame(gameId, MAIN_FILE, activeOwnerId()).map { it.channelName }
+    suspend fun registeredChannels(version: SaveVersion): List<String> =
+        saveChannelDao.getForGame(version.gameId, version.romFileId, activeOwnerId()).map { it.channelName }
 
-    suspend fun forgetChannel(gameId: Long, channelName: String) {
-        saveChannelDao.delete(gameId, MAIN_FILE, channelName, activeOwnerId())
+    suspend fun forgetChannel(version: SaveVersion, channelName: String) {
+        saveChannelDao.delete(version.gameId, version.romFileId, channelName, activeOwnerId())
     }
 
-    suspend fun clearActive(gameId: Long) {
-        saveCacheDao.clearActive(gameId, MAIN_FILE, activeOwnerId())
+    suspend fun clearActive(version: SaveVersion) {
+        saveCacheDao.clearActive(version.gameId, version.romFileId, activeOwnerId())
     }
 
-    suspend fun setActiveSaveApplied(gameId: Long, applied: Boolean) {
-        saveCacheDao.setActiveSaveApplied(gameId, MAIN_FILE, activeOwnerId(), applied)
+    suspend fun setActiveSaveApplied(version: SaveVersion, applied: Boolean) {
+        saveCacheDao.setActiveSaveApplied(version.gameId, version.romFileId, activeOwnerId(), applied)
     }
 
     /**
@@ -109,7 +113,7 @@ class ActiveSaveRepository @Inject constructor(
      */
     suspend fun resetAllActiveSaveApplied() = saveCacheDao.resetAllActiveSaveApplied()
 
-    suspend fun setPendingDeviceSyncSaveId(gameId: Long, saveId: Long?) {
-        saveCacheDao.setPendingDeviceSyncSaveId(gameId, MAIN_FILE, activeOwnerId(), saveId)
+    suspend fun setPendingDeviceSyncSaveId(version: SaveVersion, saveId: Long?) {
+        saveCacheDao.setPendingDeviceSyncSaveId(version.gameId, version.romFileId, activeOwnerId(), saveId)
     }
 }

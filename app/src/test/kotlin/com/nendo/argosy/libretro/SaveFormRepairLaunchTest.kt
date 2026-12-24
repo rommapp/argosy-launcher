@@ -4,6 +4,8 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.fixtures.cacheAsRollback
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

@@ -2,7 +2,7 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import java.io.File
 import java.time.Instant
 import javax.inject.Inject
@@ -27,7 +27,7 @@ sealed interface ServerSaveHold {
 
 /**
  * Decides whether a server save may replace what is on disk. A save the player restored by hand
- * holds its slot until the next upload, a save for a slot the game is not on stays on the server,
+ * holds its slot until the next upload, a save for a slot the version is not on stays on the server,
  * and a save in the active slot that is not newer than the active save is superseded by it. A slot
  * named after the ROM counts as the latest slot.
  */
@@ -37,14 +37,14 @@ class ServerSaveGate @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
-    suspend fun holdFor(gameId: Long, romPath: String?, channelName: String?, serverTime: Instant?): ServerSaveHold? {
+    suspend fun holdFor(version: SaveVersion, romPath: String?, channelName: String?, serverTime: Instant?): ServerSaveHold? {
         val romBaseName = romPath?.let { File(it).nameWithoutExtension }
         val bucket = bucketOf(channelName, romBaseName)
-        saveSyncDao.getByGame(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId())
+        saveSyncDao.getByGame(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId())
             .firstOrNull { it.userSelectedRestorePoint && bucketOf(it.channelName, romBaseName) == bucket }
             ?.let { return ServerSaveHold.PinnedRestorePoint(it.channelName) }
 
-        val active = activeSaveRepository.getActiveRow(gameId) ?: return null
+        val active = activeSaveRepository.getActiveRow(version) ?: return null
         if (bucket != bucketOf(active.channelName, romBaseName)) {
             return ServerSaveHold.InactiveSlot(active.channelName)
         }

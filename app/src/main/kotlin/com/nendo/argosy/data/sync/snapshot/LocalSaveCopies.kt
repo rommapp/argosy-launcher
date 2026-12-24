@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
 import com.squareup.moshi.JsonClass
 import dagger.Lazy
 import org.json.JSONObject
@@ -27,7 +28,7 @@ data class ServerSaveKeys(val ids: List<Long>, val hashes: List<String>) {
 }
 
 /**
- * The saves in a game's history on this device that its RomM server doesn't have.
+ * The saves in a version's history on this device that its RomM server doesn't have.
  */
 @Singleton
 class LocalSaveCopies @Inject constructor(
@@ -40,9 +41,9 @@ class LocalSaveCopies @Inject constructor(
     /**
      * Newest first, one per distinct save. The save in play is left out.
      */
-    suspend fun missingFrom(server: ServerSaveKeys, gameId: Long): List<LocalSaveCopy> {
+    suspend fun missingFrom(server: ServerSaveKeys, version: SaveVersion): List<LocalSaveCopy> {
         val cache = saveCacheManager.get()
-        val rows = cache.getCachesForGameOnce(gameId, activeSaveRepository.activeOwnerId())
+        val rows = cache.getCachesForGameOnce(version, activeSaveRepository.activeOwnerId())
         val inPlay = rows.firstOrNull { it.isActive }
         return rows
             .filterNot { it.isActive || server.has(it) || (it.contentHash != null && it.contentHash == inPlay?.contentHash) }

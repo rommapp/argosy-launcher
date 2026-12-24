@@ -6,6 +6,10 @@ import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveHash
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveIdentity
+import com.nendo.argosy.data.sync.fixtures.isUnchangedServerPlacement
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import io.mockk.coEvery
@@ -49,6 +53,7 @@ class SaveCacheManagerRestoreTest {
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = savePathResolver,
             saveArchiver = saveArchiver,

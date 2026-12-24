@@ -5,6 +5,14 @@ import com.nendo.argosy.data.repository.HardcoreResolutionChoice
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
+import com.nendo.argosy.data.sync.fixtures.activateCache
+import com.nendo.argosy.data.sync.fixtures.cacheAsRollback
+import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.resolveHardcoreConflict
+import com.nendo.argosy.data.sync.fixtures.setActiveSaveApplied
+import com.nendo.argosy.data.sync.fixtures.uploadSave
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.usecase.savechannel.ResolveSnapshotConflictUseCase

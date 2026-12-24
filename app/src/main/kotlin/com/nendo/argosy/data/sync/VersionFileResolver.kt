@@ -2,6 +2,7 @@ package com.nendo.argosy.data.sync
 
 import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.VersionFileIds
+import com.nendo.argosy.data.emulator.VersionFolders
 import com.nendo.argosy.data.emulator.isLaunchableVariantOf
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameFileDao
@@ -28,10 +29,48 @@ class VersionFileResolver @Inject constructor(
      */
     suspend fun resolve(version: SaveVersion): VersionFile? {
         val game = gameDao.getById(version.gameId) ?: return null
-        if (isMain(version, game)) return VersionFile.ofMain(game)
+        if (isMainOf(game, version)) return VersionFile.ofMain(game)
         val file = rowOf(version)?.takeIf { it.gameId == game.id } ?: return null
         val isMainPath = file.localPath != null && file.localPath == game.localPath
         return if (isMainPath) VersionFile.ofMain(game) else otherFile(game, file)
+    }
+
+    /**
+     * The file of [version] as it was when its save was held here, at [romPath]. Answers for a file
+     * that has left the device or the game since. Null when the game is not known.
+     */
+    suspend fun resolveHeld(version: SaveVersion, romPath: String?): VersionFile? {
+        val game = gameDao.getById(version.gameId) ?: return null
+        if (isMainOf(game, version)) return VersionFile.ofMain(game.copy(localPath = romPath ?: game.localPath))
+        rowOf(version)?.takeIf { it.gameId == game.id }?.let { return otherFile(game, it) }
+        return VersionFile(version, game.copy(localPath = romPath, titleId = null, saveId = null), variantFileId = NO_ROW)
+    }
+
+    suspend fun isMain(version: SaveVersion): Boolean =
+        version.romFileId == SaveVersionKeys.MAIN_FILE || resolve(version)?.isMain == true
+
+    /**
+     * Whether RomM's save endpoints from before snapshots may carry [version]. They name a game and
+     * not a file, so they stand for the main file only.
+     */
+    suspend fun olderEndpointsCarry(version: SaveVersion): Boolean = isMain(version)
+
+    /**
+     * The folder of [version]'s cached saves and states, below the folder of its account or platform.
+     */
+    suspend fun cacheFolderOf(version: SaveVersion): String =
+        VersionFolders.of(File("${version.gameId}"), version.romFileId.takeUnless { isMain(version) }).path
+
+    /**
+     * The versions of a game whose file is on the device, the main one first.
+     */
+    suspend fun downloadedVersions(gameId: Long): List<VersionFile> = withContext(Dispatchers.IO) {
+        val game = gameDao.getById(gameId) ?: return@withContext emptyList()
+        val main = VersionFile.ofMain(game).takeIf { file -> file.romPath?.let { File(it).exists() } == true }
+        val others = gameFileDao.getVariantsForGame(gameId)
+            .filter { row -> row.isLaunchableVariantOf(game) && row.localPath?.let { File(it).exists() } == true }
+            .map { otherFile(game, it) }
+        listOfNotNull(main) + others
     }
 
     /**
@@ -48,7 +87,7 @@ class VersionFileResolver @Inject constructor(
     private fun namesOf(rom: File): List<String> =
         listOfNotNull(rom.nameWithoutExtension, ArchiveRomNaming.launchBaseName(rom)).map { it.lowercase() }
 
-    private fun isMain(version: SaveVersion, game: GameEntity): Boolean =
+    private fun isMainOf(game: GameEntity, version: SaveVersion): Boolean =
         version.romFileId == SaveVersionKeys.MAIN_FILE || version.romFileId == game.mainRomFileId
 
     private suspend fun rowOf(version: SaveVersion): GameFileEntity? =
@@ -73,5 +112,9 @@ class VersionFileResolver @Inject constructor(
             ),
             variantFileId = file.id
         )
+    }
+
+    private companion object {
+        const val NO_ROW = 0L
     }
 }

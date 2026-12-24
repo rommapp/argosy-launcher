@@ -26,7 +26,9 @@ import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.sync.LiveStateSlot
 import com.nendo.argosy.data.sync.SaveStatePayload
 import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.data.emulator.liveStateDir
 import com.nendo.argosy.data.sync.targetsRomOf
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -83,7 +85,8 @@ class StateCacheManager @Inject constructor(
     private val saveSyncApiClient: SaveSyncApiClient,
     private val payloadCodec: com.nendo.argosy.data.sync.SyncPayloadCodec,
     private val attributionRepository: StorageAttributionRepository,
-    private val stateOwnershipTracker: com.nendo.argosy.data.sync.StateOwnershipTracker
+    private val stateOwnershipTracker: com.nendo.argosy.data.sync.StateOwnershipTracker,
+    private val versionFiles: VersionFileResolver
 ) {
     companion object {
         private const val TAG = "StateCacheManager"
@@ -237,7 +240,7 @@ class StateCacheManager @Inject constructor(
 
         val now = Instant.now()
         val ownerUserId = ownerUserIdOverride ?: historyOwner(gameId)
-        val relativeDir = stateRelativeDir(ownerUserId, gameId, platformSlug, channelName, coreId)
+        val relativeDir = stateRelativeDir(ownerUserId, version, platformSlug, channelName, coreId)
         val coreDir = File(cacheBaseDir, relativeDir)
 
         try {
@@ -776,16 +779,17 @@ class StateCacheManager @Inject constructor(
     private fun isLiveStatePath(statePath: String): Boolean =
         !statePath.startsWith(cacheBaseDir.absolutePath)
 
-    private fun stateRelativeDir(
+    private suspend fun stateRelativeDir(
         ownerUserId: Long?,
-        gameId: Long,
+        version: SaveVersion,
         platformSlug: String,
         channelName: String?,
         coreId: String?
     ): String {
         val channelDirName = channelName ?: "default"
         val coreDirName = coreId ?: UNKNOWN_CORE_DIR
-        return "${AppPaths.ownerCacheSegment(ownerUserId)}$platformSlug/$gameId/$channelDirName/$coreDirName"
+        val versionDir = "$platformSlug/${versionFiles.cacheFolderOf(version)}"
+        return "${AppPaths.ownerCacheSegment(ownerUserId)}$versionDir/$channelDirName/$coreDirName"
     }
 
     fun getCacheFile(entity: StateCacheEntity): File? {
@@ -989,6 +993,7 @@ class StateCacheManager @Inject constructor(
         api: RomMApi
     ): StateCloudResult = withContext(Dispatchers.IO) {
         Log.d(TAG, "[StateSync] UPLOAD stateId=${state.id} gameId=${state.gameId} slot=${state.slotNumber}")
+        if (!hasPlaceOnServer(state)) return@withContext StateCloudResult.NotConfigured
 
         val cacheFile = getCacheFile(state)
         if (cacheFile == null || !cacheFile.exists()) {
@@ -1128,7 +1133,7 @@ class StateCacheManager @Inject constructor(
             val channelName = parsed.channelName
             val parsedSlot = parsed.slotNumber
 
-            val relativeDir = stateRelativeDir(ownerUserId, gameId, platformSlug, channelName, coreId)
+            val relativeDir = stateRelativeDir(ownerUserId, version, platformSlug, channelName, coreId)
             val coreDir = File(cacheBaseDir, relativeDir)
             coreDir.mkdirs()
 
@@ -1444,6 +1449,9 @@ class StateCacheManager @Inject constructor(
 
     private suspend fun isServerBacked(gameId: Long): Boolean = gameDao.isServerBacked(gameId)
 
+    private suspend fun hasPlaceOnServer(state: StateCacheEntity): Boolean =
+        versionFiles.olderEndpointsCarry(SaveVersionKeys.ofRecord(state.gameId, state.romFileId))
+
     private suspend fun historyOwner(gameId: Long): Long? =
         if (isServerBacked(gameId)) syncPreferencesRepository.getRommUserId() else null
 
@@ -1614,6 +1622,7 @@ class StateCacheManager @Inject constructor(
         emulatorId: String
     ): Boolean {
         val state = stateCacheDao.getById(stateCacheId) ?: return false
+        if (!hasPlaceOnServer(state)) return false
 
         val payload = SaveStatePayload(stateCacheId, emulatorId)
         pendingSyncQueueDao.insert(

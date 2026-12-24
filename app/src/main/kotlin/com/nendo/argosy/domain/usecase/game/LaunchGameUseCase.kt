@@ -81,7 +81,7 @@ class LaunchGameUseCase @Inject constructor(
         val startsMainVersion = !forResume && variantFileId == null
         if (startsMainVersion) saveNameRepair.repair(gameId)
         if (!forResume && !permissionWatch.clearForLaunch()) return LaunchResult.Cancelled
-        if (startsMainVersion && !savesPrepared) crossEmulatorSaveMigrator.migrateBeforeLaunch(gameId)
+        if (startsMainVersion && !savesPrepared) crossEmulatorSaveMigrator.migrateMainFileBeforeLaunch(gameId)
         val result = gameLauncher.launch(gameId, discId, forResume, selectedDiscPath, variantFileId, skipVariantPrompt, allowVariantPrompt, prefetchedGame)
         if (ticket.isCancelled) return LaunchResult.Cancelled
         if (result is LaunchResult.Success && !forResume) {

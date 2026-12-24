@@ -43,6 +43,7 @@ class StateCacheManagerServerTagTest {
         manager = StateCacheManager(
             context = context,
             gameDao = gameDao,
+            versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(gameDao),
             stateCacheDao = mockk(relaxed = true),
             stateTombstoneDao = mockk(relaxed = true),
             saveCacheDao = mockk(relaxed = true),

@@ -517,7 +517,7 @@ class SyncCoordinator @Inject constructor(
             uploadPinnedCache(item, game.rommId, pinnedCache, payload.emulatorId, ownerApi)
         } else {
             saveSyncRepository.get().uploadSave(
-                gameId = item.gameId,
+                version = SaveVersionKeys.ofRecord(item.gameId, item.romFileId),
                 emulatorId = payload.emulatorId,
                 channelName = payload.channelName,
                 forceOverwrite = false
@@ -560,6 +560,7 @@ class SyncCoordinator @Inject constructor(
             is SaveSyncResult.NeedsHardcoreResolution -> ItemOutcome.Failed("Hardcore save requires resolution")
             SaveSyncResult.NoSaveFound -> ItemOutcome.Failed("No save found")
             SaveSyncResult.NotConfigured -> ItemOutcome.Failed("Save sync not configured")
+            SaveSyncResult.KeptOnDevice -> ItemOutcome.Deferred("the server has no place for this version of game ${item.gameId}")
         }
     }
 
@@ -582,7 +583,7 @@ class SyncCoordinator @Inject constructor(
             return SaveSyncResult.NotConfigured
         }
         return saveSyncRepository.get().uploadCacheEntry(
-            gameId = item.gameId,
+            version = cache.version,
             rommId = targetRommId,
             emulatorId = cache.emulatorId.takeIf { it.isNotBlank() && it != "default" } ?: payloadEmulatorId,
             channelName = channelName,
@@ -781,14 +782,14 @@ class SyncCoordinator @Inject constructor(
             .distinct()
             .associateWith { routeForOwner(it, signedInUserId) }
 
-        val affectedGameIds = dirtySaves.map { it.gameId }.distinct()
-        for (gid in affectedGameIds) {
-            saveSyncRepository.get().flushPendingDeviceSync(gid)
+        val affectedVersions = dirtySaves.map { it.version }.distinct()
+        for (version in affectedVersions) {
+            saveSyncRepository.get().flushPendingDeviceSync(version)
         }
 
-        val snapshotGames = affectedGameIds.filter { snapshotRouter.get().handles(it) }.toSet()
+        val snapshotVersions = affectedVersions.filter { snapshotRouter.get().handles(it) }.toSet()
         val (channelCaches, nonChannelCaches) = dirtySaves
-            .partition { it.channelName != null || it.gameId in snapshotGames }
+            .partition { it.channelName != null || it.version in snapshotVersions }
             .let { (channel, live) -> channel.sortedBy { it.cachedAt } to live }
 
         val conflicts = mutableMapOf<Long, Pair<SaveCacheEntity, ConflictInfo>>()
@@ -807,7 +808,7 @@ class SyncCoordinator @Inject constructor(
             if (routes[cache.ownerUserId] !is OwnerRoute.Live) continue
 
             val conflictInfo = saveSyncRepository.get().checkForConflict(
-                gameId = cache.gameId,
+                version = cache.version,
                 emulatorId = cache.emulatorId,
                 channelName = null
             )
@@ -837,7 +838,7 @@ class SyncCoordinator @Inject constructor(
         val conflictedChains = mutableSetOf<Triple<SaveVersion, Long?, String?>>()
 
         for (cache in channelCaches) {
-            val chain = Triple(SaveVersionKeys.ofRecord(cache.gameId, cache.romFileId), cache.ownerUserId, cache.channelName)
+            val chain = Triple(cache.version, cache.ownerUserId, cache.channelName)
             if (chain in conflictedChains) continue
             val game = gameDao.getById(cache.gameId)
             val rommId = game?.rommId
@@ -869,10 +870,10 @@ class SyncCoordinator @Inject constructor(
                 continue
             }
 
-            val decidedBySnapshots = cache.gameId in snapshotGames && snapshotRouter.get().handles(cache.gameId)
+            val decidedBySnapshots = cache.version in snapshotVersions && snapshotRouter.get().handles(cache.version)
             if (ownerApi == null && !decidedBySnapshots) {
                 val conflictInfo = saveSyncRepository.get().checkForConflict(
-                    gameId = cache.gameId,
+                    version = cache.version,
                     emulatorId = cache.emulatorId,
                     channelName = cache.channelName
                 )
@@ -909,7 +910,7 @@ class SyncCoordinator @Inject constructor(
             ))
 
             val result = saveSyncRepository.get().uploadCacheEntry(
-                gameId = cache.gameId,
+                version = cache.version,
                 rommId = rommId,
                 emulatorId = cache.emulatorId,
                 channelName = cache.channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
@@ -1005,14 +1006,14 @@ class SyncCoordinator @Inject constructor(
             if (resolution == ConflictResolution.KEEP_SERVER) {
                 val serverSaveId = conflicts[cache.gameId]?.second?.serverSaveId
                 val downloadResult = saveSyncRepository.get().downloadSave(
-                    gameId = cache.gameId,
+                    version = cache.version,
                     emulatorId = cache.emulatorId,
                     channelName = null,
                     knownServerSaveId = serverSaveId
                 )
                 if (downloadResult is SaveSyncResult.Success) {
                     saveCacheDao.markSynced(cache.id, Instant.now())
-                    activeSaveRepository.setActiveSaveApplied(cache.gameId, false)
+                    activeSaveRepository.setActiveSaveApplied(cache.version, false)
                     Logger.debug(TAG, "processDirtySaveCaches: Downloaded server save for gameId=${cache.gameId}")
                 } else {
                     Logger.warn(TAG, "processDirtySaveCaches: Failed to download server save for gameId=${cache.gameId}")
@@ -1032,7 +1033,7 @@ class SyncCoordinator @Inject constructor(
 
             val forceOverwrite = resolution == ConflictResolution.KEEP_LOCAL
             val result = saveSyncRepository.get().uploadSave(
-                gameId = cache.gameId,
+                version = cache.version,
                 emulatorId = cache.emulatorId,
                 channelName = null,
                 forceOverwrite = forceOverwrite,
@@ -1067,6 +1068,7 @@ class SyncCoordinator @Inject constructor(
                     Logger.debug(TAG, "processDirtySaveCaches: Conflict gameId=${cache.gameId}")
                 }
                 is SaveSyncResult.NoSaveFound,
+                is SaveSyncResult.KeptOnDevice,
                 is SaveSyncResult.NotConfigured -> {
                     syncQueueManager.removeOperation(cache.gameId)
                     Logger.debug(TAG, "processDirtySaveCaches: Skipped gameId=${cache.gameId} | result=$result")

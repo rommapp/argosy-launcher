@@ -64,6 +64,7 @@ class StateCacheManagerDiscoveryTest {
         manager = StateCacheManager(
             context = mockk<Context>(relaxed = true).also { every { it.filesDir } returns temp.root },
             gameDao = mockk<GameDao>(relaxed = true),
+            versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(mockk(relaxed = true)),
             stateCacheDao = mockk<StateCacheDao>(relaxed = true),
             stateTombstoneDao = mockk<StateTombstoneDao>(relaxed = true),
             saveCacheDao = mockk<SaveCacheDao>(relaxed = true),

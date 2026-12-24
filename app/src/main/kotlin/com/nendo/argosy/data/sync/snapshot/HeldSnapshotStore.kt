@@ -37,7 +37,7 @@ data class HeldSnapshot(
 
 /**
  * Held snapshots on disk, the latest one per account and version of a game. A folder named by the
- * game alone holds its main file's. One over [LARGE_BYTES] expires [LARGE_LIFETIME] after it was
+ * game alone holds the main file it names the path of. One over [LARGE_BYTES] expires [LARGE_LIFETIME] after it was
  * kept; the rest stay until [release].
  */
 @Singleton
@@ -76,7 +76,7 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
 
     @Synchronized
     fun gamesOf(ownerUserId: Long): List<Long> =
-        ownerDir(ownerUserId).listFiles().orEmpty().mapNotNull { SaveVersion.ofStorageName(it.name)?.gameId }.distinct().sorted()
+        ownerDir(ownerUserId).listFiles().orEmpty().mapNotNull(::gameIdOf).distinct().sorted()
 
     /**
      * Drops [synced], unless a newer one was kept for that version in the meantime.
@@ -115,13 +115,23 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
 
     private fun dirsOf(ownerUserId: Long, gameId: Long): List<File> =
         ownerDir(ownerUserId).listFiles().orEmpty()
-            .filter { SaveVersion.ofStorageName(it.name)?.gameId == gameId }
+            .filter { gameIdOf(it) == gameId }
             .sortedBy { it.name }
 
+    private fun gameIdOf(dir: File): Long? =
+        dir.name.takeUnless { it.endsWith(STAGING_SUFFIX) }
+            ?.let { SaveVersion.ofStorageName(it.substringBefore("_$OTHER_ROM_PREFIX")) }?.gameId
+
     private fun dirFor(held: HeldSnapshot): File {
-        val gameDir = File(ownerDir(held.ownerUserId), SaveVersionKeys.mainOf(held.gameId).storageName)
+        val gameName = SaveVersionKeys.mainOf(held.gameId).storageName
+        val gameDir = File(ownerDir(held.ownerUserId), gameName)
         val isSameRom = held.romPath != null && read(gameDir)?.romPath == held.romPath
-        return if (isSameRom) gameDir else File(ownerDir(held.ownerUserId), held.version.storageName)
+        if (isSameRom) return gameDir
+        if (held.version.romFileId != SaveVersionKeys.MAIN_FILE) return File(gameDir.parentFile, held.version.storageName)
+        return generateSequence(1) { it + 1 }
+            .map { File(gameDir.parentFile, "${gameName}_$OTHER_ROM_PREFIX$it") }
+            .let { others -> sequenceOf(gameDir) + others }
+            .first { !it.exists() || read(it)?.romPath == held.romPath }
     }
 
     private fun stateFile(index: Int) = "state-$index"
@@ -213,6 +223,7 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
         private const val TAG = "HeldSnapshotStore"
         private const val HELD_DIR = "held"
         private const val STAGING_SUFFIX = ".tmp"
+        private const val OTHER_ROM_PREFIX = "rom"
         private const val MANIFEST_FILE = "snapshot.json"
         private const val SAVE_FILE = "save"
         private const val KEPT_AT = "kept_at"

@@ -68,6 +68,7 @@ class GameSessionService : Service() {
     @Inject lateinit var gameDao: GameDao
     @Inject lateinit var activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository
     @Inject lateinit var saveScreenshotCapture: com.nendo.argosy.hardware.SaveScreenshotCapture
+    @Inject lateinit var saveVersionKeys: SaveVersionKeys
     @Inject lateinit var playSessionTracker: dagger.Lazy<PlaySessionTracker>
     @Inject lateinit var activityReporter:
         com.nendo.argosy.data.social.uploader.RomMActivityReporter
@@ -495,7 +496,9 @@ class GameSessionService : Service() {
 
     private suspend fun captureEmulatorWindow(gameId: Long, emulatorPackage: String): Boolean {
         val displayId = DualScreenManagerHolder.instance?.emulatorDisplayId ?: android.view.Display.DEFAULT_DISPLAY
-        return saveScreenshotCapture.capture(SaveVersionKeys.mainOf(gameId), emulatorPackage, displayId)
+        return saveScreenshotCapture.capture(
+            saveVersionKeys.pictureVersionOf(gameId, variantFileId = null), emulatorPackage, displayId
+        )
     }
 
     private fun performCacheAndNotify() {
@@ -519,6 +522,7 @@ class GameSessionService : Service() {
         val writtenFolders = sessionWrittenFolders.toSet()
         val channelName = currentChannelName
         val isHardcore = currentIsHardcore
+        val version = SaveVersionKeys.mainOf(gameId)
 
         serviceScope.launch {
             val picture = externalPackage?.let { async { captureEmulatorWindow(gameId, it) } }
@@ -527,7 +531,7 @@ class GameSessionService : Service() {
                     val previousCacheId = lastMidGameCacheId
                     val cache = suspend {
                         saveCacheManager.cacheCurrentSave(
-                            gameId = gameId,
+                            version = version,
                             emulatorId = emulatorId,
                             savePath = savePath,
                             channelName = channelName,
@@ -552,12 +556,14 @@ class GameSessionService : Service() {
                         is SaveCacheManager.CacheResult.Created -> {
                             lastMidGameCacheId = result.cacheId
                             Logger.info(TAG, "Live cache created for gameId=$gameId (cacheId=${result.cacheId}), pointing active save at it")
-                            activeSaveRepository.activateCache(gameId, result.cacheId)
-                            if (picture?.await() == false) saveScreenshotCapture.discard(SaveVersionKeys.mainOf(gameId))
+                            activeSaveRepository.activateCache(version, result.cacheId)
+                            if (picture?.await() == false) {
+                                saveScreenshotCapture.discard(saveVersionKeys.pictureVersionOf(gameId, variantFileId = null))
+                            }
                         }
                         is SaveCacheManager.CacheResult.Duplicate -> {
                             Logger.debug(TAG, "Live cache matches cache id=${result.cacheId} for gameId=$gameId, pointing active save at it")
-                            activeSaveRepository.activateCache(gameId, result.cacheId)
+                            activeSaveRepository.activateCache(version, result.cacheId)
                         }
                         SaveCacheManager.CacheResult.Absent -> {
                             Logger.debug(TAG, "Live cache found no save for gameId=$gameId, nothing to cache")

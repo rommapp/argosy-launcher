@@ -11,6 +11,8 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
+import com.nendo.argosy.data.sync.fixtures.getCachesForGameOnce
 import com.nendo.argosy.data.sync.strategy.ConflictAutoResolver
 import com.nendo.argosy.data.sync.strategy.ReconcileAction
 import com.nendo.argosy.data.sync.strategy.ReconcileOperation

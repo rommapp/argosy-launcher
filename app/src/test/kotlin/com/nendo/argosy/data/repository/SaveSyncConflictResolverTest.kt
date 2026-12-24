@@ -15,6 +15,12 @@ import com.nendo.argosy.data.remote.romm.RomMDeviceSync
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.fixtures.analyzeChannel
+import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
+import com.nendo.argosy.data.sync.fixtures.checkForConflict
+import com.nendo.argosy.data.sync.fixtures.checkSavesForGame
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.resolveHardcoreConflict
 import com.nendo.argosy.data.sync.fixtures.restore
 import io.mockk.coEvery
 import io.mockk.every
@@ -99,7 +105,7 @@ class SaveSyncConflictResolverTest {
             saveSyncDao = saveSyncDao,
             emulatorConfigDao = emulatorConfigDao,
             emulatorResolver = emulatorResolver,
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             saveArchiver = saveArchiver,
             savePathResolver = savePathResolver,
             syncPreferencesRepository = mockk(relaxed = true),

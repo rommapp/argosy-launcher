@@ -1,7 +1,7 @@
 package com.nendo.argosy.domain.usecase.savechannel
 
 import com.nendo.argosy.data.repository.ActiveSaveRepository
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.domain.usecase.save.RestoreCachedSaveUseCase
 import com.nendo.argosy.domain.usecase.state.RestoreCachedStatesUseCase
 import javax.inject.Inject
@@ -20,15 +20,15 @@ class CreateSaveChannelUseCase @Inject constructor(
     private val restoreCachedStatesUseCase: RestoreCachedStatesUseCase,
     private val contextResolver: SaveChannelContextResolver
 ) {
-    suspend operator fun invoke(gameId: Long, channelName: String, coreId: String? = null) {
-        activeSaveRepository.createChannel(gameId, channelName)
+    suspend operator fun invoke(version: SaveVersion, channelName: String, coreId: String? = null) {
+        activeSaveRepository.createChannel(version, channelName)
 
-        val context = contextResolver.resolve(gameId, coreId)
-        context.emulatorId?.let { restoreCachedSaveUseCase.clearActiveSave(gameId, it) }
+        val context = contextResolver.resolve(version.gameId, coreId)
+        context.emulatorId?.let { restoreCachedSaveUseCase.clearActiveSave(version, it) }
 
         if (context.movesStates) {
             restoreCachedStatesUseCase(
-                version = SaveVersionKeys.mainOf(gameId),
+                version = version,
                 channelName = channelName,
                 emulatorPackage = context.emulatorPackage!!,
                 coreId = context.coreId

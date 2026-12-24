@@ -55,12 +55,12 @@ class NegotiateInventory @Inject constructor(
                 channelName = row.channelName,
                 romBaseName = game.localPath?.let { File(it).nameWithoutExtension }
             )
-            val version = versionFor(row.gameId, slot, ownerUserId)
-            if (version != null) {
+            val cached = cachedSaveFor(row.version, slot, ownerUserId)
+            if (cached != null) {
                 fromCache++
-                stateFromVersion(row, version, fileName, slot)
+                stateFromCache(row, cached, fileName, slot)
             } else {
-                val slotInPlay = SaveSyncApiClient.syncKeyOf(activeSaveRepository.getActiveChannel(row.gameId))
+                val slotInPlay = SaveSyncApiClient.syncKeyOf(activeSaveRepository.getActiveChannel(row.version))
                 if (slot != slotInPlay) return@mapNotNull null
                 if (!fal.exists(path)) return@mapNotNull null
                 fromDisk++
@@ -71,15 +71,15 @@ class NegotiateInventory @Inject constructor(
         return result
     }
 
-    private suspend fun versionFor(gameId: Long, slot: String, ownerUserId: Long?): SaveCacheEntity? {
-        val active = activeSaveRepository.getActiveRow(gameId)
+    private suspend fun cachedSaveFor(version: SaveVersion, slot: String, ownerUserId: Long?): SaveCacheEntity? {
+        val active = activeSaveRepository.getActiveRow(version)
         if (active != null && !active.isRollback && SaveSyncApiClient.syncKeyOf(active.channelName) == slot) return active
-        return saveCacheDao.getMostRecentInChannel(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId, slot)?.takeIf { !it.isRollback }
+        return saveCacheDao.getMostRecentInChannel(version.gameId, version.romFileId, ownerUserId, slot)?.takeIf { !it.isRollback }
     }
 
-    private fun stateFromVersion(
+    private fun stateFromCache(
         row: SaveSyncEntity,
-        version: SaveCacheEntity,
+        cached: SaveCacheEntity,
         fileName: String,
         slot: String
     ): LocalSaveState {
@@ -88,11 +88,11 @@ class NegotiateInventory @Inject constructor(
         } else {
             emptySet()
         }
-        val isTransferredSave = version.rommSaveId != null && version.rommSaveId == row.rommSaveId
+        val isTransferredSave = cached.rommSaveId != null && cached.rommSaveId == row.rommSaveId
         val unchangedSinceTransfer = isTransferredSave ||
-            setOfNotNull(version.contentHash, version.identityHash).any { it in transferredForms }
-        val reportedHash = if (unchangedSinceTransfer) row.lastUploadedHash ?: version.contentHash else version.contentHash
-        val reportedTime = if (unchangedSinceTransfer) row.serverUpdatedAt ?: version.cachedAt else version.cachedAt
+            setOfNotNull(cached.contentHash, cached.identityHash).any { it in transferredForms }
+        val reportedHash = if (unchangedSinceTransfer) row.lastUploadedHash ?: cached.contentHash else cached.contentHash
+        val reportedTime = if (unchangedSinceTransfer) row.serverUpdatedAt ?: cached.cachedAt else cached.cachedAt
         return LocalSaveState(
             romId = row.rommId,
             fileName = fileName,
@@ -100,7 +100,7 @@ class NegotiateInventory @Inject constructor(
             emulator = row.emulatorId,
             contentHash = reportedHash,
             updatedAt = reportedTime.toString(),
-            fileSizeBytes = version.saveSize
+            fileSizeBytes = cached.saveSize
         )
     }
 

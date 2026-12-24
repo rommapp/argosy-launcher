@@ -20,6 +20,15 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.fixtures.createOrUpdateSyncEntity
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.isUnchangedServerPlacement
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.markUploadPending
+import com.nendo.argosy.data.sync.fixtures.queueUpload
+import com.nendo.argosy.data.sync.fixtures.syncStatesOnly
+import com.nendo.argosy.data.sync.fixtures.uploadSave
+import com.nendo.argosy.data.sync.fixtures.uploadStates
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -79,7 +88,8 @@ class SyncSaveOnSessionEndUseCaseTest {
         syncPreferencesRepository = preferencesRepository,
         romMRepository = romMRepository,
         fileAccessLayer = fileAccessLayer,
-        saveCacheManager = saveCacheManager
+        saveCacheManager = saveCacheManager,
+        versionFiles = mainVersionFiles(gameDao)
     )
 
     @Before

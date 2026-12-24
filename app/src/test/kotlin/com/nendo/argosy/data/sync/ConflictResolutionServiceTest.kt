@@ -4,6 +4,12 @@ import com.nendo.argosy.data.local.dao.PendingConflictDao
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
+import com.nendo.argosy.data.sync.fixtures.approveHardcoreDowngrade
+import com.nendo.argosy.data.sync.fixtures.downloadAndCacheSave
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.getCachesForGameOnce
+import com.nendo.argosy.data.sync.fixtures.uploadCacheEntry
+import com.nendo.argosy.data.sync.fixtures.uploadSave
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk

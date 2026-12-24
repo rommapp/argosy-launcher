@@ -205,7 +205,7 @@ class QuickMenuLoader @Inject constructor(
     }
 
     private suspend fun saveStatus(gameId: Long): SaveStatusUi? {
-        val newest = saveSyncRepository.getSaveRowsForGame(gameId)
+        val newest = saveSyncRepository.getSaveRowsForGame(SaveVersionKeys.mainOf(gameId))
             .mapNotNull { row -> (row.localUpdatedAt ?: row.lastSyncedAt)?.let { row to it } }
             .maxByOrNull { it.second }
             ?: return null

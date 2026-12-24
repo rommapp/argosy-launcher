@@ -54,6 +54,16 @@ class StateOwnershipTracker @Inject constructor(
         stateOwnershipDao.get(statePath, emulatorId)
 
     /**
+     * The other version of the same game that last had the state at [statePath], or null when
+     * [file] had it, another game did, or nothing is recorded.
+     */
+    suspend fun otherVersionAt(statePath: String, emulatorId: String, file: VersionFile): SaveVersion? {
+        val last = recordOf(statePath, emulatorId)?.version?.takeIf { it.gameId == file.version.gameId } ?: return null
+        val mainFileId = SaveVersionKeys.ofMainFile(file.game)
+        return last.takeIf { it.fileIdWhen(mainFileId) != file.version.fileIdWhen(mainFileId) }
+    }
+
+    /**
      * Records the signed-in account as the owner of the bytes now at [statePath].
      *
      * A row an account switch is part-way through is refreshed but never reset: the archive and

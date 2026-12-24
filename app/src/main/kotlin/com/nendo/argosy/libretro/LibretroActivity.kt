@@ -707,7 +707,7 @@ open class LibretroActivity : ComponentActivity() {
                 hardcore = live.hardcore
             )
         }
-        activeSaveChannel = activeSaveRepository.getActiveChannel(gameId)
+        activeSaveChannel = activeSaveRepository.getActiveChannel(com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId))
         perGameSettingsEnabled = game?.perGameSettingsEnabled == true
         perGameControlsEnabled = game?.perGameControlsEnabled == true
         val globalSettings = builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
@@ -2961,7 +2961,7 @@ open class LibretroActivity : ComponentActivity() {
             if (coreDestroyed) return@launch
             val frame = runCatching { retroView.captureRawFrame() }.getOrNull() ?: return@launch
             withContext(Dispatchers.IO) {
-                saveScreenshotCapture.store(saveVersionKeys.versionOfSession(game, variantFileId.takeIf { it >= 0 }), frame)
+                saveScreenshotCapture.store(saveVersionKeys.pictureVersionOf(game, variantFileId.takeIf { it >= 0 }), frame)
                 frame.recycle()
             }
         }

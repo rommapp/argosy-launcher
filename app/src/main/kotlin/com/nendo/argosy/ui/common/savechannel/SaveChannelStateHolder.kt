@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.common.savechannel
 
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusEvent
@@ -14,6 +16,11 @@ import javax.inject.Singleton
 class SaveChannelStateHolder @Inject constructor() {
     val state = MutableStateFlow(SaveChannelState())
     var currentGameId: Long = 0
+
+    /**
+     * The version of the game on screen, whose saves and states every action here applies to.
+     */
+    val currentVersion: SaveVersion get() = SaveVersionKeys.mainOf(currentGameId)
     var loadJob: Job? = null
     var rawEntries: List<UnifiedSaveEntry> = emptyList()
     var pendingSaveStatusChanged: ((SaveStatusEvent) -> Unit)? = null

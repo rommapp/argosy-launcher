@@ -11,7 +11,6 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.SaveVersion
-import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.util.Logger
@@ -50,10 +49,11 @@ class DeleteSaveChannelUseCase @Inject constructor(
         data object ServerDeleteFailed : Result
     }
 
-    suspend operator fun invoke(gameId: Long, channelName: String): Result {
+    suspend operator fun invoke(version: SaveVersion, channelName: String): Result {
+        val (gameId, romFileId) = version
         val ownerUserId = activeSaveRepository.activeOwnerId()
-        val wasActive = activeSaveRepository.getActiveChannel(gameId) == channelName
-        val entries = getUnifiedSavesUseCase(gameId, expandHistory = true)
+        val wasActive = activeSaveRepository.getActiveChannel(version) == channelName
+        val entries = getUnifiedSavesUseCase(version, expandHistory = true)
             .filter { it.channelName == channelName }
 
         val serverSaveIds = entries.mapNotNull { it.serverSaveId }.distinct()
@@ -65,7 +65,6 @@ class DeleteSaveChannelUseCase @Inject constructor(
         val cacheIds = entries.mapNotNull { it.localCacheId }.toSet()
         cacheIds.forEach { saveCacheManager.deleteSave(it) }
 
-        val version = SaveVersionKeys.mainOf(gameId)
         stateCacheManager.getStatesForChannel(version, channelName).forEach { state ->
             stateCacheManager.purgeState(
                 gameId = gameId,
@@ -75,7 +74,6 @@ class DeleteSaveChannelUseCase @Inject constructor(
         }
 
         forgetQueuedUploads(version, channelName, ownerUserId, cacheIds)
-        val romFileId = version.romFileId
         saveSyncDao.deleteByGameAndChannel(gameId, romFileId, channelName, ownerUserId)
         pendingConflictDao.deleteByGameAndSlot(
             gameId, romFileId, channelName, PendingConflictEntity.ownerScope(ownerUserId)
@@ -84,9 +82,9 @@ class DeleteSaveChannelUseCase @Inject constructor(
             saveOwnershipDao.detachChannel(gameId, romFileId, channelName, ownerUserId)
         }
 
-        activeSaveRepository.forgetChannel(gameId, channelName)
+        activeSaveRepository.forgetChannel(version, channelName)
         if (wasActive) {
-            activeSaveRepository.clearActive(gameId)
+            activeSaveRepository.clearActive(version)
         }
         return if (serverDeleted) Result.Deleted else Result.ServerDeleteFailed
     }

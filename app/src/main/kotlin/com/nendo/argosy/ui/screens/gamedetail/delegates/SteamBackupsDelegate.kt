@@ -12,6 +12,7 @@ import com.nendo.argosy.data.remote.romm.SteamBindingGap
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.steam.SteamConnectionManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.steam.SteamBackupOutcome
 import com.nendo.argosy.data.sync.steam.SteamBackupTrigger
 import com.nendo.argosy.data.sync.steam.SteamSaveBackupService
@@ -162,7 +163,7 @@ class SteamBackupsDelegate @Inject constructor(
         steamConnection.warm()
         rowsJob?.cancel()
         rowsJob = currentScope.launch {
-            saveCacheManager.getCachesForGame(target)
+            saveCacheManager.getCachesForGame(SaveVersionKeys.mainOf(target))
                 .map { caches -> steamBackupRows(caches) }
                 .catch { failure ->
                     Logger.warn(TAG, "backups for game $target could not be read: ${failure.message}")

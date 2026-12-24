@@ -1,7 +1,7 @@
 package com.nendo.argosy.domain.usecase.state
 
 import com.nendo.argosy.data.repository.ActiveSaveRepository
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import com.nendo.argosy.domain.usecase.savechannel.SaveChannelContextResolver
 import com.nendo.argosy.util.Logger
@@ -17,16 +17,18 @@ private const val TAG = "LaunchStates"
  * was just switched to.
  */
 data class LaunchStates(
-    val gameId: Long,
+    val version: SaveVersion,
     val emulatorId: String,
     val emulatorPackage: String,
     val coreId: String?,
     val channelName: String?,
     val fromSnapshot: Boolean
-)
+) {
+    val gameId: Long get() = version.gameId
+}
 
 /**
- * Gives a game the states its channel holds for the core it is about to run with: [prepare],
+ * Gives a version the states its channel holds for the core it is about to run with: [prepare],
  * [download] while the server answers, then [place].
  */
 class LaunchStatesUseCase @Inject constructor(
@@ -41,28 +43,28 @@ class LaunchStatesUseCase @Inject constructor(
      * Caches the live states that aren't cached yet. Null when that failed or the game has none,
      * and the live states stay as they are.
      */
-    suspend fun prepare(gameId: Long, channelName: String?): LaunchStates? = runCatchingCancellable {
-        val context = contextResolver.resolve(gameId)
+    suspend fun prepare(version: SaveVersion, channelName: String?): LaunchStates? = runCatchingCancellable {
+        val context = contextResolver.resolve(version.gameId)
         val emulatorId = context.emulatorId ?: return@runCatchingCancellable null
         val emulatorPackage = context.emulatorPackage.takeIf { context.movesStates } ?: return@runCatchingCancellable null
-        val kept = syncStates.adoptOffSessionStates(gameId, emulatorPackage, queueUploads = false)
+        val kept = syncStates.adoptOffSessionStates(version, emulatorPackage, queueUploads = false)
         val isSafe = kept is StateSyncResult.Cached || kept is StateSyncResult.NoStatesFound
         if (!isSafe) return@runCatchingCancellable null
         LaunchStates(
-            gameId = gameId,
+            version = version,
             emulatorId = emulatorId,
             emulatorPackage = emulatorPackage,
             coreId = context.coreId,
-            channelName = channelName ?: activeSaveRepository.getActiveChannel(gameId),
-            fromSnapshot = snapshotRouter.get().placesStates(gameId, emulatorId)
+            channelName = channelName ?: activeSaveRepository.getActiveChannel(version),
+            fromSnapshot = snapshotRouter.get().placesStates(version, emulatorId)
         )
     }.onFailure {
-        Logger.error(TAG, "Could not cache the live states of gameId=$gameId, they stay as they are", it)
+        Logger.error(TAG, "Could not cache the live states of gameId=${version.gameId}, they stay as they are", it)
     }.getOrNull()
 
     suspend fun download(states: LaunchStates) {
         if (states.fromSnapshot) return
-        runCatchingCancellable { downloadStates(states.gameId, states.emulatorPackage, states.channelName) }
+        runCatchingCancellable { downloadStates(states.version, states.emulatorPackage, states.channelName) }
             .onFailure { Logger.error(TAG, "Pre-launch state sync failed for gameId=${states.gameId}", it) }
     }
 
@@ -70,10 +72,10 @@ class LaunchStatesUseCase @Inject constructor(
         withContext(NonCancellable) {
             runCatching {
                 if (states.fromSnapshot) {
-                    snapshotRouter.get().swapStatesToRunningCore(states.gameId, states.emulatorId, states.channelName)
+                    snapshotRouter.get().swapStatesToRunningCore(states.version, states.emulatorId, states.channelName)
                 } else {
                     val placed = restoreCachedStates(
-                        version = SaveVersionKeys.mainOf(states.gameId),
+                        version = states.version,
                         channelName = states.channelName,
                         emulatorPackage = states.emulatorPackage,
                         coreId = states.coreId,

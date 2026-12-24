@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.uploadSave
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -38,6 +40,7 @@ class SaveSyncRepositoryUploadMutexTest {
             com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
             com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
             mockk(relaxed = true),
+            mainVersionFiles(mockk(relaxed = true)),
         )
     }
 

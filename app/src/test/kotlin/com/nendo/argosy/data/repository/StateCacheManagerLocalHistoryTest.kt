@@ -15,6 +15,8 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Instant
@@ -32,6 +34,7 @@ class StateCacheManagerLocalHistoryTest {
             every { filesDir } returns kotlin.io.path.createTempDirectory("state-cache").toFile()
         },
         gameDao = gameDao,
+        versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(gameDao),
         stateCacheDao = stateCacheDao,
         stateTombstoneDao = mockk(relaxed = true),
         saveCacheDao = mockk(relaxed = true),
@@ -126,6 +129,25 @@ class StateCacheManagerLocalHistoryTest {
         manager.pruneOldCaches(SaveVersionKeys.ofRecord(GAME_ID, 62L), 3L)
 
         coVerify(exactly = 0) { stateCacheDao.deleteByIds(any()) }
+    }
+
+    @Test
+    fun `another version's cached states go below the main file's folder, which stays where it is`() = runTest {
+        libraryGame(rommId = 40L)
+        every { preferencesRepository.preferences } returns flowOf(SyncPreferences())
+        coEvery { stateCacheDao.getBySlotAndCore(any(), any(), any(), any(), any(), any(), any()) } returns null
+        val inserted = mutableListOf<StateCacheEntity>()
+        coEvery { stateCacheDao.upsert(capture(inserted)) } returns STATE_ID
+        val live = kotlin.io.path.createTempDirectory("live").toFile().resolve("blue.state1").apply { writeBytes(byteArrayOf(1)) }
+
+        manager.cacheState(SaveVersionKeys.mainOf(GAME_ID), "gb", "retroarch", 1, live.absolutePath, "gambatte")
+        manager.cacheState(SaveVersionKeys.ofRecord(GAME_ID, 62L), "gb", "retroarch", 1, live.absolutePath, "gambatte")
+
+        val folders = inserted.map { it.cachePath.substringAfter("gb/") }
+        assertEquals("$GAME_ID/default/gambatte/blue.state1", folders[0])
+        assertEquals("$GAME_ID/variants/62/default/gambatte/blue.state1", folders[1])
+        inserted.forEach { assertTrue(manager.getCacheFile(it)!!.isFile) }
+        assertTrue("the first path part is never a bare number", inserted.none { it.cachePath.substringBefore('/').toLongOrNull() != null })
     }
 
     private companion object {

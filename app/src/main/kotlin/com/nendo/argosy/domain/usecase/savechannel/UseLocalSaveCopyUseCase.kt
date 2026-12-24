@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotActionResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotFailure
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
@@ -20,10 +21,11 @@ class UseLocalSaveCopyUseCase @Inject constructor(
     private val activeSaveRepository: ActiveSaveRepository,
     private val restoreCachedSave: RestoreCachedSaveUseCase
 ) {
-    suspend operator fun invoke(gameId: Long, emulatorId: String, cacheId: Long): SnapshotActionResult {
+    suspend operator fun invoke(version: SaveVersion, emulatorId: String, cacheId: Long): SnapshotActionResult {
+        val gameId = version.gameId
         val row = saveCacheManager.getCacheById(cacheId)?.takeIf { it.gameId == gameId }
             ?: return SnapshotActionResult.Failed(SnapshotFailure.NOT_FOUND)
-        val channel = activeSaveRepository.getActiveChannel(gameId)
+        val channel = activeSaveRepository.getActiveChannel(version)
         val played = if (row.belongsTo(channel)) {
             row
         } else {
@@ -40,13 +42,13 @@ class UseLocalSaveCopyUseCase @Inject constructor(
             serverFileName = saveCacheManager.getCacheFile(played).name,
             isHardcore = played.isHardcore
         )
-        val result = restoreCachedSave(entry, gameId, emulatorId, syncToServer = false)
+        val result = restoreCachedSave(entry, version, emulatorId, syncToServer = false)
         if (result is RestoreCachedSaveUseCase.Result.Error) {
             Logger.warn(TAG, "[SaveSync] RESTORE gameId=$gameId | local save ${row.id} not restored: ${result.reason}")
             if (played.id != row.id) saveCacheManager.deleteCachedSave(played.id)
             return SnapshotActionResult.Failed(SnapshotFailure.UNKNOWN)
         }
-        activeSaveRepository.setActiveSaveApplied(gameId, true)
+        activeSaveRepository.setActiveSaveApplied(version, true)
         Logger.info(TAG, "[SaveSync] RESTORE gameId=$gameId | local save ${row.id} restored to ${channel ?: "the default channel"} as ${played.id}")
         return SnapshotActionResult.Done
     }

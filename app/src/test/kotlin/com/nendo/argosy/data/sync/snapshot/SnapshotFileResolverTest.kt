@@ -7,7 +7,9 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMRom
 import com.nendo.argosy.data.remote.romm.RomMRomFile
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFile
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -58,7 +60,7 @@ class SnapshotFileResolverTest {
         )
         coEvery { saveVersionKeys.recordMainFile(GAME_ID, localPath, capture(recorded)) } returns Unit
         coEvery { saveVersionKeys.adoptListedFiles(GAME_ID, any(), any(), true) } returns Unit
-        SnapshotFileResolver(gameFileDao, saveVersionKeys).launchedFile(api, game)?.fileName
+        SnapshotFileResolver(gameFileDao, saveVersionKeys).fileOf(api, VersionFile.ofMain(game))?.fileName
     }
 
     @Test
@@ -82,6 +84,29 @@ class SnapshotFileResolverTest {
         assertNull(resolve("/roms/$US", listOf(file(FR), file("Emerald (Germany).gba"))))
 
         assertEquals(emptyList<Long>(), recorded)
+    }
+
+    private fun resolveOther(row: GameFileEntity, listed: List<RomMRomFile>): Long? = runBlocking {
+        coEvery { gameFileDao.getById(ROW) } returns row
+        coEvery { api.getRom(ROMM_ID) } returns Response.success(
+            RomMRom(id = ROMM_ID, platformId = 1L, platformSlug = "gba", name = "Emerald", fileName = "Emerald", files = listed)
+        )
+        coEvery { saveVersionKeys.adoptListedFiles(GAME_ID, any(), any(), true) } returns Unit
+        val game = GameEntity(
+            id = GAME_ID, title = "Emerald", sortTitle = "emerald", platformId = 1L, platformSlug = "gba",
+            rommId = ROMM_ID, igdbId = null, localPath = "/roms/$FR", source = GameSource.ROMM_SYNCED
+        )
+        val version = VersionFile(SaveVersion(GAME_ID, row.rommFileId ?: -ROW), game, variantFileId = ROW)
+        SnapshotFileResolver(gameFileDao, saveVersionKeys).fileOf(api, version)?.id
+    }
+
+    @Test
+    fun `another version is only ever its own RomM file`() {
+        val french = row(FR, "/roms/$FR").copy(id = ROW)
+
+        assertEquals(file(FR).id, resolveOther(french, listOf(file(US), file(FR))))
+        assertNull(resolveOther(french, listOf(file(US))))
+        assertNull(resolveOther(french.copy(rommFileId = null), listOf(file(US), file(FR))))
     }
 
     @Test
@@ -193,6 +218,7 @@ class SnapshotFileResolverTest {
 
     private companion object {
         const val GAME_ID = 7L
+        const val ROW = 40L
         const val ROMM_ID = 70L
         const val US = "Emerald (USA).gba"
         const val FR = "Emerald (France).gba"

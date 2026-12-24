@@ -7,6 +7,12 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.fixtures.activateCache
+import com.nendo.argosy.data.sync.fixtures.clearSavesBeforeRestore
+import com.nendo.argosy.data.sync.fixtures.downloadToCache
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.protectBeforeOverwrite
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.model.UnifiedSaveEntry.Source
 import io.mockk.coEvery
@@ -70,7 +76,7 @@ class RestoreCachedSaveServerCachingTest {
         useCase = RestoreCachedSaveUseCase(
             saveCacheManager,
             saveSyncRepository,
-            gameDao,
+            mainVersionFiles(gameDao),
             activeSaveRepository,
             emulatorResolver
         )

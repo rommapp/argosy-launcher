@@ -3,6 +3,8 @@ package com.nendo.argosy.data.repository
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveChannelDao
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.fixtures.activateChannel
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -52,5 +54,22 @@ class ActiveSaveRepositoryTest {
 
         coVerify { saveCacheDao.setActiveRow(7L, 0L, 1L, 41L) }
         coVerify(exactly = 0) { saveChannelDao.registerAndActivate(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `switching the channel of one version leaves the game's other version alone`() = runTest {
+        coEvery { saveCacheDao.getNewestIdInChannelForOwner(7L, 62L, 1L, "ztest") } returns 55L
+
+        assertTrue(repository.activateChannel(SaveVersion(7L, 62L), "ztest"))
+        repository.setActiveSaveApplied(SaveVersion(7L, 62L), true)
+        repository.clearActive(SaveVersion(7L, 62L))
+
+        coVerify { saveChannelDao.setActive(7L, 62L, "ztest", 1L) }
+        coVerify { saveCacheDao.setActiveRow(7L, 62L, 1L, 55L) }
+        coVerify { saveCacheDao.setActiveSaveApplied(7L, 62L, 1L, true) }
+        coVerify(exactly = 0) { saveChannelDao.setActive(7L, 0L, any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.setActiveRow(7L, 0L, any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.setActiveSaveApplied(7L, 0L, any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearActive(7L, 0L, any(), any()) }
     }
 }

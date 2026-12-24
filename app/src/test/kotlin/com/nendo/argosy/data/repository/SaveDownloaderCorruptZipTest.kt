@@ -10,6 +10,11 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSave
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveHash
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.hasHardcoreSave
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.uploadSave
 import com.nendo.argosy.data.sync.platform.ExtractResult
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandler
 import io.mockk.coEvery
@@ -52,6 +57,7 @@ class SaveDownloaderCorruptZipTest {
             saveCacheDao = mockk(relaxed = true),
             emulatorResolver = mockk(relaxed = true),
             gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             activeSaveRepository = mockk(relaxed = true),
             titleDbRepository = mockk(relaxed = true),
             titleIdExtractor = mockk(relaxed = true),

@@ -227,7 +227,7 @@ class SaveTimelineViewModel @Inject constructor(
     private suspend fun ensureLibrary() {
         if (holder.currentGameId == gameId && holder.state.value.snapshot != null) return
         holder.currentGameId = gameId
-        if (!delegate.isAvailable(gameId)) {
+        if (!delegate.isAvailable(holder.currentVersion)) {
             unavailable.value = true
             return
         }

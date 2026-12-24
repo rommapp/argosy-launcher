@@ -70,7 +70,7 @@ class PlayOptionsModeSelectionTest {
         every { syncPreferences.preferences } returns flowOf(SyncPreferences(secureSaves = true))
         every { builtinPreferences.getBuiltinEmulatorSettings() } returns
             flowOf(BuiltinEmulatorSettings(defaultToHardcore = "ask"))
-        coEvery { unifiedSaves(gameId, any(), any()) } returns emptyList()
+        coEvery { unifiedSaves(SaveVersionKeys.mainOf(gameId), any(), any()) } returns emptyList()
         coEvery { stateCacheManager.hasStatesForGame(SaveVersionKeys.mainOf(gameId)) } returns false
     }
 

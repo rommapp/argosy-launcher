@@ -4,7 +4,6 @@ import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -13,8 +12,8 @@ import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
-import com.nendo.argosy.data.sync.SaveVersionKeys
-import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.SigilRestore
 import com.nendo.argosy.util.Logger
@@ -30,7 +29,7 @@ class SaveSyncConflictResolver @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val emulatorConfigDao: EmulatorConfigDao,
     private val emulatorResolver: EmulatorResolver,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val saveArchiver: SaveArchiver,
     private val savePathResolver: SavePathResolver,
     private val syncPreferencesRepository: SyncPreferencesRepository,
@@ -41,15 +40,16 @@ class SaveSyncConflictResolver @Inject constructor(
     private val gciSaveHandler: com.nendo.argosy.data.sync.platform.GciSaveHandler
 ) {
     suspend fun checkForConflict(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?
-    ): ConflictInfo? = when (val analysis = analyzeChannel(gameId, emulatorId, channelName)) {
+    ): ConflictInfo? = when (val analysis = analyzeChannel(version, emulatorId, channelName)) {
         is SyncAnalysis.Conflict -> analysis.info
         else -> null
     }
 
     suspend fun resolveHardcoreConflict(
+        version: SaveVersion,
         resolution: SaveSyncResult.NeedsHardcoreResolution,
         choice: HardcoreResolutionChoice
     ): SaveSyncResult = withContext(Dispatchers.IO) {
@@ -62,7 +62,7 @@ class SaveSyncConflictResolver @Inject constructor(
                     Logger.info(TAG, "[SaveSync] RESOLVE gameId=${resolution.gameId} | KEEP_HARDCORE | Uploading local save")
                     tempFile.delete()
                     client.uploadSave(
-                        gameId = resolution.gameId,
+                        version = version,
                         emulatorId = resolution.emulatorId,
                         channelName = resolution.channelName,
                         forceOverwrite = true,
@@ -76,23 +76,24 @@ class SaveSyncConflictResolver @Inject constructor(
                     if (!fal.prepareSaveAccess(resolution.targetPath)) {
                         return@withContext SaveSyncResult.Error(SAVE_ACCESS_NOT_PREPARED)
                     }
-                    if (!saveCacheManager.get().protectBeforeOverwrite(resolution.gameId, resolution.emulatorId, resolution.targetPath)) {
+                    if (!saveCacheManager.get().protectBeforeOverwrite(version, resolution.emulatorId, resolution.targetPath)) {
                         return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
                     }
                     val targetFile = fal.getTransformedFile(resolution.targetPath)
-                    val game = gameDao.getById(resolution.gameId)
+                    val file = versionFiles.resolve(version)
+                    val game = file?.game
                     val gciConfig = game?.let { SavePathRegistry.getConfigForPlatform(resolution.emulatorId, it.platformSlug) }
                         ?.takeIf { it.usesGciFormat }
                     var placedPath = resolution.targetPath
-                    val sigilRestore = game?.let {
-                        saveHandlerRegistry.sigil.restore(SaveVersionKeys.mainOf(it.id), tempFile, resolution.emulatorId, resolution.unitName)
+                    val sigilRestore = file?.let {
+                        saveHandlerRegistry.sigil.restore(it.version, tempFile, resolution.emulatorId, resolution.unitName)
                     } ?: SigilRestore.NotRouted
                     if (sigilRestore is SigilRestore.Refused) {
                         return@withContext SaveSyncResult.Error("Failed to place save: ${sigilRestore.reason}")
                     }
                     if (sigilRestore is SigilRestore.Restored) {
                         Logger.debug(TAG, "[SaveSync] RESOLVE gameId=${resolution.gameId} | Restored through Sigil")
-                    } else if (game != null && gciConfig != null) {
+                    } else if (file != null && game != null && gciConfig != null) {
                         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
                         val placed = gciSaveHandler.extractDownload(
                             tempFile,
@@ -101,11 +102,11 @@ class SaveSyncConflictResolver @Inject constructor(
                                 romPath = game.localPath,
                                 saveId = game.saveId ?: game.titleId,
                                 emulatorPackage = emulatorPackage,
-                                version = SaveVersionKeys.mainOf(game.id),
+                                version = file.version,
                                 gameTitle = game.title,
                                 platformSlug = game.platformSlug,
                                 emulatorId = resolution.emulatorId,
-                                basePathOverride = savePathResolver.gciBaseOverride(gciConfig, VersionFile.ofMain(game), emulatorPackage)
+                                basePathOverride = savePathResolver.gciBaseOverride(gciConfig, file, emulatorPackage)
                             )
                         )
                         placedPath = placed.targetPath?.takeIf { placed.success }
@@ -149,7 +150,7 @@ class SaveSyncConflictResolver @Inject constructor(
                     }
 
                     saveCacheManager.get().cacheCurrentSave(
-                        gameId = resolution.gameId,
+                        version = version,
                         emulatorId = resolution.emulatorId,
                         savePath = placedPath,
                         channelName = resolution.channelName,
@@ -157,7 +158,7 @@ class SaveSyncConflictResolver @Inject constructor(
                     )
 
                     val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-                        resolution.gameId, SaveVersionKeys.MAIN_FILE,
+                        version.gameId, version.romFileId,
                         resolution.emulatorId,
                         SaveSyncApiClient.syncKeyOf(resolution.channelName),
                         syncPreferencesRepository.getRommUserId()
@@ -189,11 +190,13 @@ class SaveSyncConflictResolver @Inject constructor(
     }
 
     private suspend fun findLocalSavePath(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?
     ): String? {
-        val game = gameDao.getById(gameId) ?: return null
+        val file = versionFiles.resolve(version) ?: return null
+        val game = file.game
+        val gameId = game.id
         val resolvedEmulatorId = if (emulatorId == "default" || emulatorId.isBlank()) {
             apiClient.get().resolveEmulatorForGame(game) ?: return null
         } else emulatorId
@@ -203,7 +206,7 @@ class SaveSyncConflictResolver @Inject constructor(
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, SaveVersionKeys.MAIN_FILE, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, version.romFileId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
@@ -214,28 +217,29 @@ class SaveSyncConflictResolver @Inject constructor(
             Logger.debug(TAG, "[SaveSync] findLocalSavePath gameId=$gameId | Cached path stale on disk, re-discovering")
         }
 
-        return savePathResolver.discoverSavePath(VersionFile.ofMain(game), resolvedEmulatorId, coreName, emulatorPackage)
+        return savePathResolver.discoverSavePath(file, resolvedEmulatorId, coreName, emulatorPackage)
     }
 
 
     suspend fun analyzeChannel(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?
     ): SyncAnalysis = withContext(Dispatchers.IO) {
+        val (gameId, romFileId) = version
         val client = apiClient.get()
-        if (client.getApi() == null) {
+        if (client.getApi() == null || !versionFiles.olderEndpointsCarry(version)) {
             return@withContext SyncAnalysis.NoConnection
         }
 
-        val game = gameDao.getById(gameId) ?: return@withContext SyncAnalysis.NoLocalSave
+        val game = versionFiles.resolve(version)?.game ?: return@withContext SyncAnalysis.NoLocalSave
         val rommId = game.rommId ?: return@withContext SyncAnalysis.NoConnection
 
-        val localPath = findLocalSavePath(gameId, emulatorId, channelName)
+        val localPath = findLocalSavePath(version, emulatorId, channelName)
         val localFile = localPath?.let { File(it) }?.takeIf { it.exists() }
 
         val serverSaves = try {
-            client.checkSavesForGame(gameId, rommId)
+            client.checkSavesForGame(version, rommId)
                 .filterNot { SaveSyncApiClient.isStateShapedSave(it) }
         } catch (e: Exception) {
             Logger.debug(TAG, "[SaveSync] analyzeChannel gameId=$gameId | server check failed: ${e.message}")
@@ -272,10 +276,10 @@ class SaveSyncConflictResolver @Inject constructor(
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, SaveVersionKeys.MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, romFileId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
-        val localHash = saveCacheManager.get().calculateLocalSaveHash(localPath, gameId, emulatorId)
+        val localHash = saveCacheManager.get().calculateLocalSaveHash(localPath, version, emulatorId)
         val localMatchesAnchor = syncEntity?.localContentHash != null
             && localHash != null
             && localHash == syncEntity.localContentHash

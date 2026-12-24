@@ -146,6 +146,32 @@ class VersionFileResolverTest {
     }
 
     @Test
+    fun `the downloaded versions are the files on the device, the main one first`() = runTest {
+        assertEquals(
+            listOf(SaveVersionKeys.mainOf(GAME_ID), SaveVersion(GAME_ID, FR_FILE)),
+            resolver.downloadedVersions(GAME_ID).map { it.version }
+        )
+
+        usRom.delete()
+        assertEquals(listOf(SaveVersion(GAME_ID, FR_FILE)), resolver.downloadedVersions(GAME_ID).map { it.version })
+    }
+
+    @Test
+    fun `only the main file goes through RomM's older save endpoints`() = runTest {
+        assertTrue(resolver.olderEndpointsCarry(SaveVersionKeys.mainOf(GAME_ID)))
+        assertTrue(resolver.olderEndpointsCarry(SaveVersion(GAME_ID, US_FILE)))
+        assertFalse(resolver.olderEndpointsCarry(SaveVersion(GAME_ID, FR_FILE)))
+        assertFalse(resolver.olderEndpointsCarry(SaveVersion(GAME_ID, -FR_ROW)))
+    }
+
+    @Test
+    fun `cached saves and states of the main file keep their folder and other versions get one below it`() = runTest {
+        assertEquals("$GAME_ID", resolver.cacheFolderOf(SaveVersionKeys.mainOf(GAME_ID)))
+        assertEquals("$GAME_ID", resolver.cacheFolderOf(SaveVersion(GAME_ID, US_FILE)))
+        assertEquals("$GAME_ID/variants/$FR_FILE", resolver.cacheFolderOf(SaveVersion(GAME_ID, FR_FILE)))
+    }
+
+    @Test
     fun `only another version gets a folder of its own`() {
         val saves = File("/libretro/saves")
 

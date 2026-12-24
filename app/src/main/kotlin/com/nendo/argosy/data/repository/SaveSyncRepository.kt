@@ -12,13 +12,14 @@ import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.NegotiateInventory
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.strategy.NegotiatorSaveSyncStrategy
 import com.nendo.argosy.data.sync.strategy.ReconcileAction
 import com.nendo.argosy.data.sync.strategy.SaveSyncStrategySelector
 import com.nendo.argosy.data.sync.SyncQueueState
 import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.domain.model.SaveSlotClassifier
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
@@ -63,6 +64,11 @@ sealed class SaveSyncResult {
     data class Error(val message: String) : SaveSyncResult()
     data object NoSaveFound : SaveSyncResult()
     data object NotConfigured : SaveSyncResult()
+
+    /**
+     * The save is cached here and marked unsent, on a server that has no place for its version.
+     */
+    data object KeptOnDevice : SaveSyncResult()
 }
 
 sealed class PreLaunchSyncResult {
@@ -134,7 +140,8 @@ class SaveSyncRepository @Inject constructor(
     private val saveRecoveryGate: com.nendo.argosy.data.sync.SaveRecoveryGate,
     private val snapshotRouter: dagger.Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
     private val liveSavePath: LiveSavePath,
-    private val stuckUploadRepair: dagger.Lazy<com.nendo.argosy.data.sync.StuckUploadRepair>
+    private val stuckUploadRepair: dagger.Lazy<com.nendo.argosy.data.sync.StuckUploadRepair>,
+    private val versionFiles: VersionFileResolver
 ) {
     private val PRE_LAUNCH_TAG = "SaveSyncRepository"
     val syncQueueState: StateFlow<SyncQueueState> = entityManager.syncQueueState
@@ -172,7 +179,7 @@ class SaveSyncRepository @Inject constructor(
     fun observeSaveCountsByDevice(ownerUserId: Long?): Flow<List<SaveCountByDevice>> =
         saveSyncDao.observeSaveCountsByDevice(ownerUserId)
 
-    suspend fun clearDirtyFlags(gameId: Long) = entityManager.clearDirtyFlags(gameId)
+    suspend fun clearDirtyFlags(version: SaveVersion) = entityManager.clearDirtyFlags(version)
 
     suspend fun discoverSavePathChecked(
         file: VersionFile,
@@ -223,15 +230,16 @@ class SaveSyncRepository @Inject constructor(
     suspend fun rekeySaveSyncToLocalEmulators(): Int =
         apiClient.rekeySaveSyncToLocalEmulators()
 
-    suspend fun getSyncStatus(gameId: Long, emulatorId: String): SaveSyncEntity? =
-        entityManager.getSyncStatus(gameId, emulatorId)
+    suspend fun getSyncStatus(version: SaveVersion, emulatorId: String): SaveSyncEntity? =
+        entityManager.getSyncStatus(version, emulatorId)
 
-    suspend fun getSaveRowsForGame(gameId: Long): List<SaveSyncEntity> = withContext(Dispatchers.IO) {
-        saveSyncDao.getByGame(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId())
+    suspend fun getSaveRowsForGame(version: SaveVersion): List<SaveSyncEntity> = withContext(Dispatchers.IO) {
+        saveSyncDao.getByGame(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId())
     }
 
-    suspend fun observeSaveRowsForGame(gameId: Long): Flow<List<SaveSyncEntity>> =
-        saveSyncDao.observeByGame(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId()).distinctUntilChanged()
+    suspend fun observeSaveRowsForGame(version: SaveVersion): Flow<List<SaveSyncEntity>> =
+        saveSyncDao.observeByGame(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId())
+            .distinctUntilChanged()
 
     suspend fun checkForAllServerUpdates(): List<SaveSyncEntity> =
         apiClient.checkForAllServerUpdates()
@@ -239,8 +247,8 @@ class SaveSyncRepository @Inject constructor(
     suspend fun checkForServerUpdates(platformId: Long): List<SaveSyncEntity> =
         apiClient.checkForServerUpdates(platformId)
 
-    suspend fun checkSavesForGame(gameId: Long, rommId: Long): List<RomMSave> {
-        val saves = apiClient.checkSavesForGame(gameId, rommId)
+    suspend fun checkSavesForGame(version: SaveVersion, rommId: Long): List<RomMSave> {
+        val saves = apiClient.checkSavesForGame(version, rommId)
         val api = apiClient.getApi()
         if (api != null && saves.any { it.slot?.startsWith("state_") == true }) {
             stateCacheManager.migrateStatesFromSaves(rommId, api, saves)
@@ -251,35 +259,35 @@ class SaveSyncRepository @Inject constructor(
     private val uploadMutexes = ConcurrentHashMap<Pair<Long, String?>, Mutex>()
 
     suspend fun uploadSave(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String? = null,
         forceOverwrite: Boolean = false,
         isHardcore: Boolean = false,
         uploadedCacheId: Long? = null
-    ): SaveSyncResult = uploadMutexes.computeIfAbsent(gameId to channelName) { Mutex() }.withLock {
-        apiClient.uploadSave(gameId, emulatorId, channelName, forceOverwrite, isHardcore, uploadedCacheId)
+    ): SaveSyncResult = uploadMutexes.computeIfAbsent(version.gameId to channelName) { Mutex() }.withLock {
+        apiClient.uploadSave(version, emulatorId, channelName, forceOverwrite, isHardcore, uploadedCacheId)
     }
 
     /**
-     * Sends a game's states to its channel when no save goes with them. Null on a server without
+     * Sends a version's states to its channel when no save goes with them. Null on a server without
      * snapshots, where states upload on their own.
      */
     suspend fun uploadStates(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         isHardcore: Boolean
-    ): SaveSyncResult? = uploadMutexes.computeIfAbsent(gameId to channelName) { Mutex() }.withLock {
-        snapshotRouter.get().uploadStates(gameId, emulatorId, channelName, isHardcore)
+    ): SaveSyncResult? = uploadMutexes.computeIfAbsent(version.gameId to channelName) { Mutex() }.withLock {
+        snapshotRouter.get().uploadStates(version, emulatorId, channelName, isHardcore)
     }
 
-    suspend fun approveHardcoreDowngrade(gameId: Long, emulatorId: String, channelName: String?): SaveSyncResult =
-        snapshotRouter.get().approveHardcoreDowngrade(gameId, emulatorId, channelName)
+    suspend fun approveHardcoreDowngrade(version: SaveVersion, emulatorId: String, channelName: String?): SaveSyncResult =
+        snapshotRouter.get().approveHardcoreDowngrade(version, emulatorId, channelName)
             ?: SaveSyncResult.NotConfigured
 
     suspend fun uploadCacheEntry(
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         channelName: String,
@@ -291,51 +299,51 @@ class SaveSyncRepository @Inject constructor(
         approveHardcoreDowngrade: Boolean = false
     ): SaveSyncResult =
         apiClient.uploadCacheEntry(
-            gameId, rommId, emulatorId, channelName, cacheFile, contentHash, overwrite, uploadedCacheId, ownerApi,
+            version, rommId, emulatorId, channelName, cacheFile, contentHash, overwrite, uploadedCacheId, ownerApi,
             approveHardcoreDowngrade
         )
 
     suspend fun downloadSave(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String? = null,
         skipBackup: Boolean = false,
         knownServerSaveId: Long? = null,
         placeOutsideChannel: Boolean = false
     ): SaveSyncResult =
-        apiClient.downloadSave(gameId, emulatorId, channelName, skipBackup, knownServerSaveId, placeOutsideChannel)
+        apiClient.downloadSave(version, emulatorId, channelName, skipBackup, knownServerSaveId, placeOutsideChannel)
 
-    suspend fun downloadToCache(serverSaveId: Long, gameId: Long, channelName: String?): Long? =
-        apiClient.downloadToCache(serverSaveId, gameId, channelName)
+    suspend fun downloadToCache(serverSaveId: Long, version: SaveVersion, channelName: String?): Long? =
+        apiClient.downloadToCache(serverSaveId, version, channelName)
 
     suspend fun downloadSaveAsChannel(
-        gameId: Long,
+        version: SaveVersion,
         serverSaveId: Long,
         channelName: String,
         emulatorId: String?,
         skipDeviceId: Boolean = false
-    ): Boolean = apiClient.downloadSaveAsChannel(gameId, serverSaveId, channelName, emulatorId, skipDeviceId)
+    ): Boolean = apiClient.downloadSaveAsChannel(version, serverSaveId, channelName, emulatorId, skipDeviceId)
 
     /**
-     * Pulls one server save into the cache. [activate] true makes it the game's active save, as an
-     * explicit restore intends; false files it as history only.
+     * Pulls one server save into the cache. [activate] true makes it the version's active save, as
+     * an explicit restore intends; false files it as history only.
      */
     suspend fun downloadAndCacheSave(
         serverSaveId: Long,
-        gameId: Long,
+        version: SaveVersion,
         channelName: String?,
         activate: Boolean
-    ): Boolean = apiClient.downloadAndCacheSave(serverSaveId, gameId, channelName, activate)
+    ): Boolean = apiClient.downloadAndCacheSave(serverSaveId, version, channelName, activate)
 
     suspend fun queueUpload(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         localPath: String,
         channelName: String? = null
-    ) = orchestrator.queueUpload(gameId, emulatorId, localPath, channelName)
+    ) = orchestrator.queueUpload(version, emulatorId, localPath, channelName)
 
-    suspend fun markUploadPending(gameId: Long, emulatorId: String, channelName: String?) =
-        orchestrator.markUploadPending(gameId, emulatorId, channelName)
+    suspend fun markUploadPending(version: SaveVersion, emulatorId: String, channelName: String?) =
+        orchestrator.markUploadPending(version, emulatorId, channelName)
 
     suspend fun scanAndQueueLocalChanges(secureSaves: Boolean): Int = orchestrator.scanAndQueueLocalChanges(secureSaves)
 
@@ -346,23 +354,23 @@ class SaveSyncRepository @Inject constructor(
     suspend fun forceSaveCheck(): SaveSyncOrchestrator.ForceSaveCheckResult = orchestrator.forceSaveCheck()
 
     suspend fun updateSyncEntity(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         localPath: String?,
         localUpdatedAt: Instant?
-    ) = entityManager.updateSyncEntity(gameId, emulatorId, localPath, localUpdatedAt)
+    ) = entityManager.updateSyncEntity(version, emulatorId, localPath, localUpdatedAt)
 
     suspend fun createOrUpdateSyncEntity(
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         localPath: String?,
         localUpdatedAt: Instant?,
         channelName: String? = null
-    ): SaveSyncEntity = entityManager.createOrUpdateSyncEntity(gameId, rommId, emulatorId, localPath, localUpdatedAt, channelName)
+    ): SaveSyncEntity = entityManager.createOrUpdateSyncEntity(version, rommId, emulatorId, localPath, localUpdatedAt, channelName)
 
     suspend fun markRestored(
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         channelName: String?,
@@ -370,34 +378,35 @@ class SaveSyncRepository @Inject constructor(
         rommSaveId: Long?,
         serverTimestamp: Instant?,
         contentHash: String? = null
-    ) = entityManager.markRestored(gameId, rommId, emulatorId, channelName, localPath, rommSaveId, serverTimestamp, contentHash)
+    ) = entityManager.markRestored(version, rommId, emulatorId, channelName, localPath, rommSaveId, serverTimestamp, contentHash)
 
     /**
      * The server-free half of pre-launch: waits for save recovery, then holds the disk against the
      * active version exactly as [preLaunchSyncForGame] does, so running both is idempotent.
      */
     suspend fun checkDiskBeforeLaunch(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         secureSaves: Boolean
     ): SaveSyncOrchestrator.DiskCheck = withContext(Dispatchers.IO) {
         snapshotRouter.get().settleSaves()
-        val syncChannel = snapshotRouter.get().launchChannel(gameId, channelName)
+        val syncChannel = snapshotRouter.get().launchChannel(version, channelName)
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         saveRecoveryGate.awaitSettled()
-        orchestrator.checkDiskAgainstActive(gameId, emulatorId, syncChannel, secureSaves, ownerUserId)
+        orchestrator.checkDiskAgainstActive(version, emulatorId, syncChannel, secureSaves, ownerUserId)
     }
 
     suspend fun preLaunchSyncForGame(
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         channelName: String?,
         secureSaves: Boolean
     ): PreLaunchSyncResult = withContext(Dispatchers.IO) {
+        val (gameId, romFileId) = version
         snapshotRouter.get().settleSaves()
-        val syncChannel = snapshotRouter.get().launchChannel(gameId, channelName)
+        val syncChannel = snapshotRouter.get().launchChannel(version, channelName)
         val myDeviceId = apiClient.getDeviceId() ?: run {
             Logger.debug(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | No deviceId (pre-4.7 server or sync disabled) | decision=NoConnection")
             return@withContext PreLaunchSyncResult.NoConnection
@@ -406,7 +415,7 @@ class SaveSyncRepository @Inject constructor(
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         saveRecoveryGate.awaitSettled()
-        val disk = orchestrator.checkDiskAgainstActive(gameId, emulatorId, syncChannel, secureSaves, ownerUserId)
+        val disk = orchestrator.checkDiskAgainstActive(version, emulatorId, syncChannel, secureSaves, ownerUserId)
         Logger.debug(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId channel=$effectiveChannel | disk=${disk::class.simpleName}")
         if (disk is SaveSyncOrchestrator.DiskCheck.Unreadable) {
             Logger.debug(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | save folder unreadable; skipping sync decision | decision=LocalIsNewer")
@@ -414,7 +423,7 @@ class SaveSyncRepository @Inject constructor(
         }
 
         val existing = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, SaveVersionKeys.MAIN_FILE,
+            gameId, romFileId,
             emulatorId,
             effectiveChannel,
             ownerUserId
@@ -441,20 +450,24 @@ class SaveSyncRepository @Inject constructor(
             return@withContext PreLaunchSyncResult.LocalIsNewer
         }
 
-        snapshotRouter.get().preLaunch(gameId, emulatorId, syncChannel)?.let { decision ->
+        snapshotRouter.get().preLaunch(version, emulatorId, syncChannel)?.let { decision ->
             Logger.debug(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | snapshot sync | decision=${decision::class.simpleName}")
             return@withContext decision
         }
+        if (!versionFiles.olderEndpointsCarry(version)) {
+            Logger.debug(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | the server has nothing for $version | decision=NoServerSave")
+            return@withContext PreLaunchSyncResult.NoServerSave
+        }
 
-        apiClient.flushPendingDeviceSync(gameId)
+        apiClient.flushPendingDeviceSync(version)
 
         val negotiator = strategySelector.current() as? NegotiatorSaveSyncStrategy
         if (negotiator != null) {
-            return@withContext negotiatePreLaunch(negotiator, gameId, rommId, emulatorId, effectiveChannel, secureSaves, existing, livePath)
+            return@withContext negotiatePreLaunch(negotiator, version, rommId, emulatorId, effectiveChannel, secureSaves, existing, livePath)
         }
 
         val serverSaves = try {
-            apiClient.checkSavesForGame(gameId, rommId)
+            apiClient.checkSavesForGame(version, rommId)
                 .filterNot { SaveSyncApiClient.isStateShapedSave(it) }
         } catch (e: Exception) {
             Logger.warn(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | checkSavesForGame failed; decision=NoConnection", e)
@@ -465,7 +478,7 @@ class SaveSyncRepository @Inject constructor(
             .filter { save -> save.slot != null && SaveSyncApiClient.equalsNormalized(save.slot, effectiveChannel) }
             .maxByOrNull { SaveSyncApiClient.parseTimestamp(it.updatedAt) }
         val localDirty = SaveSlotClassifier.storedChannelsFor(effectiveChannel)
-            .any { stored -> saveCacheDao.hasNeedingRemoteSync(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId, stored) }
+            .any { stored -> saveCacheDao.hasNeedingRemoteSync(gameId, romFileId, ownerUserId, stored) }
 
         if (active == null) {
             val decision = if (localDirty) PreLaunchSyncResult.LocalIsNewer else PreLaunchSyncResult.NoServerSave
@@ -501,7 +514,7 @@ class SaveSyncRepository @Inject constructor(
 
     private suspend fun negotiatePreLaunch(
         negotiator: NegotiatorSaveSyncStrategy,
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         slot: String,
@@ -509,6 +522,7 @@ class SaveSyncRepository @Inject constructor(
         existing: SaveSyncEntity?,
         livePath: String?
     ): PreLaunchSyncResult {
+        val gameId = version.gameId
         val inventory = negotiateInventory.build(secureSaves, gameId)
         val plan = negotiator.planForGame(inventory, rommId) ?: run {
             Logger.debug(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId slot=$slot | negotiate unavailable | decision=NoConnection")
@@ -535,7 +549,7 @@ class SaveSyncRepository @Inject constructor(
                 serverSaveId = op.saveId
             )
             ReconcileAction.UPLOAD -> {
-                livePath?.let { orchestrator.queueUpload(gameId, emulatorId, it, slot) }
+                livePath?.let { orchestrator.queueUpload(version, emulatorId, it, slot) }
                 PreLaunchSyncResult.LocalIsNewer
             }
             ReconcileAction.NO_OP, null -> PreLaunchSyncResult.LocalIsNewer
@@ -544,113 +558,124 @@ class SaveSyncRepository @Inject constructor(
         return decision
     }
 
-    suspend fun markUserSelectedRestorePoint(gameId: Long, emulatorId: String, channelName: String?) =
-        entityManager.markUserSelectedRestorePoint(gameId, emulatorId, channelName)
+    suspend fun markUserSelectedRestorePoint(version: SaveVersion, emulatorId: String, channelName: String?) =
+        entityManager.markUserSelectedRestorePoint(version, emulatorId, channelName)
 
-    suspend fun clearUserSelectedRestorePointForGame(gameId: Long) =
-        entityManager.clearUserSelectedRestorePointForGame(gameId)
+    suspend fun clearUserSelectedRestorePointForGame(version: SaveVersion) =
+        entityManager.clearUserSelectedRestorePointForGame(version)
 
     suspend fun checkForConflict(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?
-    ): ConflictInfo? = conflictResolver.checkForConflict(gameId, emulatorId, channelName)
+    ): ConflictInfo? = conflictResolver.checkForConflict(version, emulatorId, channelName)
 
 
     suspend fun analyzeChannel(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?
-    ): SyncAnalysis = conflictResolver.analyzeChannel(gameId, emulatorId, channelName)
+    ): SyncAnalysis = conflictResolver.analyzeChannel(version, emulatorId, channelName)
 
+    /**
+     * Brings one channel in step at the player's request. A version that is not the main file goes
+     * through its snapshot channel, or is left alone on a server without snapshots.
+     */
     suspend fun forceSyncChannel(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?
     ): ForceSyncResult = withContext(Dispatchers.IO) {
-        when (val analysis = conflictResolver.analyzeChannel(gameId, emulatorId, channelName)) {
+        if (!versionFiles.olderEndpointsCarry(version)) {
+            return@withContext uploadAndMap(version, emulatorId, channelName, forceOverwrite = false)
+        }
+        when (val analysis = conflictResolver.analyzeChannel(version, emulatorId, channelName)) {
             SyncAnalysis.NoConnection -> ForceSyncResult.Error("Not connected to RomM")
             SyncAnalysis.NoLocalSave,
             SyncAnalysis.NoServerSave -> ForceSyncResult.Error("Nothing to sync")
             SyncAnalysis.InSync -> ForceSyncResult.AlreadyInSync
-            is SyncAnalysis.LocalNewer -> uploadAndMap(gameId, emulatorId, channelName, forceOverwrite = true)
-            is SyncAnalysis.ServerNewer -> downloadAndMap(gameId, emulatorId, analysis.channelName, analysis.serverSaveId)
-            is SyncAnalysis.Conflict -> resolveConflictAndApply(analysis.info, emulatorId)
+            is SyncAnalysis.LocalNewer -> uploadAndMap(version, emulatorId, channelName, forceOverwrite = true)
+            is SyncAnalysis.ServerNewer -> downloadAndMap(version, emulatorId, analysis.channelName, analysis.serverSaveId)
+            is SyncAnalysis.Conflict -> resolveConflictAndApply(version, analysis.info, emulatorId)
         }
     }
 
     private suspend fun uploadAndMap(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         forceOverwrite: Boolean
-    ): ForceSyncResult = when (val result = apiClient.uploadSave(gameId, emulatorId, channelName, forceOverwrite)) {
+    ): ForceSyncResult = when (val result = apiClient.uploadSave(version, emulatorId, channelName, forceOverwrite)) {
         is SaveSyncResult.Success -> ForceSyncResult.Uploaded(result.rommSaveId)
         is SaveSyncResult.Conflict -> ForceSyncResult.Error("Server changed during sync - try again")
         is SaveSyncResult.Error -> ForceSyncResult.Error(result.message)
         is SaveSyncResult.NeedsHardcoreResolution -> ForceSyncResult.Error("Hardcore save requires resolution")
         SaveSyncResult.NoSaveFound -> ForceSyncResult.Error("No local save to upload")
         SaveSyncResult.NotConfigured -> ForceSyncResult.Error("Save sync not configured")
+        SaveSyncResult.KeptOnDevice -> ForceSyncResult.SkippedByUser
     }
 
     private suspend fun downloadAndMap(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         knownServerSaveId: Long? = null
-    ): ForceSyncResult = when (val result = apiClient.downloadSave(gameId, emulatorId, channelName, knownServerSaveId = knownServerSaveId)) {
+    ): ForceSyncResult = when (val result = apiClient.downloadSave(version, emulatorId, channelName, knownServerSaveId = knownServerSaveId)) {
         is SaveSyncResult.Success -> ForceSyncResult.Downloaded(channelName)
         is SaveSyncResult.NeedsHardcoreResolution -> ForceSyncResult.Error("Hardcore save requires resolution")
         is SaveSyncResult.Error -> ForceSyncResult.Error(result.message)
         is SaveSyncResult.Conflict -> ForceSyncResult.Error("Conflict during download")
         SaveSyncResult.NoSaveFound -> ForceSyncResult.Error("Nothing to download")
         SaveSyncResult.NotConfigured -> ForceSyncResult.Error("Save sync not configured")
+        SaveSyncResult.KeptOnDevice -> ForceSyncResult.SkippedByUser
     }
 
     private suspend fun resolveConflictAndApply(
+        version: SaveVersion,
         info: ConflictInfo,
         emulatorId: String
     ): ForceSyncResult {
         syncQueueManager.addConflict(info)
         return when (syncQueueManager.awaitResolution(info.gameId)) {
-            ConflictResolution.KEEP_LOCAL -> uploadAndMap(info.gameId, emulatorId, info.channelName, forceOverwrite = true)
-            ConflictResolution.KEEP_SERVER -> downloadAndMap(info.gameId, emulatorId, info.channelName, info.serverSaveId)
+            ConflictResolution.KEEP_LOCAL -> uploadAndMap(version, emulatorId, info.channelName, forceOverwrite = true)
+            ConflictResolution.KEEP_SERVER -> downloadAndMap(version, emulatorId, info.channelName, info.serverSaveId)
             ConflictResolution.SKIP -> ForceSyncResult.SkippedByUser
         }
     }
 
     suspend fun resolveHardcoreConflict(
+        version: SaveVersion,
         resolution: SaveSyncResult.NeedsHardcoreResolution,
         choice: HardcoreResolutionChoice
-    ): SaveSyncResult = conflictResolver.resolveHardcoreConflict(resolution, choice)
+    ): SaveSyncResult = conflictResolver.resolveHardcoreConflict(version, resolution, choice)
 
-    suspend fun syncSavesForNewDownload(gameId: Long, rommId: Long, emulatorId: String) =
-        orchestrator.syncSavesForNewDownload(gameId, rommId, emulatorId)
+    suspend fun syncSavesForNewDownload(version: SaveVersion, rommId: Long, emulatorId: String) =
+        orchestrator.syncSavesForNewDownload(version, rommId, emulatorId)
 
-    suspend fun clearSaveAtPath(targetPath: String, gameId: Long?, emulatorId: String?): Boolean =
-        apiClient.clearSaveAtPath(targetPath, gameId, emulatorId)
+    suspend fun clearSaveAtPath(targetPath: String, version: SaveVersion?, emulatorId: String?): Boolean =
+        apiClient.clearSaveAtPath(targetPath, version, emulatorId)
 
     suspend fun clearSavesForTitle(
         targetPath: String,
         platformSlug: String,
         titleId: String?,
-        gameId: Long?,
+        version: SaveVersion?,
         emulatorId: String?
-    ): Boolean = apiClient.clearSavesForTitle(targetPath, platformSlug, titleId, gameId, emulatorId)
+    ): Boolean = apiClient.clearSavesForTitle(targetPath, platformSlug, titleId, version, emulatorId)
 
     suspend fun clearSavesBeforeRestore(
         targetPath: String,
         platformSlug: String,
         titleId: String?,
         archiveRoots: Set<String>?,
-        gameId: Long?,
+        version: SaveVersion?,
         emulatorId: String?
-    ): Boolean = apiClient.clearSavesBeforeRestore(targetPath, platformSlug, titleId, archiveRoots, gameId, emulatorId)
+    ): Boolean = apiClient.clearSavesBeforeRestore(targetPath, platformSlug, titleId, archiveRoots, version, emulatorId)
 
-    suspend fun flushPendingDeviceSync(gameId: Long) =
-        apiClient.flushPendingDeviceSync(gameId)
+    suspend fun flushPendingDeviceSync(version: SaveVersion) =
+        apiClient.flushPendingDeviceSync(version)
 
-    suspend fun confirmOrQueueDeviceSync(gameId: Long, saveId: Long) =
-        apiClient.confirmOrQueueDeviceSync(gameId, saveId)
+    suspend fun confirmOrQueueDeviceSync(version: SaveVersion, saveId: Long) =
+        apiClient.confirmOrQueueDeviceSync(version, saveId)
 }
 

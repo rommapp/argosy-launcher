@@ -22,7 +22,18 @@ import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveHash
+import com.nendo.argosy.data.sync.fixtures.checkSavesForGame
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.downloadToCache
+import com.nendo.argosy.data.sync.fixtures.getActiveChannel
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.markUploadPending
+import com.nendo.argosy.data.sync.fixtures.probeLocalSave
+import com.nendo.argosy.data.sync.fixtures.refreshCacheFromSystem
 import com.nendo.argosy.data.sync.fixtures.saveWithin
+import com.nendo.argosy.data.sync.fixtures.syncSavesForNewDownload
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -113,6 +124,7 @@ class SaveSyncOrchestratorTest {
             serverSaveGate = ServerSaveGate(activeSaveRepository, saveSyncDao, syncPreferencesRepository),
             pendingSyncQueueDao = pendingSyncQueueDao,
             gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             emulatorResolver = emulatorResolver,
             savePathResolver = savePathResolver,
             syncPreferencesRepository = syncPreferencesRepository,

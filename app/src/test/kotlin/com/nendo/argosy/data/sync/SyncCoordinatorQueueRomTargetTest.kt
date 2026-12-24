@@ -19,6 +19,7 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.repository.ScreenshotUploader
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.fixtures.uploadCacheEntry
 import com.squareup.moshi.Moshi
 import io.mockk.coEvery
 import io.mockk.coVerify

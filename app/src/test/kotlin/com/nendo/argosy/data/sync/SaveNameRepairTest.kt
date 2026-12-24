@@ -17,6 +17,11 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileInfo
+import com.nendo.argosy.data.sync.fixtures.activateCache
+import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
+import com.nendo.argosy.data.sync.fixtures.getActiveChannel
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
+import com.nendo.argosy.data.sync.fixtures.protectBeforeOverwrite
 import com.nendo.sigil.SigilSaveMember
 import com.nendo.sigil.SigilSaveUnit
 import io.mockk.coEvery
@@ -288,6 +293,30 @@ class SaveNameRepairTest {
 
         assertFalse(File(saves, "Zelda (USA).srm").exists())
         assertEquals(emptySet<Long>(), settled)
+    }
+
+    @Test
+    fun `the saves of the game's other versions keep their names and bytes`() = runBlocking {
+        val variants = File(saves, "variants/62").apply { mkdirs() }
+        File(variants, "Zelda.srm").writeBytes(byteArrayOf(7))
+        File(variants, "Zelda (Japan).srm").writeBytes(byteArrayOf(8))
+        save("Zelda.srm", 1)
+        save("Zelda (USA).srm", 2)
+
+        repair.repair(GAME)
+
+        assertEquals(setOf("Zelda.srm", "Zelda (Japan).srm"), variants.list()!!.toSet())
+        assertArrayEquals(byteArrayOf(7), File(variants, "Zelda.srm").readBytes())
+        assertArrayEquals(byteArrayOf(8), File(variants, "Zelda (Japan).srm").readBytes())
+        coVerify(exactly = 0) {
+            cache.cacheCurrentSave(
+                match { it.romFileId != SaveVersionKeys.MAIN_FILE },
+                any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()
+            )
+        }
+        coVerify(exactly = 0) { active.activateCache(match { it.romFileId != SaveVersionKeys.MAIN_FILE }, any()) }
+        io.mockk.verify(exactly = 0) { fal.copyFile(match { "variants" in it }, any()) }
+        io.mockk.verify(exactly = 0) { fal.copyFile(any(), match { "variants" in it }) }
     }
 
     private fun save(name: String, value: Byte) = File(saves, name).writeBytes(byteArrayOf(value))

@@ -10,6 +10,7 @@ import com.nendo.argosy.data.steam.cloud.SteamCloudArchiveResult
 import com.nendo.argosy.data.steam.cloud.SteamCloudChangeNumberResult
 import com.nendo.argosy.data.steam.cloud.SteamCloudFailure
 import com.nendo.argosy.data.steam.cloud.SteamCloudReader
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +98,7 @@ class SteamSaveBackupService @Inject constructor(
                 }
             }
             val cacheId = when (val cached = saveCacheManager.cacheArchive(
-                gameId, SteamSaveBackupUploader.STEAM_CLOUD_EMULATOR, archive, archiveName(appId)
+                SaveVersionKeys.mainOf(gameId), SteamSaveBackupUploader.STEAM_CLOUD_EMULATOR, archive, archiveName(appId)
             )) {
                 is SaveCacheManager.CacheResult.Created -> cached.cacheId
                 is SaveCacheManager.CacheResult.Duplicate -> cached.cacheId

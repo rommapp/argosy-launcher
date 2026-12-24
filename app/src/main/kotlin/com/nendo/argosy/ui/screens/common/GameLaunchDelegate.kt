@@ -151,9 +151,10 @@ class GameLaunchDelegate @Inject constructor(
      * [LaunchMode.RESUME_HARDCORE] decision.
      */
     private suspend fun isActiveSaveHardcore(gameId: Long): Boolean {
-        val activeRow = activeSaveRepository.getActiveRow(gameId) ?: return false
+        val version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId)
+        val activeRow = activeSaveRepository.getActiveRow(version) ?: return false
         return getUnifiedSavesUseCase.resolveActive(
-            gameId = gameId,
+            version = version,
             activeChannel = activeRow.channelName,
             activeSaveTimestamp = activeRow.cachedAt.toEpochMilli(),
             includeServer = com.nendo.argosy.util.NetworkUtils.isOnline(application)
@@ -533,7 +534,7 @@ class GameLaunchDelegate @Inject constructor(
 
                 answers.forEach { answer ->
                     android.util.Log.d("GameLaunchDelegate", "Save conflict answered: $answer")
-                    resolveLaunchSaveConflict(gameId, emulatorId, answer)
+                    resolveLaunchSaveConflict(com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId), emulatorId, answer)
                 }
 
                 if (ticket.isCancelled) {

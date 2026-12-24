@@ -12,6 +12,14 @@ import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
+import com.nendo.argosy.data.sync.fixtures.activateCache
+import com.nendo.argosy.data.sync.fixtures.cacheAsRollback
+import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
+import com.nendo.argosy.data.sync.fixtures.getLatestHardcoreSave
+import com.nendo.argosy.data.sync.fixtures.getMostRecentInChannel
+import com.nendo.argosy.data.sync.fixtures.getMostRecentSave
+import com.nendo.argosy.data.sync.fixtures.probeLocalSave
 import com.nendo.argosy.data.sync.platform.SigilRestore
 import com.swordfish.libretrodroid.GLRetroView
 import io.mockk.coEvery

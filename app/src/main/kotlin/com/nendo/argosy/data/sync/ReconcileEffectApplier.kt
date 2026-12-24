@@ -75,7 +75,7 @@ class ReconcileEffectApplier @Inject constructor(
         }
         val livePath = game?.let { liveSavePath.currentLocalSavePath(existing, it) }
         val clientHash = if (existing != null && livePath != null) {
-            saveCacheManager.get().calculateLocalSaveHash(livePath, existing.gameId, existing.emulatorId)
+            saveCacheManager.get().calculateLocalSaveHash(livePath, existing.version, existing.emulatorId)
         } else {
             null
         }
@@ -151,7 +151,7 @@ class ReconcileEffectApplier @Inject constructor(
         val pinnedCacheId = if (slot == SaveSyncApiClient.AUTOSAVE_SLOT_NAME) {
             null
         } else {
-            saveCacheManager.get().getCachesForGameOnce(game.id, ownerUserId)
+            saveCacheManager.get().getCachesForGameOnce(SaveVersionKeys.mainOf(game.id), ownerUserId)
                 .filterNot { it.isRollback }
                 .filter { SaveSyncApiClient.syncKeyOf(it.channelName) == slot }
                 .maxByOrNull { it.cachedAt }
@@ -202,7 +202,11 @@ class ReconcileEffectApplier @Inject constructor(
         }
         val serverTime = op.serverUpdatedAt?.let { parseInstantOrNull(it) }
         val knownServerTime = serverTime ?: existing?.serverUpdatedAt
-        val hold = if (overridesOpenDecision) null else serverSaveGate.holdFor(game.id, game.localPath, op.slot, knownServerTime)
+        val hold = if (overridesOpenDecision) {
+            null
+        } else {
+            serverSaveGate.holdFor(SaveVersionKeys.mainOf(game.id), game.localPath, op.slot, knownServerTime)
+        }
         if (hold is com.nendo.argosy.data.repository.ServerSaveHold.Superseded) {
             Logger.debug(TAG, "applyPlan DOWNLOAD: gameId=${game.id} slot=${op.slot} superseded locally: ${hold.reason}")
             if (existing?.syncStatus == SaveSyncEntity.STATUS_SERVER_NEWER) {

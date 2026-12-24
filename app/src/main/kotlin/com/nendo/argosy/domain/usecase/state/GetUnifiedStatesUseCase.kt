@@ -5,14 +5,14 @@ import com.nendo.argosy.data.emulator.CoreVersionExtractor
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.ServerStateLabels
 import com.nendo.argosy.data.emulator.StatePathRegistry
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.remote.romm.RomMState
 import com.nendo.argosy.data.repository.StateCacheManager
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.domain.model.UnifiedStateEntry
 import java.time.Instant
 import kotlinx.coroutines.async
@@ -43,17 +43,18 @@ internal fun supersededServerStates(
 class GetUnifiedStatesUseCase @Inject constructor(
     private val stateCacheManager: StateCacheManager,
     private val saveSyncRepository: SaveSyncRepository,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val coreVersionExtractor: CoreVersionExtractor,
     private val emulatorResolver: EmulatorResolver
 ) {
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String? = null,
         channelName: String? = null,
         currentCoreId: String? = null
     ): List<UnifiedStateEntry> {
-        val game = gameDao.getById(gameId) ?: return emptyList()
+        val gameId = version.gameId
+        val game = versionFiles.resolve(version)?.game ?: return emptyList()
 
         val effectiveEmulatorId = emulatorId
             ?: emulatorResolver.getEmulatorIdForGame(gameId, game.platformId, game.platformSlug)
@@ -63,8 +64,12 @@ class GetUnifiedStatesUseCase @Inject constructor(
         }
         val coreId = currentCoreId ?: coreVersionExtractor.getCoreIdForEmulator(effectiveEmulatorId, game)
 
-        val remoteOnlyStates = syncServerStates(game, effectiveEmulatorId, channelName, coreId)
-        val localStates = stateCacheManager.getStatesForCore(SaveVersionKeys.mainOf(gameId),effectiveEmulatorId, channelName, coreId)
+        val remoteOnlyStates = if (versionFiles.olderEndpointsCarry(version)) {
+            syncServerStates(version, game, effectiveEmulatorId, channelName, coreId)
+        } else {
+            emptyList()
+        }
+        val localStates = stateCacheManager.getStatesForCore(version, effectiveEmulatorId, channelName, coreId)
 
         return buildSlotList(
             localStates = localStates,
@@ -75,6 +80,7 @@ class GetUnifiedStatesUseCase @Inject constructor(
     }
 
     private suspend fun syncServerStates(
+        version: SaveVersion,
         game: GameEntity,
         emulatorId: String,
         channelName: String?,
@@ -83,7 +89,7 @@ class GetUnifiedStatesUseCase @Inject constructor(
         val rommId = game.rommId ?: return emptyList()
         val api = saveSyncRepository.getApi() ?: return emptyList()
 
-        runCatching { saveSyncRepository.checkSavesForGame(game.id, rommId) }
+        runCatching { saveSyncRepository.checkSavesForGame(version, rommId) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
 
         val serverStates = stateCacheManager.checkServerStates(rommId, api)
@@ -102,7 +108,6 @@ class GetUnifiedStatesUseCase @Inject constructor(
         stateCacheManager.pruneStateTombstones(game.id, serverStates.map { it.id })
         val tombstoned = stateCacheManager.getStateTombstones(game.id)
 
-        val version = SaveVersionKeys.mainOf(game.id)
         stateCacheManager.getByGameAndEmulator(version, emulatorId)
             .filter { it.rommSaveId != null && it.rommSaveId in tombstoned }
             .forEach { stateCacheManager.clearServerLink(it.id) }

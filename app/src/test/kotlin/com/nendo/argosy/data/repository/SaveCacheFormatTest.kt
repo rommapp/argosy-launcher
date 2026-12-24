@@ -7,6 +7,8 @@ import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.storage.AndroidDataAccessor
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveBytes
+import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import com.nendo.argosy.data.sync.fixtures.restoreInto
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
@@ -65,6 +67,7 @@ class SaveCacheFormatTest {
             saveSyncDao = mockk(relaxed = true),
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = mockk(relaxed = true),
+            versionFiles = mainVersionFiles(mockk(relaxed = true)),
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = mockk(relaxed = true),
             saveArchiver = archiver,

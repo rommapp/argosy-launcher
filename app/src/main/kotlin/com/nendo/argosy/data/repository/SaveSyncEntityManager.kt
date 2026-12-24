@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.SyncQueueState
@@ -44,25 +45,29 @@ class SaveSyncEntityManager @Inject constructor(
         .flatMapLatest { saveSyncDao.observeSaveCountsByPlatform(it) }
         .map { rows -> rows.associate { it.platformId to it.gameCount } }
 
-    suspend fun clearDirtyFlags(gameId: Long) =
-        saveCacheDao.clearAllDirtyFlags(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId())
+    suspend fun clearDirtyFlags(version: SaveVersion) =
+        saveCacheDao.clearAllDirtyFlags(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId())
 
-    private suspend fun syncRow(gameId: Long, emulatorId: String, channelName: String?, ownerUserId: Long?) =
+    private suspend fun syncRow(version: SaveVersion, emulatorId: String, channelName: String?, ownerUserId: Long?) =
         saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, SaveVersionKeys.MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            version.gameId, version.romFileId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
-    suspend fun getSyncStatus(gameId: Long, emulatorId: String): SaveSyncEntity? =
-        syncRow(gameId, emulatorId, null, syncPreferencesRepository.getRommUserId())
+    private suspend fun newRowFileId(version: SaveVersion): Long =
+        if (version.romFileId != SaveVersionKeys.MAIN_FILE) version.romFileId
+        else SaveVersionKeys.ofMainFile(gameDao.getById(version.gameId))
+
+    suspend fun getSyncStatus(version: SaveVersion, emulatorId: String): SaveSyncEntity? =
+        syncRow(version, emulatorId, null, syncPreferencesRepository.getRommUserId())
 
     suspend fun updateSyncEntity(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         localPath: String?,
         localUpdatedAt: Instant?
     ) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val existing = syncRow(gameId, emulatorId, null, ownerUserId)
+        val existing = syncRow(version, emulatorId, null, ownerUserId)
         if (existing != null) {
             saveSyncDao.upsert(
                 existing.copy(
@@ -74,7 +79,7 @@ class SaveSyncEntityManager @Inject constructor(
     }
 
     suspend fun markRestored(
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         channelName: String?,
@@ -84,13 +89,13 @@ class SaveSyncEntityManager @Inject constructor(
         contentHash: String? = null
     ) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val existing = syncRow(gameId, emulatorId, channelName, ownerUserId)
+        val existing = syncRow(version, emulatorId, channelName, ownerUserId)
         val now = Instant.now()
         saveSyncDao.upsert(
             SaveSyncEntity(
                 id = existing?.id ?: 0,
-                gameId = gameId,
-                romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                gameId = version.gameId,
+                romFileId = existing?.romFileId ?: newRowFileId(version),
                 rommId = rommId,
                 emulatorId = emulatorId,
                 channelName = SaveSyncApiClient.syncKeyOf(channelName),
@@ -110,19 +115,19 @@ class SaveSyncEntityManager @Inject constructor(
         )
     }
 
-    suspend fun markUserSelectedRestorePoint(gameId: Long, emulatorId: String, channelName: String?) {
-        val row = syncRow(gameId, emulatorId, channelName, syncPreferencesRepository.getRommUserId())
+    suspend fun markUserSelectedRestorePoint(version: SaveVersion, emulatorId: String, channelName: String?) {
+        val row = syncRow(version, emulatorId, channelName, syncPreferencesRepository.getRommUserId())
         if (row != null) {
             saveSyncDao.setUserSelectedRestorePoint(row.id, Instant.now().toEpochMilli())
         }
     }
 
-    suspend fun clearUserSelectedRestorePointForGame(gameId: Long) {
-        saveSyncDao.clearUserSelectedRestorePointForGame(gameId, SaveVersionKeys.MAIN_FILE)
+    suspend fun clearUserSelectedRestorePointForGame(version: SaveVersion) {
+        saveSyncDao.clearUserSelectedRestorePointForGame(version.gameId, version.romFileId)
     }
 
     suspend fun createOrUpdateSyncEntity(
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         localPath: String?,
@@ -130,11 +135,11 @@ class SaveSyncEntityManager @Inject constructor(
         channelName: String? = null
     ): SaveSyncEntity {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val existing = syncRow(gameId, emulatorId, channelName, ownerUserId)
+        val existing = syncRow(version, emulatorId, channelName, ownerUserId)
         val entity = SaveSyncEntity(
             id = existing?.id ?: 0,
-            gameId = gameId,
-            romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+            gameId = version.gameId,
+            romFileId = existing?.romFileId ?: newRowFileId(version),
             rommId = rommId,
             emulatorId = emulatorId,
             channelName = SaveSyncApiClient.syncKeyOf(channelName),

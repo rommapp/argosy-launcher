@@ -57,6 +57,7 @@ class SaveChannelSavesDelegate @Inject constructor(
 ) {
     private val _state get() = holder.state
     private val currentGameId get() = holder.currentGameId
+    private val currentVersion get() = holder.currentVersion
 
     fun buildSaveSlots(
         entries: List<UnifiedSaveEntry>,
@@ -356,7 +357,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         val emulatorPackage = state.emulatorPackage
 
         scope.launch {
-            activateSaveChannelUseCase(currentGameId, channelName, state.currentCoreId)
+            activateSaveChannelUseCase(currentVersion, channelName, state.currentCoreId)
             _state.update {
                 it.copy(activeChannel = channelName, activeSaveTimestamp = null, activeSaveCacheId = null, activeSaveServerId = null)
             }
@@ -379,12 +380,12 @@ class SaveChannelSavesDelegate @Inject constructor(
             if (entry != null) {
                 val entryTimestamp = entry.timestamp.toEpochMilli()
                 when (val result = restoreCachedSaveUseCase(
-                    entry, currentGameId, emulatorId, false
+                    entry, currentVersion, emulatorId, false
                 )) {
                     is RestoreCachedSaveUseCase.Result.Restored,
                     is RestoreCachedSaveUseCase.Result.RestoredAndSynced -> {
-                        activeSaveRepository.setActiveSaveApplied(currentGameId, true)
-                        saveSyncRepository.markUserSelectedRestorePoint(currentGameId, emulatorId, channelName)
+                        activeSaveRepository.setActiveSaveApplied(currentVersion, true)
+                        saveSyncRepository.markUserSelectedRestorePoint(currentVersion, emulatorId, channelName)
                         onSaveStatusChanged(
                             SaveStatusEvent(channelName = channelName, timestamp = entryTimestamp)
                         )
@@ -410,7 +411,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                 }
             } else {
                 val cleared = restoreCachedSaveUseCase.clearActiveSave(
-                    currentGameId, emulatorId
+                    currentVersion, emulatorId
                 )
                 if (!cleared) {
                     notificationManager.showError(
@@ -478,7 +479,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                 isLatest = entry.isLatest
             )
             restoreSaveChannelPointUseCase(
-                gameId = currentGameId,
+                version = currentVersion,
                 channelName = targetChannel,
                 isLatest = isRestoringLatest,
                 coreId = state.currentCoreId
@@ -500,11 +501,11 @@ class SaveChannelSavesDelegate @Inject constructor(
             titleIdDownloadObserver.extractTitleIdForGame(currentGameId)
 
             when (val result = restoreCachedSaveUseCase(
-                entry, currentGameId, emulatorId, syncToServer
+                entry, currentVersion, emulatorId, syncToServer
             )) {
                 is RestoreCachedSaveUseCase.Result.Restored -> {
-                    activeSaveRepository.setActiveSaveApplied(currentGameId, true)
-                    saveSyncRepository.markUserSelectedRestorePoint(currentGameId, emulatorId, targetChannel)
+                    activeSaveRepository.setActiveSaveApplied(currentVersion, true)
+                    saveSyncRepository.markUserSelectedRestorePoint(currentVersion, emulatorId, targetChannel)
                     val msg = if (targetChannel != null) {
                         NotificationText.Res(
                             R.string.ui_save_channel_notice_restored_to_slot,
@@ -518,8 +519,8 @@ class SaveChannelSavesDelegate @Inject constructor(
                     onRestored()
                 }
                 is RestoreCachedSaveUseCase.Result.RestoredAndSynced -> {
-                    activeSaveRepository.setActiveSaveApplied(currentGameId, true)
-                    saveSyncRepository.markUserSelectedRestorePoint(currentGameId, emulatorId, targetChannel)
+                    activeSaveRepository.setActiveSaveApplied(currentVersion, true)
+                    saveSyncRepository.markUserSelectedRestorePoint(currentVersion, emulatorId, targetChannel)
                     val msg = if (targetChannel != null) {
                         NotificationText.Res(
                             R.string.ui_save_channel_notice_restored_to_slot_synced,
@@ -555,7 +556,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         scope.launch {
             val blockedChannels = entry.localCacheId
                 ?.let { saveCacheManager.contentHashOf(it) }
-                ?.let { saveCacheManager.channelsHoldingHash(currentGameId, it) }
+                ?.let { saveCacheManager.channelsHoldingHash(currentVersion, it) }
                 ?: emptySet()
 
             val sourceSlotKey = SaveSlotClassifier.slotKeyOf(
@@ -656,7 +657,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         dismissSlotPicker()
         scope.launch {
             val copied = copySaveChannelUseCase(
-                gameId = currentGameId,
+                version = currentVersion,
                 targetChannel = target,
                 localCacheId = entry.localCacheId,
                 serverSaveId = entry.serverSaveId,
@@ -773,7 +774,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         when (state.renameMode) {
             RenameMode.NEW_SLOT -> {
                 scope.launch {
-                    if (saveCacheManager.channelExists(currentGameId, newName)) {
+                    if (saveCacheManager.channelExists(currentVersion, newName)) {
                         notificationManager.showError(
                             NotificationText.Res(
                                 R.string.ui_save_channel_notice_new_slot_exists,
@@ -798,7 +799,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                     return
                 }
                 scope.launch {
-                    if (saveCacheManager.channelExists(currentGameId, newName)) {
+                    if (saveCacheManager.channelExists(currentVersion, newName)) {
                         notificationManager.showError(
                             NotificationText.Res(
                                 R.string.ui_save_channel_notice_save_as_slot_exists,
@@ -815,7 +816,7 @@ class SaveChannelSavesDelegate @Inject constructor(
 
     private fun confirmCreateNewSlot(scope: CoroutineScope, name: String) {
         scope.launch {
-            createSaveChannelUseCase(currentGameId, name, _state.value.currentCoreId)
+            createSaveChannelUseCase(currentVersion, name, _state.value.currentCoreId)
 
             _state.update {
                 it.copy(
@@ -847,7 +848,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         val state = _state.value
         scope.launch {
             val success = copySaveChannelUseCase(
-                gameId = currentGameId,
+                version = currentVersion,
                 targetChannel = newName,
                 localCacheId = entry.localCacheId,
                 serverSaveId = entry.serverSaveId,
@@ -902,7 +903,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         val oldName = entry.channelName ?: return
 
         scope.launch {
-            renameSaveChannelUseCase(currentGameId, oldName, newName)
+            renameSaveChannelUseCase(currentVersion, oldName, newName)
 
             if (state.activeChannel == oldName) {
                 _state.update { it.copy(activeChannel = newName) }
@@ -1013,7 +1014,7 @@ class SaveChannelSavesDelegate @Inject constructor(
     ) {
         val state = _state.value
         scope.launch {
-            val result = deleteSaveChannelUseCase(currentGameId, channelName)
+            val result = deleteSaveChannelUseCase(currentVersion, channelName)
 
             if (state.activeChannel == channelName) {
                 _state.update {
@@ -1073,7 +1074,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                     migrated = true
                 } else if (entry.serverSaveId != null) {
                     val success = saveSyncRepository.downloadSaveAsChannel(
-                        currentGameId,
+                        currentVersion,
                         entry.serverSaveId,
                         channelName,
                         state.emulatorId,
@@ -1148,7 +1149,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         val channelName = state.deleteLegacyChannelName ?: return
 
         scope.launch {
-            val result = deleteSaveChannelUseCase(currentGameId, channelName)
+            val result = deleteSaveChannelUseCase(currentVersion, channelName)
 
             refreshEntries()
             _state.update {
@@ -1178,7 +1179,7 @@ class SaveChannelSavesDelegate @Inject constructor(
         scope.launch {
             _state.update { it.copy(isSyncing = true) }
 
-            val entries = getUnifiedSavesUseCase(currentGameId, expandHistory = true)
+            val entries = getUnifiedSavesUseCase(currentVersion, expandHistory = true)
             holder.rawEntries = entries
 
             val serverEntries = entries.filter {
@@ -1188,13 +1189,13 @@ class SaveChannelSavesDelegate @Inject constructor(
             for (entry in serverEntries) {
                 saveSyncRepository.downloadAndCacheSave(
                     serverSaveId = entry.serverSaveId!!,
-                    gameId = currentGameId,
+                    version = currentVersion,
                     channelName = entry.channelName,
                     activate = false
                 )
             }
 
-            val updated = getUnifiedSavesUseCase(currentGameId, expandHistory = true)
+            val updated = getUnifiedSavesUseCase(currentVersion, expandHistory = true)
             holder.rawEntries = updated
             val saveSlots = buildSaveSlots(
                 updated, state.activeChannel, state.isDeviceAwareMode
@@ -1215,13 +1216,13 @@ class SaveChannelSavesDelegate @Inject constructor(
 
     suspend fun refreshEntries() {
         val state = _state.value
-        val entries = getUnifiedSavesUseCase(currentGameId, expandHistory = true)
+        val entries = getUnifiedSavesUseCase(currentVersion, expandHistory = true)
         holder.rawEntries = entries
         val saveSlots = buildSaveSlots(
             entries,
             state.activeChannel,
             state.isDeviceAwareMode,
-            activeSaveRepository.registeredChannels(currentGameId)
+            activeSaveRepository.registeredChannels(currentVersion)
         )
 
         _state.update {
@@ -1231,13 +1232,13 @@ class SaveChannelSavesDelegate @Inject constructor(
     }
 
     suspend fun loadInitialEntries(): List<UnifiedSaveEntry> {
-        val entries = getUnifiedSavesUseCase(currentGameId, expandHistory = true)
+        val entries = getUnifiedSavesUseCase(currentVersion, expandHistory = true)
         holder.rawEntries = entries
         return entries
     }
 
     suspend fun loadLocalEntries(): List<UnifiedSaveEntry> {
-        val entries = getUnifiedSavesUseCase.localOnly(currentGameId)
+        val entries = getUnifiedSavesUseCase.localOnly(currentVersion)
         holder.rawEntries = entries
         return entries
     }

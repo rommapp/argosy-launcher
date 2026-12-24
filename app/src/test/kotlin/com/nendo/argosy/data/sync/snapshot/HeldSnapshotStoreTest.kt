@@ -139,6 +139,22 @@ class HeldSnapshotStoreTest {
         assertTrue(store.gamesOf(OWNER).isEmpty())
     }
 
+    @Test
+    fun `a snapshot of a main file with no known ID stays when another file becomes the main one`() {
+        store.keep(held(hash = "us", file = 0L, romPath = "usa.zip"), keptAt)
+        store.keep(held(hash = "french", file = 0L, romPath = "france.zip"), keptAt)
+        store.keep(held(hash = "newer french", file = 0L, romPath = "france.zip"), keptAt)
+
+        assertEquals(
+            mapOf("usa.zip" to "us", "france.zip" to "newer french"),
+            store.heldOf(OWNER, GAME).associate { it.romPath to it.save!!.contentHash }
+        )
+        assertEquals(listOf(GAME), store.gamesOf(OWNER))
+
+        store.release(store.heldOf(OWNER, GAME).first { it.romPath == "france.zip" })
+        assertEquals("us", kept(GAME)!!.save!!.contentHash)
+    }
+
     private fun hashesByFile() =
         store.heldOf(OWNER, GAME).associate { it.version.romFileId to it.save!!.contentHash }
 

@@ -68,7 +68,7 @@ class SaveSyncDownloadObserver @Inject constructor(
         try {
             saveNameRepair.repair(event.gameId)
             heldSnapshots.push(event.gameId)
-            saveSyncRepository.get().syncSavesForNewDownload(event.gameId, event.rommId, emulatorId)
+            saveSyncRepository.get().syncSavesForNewDownload(SaveVersionKeys.mainOf(event.gameId), event.rommId, emulatorId)
         } catch (e: Exception) {
             Logger.error(TAG, "handleDownloadCompletion: save sync failed", e)
         }

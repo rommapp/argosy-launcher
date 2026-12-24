@@ -41,6 +41,7 @@ class StateCacheManagerForeignSerialTest {
         manager = StateCacheManager(
             context = mockk<Context>(relaxed = true),
             gameDao = mockk(relaxed = true),
+            versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(mockk(relaxed = true)),
             stateCacheDao = stateCacheDao,
             stateTombstoneDao = stateTombstoneDao,
             saveCacheDao = mockk(relaxed = true),

@@ -16,7 +16,9 @@ import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SaveUnitResolver
 import com.nendo.argosy.data.sync.fixtures.collectHashes
 import com.nendo.argosy.data.sync.fixtures.localRoute
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.argosy.data.sync.fixtures.record
 import com.nendo.argosy.data.sync.fixtures.restore
 import com.nendo.argosy.data.sync.fixtures.restoreInto
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
@@ -85,6 +87,7 @@ class SaveCacheRestoreTargetTest {
             saveSyncDao = saveSyncDao,
             pendingSyncQueueDao = mockk(relaxed = true),
             gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             syncPreferencesRepository = syncPreferencesRepository,
             savePathResolver = mockk(relaxed = true),
             saveArchiver = archiver,

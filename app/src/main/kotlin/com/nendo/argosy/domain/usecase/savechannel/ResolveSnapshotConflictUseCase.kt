@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.dao.PendingConflictDao
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncEngine
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncResult
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
@@ -23,29 +24,30 @@ class ResolveSnapshotConflictUseCase @Inject constructor(
     private val saveSyncRepository: SaveSyncRepository,
     private val pendingConflictDao: PendingConflictDao
 ) {
-    suspend fun appliesTo(gameId: Long): Boolean = engine.isEligible(gameId)
+    suspend fun appliesTo(version: SaveVersion): Boolean = engine.isEligible(version)
 
     suspend fun isParkedDowngrade(pendingConflictId: Long?): Boolean =
         pendingConflictId?.let { pendingConflictDao.getById(it) }?.isHardcoreDowngrade == true
 
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String?,
         channelName: String?,
         choice: SnapshotConflictChoice,
         pendingConflictId: Long? = null
     ): SnapshotSyncResult {
+        val gameId = version.gameId
         val emulator = emulatorId ?: emulatorFor(gameId, pendingConflictId)
             ?: return SnapshotSyncResult.Failed("No emulator resolves for game $gameId")
-        val isHardcore = activeSaveRepository.getActiveRow(gameId)?.isHardcore == true
+        val isHardcore = activeSaveRepository.getActiveRow(version)?.isHardcore == true
         val result = when (choice) {
-            SnapshotConflictChoice.MINE -> engine.keepLocal(gameId, emulator, channelName, isHardcore)
-            SnapshotConflictChoice.THEIRS -> engine.keepServer(gameId, emulator, channelName)
-            SnapshotConflictChoice.REVERT -> engine.revert(gameId, emulator, channelName)
-            SnapshotConflictChoice.BRANCH -> engine.branch(gameId, emulator, channelName, isHardcore).also { branched ->
+            SnapshotConflictChoice.MINE -> engine.keepLocal(version, emulator, channelName, isHardcore)
+            SnapshotConflictChoice.THEIRS -> engine.keepServer(version, emulator, channelName)
+            SnapshotConflictChoice.REVERT -> engine.revert(version, emulator, channelName)
+            SnapshotConflictChoice.BRANCH -> engine.branch(version, emulator, channelName, isHardcore).also { branched ->
                 if (branched is SnapshotSyncResult.Branched) {
-                    activeSaveRepository.registerChannel(gameId, branched.channelLabel)
-                    activeSaveRepository.activateChannel(gameId, branched.channelLabel)
+                    activeSaveRepository.registerChannel(version, branched.channelLabel)
+                    activeSaveRepository.activateChannel(version, branched.channelLabel)
                 }
             }
         }

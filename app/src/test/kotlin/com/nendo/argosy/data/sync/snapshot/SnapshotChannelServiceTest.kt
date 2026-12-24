@@ -4,6 +4,8 @@ import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.fixtures.load
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.squareup.moshi.Moshi
 import io.mockk.coEvery
 import io.mockk.every
@@ -49,7 +51,8 @@ class SnapshotChannelServiceTest {
             ),
             saveScreenshots = screenshots,
             libraryCache = mockk(relaxed = true),
-            localSaves = localSaves
+            localSaves = localSaves,
+            versionFiles = mainVersionFiles(gameDao)
         )
     }
 

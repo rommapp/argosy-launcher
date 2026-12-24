@@ -16,6 +16,10 @@ import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveIdentity
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.otherGameAt
+import com.nendo.argosy.data.sync.fixtures.uploadSave
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandler
 import com.nendo.argosy.data.sync.platform.PreparedSave
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
@@ -111,24 +115,74 @@ class SaveUploaderTest {
         every { conflictDetector.detectUploadConflict(any(), any(), any(), any(), any(), any()) } returns null
         every { conflictDetector.pickLatestServerSave(any(), any(), any(), any()) } returns null
 
-        uploader = SaveUploader(
-            context = context,
-            saveSyncDao = saveSyncDao,
-            saveCacheDao = saveCacheDao,
-            emulatorResolver = emulatorResolver,
-            gameDao = gameDao,
-            titleDbRepository = titleDbRepository,
-            saveArchiver = saveArchiver,
-            savePathResolver = savePathResolver,
-            fal = fal,
-            saveHandlerRegistry = saveHandlerRegistry,
-            apiClient = dagger.Lazy { apiClient },
-            conflictDetector = conflictDetector,
-            saveCacheManager = dagger.Lazy { saveCacheManager },
-            syncPreferencesRepository = mockk(relaxed = true),
-            emulatorSaveConfigRepository = mockk(relaxed = true),
-            saveOwnershipTracker = ownershipTracker
+        uploader = uploaderWith(mainVersionFiles(gameDao))
+    }
+
+    private fun uploaderWith(versionFiles: com.nendo.argosy.data.sync.VersionFileResolver) = SaveUploader(
+        context = context,
+        saveSyncDao = saveSyncDao,
+        saveCacheDao = saveCacheDao,
+        emulatorResolver = emulatorResolver,
+        versionFiles = versionFiles,
+        titleDbRepository = titleDbRepository,
+        saveArchiver = saveArchiver,
+        savePathResolver = savePathResolver,
+        fal = fal,
+        saveHandlerRegistry = saveHandlerRegistry,
+        apiClient = dagger.Lazy { apiClient },
+        conflictDetector = conflictDetector,
+        saveCacheManager = dagger.Lazy { saveCacheManager },
+        syncPreferencesRepository = mockk(relaxed = true),
+        emulatorSaveConfigRepository = mockk(relaxed = true),
+        saveOwnershipTracker = ownershipTracker
+    )
+
+    private val french = com.nendo.argosy.data.sync.SaveVersion(gameId, 62L)
+
+    private fun frenchUploader(): SaveUploader {
+        coEvery { savePathResolver.discoverSavePath(match { !it.isMain }, emulatorId, any(), any()) } returns FRENCH_SAVE
+        coEvery { ownershipTracker.otherVersionAt(any(), any(), any()) } returns null
+        return uploaderWith(
+            com.nendo.argosy.data.sync.fixtures.versionFilesWith(gameDao, french, "/roms/smw (France).sfc")
         )
+    }
+
+    private fun verifyNoOlderEndpointCalled() {
+        coVerify(exactly = 0) { apiClient.checkSavesForGame(any(), any()) }
+        coVerify(exactly = 0) { romMApi.uploadSave(any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any()) }
+        coVerify(exactly = 0) { romMApi.uploadSaveWithDevice(any(), any(), any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any()) }
+    }
+
+    @Test
+    fun `another version's save stays on the device, cached and unsent, on a server without snapshots`() = runTest {
+        val uploader = frenchUploader()
+        coEvery {
+            saveCacheManager.cacheCurrentSave(french, emulatorId, FRENCH_SAVE, null, isHardcore = false, needsRemoteSync = true)
+        } returns SaveCacheManager.CacheResult.Created(1L, 20L) andThen SaveCacheManager.CacheResult.Duplicate(21L, "hash")
+
+        assertEquals(SaveSyncResult.KeptOnDevice, uploader.uploadSave(french, emulatorId))
+        assertEquals(SaveSyncResult.KeptOnDevice, uploader.uploadSave(french, emulatorId))
+
+        coVerify(exactly = 1) { saveCacheDao.markUnsent(21L) }
+        verifyNoOlderEndpointCalled()
+    }
+
+    @Test
+    fun `a save the main file last had is not kept as another version's`() = runTest {
+        val uploader = frenchUploader()
+        coEvery { ownershipTracker.otherVersionAt(FRENCH_SAVE, emulatorId, french) } returns
+            com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId)
+
+        assertEquals(SaveSyncResult.NoSaveFound, uploader.uploadSave(french, emulatorId))
+
+        coVerify(exactly = 0) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), isHardcore = any(), needsRemoteSync = any())
+        }
+        verifyNoOlderEndpointCalled()
+    }
+
+    private companion object {
+        const val FRENCH_SAVE = "/saves/smw (France).srm"
     }
 
     @After

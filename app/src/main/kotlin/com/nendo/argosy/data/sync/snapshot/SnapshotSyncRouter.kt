@@ -6,6 +6,7 @@ import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveNameRepair
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.util.Logger
 import java.io.File
 import java.time.Instant
@@ -15,7 +16,7 @@ import javax.inject.Singleton
 /**
  * Hands every save to [SnapshotSyncEngine] when the server speaks the snapshot API, translating
  * the outcome into what the save sync facade returns. Each call answers null when the server
- * doesn't, so the legacy endpoints take the save.
+ * doesn't, or has no file for the version.
  */
 @Singleton
 class SnapshotSyncRouter @Inject constructor(
@@ -32,35 +33,36 @@ class SnapshotSyncRouter @Inject constructor(
 
     suspend fun pushHeld() = heldSnapshots.pushAll()
 
-    suspend fun handles(gameId: Long): Boolean = engine.isEligible(gameId)
+    suspend fun handles(version: SaveVersion): Boolean = engine.isEligible(version)
 
     /**
-     * Whether the game's live states under [emulatorId] come from its snapshot.
+     * Whether the version's live states under [emulatorId] come from its snapshot.
      */
-    suspend fun placesStates(gameId: Long, emulatorId: String?): Boolean =
-        emulatorId == EmulatorRegistry.BUILTIN_ID && engine.isEligible(gameId)
+    suspend fun placesStates(version: SaveVersion, emulatorId: String?): Boolean =
+        emulatorId == EmulatorRegistry.BUILTIN_ID && engine.isEligible(version)
 
-    suspend fun swapStatesToRunningCore(gameId: Long, emulatorId: String, channelName: String?) =
-        engine.swapStatesToRunningCore(gameId, emulatorId, channelName)
+    suspend fun swapStatesToRunningCore(version: SaveVersion, emulatorId: String, channelName: String?) =
+        engine.swapStatesToRunningCore(version, emulatorId, channelName)
 
     /**
      * The channel a play session's saves belong to. Older servers keep hardcore saves outside any
      * channel; on a snapshot server hardcore is a property of the snapshot, so the channel stays.
      */
-    suspend fun sessionChannel(gameId: Long, isHardcore: Boolean, activeChannel: String?): String? =
-        if (isHardcore && !handles(gameId)) null else activeChannel
+    suspend fun sessionChannel(version: SaveVersion, isHardcore: Boolean, activeChannel: String?): String? =
+        if (isHardcore && !handles(version)) null else activeChannel
 
     /**
-     * The channel a launch syncs: the one asked for, else on a snapshot server the game's active
+     * The channel a launch syncs: the one asked for, else on a snapshot server the version's active
      * channel, since every channel syncs there. Older servers keep syncing autosave at launch.
      */
-    suspend fun launchChannel(gameId: Long, requested: String?): String? =
-        if (requested != null || !engine.isEligible(gameId)) requested
-        else activeSaveRepository.getActiveChannel(gameId)
+    suspend fun launchChannel(version: SaveVersion, requested: String?): String? =
+        if (requested != null || !engine.isEligible(version)) requested
+        else activeSaveRepository.getActiveChannel(version)
 
-    suspend fun preLaunch(gameId: Long, emulatorId: String, channelName: String?): PreLaunchSyncResult? {
-        if (!engine.isEligible(gameId)) return null
-        return when (val result = engine.sync(gameId, emulatorId, channelName, pushesStates = false)) {
+    suspend fun preLaunch(version: SaveVersion, emulatorId: String, channelName: String?): PreLaunchSyncResult? {
+        val gameId = version.gameId
+        if (!engine.isEligible(version)) return null
+        return when (val result = engine.sync(version, emulatorId, channelName, pushesStates = false)) {
             SnapshotSyncResult.NotEligible, SnapshotSyncResult.Empty -> null
             SnapshotSyncResult.NoConnection -> PreLaunchSyncResult.NoConnection
             is SnapshotSyncResult.Conflict -> PreLaunchSyncResult.LocalModified(
@@ -79,41 +81,41 @@ class SnapshotSyncRouter @Inject constructor(
     }
 
     suspend fun upload(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         keepLocal: Boolean,
         isHardcore: Boolean
     ): SaveSyncResult? {
-        if (!engine.isEligible(gameId)) return null
+        if (!engine.isEligible(version)) return null
         val result = if (keepLocal) {
-            engine.keepLocal(gameId, emulatorId, channelName, isHardcore)
+            engine.keepLocal(version, emulatorId, channelName, isHardcore)
         } else {
-            engine.sync(gameId, emulatorId, channelName, isHardcore, placesServerSave = false)
+            engine.sync(version, emulatorId, channelName, isHardcore, placesServerSave = false)
         }
-        return toSaveSyncResult(gameId, result)
+        return toSaveSyncResult(version, result)
     }
 
     /**
      * Sends states that changed without a save changing, including those of a game with no save.
      */
     suspend fun uploadStates(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         isHardcore: Boolean
     ): SaveSyncResult? {
-        if (!engine.isEligible(gameId)) return null
-        return toSaveSyncResult(gameId, engine.syncStates(gameId, emulatorId, channelName, isHardcore))
+        if (!engine.isEligible(version)) return null
+        return toSaveSyncResult(version, engine.syncStates(version, emulatorId, channelName, isHardcore))
     }
 
-    suspend fun approveHardcoreDowngrade(gameId: Long, emulatorId: String, channelName: String?): SaveSyncResult? {
-        if (!engine.isEligible(gameId)) return null
-        return toSaveSyncResult(gameId, engine.keepLocal(gameId, emulatorId, channelName, approveHardcoreDowngrade = true))
+    suspend fun approveHardcoreDowngrade(version: SaveVersion, emulatorId: String, channelName: String?): SaveSyncResult? {
+        if (!engine.isEligible(version)) return null
+        return toSaveSyncResult(version, engine.keepLocal(version, emulatorId, channelName, approveHardcoreDowngrade = true))
     }
 
     suspend fun uploadCached(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         cacheFile: File,
@@ -121,27 +123,27 @@ class SnapshotSyncRouter @Inject constructor(
         cacheId: Long?,
         approveHardcoreDowngrade: Boolean = false
     ): SaveSyncResult? {
-        if (!engine.isEligible(gameId)) return null
+        if (!engine.isEligible(version)) return null
         val pushed = engine.pushCached(
-            gameId, emulatorId, channelName, cacheFile, onTopOfCurrent, cacheId,
+            version, emulatorId, channelName, cacheFile, onTopOfCurrent, cacheId,
             approveHardcoreDowngrade = approveHardcoreDowngrade
         )
-        return toSaveSyncResult(gameId, pushed)
+        return toSaveSyncResult(version, pushed)
     }
 
     suspend fun download(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         placeOutsideChannel: Boolean = false
     ): SaveSyncResult? {
-        if (!engine.isEligible(gameId)) return null
-        val kept = engine.keepServer(gameId, emulatorId, channelName)
+        if (!engine.isEligible(version)) return null
+        val kept = engine.keepServer(version, emulatorId, channelName)
         if (kept == SnapshotSyncResult.Empty && placeOutsideChannel) return null
-        return toSaveSyncResult(gameId, kept)
+        return toSaveSyncResult(version, kept)
     }
 
-    private fun toSaveSyncResult(gameId: Long, result: SnapshotSyncResult): SaveSyncResult? = when (result) {
+    private fun toSaveSyncResult(version: SaveVersion, result: SnapshotSyncResult): SaveSyncResult? = when (result) {
         SnapshotSyncResult.NotEligible -> null
         SnapshotSyncResult.NoConnection -> SaveSyncResult.Error(SERVER_UNREACHABLE)
         SnapshotSyncResult.UpToDate, SnapshotSyncResult.Empty -> SaveSyncResult.Success(noOp = true)
@@ -149,13 +151,13 @@ class SnapshotSyncRouter @Inject constructor(
         is SnapshotSyncResult.Branched -> SaveSyncResult.Success()
         is SnapshotSyncResult.Applied -> SaveSyncResult.Success()
         is SnapshotSyncResult.Conflict -> SaveSyncResult.Conflict(
-            gameId = gameId,
+            gameId = version.gameId,
             localTimestamp = Instant.now(),
             serverTimestamp = timestampOf(result),
             serverDeviceName = result.current?.device?.takeIf { it.isOwn }?.name
         )
         is SnapshotSyncResult.HardcoreDowngrade -> SaveSyncResult.Conflict(
-            gameId = gameId,
+            gameId = version.gameId,
             localTimestamp = Instant.now(),
             serverTimestamp = Instant.now(),
             isHardcoreDowngrade = true

@@ -25,6 +25,9 @@ import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.fixtures.FakeSaveVersionDao
 import com.nendo.argosy.data.sync.fixtures.collect
 import com.nendo.argosy.data.sync.fixtures.collectHashes
+import com.nendo.argosy.data.sync.fixtures.collectHeld
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.registerChannel
 import com.nendo.argosy.data.sync.fixtures.sigilHashes
 import com.nendo.argosy.data.sync.fixtures.sigilUnit
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -131,7 +134,8 @@ class HeldSnapshotPushTest {
             emulatorStamper = stamper,
             activeSaveRepository = activeSaves,
             notificationManager = mockk(relaxed = true),
-            noticeCopy = mockk(relaxed = true)
+            noticeCopy = mockk(relaxed = true),
+            versionFiles = mainVersionFiles(gameDao)
         )
     }
 

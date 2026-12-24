@@ -7,6 +7,8 @@ import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMState
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -41,7 +43,7 @@ class GetUnifiedStatesCoreTest {
     private val useCase = GetUnifiedStatesUseCase(
         stateCacheManager = manager,
         saveSyncRepository = mockk(relaxed = true) { every { getApi() } returns api },
-        gameDao = mockk { coEvery { getById(GAME) } returns game },
+        versionFiles = mainVersionFiles(mockk { coEvery { getById(GAME) } returns game }),
         coreVersionExtractor = mockk { coEvery { getCoreIdForEmulator("retroarch", game) } returns "mgba" },
         emulatorResolver = mockk { coEvery { getEmulatorIdForGame(GAME, 6L, "gba") } returns "retroarch" }
     )

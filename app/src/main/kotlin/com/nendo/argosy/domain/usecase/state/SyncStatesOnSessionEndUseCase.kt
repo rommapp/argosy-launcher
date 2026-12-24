@@ -13,10 +13,11 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.DiscoveredState
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
-import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.VersionFileResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -49,13 +50,14 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val accountSwitchMarkerStore: AccountSwitchMarkerStore,
     private val stateSerialResolver: StateSerialResolver,
-    private val fileAccessLayer: com.nendo.argosy.data.storage.FileAccessLayer
+    private val fileAccessLayer: com.nendo.argosy.data.storage.FileAccessLayer,
+    private val versionFiles: VersionFileResolver
 ) {
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         emulatorPackage: String,
         queueUploads: Boolean = true
-    ): StateSyncResult = sync(gameId, emulatorPackage, queueUploads, skipKnownContent = false)
+    ): StateSyncResult = sync(version, emulatorPackage, queueUploads, skipKnownContent = false)
 
     /**
      * Adopts states written outside an Argosy session. A slot matching the cached state for the
@@ -63,7 +65,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
      * of its own. With Secure Saves on, only a slot Argosy has never held a state for is adopted.
      */
     suspend fun adoptOffSessionStates(
-        gameId: Long,
+        version: SaveVersion,
         emulatorPackage: String,
         queueUploads: Boolean
     ): StateSyncResult {
@@ -71,12 +73,12 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             Log.i(TAG, "Account switch in progress, not adopting on-disk states")
             return StateSyncResult.NotConfigured
         }
-        return sync(gameId, emulatorPackage, queueUploads, skipKnownContent = true)
+        return sync(version, emulatorPackage, queueUploads, skipKnownContent = true)
     }
 
     /**
-     * [adoptOffSessionStates] for every downloaded game with a server copy, for the periodic
-     * reconcile that already sweeps saves the same way.
+     * [adoptOffSessionStates] for the main file of every downloaded game with a server copy, for the
+     * periodic reconcile that already sweeps saves the same way.
      */
     suspend fun adoptOffSessionStatesForDownloadedGames(): Int {
         if (syncPreferencesRepository.preferences.first().secureSaves) return 0
@@ -87,29 +89,31 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
                 game.platformId,
                 game.platformSlug
             ) ?: continue
-            val result = adoptOffSessionStates(game.id, emulatorPackage, queueUploads = true)
+            val result = adoptOffSessionStates(SaveVersionKeys.mainOf(game.id), emulatorPackage, queueUploads = true)
             if (result is StateSyncResult.Cached) adopted += result.count
         }
         return adopted
     }
 
     private suspend fun sync(
-        gameId: Long,
+        version: SaveVersion,
         sessionPackage: String,
         queueUploads: Boolean,
         skipKnownContent: Boolean
     ): StateSyncResult {
+        val gameId = version.gameId
         val prefs = syncPreferencesRepository.preferences.first()
         if (!prefs.stateCacheEnabled) {
             Log.d(TAG, "State caching disabled")
             return StateSyncResult.NotConfigured
         }
 
-        val game = gameDao.getById(gameId)
-        if (game == null) {
+        val file = versionFiles.resolve(version)
+        if (file == null) {
             Log.w(TAG, "Game not found: $gameId")
             return StateSyncResult.Error(StateSyncFailureReason.GameNotFound)
         }
+        val game = file.game
 
         if (game.localPath == null) {
             Log.w(TAG, "Game has no local path: $gameId")
@@ -142,9 +146,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             null
         }
 
-        val file = VersionFile.ofMain(game)
         val serials = stateSerialResolver.serialsFor(file, emulatorId)
-        val version = SaveVersionKeys.mainOf(gameId)
         stateCacheManager.detachForeignSerialStates(version, serials)
 
         val discoveredStates = stateCacheManager.discoverStatesForGame(
@@ -164,7 +166,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         }
 
         var cachedCount = 0
-        val channelName = activeSaveRepository.getActiveChannel(gameId)
+        val channelName = activeSaveRepository.getActiveChannel(version)
 
         for (state in discoveredStates) {
             val claim = stateOwnershipTracker.claim(state.file.absolutePath, emulatorId)
@@ -238,7 +240,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         Log.d(TAG, "Cached $cachedCount states for game $gameId")
 
         val queuedCount = if (queueUploads && prefs.saveSyncEnabled && game.rommId != null) {
-            queueStatesForUpload(gameId, game.rommId, emulatorId)
+            queueStatesForUpload(version, game.rommId, emulatorId)
         } else {
             Log.d(TAG, "State cloud sync skipped: queueUploads=$queueUploads, saveSyncEnabled=${prefs.saveSyncEnabled}, rommId=${game.rommId}")
             0
@@ -252,8 +254,10 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         return existing.rommSaveId != null && serverUpdatedAt.isAfter(discovered.lastModified)
     }
 
-    private suspend fun queueStatesForUpload(gameId: Long, rommId: Long, emulatorId: String): Int {
-        val pendingStates = stateCacheManager.getByGameAndEmulator(SaveVersionKeys.mainOf(gameId), emulatorId)
+    private suspend fun queueStatesForUpload(version: SaveVersion, rommId: Long, emulatorId: String): Int {
+        if (!versionFiles.olderEndpointsCarry(version)) return 0
+        val gameId = version.gameId
+        val pendingStates = stateCacheManager.getByGameAndEmulator(version, emulatorId)
             .filter { it.syncStatus != StateCacheEntity.STATUS_SYNCED || it.rommSaveId == null }
 
         if (pendingStates.isEmpty()) {

@@ -283,7 +283,7 @@ class AccountSwitchArtifactService @Inject constructor(
 
     private suspend fun archive(row: SaveOwnershipEntity, gameId: Long, fromUserId: Long): ArchiveResult {
         val result = saveCacheManager.cacheCurrentSave(
-            gameId = gameId,
+            version = versionOf(row, gameId),
             emulatorId = row.emulatorId,
             savePath = row.savePath,
             channelName = row.channelName,
@@ -315,8 +315,9 @@ class AccountSwitchArtifactService @Inject constructor(
         game: GameEntity,
         archiveId: Long
     ): Boolean {
+        val version = versionOf(row, game.id)
         val expected = saveCacheDao.getById(archiveId)?.contentHash
-        val liveHash = saveCacheManager.calculateLocalSaveHash(row.savePath, game.id, row.emulatorId)
+        val liveHash = saveCacheManager.calculateLocalSaveHash(row.savePath, version, row.emulatorId)
         if (expected == null || liveHash == null || expected != liveHash) {
             Logger.warn(
                 TAG,
@@ -328,7 +329,7 @@ class AccountSwitchArtifactService @Inject constructor(
         val saveId = game.saveId ?: game.titleId
         val folderHandler = saveHandlerRegistry.getFolderHandler(game.platformSlug)
         if (folderHandler != null) {
-            val ok = saveSyncRepository.clearSavesForTitle(row.savePath, game.platformSlug, saveId, game.id, row.emulatorId)
+            val ok = saveSyncRepository.clearSavesForTitle(row.savePath, game.platformSlug, saveId, version, row.emulatorId)
             if (!ok) {
                 Logger.error(
                     TAG,
@@ -345,10 +346,13 @@ class AccountSwitchArtifactService @Inject constructor(
         }
         var allOk = true
         for (path in paths) {
-            if (!saveSyncRepository.clearSaveAtPath(path, game.id, row.emulatorId)) allOk = false
+            if (!saveSyncRepository.clearSaveAtPath(path, version, row.emulatorId)) allOk = false
         }
         return allOk
     }
+
+    private fun versionOf(row: SaveOwnershipEntity, gameId: Long): SaveVersion =
+        SaveVersionKeys.ofRecord(gameId, row.romFileId)
 
     /**
      * Every live path this artifact occupies. GameCube resolves to the first matching .gci while
@@ -359,7 +363,7 @@ class AccountSwitchArtifactService @Inject constructor(
         val config = emulatorPackage?.let { SavePathRegistry.getConfigForPlatformByPackage(it, game.platformSlug) }
             ?: SavePathRegistry.getConfigForPlatform(row.emulatorId, game.platformSlug)
             ?: return listOf(row.savePath)
-        val version = SaveVersionKeys.mainOf(game.id)
+        val version = versionOf(row, game.id)
         val handler = saveHandlerRegistry.getHandlerFor(version, config, game.platformSlug, row.emulatorId)
         val context = SaveContext(
             config = config,

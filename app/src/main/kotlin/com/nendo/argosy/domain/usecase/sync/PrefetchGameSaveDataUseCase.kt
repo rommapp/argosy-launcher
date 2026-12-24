@@ -89,7 +89,7 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
 
     private suspend fun prefetchSaves(gameId: Long) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val serverOnly = getUnifiedSavesUseCase(gameId, expandHistory = true)
+        val serverOnly = getUnifiedSavesUseCase(SaveVersionKeys.mainOf(gameId), expandHistory = true)
             .filter { it.source == UnifiedSaveEntry.Source.SERVER && it.serverSaveId != null && !it.isArchival }
             .filterNot { entry -> entry.serverContentHash?.let { isCached(gameId, ownerUserId, it) } == true }
         if (serverOnly.isEmpty()) return
@@ -97,7 +97,7 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
         for (entry in serverOnly) {
             saveSyncRepository.downloadAndCacheSave(
                 serverSaveId = entry.serverSaveId!!,
-                gameId = gameId,
+                version = SaveVersionKeys.mainOf(gameId),
                 channelName = entry.channelName,
                 activate = false
             )
@@ -114,9 +114,10 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
      * shown, and a state is a whole emulator snapshot rather than a few kilobytes of save.
      */
     private suspend fun prefetchStates(gameId: Long) {
+        val version = SaveVersionKeys.mainOf(gameId)
         getUnifiedStatesUseCase(
-            gameId = gameId,
-            channelName = activeSaveRepository.getActiveChannel(gameId)
+            version = version,
+            channelName = activeSaveRepository.getActiveChannel(version)
         )
     }
 }

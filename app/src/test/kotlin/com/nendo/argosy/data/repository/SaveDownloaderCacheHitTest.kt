@@ -10,6 +10,14 @@ import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.fixtures.activateCache
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.downloadToCache
+import com.nendo.argosy.data.sync.fixtures.findCachedByHash
+import com.nendo.argosy.data.sync.fixtures.hasHardcoreSave
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.protectBeforeOverwrite
+import com.nendo.argosy.data.sync.fixtures.setActiveSaveApplied
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -40,12 +48,15 @@ class SaveDownloaderCacheHitTest {
     private val fal: FileAccessLayer = mockk(relaxed = true) { every { prepareSaveAccess(*anyVararg()) } returns true }
     private val savePathResolver: SavePathResolver = mockk(relaxed = true)
 
-    private val downloader = SaveDownloader(
+    private val downloader = downloaderWith(mainVersionFiles(gameDao))
+
+    private fun downloaderWith(versionFiles: com.nendo.argosy.data.sync.VersionFileResolver) = SaveDownloader(
         context = mockk(relaxed = true),
         saveSyncDao = saveSyncDao,
         saveCacheDao = saveCacheDao,
         emulatorResolver = mockk(relaxed = true),
         gameDao = gameDao,
+        versionFiles = versionFiles,
         activeSaveRepository = activeSaveRepository,
         titleDbRepository = mockk(relaxed = true),
         titleIdExtractor = mockk(relaxed = true),
@@ -120,6 +131,45 @@ class SaveDownloaderCacheHitTest {
         coVerify { saveCacheManager.restoreSave(cachedId, savePath, "mgba") }
         coVerify { activeSaveRepository.activateCache(gameId, cachedId) }
         coVerify { activeSaveRepository.setActiveSaveApplied(gameId, false) }
+    }
+
+    private val french = com.nendo.argosy.data.sync.SaveVersion(gameId, 62L)
+
+    private fun frenchDownloader(): SaveDownloader {
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, 62L, "mgba", any(), any()) } returns null
+        coEvery { savePathResolver.discoverSavePath(match { !it.isMain }, "mgba", any(), any()) } returns FRENCH_SAVE
+        coEvery { saveCacheManager.findCachedByHash(french, serverHash) } returns
+            cachedRow(isHardcore = false).copy(id = 901L, romFileId = 62L)
+        return downloaderWith(
+            com.nendo.argosy.data.sync.fixtures.versionFilesWith(gameDao, french, "/roms/test (France).gba")
+        )
+    }
+
+    @Test
+    fun `another version's snapshot save lands at that version's own path and record`() = runTest {
+        val written = mutableListOf<SaveSyncEntity>()
+        coEvery { saveSyncDao.upsert(capture(written)) } returns 1L
+
+        val result = frenchDownloader().downloadSave(french, "mgba", knownServerSaveId = serverSaveId, fromSnapshot = true)
+
+        assertTrue("got $result", result is SaveSyncResult.Success)
+        coVerify(exactly = 1) { saveCacheManager.protectBeforeOverwrite(french, "mgba", FRENCH_SAVE) }
+        coVerify(exactly = 1) { saveCacheManager.restoreSave(901L, FRENCH_SAVE, "mgba") }
+        coVerify(exactly = 1) { activeSaveRepository.activateCache(french, 901L) }
+        assertEquals(listOf(62L to FRENCH_SAVE), written.map { it.romFileId to it.localSavePath })
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), savePath, any()) }
+    }
+
+    @Test
+    fun `another version never takes a save of the older endpoints`() = runTest {
+        assertEquals(SaveSyncResult.NoSaveFound, frenchDownloader().downloadSave(french, "mgba", knownServerSaveId = serverSaveId))
+
+        coVerify(exactly = 0) { api.getSaveWithDevice(any(), any()) }
+        coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
+    }
+
+    private companion object {
+        const val FRENCH_SAVE = "/saves/test (France).sav"
     }
 
     @Test

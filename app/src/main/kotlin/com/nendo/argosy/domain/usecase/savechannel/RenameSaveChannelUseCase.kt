@@ -3,7 +3,7 @@ package com.nendo.argosy.domain.usecase.savechannel
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.StateCacheManager
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import javax.inject.Inject
 
 /**
@@ -23,22 +23,22 @@ class RenameSaveChannelUseCase @Inject constructor(
     private val activeSaveRepository: ActiveSaveRepository
 ) {
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         oldName: String,
         newName: String
     ) {
         if (oldName == newName) return
 
-        saveCacheManager.renameChannel(gameId, oldName, newName)
+        saveCacheManager.renameChannel(version, oldName, newName)
 
         stateCacheManager.moveStatesToChannel(
-            version = SaveVersionKeys.mainOf(gameId),
+            version = version,
             sourceChannel = oldName,
             targetChannel = newName
         )
 
-        if (activeSaveRepository.getActiveChannel(gameId) == oldName) {
-            activeSaveRepository.activateChannel(gameId, newName)
+        if (activeSaveRepository.getActiveChannel(version) == oldName) {
+            activeSaveRepository.activateChannel(version, newName)
         }
     }
 }

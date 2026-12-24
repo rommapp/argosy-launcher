@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.common.savechannel.snapshot
 
 import com.nendo.argosy.R
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannels
 import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import com.nendo.argosy.ui.common.savechannel.SaveChannelStateHolder
@@ -22,7 +23,7 @@ class SnapshotViewDelegate @Inject constructor(
 ) {
     private val snapshot: SnapshotViewState? get() = holder.state.value.snapshot
 
-    suspend fun isAvailable(gameId: Long): Boolean = runner.isAvailable(gameId)
+    suspend fun isAvailable(version: SaveVersion): Boolean = runner.isAvailable(version)
 
     fun start(scope: CoroutineScope, showsTimeline: Boolean = false) = runner.start(scope, showsTimeline)
 

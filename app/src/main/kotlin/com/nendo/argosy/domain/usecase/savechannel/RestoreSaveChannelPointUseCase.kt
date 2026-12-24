@@ -2,7 +2,7 @@ package com.nendo.argosy.domain.usecase.savechannel
 
 import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.repository.StateCacheManager
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.domain.usecase.state.RestoreCachedStatesUseCase
 import javax.inject.Inject
@@ -22,15 +22,14 @@ class RestoreSaveChannelPointUseCase @Inject constructor(
     private val versionFiles: VersionFileResolver
 ) {
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         channelName: String?,
         isLatest: Boolean,
         coreId: String? = null
     ) {
-        val context = contextResolver.resolve(gameId, coreId)
+        val context = contextResolver.resolve(version.gameId, coreId)
         if (!context.movesStates) return
 
-        val version = SaveVersionKeys.mainOf(gameId)
         restoreCachedStatesUseCase(
             version = version,
             channelName = channelName,

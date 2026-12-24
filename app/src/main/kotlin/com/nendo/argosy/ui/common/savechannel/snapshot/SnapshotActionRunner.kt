@@ -10,6 +10,7 @@ import com.nendo.argosy.core.notification.showSuccess
 import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotActionResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotFailure
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
@@ -60,8 +61,8 @@ class SnapshotActionRunner @Inject constructor(
     }
     private var pending: SnapshotPush? = null
 
-    suspend fun isAvailable(gameId: Long): Boolean =
-        withContext(Dispatchers.IO) { runCatching { service.isAvailable(gameId) }.getOrDefault(false) }
+    suspend fun isAvailable(version: SaveVersion): Boolean =
+        withContext(Dispatchers.IO) { runCatching { service.isAvailable(version) }.getOrDefault(false) }
 
     fun start(scope: CoroutineScope, showsTimeline: Boolean = false) {
         holder.snapshotHistories.value = emptyMap()
@@ -70,7 +71,7 @@ class SnapshotActionRunner @Inject constructor(
         focusDeviceChannel = true
         holder.state.update { it.copy(snapshot = SnapshotViewState(showsTimeline = showsTimeline)) }
         scope.launch {
-            service.cached(holder.currentGameId)?.let { show(it) }
+            service.cached(holder.currentVersion)?.let { show(it) }
             reload()
         }
     }
@@ -78,7 +79,7 @@ class SnapshotActionRunner @Inject constructor(
     private var focusDeviceChannel = false
 
     private suspend fun show(library: SnapshotLibrary) {
-        val localCopies = service.localCopies(holder.currentGameId, library)
+        val localCopies = service.localCopies(holder.currentVersion, library)
         holder.snapshotLibrary.value = library
         holder.updateSnapshot { state ->
             val applied = mapper.applyLibrary(state, library, localCopies)
@@ -223,7 +224,7 @@ class SnapshotActionRunner @Inject constructor(
         val romFileId = romFileIdFor(channel) ?: return
         if (!beginBusy()) return
         scope.launch {
-            val result = useChannelOnDevice(holder.currentGameId, emulatorId, romFileId, channel, snapshotId)
+            val result = useChannelOnDevice(holder.currentVersion, emulatorId, romFileId, channel, snapshotId)
             if (result == SnapshotActionResult.Done) {
                 val argosyChannel = service.argosyChannelOf(channel)
                 holder.state.update { it.copy(activeChannel = argosyChannel) }
@@ -241,7 +242,7 @@ class SnapshotActionRunner @Inject constructor(
         val emulatorId = holder.state.value.emulatorId ?: return
         val channel = holder.state.value.activeChannel
         call(scope, NotificationText.Res(R.string.ui_save_channel_notice_restored)) {
-            useLocalSaveCopy(holder.currentGameId, emulatorId, cacheId).also { result ->
+            useLocalSaveCopy(holder.currentVersion, emulatorId, cacheId).also { result ->
                 if (result == SnapshotActionResult.Done) onSaveStatusChanged(SaveStatusEvent(channelName = channel, timestamp = null))
             }
         }
@@ -314,7 +315,7 @@ class SnapshotActionRunner @Inject constructor(
     }
 
     private suspend fun reload() {
-        val library = service.load(holder.currentGameId)
+        val library = service.load(holder.currentVersion)
         if (library == null) {
             holder.updateSnapshot { state ->
                 if (state.mine.isEmpty() && state.community.isEmpty()) state.copy(isLoading = false, loadFailed = true)

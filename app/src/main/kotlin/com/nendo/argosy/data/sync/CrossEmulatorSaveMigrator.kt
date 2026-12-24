@@ -31,6 +31,10 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Carries the save of a game's main file over when it launches with another emulator. Other
+ * versions are never touched.
+ */
 @Singleton
 class CrossEmulatorSaveMigrator @Inject constructor(
     private val gameDao: GameDao,
@@ -67,25 +71,28 @@ class CrossEmulatorSaveMigrator @Inject constructor(
     }
 
     private class Launch(
-        val game: GameEntity,
+        val file: VersionFile,
         val active: SaveCacheEntity,
         val targetEmulatorId: String,
         val secureSaves: Boolean,
         val ownerUserId: Long?,
         val noticeShown: Boolean
-    )
+    ) {
+        val game: GameEntity get() = file.game
+    }
 
     private class Migration(
         val launch: Launch,
         val source: SigilRoute,
         val target: SigilRoute
     ) {
+        val file: VersionFile get() = launch.file
         val game: GameEntity get() = launch.game
         val active: SaveCacheEntity get() = launch.active
         val targetEmulatorId: String get() = launch.targetEmulatorId
     }
 
-    suspend fun migrateBeforeLaunch(gameId: Long): Outcome = try {
+    suspend fun migrateMainFileBeforeLaunch(gameId: Long): Outcome = try {
         migrate(gameId)
     } catch (e: CancellationException) {
         throw e
@@ -94,13 +101,13 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         Outcome.Untouched
     }
 
-    private suspend fun sourceSave(gameId: Long, ownerUserId: Long?): SaveCacheEntity? {
-        activeSaveRepository.getActiveRow(gameId)?.let { return it }
-        val chosenChannel = activeSaveRepository.getActiveChannel(gameId)
+    private suspend fun sourceSave(version: SaveVersion, ownerUserId: Long?): SaveCacheEntity? {
+        activeSaveRepository.getActiveRow(version)?.let { return it }
+        val chosenChannel = activeSaveRepository.getActiveChannel(version)
         return if (chosenChannel != null) {
-            saveCacheDao.getMostRecentInChannel(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId, chosenChannel)
+            saveCacheDao.getMostRecentInChannel(version.gameId, version.romFileId, ownerUserId, chosenChannel)
         } else {
-            saveCacheDao.getMostRecentNonRollback(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId)
+            saveCacheDao.getMostRecentNonRollback(version.gameId, version.romFileId, ownerUserId)
         }
     }
 
@@ -108,7 +115,9 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         val game = gameDao.getById(gameId) ?: return@withContext Outcome.Untouched
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val secureSaves = syncPreferencesRepository.isSecureSaves()
-        val active = sourceSave(gameId, ownerUserId) ?: return@withContext Outcome.Untouched
+        val file = VersionFile.ofMain(game)
+        val version = file.version
+        val active = sourceSave(version, ownerUserId) ?: return@withContext Outcome.Untouched
         if (SaveSyncOrchestrator.isStateChannel(active.channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME)) {
             return@withContext Outcome.Untouched
         }
@@ -122,10 +131,9 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         if (active.emulatorId == targetEmulatorId) return@withContext Outcome.Untouched
 
         val launch = Launch(
-            game, active, targetEmulatorId, secureSaves, ownerUserId,
+            file, active, targetEmulatorId, secureSaves, ownerUserId,
             noticeShown = syncPreferencesRepository.isSaveMigrationNoticeShown(active.id)
         )
-        val version = SaveVersionKeys.mainOf(gameId)
         val source = sigilSaveHandler.localRoute(version, active.emulatorId)
         val target = sigilSaveHandler.localRoute(version, targetEmulatorId)
         if (source == null || target == null || source.isGeneric() != target.isGeneric()) {
@@ -168,7 +176,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
 
     private suspend fun adopt(migration: Migration): Outcome {
         val gameId = migration.game.id
-        val path = when (val lookup = orchestrator.lookupSystemSave(migration.game, migration.targetEmulatorId)) {
+        val path = when (val lookup = orchestrator.lookupSystemSave(migration.file, migration.targetEmulatorId)) {
             is SaveLookup.Found -> lookup.path
             is SaveLookup.Unreadable -> return refuse(migration.launch, Refusal.UNREADABLE)
             SaveLookup.Absent -> {
@@ -180,14 +188,14 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save belongs to another account, leaving it | path=$path")
             return Outcome.Untouched
         }
-        saveOwnershipTracker.otherGameAt(path, migration.targetEmulatorId, gameId)?.let { owner ->
+        saveOwnershipTracker.otherGameAt(path, migration.targetEmulatorId, migration.file.version)?.let { owner ->
             Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save was last written by game $owner, not adopting it | path=$path")
             return Outcome.Untouched
         }
         Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save changed outside Argosy, adopting it; active cache id=${migration.active.id} stays as history | path=$path")
         val cached = withContext(NonCancellable) {
             saveCacheManager.cacheCurrentSave(
-                gameId = gameId,
+                version = migration.file.version,
                 emulatorId = migration.targetEmulatorId,
                 savePath = path,
                 channelName = migration.active.channelName,
@@ -198,12 +206,12 @@ class CrossEmulatorSaveMigrator @Inject constructor(
     }
 
     private suspend fun protectAndPlace(migration: Migration): Outcome {
-        val path = when (val lookup = orchestrator.lookupSystemSave(migration.game, migration.targetEmulatorId)) {
+        val path = when (val lookup = orchestrator.lookupSystemSave(migration.file, migration.targetEmulatorId)) {
             is SaveLookup.Found -> lookup.path
             is SaveLookup.Unreadable -> return refuse(migration.launch, Refusal.UNREADABLE)
             SaveLookup.Absent -> return refuse(migration.launch, Refusal.BACKUP_FAILED)
         }
-        val rollback = saveCacheManager.cacheAsRollback(migration.game.id, migration.targetEmulatorId, path)
+        val rollback = saveCacheManager.cacheAsRollback(migration.file.version, migration.targetEmulatorId, path)
         if (!rollback.success) {
             Logger.warn(TAG, "[SaveSync] MIGRATE gameId=${migration.game.id} | could not back up the target save, writing nothing | path=$path")
             return refuse(migration.launch, Refusal.BACKUP_FAILED)
@@ -225,7 +233,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             }
         }
         val unitName = (prepared as? SigilCollect.Found)?.takeIf { it.bytes != null }?.artifact
-        return when (val restored = sigilSaveHandler.restoreInto(migration.target, SaveVersionKeys.mainOf(gameId), unit, unitName)) {
+        return when (val restored = sigilSaveHandler.restoreInto(migration.target, migration.file.version, unit, unitName)) {
             is SigilRestore.Restored -> {
                 saveCacheManager.recordPlacement(active, migration.target.root, migration.targetEmulatorId, migration.launch.secureSaves)
                 Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | placed cache id=${active.id} for ${migration.targetEmulatorId}")
@@ -266,7 +274,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
 
     private suspend fun placeLegacy(launch: Launch, expectedExtension: String?, onFailure: Refusal): Outcome {
         val check = orchestrator.reconcileDisk(
-            launch.game, launch.targetEmulatorId, launch.active.channelName, launch.active,
+            launch.file, launch.targetEmulatorId, launch.active.channelName, launch.active,
             launch.secureSaves, launch.ownerUserId, expectedExtension
         )
         Logger.info(TAG, "[SaveSync] MIGRATE gameId=${launch.game.id} | placement without Sigil for ${launch.targetEmulatorId}: $check")
@@ -294,7 +302,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             }
         }
         val files = saveCacheManager.nativeFiles(active) ?: return SigilCollect.Absent
-        return sigilSaveHandler.convertNative(migration.source, SaveVersionKeys.mainOf(migration.game.id), files)
+        return sigilSaveHandler.convertNative(migration.source, migration.file.version, files)
     }
 
     private suspend fun refuse(launch: Launch, refusal: Refusal): Outcome {

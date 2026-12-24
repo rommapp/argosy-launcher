@@ -6,7 +6,6 @@ import com.nendo.argosy.data.emulator.GameCubeHeaderParser
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
@@ -19,9 +18,8 @@ import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
-import com.nendo.argosy.data.sync.SaveVersionKeys
-import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
-import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -47,7 +45,7 @@ class SaveUploader @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val saveCacheDao: SaveCacheDao,
     private val emulatorResolver: EmulatorResolver,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val titleDbRepository: TitleDbRepository,
     private val saveArchiver: SaveArchiver,
     private val savePathResolver: SavePathResolver,
@@ -62,13 +60,17 @@ class SaveUploader @Inject constructor(
 ) {
 
     suspend fun uploadSave(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String? = null,
         forceOverwrite: Boolean = false,
         isHardcore: Boolean = false,
         uploadedCacheId: Long? = null
     ): SaveSyncResult = withContext(Dispatchers.IO) {
+        if (!versionFiles.olderEndpointsCarry(version)) {
+            return@withContext keepOnDevice(version, emulatorId, channelName, isHardcore)
+        }
+        val (gameId, romFileId) = version
         Logger.debug(TAG, "[SaveSync] UPLOAD gameId=$gameId emulator=$emulatorId channel=$channelName | Starting upload")
         val client = apiClient.get()
         val api = client.getApi()
@@ -78,11 +80,12 @@ class SaveUploader @Inject constructor(
         }
         val deviceId = client.getDeviceId()
 
-        val game = gameDao.getById(gameId)
-        if (game == null) {
+        val file = versionFiles.resolve(version)
+        if (file == null) {
             Logger.warn(TAG, "[SaveSync] UPLOAD gameId=$gameId | Game not found in database")
             return@withContext SaveSyncResult.Error("Game not found")
         }
+        val game = file.game
         val rommId = game.rommId
         if (rommId == null) {
             Logger.debug(TAG, "[SaveSync] UPLOAD gameId=$gameId | No rommId, game not synced with RomM")
@@ -107,7 +110,7 @@ class SaveUploader @Inject constructor(
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, MAIN_FILE, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, romFileId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
@@ -118,7 +121,6 @@ class SaveUploader @Inject constructor(
         }
         val serverEmulator = EmulatorRegistry.toServerEmulator(resolvedEmulatorId, preferredCore)
 
-        val file = VersionFile.ofMain(game)
         val cachedPath = LiveSavePath.forPackage(syncEntity, emulatorPackage)?.takeIf { path ->
             saveHandlerRegistry.isValidCachedSavePath(game.platformSlug, path) && fal.exists(path) &&
                 !savePathResolver.isOffLegacyPcsx2Cards(file, resolvedEmulatorId, emulatorPackage, path)
@@ -145,7 +147,7 @@ class SaveUploader @Inject constructor(
             return@withContext SaveSyncResult.NoSaveFound
         }
 
-        saveOwnershipTracker.otherGameAt(localPath, resolvedEmulatorId, gameId)?.let { owner ->
+        saveOwnershipTracker.otherGameAt(localPath, resolvedEmulatorId, version)?.let { owner ->
             Logger.warn(TAG, "[SaveSync] UPLOAD gameId=$gameId | Save at $localPath was last written by game $owner, not uploading it for this game")
             return@withContext SaveSyncResult.NoSaveFound
         }
@@ -226,7 +228,7 @@ class SaveUploader @Inject constructor(
             val contentHash = saveArchiver.calculateContentHash(uploadFile)
 
             run {
-                val matchingCache = saveCacheDao.getByGameAndHash(gameId, MAIN_FILE, ownerUserId, contentHash)
+                val matchingCache = saveCacheDao.getByGameAndHash(gameId, romFileId, ownerUserId, contentHash)
                 SaveDebugLogger.logUploadHash(
                     gameId = gameId,
                     channel = channelName,
@@ -238,9 +240,9 @@ class SaveUploader @Inject constructor(
             }
 
             val identityMappedHash = if (handler is UnitSaveHandler && syncEntity?.localContentHash != null) {
-                saveCacheManager.get().calculateLocalSaveHash(localPath, gameId, resolvedEmulatorId)
+                saveCacheManager.get().calculateLocalSaveHash(localPath, version, resolvedEmulatorId)
             } else null
-            val localIdentity = saveCacheManager.get().calculateLocalSaveIdentity(localPath, gameId, resolvedEmulatorId)
+            val localIdentity = saveCacheManager.get().calculateLocalSaveIdentity(localPath, version, resolvedEmulatorId)
             val unchangedByIdentity = (identityMappedHash != null && identityMappedHash == syncEntity?.localContentHash) ||
                 (localIdentity != null && localIdentity == syncEntity?.localIdentityHash)
 
@@ -249,8 +251,8 @@ class SaveUploader @Inject constructor(
                 if (prepared.isTemporary) fileToUpload.delete()
                 tempTrailerFile?.delete()
                 syncEntity.rommSaveId?.let { knownId ->
-                    val cache = saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channelName, contentHash).firstOrNull()
-                        ?: saveCacheDao.getActive(gameId, MAIN_FILE, ownerUserId)
+                    val cache = saveCacheDao.getAllByGameChannelAndHash(gameId, romFileId, ownerUserId, channelName, contentHash).firstOrNull()
+                        ?: saveCacheDao.getActive(gameId, romFileId, ownerUserId)
                             ?.takeIf { SaveSyncApiClient.syncKeyOf(it.channelName) == SaveSyncApiClient.syncKeyOf(channelName) && it.rommSaveId == null }
                     if (cache != null && cache.rommSaveId != knownId) {
                         saveCacheDao.updateRommSaveId(cache.id, knownId)
@@ -287,7 +289,7 @@ class SaveUploader @Inject constructor(
                 romBaseName = romBaseName
             )
 
-            val serverSaves = client.checkSavesForGame(gameId, rommId)
+            val serverSaves = client.checkSavesForGame(version, rommId)
             Logger.debug(TAG, "[SaveSync] UPLOAD gameId=$gameId | Server saves found | count=${serverSaves.size}, files=${serverSaves.map { it.fileName }}")
 
             val latestServerSave = conflictDetector.pickLatestServerSave(serverSaves, channelName, romBaseName, isGciBundle)
@@ -378,7 +380,7 @@ class SaveUploader @Inject constructor(
                 saveSyncDao.upsert(
                     SaveSyncEntity(
                         id = syncEntity?.id ?: 0,
-                        gameId = gameId, romFileId = syncEntity?.romFileId ?: MAIN_FILE,
+                        gameId = gameId, romFileId = syncEntity?.romFileId ?: romFileId,
                         rommId = rommId,
                         emulatorId = resolvedEmulatorId,
                         channelName = SaveSyncApiClient.syncKeyOf(channelName),
@@ -405,7 +407,7 @@ class SaveUploader @Inject constructor(
                 }
 
                 reconcileCacheRowsAfterUpload(
-                    gameId = gameId,
+                    version = version,
                     ownerUserId = ownerUserId,
                     channelName = channelName,
                     uploadedCacheId = uploadedCacheId,
@@ -465,7 +467,7 @@ class SaveUploader @Inject constructor(
      * token and device row, so the live connection must not stand in for it.
      */
     suspend fun uploadCacheEntry(
-        gameId: Long,
+        version: SaveVersion,
         rommId: Long,
         emulatorId: String,
         channelName: String,
@@ -475,6 +477,8 @@ class SaveUploader @Inject constructor(
         uploadedCacheId: Long? = null,
         ownerApi: AccountApi? = null
     ): SaveSyncResult = withContext(Dispatchers.IO) {
+        if (!versionFiles.olderEndpointsCarry(version)) return@withContext SaveSyncResult.KeptOnDevice
+        val (gameId, romFileId) = version
         Logger.debug(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId channel=$channelName | Starting cache upload | file=${cacheFile.name}, size=${cacheFile.length()}, overwrite=$overwrite, owner=${ownerApi?.rommUserId}")
         val client = apiClient.get()
         val api = ownerApi?.api ?: client.getApi()
@@ -488,7 +492,7 @@ class SaveUploader @Inject constructor(
             return@withContext SaveSyncResult.NotConfigured
         }
 
-        val game = gameDao.getById(gameId)
+        val game = versionFiles.resolve(version)?.game
             ?: return@withContext SaveSyncResult.Error("Game not found")
 
         val resolvedEmulatorId = if (emulatorId == "default" || emulatorId.isBlank()) {
@@ -504,7 +508,7 @@ class SaveUploader @Inject constructor(
 
         val config = SavePathRegistry.getConfigForPlatform(resolvedEmulatorId, game.platformSlug)
         val gciGame = config?.usesGciFormat == true &&
-            !client.isSigilRoutedFor(SaveVersionKeys.mainOf(gameId), config, game.platformSlug, resolvedEmulatorId)
+            !client.isSigilRoutedFor(version, config, game.platformSlug, resolvedEmulatorId)
         if (gciGame && !saveArchiver.isZipArchive(cacheFile) && GameCubeHeaderParser.parseGciHeader(cacheFile) == null) {
             Logger.warn(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId | Cache file is not a GameCube memory card file, not uploading | file=${cacheFile.name}")
             uploadedCacheId?.let { saveCacheDao.clearRemoteSyncFlag(it) }
@@ -541,12 +545,12 @@ class SaveUploader @Inject constructor(
             }
 
             if (response.code() == 409) {
-                val conflictSaves = try { serverSavesFor(gameId, rommId, ownerApi) } catch (_: Exception) { emptyList() }
+                val conflictSaves = try { serverSavesFor(version, rommId, ownerApi) } catch (_: Exception) { emptyList() }
                 val conflictSlotSave = conflictSaves
                     .filter { it.slot != null && SaveSyncApiClient.equalsNormalized(it.slot, channelName) }
                     .maxByOrNull { SaveSyncApiClient.parseTimestamp(it.updatedAt) }
                 val serverTime = conflictSlotSave?.let { SaveSyncApiClient.parseTimestamp(it.updatedAt) } ?: Instant.now()
-                val conflictLocalTime = saveSyncDao.getByGameEmulatorAndChannel(gameId, MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.lastSyncedAt
+                val conflictLocalTime = saveSyncDao.getByGameEmulatorAndChannel(gameId, romFileId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.lastSyncedAt
                     ?: Instant.ofEpochMilli(cacheFile.lastModified())
                 Logger.debug(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId | Server returned 409 (device out of sync for slot=$channelName) | preSyncTime=$conflictLocalTime, server=$serverTime")
                 return@withContext SaveSyncResult.Conflict(
@@ -566,19 +570,19 @@ class SaveUploader @Inject constructor(
                 val serverTime = SaveSyncApiClient.parseTimestamp(serverSave.updatedAt)
                 Logger.info(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId | Complete | serverSaveId=${serverSave.id}, channel=$channelName, serverTime=$serverTime")
                 reconcileCacheRowsAfterUpload(
-                    gameId = gameId,
+                    version = version,
                     ownerUserId = ownerUserId,
                     channelName = channelName,
                     uploadedCacheId = uploadedCacheId,
                     serverSave = serverSave
                 )
-                saveSyncDao.getByGameEmulatorAndChannel(gameId, MAIN_FILE, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.let { row ->
+                saveSyncDao.getByGameEmulatorAndChannel(gameId, romFileId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.let { row ->
                     saveSyncDao.updateLocalContentHash(row.id, saveArchiver.calculateContentHash(cacheFile))
                     serverSave.contentHash?.takeIf { client.getCapabilities().trustsServerHash }?.let {
                         saveSyncDao.updateLastUploadedHash(row.id, it)
                     }
                 }
-                clearUserSelectedRestorePointIfSet(gameId, resolvedEmulatorId, channelName, ownerUserId)
+                clearUserSelectedRestorePointIfSet(version, resolvedEmulatorId, channelName, ownerUserId)
                 SaveSyncResult.Success(rommSaveId = serverSave.id, serverTimestamp = serverTime)
             } else {
                 val errorBody = response.errorBody()?.string()
@@ -628,23 +632,51 @@ class SaveUploader @Inject constructor(
         return true
     }
 
-    private suspend fun serverSavesFor(gameId: Long, rommId: Long, ownerApi: AccountApi?): List<RomMSave> {
+    private suspend fun keepOnDevice(
+        version: SaveVersion,
+        emulatorId: String,
+        channelName: String?,
+        isHardcore: Boolean
+    ): SaveSyncResult {
+        val file = versionFiles.resolve(version) ?: return SaveSyncResult.NoSaveFound
+        val client = apiClient.get()
+        val emulator = emulatorId.takeUnless { it.isBlank() || it == "default" }
+            ?: client.resolveEmulatorForGame(file.game)
+            ?: return SaveSyncResult.NoSaveFound
+        val savePath = savePathResolver.discoverSavePath(
+            file,
+            emulator,
+            client.resolveCoreForGame(file.game, emulator),
+            emulatorResolver.getEmulatorPackageForGame(file.game.id, file.game.platformId, file.game.platformSlug)
+        ) ?: return SaveSyncResult.NoSaveFound
+        val lastWasAnother = saveOwnershipTracker.otherGameAt(savePath, emulator, version) != null ||
+            saveOwnershipTracker.otherVersionAt(savePath, emulator, version) != null
+        if (lastWasAnother) return SaveSyncResult.NoSaveFound
+        val cached = saveCacheManager.get().cacheCurrentSave(
+            version, emulator, savePath, channelName, isHardcore = isHardcore, needsRemoteSync = true
+        )
+        if (cached is SaveCacheManager.CacheResult.Duplicate) saveCacheDao.markUnsent(cached.cacheId)
+        Logger.info(TAG, "[SaveSync] UPLOAD gameId=${version.gameId} | $version has no place on this server, its save stays here | cached=$cached")
+        return if (cached.success) SaveSyncResult.KeptOnDevice else SaveSyncResult.NoSaveFound
+    }
+
+    private suspend fun serverSavesFor(version: SaveVersion, rommId: Long, ownerApi: AccountApi?): List<RomMSave> {
         val client = apiClient.get()
         return if (ownerApi != null) {
-            client.checkSavesForGame(gameId, rommId, ownerApi)
+            client.checkSavesForGame(version, rommId, ownerApi)
         } else {
-            client.checkSavesForGame(gameId, rommId)
+            client.checkSavesForGame(version, rommId)
         }
     }
 
     private suspend fun clearUserSelectedRestorePointIfSet(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         channelName: String?,
         ownerUserId: Long?
     ) {
         val row = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            version.gameId, version.romFileId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
         if (row?.userSelectedRestorePoint == true) {
             saveSyncDao.clearUserSelectedRestorePoint(row.id)
@@ -652,16 +684,17 @@ class SaveUploader @Inject constructor(
     }
 
     private suspend fun reconcileCacheRowsAfterUpload(
-        gameId: Long,
+        version: SaveVersion,
         ownerUserId: Long?,
         channelName: String?,
         uploadedCacheId: Long?,
         serverSave: RomMSave
     ) {
+        val (gameId, romFileId) = version
         uploadedCacheId?.let { saveCacheDao.updateServerCurrentAtSync(it, true) }
         val verifiedHash = serverSave.contentHash ?: return
         val serverTimestamp = SaveSyncApiClient.parseTimestamp(serverSave.updatedAt)
-        val matches = saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channelName, verifiedHash)
+        val matches = saveCacheDao.getAllByGameChannelAndHash(gameId, romFileId, ownerUserId, channelName, verifiedHash)
         val older = matches.firstOrNull { uploadedCacheId == null || it.id != uploadedCacheId }
         if (uploadedCacheId != null && older != null) {
             saveCacheManager.get().deleteCachedSave(uploadedCacheId)

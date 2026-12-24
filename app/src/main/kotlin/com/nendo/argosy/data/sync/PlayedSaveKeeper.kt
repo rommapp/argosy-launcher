@@ -16,23 +16,24 @@ class PlayedSaveKeeper @Inject constructor(
     private val snapshotChannelDao: SnapshotChannelDao
 ) {
     /**
-     * Caches the built-in save at [path] and makes it [game]'s active save. A hardcore save in play
-     * stays the active one.
+     * Caches the built-in save at [path] and makes it the active save of [game]'s main file. A
+     * hardcore save in play stays the active one.
      */
     suspend fun activate(game: GameEntity, path: String) {
-        if (activeSaveRepository.getActiveRow(game.id)?.isHardcore == true) return
+        val version = SaveVersionKeys.mainOf(game.id)
+        if (activeSaveRepository.getActiveRow(version)?.isHardcore == true) return
         val cached = saveCacheManager.get().cacheCurrentSave(
-            gameId = game.id,
+            version = version,
             emulatorId = EmulatorRegistry.BUILTIN_ID,
             savePath = path,
-            channelName = activeSaveRepository.getActiveChannel(game.id)
+            channelName = activeSaveRepository.getActiveChannel(version)
         )
         val cacheId = when (cached) {
             is SaveCacheManager.CacheResult.Created -> cached.cacheId
             is SaveCacheManager.CacheResult.Duplicate -> cached.cacheId
             else -> error("could not cache the save at $path")
         }
-        activeSaveRepository.activateCache(game.id, cacheId)
+        activeSaveRepository.activateCache(version, cacheId)
     }
 
     /**
@@ -41,5 +42,5 @@ class PlayedSaveKeeper @Inject constructor(
     suspend fun forgetSynced(game: GameEntity) = snapshotChannelDao.deleteAllForGame(game.id)
 
     suspend fun protect(game: GameEntity, path: String): Boolean =
-        saveCacheManager.get().protectBeforeOverwrite(game.id, EmulatorRegistry.BUILTIN_ID, path)
+        saveCacheManager.get().protectBeforeOverwrite(SaveVersionKeys.mainOf(game.id), EmulatorRegistry.BUILTIN_ID, path)
 }

@@ -24,6 +24,7 @@ class StateCacheManagerScreenshotTest {
     private val manager = StateCacheManager(
         context = context,
         gameDao = mockk(relaxed = true),
+        versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(mockk(relaxed = true)),
         stateCacheDao = mockk(relaxed = true),
         stateTombstoneDao = mockk(relaxed = true),
         saveCacheDao = mockk(relaxed = true),

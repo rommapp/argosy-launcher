@@ -3,6 +3,11 @@ package com.nendo.argosy.domain.usecase.state
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.fixtures.adoptOffSessionStates
+import com.nendo.argosy.data.sync.fixtures.getActiveChannel
+import com.nendo.argosy.data.sync.fixtures.placesStates
+import com.nendo.argosy.data.sync.fixtures.prepare
+import com.nendo.argosy.data.sync.fixtures.swapStatesToRunningCore
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import com.nendo.argosy.domain.usecase.savechannel.SaveChannelContext
 import com.nendo.argosy.domain.usecase.savechannel.SaveChannelContextResolver
@@ -38,7 +43,10 @@ class LaunchStatesUseCaseTest {
 
         useCase.place(states)
 
-        assertEquals(LaunchStates(GAME, EmulatorRegistry.BUILTIN_ID, PACKAGE, "bsnes", "speedrun", fromSnapshot = false), states)
+        assertEquals(
+            LaunchStates(SaveVersionKeys.mainOf(GAME), EmulatorRegistry.BUILTIN_ID, PACKAGE, "bsnes", "speedrun", fromSnapshot = false),
+            states
+        )
         coVerify { restore(SaveVersionKeys.mainOf(GAME), "speedrun", PACKAGE, "bsnes", false, true) }
     }
 

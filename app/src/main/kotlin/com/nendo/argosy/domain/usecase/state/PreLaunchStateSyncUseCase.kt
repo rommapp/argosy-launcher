@@ -6,15 +6,14 @@ import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.ServerStateLabels
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
-import com.nendo.argosy.data.sync.SaveVersionKeys
-import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMState
 import kotlinx.coroutines.flow.first
@@ -60,7 +59,7 @@ internal fun reconcileDeadServerLinks(
 class PreLaunchStateSyncUseCase @Inject constructor(
     private val stateCacheManager: StateCacheManager,
     private val saveSyncRepository: SaveSyncRepository,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val emulatorResolver: EmulatorResolver,
     private val coreVersionExtractor: CoreVersionExtractor,
     private val syncPreferencesRepository: SyncPreferencesRepository,
@@ -75,10 +74,11 @@ class PreLaunchStateSyncUseCase @Inject constructor(
     }
 
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         emulatorPackage: String,
         channelName: String? = null
     ): Result {
+        val gameId = version.gameId
         Log.d(TAG, "Pre-launch state sync check for gameId=$gameId, emulator=$emulatorPackage")
 
         val prefs = syncPreferencesRepository.preferences.first()
@@ -93,7 +93,9 @@ class PreLaunchStateSyncUseCase @Inject constructor(
             return Result.NoConnection
         }
 
-        val game = gameDao.getById(gameId) ?: return Result.Ready
+        if (!versionFiles.olderEndpointsCarry(version)) return Result.Ready
+        val file = versionFiles.resolve(version) ?: return Result.Ready
+        val game = file.game
         val rommId = game.rommId ?: run {
             Log.d(TAG, "Game ${game.title} has no rommId, skipping pre-launch state sync")
             return Result.Ready
@@ -122,8 +124,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
 
         Log.d(TAG, "Found ${serverStates.size} server states for ${game.title}")
 
-        val version = SaveVersionKeys.mainOf(gameId)
-        stateCacheManager.detachForeignSerialStates(version, stateSerialResolver.serialsFor(VersionFile.ofMain(game), emulatorId))
+        stateCacheManager.detachForeignSerialStates(version, stateSerialResolver.serialsFor(file, emulatorId))
         val tombstoned = stateCacheManager.getStateTombstones(gameId)
 
         val localStates = stateCacheManager.getByGameAndEmulator(version, emulatorId)
@@ -147,7 +148,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
             }
             !unloadable
         }
-        val launch = Launch(api, game, emulatorId, coreId, runningCore)
+        val launch = Launch(api, version, game, emulatorId, coreId, runningCore)
         val localByRommId = usable.filter { it.rommSaveId != null }.associateBy { it.rommSaveId }
         val localBySlot = usable.associateBy { it.slotNumber to stateChannelKey(it.channelName) }
 
@@ -179,6 +180,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
 
     private class Launch(
         val api: RomMApi,
+        val version: SaveVersion,
         val game: GameEntity,
         val emulatorId: String,
         val coreId: String?,
@@ -235,7 +237,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
             rommStateId = serverState.id,
             fileName = serverState.fileName,
             api = launch.api,
-            version = SaveVersionKeys.mainOf(launch.game.id),
+            version = launch.version,
             platformSlug = launch.game.platformSlug,
             emulatorId = launch.emulatorId,
             coreId = launch.coreId,

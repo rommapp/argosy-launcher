@@ -17,11 +17,23 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotChannel
 import com.nendo.argosy.data.remote.romm.RomMSnapshotSave
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.fixtures.activateCache
+import com.nendo.argosy.data.sync.fixtures.branch
+import com.nendo.argosy.data.sync.fixtures.calculateLocalSaveHash
 import com.nendo.argosy.data.sync.fixtures.collect
 import com.nendo.argosy.data.sync.fixtures.collectHashes
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.isUnchangedServerPlacement
+import com.nendo.argosy.data.sync.fixtures.keepLocal
+import com.nendo.argosy.data.sync.fixtures.keepServer
+import com.nendo.argosy.data.sync.fixtures.pushCached
+import com.nendo.argosy.data.sync.fixtures.restoreLocally
+import com.nendo.argosy.data.sync.fixtures.revert
 import com.nendo.argosy.data.sync.fixtures.route
 import com.nendo.argosy.data.sync.fixtures.sigilHashes
 import com.nendo.argosy.data.sync.fixtures.sigilUnit
+import com.nendo.argosy.data.sync.fixtures.sync
+import com.nendo.argosy.data.sync.fixtures.syncStates
 import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.platform.SigilRoute
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -49,6 +61,10 @@ class SnapshotSyncEngineTest {
     private val api = mockk<RomMApi>()
     private val apiClient = mockk<SaveSyncApiClient>()
     private val gameDao = mockk<GameDao>()
+    private val gameFileDao = mockk<com.nendo.argosy.data.local.dao.GameFileDao> {
+        coEvery { getFilesForGame(any()) } returns emptyList()
+        coEvery { getByRommFileId(any()) } returns null
+    }
     private val channelDao = mockk<SnapshotChannelDao>(relaxed = true)
     private val sigil = mockk<SigilSaveHandler>()
     private val prefs = mockk<SyncPreferencesRepository>()
@@ -115,9 +131,7 @@ class SnapshotSyncEngineTest {
             saveArchiver = archiver,
             syncPreferencesRepository = prefs,
             pusher = SnapshotPusher(moshi),
-            fileResolver = SnapshotFileResolver(
-                mockk { coEvery { getFilesForGame(any()) } returns emptyList() }, mockk(relaxed = true)
-            ),
+            fileResolver = SnapshotFileResolver(gameFileDao, mockk(relaxed = true)),
             saveScreenshots = screenshots,
             snapshotStates = SnapshotStates(
                 coreResolver, statePaths, archiver, tracker,
@@ -126,13 +140,19 @@ class SnapshotSyncEngineTest {
             emulatorStamper = stamper,
             activeSaveRepository = activeSaves,
             notificationManager = notifications,
-            noticeCopy = noticeCopy
+            noticeCopy = noticeCopy,
+            versionFiles = com.nendo.argosy.data.sync.VersionFileResolver(
+                gameDao, gameFileDao,
+                mockk { coEvery { of(any(), any()) } returns com.nendo.argosy.data.emulator.VersionFileIds.NONE }
+            )
         )
         coEvery { gameDao.getAllRomPathOwners() } returns emptyList()
         coEvery { tracker.recordOf(any(), any()) } returns null
         every { stateCache.copyLiveStateAside(any(), any()) } returns true
-        coEvery { prefs.tooLargeSaveHash(MAIN) } answers { tooLargeHash }
-        coEvery { prefs.setTooLargeSaveHash(MAIN, any()) } answers { tooLargeHash = secondArg() }
+        coEvery { prefs.tooLargeSaveHash(MAIN) } returns null
+        coEvery { prefs.setTooLargeSaveHash(MAIN, any()) } returns Unit
+        coEvery { prefs.tooLargeSaveHash(MAIN_FILE_VERSION) } answers { tooLargeHash }
+        coEvery { prefs.setTooLargeSaveHash(MAIN_FILE_VERSION, any()) } answers { tooLargeHash = secondArg() }
         coEvery { stamper.stampFor(any(), any()) } returns SnapshotEmulatorStamp("libretro", null, "genesis_plus_gx", "2026-09-30")
         coEvery { coreResolver.resolveCoreId(any(), any(), any()) } returns null
         every { screenshots.recentFor(any(), any()) } returns null
@@ -1490,9 +1510,96 @@ class SnapshotSyncEngineTest {
         coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
     }
 
+    private fun stubJapan(): MutableList<List<MultipartBody.Part>> {
+        val row = com.nendo.argosy.data.local.entity.GameFileEntity(
+            id = 12L, gameId = GAME_ID, rommFileId = JAPAN.romFileId, fileName = "Lunar (Japan).cue", filePath = "p",
+            category = "game", fileSize = 1L, localPath = "/roms/scd/Lunar (Japan).cue", isLaunchTarget = true
+        )
+        coEvery { gameFileDao.getByRommFileId(JAPAN.romFileId) } returns row
+        coEvery { gameFileDao.getById(12L) } returns row
+        val rom = mockk<RomMRom>()
+        every { rom.files } returns listOf(
+            RomMRomFile(FILE_ID, ROMM_ID, "Lunar (USA).cue", "p", 1L, "p/Lunar (USA).cue"),
+            RomMRomFile(JAPAN.romFileId, ROMM_ID, "Lunar (Japan).cue", "p", 1L, "p/Lunar (Japan).cue")
+        )
+        coEvery { api.getRom(ROMM_ID) } returns Response.success(rom)
+        val unit = sigilUnit(byteArrayOf(7, 7), "backup.ram", "content-jp", "identity-jp")
+        coEvery { sigil.collect(JAPAN, EMULATOR, any()) } returns unit
+        coEvery { sigil.collectHashes(JAPAN, EMULATOR, any()) } returns sigilHashes(unit)
+        coEvery { prefs.tooLargeSaveHash(JAPAN) } returns null
+        coEvery { prefs.setTooLargeSaveHash(JAPAN, any()) } returns Unit
+        val pushes = mutableListOf<List<MultipartBody.Part>>()
+        coEvery { api.pushSnapshot(DEVICE, capture(pushes)) } returns
+            Response.success(201, snapshotJson.toJson(snapshot(52, "content-jp")).toResponseBody())
+        return pushes
+    }
+
+    @Test
+    fun `each version pushes to its own channel and keeps its own held snapshot`(): Unit = runBlocking {
+        val pushes = stubJapan()
+        coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns
+            SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "content-a", "identity-a", 0)
+        coEvery { channelDao.get(3L, GAME_ID, JAPAN.romFileId, "default") } returns
+            SnapshotChannelEntity(3L, GAME_ID, "default", JAPAN_CHANNEL, JAPAN.romFileId, 51, "d", "older-jp", "older-jp", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "content-a")))
+        coEvery { api.listChannels(listOf(JAPAN.romFileId)) } returns Response.success(
+            listOf(RomMChannel(JAPAN_CHANNEL, "default", currentSnapshotId = 51, romFileId = JAPAN.romFileId, current = snapshot(51, "older-jp")))
+        )
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
+        assertEquals(SnapshotSyncResult.Pushed(52), engine.sync(JAPAN, EMULATOR, null))
+
+        val manifest = manifestOf(pushes.single())
+        assertEquals(JAPAN.romFileId, manifest.getLong("rom_file_id"))
+        assertEquals(JAPAN_CHANNEL, manifest.getString("channel_id"))
+        assertEquals(51L, manifest.getLong("expected_current_id"))
+        assertEquals("content-jp", manifest.getJSONObject("save").getString("hash"))
+        assertEquals(JAPAN.romFileId, stored.captured.romFileId)
+        assertEquals(52L, stored.captured.heldSnapshotId)
+        coVerify(exactly = 1) { channelDao.upsert(any()) }
+        coVerify(exactly = 1) { saveSyncDao.markInStep(GAME_ID, JAPAN.romFileId, EMULATOR, "autosave", 3L, any()) }
+        coVerify(exactly = 1) { saveSyncDao.markInStep(GAME_ID, 0L, EMULATOR, "autosave", 3L, any()) }
+    }
+
+    @Test
+    fun `a version RomM doesn't have asks the server for nothing`(): Unit = runBlocking {
+        val unlisted = com.nendo.argosy.data.sync.SaveVersion(GAME_ID, -12L)
+
+        assertFalse(engine.isEligible(unlisted))
+        assertEquals(SnapshotSyncResult.NotEligible, engine.sync(unlisted, EMULATOR, null))
+
+        coVerify(exactly = 0) { api.getRom(any()) }
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `a save refused as too large under the old main file is still sent for the new one`(): Unit = runBlocking {
+        stubDirtyDefaultChannel()
+        coEvery { gameDao.getById(GAME_ID) } returns game.copy(mainRomFileId = FILE_ID)
+        coEvery { prefs.tooLargeSaveHash(JAPAN) } returns "content-a"
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.sync(GAME_ID, EMULATOR, null))
+    }
+
+    @Test
+    fun `a picture taken before the main file was known never travels with a known main file's save`(): Unit = runBlocking {
+        val pushes = stubDirtyDefaultChannel()
+        val old = tempDir.newFile("old.jpg").apply { writeBytes(byteArrayOf(1)) }
+        coEvery { gameDao.getById(GAME_ID) } returns game.copy(mainRomFileId = FILE_ID)
+        every { screenshots.recentFor(MAIN, any()) } returns old
+
+        engine.sync(GAME_ID, EMULATOR, null)
+
+        assertEquals(listOf("manifest", "save"), partNames(pushes.single()))
+        assertTrue(old.exists())
+    }
+
     private companion object {
         const val GAME_ID = 5L
         val MAIN = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(GAME_ID)
+        val MAIN_FILE_VERSION = com.nendo.argosy.data.sync.SaveVersion(GAME_ID, 99L)
+        val JAPAN = com.nendo.argosy.data.sync.SaveVersion(GAME_ID, 150L)
+        const val JAPAN_CHANNEL = "0192f1c4-0000-7000-8000-00000000000a"
         const val TOO_LARGE_TITLE = 0x7f0e0001
         const val TOO_LARGE_SUBTITLE = 0x7f0e0002
         const val ROMM_ID = 70L

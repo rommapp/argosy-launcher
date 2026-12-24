@@ -9,6 +9,7 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.data.sync.ConflictResolutionService
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.usecase.savechannel.ResolveSnapshotConflictUseCase
@@ -79,7 +80,7 @@ class SaveConflictPrompts @Inject constructor(
                     isHardcoreDowngrade = event.isHardcoreDowngrade,
                     snapshotConflict = offersSnapshotChoices(
                         parkedDowngrade = event.isHardcoreDowngrade,
-                        snapshotServer = resolveSnapshotConflict.appliesTo(event.gameId)
+                        snapshotServer = resolveSnapshotConflict.appliesTo(SaveVersionKeys.mainOf(event.gameId))
                     )
                 )
                 _saveConflictButtonIndex.value = 0
@@ -91,7 +92,7 @@ class SaveConflictPrompts @Inject constructor(
                 if (first != null) {
                     _backgroundConflictSnapshot.value = offersSnapshotChoices(
                         parkedDowngrade = resolveSnapshotConflict.isParkedDowngrade(first.conflictId),
-                        snapshotServer = resolveSnapshotConflict.appliesTo(first.gameId)
+                        snapshotServer = resolveSnapshotConflict.appliesTo(SaveVersionKeys.mainOf(first.gameId))
                     )
                     _backgroundConflictInfo.value = first
                     _backgroundConflictButtonIndex.value = 0
@@ -132,7 +133,7 @@ class SaveConflictPrompts @Inject constructor(
         closeSaveConflict()
         scope.launch {
             resolveSnapshotConflict(
-                gameId = info.gameId,
+                version = SaveVersionKeys.mainOf(info.gameId),
                 emulatorId = info.emulatorId,
                 channelName = info.channelName,
                 choice = choice,
@@ -177,7 +178,7 @@ class SaveConflictPrompts @Inject constructor(
         }
         scope.launch {
             resolveSnapshotConflict(
-                gameId = info.gameId,
+                version = SaveVersionKeys.mainOf(info.gameId),
                 emulatorId = null,
                 channelName = info.channelName,
                 choice = choice,
@@ -210,13 +211,13 @@ class SaveConflictPrompts @Inject constructor(
                 conflictResolutionService.resolve(stored, resolution)
             } else if (resolution == ConflictResolution.KEEP_LOCAL) {
                 saveSyncRepository.uploadSave(
-                    gameId = info.gameId,
+                    version = SaveVersionKeys.mainOf(info.gameId),
                     emulatorId = info.emulatorId,
                     channelName = info.channelName,
                     forceOverwrite = true
                 )
             } else {
-                saveSyncRepository.clearDirtyFlags(info.gameId)
+                saveSyncRepository.clearDirtyFlags(SaveVersionKeys.mainOf(info.gameId))
             }
         }
     }

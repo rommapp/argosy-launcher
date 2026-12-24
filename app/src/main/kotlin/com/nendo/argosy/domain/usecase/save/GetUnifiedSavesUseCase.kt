@@ -1,7 +1,5 @@
 package com.nendo.argosy.domain.usecase.save
 
-import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.repository.SaveCacheManager
@@ -9,6 +7,8 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncApiClient.Companion.equalsNormalized
 import com.nendo.argosy.data.repository.SaveInventoryUnavailableException
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.util.Logger
 import java.io.File
@@ -22,29 +22,23 @@ private const val TAG = "GetUnifiedSaves"
 class GetUnifiedSavesUseCase @Inject constructor(
     private val saveCacheManager: SaveCacheManager,
     private val saveSyncRepository: SaveSyncRepository,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository
 ) {
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         expandHistory: Boolean = false,
         includeServer: Boolean = true
-    ): List<UnifiedSaveEntry> =
-        buildUnifiedSaves(gameId, gameDao.getById(gameId), expandHistory, includeServer)
-
-    private suspend fun buildUnifiedSaves(
-        gameId: Long,
-        game: GameEntity?,
-        expandHistory: Boolean,
-        includeServer: Boolean
     ): List<UnifiedSaveEntry> {
-        val localCaches = cachedForActiveAccount(gameId)
+        val gameId = version.gameId
+        val game = versionFiles.resolve(version)?.game
+        val localCaches = cachedForActiveAccount(version)
         val rommId = game?.rommId
         val romBaseName = game?.localPath?.let { File(it).nameWithoutExtension }
 
-        val serverSaves = if (rommId != null && includeServer) {
+        val serverSaves = if (rommId != null && includeServer && versionFiles.olderEndpointsCarry(version)) {
             try {
-                saveSyncRepository.checkSavesForGame(gameId, rommId)
+                saveSyncRepository.checkSavesForGame(version, rommId)
             } catch (e: SaveInventoryUnavailableException) {
                 Logger.warn(TAG, "Server saves unavailable for gameId=$gameId, showing local saves: ${e.message}")
                 emptyList()
@@ -77,14 +71,14 @@ class GetUnifiedSavesUseCase @Inject constructor(
         return sorted
     }
 
-    private suspend fun cachedForActiveAccount(gameId: Long): List<SaveCacheEntity> {
-        saveCacheManager.dedupeIdenticalCaches(gameId)
-        return saveCacheManager.getCachesForGameOnce(gameId, activeSaveRepository.activeOwnerId())
+    private suspend fun cachedForActiveAccount(version: SaveVersion): List<SaveCacheEntity> {
+        saveCacheManager.dedupeIdenticalCaches(version.gameId)
+        return saveCacheManager.getCachesForGameOnce(version, activeSaveRepository.activeOwnerId())
     }
 
-    suspend fun localOnly(gameId: Long): List<UnifiedSaveEntry> {
-        val localCaches = cachedForActiveAccount(gameId)
-        val romBaseName = gameDao.getById(gameId)?.localPath?.let {
+    suspend fun localOnly(version: SaveVersion): List<UnifiedSaveEntry> {
+        val localCaches = cachedForActiveAccount(version)
+        val romBaseName = versionFiles.resolve(version)?.romPath?.let {
             File(it).nameWithoutExtension
         }
         val entries = mergeEntries(localCaches, emptyList(), romBaseName, expandHistory = false)
@@ -95,16 +89,15 @@ class GetUnifiedSavesUseCase @Inject constructor(
      * Resolves which save is active over the unified cache+server view -- the single seam for
      * "which save is active", replacing ad-hoc cache-only checks that miss server-only cloud saves.
      * [includeServer] should be the caller's online state (mirrors [invoke]); offline callers pass
-     * false to skip the network fetch. Resolves against the game's stored coordinates. Null when
-     * the game has no save at all.
+     * false to skip the network fetch. Resolves against the version's stored coordinates. Null when
+     * the version has no save at all.
      */
-    suspend fun resolveActive(gameId: Long, includeServer: Boolean = true): UnifiedSaveEntry? {
-        val game = gameDao.getById(gameId)
-        val entries = buildUnifiedSaves(gameId, game, expandHistory = false, includeServer = includeServer)
+    suspend fun resolveActive(version: SaveVersion, includeServer: Boolean = true): UnifiedSaveEntry? {
+        val entries = invoke(version, expandHistory = false, includeServer = includeServer)
         return resolveActiveEntry(
             entries,
-            activeSaveRepository.getActiveChannel(gameId),
-            activeSaveRepository.getActiveTimestamp(gameId)
+            activeSaveRepository.getActiveChannel(version),
+            activeSaveRepository.getActiveTimestamp(version)
         )
     }
 
@@ -114,14 +107,12 @@ class GetUnifiedSavesUseCase @Inject constructor(
      * stored coordinates there would mix two channels' data into one status.
      */
     suspend fun resolveActive(
-        gameId: Long,
+        version: SaveVersion,
         activeChannel: String?,
         activeSaveTimestamp: Long?,
         includeServer: Boolean
     ): UnifiedSaveEntry? {
-        val entries = buildUnifiedSaves(
-            gameId, gameDao.getById(gameId), expandHistory = false, includeServer = includeServer
-        )
+        val entries = invoke(version, expandHistory = false, includeServer = includeServer)
         return resolveActiveEntry(entries, activeChannel, activeSaveTimestamp)
     }
 

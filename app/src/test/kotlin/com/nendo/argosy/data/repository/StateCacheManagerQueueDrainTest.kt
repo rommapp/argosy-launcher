@@ -67,6 +67,7 @@ class StateCacheManagerQueueDrainTest {
             StateCacheManager(
                 context = mockk<Context>(relaxed = true),
                 gameDao = gameDao,
+                versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(gameDao),
                 stateCacheDao = stateCacheDao,
                 stateTombstoneDao = mockk(relaxed = true),
                 saveCacheDao = mockk(relaxed = true),

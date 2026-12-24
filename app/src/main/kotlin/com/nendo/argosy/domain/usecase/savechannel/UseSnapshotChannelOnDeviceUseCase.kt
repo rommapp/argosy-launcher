@@ -2,6 +2,7 @@ package com.nendo.argosy.domain.usecase.savechannel
 
 import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotActionResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelService
 import com.nendo.argosy.data.sync.snapshot.SnapshotFailure
@@ -17,14 +18,15 @@ class UseSnapshotChannelOnDeviceUseCase @Inject constructor(
     private val engine: SnapshotSyncEngine
 ) {
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         romFileId: Long,
         channel: RomMChannel,
         snapshotId: Long? = null
     ): SnapshotActionResult {
-        val previous = activeSaveRepository.getActiveChannel(gameId)
-        when (val synced = engine.sync(gameId, emulatorId, previous)) {
+        val gameId = version.gameId
+        val previous = activeSaveRepository.getActiveChannel(version)
+        when (val synced = engine.sync(version, emulatorId, previous)) {
             is SnapshotSyncResult.Conflict -> return SnapshotActionResult.Stale
             is SnapshotSyncResult.HardcoreDowngrade -> return SnapshotActionResult.HardcoreDowngrade
             is SnapshotSyncResult.Failed -> return failed(gameId, "sync of the previous channel", synced.reason)
@@ -32,13 +34,13 @@ class UseSnapshotChannelOnDeviceUseCase @Inject constructor(
         }
         val argosyChannel = channelService.argosyChannelOf(channel)
         if (argosyChannel != previous) {
-            activateSaveChannel(gameId, argosyChannel)
-            channelService.rememberDeviceChannel(gameId, argosyChannel, channel.id, romFileId)
+            activateSaveChannel(version, argosyChannel)
+            channelService.rememberDeviceChannel(version, argosyChannel, channel.id, romFileId)
         }
         val applied = if (snapshotId != null) {
-            engine.restoreLocally(gameId, emulatorId, argosyChannel, snapshotId)
+            engine.restoreLocally(version, emulatorId, argosyChannel, snapshotId)
         } else {
-            engine.keepServer(gameId, emulatorId, argosyChannel)
+            engine.keepServer(version, emulatorId, argosyChannel)
         }
         return when (applied) {
             is SnapshotSyncResult.Failed -> failed(gameId, "apply of ${snapshotId ?: channel.id}", applied.reason)

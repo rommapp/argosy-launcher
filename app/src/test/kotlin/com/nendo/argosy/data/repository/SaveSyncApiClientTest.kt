@@ -33,24 +33,47 @@ class SaveSyncApiClientTest {
     @Before
     fun setup() {
         emulatorResolver = mockk(relaxed = true)
-        client = SaveSyncApiClient(
-            saveSyncDao = mockk(relaxed = true),
-            emulatorConfigDao = mockk(relaxed = true),
-            emulatorResolver = emulatorResolver,
-            builtinCoreResolver = mockk(relaxed = true),
-            gameDao = mockk(relaxed = true),
-            savePathResolver = mockk(relaxed = true),
-            fal = mockk(relaxed = true),
-            switchSaveHandler = mockk(relaxed = true),
-            gciSaveHandler = mockk(relaxed = true),
-            saveHandlerRegistry = mockk(relaxed = true),
-            conflictDetector = mockk(relaxed = true),
-            saveUploader = mockk(relaxed = true),
-            saveDownloader = mockk(relaxed = true),
-            syncPreferencesRepository = mockk(relaxed = true),
-            snapshotRouter = mockk(relaxed = true)
-        )
+        client = clientWith(com.nendo.argosy.data.sync.fixtures.mainVersionFiles(mockk(relaxed = true)))
         coEvery { emulatorResolver.getPreferredEmulatorId("psx") } returns "retroarch"
+    }
+
+    private fun clientWith(versionFiles: com.nendo.argosy.data.sync.VersionFileResolver) = SaveSyncApiClient(
+        saveSyncDao = mockk(relaxed = true),
+        emulatorConfigDao = mockk(relaxed = true),
+        emulatorResolver = emulatorResolver,
+        builtinCoreResolver = mockk(relaxed = true),
+        gameDao = mockk(relaxed = true),
+        savePathResolver = mockk(relaxed = true),
+        fal = mockk(relaxed = true),
+        switchSaveHandler = mockk(relaxed = true),
+        gciSaveHandler = mockk(relaxed = true),
+        saveHandlerRegistry = mockk(relaxed = true),
+        conflictDetector = mockk(relaxed = true),
+        saveUploader = mockk(relaxed = true),
+        saveDownloader = mockk(relaxed = true),
+        syncPreferencesRepository = mockk(relaxed = true),
+        snapshotRouter = mockk(relaxed = true),
+        versionFiles = versionFiles
+    )
+
+    @Test
+    fun `the game's server saves are listed for the main file and never for another version`() = runTest {
+        val french = com.nendo.argosy.data.sync.SaveVersion(1L, 62L)
+        val gameDao = mockk<com.nendo.argosy.data.local.dao.GameDao> { coEvery { getById(1L) } returns game }
+        val api = mockk<com.nendo.argosy.data.remote.romm.RomMApi> {
+            coEvery { getSavesByRomWithDevice(5L, "d-1") } returns retrofit2.Response.success(emptyList())
+        }
+        val account = com.nendo.argosy.data.remote.romm.AccountApi(1L, 3L, api, "d-1", "https://romm.example")
+        val client = clientWith(
+            com.nendo.argosy.data.sync.fixtures.versionFilesWith(gameDao, french, "/roms/Game (France).chd")
+        )
+
+        val refused = runCatching { client.checkSavesForGame(french, 5L, account) }.exceptionOrNull()
+        assertEquals(SaveInventoryUnavailableException::class.java, refused?.javaClass)
+        coVerify(exactly = 0) { api.getSavesByRomWithDevice(any(), any()) }
+
+        client.checkSavesForGame(com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L), 5L, account)
+        coVerify(exactly = 1) { api.getSavesByRomWithDevice(5L, "d-1") }
     }
 
     @Test

@@ -10,6 +10,7 @@ import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMRom
 import com.nendo.argosy.data.remote.romm.RomMRomFile
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.util.DiscSheets
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.runCatchingCancellable
@@ -18,23 +19,28 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The RomM file a game's channels key to: the file Argosy launches, or for a game that is one
- * version only, the file RomM keys by, a disc set's loader file before its tracks and then the first
- * game file by name. Null when RomM's files may be different versions and none is known to be the
- * launched one. A match by name, by record or by a playlist's first disc is recorded as the game's
- * main file.
+ * The RomM file a version's channels key to. A version that is not the main file is only ever the
+ * file its own record names. The main one is the file Argosy launches, or for a game that is one
+ * version only, the file RomM keys by. Null when no file on RomM is known to be the version's.
  */
 @Singleton
 class SnapshotFileResolver @Inject constructor(
     private val gameFileDao: GameFileDao,
     private val saveVersionKeys: SaveVersionKeys
 ) {
-    suspend fun launchedFile(api: RomMApi, game: GameEntity): RomMRomFile? {
+    suspend fun fileOf(api: RomMApi, version: VersionFile): RomMRomFile? {
+        val game = version.game
         val rommId = game.rommId ?: return null
         val rom = runCatchingCancellable { api.getRom(rommId) }.getOrNull()?.body() ?: return null
         val files = rom.files.orEmpty()
         if (files.isEmpty()) return null
         saveVersionKeys.adoptListedFiles(game.id, rommId, files.associate { it.id to it.fileName }, isComplete = true)
+        val variantFileId = version.variantFileId ?: return mainFileOf(game, rom, files)
+        val recordedId = gameFileDao.getById(variantFileId)?.rommFileId ?: version.version.romFileId
+        return files.firstOrNull { it.id == recordedId }
+    }
+
+    private suspend fun mainFileOf(game: GameEntity, rom: RomMRom, files: List<RomMRomFile>): RomMRomFile? {
         val local = game.localPath?.let(::File)
         files.firstOrNull { it.fileName == local?.name }?.let { return certain(game, it) }
 

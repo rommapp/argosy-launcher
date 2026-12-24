@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.entity.SigilSyncStateEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.sync.SaveNameRepair
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
 import com.nendo.argosy.util.runCatchingCancellable
@@ -31,18 +32,19 @@ class HeldSnapshots @Inject constructor(
     private val scope = SafeCoroutineScope(Dispatchers.IO, "HeldSnapshots")
 
     /**
-     * Keeps what [game] has on this device. A failure is logged and never thrown.
+     * Keeps what [game]'s main file has on this device. A failure is logged and never thrown.
      */
     suspend fun hold(game: GameEntity) {
         runCatchingCancellable {
             if (!syncPreferencesRepository.preferences.first().saveSyncEnabled) return
             saveNameRepair.repairOnce()
             val emulatorId = emulatorResolver.getEmulatorIdForGame(game.id, game.platformId, game.platformSlug) ?: return
+            val file = VersionFile.ofMain(game)
             val held = engine.collectHeld(
-                game = game,
+                file = file,
                 emulatorId = emulatorId,
-                channelName = activeSaveRepository.getActiveChannel(game.id),
-                isHardcore = activeSaveRepository.getActiveRow(game.id)?.isHardcore == true
+                channelName = activeSaveRepository.getActiveChannel(file.version),
+                isHardcore = activeSaveRepository.getActiveRow(file.version)?.isHardcore == true
             ) ?: return
             try {
                 withContext(Dispatchers.IO) { store.keep(held) }

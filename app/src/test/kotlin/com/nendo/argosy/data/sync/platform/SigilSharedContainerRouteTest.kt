@@ -30,6 +30,7 @@ import com.nendo.argosy.data.sync.fixtures.restore
 import com.nendo.argosy.data.sync.fixtures.restoreInto
 import com.nendo.argosy.data.sync.fixtures.route
 import com.nendo.argosy.data.sync.fixtures.saveWithin
+import com.nendo.argosy.data.sync.fixtures.uploadSave
 import com.nendo.argosy.util.AppPaths
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -320,7 +321,7 @@ class SigilSharedContainerRouteTest {
             saveSyncDao = saveSyncDao,
             saveCacheDao = mockk(relaxed = true),
             emulatorResolver = emulatorResolver,
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             titleDbRepository = mockk(relaxed = true),
             saveArchiver = saveArchiver,
             savePathResolver = savePathResolver,

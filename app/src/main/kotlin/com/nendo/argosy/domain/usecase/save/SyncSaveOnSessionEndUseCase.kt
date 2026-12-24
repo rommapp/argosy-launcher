@@ -11,7 +11,8 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.storage.FileAccessLayer
-import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.flow.first
 import java.time.Instant
@@ -26,6 +27,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
     private val romMRepository: RomMRepository,
     private val fileAccessLayer: FileAccessLayer,
     private val saveCacheManager: SaveCacheManager,
+    private val versionFiles: VersionFileResolver
 ) {
     companion object {
         private const val TAG = "SyncSaveOnSessionEnd"
@@ -67,23 +69,24 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
             ?.emulatorId
 
     /**
-     * Sends the states of a session that changed no save to the game's channel. [Result.NoSaveFound]
-     * on a server without channels, where states upload on their own.
+     * Sends the states of a session that changed no save to the version's channel.
+     * [Result.NoSaveFound] on a server without channels, where states upload on their own.
      */
     suspend fun syncStatesOnly(
-        gameId: Long,
+        version: SaveVersion,
         emulatorPackage: String,
         isHardcore: Boolean = false,
         channelName: String? = null
     ): Result {
+        val gameId = version.gameId
         if (!syncPreferencesRepository.preferences.first().saveSyncEnabled) return Result.NotConfigured
         val game = gameDao.getById(gameId) ?: return Result.Error("Game not found")
         if (game.rommId == null) return Result.NotConfigured
         val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return Result.NotConfigured
         if (!romMRepository.isConnected()) romMRepository.checkConnection()
-        val channel = channelName ?: activeSaveRepository.getActiveChannel(gameId)
+        val channel = channelName ?: activeSaveRepository.getActiveChannel(version)
             ?: com.nendo.argosy.data.repository.SaveSyncApiClient.AUTOSAVE_SLOT_NAME
-        val synced = saveSyncRepository.uploadStates(gameId, emulatorId, channel, isHardcore)
+        val synced = saveSyncRepository.uploadStates(version, emulatorId, channel, isHardcore)
         Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | States without a save change | channel=$channel, result=${synced?.let { it::class.simpleName }}")
         return when (synced) {
             is SaveSyncResult.Success -> if (synced.noOp) Result.NoChange else Result.Uploaded()
@@ -95,13 +98,14 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
     }
 
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         emulatorPackage: String,
         sessionStartTime: Long = 0L,
         coreName: String? = null,
         isHardcore: Boolean = false,
         channelName: String? = null
     ): Result {
+        val gameId = version.gameId
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Session end sync starting | emulatorPackage=$emulatorPackage, core=$coreName, sessionStart=$sessionStartTime, hardcore=$isHardcore")
 
         val prefs = syncPreferencesRepository.preferences.first()
@@ -110,10 +114,11 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
             return Result.NotConfigured
         }
 
-        val game = gameDao.getById(gameId) ?: run {
+        val file = versionFiles.resolve(version) ?: run {
             Logger.warn(TAG, "[SaveSync] SESSION gameId=$gameId | Result=ERROR | Game not found")
             return Result.Error("Game not found")
         }
+        val game = file.game
         if (game.rommId == null) {
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NOT_CONFIGURED | No rommId, skipping sync | game=${game.title}")
             return Result.NotConfigured
@@ -126,7 +131,6 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         }
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Resolved emulator | emulatorId=$emulatorId, launchPackage=$emulatorPackage")
 
-        val file = VersionFile.ofMain(game)
         val savePath = saveSyncRepository.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Initial path discovery | savePath=$savePath, cachedSaveId=${file.lookupId}")
 
@@ -146,37 +150,37 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         val localModified = Instant.ofEpochMilli(
             if (isDirectory) members.maxOfOrNull { it.lastModified } ?: 0L else fileAccessLayer.lastModified(savePath)
         )
-        val activeChannel = channelName ?: activeSaveRepository.getActiveChannel(gameId)
+        val activeChannel = channelName ?: activeSaveRepository.getActiveChannel(version)
             ?: if (isHardcore) null else com.nendo.argosy.data.repository.SaveSyncApiClient.AUTOSAVE_SLOT_NAME
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Save ready for upload | path=$savePath, size=${saveSize}bytes, modified=$localModified, channel=$activeChannel")
 
-        if (saveCacheManager.isUnchangedServerPlacement(gameId, emulatorId, activeChannel, savePath)) {
+        if (saveCacheManager.isUnchangedServerPlacement(version, emulatorId, activeChannel, savePath)) {
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NO_CHANGE | Save is unchanged since it last matched the server")
-            val states = syncStatesOnly(gameId, emulatorPackage, isHardcore, activeChannel)
+            val states = syncStatesOnly(version, emulatorPackage, isHardcore, activeChannel)
             return states as? Result.Conflict ?: Result.NoChange
         }
 
         saveSyncRepository.createOrUpdateSyncEntity(
-            gameId = gameId,
+            version = version,
             rommId = game.rommId,
             emulatorId = emulatorId,
             localPath = savePath,
             localUpdatedAt = localModified,
             channelName = activeChannel
         )
-        saveSyncRepository.markUploadPending(gameId, emulatorId, activeChannel)
+        saveSyncRepository.markUploadPending(version, emulatorId, activeChannel)
 
         if (!romMRepository.isConnected()) {
             Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | RomM not connected, attempting reconnect...")
             romMRepository.checkConnection()
         }
         if (!romMRepository.isConnected()) {
-            saveSyncRepository.queueUpload(gameId, emulatorId, savePath, activeChannel)
+            saveSyncRepository.queueUpload(version, emulatorId, savePath, activeChannel)
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=QUEUED | Offline at session end, queued for retry on reconnect | path=$savePath")
             return Result.Queued
         }
 
-        return when (val syncResult = saveSyncRepository.uploadSave(gameId, emulatorId, activeChannel, isHardcore = isHardcore)) {
+        return when (val syncResult = saveSyncRepository.uploadSave(version, emulatorId, activeChannel, isHardcore = isHardcore)) {
             is SaveSyncResult.Success -> if (syncResult.noOp) {
                 Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NO_CHANGE | Save already in sync")
                 Result.NoChange
@@ -198,7 +202,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
             }
             is SaveSyncResult.Error -> {
                 Logger.warn(TAG, "[SaveSync] SESSION gameId=$gameId | Result=QUEUED | Upload failed, queued for retry | error=${syncResult.message}")
-                saveSyncRepository.queueUpload(gameId, emulatorId, savePath, activeChannel)
+                saveSyncRepository.queueUpload(version, emulatorId, savePath, activeChannel)
                 Result.Queued
             }
             is SaveSyncResult.NoSaveFound -> {
@@ -207,6 +211,10 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
             }
             is SaveSyncResult.NotConfigured -> {
                 Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NOT_CONFIGURED | Sync not configured")
+                Result.NotConfigured
+            }
+            is SaveSyncResult.KeptOnDevice -> {
+                Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NOT_CONFIGURED | The server has no place for $version, its save stays here")
                 Result.NotConfigured
             }
             is SaveSyncResult.NeedsHardcoreResolution -> {

@@ -21,6 +21,9 @@ import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.fixtures.adoptOffSessionStates
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -120,7 +123,8 @@ class SyncStatesOnSessionEndUseCaseTest {
             ),
             accountSwitchMarkerStore = accountSwitchMarkerStore,
             stateSerialResolver = serialResolver,
-            fileAccessLayer = fileAccessLayer
+            fileAccessLayer = fileAccessLayer,
+            versionFiles = mainVersionFiles(gameDao)
         )
     }
 

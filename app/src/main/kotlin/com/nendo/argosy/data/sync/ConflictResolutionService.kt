@@ -63,7 +63,7 @@ class ConflictResolutionService @Inject constructor(
                 val emulatorId = resolveEmulator(conflict)
                     ?: return@withContext ConflictResolutionOutcome.Failed("Cannot resolve emulator for conflict ${conflict.id}")
                 val result = saveSyncRepository.downloadSave(
-                    gameId = conflict.gameId,
+                    version = conflict.version,
                     emulatorId = emulatorId,
                     channelName = conflict.slot,
                     knownServerSaveId = conflict.rommSaveId
@@ -77,7 +77,7 @@ class ConflictResolutionService @Inject constructor(
     private suspend fun uploadLocal(conflict: PendingConflictEntity, emulatorId: String): SaveSyncResult {
         val slot = SaveSyncApiClient.namedChannelOrNull(conflict.slot)
             ?: return saveSyncRepository.uploadSave(
-                gameId = conflict.gameId,
+                version = conflict.version,
                 emulatorId = emulatorId,
                 channelName = conflict.slot,
                 forceOverwrite = true
@@ -94,19 +94,19 @@ class ConflictResolutionService @Inject constructor(
         val owner = conflict.ownerUserId.takeIf { it != PendingConflictEntity.UNATTRIBUTED }
         val rommId = gameDao.getById(conflict.gameId)?.rommId
             ?: return SaveSyncResult.Error("Game ${conflict.gameId} is not on the server")
-        val versions = saveCacheManager.get().getCachesForGameOnce(conflict.gameId, owner)
+        val versions = saveCacheManager.get().getCachesForGameOnce(conflict.version, owner)
             .filterNot { it.isRollback }
             .filter { SaveSyncApiClient.syncKeyOf(it.channelName) == SaveSyncApiClient.syncKeyOf(slot) }
         val chain = unsyncedChain(versions)
         if (chain.isEmpty()) {
             return if (approveHardcoreDowngrade) {
-                saveSyncRepository.approveHardcoreDowngrade(conflict.gameId, emulatorId, conflict.slot)
+                saveSyncRepository.approveHardcoreDowngrade(conflict.version, emulatorId, conflict.slot)
             } else {
                 SaveSyncResult.Error("Slot $slot holds no cached version")
             }
         }
         conflict.rommSaveId?.let { serverSaveId ->
-            if (!saveSyncRepository.downloadAndCacheSave(serverSaveId, conflict.gameId, slot, activate = false)) {
+            if (!saveSyncRepository.downloadAndCacheSave(serverSaveId, conflict.version, slot, activate = false)) {
                 Logger.warn(TAG, "[Resolve] could not keep server save $serverSaveId in history before keeping local")
             }
         }
@@ -114,7 +114,7 @@ class ConflictResolutionService @Inject constructor(
         var result: SaveSyncResult = SaveSyncResult.Error("Slot $channelName uploaded nothing")
         chain.forEachIndexed { index, cache ->
             result = saveSyncRepository.uploadCacheEntry(
-                gameId = conflict.gameId,
+                version = conflict.version,
                 rommId = rommId,
                 emulatorId = emulatorId,
                 channelName = channelName,

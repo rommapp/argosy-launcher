@@ -12,6 +12,8 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.SaveAccessNotices
 import com.nendo.argosy.data.sync.SaveLookup
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.record
 import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
@@ -81,8 +83,10 @@ class SessionSaveFinalizer @Inject constructor(
             return SessionSaveOutcome.NothingToSave
         }
 
+        val file = VersionFile.ofMain(game)
+        val version = file.version
         val lookup = saveSyncRepository.get().discoverSavePathChecked(
-            file = VersionFile.ofMain(game),
+            file = file,
             emulatorId = emulatorId,
             coreName = input.coreName,
             emulatorPackage = input.emulatorPackage
@@ -98,10 +102,10 @@ class SessionSaveFinalizer @Inject constructor(
             is SaveLookup.Found -> lookup.path
         }
 
-        awaitSettledSave(input.gameId, emulatorId, savePath)
-        val activeChannel = snapshotRouter.get().sessionChannel(input.gameId, input.isHardcore, input.channelName)
+        awaitSettledSave(version, emulatorId, savePath)
+        val activeChannel = snapshotRouter.get().sessionChannel(version, input.isHardcore, input.channelName)
         val cache = saveCacheManager.get().cacheCurrentSave(
-            gameId = input.gameId,
+            version = version,
             emulatorId = emulatorId,
             savePath = savePath,
             channelName = activeChannel,
@@ -125,11 +129,11 @@ class SessionSaveFinalizer @Inject constructor(
                 return SessionSaveOutcome.CacheFailed
             }
         }
-        activeSaveRepository.activateCache(input.gameId, cacheId)
-        activeSaveRepository.setActiveSaveApplied(input.gameId, false)
+        activeSaveRepository.activateCache(version, cacheId)
+        activeSaveRepository.setActiveSaveApplied(version, false)
 
         val sync = syncSaveOnSessionEnd.get()(
-            gameId = input.gameId,
+            version = version,
             emulatorPackage = input.emulatorPackage,
             sessionStartTime = input.startTime.toEpochMilli(),
             coreName = input.coreName,
@@ -166,9 +170,10 @@ class SessionSaveFinalizer @Inject constructor(
     }
 
     private suspend fun finalizeStatesOnly(input: SessionSaveInput, gameTitle: String): SessionSaveOutcome {
-        val channel = snapshotRouter.get().sessionChannel(input.gameId, input.isHardcore, input.channelName)
+        val version = SaveVersionKeys.mainOf(input.gameId)
+        val channel = snapshotRouter.get().sessionChannel(version, input.isHardcore, input.channelName)
         val sync = syncSaveOnSessionEnd.get().syncStatesOnly(
-            gameId = input.gameId,
+            version = version,
             emulatorPackage = input.emulatorPackage,
             isHardcore = input.isHardcore,
             channelName = channel
@@ -183,11 +188,12 @@ class SessionSaveFinalizer @Inject constructor(
         }
     }
 
-    private suspend fun awaitSettledSave(gameId: Long, emulatorId: String, savePath: String) {
-        var previous = saveCacheManager.get().probeLocalSave(savePath, gameId, emulatorId)
+    private suspend fun awaitSettledSave(version: SaveVersion, emulatorId: String, savePath: String) {
+        val gameId = version.gameId
+        var previous = saveCacheManager.get().probeLocalSave(savePath, version, emulatorId)
         repeat(SETTLE_MAX_READS) {
             kotlinx.coroutines.delay(SETTLE_INTERVAL_MS)
-            val current = saveCacheManager.get().probeLocalSave(savePath, gameId, emulatorId)
+            val current = saveCacheManager.get().probeLocalSave(savePath, version, emulatorId)
             if (current == previous) return
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | save still changing, waiting for the emulator to finish writing")
             previous = current

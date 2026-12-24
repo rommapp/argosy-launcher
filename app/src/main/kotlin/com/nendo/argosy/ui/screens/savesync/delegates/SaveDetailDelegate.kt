@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.savesync.delegates
 import android.util.Log
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.QuickNavigationSource
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.ui.input.InputResult
@@ -88,7 +89,7 @@ class SaveDetailDelegate(
 
     private suspend fun loadGameSaves(gameId: Long): List<UnifiedSaveEntry> = withContext(Dispatchers.IO) {
         try {
-            getUnifiedSaves(gameId)
+            getUnifiedSaves(SaveVersionKeys.mainOf(gameId))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

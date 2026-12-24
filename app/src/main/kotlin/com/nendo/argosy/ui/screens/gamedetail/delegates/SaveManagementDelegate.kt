@@ -54,12 +54,12 @@ class SaveManagementDelegate @Inject constructor(
      * Nothing while the game has no sync record.
      */
     suspend fun observeSaveStatusInfo(gameId: Long, emulatorId: String): Flow<SaveStatusInfo?> =
-        saveSyncRepository.observeSaveRowsForGame(gameId).filter { it.isNotEmpty() }.map {
+        saveSyncRepository.observeSaveRowsForGame(SaveVersionKeys.mainOf(gameId)).filter { it.isNotEmpty() }.map {
             loadSaveStatusInfo(
                 gameId = gameId,
                 emulatorId = emulatorId,
-                activeChannel = activeSaveRepository.getActiveChannel(gameId),
-                activeSaveTimestamp = activeSaveRepository.getActiveRow(gameId)?.cachedAt?.toEpochMilli(),
+                activeChannel = activeSaveRepository.getActiveChannel(SaveVersionKeys.mainOf(gameId)),
+                activeSaveTimestamp = activeSaveRepository.getActiveRow(SaveVersionKeys.mainOf(gameId))?.cachedAt?.toEpochMilli(),
                 includeServer = false
             )
         }
@@ -71,25 +71,26 @@ class SaveManagementDelegate @Inject constructor(
         activeSaveTimestamp: Long?,
         includeServer: Boolean
     ): SaveStatusInfo? {
+        val version = SaveVersionKeys.mainOf(gameId)
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val namedChannel = com.nendo.argosy.data.repository.SaveSyncApiClient
             .namedChannelOrNull(activeChannel)
 
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, SaveVersionKeys.MAIN_FILE, emulatorId,
+            version.gameId, version.romFileId, emulatorId,
             com.nendo.argosy.data.repository.SaveSyncApiClient.syncKeyOf(namedChannel), ownerUserId
         )
 
         val newestCached = if (namedChannel != null) {
-            saveCacheManager.getMostRecentInChannel(gameId, namedChannel)
+            saveCacheManager.getMostRecentInChannel(version, namedChannel)
         } else {
-            saveCacheManager.getMostRecentSave(gameId)
+            saveCacheManager.getMostRecentSave(version)
         }
         val cacheTimestamp = newestCached?.cachedAt
 
         val serverTimestamp = if (cacheTimestamp == null && syncEntity == null) {
             getUnifiedSavesUseCase.resolveActive(
-                gameId = gameId,
+                version = version,
                 activeChannel = activeChannel,
                 activeSaveTimestamp = activeSaveTimestamp,
                 includeServer = includeServer
@@ -98,7 +99,7 @@ class SaveManagementDelegate @Inject constructor(
             null
         }
 
-        val activeInChannel = activeSaveRepository.getActiveRow(gameId)?.takeIf {
+        val activeInChannel = activeSaveRepository.getActiveRow(version)?.takeIf {
             com.nendo.argosy.data.repository.SaveSyncApiClient.namedChannelOrNull(it.channelName) == namedChannel
         }
         val effectiveTimestamp = activeSaveTimestamp
@@ -107,7 +108,7 @@ class SaveManagementDelegate @Inject constructor(
             ?: serverTimestamp?.toEpochMilli()
 
         if (activeSaveTimestamp == null && activeInChannel == null && newestCached != null) {
-            activeSaveRepository.activateCache(gameId, newestCached.id)
+            activeSaveRepository.activateCache(version, newestCached.id)
         }
 
         val lastSyncTime = syncEntity?.lastSyncedAt
@@ -267,7 +268,8 @@ class SaveManagementDelegate @Inject constructor(
                     )
                     return@launch
                 }
-                when (val result = saveSyncRepository.forceSyncChannel(gameId, emulatorId, channelName)) {
+                val version = SaveVersionKeys.mainOf(gameId)
+                when (val result = saveSyncRepository.forceSyncChannel(version, emulatorId, channelName)) {
                     ForceSyncResult.AlreadyInSync -> notificationManager.showSuccess(
                         NotificationText.Res(R.string.gamedetail_notice_saves_up_to_date)
                     )

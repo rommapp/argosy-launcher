@@ -10,6 +10,8 @@ import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.sync.fixtures.getActiveChannel
+import com.nendo.argosy.data.sync.fixtures.getActiveRow
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

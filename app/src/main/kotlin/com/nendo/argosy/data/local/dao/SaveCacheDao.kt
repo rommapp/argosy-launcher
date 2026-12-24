@@ -288,6 +288,12 @@ interface SaveCacheDao : VersionedRecordDao {
     @Query("UPDATE save_cache SET needsRemoteSync = 0 WHERE id = :cacheId")
     suspend fun clearRemoteSyncFlag(cacheId: Long)
 
+    @Query(
+        "UPDATE save_cache SET needsRemoteSync = 1 " +
+            "WHERE id = :cacheId AND rommSaveId IS NULL AND IFNULL(serverCurrentAtSync, 0) = 0"
+    )
+    suspend fun markUnsent(cacheId: Long)
+
     @Query("""
         UPDATE save_cache
         SET needsRemoteSync = 0

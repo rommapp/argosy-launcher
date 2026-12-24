@@ -8,6 +8,12 @@ import com.nendo.argosy.data.remote.romm.RomMDeviceSync
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.fixtures.checkSavesForGame
+import com.nendo.argosy.data.sync.fixtures.getCachesForGameOnce
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.localOnly
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.resolveActive
 import com.nendo.argosy.domain.model.UnifiedSaveEntry.Source
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -54,7 +60,7 @@ class GetUnifiedSavesUseCaseTest {
         useCase = GetUnifiedSavesUseCase(
             saveCacheManager,
             saveSyncRepository,
-            gameDao,
+            mainVersionFiles(gameDao),
             mockk(relaxed = true) { coEvery { activeOwnerId() } returns activeAccount }
         )
     }

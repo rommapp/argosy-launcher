@@ -73,16 +73,17 @@ class SaveChannelDelegate @Inject constructor(
 
         holder.loadJob?.cancel()
         holder.loadJob = scope.launch {
-            val snapshotMode = snapshotDelegate.isAvailable(gameId)
+            val version = holder.currentVersion
+            val snapshotMode = snapshotDelegate.isAvailable(version)
             if (snapshotMode) {
                 snapshotDelegate.start(scope, showsTimeline = true)
                 _state.update { it.copy(isLoading = false, selectedTab = SaveTab.SAVES) }
             }
-            val activeRow = activeSaveRepository.getActiveRow(gameId)
+            val activeRow = activeSaveRepository.getActiveRow(version)
             val activeSaveTimestamp = activeRow?.cachedAt?.toEpochMilli()
             val activeSaveCacheId = activeRow?.id
             val activeSaveServerId = activeRow?.rommSaveId
-            val registeredChannels = activeSaveRepository.registeredChannels(gameId)
+            val registeredChannels = activeSaveRepository.registeredChannels(version)
             val localEntries = savesDelegate.loadLocalEntries()
             val localSlots = savesDelegate.buildSaveSlots(
                 localEntries,

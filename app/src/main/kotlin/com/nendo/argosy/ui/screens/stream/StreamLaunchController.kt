@@ -21,6 +21,7 @@ import com.nendo.argosy.data.streaming.StreamSessionManager
 import com.nendo.argosy.data.streaming.StreamTarget
 import com.nendo.argosy.data.streaming.StreamTriggerGate
 import com.nendo.argosy.data.streaming.StreamingConfigStore
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelService
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -166,7 +167,7 @@ class StreamLaunchController private constructor(
 
     private suspend fun activeChannelHead(gameId: Long): Long? {
         if (!deps.connectionManager.getCapabilities().supportsSnapshots) return null
-        val library = deps.snapshotChannels.load(gameId) ?: return null
+        val library = deps.snapshotChannels.load(SaveVersionKeys.mainOf(gameId)) ?: return null
         val channelId = library.deviceChannelId ?: return null
         return library.mine.firstOrNull { it.channel.id == channelId }?.channel?.current?.save?.id
     }

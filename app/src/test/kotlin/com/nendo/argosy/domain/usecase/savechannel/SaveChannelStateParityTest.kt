@@ -16,6 +16,13 @@ import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.VersionFileResolver
+import com.nendo.argosy.data.sync.fixtures.activateChannel
+import com.nendo.argosy.data.sync.fixtures.clearActive
+import com.nendo.argosy.data.sync.fixtures.createChannel
+import com.nendo.argosy.data.sync.fixtures.forgetChannel
+import com.nendo.argosy.data.sync.fixtures.getActiveChannel
+import com.nendo.argosy.data.sync.fixtures.invoke
+import com.nendo.argosy.data.sync.fixtures.renameChannel
 import com.squareup.moshi.Moshi
 import io.mockk.Runs
 import io.mockk.coEvery

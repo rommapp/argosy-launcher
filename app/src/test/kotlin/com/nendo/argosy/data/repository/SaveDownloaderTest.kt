@@ -3,6 +3,11 @@ package com.nendo.argosy.data.repository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMDeviceIdRequest
 import com.nendo.argosy.data.remote.romm.RomMSave
+import com.nendo.argosy.data.sync.fixtures.confirmOrQueueDeviceSync
+import com.nendo.argosy.data.sync.fixtures.flushPendingDeviceSync
+import com.nendo.argosy.data.sync.fixtures.getPendingDeviceSyncSaveId
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.setPendingDeviceSyncSaveId
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -35,6 +40,7 @@ class SaveDownloaderTest {
         saveCacheDao = mockk(relaxed = true),
         emulatorResolver = mockk(relaxed = true),
         gameDao = mockk(relaxed = true),
+        versionFiles = mainVersionFiles(mockk(relaxed = true)),
         activeSaveRepository = activeSaveRepository,
         titleDbRepository = mockk(relaxed = true),
         titleIdExtractor = mockk(relaxed = true),

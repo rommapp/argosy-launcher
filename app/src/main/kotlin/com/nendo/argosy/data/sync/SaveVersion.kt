@@ -16,6 +16,16 @@ data class SaveVersion(
     val storageName: String
         get() = if (romFileId == SaveVersionKeys.MAIN_FILE) "$gameId" else "${gameId}_$romFileId"
 
+    /**
+     * Whether RomM has no file for this version, so its saves and states stay on this device.
+     */
+    val isUnknownToRomM: Boolean get() = romFileId < 0
+
+    /**
+     * The key of the file this version is while [mainFileId] is the main file's.
+     */
+    fun fileIdWhen(mainFileId: Long): Long = if (romFileId == SaveVersionKeys.MAIN_FILE) mainFileId else romFileId
+
     companion object {
         /**
          * The version a [storageName] stands for, or null when [name] is not one.

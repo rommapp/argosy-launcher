@@ -14,6 +14,11 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.repository.SiblingGroupRepository
 import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.fixtures.checkDiskBeforeLaunch
+import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.preLaunchSyncForGame
+import com.nendo.argosy.data.sync.fixtures.prepare
 import com.nendo.argosy.domain.model.LaunchFailure
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.SyncProgress
@@ -45,7 +50,7 @@ class LaunchWithSyncUseCaseTest {
     private val romMRepository = mockk<RomMRepository>(relaxed = true)
     private val saveSyncRepository = mockk<SaveSyncRepository>(relaxed = true)
     private val titleIdDownloadObserver = mockk<TitleIdDownloadObserver>(relaxed = true)
-    private val states = LaunchStates(1L, "retroarch", "com.retroarch", "mgba", null, fromSnapshot = false)
+    private val states = LaunchStates(SaveVersionKeys.mainOf(1L), "retroarch", "com.retroarch", "mgba", null, fromSnapshot = false)
     private val launchStates = mockk<LaunchStatesUseCase>(relaxed = true) {
         coEvery { prepare(1L, null) } returns states
     }
@@ -517,7 +522,7 @@ class LaunchWithSyncUseCaseTest {
         useCase.invokeWithProgress(gameId).toList()
 
         io.mockk.coVerifyOrder {
-            migrator.migrateBeforeLaunch(gameId)
+            migrator.migrateMainFileBeforeLaunch(gameId)
             saveSyncRepository.preLaunchSyncForGame(gameId, rommId, emulatorId, null, true)
         }
     }
@@ -534,7 +539,7 @@ class LaunchWithSyncUseCaseTest {
         useCase.invokeWithProgress(gameId).toList()
         useCase.invokeWithProgress(gameId, skipPreLaunchSync = true).toList()
 
-        io.mockk.coVerify(exactly = 4) { migrator.migrateBeforeLaunch(gameId) }
+        io.mockk.coVerify(exactly = 4) { migrator.migrateMainFileBeforeLaunch(gameId) }
         io.mockk.coVerify(exactly = 0) { saveSyncRepository.preLaunchSyncForGame(any(), any(), any(), any(), any()) }
     }
 }

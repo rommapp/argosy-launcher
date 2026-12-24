@@ -2,6 +2,7 @@ package com.nendo.argosy.domain.usecase.savechannel
 
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersion
 import javax.inject.Inject
 
 class CopySaveChannelUseCase @Inject constructor(
@@ -9,7 +10,7 @@ class CopySaveChannelUseCase @Inject constructor(
     private val saveSyncRepository: SaveSyncRepository
 ) {
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         targetChannel: String,
         localCacheId: Long?,
         serverSaveId: Long?,
@@ -17,7 +18,7 @@ class CopySaveChannelUseCase @Inject constructor(
     ): Boolean = when {
         localCacheId != null -> saveCacheManager.copyToChannel(localCacheId, targetChannel) != null
         serverSaveId != null ->
-            saveSyncRepository.downloadSaveAsChannel(gameId, serverSaveId, targetChannel, emulatorId)
+            saveSyncRepository.downloadSaveAsChannel(version, serverSaveId, targetChannel, emulatorId)
         else -> false
     }
 }

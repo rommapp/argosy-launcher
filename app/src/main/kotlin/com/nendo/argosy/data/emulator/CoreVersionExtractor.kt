@@ -9,15 +9,10 @@ import javax.inject.Singleton
 
 private const val TAG = "CoreVersionExtractor"
 
-sealed class VersionValidationResult {
-    data object Compatible : VersionValidationResult()
-    data class Mismatch(val savedVersion: String, val currentVersion: String) : VersionValidationResult()
-    data object Unknown : VersionValidationResult()
-}
-
 @Singleton
 class CoreVersionExtractor @Inject constructor(
-    private val retroArchCores: RetroArchCoreResolver
+    private val retroArchCores: RetroArchCoreResolver,
+    private val builtinCores: BuiltinCoreResolver
 ) {
 
     private val primaryRoot: String get() = StoragePathUtils.primaryExternalRoot
@@ -95,48 +90,12 @@ class CoreVersionExtractor @Inject constructor(
     }
 
     /**
-     * The core id a state of [game] under [emulatorId] is filed by: the core RetroArch runs the
-     * game with, or the emulator id itself for every other emulator.
+     * The core id a state of [game] under [emulatorId] is filed by: the core RetroArch or the
+     * built-in player runs the game with, or the emulator id itself for every other emulator.
      */
-    suspend fun getCoreIdForEmulator(emulatorId: String, game: GameEntity): String? =
-        if (emulatorId.startsWith("retroarch")) retroArchCores.coreFor(game) else emulatorId
-
-    fun getEmulatorVersion(emulatorId: String, packageName: String?): String? {
-        return when {
-            emulatorId.startsWith("retroarch") && packageName != null -> {
-                null
-            }
-            else -> null
-        }
-    }
-
-    fun validateVersion(
-        savedVersion: String?,
-        currentVersion: String?
-    ): VersionValidationResult {
-        if (savedVersion == null || currentVersion == null) {
-            return VersionValidationResult.Unknown
-        }
-        return if (savedVersion == currentVersion) {
-            VersionValidationResult.Compatible
-        } else {
-            VersionValidationResult.Mismatch(savedVersion, currentVersion)
-        }
-    }
-
-    fun buildCoreIdentifier(emulatorId: String, coreId: String?, version: String?): String {
-        val parts = mutableListOf(emulatorId)
-        if (coreId != null) parts.add(coreId)
-        if (version != null) parts.add(version)
-        return parts.joinToString(":")
-    }
-
-    fun parseCoreIdentifier(identifier: String): Triple<String, String?, String?> {
-        val parts = identifier.split(":")
-        return Triple(
-            parts.getOrNull(0) ?: identifier,
-            parts.getOrNull(1),
-            parts.getOrNull(2)
-        )
+    suspend fun getCoreIdForEmulator(emulatorId: String, game: GameEntity): String? = when {
+        emulatorId.startsWith("retroarch") -> retroArchCores.coreFor(game)
+        emulatorId == EmulatorRegistry.BUILTIN_ID -> builtinCores.resolveCoreId(game.id, game.platformId, game.platformSlug)
+        else -> emulatorId
     }
 }

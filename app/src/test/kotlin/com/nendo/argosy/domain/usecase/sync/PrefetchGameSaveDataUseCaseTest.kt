@@ -115,7 +115,7 @@ class PrefetchGameSaveDataUseCaseTest {
         useCase()(GAME_ID)
 
         coVerify { saveSyncRepository.downloadAndCacheSave(77L, GAME_ID, "primary", activate = false) }
-        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any(), any()) }
+        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any()) }
     }
 
     /**
@@ -152,7 +152,7 @@ class PrefetchGameSaveDataUseCaseTest {
 
         useCase()(GAME_ID)
 
-        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any(), any()) }
+        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any()) }
     }
 
     @Test
@@ -162,7 +162,7 @@ class PrefetchGameSaveDataUseCaseTest {
         useCase()(GAME_ID)
 
         coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(any(), any(), any(), any()) }
-        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any()) }
     }
 
     @Test
@@ -172,7 +172,7 @@ class PrefetchGameSaveDataUseCaseTest {
         useCase()(GAME_ID)
 
         coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(any(), any(), any(), any()) }
-        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any()) }
     }
 
     /**
@@ -187,7 +187,7 @@ class PrefetchGameSaveDataUseCaseTest {
         useCase()(GAME_ID)
 
         coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(any(), any(), any(), any()) }
-        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any()) }
     }
 
     @Test
@@ -198,7 +198,7 @@ class PrefetchGameSaveDataUseCaseTest {
         useCase()(GAME_ID)
 
         coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(any(), any(), any(), any()) }
-        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { getUnifiedStates(any(), any(), any(), any()) }
     }
 
     /**
@@ -211,7 +211,7 @@ class PrefetchGameSaveDataUseCaseTest {
 
         useCase()(GAME_ID)
 
-        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any(), any()) }
+        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any()) }
     }
 
     @Test
@@ -220,6 +220,6 @@ class PrefetchGameSaveDataUseCaseTest {
 
         useCase()(GAME_ID)
 
-        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any(), any()) }
+        coVerify { getUnifiedStates(GAME_ID, any(), "primary", any()) }
     }
 }

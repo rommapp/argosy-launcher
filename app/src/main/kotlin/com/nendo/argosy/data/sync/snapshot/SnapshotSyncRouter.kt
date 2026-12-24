@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.sync.snapshot
 
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncApiClient
@@ -32,6 +33,12 @@ class SnapshotSyncRouter @Inject constructor(
     suspend fun pushHeld() = heldSnapshots.pushAll()
 
     suspend fun handles(gameId: Long): Boolean = engine.isEligible(gameId)
+
+    /**
+     * Whether the game's live states under [emulatorId] come from its snapshot.
+     */
+    suspend fun placesStates(gameId: Long, emulatorId: String?): Boolean =
+        emulatorId == EmulatorRegistry.BUILTIN_ID && engine.isEligible(gameId)
 
     /**
      * The channel a play session's saves belong to. Older servers keep hardcore saves outside any

@@ -5,7 +5,6 @@ import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
-import com.nendo.argosy.data.emulator.VersionValidationResult
 import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.StateCacheDao
@@ -223,7 +222,7 @@ class AccountSwitchStateService @Inject constructor(
         if (coreRejects(game, cache)) {
             Logger.info(
                 TAG,
-                "Leaving game ${artifact.gameId} slot ${cache.slotNumber} empty for user $toUserId: cached state was written by a different core build"
+                "Leaving game ${artifact.gameId} slot ${cache.slotNumber} empty for user $toUserId: cached state was written by ${cache.coreId}"
             )
             markNeedsSync(existingRow, artifact, targetPath, toUserId)
             return@withContext PlacementResult.NEEDS_SYNC
@@ -376,19 +375,9 @@ class AccountSwitchStateService @Inject constructor(
     }
 
     private suspend fun coreRejects(game: GameEntity, cache: StateCacheEntity): Boolean {
-        val currentCoreId = coreVersionExtractor.getCoreIdForEmulator(cache.emulatorId, game)
-        val currentVersion = if (currentCoreId != null && cache.emulatorId.startsWith("retroarch")) {
-            val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(
-                game.id,
-                game.platformId,
-                game.platformSlug
-            )
-            emulatorPackage?.let { coreVersionExtractor.getRetroArchCoreVersion(currentCoreId, it) }
-        } else {
-            null
-        }
-        val validation = stateCacheManager.validateCoreVersion(cache.id, currentCoreId, currentVersion)
-        return validation is VersionValidationResult.Mismatch
+        val writer = cache.writerCore ?: return false
+        val current = coreVersionExtractor.getCoreIdForEmulator(cache.emulatorId, game) ?: return false
+        return writer != current
     }
 
     private suspend fun archive(

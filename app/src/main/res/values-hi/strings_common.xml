@@ -113,15 +113,6 @@
         <item quantity="other">%1$d सेव हटाए गए</item>
     </plurals>
 
-    <string name="ui_save_channel_version_mismatch_title">कोर वर्शन मिसमैच</string>
-    <string name="ui_save_channel_version_mismatch_confirm">फिर भी लोड करें</string>
-    <string name="ui_save_channel_version_mismatch_cancel">रद्द करें</string>
-    <string name="ui_save_channel_version_mismatch_saved_with">यह स्टेट इसके साथ सेव किया गया था:</string>
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">अज्ञात</string>
-    <string name="ui_save_channel_version_mismatch_current">मौजूदा कोर वर्शन:</string>
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">अज्ञात</string>
-    <string name="ui_save_channel_version_mismatch_warning">लोड करने से क्रैश या करप्शन हो सकता है।</string>
-
     <string name="ui_save_channel_delete_state_title">स्टेट हटाएं</string>
     <string name="ui_save_channel_delete_state_confirm">हटाएं</string>
     <string name="ui_save_channel_delete_state_cancel">रद्द करें</string>

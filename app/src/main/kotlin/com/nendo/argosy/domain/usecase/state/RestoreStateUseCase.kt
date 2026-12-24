@@ -5,7 +5,6 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
-import com.nendo.argosy.data.emulator.VersionValidationResult
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.libretro.LibretroStateFormat
 import java.io.File
@@ -13,12 +12,6 @@ import javax.inject.Inject
 
 sealed class RestoreStateResult {
     data object Success : RestoreStateResult()
-    data class VersionMismatch(
-        val savedCoreId: String?,
-        val savedVersion: String?,
-        val currentCoreId: String?,
-        val currentVersion: String?
-    ) : RestoreStateResult()
     data class Error(val reason: RestoreStateFailureReason) : RestoreStateResult()
     data class OtherCoreFormat(val writerCore: String?) : RestoreStateResult()
     data object NotFound : RestoreStateResult()
@@ -42,9 +35,8 @@ class RestoreStateUseCase @Inject constructor(
      *
      * RetroArch sorts states into a per-core folder by default, so the core has to be known to
      * land the file in the same directory the capture came from - without one the state goes to
-     * the parent and the emulator never sees it. [currentCoreId] is what the caller resolved for
-     * the running configuration and is also what the version guard compares; the cached row's own
-     * core is the fallback for callers that cannot resolve one, so it decides the path only.
+     * the parent and the emulator never sees it. [currentCoreId] is the core the game runs with, and
+     * a state another core made is refused. The core's version is never compared.
      */
     suspend operator fun invoke(
         cacheId: Long,
@@ -52,8 +44,6 @@ class RestoreStateUseCase @Inject constructor(
         platformId: String,
         romPath: String,
         currentCoreId: String? = null,
-        currentCoreVersion: String? = null,
-        forceRestore: Boolean = false,
         emulatorPackage: String? = null
     ): RestoreStateResult {
         val cache = stateCacheManager.getStateById(cacheId)
@@ -62,27 +52,14 @@ class RestoreStateUseCase @Inject constructor(
         val config = StatePathRegistry.getConfig(emulatorId)
             ?: return RestoreStateResult.NoConfig
 
-        if (!stateCacheManager.loadableByRunningCore(cache, emulatorId)) {
-            val writer = stateCacheManager.getCacheFile(cache)
-                ?.let { LibretroStateFormat.writerOf(LibretroStateFormat.headerOf(it)) }
+        val writer = cache.writerCore
+        if (writer != null && currentCoreId != null && writer != currentCoreId) {
             return RestoreStateResult.OtherCoreFormat(writer)
         }
-
-        if (!forceRestore) {
-            val validation = stateCacheManager.validateCoreVersion(
-                cacheId = cacheId,
-                currentCoreId = currentCoreId,
-                currentVersion = currentCoreVersion
-            )
-
-            if (validation is VersionValidationResult.Mismatch) {
-                return RestoreStateResult.VersionMismatch(
-                    savedCoreId = cache.coreId,
-                    savedVersion = cache.coreVersion,
-                    currentCoreId = currentCoreId,
-                    currentVersion = currentCoreVersion
-                )
-            }
+        if (!stateCacheManager.loadableByRunningCore(cache, emulatorId)) {
+            val headerWriter = stateCacheManager.getCacheFile(cache)
+                ?.let { LibretroStateFormat.writerOf(LibretroStateFormat.headerOf(it)) }
+            return RestoreStateResult.OtherCoreFormat(headerWriter)
         }
 
         val romFile = File(romPath)

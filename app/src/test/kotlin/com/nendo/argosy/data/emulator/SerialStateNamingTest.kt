@@ -50,7 +50,6 @@ class SerialStateNamingTest {
     @Test
     fun `duckstation refuses a cached name carrying another game's serial`() {
         assertNull(duck.targetFileName(one, 1, "SCUS-94163_1.sav"))
-        assertNull(duck.restoreFileName(one, 1, "SCUS-94163_1.sav"))
         assertNull(duck.targetFileName(one, 1, "savestate_1.sav"))
     }
 
@@ -120,14 +119,44 @@ class SerialStateNamingTest {
     }
 
     @Test
-    fun `rom-named emulators keep the png sidecar and their cached names`() {
+    fun `rom-named emulators keep the png sidecar and write the name the emulator reads`() {
         val state = java.io.File("/states/Game.state1")
         val key = StateNameKey("Game", emptySet())
         val retroarch = StatePathRegistry.getConfig("retroarch")!!.slotPattern
 
         assertEquals("/states/Game.state1.png", StatePathRegistry.screenshotFileFor("retroarch", state).path)
-        assertEquals("Game.state1", retroarch.restoreFileName(key, 1, "Game.state1"))
         assertEquals("Game.state2", retroarch.targetFileName(key, 2, "Game.state1"))
+        assertEquals("Game.state1", retroarch.targetFileName(key, 1, "Game [2026-12-18_03-38-32].autosave.state1"))
+        assertEquals("Game.state.auto", retroarch.targetFileName(key, -1, "Game [2026-12-18_03-38-32].autosave.state.auto"))
         assertEquals(1, retroarch.parseSlotNumber("Game.state1", key))
+    }
+
+    @Test
+    fun `a rom-named state belongs only to the game with exactly that name`() {
+        val kart = StateNameKey("Mario Kart", emptySet())
+
+        listOf("retroarch" to "Super Mario Kart.state1", "retroarch" to "Mario Kart 64.state1").forEach { (emulator, name) ->
+            assertNull(name, StatePathRegistry.getConfig(emulator)!!.slotPattern.parseSlotNumber(name, kart))
+        }
+        val nameAndSlot = StateSlotPattern.NameAndSlot("_", "dss")
+        assertEquals(3, nameAndSlot.parseSlotNumber("Mario Kart_3.dss", kart))
+        assertNull(nameAndSlot.parseSlotNumber("Super Mario Kart_3.dss", kart))
+        assertNull(nameAndSlot.parseSlotNumber("Mario Kart_3_1.dss", kart))
+        assertNull(nameAndSlot.targetFileName(kart, -1, null))
+    }
+
+    @Test
+    fun `a server state is matched by the core its label names, never by version`() {
+        val retroarch = "retroarch"
+        assertEquals(true, ServerStateLabels.matches("snes9x", retroarch, "snes9x"))
+        assertEquals(false, ServerStateLabels.matches("bsnes", retroarch, "snes9x"))
+        assertEquals(false, ServerStateLabels.matches("bsnes", EmulatorRegistry.BUILTIN_ID, "snes9x"))
+        assertEquals(true, ServerStateLabels.matches("mupen64plus_next", EmulatorRegistry.BUILTIN_ID, "mupen64plus_next_gles3"))
+        listOf(null, "", "retroarch_64", EmulatorRegistry.BUILTIN_ID, EmulatorRegistry.LEGACY_BUILTIN_ID).forEach { unnamed ->
+            assertEquals("$unnamed", true, ServerStateLabels.matches(unnamed, retroarch, "snes9x"))
+        }
+        assertEquals(true, ServerStateLabels.matches("ppsspp", "ppsspp", "ppsspp"))
+        assertEquals(false, ServerStateLabels.matches("duckstation", "ppsspp", "ppsspp"))
+        assertEquals(false, ServerStateLabels.matches("ppsspp", retroarch, "snes9x"))
     }
 }

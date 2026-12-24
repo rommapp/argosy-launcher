@@ -38,6 +38,9 @@ class StateOwnershipTracker @Inject constructor(
         return if (owner == current) StateClaim.Mine else StateClaim.Foreign(owner)
     }
 
+    suspend fun recordOf(statePath: String, emulatorId: String): StateOwnershipEntity? =
+        stateOwnershipDao.get(statePath, emulatorId)
+
     /**
      * Records the signed-in account as the owner of the bytes now at [statePath].
      *

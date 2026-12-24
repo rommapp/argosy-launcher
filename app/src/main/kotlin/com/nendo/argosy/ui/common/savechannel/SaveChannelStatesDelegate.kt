@@ -49,16 +49,14 @@ class SaveChannelStatesDelegate @Inject constructor(
     suspend fun loadInitialStates(
         emulatorId: String?,
         channelName: String?,
-        currentCoreId: String?,
-        currentCoreVersion: String?
+        currentCoreId: String?
     ): List<UnifiedStateEntry> {
         if (!supportsStatesFor(emulatorId)) return emptyList()
         return getUnifiedStatesUseCase(
             gameId = currentGameId,
             emulatorId = emulatorId,
             channelName = channelName,
-            currentCoreId = currentCoreId,
-            currentCoreVersion = currentCoreVersion
+            currentCoreId = currentCoreId
         )
     }
 
@@ -92,16 +90,7 @@ class SaveChannelStatesDelegate @Inject constructor(
             }
             return
         }
-        if (stateEntry.versionStatus == UnifiedStateEntry.VersionStatus.MISMATCH) {
-            _state.update {
-                it.copy(
-                    showVersionMismatchDialog = true,
-                    versionMismatchState = stateEntry
-                )
-            }
-        } else {
-            restoreState(scope, stateEntry, forceRestore = false)
-        }
+        restoreState(scope, stateEntry)
     }
 
     private fun forceDownloadState(scope: CoroutineScope, stateEntry: UnifiedStateEntry) {
@@ -123,31 +112,7 @@ class SaveChannelStatesDelegate @Inject constructor(
         }
     }
 
-    fun dismissVersionMismatch() {
-        _state.update {
-            it.copy(
-                showVersionMismatchDialog = false,
-                versionMismatchState = null
-            )
-        }
-    }
-
-    fun confirmVersionMismatch(scope: CoroutineScope) {
-        val stateEntry = _state.value.versionMismatchState ?: return
-        _state.update {
-            it.copy(
-                showVersionMismatchDialog = false,
-                versionMismatchState = null
-            )
-        }
-        restoreState(scope, stateEntry, forceRestore = true)
-    }
-
-    private fun restoreState(
-        scope: CoroutineScope,
-        stateEntry: UnifiedStateEntry,
-        forceRestore: Boolean
-    ) {
+    private fun restoreState(scope: CoroutineScope, stateEntry: UnifiedStateEntry) {
         val state = _state.value
         val cacheId = stateEntry.localCacheId ?: return
 
@@ -172,8 +137,6 @@ class SaveChannelStatesDelegate @Inject constructor(
                 platformId = game.platformSlug,
                 romPath = romPath,
                 currentCoreId = state.currentCoreId,
-                currentCoreVersion = state.currentCoreVersion,
-                forceRestore = forceRestore,
                 emulatorPackage = emulatorPackage
             )
 
@@ -191,14 +154,6 @@ class SaveChannelStatesDelegate @Inject constructor(
                         NotificationText.Res(R.string.ui_save_channel_notice_restored_state, listOf(slotLabel))
                     )
                     _state.update { it.copy(isVisible = false) }
-                }
-                is RestoreStateResult.VersionMismatch -> {
-                    _state.update {
-                        it.copy(
-                            showVersionMismatchDialog = true,
-                            versionMismatchState = stateEntry
-                        )
-                    }
                 }
                 is RestoreStateResult.Error -> {
                     notificationManager.showError(result.reason.toNotificationText())
@@ -368,8 +323,7 @@ class SaveChannelStatesDelegate @Inject constructor(
             gameId = currentGameId,
             emulatorId = resolvedEmulatorId,
             channelName = state.activeChannel,
-            currentCoreId = state.currentCoreId,
-            currentCoreVersion = state.currentCoreVersion
+            currentCoreId = state.currentCoreId
         )
         _state.update { it.copy(statesEntries = states) }
     }

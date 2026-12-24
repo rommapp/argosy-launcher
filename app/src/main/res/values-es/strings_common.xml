@@ -116,15 +116,6 @@
         <item quantity="other">%1$d partidas eliminadas</item>
     </plurals>
 
-    <string name="ui_save_channel_version_mismatch_title">INCOMPATIBILIDAD DE VERSIÓN DEL NÚCLEO</string>
-    <string name="ui_save_channel_version_mismatch_confirm">Cargar de todos modos</string>
-    <string name="ui_save_channel_version_mismatch_cancel">Cancelar</string>
-    <string name="ui_save_channel_version_mismatch_saved_with">Este estado se guardó con:</string>
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">Desconocido</string>
-    <string name="ui_save_channel_version_mismatch_current">Versión actual del núcleo:</string>
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">Desconocido</string>
-    <string name="ui_save_channel_version_mismatch_warning">Cargarlo puede causar fallos o corrupción de datos.</string>
-
     <string name="ui_save_channel_delete_state_title">ELIMINAR ESTADO</string>
     <string name="ui_save_channel_delete_state_confirm">Eliminar</string>
     <string name="ui_save_channel_delete_state_cancel">Cancelar</string>

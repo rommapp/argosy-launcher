@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.dao.getByIdsChunked
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.othersNamed
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
@@ -117,7 +118,7 @@ class SaveNameRepair @Inject constructor(
         emulatorResolver.getEmulatorIdForGame(game.id, game.platformId, game.platformSlug) == EmulatorRegistry.BUILTIN_ID
 
     private suspend fun isNameOfAnotherGame(rom: File, game: GameEntity): Boolean =
-        gameDao.getAllRomPathOwners().any { it.gameId != game.id && File(it.path).nameWithoutExtension == rom.nameWithoutExtension }
+        gameDao.getAllRomPathOwners().othersNamed(game.id, rom.nameWithoutExtension).isNotEmpty()
 
     private fun holdSameBytes(first: String, second: String): Boolean {
         val bytes = fal.readBytes(first) ?: return false

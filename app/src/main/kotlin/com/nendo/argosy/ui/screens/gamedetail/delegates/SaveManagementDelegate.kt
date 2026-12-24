@@ -155,7 +155,6 @@ class SaveManagementDelegate @Inject constructor(
             } else {
                 computeEffectiveSavePath(emulatorId, game.platformSlug, emulatorPackage, coreName)
             }
-            val stateCoreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
             saveChannelDelegate.show(
                 scope = scope,
                 gameId = gameId,
@@ -163,29 +162,10 @@ class SaveManagementDelegate @Inject constructor(
                 savePath = savePath,
                 emulatorId = emulatorId,
                 emulatorPackage = emulatorPackage,
-                currentCoreId = stateCoreId,
-                currentCoreVersion = stateCoreVersion(stateCoreId, emulatorId, emulatorPackage)
+                currentCoreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
             )
         }
     }
-
-    /**
-     * States identify their core through [CoreVersionExtractor], not through the save-side
-     * `resolveCoreForGame`. The two disagree - notably the built-in emulator, which the save
-     * resolver reports as its libretro core and this one reports as `builtin` - and the states
-     * cache was written by this one, so restoring and validating against anything else compares a
-     * row to a value that never wrote it.
-     */
-    private fun stateCoreVersion(
-        coreId: String?,
-        emulatorId: String,
-        emulatorPackage: String?
-    ): String? =
-        if (coreId != null && emulatorId.startsWith("retroarch")) {
-            coreVersionExtractor.getRetroArchCoreVersion(coreId, emulatorPackage)
-        } else {
-            null
-        }
 
     private suspend fun computeEffectiveSavePath(
         emulatorId: String,

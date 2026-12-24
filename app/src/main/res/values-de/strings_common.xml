@@ -113,15 +113,6 @@
         <item quantity="other">%1$d Spielstände gelöscht</item>
     </plurals>
 
-    <string name="ui_save_channel_version_mismatch_title">CORE-VERSION STIMMT NICHT ÜBEREIN</string>
-    <string name="ui_save_channel_version_mismatch_confirm">Trotzdem laden</string>
-    <string name="ui_save_channel_version_mismatch_cancel">Abbrechen</string>
-    <string name="ui_save_channel_version_mismatch_saved_with">Dieser Savestate wurde gespeichert mit:</string>
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">Unbekannt</string>
-    <string name="ui_save_channel_version_mismatch_current">Aktuelle Core-Version:</string>
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">Unbekannt</string>
-    <string name="ui_save_channel_version_mismatch_warning">Das Laden kann Abstürze oder Datenbeschädigung verursachen.</string>
-
     <string name="ui_save_channel_delete_state_title">SAVESTATE LÖSCHEN</string>
     <string name="ui_save_channel_delete_state_confirm">Löschen</string>
     <string name="ui_save_channel_delete_state_cancel">Abbrechen</string>

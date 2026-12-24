@@ -110,15 +110,6 @@
         <item quantity="other">已刪除 %1$d 個存檔</item>
     </plurals>
 
-    <string name="ui_save_channel_version_mismatch_title">核心版本不符</string>
-    <string name="ui_save_channel_version_mismatch_confirm">仍要載入</string>
-    <string name="ui_save_channel_version_mismatch_cancel">取消</string>
-    <string name="ui_save_channel_version_mismatch_saved_with">此即時存檔的建立核心：</string>
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">未知</string>
-    <string name="ui_save_channel_version_mismatch_current">目前的核心版本：</string>
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">未知</string>
-    <string name="ui_save_channel_version_mismatch_warning">載入可能導致當機或存檔損毀。</string>
-
     <string name="ui_save_channel_delete_state_title">刪除即時存檔</string>
     <string name="ui_save_channel_delete_state_confirm">刪除</string>
     <string name="ui_save_channel_delete_state_cancel">取消</string>

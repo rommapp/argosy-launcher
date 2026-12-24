@@ -17,7 +17,7 @@ import com.nendo.argosy.data.repository.SiblingGroupRepository
 import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
-import com.nendo.argosy.domain.usecase.state.PreLaunchStateSyncUseCase
+import com.nendo.argosy.domain.usecase.state.LaunchStatesUseCase
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.CancellationException
@@ -44,10 +44,8 @@ class LaunchWithSyncUseCase @Inject constructor(
     private val romMRepository: RomMRepository,
     private val saveSyncRepository: SaveSyncRepository,
     private val titleIdDownloadObserver: TitleIdDownloadObserver,
-    private val preLaunchStateSyncUseCase: PreLaunchStateSyncUseCase,
+    private val launchStates: LaunchStatesUseCase,
     private val n3dsSaveCaseRepair: com.nendo.argosy.data.sync.N3dsSaveCaseRepair,
-    private val syncStatesOnSessionEndUseCase:
-        com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase,
     private val siblingGroupRepository: SiblingGroupRepository,
     private val stateCacheManager: StateCacheManager,
     private val effectiveLibretroSettingsResolver: EffectiveLibretroSettingsResolver,
@@ -160,16 +158,6 @@ class LaunchWithSyncUseCase @Inject constructor(
         }
     }
 
-    private suspend fun syncStatesQuietly(gameId: Long, emulatorPackage: String, channelName: String?) {
-        runCatching { syncStatesOnSessionEndUseCase.adoptOffSessionStates(gameId, emulatorPackage, queueUploads = false) }
-            .onFailure { Logger.error(TAG, "Off-session state adoption failed for gameId=$gameId", it) }
-        runCatching {
-            val activeChannel = channelName ?: activeSaveRepository.getActiveChannel(gameId)
-            preLaunchStateSyncUseCase(gameId, emulatorPackage, activeChannel)
-        }
-            .onFailure { Logger.error(TAG, "Pre-launch state sync failed for gameId=$gameId", it) }
-    }
-
     private suspend fun dropAutoStatesOlderThanSave(
         game: GameEntity,
         emulatorId: String,
@@ -226,7 +214,10 @@ class LaunchWithSyncUseCase @Inject constructor(
         val game = gameDao.getById(gameId)
         if (game != null) checkDiskLocally(game, channelName, prefs.secureSaves)
 
+        val states = game?.let { launchStates.prepare(gameId, channelName) }
+
         if (!prefs.saveSyncEnabled || game?.isServerBacked == false) {
+            states?.let { launchStates.place(it) }
             emit(SyncProgress.Skipped)
             return@flow
         }
@@ -256,8 +247,9 @@ class LaunchWithSyncUseCase @Inject constructor(
         if (!SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)) {
             if (romMRepository.isReachable()) {
                 refreshMainSiblingInBackground(gameId)
-                withinConnectionBudget(gameId) { syncStatesQuietly(gameId, emulatorPackage, channelName) }
+                withinConnectionBudget(gameId) { states?.let { launchStates.download(it) } }
             }
+            states?.let { launchStates.place(it) }
             emit(SyncProgress.Skipped)
             return@flow
         }
@@ -266,6 +258,7 @@ class LaunchWithSyncUseCase @Inject constructor(
         emit(SyncProgress.PreLaunch.Connecting(channelName))
 
         if (!romMRepository.awaitReachable(PRE_LAUNCH_SYNC_BUDGET_MS)) {
+            states?.let { launchStates.place(it) }
             emit(SyncProgress.PreLaunch.Connecting(channelName, success = false))
             emit(SyncProgress.Skipped)
             return@flow
@@ -281,12 +274,13 @@ class LaunchWithSyncUseCase @Inject constructor(
 
         val syncResult = withinConnectionBudget(gameId) {
             coroutineScope {
-                val stateSync = async { syncStatesQuietly(gameId, emulatorPackage, channelName) }
+                val stateSync = async { states?.let { launchStates.download(it) } }
                 val saveSync = saveSyncRepository.preLaunchSyncForGame(gameId, game.rommId, emulatorId, channelName, secureSaves = prefs.secureSaves)
                 stateSync.await()
                 saveSync
             }
         } ?: PreLaunchSyncResult.TimedOut
+        states?.let { launchStates.place(it) }
 
         when (syncResult) {
             is PreLaunchSyncResult.NoConnection -> {

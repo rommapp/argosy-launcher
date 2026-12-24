@@ -117,15 +117,6 @@
         <item quantity="other">Удалено %1$d сохранения</item>
     </plurals>
 
-    <string name="ui_save_channel_version_mismatch_title">НЕСОВПАДЕНИЕ ВЕРСИИ ЯДРА</string>
-    <string name="ui_save_channel_version_mismatch_confirm">Загрузить всё равно</string>
-    <string name="ui_save_channel_version_mismatch_cancel">Отмена</string>
-    <string name="ui_save_channel_version_mismatch_saved_with">Это состояние было сохранено с помощью:</string>
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">Неизвестно</string>
-    <string name="ui_save_channel_version_mismatch_current">Текущая версия ядра:</string>
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">Неизвестно</string>
-    <string name="ui_save_channel_version_mismatch_warning">Загрузка может вызвать сбои или повреждение данных.</string>
-
     <string name="ui_save_channel_delete_state_title">УДАЛИТЬ СОСТОЯНИЕ</string>
     <string name="ui_save_channel_delete_state_confirm">Удалить</string>
     <string name="ui_save_channel_delete_state_cancel">Отмена</string>

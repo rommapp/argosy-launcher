@@ -48,6 +48,11 @@ data class StateCacheEntity(
      */
     val ownerUserId: Long? = null
 ) {
+    /**
+     * The core that made this state, or null for a state saved before cores were recorded.
+     */
+    val writerCore: String? get() = coreId?.takeIf { it != emulatorId }
+
     companion object {
         const val STATUS_SYNCED = "SYNCED"
         const val STATUS_LOCAL_NEWER = "LOCAL_NEWER"

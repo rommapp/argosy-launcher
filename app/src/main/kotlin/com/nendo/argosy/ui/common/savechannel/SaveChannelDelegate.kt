@@ -45,8 +45,7 @@ class SaveChannelDelegate @Inject constructor(
         savePath: String? = null,
         emulatorId: String? = null,
         emulatorPackage: String? = null,
-        currentCoreId: String? = null,
-        currentCoreVersion: String? = null
+        currentCoreId: String? = null
     ) {
         holder.currentGameId = gameId
         val deviceId = saveSyncRepository.getDeviceId()
@@ -66,7 +65,6 @@ class SaveChannelDelegate @Inject constructor(
                 emulatorId = emulatorId,
                 emulatorPackage = emulatorPackage,
                 currentCoreId = currentCoreId,
-                currentCoreVersion = currentCoreVersion,
                 isDeviceAwareMode = isDeviceAware,
                 snapshot = null
             )
@@ -96,8 +94,7 @@ class SaveChannelDelegate @Inject constructor(
             val states = statesDelegate.loadInitialStates(
                 emulatorId = emulatorId,
                 channelName = activeChannel,
-                currentCoreId = currentCoreId,
-                currentCoreVersion = currentCoreVersion
+                currentCoreId = currentCoreId
             )
             val stateConfigExists = statesDelegate.supportsStatesFor(emulatorId)
 
@@ -318,11 +315,6 @@ class SaveChannelDelegate @Inject constructor(
         savesDelegate.confirmDeleteLegacyChannel(scope)
 
     fun syncServerSaves(scope: CoroutineScope) = savesDelegate.syncServerSaves(scope)
-
-    fun dismissVersionMismatch() = statesDelegate.dismissVersionMismatch()
-
-    fun confirmVersionMismatch(scope: CoroutineScope) =
-        statesDelegate.confirmVersionMismatch(scope)
 
     fun dismissStateDeleteConfirmation() = statesDelegate.dismissStateDeleteConfirmation()
 

@@ -102,14 +102,6 @@
     </plurals>
     <string name="ui_save_channel_delete_local_note">Isso remove a cópia neste dispositivo. A cópia no servidor permanece. Isso não pode ser desfeito.</string>
     <string name="ui_save_channel_delete_only_copy_note">Este dispositivo tem a única cópia. Ela será perdida para sempre.</string>
-    <string name="ui_save_channel_version_mismatch_title">DESCONFIRMAÇÃO DE VERSÃO DO CORE</string>
-    <string name="ui_save_channel_version_mismatch_confirm">Carregar mesmo assim</string>
-    <string name="ui_save_channel_version_mismatch_cancel">Cancelar</string>
-    <string name="ui_save_channel_version_mismatch_saved_with">Este state foi salvo com:</string>
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">Desconhecido</string>
-    <string name="ui_save_channel_version_mismatch_current">Versão do core atual:</string>
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">Desconhecido</string>
-    <string name="ui_save_channel_version_mismatch_warning">Carregar pode causar travamentos ou corrupção.</string>
     <string name="ui_save_channel_delete_state_title">EXCLUIR STATE</string>
     <string name="ui_save_channel_delete_state_confirm">Excluir</string>
     <string name="ui_save_channel_delete_state_cancel">Cancelar</string>

@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.StateOwnershipDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.othersNamed
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.runCatchingCancellable
@@ -119,13 +120,12 @@ class BuiltinStateFolders @Inject constructor(
     private suspend fun recordedGame(state: File): Long? =
         stateOwnershipDao.get(state.absolutePath, EmulatorRegistry.BUILTIN_ID)?.gameId
 
-    private suspend fun namesOnOtherPlatforms(game: GameEntity, names: List<String>): Set<String> =
-        gameDao.getAllRomPathOwners()
-            .filter { it.gameId != game.id }
-            .map { it.gameId to File(it.path).nameWithoutExtension.lowercase() }
-            .filter { (gameId, name) -> name in names && gameDao.getById(gameId)?.platformSlug != game.platformSlug }
-            .map { (_, name) -> name }
-            .toSet()
+    private suspend fun namesOnOtherPlatforms(game: GameEntity, names: List<String>): Set<String> {
+        val owners = gameDao.getAllRomPathOwners()
+        return names.filter { name ->
+            owners.othersNamed(game.id, name).any { gameDao.getById(it)?.platformSlug != game.platformSlug }
+        }.toSet()
+    }
 
     private suspend fun place(source: File, target: File, replace: Boolean): Boolean {
         if (target.exists() && !replace) {

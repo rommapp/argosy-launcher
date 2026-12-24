@@ -6,6 +6,7 @@ import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
@@ -73,16 +74,14 @@ class PreLaunchOtherCoreFallbackTest {
         every { stateCacheManager.serverStateWrittenAt(any()) } answers {
             Instant.ofEpochSecond(if (firstArg<RomMState>().id == newest.id) 2_000 else 1_000)
         }
-        coEvery { stateCacheManager.getByRommSaveId(any()) } returns null
 
         useCase = PreLaunchStateSyncUseCase(
             stateCacheManager = stateCacheManager,
             saveSyncRepository = saveSyncRepository,
             gameDao = gameDao,
             emulatorResolver = emulatorResolver,
-            coreVersionExtractor = mockk(relaxed = true),
+            coreVersionExtractor = mockk { coEvery { getCoreIdForEmulator(any(), any()) } returns "fceumm" },
             syncPreferencesRepository = preferencesRepository,
-            restoreStateUseCase = mockk(relaxed = true),
             stateSerialResolver = stateSerialResolver
         )
     }
@@ -116,6 +115,39 @@ class PreLaunchOtherCoreFallbackTest {
         val result = useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE)
 
         assertEquals(PreLaunchStateSyncUseCase.Result.Ready, result)
+    }
+
+    @Test
+    fun `a state the server labels with another core is never downloaded`() = runTest {
+        val nestopia = newest.copy(emulator = "nestopia")
+        coEvery { stateCacheManager.checkServerStates(ROMM_ID, api) } returns listOf(older.copy(emulator = "fceumm"), nestopia)
+        downloadReturns(older.copy(emulator = "fceumm"), StateCloudResult.Success)
+
+        val result = useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE)
+
+        assertEquals(PreLaunchStateSyncUseCase.Result.Downloaded(1), result)
+        coVerify(exactly = 0) { download(nestopia) }
+    }
+
+    @Test
+    fun `another core's cached state in the slot does not hold back the download`() = runTest {
+        coEvery { stateCacheManager.getByGameAndEmulator(GAME_ID, any()) } returns listOf(
+            StateCacheEntity(
+                id = 5L,
+                gameId = GAME_ID,
+                platformSlug = "nes",
+                emulatorId = EmulatorRegistry.BUILTIN_ID,
+                slotNumber = 1,
+                cachedAt = Instant.EPOCH,
+                stateSize = 1,
+                cachePath = "cached",
+                coreId = "nestopia",
+                syncStatus = StateCacheEntity.STATUS_PENDING_UPLOAD
+            )
+        )
+        downloadReturns(newest, StateCloudResult.Success)
+
+        assertEquals(PreLaunchStateSyncUseCase.Result.Downloaded(1), useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE))
     }
 
     @Test

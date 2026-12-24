@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.state
 import android.util.Log
 import com.nendo.argosy.data.emulator.CoreVersionExtractor
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.ServerStateLabels
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.local.dao.GameDao
@@ -15,7 +16,6 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMState
 import kotlinx.coroutines.flow.first
-import java.io.File
 import java.time.Instant
 import javax.inject.Inject
 
@@ -27,14 +27,6 @@ internal data class ReconciledState(
     val linkWasDropped: Boolean
 )
 
-/**
- * Drops links to server states that are no longer on the server. A rom's own state list is the
- * authority on which ids are live, so an id missing from it can never be repaired by retrying:
- * downloads stay blocked and uploads keep failing against a dead object.
- *
- * A dropped row keeps its cached file and is queued to be re-created, so the slot is never
- * resolved by discarding what the player has locally.
- */
 internal fun stateChannelKey(channel: String?): String =
     SaveSyncApiClient.namedChannelOrNull(channel)?.lowercase().orEmpty()
 
@@ -60,6 +52,9 @@ internal fun reconcileDeadServerLinks(
     }
 }
 
+/**
+ * Brings the server's newer states of a channel, for the core the game runs with, into the cache.
+ */
 class PreLaunchStateSyncUseCase @Inject constructor(
     private val stateCacheManager: StateCacheManager,
     private val saveSyncRepository: SaveSyncRepository,
@@ -67,7 +62,6 @@ class PreLaunchStateSyncUseCase @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val coreVersionExtractor: CoreVersionExtractor,
     private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val restoreStateUseCase: RestoreStateUseCase,
     private val stateSerialResolver: StateSerialResolver
 ) {
     sealed class Result {
@@ -109,18 +103,12 @@ class PreLaunchStateSyncUseCase @Inject constructor(
                 return Result.Ready
             }
 
-        val config = StatePathRegistry.getConfig(emulatorId)
-        if (config == null) {
+        if (StatePathRegistry.getConfig(emulatorId) == null) {
             Log.d(TAG, "No state config for emulator: $emulatorId")
             return Result.NotConfigured
         }
 
         val coreId = coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)
-        val coreVersion = if (coreId != null && emulatorId.startsWith("retroarch")) {
-            coreVersionExtractor.getRetroArchCoreVersion(coreId, emulatorPackage)
-        } else {
-            null
-        }
 
         Log.d(TAG, "Checking server states for ${game.title}")
 
@@ -147,26 +135,29 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         }
 
         val runningCore = stateCacheManager.runningCore(gameId, emulatorId)
-        val repaired = reconciled.map { it.state }.filter { state ->
+        val usable = reconciled.map { it.state }.filter { state ->
+            val writer = state.writerCore
+            if (writer != null && writer != coreId) return@filter false
             val unloadable = state.rommSaveId != null && !stateCacheManager.loadableByRunningCore(state, emulatorId)
             if (unloadable) {
                 Log.w(TAG, "Slot ${state.slotNumber} holds a state $runningCore cannot load; refilling it from the server")
             }
             !unloadable
         }
-        val localByRommId = repaired.filter { it.rommSaveId != null }.associateBy { it.rommSaveId }
-        val localBySlot = repaired.associateBy { it.slotNumber to stateChannelKey(it.channelName) }
+        val launch = Launch(api, game, emulatorId, coreId, runningCore)
+        val localByRommId = usable.filter { it.rommSaveId != null }.associateBy { it.rommSaveId }
+        val localBySlot = usable.associateBy { it.slotNumber to stateChannelKey(it.channelName) }
 
         var downloadedCount = 0
+        val candidates = serverStates.filter {
+            it.id !in tombstoned &&
+                belongsToChannel(stateCacheManager.parseStateFileName(it.fileName).channelName, channelName) &&
+                ServerStateLabels.matches(it.emulator, emulatorId, coreId)
+        }
 
-        for (slotCandidates in candidatesPerSlot(serverStates.filter { it.id !in tombstoned })) {
+        for (slotCandidates in candidatesPerSlot(candidates)) {
             for ((attempt, serverState) in slotCandidates.withIndex()) {
-                when (
-                    syncSlot(
-                        serverState, localByRommId, localBySlot, channelName, api, game, gameId,
-                        emulatorId, emulatorPackage, coreId, coreVersion, runningCore
-                    )
-                ) {
+                when (syncSlot(serverState, localByRommId, localBySlot, launch)) {
                     SlotOutcome.DOWNLOADED -> downloadedCount++
                     SlotOutcome.OTHER_CORE -> if (attempt + 1 < MAX_SLOT_ATTEMPTS) continue
                     SlotOutcome.KEPT -> Unit
@@ -183,28 +174,27 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         }
     }
 
+    private class Launch(
+        val api: RomMApi,
+        val game: GameEntity,
+        val emulatorId: String,
+        val coreId: String?,
+        val runningCore: String?
+    )
+
     private enum class SlotOutcome { DOWNLOADED, OTHER_CORE, KEPT }
 
     private suspend fun syncSlot(
         serverState: RomMState,
         localByRommId: Map<Long?, StateCacheEntity>,
         localBySlot: Map<Pair<Int, String>, StateCacheEntity>,
-        channelName: String?,
-        api: RomMApi,
-        game: GameEntity,
-        gameId: Long,
-        emulatorId: String,
-        emulatorPackage: String,
-        coreId: String?,
-        coreVersion: String?,
-        runningCore: String?
+        launch: Launch
     ): SlotOutcome {
         val parsed = stateCacheManager.parseStateFileName(serverState.fileName)
-        if (!belongsToChannel(parsed.channelName, channelName)) return SlotOutcome.KEPT
         val slotNumber = parsed.slotNumber
         val linked = localByRommId[serverState.id]
         val localState = linked ?: localBySlot[slotNumber to stateChannelKey(parsed.channelName)]
-        val serverUpdatedAt = com.nendo.argosy.data.repository.SaveSyncApiClient.parseTimestampOrNull(serverState.updatedAt)
+        val serverUpdatedAt = SaveSyncApiClient.parseTimestampOrNull(serverState.updatedAt)
 
         val shouldDownload = when {
             localState == null -> {
@@ -241,28 +231,25 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         val result = stateCacheManager.downloadStateFromRomM(
             rommStateId = serverState.id,
             fileName = serverState.fileName,
-            api = api,
-            gameId = gameId,
-            platformSlug = game.platformSlug,
-            emulatorId = emulatorId,
-            coreId = coreId,
+            api = launch.api,
+            gameId = launch.game.id,
+            platformSlug = launch.game.platformSlug,
+            emulatorId = launch.emulatorId,
+            coreId = launch.coreId,
             serverState = serverState,
-            readableByCore = runningCore
+            readableByCore = launch.runningCore
         )
 
         return when (result) {
             is StateCacheManager.StateCloudResult.Success -> {
-                Log.d(TAG, "Downloaded state ${serverState.fileName} for ${game.title}")
-                materializeToLiveDir(
-                    serverState.id, game.localPath, game.platformSlug, emulatorId, emulatorPackage, coreId, coreVersion
-                )
+                Log.d(TAG, "Downloaded state ${serverState.fileName} for ${launch.game.title}")
                 SlotOutcome.DOWNLOADED
             }
             is StateCacheManager.StateCloudResult.OtherCoreFormat -> {
                 Log.w(
                     TAG,
                     "Skipping ${serverState.fileName}: written by ${result.writerCore ?: "another core"}, " +
-                        "$runningCore cannot load it; trying the slot's previous state"
+                        "${launch.runningCore} cannot load it; trying the slot's previous state"
                 )
                 SlotOutcome.OTHER_CORE
             }
@@ -279,49 +266,8 @@ class PreLaunchStateSyncUseCase @Inject constructor(
 
     private fun candidatesPerSlot(serverStates: List<RomMState>): List<List<RomMState>> =
         serverStates
-            .groupBy {
-                val parsed = stateCacheManager.parseStateFileName(it.fileName)
-                parsed.slotNumber to stateChannelKey(parsed.channelName)
-            }
+            .groupBy { stateCacheManager.parseStateFileName(it.fileName).slotNumber }
             .map { (_, candidates) ->
                 candidates.sortedByDescending { stateCacheManager.serverStateWrittenAt(it) ?: Instant.MIN }
             }
-
-    private suspend fun materializeToLiveDir(
-        rommStateId: Long,
-        romPath: String?,
-        platformSlug: String,
-        emulatorId: String,
-        emulatorPackage: String,
-        coreId: String?,
-        coreVersion: String?
-    ) {
-        if (romPath == null) {
-            Log.w(TAG, "Cannot restore downloaded state to live dir: game has no local path")
-            return
-        }
-
-        val cached = stateCacheManager.getByRommSaveId(rommStateId)
-        if (cached == null) {
-            Log.w(TAG, "Downloaded state $rommStateId not found in cache, cannot restore to live dir")
-            return
-        }
-
-        when (val restore = restoreStateUseCase(
-            cacheId = cached.id,
-            emulatorId = emulatorId,
-            platformId = platformSlug,
-            romPath = romPath,
-            currentCoreId = coreId,
-            currentCoreVersion = coreVersion,
-            emulatorPackage = emulatorPackage
-        )) {
-            is RestoreStateResult.Success ->
-                Log.d(TAG, "Restored downloaded state slot ${cached.slotNumber} to live dir")
-            is RestoreStateResult.VersionMismatch ->
-                Log.w(TAG, "Downloaded state slot ${cached.slotNumber} left in cache: core version mismatch")
-            else ->
-                Log.w(TAG, "Could not restore downloaded state slot ${cached.slotNumber} to live dir: $restore")
-        }
-    }
 }

@@ -49,21 +49,26 @@ class RestoreCachedStatesKeptInPlaceTest {
         val cached = File(temp.newFolder("cache"), stateName).apply { writeText("older cache") }
 
         val game = mockk<GameEntity>(relaxed = true) {
+            every { id } returns 1L
             every { localPath } returns romFile.absolutePath
             every { platformSlug } returns "snes"
         }
-        val state = mockk<StateCacheEntity>(relaxed = true) { every { slotNumber } returns 1 }
-        val gameDao = mockk<GameDao> { coEvery { getById(1L) } returns game }
+        val state = state(EmulatorRegistry.BUILTIN_ID, slot = 1)
+        val gameDao = mockk<GameDao> {
+            coEvery { getById(1L) } returns game
+            coEvery { getAllRomPathOwners() } returns emptyList()
+        }
         val detector = mockk<EmulatorDetector> {
             every { getByPackage(EmulatorRegistry.BUILTIN_PACKAGE) } returns EmulatorRegistry.getById(EmulatorRegistry.BUILTIN_ID)
         }
         val stateCacheManager = mockk<StateCacheManager>(relaxed = true) {
-            coEvery { getStatesForChannelAndCore(1L, null, any()) } returns listOf(state)
+            coEvery { getStatesForCore(1L, EmulatorRegistry.BUILTIN_ID, null, "snes9x") } returns listOf(state)
             every { getCacheFile(state) } returns cached
             every { displaceLiveState(any(), any()) } returns false
         }
         val tracker = mockk<StateOwnershipTracker>(relaxed = true) {
             coEvery { claim(any(), any()) } returns StateClaim.Mine
+            coEvery { recordOf(any(), any()) } returns null
         }
         val pathResolver = mockk<LibretroStatePathResolver> {
             coEvery { liveStateBaseDir(1L) } returns liveDir
@@ -75,7 +80,6 @@ class RestoreCachedStatesKeptInPlaceTest {
             emulatorSaveConfigDao = mockk(relaxed = true),
             emulatorDetector = detector,
             coreVersionExtractor = mockk(relaxed = true),
-            retroArchConfigParser = mockk(relaxed = true),
             retroArchPathResolver = mockk(relaxed = true),
             libretroStatePathResolver = pathResolver,
             stateOwnershipTracker = tracker,
@@ -99,13 +103,14 @@ class RestoreCachedStatesKeptInPlaceTest {
         val duckstation = EmulatorRegistry.getById("duckstation")!!
 
         val game = mockk<GameEntity>(relaxed = true) {
+            every { id } returns 1L
             every { localPath } returns "/roms/psx/Game (USA).chd"
             every { platformSlug } returns "psx"
         }
-        val ownState = mockk<StateCacheEntity>(relaxed = true) { every { slotNumber } returns 1 }
-        val foreignState = mockk<StateCacheEntity>(relaxed = true) { every { slotNumber } returns 2 }
+        val ownState = state("duckstation", slot = 1)
+        val foreignState = state("duckstation", slot = 2)
         val stateCacheManager = mockk<StateCacheManager>(relaxed = true) {
-            coEvery { getStatesForChannelAndCore(1L, null, any()) } returns listOf(ownState, foreignState)
+            coEvery { getStatesForCore(1L, "duckstation", null, "duckstation") } returns listOf(ownState, foreignState)
             every { getCacheFile(ownState) } returns ownCached
             every { getCacheFile(foreignState) } returns foreignCached
             every { displaceLiveState(any(), any()) } returns true
@@ -125,11 +130,13 @@ class RestoreCachedStatesKeptInPlaceTest {
             gameDao = mockk { coEvery { getById(1L) } returns game },
             emulatorSaveConfigDao = saveConfigDao,
             emulatorDetector = mockk { every { getByPackage(duckstation.packageName) } returns duckstation },
-            coreVersionExtractor = mockk(relaxed = true),
-            retroArchConfigParser = mockk(relaxed = true),
+            coreVersionExtractor = mockk { coEvery { getCoreIdForEmulator("duckstation", game) } returns "duckstation" },
             retroArchPathResolver = mockk(relaxed = true),
             libretroStatePathResolver = mockk(relaxed = true),
-            stateOwnershipTracker = mockk(relaxed = true) { coEvery { claim(any(), any()) } returns StateClaim.Mine },
+            stateOwnershipTracker = mockk(relaxed = true) {
+                coEvery { claim(any(), any()) } returns StateClaim.Mine
+                coEvery { recordOf(any(), any()) } returns null
+            },
             stateSerialResolver = mockk { coEvery { serialsFor(1L, "duckstation") } returns setOf("SLUS-00001") },
             fileAccessLayer = mockk(relaxed = true)
         )
@@ -144,4 +151,15 @@ class RestoreCachedStatesKeptInPlaceTest {
         assertEquals(false, File(liveDir, "SCUS-94163_2.sav").exists())
         assertEquals(false, File(liveDir, "SLUS-00001_2.sav").exists())
     }
+
+    private fun state(emulatorId: String, slot: Int) = StateCacheEntity(
+        id = slot.toLong(),
+        gameId = 1L,
+        platformSlug = "any",
+        emulatorId = emulatorId,
+        slotNumber = slot,
+        cachedAt = java.time.Instant.EPOCH,
+        stateSize = 1,
+        cachePath = "cached"
+    )
 }

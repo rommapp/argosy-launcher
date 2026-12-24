@@ -56,16 +56,15 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     ): StateSyncResult = sync(gameId, emulatorPackage, queueUploads, skipKnownContent = false)
 
     /**
-     * Adopts states written outside an Argosy session, which only happens with Secure Saves off.
-     * A slot matching the cached state for the active channel is left alone, and a file older than
-     * the server's copy is backed up as a state of its own.
+     * Adopts states written outside an Argosy session. A slot matching the cached state for the
+     * active channel is left alone, and a file older than the server's copy is backed up as a state
+     * of its own. With Secure Saves on, only a slot Argosy has never held a state for is adopted.
      */
     suspend fun adoptOffSessionStates(
         gameId: Long,
         emulatorPackage: String,
         queueUploads: Boolean
     ): StateSyncResult {
-        if (syncPreferencesRepository.preferences.first().secureSaves) return StateSyncResult.NotConfigured
         if (accountSwitchMarkerStore.isSwitching()) {
             Log.i(TAG, "Account switch in progress, not adopting on-disk states")
             return StateSyncResult.NotConfigured
@@ -176,13 +175,26 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
                 continue
             }
 
+            val record = stateOwnershipTracker.recordOf(state.file.absolutePath, emulatorId)
+            val isAsRecorded = record?.describes(
+                record.contentHash?.let { stateCacheManager.calculateLiveStateHash(state.file.absolutePath) }
+            ) == true
+            if (isAsRecorded && record?.gameId != null && record.gameId != gameId) {
+                Log.i(TAG, "Slot ${state.slotNumber} on disk is game ${record.gameId}'s, not adopting | path=${state.file.absolutePath}")
+                continue
+            }
+            if (skipKnownContent && isAsRecorded && record?.contentHash != null) continue
+            val stateCore = record?.coreId?.takeIf { skipKnownContent && isAsRecorded && it != emulatorId } ?: coreId
+
             val existingCache = stateCacheManager.getStateBySlot(
                 gameId = gameId,
                 emulatorId = emulatorId,
                 slotNumber = state.slotNumber,
                 channelName = channelName,
-                coreId = coreId
+                coreId = stateCore
             )
+            val isPlayersOwn = isAsRecorded || (record == null && existingCache == null)
+            if (skipKnownContent && prefs.secureSaves && !isPlayersOwn) continue
 
             val screenshotFile = config.slotPattern.screenshotFile(state.file)
             val screenshotMissing = existingCache?.screenshotPath == null && screenshotFile.exists()
@@ -209,8 +221,8 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
                     emulatorId = emulatorId,
                     slotNumber = state.slotNumber,
                     statePath = state.file.absolutePath,
-                    coreId = coreId,
-                    coreVersion = coreVersion,
+                    coreId = stateCore,
+                    coreVersion = coreVersion.takeIf { stateCore == coreId },
                     channelName = channelName,
                     isLocked = channelName != null
                 )

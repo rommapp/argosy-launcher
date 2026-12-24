@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
+import com.nendo.argosy.data.local.entity.StateOwnershipEntity
 import com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -35,7 +36,8 @@ import java.time.Instant
 /**
  * With Secure Saves off, states written outside a session are adopted, except a slot whose file is
  * byte-identical to the cached state for that slot: that file is one Argosy put there, and adopting
- * it would upload a second server copy of the same state.
+ * it would upload a second server copy of the same state. With Secure Saves on, only a slot Argosy
+ * has never held a state for is.
  */
 class SyncStatesOnSessionEndUseCaseTest {
 
@@ -87,6 +89,8 @@ class SyncStatesOnSessionEndUseCaseTest {
         every { emulatorDetector.installedEmulators } returns MutableStateFlow(emptyList())
         every { emulatorDetector.getPreferredEmulator(any(), any()) } returns null
         coEvery { ownershipTracker.claim(any(), any()) } returns StateClaim.Mine
+        coEvery { ownershipTracker.recordOf(any(), any()) } returns null
+        coEvery { stateCacheManager.calculateLiveStateHash(any()) } returns LIVE_HASH
         coEvery { accountSwitchMarkerStore.isSwitching() } returns false
         coEvery {
             stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any(), any(), any())
@@ -231,15 +235,66 @@ class SyncStatesOnSessionEndUseCaseTest {
     }
 
     @Test
-    fun `nothing is adopted while Secure Saves is on`() = runTest {
+    fun `with Secure Saves on a state Argosy already holds the slot for is not adopted`() = runTest {
         preferences.value = SyncPreferences(secureSaves = true)
 
         val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
-        assertEquals(StateSyncResult.NotConfigured, result)
-        coVerify(exactly = 0) {
-            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any(), any(), any())
+        assertEquals(StateSyncResult.Cached(0, 0), result)
+    }
+
+    @Test
+    fun `with Secure Saves on a state in a slot Argosy never held is kept`() = runTest {
+        preferences.value = SyncPreferences(secureSaves = true)
+        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns null
+
+        val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
+
+        assertEquals(StateSyncResult.Cached(1, 0), result)
+    }
+
+    @Test
+    fun `a state the player wrote but no session end cached is kept, under the core that made it`() = runTest {
+        preferences.value = SyncPreferences(secureSaves = true)
+        recorded(contentHash = null, coreId = "bsnes")
+
+        useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
+
+        coVerify {
+            stateCacheManager.cacheState(any(), any(), any(), any(), any(), "bsnes", any(), any(), any(), any())
         }
+    }
+
+    @Test
+    fun `bytes Argosy already cached are not adopted again, even when their cached copy was deleted`() = runTest {
+        recorded(contentHash = LIVE_HASH, coreId = "snes9x")
+        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns null
+
+        val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
+
+        assertEquals(StateSyncResult.Cached(0, 0), result)
+    }
+
+    @Test
+    fun `another game's recorded state is never cached as this game's`() = runTest {
+        recorded(contentHash = LIVE_HASH, coreId = "snes9x", gameId = 77L)
+
+        val result = useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
+
+        assertEquals(StateSyncResult.Cached(0, 0), result)
+    }
+
+    private fun recorded(contentHash: String?, coreId: String, gameId: Long = GAME_ID) {
+        coEvery { ownershipTracker.recordOf(any(), any()) } returns StateOwnershipEntity(
+            statePath = file.absolutePath,
+            emulatorId = EmulatorRegistry.BUILTIN_ID,
+            ownerUserId = 1L,
+            contentHash = contentHash,
+            updatedAt = Instant.EPOCH,
+            gameId = gameId,
+            slotNumber = 1,
+            coreId = coreId
+        )
     }
 
     @Test
@@ -289,5 +344,6 @@ class SyncStatesOnSessionEndUseCaseTest {
     private companion object {
         const val GAME_ID = 5L
         const val PLATFORM_ID = 9L
+        const val LIVE_HASH = "live"
     }
 }

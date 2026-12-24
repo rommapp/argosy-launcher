@@ -16,7 +16,10 @@ class RetroArchStateCoreTest {
         coEvery { getByGameId(any()) } returns null
         coEvery { getDefaultForPlatform(any()) } returns null
     }
-    private val extractor = CoreVersionExtractor(RetroArchCoreResolver(dao))
+    private val builtinCores: BuiltinCoreResolver = mockk {
+        coEvery { resolveCoreId(5231L, 6L, "gba") } returns "vba_next"
+    }
+    private val extractor = CoreVersionExtractor(RetroArchCoreResolver(dao), builtinCores)
 
     private val game = GameEntity(
         id = 5231L,
@@ -44,6 +47,11 @@ class RetroArchStateCoreTest {
         coEvery { dao.getByGameId(5231L) } returns config("gba_ds", 5231L)
 
         assertEquals("gba_ds", extractor.getCoreIdForEmulator("retroarch_64", game))
+    }
+
+    @Test
+    fun `the built-in player files a state under the core it runs, not its own id`() = runTest {
+        assertEquals("vba_next", extractor.getCoreIdForEmulator(EmulatorRegistry.BUILTIN_ID, game))
     }
 
     @Test

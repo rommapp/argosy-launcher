@@ -9,7 +9,6 @@ import com.nendo.argosy.data.emulator.provenStateKey
 import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathConfig
 import com.nendo.argosy.data.emulator.StatePathRegistry
-import com.nendo.argosy.data.emulator.VersionValidationResult
 import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
@@ -406,26 +405,6 @@ class StateCacheManager @Inject constructor(
         removed
     }
 
-    suspend fun validateCoreVersion(
-        cacheId: Long,
-        currentCoreId: String?,
-        currentVersion: String?
-    ): VersionValidationResult = withContext(Dispatchers.IO) {
-        val entity = stateCacheDao.getById(cacheId)
-        if (entity == null) {
-            return@withContext VersionValidationResult.Unknown
-        }
-
-        if (entity.coreId != null && currentCoreId != null && entity.coreId != currentCoreId) {
-            return@withContext VersionValidationResult.Mismatch(
-                savedVersion = "${entity.coreId}:${entity.coreVersion ?: "unknown"}",
-                currentVersion = "$currentCoreId:${currentVersion ?: "unknown"}"
-            )
-        }
-
-        coreVersionExtractor.validateVersion(entity.coreVersion, currentVersion)
-    }
-
     suspend fun deleteState(cacheId: Long) = withContext(Dispatchers.IO) {
         val entity = stateCacheDao.getById(cacheId) ?: return@withContext
 
@@ -612,11 +591,7 @@ class StateCacheManager @Inject constructor(
     ): Int = withContext(Dispatchers.IO) {
         if (sourceChannel == targetChannel) return@withContext 0
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val sourceStates = if (sourceChannel != null) {
-            stateCacheDao.getByChannel(gameId, sourceChannel, ownerUserId)
-        } else {
-            stateCacheDao.getDefaultChannel(gameId, ownerUserId)
-        }
+        val sourceStates = stateCacheDao.getByChannel(gameId, sourceChannel, ownerUserId)
         if (sourceStates.isEmpty()) return@withContext 0
 
         var moved = 0
@@ -654,11 +629,8 @@ class StateCacheManager @Inject constructor(
         moved
     }
 
-    suspend fun getStatesForChannel(gameId: Long, channelName: String): List<StateCacheEntity> =
+    suspend fun getStatesForChannel(gameId: Long, channelName: String?): List<StateCacheEntity> =
         stateCacheDao.getByChannel(gameId, channelName, syncPreferencesRepository.getRommUserId())
-
-    suspend fun getDefaultChannelStates(gameId: Long): List<StateCacheEntity> =
-        stateCacheDao.getDefaultChannel(gameId, syncPreferencesRepository.getRommUserId())
 
     suspend fun getStateBySlot(
         gameId: Long,
@@ -859,40 +831,13 @@ class StateCacheManager @Inject constructor(
         }
     }
 
-    suspend fun deleteStatesForChannel(gameId: Long, channelName: String?) = withContext(Dispatchers.IO) {
-        val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val states = if (channelName != null) {
-            stateCacheDao.getByChannel(gameId, channelName, ownerUserId)
-        } else {
-            stateCacheDao.getDefaultChannel(gameId, ownerUserId)
-        }
-
-        for (state in states) {
-            val cacheFile = File(cacheBaseDir, state.cachePath)
-            cacheFile.delete()
-            state.screenshotPath?.let { File(cacheBaseDir, it).delete() }
-        }
-
-        stateCacheDao.deleteByChannel(gameId, channelName, ownerUserId)
-        Log.d(TAG, "Deleted ${states.size} states for game $gameId channel ${channelName ?: "default"}")
-    }
-
-    suspend fun deleteStatesForChannelAndCore(gameId: Long, channelName: String?, coreId: String?) = withContext(Dispatchers.IO) {
-        val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val states = stateCacheDao.getByChannelAndCore(gameId, channelName, coreId, ownerUserId)
-
-        for (state in states) {
-            val cacheFile = File(cacheBaseDir, state.cachePath)
-            cacheFile.delete()
-            state.screenshotPath?.let { File(cacheBaseDir, it).delete() }
-        }
-
-        stateCacheDao.deleteByChannelAndCore(gameId, channelName, coreId, ownerUserId)
-        Log.d(TAG, "Deleted ${states.size} states for game $gameId channel ${channelName ?: "default"} core ${coreId ?: "unknown"}")
-    }
-
-    suspend fun getStatesForChannelAndCore(gameId: Long, channelName: String?, coreId: String?): List<StateCacheEntity> =
-        stateCacheDao.getByChannelAndCore(gameId, channelName, coreId, syncPreferencesRepository.getRommUserId())
+    /**
+     * One state per slot of a channel that [coreId] can load under [emulatorId], a state saved
+     * before cores were recorded included.
+     */
+    suspend fun getStatesForCore(gameId: Long, emulatorId: String, channelName: String?, coreId: String?): List<StateCacheEntity> =
+        stateCacheDao.getByChannelAndCore(gameId, emulatorId, channelName, coreId, syncPreferencesRepository.getRommUserId())
+            .associateBy { it.slotNumber }.values.toList()
 
     suspend fun deleteAutoResumeStatesFromDisk(
         emulatorId: String,
@@ -1264,7 +1209,6 @@ class StateCacheManager @Inject constructor(
                 cachePath = cachePath,
                 screenshotPath = screenshotCachePath,
                 coreId = coreId,
-                coreVersion = existing?.coreVersion,
                 isLocked = existing?.isLocked ?: false,
                 note = existing?.note,
                 rommSaveId = rommStateId,
@@ -1528,7 +1472,7 @@ class StateCacheManager @Inject constructor(
      */
     suspend fun runningCore(gameId: Long, emulatorId: String): String? {
         val game = gameDao.getById(gameId) ?: return null
-        return saveSyncApiClient.resolveCoreForGame(game, emulatorId)
+        return coreVersionExtractor.getCoreIdForEmulator(emulatorId, game)?.takeIf { it != emulatorId }
     }
 
     /**
@@ -1549,8 +1493,9 @@ class StateCacheManager @Inject constructor(
         val writer = getCacheFile(state)?.let { LibretroStateFormat.writerOf(LibretroStateFormat.headerOf(it)) }
         val game = gameDao.getById(state.gameId)
         val coreId = writer
+            ?: state.writerCore?.takeIf { emulatorId == EmulatorRegistry.BUILTIN_ID }
             ?: game?.let { saveSyncApiClient.resolveCoreForGame(it, emulatorId) }
-            ?: state.coreId?.takeIf { it != state.emulatorId }
+            ?: state.writerCore
         return EmulatorRegistry.toServerEmulator(emulatorId, coreId)
     }
 

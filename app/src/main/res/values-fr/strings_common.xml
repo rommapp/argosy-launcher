@@ -127,15 +127,6 @@
         <item quantity="other">%1$d sauvegardes supprimées</item>
     </plurals>
 
-    <string name="ui_save_channel_version_mismatch_title">INCOMPATIBILITÉ DE VERSION DU CORE</string>
-    <string name="ui_save_channel_version_mismatch_confirm">Charger quand même</string>
-    <string name="ui_save_channel_version_mismatch_cancel">Annuler</string>
-    <string name="ui_save_channel_version_mismatch_saved_with">Cet état a été enregistré avec :</string>
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">Inconnu</string>
-    <string name="ui_save_channel_version_mismatch_current">Version actuelle du core :</string>
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">Inconnu</string>
-    <string name="ui_save_channel_version_mismatch_warning">Le chargement peut provoquer des plantages ou une corruption des données.</string>
-
     <string name="ui_save_channel_delete_state_title">SUPPRIMER L\'ÉTAT</string>
     <string name="ui_save_channel_delete_state_confirm">Supprimer</string>
     <string name="ui_save_channel_delete_state_cancel">Annuler</string>

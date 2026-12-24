@@ -54,6 +54,12 @@ data class StateOwnershipEntity(
     @ColumnInfo(defaultValue = "0")
     val needsSync: Boolean = false
 ) {
+    /**
+     * Whether the file, whose bytes hash to [liveHash], is still the one this row describes. A row
+     * without a hash was written as the core saved the file.
+     */
+    fun describes(liveHash: String?): Boolean = contentHash == null || contentHash == liveHash
+
     companion object {
         const val STATE_STABLE = "stable"
         const val STATE_RECLAIMING = "reclaiming"

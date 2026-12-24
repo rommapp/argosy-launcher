@@ -18,7 +18,8 @@ import com.nendo.argosy.domain.model.LaunchFailure
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.failure
-import com.nendo.argosy.domain.usecase.state.PreLaunchStateSyncUseCase
+import com.nendo.argosy.domain.usecase.state.LaunchStates
+import com.nendo.argosy.domain.usecase.state.LaunchStatesUseCase
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -44,7 +45,10 @@ class LaunchWithSyncUseCaseTest {
     private val romMRepository = mockk<RomMRepository>(relaxed = true)
     private val saveSyncRepository = mockk<SaveSyncRepository>(relaxed = true)
     private val titleIdDownloadObserver = mockk<TitleIdDownloadObserver>(relaxed = true)
-    private val preLaunchStateSyncUseCase = mockk<PreLaunchStateSyncUseCase>(relaxed = true)
+    private val states = LaunchStates(1L, "com.retroarch", "mgba", null)
+    private val launchStates = mockk<LaunchStatesUseCase>(relaxed = true) {
+        coEvery { prepare(1L, null) } returns states
+    }
     private val stateCacheManager = mockk<com.nendo.argosy.data.repository.StateCacheManager>(relaxed = true)
     private val effectiveLibretroSettingsResolver =
         mockk<com.nendo.argosy.data.preferences.EffectiveLibretroSettingsResolver>(relaxed = true)
@@ -80,9 +84,8 @@ class LaunchWithSyncUseCaseTest {
             mockk<com.nendo.argosy.domain.usecase.savechannel.ActivateSaveChannelUseCase>(relaxed = true),
             emulatorResolver,
             preferencesRepository, romMRepository, saveSyncRepository,
-            titleIdDownloadObserver, preLaunchStateSyncUseCase,
+            titleIdDownloadObserver, launchStates,
             mockk<com.nendo.argosy.data.sync.N3dsSaveCaseRepair>(relaxed = true),
-            mockk<com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase>(relaxed = true),
             siblingGroupRepository,
             stateCacheManager,
             effectiveLibretroSettingsResolver,
@@ -103,6 +106,41 @@ class LaunchWithSyncUseCaseTest {
     @After
     fun tearDown() {
         unmockkObject(SavePathRegistry)
+    }
+
+    @Test
+    fun `states are placed once, after the download, and before the launch goes on`() = runTest {
+        coEvery {
+            saveSyncRepository.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
+        } returns PreLaunchSyncResult.LocalIsNewer
+
+        useCase.invokeWithProgress(gameId).toList()
+
+        io.mockk.coVerifyOrder {
+            launchStates.prepare(gameId, null)
+            launchStates.download(states)
+            launchStates.place(states)
+        }
+        io.mockk.coVerify(exactly = 1) { launchStates.place(any()) }
+    }
+
+    @Test
+    fun `without a server the states come from this device`() = runTest {
+        coEvery { romMRepository.isReachable() } returns false
+
+        useCase.invokeWithProgress(gameId).toList()
+
+        io.mockk.coVerify(exactly = 0) { launchStates.download(any()) }
+        io.mockk.coVerify(exactly = 1) { launchStates.place(states) }
+    }
+
+    @Test
+    fun `a slow server still leaves the states placed`() = runTest {
+        coEvery { launchStates.download(states) } coAnswers { awaitCancellation() }
+
+        useCase.invokeWithProgress(gameId).toList()
+
+        io.mockk.coVerify(exactly = 1) { launchStates.place(states) }
     }
 
     @Test

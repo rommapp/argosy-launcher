@@ -11,6 +11,11 @@ import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import kotlinx.coroutines.flow.Flow
 
+private const val SAME_CHANNEL_SQL =
+    "IFNULL(NULLIF(channelName, 'autosave'), '') = IFNULL(NULLIF(:channelName, 'autosave'), '')"
+
+private const val LOADS_IN_CORE_SQL = "(coreId IS :coreId OR coreId IS NULL OR coreId = emulatorId)"
+
 /**
  * Owner scoping here is deliberately tolerant: a null `ownerUserId` is a row written before the
  * schema had accounts, so it stays reachable for whoever is signed in instead of being orphaned.
@@ -48,10 +53,10 @@ interface StateCacheDao {
     @Query("""
         SELECT * FROM state_cache
         WHERE gameId = :gameId AND emulatorId = :emulatorId AND slotNumber = :slotNumber
-        AND (channelName = :channelName OR (channelName IS NULL AND :channelName IS NULL))
-        AND (coreId = :coreId OR (coreId IS NULL AND :coreId IS NULL))
+        AND $SAME_CHANNEL_SQL
+        AND $LOADS_IN_CORE_SQL
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-        ORDER BY (ownerUserId IS NULL) ASC, id DESC
+        ORDER BY (ownerUserId IS NULL) ASC, (coreId IS :coreId) DESC, (channelName IS :channelName) DESC, id DESC
         LIMIT 1
     """)
     suspend fun getBySlotAndCore(
@@ -65,43 +70,27 @@ interface StateCacheDao {
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND channelName = :channelName
+        WHERE gameId = :gameId AND $SAME_CHANNEL_SQL
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY slotNumber ASC
     """)
-    suspend fun getByChannel(gameId: Long, channelName: String, ownerUserId: Long?): List<StateCacheEntity>
+    suspend fun getByChannel(gameId: Long, channelName: String?, ownerUserId: Long?): List<StateCacheEntity>
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND channelName IS NULL
+        WHERE gameId = :gameId AND emulatorId = :emulatorId
+        AND $SAME_CHANNEL_SQL
+        AND $LOADS_IN_CORE_SQL
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-        ORDER BY slotNumber ASC
-    """)
-    suspend fun getDefaultChannel(gameId: Long, ownerUserId: Long?): List<StateCacheEntity>
-
-    @Query("""
-        SELECT * FROM state_cache
-        WHERE gameId = :gameId
-        AND (channelName = :channelName OR (channelName IS NULL AND :channelName IS NULL))
-        AND (coreId = :coreId OR (coreId IS NULL AND :coreId IS NULL))
-        AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-        ORDER BY slotNumber ASC
+        ORDER BY slotNumber ASC, (ownerUserId IS NULL) DESC, (coreId IS :coreId) ASC, cachedAt ASC
     """)
     suspend fun getByChannelAndCore(
         gameId: Long,
+        emulatorId: String,
         channelName: String?,
         coreId: String?,
         ownerUserId: Long?
     ): List<StateCacheEntity>
-
-    @Query("""
-        DELETE FROM state_cache
-        WHERE gameId = :gameId
-        AND (channelName = :channelName OR (channelName IS NULL AND :channelName IS NULL))
-        AND (coreId = :coreId OR (coreId IS NULL AND :coreId IS NULL))
-        AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-    """)
-    suspend fun deleteByChannelAndCore(gameId: Long, channelName: String?, coreId: String?, ownerUserId: Long?)
 
     @Query("""
         SELECT COUNT(*) FROM state_cache
@@ -129,14 +118,6 @@ interface StateCacheDao {
 
     @Query("DELETE FROM state_cache WHERE gameId IN (SELECT id FROM games WHERE source IN (:sourceNames))")
     suspend fun deleteByGameSources(sourceNames: List<String>)
-
-    @Query("""
-        DELETE FROM state_cache
-        WHERE gameId = :gameId
-        AND (channelName = :channelName OR (channelName IS NULL AND :channelName IS NULL))
-        AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-    """)
-    suspend fun deleteByChannel(gameId: Long, channelName: String?, ownerUserId: Long?)
 
     /**
      * Cache budget is per account: one account filling its slots must not evict another's states

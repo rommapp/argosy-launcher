@@ -242,24 +242,6 @@
     <!-- Note on the same dialog when at least one save being deleted was never uploaded. -->
     <string name="ui_save_channel_delete_only_copy_note">This device holds the only copy. It will be gone for good.</string>
 
-    <!-- Heading of the warning shown when a save state was written by a different build of the
-         emulator core. Rendered in caps. -->
-    <string name="ui_save_channel_version_mismatch_title">CORE VERSION MISMATCH</string>
-    <!-- Footer hint loading the state anyway. Verb phrase. -->
-    <string name="ui_save_channel_version_mismatch_confirm">Load Anyway</string>
-    <!-- Footer hint declining. Verb. -->
-    <string name="ui_save_channel_version_mismatch_cancel">Cancel</string>
-    <!-- Caption above the core the state was written by. -->
-    <string name="ui_save_channel_version_mismatch_saved_with">This state was saved with:</string>
-    <!-- Stands in for the core name when the state does not record one. Adjective. -->
-    <string name="ui_save_channel_version_mismatch_saved_core_unknown">Unknown</string>
-    <!-- Caption above the core that is loaded now. -->
-    <string name="ui_save_channel_version_mismatch_current">Current core version:</string>
-    <!-- Stands in for the running core's name when it cannot be read. Adjective. -->
-    <string name="ui_save_channel_version_mismatch_current_core_unknown">Unknown</string>
-    <!-- Warning under both, saying what loading anyway risks. -->
-    <string name="ui_save_channel_version_mismatch_warning">Loading may cause crashes or corruption.</string>
-
     <!-- Heading of the confirmation before a save state is erased. Verb phrase, rendered in
          caps. -->
     <string name="ui_save_channel_delete_state_title">DELETE STATE</string>

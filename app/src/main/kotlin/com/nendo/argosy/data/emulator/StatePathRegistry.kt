@@ -29,30 +29,21 @@ sealed class StateSlotPattern {
      */
     abstract fun targetFileName(key: StateNameKey, slotNumber: Int, cachedFileName: String?): String?
 
-    /**
-     * The live file name a cached state is put back under when a channel's states are restored
-     * as a set, or null when it cannot be placed without touching another game's file.
-     */
-    abstract fun restoreFileName(key: StateNameKey, slotNumber: Int, cachedFileName: String): String?
-
     abstract fun resumeFileNames(key: StateNameKey): List<String>
 
     open fun screenshotFile(stateFile: File): File = pairedPng(stateFile)
 
     sealed class RomNamed : StateSlotPattern() {
         protected abstract fun parseSlotNumber(fileName: String, baseName: String): Int?
-        protected abstract fun buildFileName(baseName: String, slotNumber: Int): String
+        protected abstract fun buildFileName(baseName: String, slotNumber: Int): String?
 
         final override fun parseSlotNumber(fileName: String, key: StateNameKey): Int? =
             parseSlotNumber(fileName, key.romBaseName)
 
-        final override fun targetFileName(key: StateNameKey, slotNumber: Int, cachedFileName: String?): String =
+        final override fun targetFileName(key: StateNameKey, slotNumber: Int, cachedFileName: String?): String? =
             buildFileName(key.romBaseName, slotNumber)
 
-        final override fun restoreFileName(key: StateNameKey, slotNumber: Int, cachedFileName: String): String =
-            cachedFileName
-
-        final override fun resumeFileNames(key: StateNameKey): List<String> = listOf(
+        final override fun resumeFileNames(key: StateNameKey): List<String> = listOfNotNull(
             buildFileName(key.romBaseName, AUTO_SLOT),
             LibretroStateSlots.fileName(key.romBaseName, LibretroStateSlots.RESUME_SLOT)
         )
@@ -83,9 +74,6 @@ sealed class StateSlotPattern {
             val serial = key.serials.singleOrNull() ?: return null
             return fromSerial(serial, slotNumber)
         }
-
-        final override fun restoreFileName(key: StateNameKey, slotNumber: Int, cachedFileName: String): String? =
-            targetFileName(key, slotNumber, cachedFileName)
 
         final override fun resumeFileNames(key: StateNameKey): List<String> =
             key.serials.mapNotNull { fromSerial(it, AUTO_SLOT) }
@@ -232,11 +220,11 @@ sealed class StateSlotPattern {
             if (!ext.equals(extension, ignoreCase = true)) return null
 
             val pattern = Regex("${Regex.escape(baseName)}${Regex.escape(separator)}(\\d+)", RegexOption.IGNORE_CASE)
-            return pattern.find(name)?.groupValues?.get(1)?.toIntOrNull()
+            return pattern.matchEntire(name)?.groupValues?.get(1)?.toIntOrNull()
         }
 
-        override fun buildFileName(baseName: String, slotNumber: Int): String {
-            return "$baseName$separator$slotNumber.$extension"
+        override fun buildFileName(baseName: String, slotNumber: Int): String? {
+            return if (slotNumber < 0) null else "$baseName$separator$slotNumber.$extension"
         }
     }
 }

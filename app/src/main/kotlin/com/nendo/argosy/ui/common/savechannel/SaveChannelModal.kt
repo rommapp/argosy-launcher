@@ -240,16 +240,6 @@ fun SaveChannelModal(
         DeleteConfirmationOverlay(target = state.deleteTarget, onHintClick = onHintClick)
     }
 
-    if (state.showVersionMismatchDialog && state.versionMismatchState != null) {
-        VersionMismatchOverlay(
-            savedCoreId = state.versionMismatchState.coreId,
-            savedVersion = state.versionMismatchState.coreVersion,
-            currentCoreId = state.currentCoreId,
-            currentVersion = state.currentCoreVersion,
-            onHintClick = onHintClick
-        )
-    }
-
     if (state.showStateDeleteConfirmation && state.stateDeleteTarget != null) {
         StateDeleteConfirmationOverlay(
             slotNumber = state.stateDeleteTarget.slotNumber,
@@ -812,12 +802,11 @@ private fun ConfirmMessage(text: String) {
 }
 
 @Composable
-private fun ConfirmNote(text: String, warning: Boolean = false) {
-    val theme = LocalArgosyTheme.current
+private fun ConfirmNote(text: String) {
     Text(
         text = text,
         style = LocalArgosyType.current.caption,
-        color = if (warning) theme.statusWarning else theme.textFaint,
+        color = LocalArgosyTheme.current.textFaint,
         modifier = Modifier.padding(
             start = ComponentDefaults.Overlay.modalTitleInsetDp.dp,
             end = ComponentDefaults.Overlay.modalTitleInsetDp.dp,
@@ -1017,60 +1006,6 @@ private fun DeleteConfirmationOverlay(target: SaveDeleteTarget, onHintClick: (In
     ) {
         ConfirmMessage(message)
         ConfirmNote(note)
-    }
-}
-
-@Composable
-fun VersionMismatchOverlay(
-    savedCoreId: String?,
-    savedVersion: String?,
-    currentCoreId: String?,
-    currentVersion: String?,
-    onHintClick: (InputButton) -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val inset = Modifier.padding(horizontal = ComponentDefaults.Overlay.modalTitleInsetDp.dp)
-    SaveConfirmPanel(
-        title = stringResource(R.string.ui_save_channel_version_mismatch_title),
-        confirmLabel = stringResource(R.string.ui_save_channel_version_mismatch_confirm),
-        cancelLabel = stringResource(R.string.ui_save_channel_version_mismatch_cancel),
-        onHintClick = onHintClick,
-        confirmIcon = Icons.Default.Restore
-    ) {
-        Text(
-            text = stringResource(R.string.ui_save_channel_version_mismatch_saved_with),
-            style = type.caption,
-            color = theme.textFaint,
-            modifier = inset
-        )
-        Text(
-            text = "${
-                savedCoreId ?: stringResource(R.string.ui_save_channel_version_mismatch_saved_core_unknown)
-            } ${savedVersion ?: ""}".trim(),
-            style = type.body,
-            color = theme.textPrimary,
-            modifier = inset
-        )
-
-        Spacer(modifier = Modifier.height(Dimens.spacingSm))
-
-        Text(
-            text = stringResource(R.string.ui_save_channel_version_mismatch_current),
-            style = type.caption,
-            color = theme.textFaint,
-            modifier = inset
-        )
-        Text(
-            text = "${
-                currentCoreId ?: stringResource(R.string.ui_save_channel_version_mismatch_current_core_unknown)
-            } ${currentVersion ?: ""}".trim(),
-            style = type.body,
-            color = theme.textPrimary,
-            modifier = inset
-        )
-
-        ConfirmNote(stringResource(R.string.ui_save_channel_version_mismatch_warning), warning = true)
     }
 }
 

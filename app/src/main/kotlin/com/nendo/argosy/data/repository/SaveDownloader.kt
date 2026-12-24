@@ -20,7 +20,7 @@ import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.sync.platform.ExtractResult
 import com.nendo.argosy.data.sync.platform.FolderSaveHandler
@@ -176,11 +176,11 @@ class SaveDownloader @Inject constructor(
         }
 
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, MAIN_FILE, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         ) ?: knownServerSaveId?.let { serverId ->
             Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | No sync entity in DB; synthesizing from knownServerSaveId=$serverId")
             SaveSyncEntity(
-                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(game),
+                gameId = gameId, romFileId = MAIN_FILE,
                 rommId = game.rommId ?: 0,
                 emulatorId = resolvedEmulatorId,
                 channelName = SaveSyncApiClient.syncKeyOf(channelName),
@@ -411,13 +411,13 @@ class SaveDownloader @Inject constructor(
             val serverFingerprint = (downloadPath?.substringAfter("?timestamp=", "") ?: "")
                 .ifEmpty { serverSave.updatedAt ?: "" }
             if (serverFingerprint.isNotEmpty()) {
-                val cachedCorrupt = saveSyncDao.getCorruptZipTimestamp(gameId, resolvedEmulatorId, channelName, ownerUserId)
+                val cachedCorrupt = saveSyncDao.getCorruptZipTimestamp(gameId, MAIN_FILE, resolvedEmulatorId, channelName, ownerUserId)
                 if (cachedCorrupt == serverFingerprint) {
                     Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Skipping - server zip known corrupt at this timestamp; re-upload from device to recover | timestamp=$serverFingerprint")
                     return@withContext SaveSyncResult.Error("Server zip is corrupt; re-upload to recover")
                 } else if (cachedCorrupt != null) {
                     Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Server timestamp changed since corrupt-zip mark, retrying | wasCorruptAt=$cachedCorrupt, now=$serverFingerprint")
-                    saveSyncDao.clearCorruptZip(gameId, resolvedEmulatorId, channelName, ownerUserId)
+                    saveSyncDao.clearCorruptZip(gameId, MAIN_FILE, resolvedEmulatorId, channelName, ownerUserId)
                 }
             }
 
@@ -555,7 +555,7 @@ class SaveDownloader @Inject constructor(
                     Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Extraction failed | error=${result.error}")
                     if (result.corruptZip && serverFingerprint.isNotEmpty()) {
                         saveSyncDao.markCorruptZip(
-                            gameId = gameId,
+                            gameId = gameId, romFileId = MAIN_FILE,
                             emulatorId = resolvedEmulatorId,
                             channelName = channelName,
                             ownerUserId = ownerUserId,
@@ -582,7 +582,7 @@ class SaveDownloader @Inject constructor(
                         }
                         if (recoveryResult is SaveSyncResult.Success) {
                             Logger.info(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Auto-recovery succeeded - corrupt server zip overwritten with local copy")
-                            saveSyncDao.clearCorruptZip(gameId, resolvedEmulatorId, channelName, ownerUserId)
+                            saveSyncDao.clearCorruptZip(gameId, MAIN_FILE, resolvedEmulatorId, channelName, ownerUserId)
                             return@withContext recoveryResult
                         } else {
                             Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Auto-recovery upload failed | result=$recoveryResult")
@@ -981,7 +981,7 @@ class SaveDownloader @Inject constructor(
         activate: Boolean
     ): Long? = downloadMutexes.computeIfAbsent(gameId) { kotlinx.coroutines.sync.Mutex() }.withLock {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val held = saveCacheDao.getByGameAndOwner(gameId, ownerUserId).firstOrNull { it.rommSaveId == serverSaveId }
+        val held = saveCacheDao.getByGameAndOwner(gameId, MAIN_FILE, ownerUserId).firstOrNull { it.rommSaveId == serverSaveId }
         if (held != null) {
             if (activate) activeSaveRepository.activateCache(gameId, held.id)
             return@withLock held.id

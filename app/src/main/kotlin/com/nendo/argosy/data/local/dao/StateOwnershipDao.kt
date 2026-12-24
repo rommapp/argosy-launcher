@@ -2,13 +2,15 @@ package com.nendo.argosy.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.OF_VERSION_SQL
 import com.nendo.argosy.data.local.entity.StateOwnershipEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface StateOwnershipDao {
+interface StateOwnershipDao : VersionedRecordDao {
 
     @Query("SELECT * FROM state_ownership WHERE statePath = :statePath AND emulatorId = :emulatorId LIMIT 1")
     suspend fun get(statePath: String, emulatorId: String): StateOwnershipEntity?
@@ -19,8 +21,8 @@ interface StateOwnershipDao {
     @Query("SELECT * FROM state_ownership WHERE ownerUserId = :ownerUserId")
     suspend fun getByOwner(ownerUserId: Long): List<StateOwnershipEntity>
 
-    @Query("SELECT * FROM state_ownership WHERE gameId = :gameId")
-    suspend fun getByGame(gameId: Long): List<StateOwnershipEntity>
+    @Query("SELECT * FROM state_ownership WHERE $OF_VERSION_SQL")
+    suspend fun getByGame(gameId: Long, romFileId: Long): List<StateOwnershipEntity>
 
     @Query("SELECT * FROM state_ownership WHERE transitionState != :stableState")
     suspend fun getInTransition(stableState: String = StateOwnershipEntity.STATE_STABLE): List<StateOwnershipEntity>
@@ -35,7 +37,13 @@ interface StateOwnershipDao {
     suspend fun nameCore(gameId: Long, emulatorId: String, coreId: String)
 
     @Upsert
-    suspend fun upsert(entity: StateOwnershipEntity)
+    suspend fun upsertRow(entity: StateOwnershipEntity)
+
+    @Transaction
+    suspend fun upsert(entity: StateOwnershipEntity) {
+        val romFileId = entity.gameId?.let { storedFileOf(it, entity.romFileId) } ?: entity.romFileId
+        upsertRow(entity.copy(romFileId = romFileId))
+    }
 
     @Query("DELETE FROM state_ownership WHERE statePath = :statePath AND emulatorId = :emulatorId")
     suspend fun delete(statePath: String, emulatorId: String)

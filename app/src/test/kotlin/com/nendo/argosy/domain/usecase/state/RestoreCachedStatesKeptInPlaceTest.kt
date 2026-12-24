@@ -13,6 +13,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.LiveStateOwners
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import io.mockk.coEvery
@@ -64,7 +65,7 @@ class RestoreCachedStatesKeptInPlaceTest {
             every { getByPackage(EmulatorRegistry.BUILTIN_PACKAGE) } returns EmulatorRegistry.getById(EmulatorRegistry.BUILTIN_ID)
         }
         val stateCacheManager = mockk<StateCacheManager>(relaxed = true) {
-            coEvery { getStatesForCore(1L, EmulatorRegistry.BUILTIN_ID, null, "snes9x") } returns listOf(state)
+            coEvery { getStatesForCore(SaveVersionKeys.mainOf(1L), EmulatorRegistry.BUILTIN_ID, null, "snes9x") } returns listOf(state)
             every { getCacheFile(state) } returns cached
             every { displaceLiveState(any(), any()) } returns false
         }
@@ -111,7 +112,7 @@ class RestoreCachedStatesKeptInPlaceTest {
         val ownState = state("duckstation", slot = 1)
         val foreignState = state("duckstation", slot = 2)
         val stateCacheManager = mockk<StateCacheManager>(relaxed = true) {
-            coEvery { getStatesForCore(1L, "duckstation", null, "duckstation") } returns listOf(ownState, foreignState)
+            coEvery { getStatesForCore(SaveVersionKeys.mainOf(1L), "duckstation", null, "duckstation") } returns listOf(ownState, foreignState)
             every { getCacheFile(ownState) } returns ownCached
             every { getCacheFile(foreignState) } returns foreignCached
             every { displaceLiveState(any(), any()) } returns true
@@ -145,7 +146,7 @@ class RestoreCachedStatesKeptInPlaceTest {
 
         io.mockk.verify(exactly = 1) { stateCacheManager.displaceLiveState(ownLive, "duckstation") }
         io.mockk.verify(exactly = 0) { stateCacheManager.displaceLiveState(foreignLive, any()) }
-        io.mockk.coVerify { stateCacheManager.detachForeignSerialStates(1L, setOf("SLUS-00001")) }
+        io.mockk.coVerify { stateCacheManager.detachForeignSerialStates(SaveVersionKeys.mainOf(1L), setOf("SLUS-00001")) }
         assertEquals("other game", foreignLive.readText())
         assertEquals("own cached", ownLive.readText())
         assertEquals(false, File(liveDir, "SCUS-94163_2.sav").exists())

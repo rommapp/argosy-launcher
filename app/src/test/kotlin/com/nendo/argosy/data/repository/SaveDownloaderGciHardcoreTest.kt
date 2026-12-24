@@ -84,11 +84,11 @@ class SaveDownloaderGciHardcoreTest {
             id = gameId, platformId = 1L, title = "Zelda", sortTitle = "zelda", localPath = "/roms/zelda.iso",
             rommId = 200L, igdbId = null, source = GameSource.ROMM_SYNCED, platformSlug = "ngc"
         )
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, "dolphin", any(), any()) } returns SaveSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, "dolphin", any(), any()) } returns SaveSyncEntity(
             gameId = gameId, rommId = 200L, emulatorId = "dolphin", channelName = SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
             rommSaveId = serverSaveId, syncStatus = SaveSyncEntity.STATUS_SERVER_NEWER
         )
-        coEvery { saveSyncDao.getCorruptZipTimestamp(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getCorruptZipTimestamp(any(), any(), any(), any(), any()) } returns null
         coEvery { api.getSave(serverSaveId) } returns Response.success(
             RomMSave(
                 id = serverSaveId, romId = 200L, userId = 1L, emulator = "dolphin", fileName = "01-GZLE-DATA.gci",

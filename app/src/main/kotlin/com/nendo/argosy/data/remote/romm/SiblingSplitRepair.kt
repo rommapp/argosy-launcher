@@ -14,6 +14,7 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -343,7 +344,7 @@ class SiblingSplitRepair @Inject constructor(
 
     private suspend fun destinationTaken(row: SaveSyncEntity, gameId: Long, channel: String?): Boolean {
         return saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, row.emulatorId, SaveSyncApiClient.syncKeyOf(channel), row.ownerUserId
+            gameId, SaveVersionKeys.MAIN_FILE, row.emulatorId, SaveSyncApiClient.syncKeyOf(channel), row.ownerUserId
         ) != null
     }
 

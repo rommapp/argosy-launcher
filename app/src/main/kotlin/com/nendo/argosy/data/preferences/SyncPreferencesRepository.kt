@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.nendo.argosy.data.sync.SaveVersion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -295,18 +296,18 @@ class SyncPreferencesRepository @Inject constructor(
         stored?.split(",")?.mapNotNull { it.toLongOrNull() }.orEmpty()
 
     /**
-     * The content hash of [gameId]'s save the server last refused as too large, or null.
+     * The content hash of [version]'s save the server last refused as too large, or null.
      */
-    suspend fun tooLargeSaveHash(gameId: Long): String? =
-        dataStore.data.map { tooLargeSaves(it[Keys.SAVES_TOO_LARGE])[gameId] }.first()
+    suspend fun tooLargeSaveHash(version: SaveVersion): String? =
+        dataStore.data.map { tooLargeSaves(it[Keys.SAVES_TOO_LARGE])[version.storageName] }.first()
 
     /**
-     * Records [contentHash] as the save of [gameId] the server refused as too large; null forgets it.
+     * Records [contentHash] as the save of [version] the server refused as too large; null forgets it.
      */
-    suspend fun setTooLargeSaveHash(gameId: Long, contentHash: String?) {
+    suspend fun setTooLargeSaveHash(version: SaveVersion, contentHash: String?) {
         dataStore.edit { prefs ->
-            val others = tooLargeSaves(prefs[Keys.SAVES_TOO_LARGE]) - gameId
-            val kept = if (contentHash == null) others else others + (gameId to contentHash)
+            val others = tooLargeSaves(prefs[Keys.SAVES_TOO_LARGE]) - version.storageName
+            val kept = if (contentHash == null) others else others + (version.storageName to contentHash)
             prefs[Keys.SAVES_TOO_LARGE] = kept.entries.toList().takeLast(TOO_LARGE_SAVES_KEPT)
                 .joinToString(",") { "${it.key}:${it.value}" }
         }
@@ -326,10 +327,9 @@ class SyncPreferencesRepository @Inject constructor(
         }
     }
 
-    private fun tooLargeSaves(stored: String?): Map<Long, String> =
+    private fun tooLargeSaves(stored: String?): Map<String, String> =
         stored?.split(",")?.mapNotNull { entry ->
-            val gameId = entry.substringBefore(':').toLongOrNull() ?: return@mapNotNull null
-            entry.substringAfter(':', "").takeIf { it.isNotEmpty() }?.let { gameId to it }
+            entry.substringAfter(':', "").takeIf { it.isNotEmpty() }?.let { entry.substringBefore(':') to it }
         }?.toMap().orEmpty()
 
     suspend fun isSiblingSplitRepairDone(): Boolean =

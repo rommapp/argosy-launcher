@@ -85,7 +85,7 @@ class SiblingSplitRepairTest {
         coEvery { gameFileDao.getVersionGroupedFiles() } returns emptyList()
         coEvery { gameFileDao.getById(any()) } returns null
         coEvery { saveSyncDao.getRowsKeyedToAnotherRom() } returns emptyList()
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         coEvery { saveSyncDao.moveToGame(any(), any(), any()) } returns 1
         coEvery { carryOver.carryOver(any(), any(), any()) } returns 0
     }
@@ -241,7 +241,7 @@ class SiblingSplitRepairTest {
         coEvery { saveSyncDao.getRowsKeyedToAnotherRom() } returns
             listOf(saveSync(id = 5L, gameId = 1L, rommId = 200L, channel = "Germany"))
         coEvery { gameDao.getByRommId(200L) } returns sibling
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, "argosy", "autosave", 7L) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, 0L, "argosy", "autosave", 7L) } returns
             saveSync(id = 9L, gameId = 2L, rommId = 200L, channel = null)
 
         val outcome = repair.repair()
@@ -359,7 +359,7 @@ class SiblingSplitRepairTest {
             listOf(saveSync(id = 5L, gameId = 1L, rommId = 200L, channel = "Germany"))
         coEvery { gameDao.getByRommId(200L) } returns sibling
         coEvery { saveSyncDao.countForGame(1L) } returns 1
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, "argosy", "autosave", 7L) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, 0L, "argosy", "autosave", 7L) } returns
             saveSync(id = 9L, gameId = 2L, rommId = 200L, channel = null)
 
         val outcome = repair.repair()
@@ -448,7 +448,7 @@ class SiblingSplitRepairTest {
         coEvery { saveSyncDao.getRowsKeyedToAnotherRom() } returns
             listOf(saveSync(id = 5L, gameId = 1L, rommId = 200L, channel = "Germany"))
         coEvery { gameDao.getByRommId(200L) } returns sibling
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, "argosy", "autosave", 7L) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, 0L, "argosy", "autosave", 7L) } returns
             saveSync(id = 9L, gameId = 2L, rommId = 200L, channel = null) andThen null
 
         assertEquals(0, repair.retryBlockedSaveSyncMoves())
@@ -465,7 +465,7 @@ class SiblingSplitRepairTest {
         coEvery { saveSyncDao.getRowsKeyedToAnotherRom() } returns
             listOf(saveSync(id = 5L, gameId = 1L, rommId = 200L, channel = "Germany/Slot 1"))
         coEvery { gameDao.getByRommId(200L) } returns sibling
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, "argosy", "Slot 1", 7L) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(2L, 0L, "argosy", "Slot 1", 7L) } returns
             saveSync(id = 9L, gameId = 2L, rommId = 200L, channel = "Slot 1")
 
         repeat(3) { assertEquals(0, repair.retryBlockedSaveSyncMoves()) }

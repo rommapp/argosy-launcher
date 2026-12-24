@@ -686,13 +686,32 @@ interface GameDao {
     fun search(query: String, ownerUserId: Long?): Flow<List<GameEntity>>
 
     @Upsert
-    suspend fun insert(game: GameEntity): Long
-
-    @Upsert
-    suspend fun insertAll(games: List<GameEntity>)
+    suspend fun writeOrInsert(game: GameEntity): Long
 
     @Update
-    suspend fun update(game: GameEntity)
+    suspend fun write(game: GameEntity)
+
+    @Query("SELECT mainRomFileId FROM games WHERE id = :gameId")
+    suspend fun getMainRomFileId(gameId: Long): Long?
+
+    /**
+     * Writes [game], or adds it when it is new. A stored game keeps its main file's RomM ID, which
+     * only [SaveVersionDao] changes.
+     */
+    @Transaction
+    suspend fun insert(game: GameEntity): Long = writeOrInsert(game.withStoredMainFile())
+
+    @Transaction
+    suspend fun insertAll(games: List<GameEntity>) = games.forEach { insert(it) }
+
+    /**
+     * Writes [game], which keeps its main file's RomM ID. Only [SaveVersionDao] changes that.
+     */
+    @Transaction
+    suspend fun update(game: GameEntity) = write(game.withStoredMainFile())
+
+    private suspend fun GameEntity.withStoredMainFile(): GameEntity =
+        getMainRomFileId(id)?.let { copy(mainRomFileId = it) } ?: this
 
     @Query("UPDATE games SET perGameSettingsEnabled = :enabled WHERE id = :gameId")
     suspend fun setPerGameSettingsEnabled(gameId: Long, enabled: Boolean)

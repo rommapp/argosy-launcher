@@ -56,7 +56,7 @@ class SaveCacheManagerCachingTest {
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
         every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences())
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns null
         coEvery { saveCacheDao.insert(any()) } returns 1L
 
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
@@ -222,7 +222,7 @@ class SaveCacheManagerCachingTest {
         assertEquals(SaveCacheEntity.FORMAT_NATIVE, row.saveFormat)
         assertTrue(row.cachePath.endsWith("/steam-cloud-400.zip"))
         assertTrue(manager.getCacheFile(row).isFile)
-        coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any(), any()) }
     }
 
     @Test
@@ -231,7 +231,7 @@ class SaveCacheManagerCachingTest {
         val existing = SaveCacheEntity(
             id = 3L, gameId = 9L, emulatorId = "steam-cloud", cachedAt = Instant.EPOCH, saveSize = 1L, cachePath = "9/x/a.zip"
         )
-        coEvery { saveCacheDao.getByGameAndHash(9L, any(), any()) } returns existing
+        coEvery { saveCacheDao.getByGameAndHash(9L, 0L, any(), any()) } returns existing
 
         val result = manager.cacheArchive(9L, "steam-cloud", archive, "steam-cloud-400.zip")
 
@@ -369,8 +369,8 @@ class SaveCacheManagerCachingTest {
         )
         every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { gameDao.getById(1L) } returns serverBackedGame()
-        coEvery { saveCacheDao.getByGameAndOwner(1L, any()) } returns oldest + row(7) + row(8)
-        coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(1L, any(), any()) } returns oldest
+        coEvery { saveCacheDao.getByGameAndOwner(1L, 0L, any()) } returns oldest + row(7) + row(8)
+        coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(1L, 0L, any(), any()) } returns oldest
         val deleted = io.mockk.slot<List<Long>>()
         coEvery { saveCacheDao.deleteByIds(capture(deleted)) } returns Unit
 
@@ -391,8 +391,8 @@ class SaveCacheManagerCachingTest {
         val dayTwo = listOf(row(4, 2 * day + 10), row(5, 2 * day + 20))
         every { syncPreferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
         coEvery { gameDao.getById(2L) } returns localGame()
-        coEvery { saveCacheDao.getByGameAndOwner(2L, any()) } returns dayOne + dayTwo + newest
-        coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(2L, any(), any()) } returns dayOne + dayTwo
+        coEvery { saveCacheDao.getByGameAndOwner(2L, 0L, any()) } returns dayOne + dayTwo + newest
+        coEvery { saveCacheDao.getOldestUnlockedForOwnerExcluding(2L, 0L, any(), any()) } returns dayOne + dayTwo
         val deleted = io.mockk.slot<List<Long>>()
         coEvery { saveCacheDao.deleteByIds(capture(deleted)) } returns Unit
 
@@ -407,8 +407,8 @@ class SaveCacheManagerCachingTest {
     )
 
     private suspend fun pruneLarge(rows: List<SaveCacheEntity>): List<Long> {
-        coEvery { saveCacheDao.getByGameAndOwner(9L, any()) } returns rows
-        coEvery { pendingSyncQueueDao.getPinnedCacheIdsForGame(9L) } returns emptyList()
+        coEvery { saveCacheDao.getByGameAndOwner(9L, 0L, any()) } returns rows
+        coEvery { pendingSyncQueueDao.getPinnedCacheIdsForGame(9L, 0L) } returns emptyList()
         val deleted = io.mockk.slot<List<Long>>()
         coEvery { saveCacheDao.deleteByIds(capture(deleted)) } returns Unit
         manager.pruneOldCaches(9L, 3L)
@@ -448,8 +448,8 @@ class SaveCacheManagerCachingTest {
                 else -> row
             }
         }
-        coEvery { pendingSyncQueueDao.getPinnedCacheIdsForGame(9L) } returns listOf(5L)
-        coEvery { saveCacheDao.getByGameAndOwner(9L, any()) } returns rows
+        coEvery { pendingSyncQueueDao.getPinnedCacheIdsForGame(9L, 0L) } returns listOf(5L)
+        coEvery { saveCacheDao.getByGameAndOwner(9L, 0L, any()) } returns rows
         val deleted = io.mockk.slot<List<Long>>()
         coEvery { saveCacheDao.deleteByIds(capture(deleted)) } returns Unit
 
@@ -518,6 +518,20 @@ class SaveCacheManagerCachingTest {
     }
 
     @Test
+    fun `dedupe never merges two versions' identical saves`() = runTest {
+        val us = SaveCacheEntity(
+            id = 10L, gameId = 1L, emulatorId = "retroarch", cachedAt = java.time.Instant.ofEpochSecond(10),
+            saveSize = 1, cachePath = "a/save.srm", contentHash = "same", channelName = "autosave", romFileId = 61L
+        )
+        val french = us.copy(id = 11L, cachePath = "b/save.srm", romFileId = 62L)
+        coEvery { saveCacheDao.getByGameForEveryOwner(1L) } returns listOf(us, french)
+
+        assertEquals(0, manager.dedupeIdenticalCaches(1L))
+
+        coVerify(exactly = 0) { saveCacheDao.deleteById(any()) }
+    }
+
+    @Test
     fun `copying into a named slot locks the new row`() = runTest {
         val captured = copyToChannelCapturing("speedrun")
 
@@ -536,7 +550,7 @@ class SaveCacheManagerCachingTest {
         copyToChannelCapturing("speedrun")
 
         coVerify(exactly = 0) {
-            saveCacheDao.clearDirtyFlagForChannel(any(), any(), any(), any())
+            saveCacheDao.clearDirtyFlagForChannel(any(), any(), any(), any(), any())
         }
     }
 
@@ -554,7 +568,7 @@ class SaveCacheManagerCachingTest {
             cachePath = "1/speedrun/game.srm", contentHash = "shared-H",
             channelName = "Speedrun",
         )
-        coEvery { saveCacheDao.getAllByGameAndHash(1L, any(), "shared-H") } returns listOf(archival, named)
+        coEvery { saveCacheDao.getAllByGameAndHash(1L, 0L, any(), "shared-H") } returns listOf(archival, named)
 
         val holders = manager.channelsHoldingHash(1L, "shared-H")
 
@@ -607,7 +621,7 @@ class SaveCacheManagerCachingTest {
             channelName = SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
         )
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(1L, any(), SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveCacheDao.getAllByGameChannelAndHash(1L, 0L, any(), SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns listOf(existing)
 
         val result = manager.cacheCurrentSave(
@@ -624,7 +638,7 @@ class SaveCacheManagerCachingTest {
     @Test
     fun `new content is cached even when an older row has the same size and a later timestamp`() = runTest {
         val save = File(tempDir, "game.srm").apply { writeBytes(ByteArray(1024) { 7 }) }
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { saveCacheDao.insert(any()) } returns 8L
 
         val result = manager.cacheCurrentSave(
@@ -638,7 +652,7 @@ class SaveCacheManagerCachingTest {
     @Test
     fun `a duplicate by hash becomes the active row`() = runTest {
         val save = File(tempDir, "game.srm").apply { writeBytes(ByteArray(1024) { 3 }) }
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(1L, any(), "autosave", any()) } returns listOf(
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(1L, 0L, any(), "autosave", any()) } returns listOf(
             SaveCacheEntity(
                 id = 99L, gameId = 1L, emulatorId = "retroarch",
                 cachedAt = Instant.now(), saveSize = 1024L,
@@ -651,7 +665,7 @@ class SaveCacheManagerCachingTest {
         )
 
         assertTrue(result is SaveCacheManager.CacheResult.Duplicate)
-        coVerify { saveCacheDao.setActiveRow(1L, any(), 99L) }
+        coVerify { saveCacheDao.setActiveRow(1L, 0L, any(), 99L) }
     }
 
     @Test
@@ -663,9 +677,9 @@ class SaveCacheManagerCachingTest {
             channelName = SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
             syncStatus = com.nendo.argosy.data.local.entity.SaveSyncEntity.STATUS_SYNCED
         )
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(1L, "retroarch", SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(1L, 0L, "retroarch", SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns autosaveRow
 
         manager.cacheCurrentSave(
@@ -824,7 +838,7 @@ class SaveCacheManagerCachingTest {
             channelName = "checkpoint",
             contentHash = "shared-H",
         )
-        coEvery { saveCacheDao.getByGameAndHash(1L, any(), any()) } returns existingInCheckpoint
+        coEvery { saveCacheDao.getByGameAndHash(1L, 0L, any(), any()) } returns existingInCheckpoint
 
         val result = manager.cacheCurrentSave(
             gameId = 1L,
@@ -854,7 +868,7 @@ class SaveCacheManagerCachingTest {
             channelName = "checkpoint",
             contentHash = "shared-H",
         )
-        coEvery { saveCacheDao.getByGameAndHash(1L, any(), any()) } returns existingInChannel
+        coEvery { saveCacheDao.getByGameAndHash(1L, 0L, any(), any()) } returns existingInChannel
 
         val result = manager.cacheAsRollback(
             gameId = 1L,

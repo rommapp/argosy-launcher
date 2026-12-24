@@ -45,10 +45,12 @@ class SaveSyncEntityManager @Inject constructor(
         .map { rows -> rows.associate { it.platformId to it.gameCount } }
 
     suspend fun clearDirtyFlags(gameId: Long) =
-        saveCacheDao.clearAllDirtyFlags(gameId, syncPreferencesRepository.getRommUserId())
+        saveCacheDao.clearAllDirtyFlags(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId())
 
     private suspend fun syncRow(gameId: Long, emulatorId: String, channelName: String?, ownerUserId: Long?) =
-        saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)
+        saveSyncDao.getByGameEmulatorAndChannel(
+            gameId, SaveVersionKeys.MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+        )
 
     suspend fun getSyncStatus(gameId: Long, emulatorId: String): SaveSyncEntity? =
         syncRow(gameId, emulatorId, null, syncPreferencesRepository.getRommUserId())
@@ -116,7 +118,7 @@ class SaveSyncEntityManager @Inject constructor(
     }
 
     suspend fun clearUserSelectedRestorePointForGame(gameId: Long) {
-        saveSyncDao.clearUserSelectedRestorePointForGame(gameId)
+        saveSyncDao.clearUserSelectedRestorePointForGame(gameId, SaveVersionKeys.MAIN_FILE)
     }
 
     suspend fun createOrUpdateSyncEntity(

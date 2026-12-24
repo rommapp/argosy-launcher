@@ -119,7 +119,7 @@ class ReconcileEffectApplierTest {
             id = 3L, gameId = game.id, rommId = 100L, emulatorId = "mgba", channelName = "g",
             rommSaveId = 42L, syncStatus = SaveSyncEntity.STATUS_SERVER_NEWER
         )
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(game.id, "mgba", "g", any()) } returns stale
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(game.id, 0L, "mgba", "g", any()) } returns stale
 
         val outcome = applierWith(gateWithActive("2026-10-27T00:00:00Z"))
             .apply(op(ReconcileAction.DOWNLOAD, slot = "g"), sessionId = 1L)
@@ -131,7 +131,7 @@ class ReconcileEffectApplierTest {
 
     @Test
     fun `DOWNLOAD older than the active save writes nothing when no row exists`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
 
         val outcome = applierWith(gateWithActive("2026-10-27T00:00:00Z"))
             .apply(op(ReconcileAction.DOWNLOAD), sessionId = 1L)
@@ -142,7 +142,7 @@ class ReconcileEffectApplierTest {
 
     @Test
     fun `DOWNLOAD newer than the active save is still marked server newer`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
 
         val outcome = applierWith(gateWithActive("2026-01-01T00:00:00Z"))
             .apply(op(ReconcileAction.DOWNLOAD), sessionId = 1L)
@@ -171,7 +171,7 @@ class ReconcileEffectApplierTest {
 
         assertEquals(1, outcome.applied)
         assertEquals(0, outcome.conflicts)
-        coVerify { pendingSyncQueueDao.deleteByGameAndType(game.id, SyncType.SAVE_FILE, any()) }
+        coVerify { pendingSyncQueueDao.deleteByGameAndType(game.id, 0L, SyncType.SAVE_FILE, any()) }
         assertEquals(game.id, captured.captured.gameId)
         assertEquals(SyncType.SAVE_FILE, captured.captured.syncType)
         assertEquals(9L, captured.captured.sessionId)
@@ -220,7 +220,7 @@ class ReconcileEffectApplierTest {
     fun `DOWNLOAD marks save_sync STATUS_SERVER_NEWER with the server saveId`() = runTest {
         val captured = slot<SaveSyncEntity>()
         coEvery { saveSyncDao.upsert(capture(captured)) } returns 1L
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
 
         val outcome = applier.apply(op(ReconcileAction.DOWNLOAD, saveId = 77L), sessionId = null)
 
@@ -231,7 +231,7 @@ class ReconcileEffectApplierTest {
 
     @Test
     fun `DOWNLOAD leaves a slot awaiting the user's conflict decision untouched`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns SaveSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns SaveSyncEntity(
             id = 3L, gameId = 1L, rommId = 100L, emulatorId = "retroarch", channelName = "autosave",
             rommSaveId = 5L, syncStatus = SaveSyncEntity.STATUS_CONFLICT
         )
@@ -265,7 +265,7 @@ class ReconcileEffectApplierTest {
     @Test
     fun `DOWNLOAD for a game Peanuts runs without a ROM file is marked server newer`() = runTest {
         coEvery { gameDao.getByRommId(100L) } returns game.copy(localPath = null, playableInPeanuts = true)
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
 
         val outcome = applier.apply(op(ReconcileAction.DOWNLOAD), sessionId = null)
 
@@ -292,7 +292,7 @@ class ReconcileEffectApplierTest {
         coEvery {
             conflictAutoResolver.classify(any(), any(), any())
         } returns ConflictAutoResolver.Resolution.KeepServer("local-unchanged")
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
 
         val outcome = applier.apply(op(ReconcileAction.CONFLICT), sessionId = null)
 
@@ -335,7 +335,7 @@ class ReconcileEffectApplierTest {
             dismissed = true
         )
         coEvery {
-            pendingConflictDao.findByGameSaveAndOwner(game.id, 555L, any(), PendingConflictEntity.UNATTRIBUTED)
+            pendingConflictDao.findByGameSaveAndOwner(game.id, 0L, 555L, any(), PendingConflictEntity.UNATTRIBUTED)
         } returns existing
 
         val outcome = applier.apply(op(ReconcileAction.CONFLICT, saveId = 555L), sessionId = null)
@@ -355,7 +355,7 @@ class ReconcileEffectApplierTest {
             reason = "test", dismissed = true
         )
         coEvery {
-            pendingConflictDao.findByGameSaveAndOwner(game.id, 555L, any(), PendingConflictEntity.UNATTRIBUTED)
+            pendingConflictDao.findByGameSaveAndOwner(game.id, 0L, 555L, any(), PendingConflictEntity.UNATTRIBUTED)
         } returns existing
 
         val outcome = applier.apply(op(ReconcileAction.CONFLICT, saveId = 555L), sessionId = null)
@@ -375,7 +375,7 @@ class ReconcileEffectApplierTest {
             reason = "test", dismissed = true
         )
         coEvery {
-            pendingConflictDao.findByGameSaveAndOwner(game.id, 555L, any(), PendingConflictEntity.UNATTRIBUTED)
+            pendingConflictDao.findByGameSaveAndOwner(game.id, 0L, 555L, any(), PendingConflictEntity.UNATTRIBUTED)
         } returns existing
         val noHashOp = op(ReconcileAction.CONFLICT, saveId = 555L).copy(serverContentHash = null)
 
@@ -391,7 +391,7 @@ class ReconcileEffectApplierTest {
             rommSaveId = 42L, syncStatus = SaveSyncEntity.STATUS_SERVER_NEWER,
             localUpdatedAt = java.time.Instant.parse("2026-01-01T00:00:00Z")
         )
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns stale
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns stale
         val noTimeOp = op(ReconcileAction.DOWNLOAD).copy(serverUpdatedAt = null)
 
         val outcome = applierWith(gateWithActive("2026-10-27T00:00:00Z")).apply(noTimeOp, sessionId = 1L)
@@ -402,7 +402,7 @@ class ReconcileEffectApplierTest {
 
     @Test
     fun `DOWNLOAD keeps the server time when RomM sends it with an offset`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         val offsetOp = op(ReconcileAction.DOWNLOAD).copy(serverUpdatedAt = "2026-10-27T07:39:57+00:00")
 
         applier.apply(offsetOp, sessionId = 1L)
@@ -419,7 +419,7 @@ class ReconcileEffectApplierTest {
             localUpdatedAt = null, serverUpdatedAt = null, serverHash = "old"
         )
         coEvery { conflictAutoResolver.classify(any(), any(), any()) } returns ConflictAutoResolver.Resolution.AsIs
-        coEvery { pendingConflictDao.findByGameSaveAndOwner(game.id, 555L, any(), any()) } returns existing
+        coEvery { pendingConflictDao.findByGameSaveAndOwner(game.id, 0L, 555L, any(), any()) } returns existing
         val captured = slot<PendingConflictEntity>()
         coEvery { pendingConflictDao.upsert(capture(captured)) } returns 31L
 

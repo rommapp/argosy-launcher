@@ -55,16 +55,16 @@ class LocalHistoryRepair @Inject constructor(
         withContext(Dispatchers.IO) {
             var savesMoved = 0
             var savesKept = 0
-            val touchedGames = mutableSetOf<Long>()
+            val touched = mutableSetOf<SaveVersion>()
             for (row in saveCacheDao.getOwnedLocalRows()) {
                 if (moveSave(row)) {
                     savesMoved++
-                    touchedGames += row.gameId
+                    touched += SaveVersionKeys.ofRecord(row.gameId, row.romFileId)
                 } else {
                     savesKept++
                 }
             }
-            touchedGames.forEach { settleActive(it) }
+            touched.forEach { settleActive(it) }
 
             var statesMoved = 0
             var statesKept = 0
@@ -111,11 +111,12 @@ class LocalHistoryRepair @Inject constructor(
         return true
     }
 
-    private suspend fun settleActive(gameId: Long) {
-        val active = saveCacheDao.getByGameAndOwner(gameId, null).filter { it.isActive }
+    private suspend fun settleActive(version: SaveVersion) {
+        val (gameId, romFileId) = version
+        val active = saveCacheDao.getByGameAndOwner(gameId, romFileId, null).filter { it.isActive }
         if (active.size <= 1) return
         val keep = active.maxBy { it.cachedAt }
-        saveCacheDao.setActiveRow(gameId, null, keep.id)
+        saveCacheDao.setActiveRow(gameId, romFileId, null, keep.id)
     }
 
     private enum class StateMove { MOVED, SUPERSEDED, KEPT }
@@ -123,7 +124,7 @@ class LocalHistoryRepair @Inject constructor(
     private suspend fun moveState(row: StateCacheEntity): StateMove {
         val owner = row.ownerUserId ?: return StateMove.KEPT
         val rivals = stateCacheDao.getDeviceScopedSlotRows(
-            row.gameId, row.emulatorId, row.slotNumber, row.channelName, row.coreId, excludeId = row.id
+            row.gameId, row.romFileId, row.emulatorId, row.slotNumber, row.channelName, row.coreId, excludeId = row.id
         )
         val newestRival = rivals.maxByOrNull { it.cachedAt }
         if (newestRival != null && newestRival.cachedAt.isAfter(row.cachedAt)) {

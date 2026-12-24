@@ -25,7 +25,7 @@ import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.sync.LiveStateSlot
 import com.nendo.argosy.data.sync.SaveStatePayload
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.targetsRomOf
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
@@ -212,7 +212,7 @@ class StateCacheManager @Inject constructor(
      * written under the right account rather than moved to it.
      */
     suspend fun cacheState(
-        gameId: Long,
+        version: SaveVersion,
         platformSlug: String,
         emulatorId: String,
         slotNumber: Int,
@@ -225,6 +225,7 @@ class StateCacheManager @Inject constructor(
     ): Long? = withContext(Dispatchers.IO) {
         clearLegacyCacheIfNeeded()
 
+        val gameId = version.gameId
         val stateFile = File(statePath)
         if (!stateFile.exists()) {
             Log.w(TAG, "State file does not exist: $statePath")
@@ -257,7 +258,7 @@ class StateCacheManager @Inject constructor(
             }
 
             val existing = stateCacheDao.getBySlotAndCore(
-                gameId = gameId,
+                gameId = gameId, romFileId = version.romFileId,
                 emulatorId = emulatorId,
                 slotNumber = slotNumber,
                 channelName = channelName,
@@ -267,7 +268,7 @@ class StateCacheManager @Inject constructor(
 
             val entity = StateCacheEntity(
                 id = existing?.id ?: 0,
-                gameId = gameId, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                gameId = gameId, romFileId = existing?.romFileId ?: version.romFileId,
                 platformSlug = platformSlug,
                 emulatorId = emulatorId,
                 slotNumber = slotNumber,
@@ -300,7 +301,7 @@ class StateCacheManager @Inject constructor(
                 )
             }
 
-            pruneOldCaches(gameId, ownerUserId)
+            pruneOldCaches(version, ownerUserId)
             id
         } catch (e: Exception) {
             Log.e(TAG, "Failed to cache state", e)
@@ -473,17 +474,17 @@ class StateCacheManager @Inject constructor(
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    fun getStatesForGame(gameId: Long): Flow<List<StateCacheEntity>> =
+    fun getStatesForGame(version: SaveVersion): Flow<List<StateCacheEntity>> =
         syncPreferencesRepository.preferences
             .map { it.rommUserId }
             .distinctUntilChanged()
-            .flatMapLatest { stateCacheDao.observeByGame(gameId, it) }
+            .flatMapLatest { stateCacheDao.observeByGame(version.gameId, version.romFileId, it).distinctUntilChanged() }
 
-    suspend fun getStatesForGameOnce(gameId: Long): List<StateCacheEntity> =
-        stateCacheDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
+    suspend fun getStatesForGameOnce(version: SaveVersion): List<StateCacheEntity> =
+        stateCacheDao.getByGame(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId())
 
-    suspend fun hasStatesForGame(gameId: Long): Boolean =
-        stateCacheDao.countByGameAndOwner(gameId, syncPreferencesRepository.getRommUserId()) > 0
+    suspend fun hasStatesForGame(version: SaveVersion): Boolean =
+        stateCacheDao.countByGameAndOwner(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId()) > 0
 
     /**
      * Duplicates a cached state into another slot of the same game, channel and core, replacing
@@ -499,7 +500,7 @@ class StateCacheManager @Inject constructor(
         val serverBacked = isServerBacked(source.gameId)
         val ownerUserId = source.ownerUserId ?: historyOwner(source.gameId)
         val occupant = stateCacheDao.getBySlotAndCore(
-            gameId = source.gameId,
+            gameId = source.gameId, romFileId = source.romFileId,
             emulatorId = source.emulatorId,
             slotNumber = targetSlot,
             channelName = source.channelName,
@@ -581,13 +582,13 @@ class StateCacheManager @Inject constructor(
      * reads, so leaving it behind would show the state under the old name forever.
      */
     suspend fun moveStatesToChannel(
-        gameId: Long,
+        version: SaveVersion,
         sourceChannel: String?,
         targetChannel: String
     ): Int = withContext(Dispatchers.IO) {
         if (sourceChannel == targetChannel) return@withContext 0
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val sourceStates = stateCacheDao.getByChannel(gameId, sourceChannel, ownerUserId)
+        val sourceStates = stateCacheDao.getByChannel(version.gameId, version.romFileId, sourceChannel, ownerUserId)
         if (sourceStates.isEmpty()) return@withContext 0
 
         var moved = 0
@@ -621,25 +622,21 @@ class StateCacheManager @Inject constructor(
             )
             moved++
         }
-        Log.d(TAG, "Moved $moved states from ${sourceChannel ?: "default"} to $targetChannel for game $gameId")
+        Log.d(TAG, "Moved $moved states from ${sourceChannel ?: "default"} to $targetChannel for game ${version.gameId}")
         moved
     }
 
-    suspend fun getStatesForChannel(gameId: Long, channelName: String?): List<StateCacheEntity> =
-        stateCacheDao.getByChannel(gameId, channelName, syncPreferencesRepository.getRommUserId())
+    suspend fun getStatesForChannel(version: SaveVersion, channelName: String?): List<StateCacheEntity> =
+        stateCacheDao.getByChannel(version.gameId, version.romFileId, channelName, syncPreferencesRepository.getRommUserId())
 
     suspend fun getStateBySlot(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String,
         slotNumber: Int,
         channelName: String?,
         coreId: String?
     ): StateCacheEntity? = stateCacheDao.getBySlotAndCore(
-        gameId,
-        emulatorId,
-        slotNumber,
-        channelName,
-        coreId,
+        version.gameId, version.romFileId, emulatorId, slotNumber, channelName, coreId,
         syncPreferencesRepository.getRommUserId()
     )
 
@@ -652,24 +649,25 @@ class StateCacheManager @Inject constructor(
     }
 
     /**
-     * Trims one account's state history for a game against that account's own budget, deleting
+     * Trims one account's state history for one version against that version's own budget, deleting
      * only the rows it selected by id. A game that is not server-backed is never trimmed.
      */
-    suspend fun pruneOldCaches(gameId: Long, ownerUserId: Long?) = withContext(Dispatchers.IO) {
+    suspend fun pruneOldCaches(version: SaveVersion, ownerUserId: Long?) = withContext(Dispatchers.IO) {
+        val (gameId, romFileId) = version
         if (!isServerBacked(gameId)) return@withContext
         val prefs = syncPreferencesRepository.preferences.first()
         val limit = prefs.saveCacheLimit
 
-        val totalCount = stateCacheDao.countByGameAndOwner(gameId, ownerUserId)
+        val totalCount = stateCacheDao.countByGameAndOwner(gameId, romFileId, ownerUserId)
         if (totalCount <= limit) return@withContext
 
-        val lockedCount = stateCacheDao.countLockedByGameAndOwner(gameId, ownerUserId)
+        val lockedCount = stateCacheDao.countLockedByGameAndOwner(gameId, romFileId, ownerUserId)
         val effectiveLimit = maxOf(limit, lockedCount + MIN_UNLOCKED_SLOTS)
 
         val toDeleteCount = totalCount - effectiveLimit
         if (toDeleteCount <= 0) return@withContext
 
-        val toDelete = stateCacheDao.getOldestUnlockedForOwner(gameId, ownerUserId, toDeleteCount)
+        val toDelete = stateCacheDao.getOldestUnlockedForOwner(gameId, romFileId, ownerUserId, toDeleteCount)
         if (toDelete.isEmpty()) return@withContext
         for (entity in toDelete) {
             val cacheFile = File(cacheBaseDir, entity.cachePath)
@@ -831,8 +829,8 @@ class StateCacheManager @Inject constructor(
      * One state per slot of a channel that [coreId] can load under [emulatorId], a state saved
      * before cores were recorded included.
      */
-    suspend fun getStatesForCore(gameId: Long, emulatorId: String, channelName: String?, coreId: String?): List<StateCacheEntity> =
-        stateCacheDao.getByChannelAndCore(gameId, emulatorId, channelName, coreId, syncPreferencesRepository.getRommUserId())
+    suspend fun getStatesForCore(version: SaveVersion, emulatorId: String, channelName: String?, coreId: String?): List<StateCacheEntity> =
+        stateCacheDao.getByChannelAndCore(version.gameId, version.romFileId, emulatorId, channelName, coreId, syncPreferencesRepository.getRommUserId())
             .associateBy { it.slotNumber }.values.toList()
 
     suspend fun deleteAutoResumeStatesFromDisk(
@@ -1107,13 +1105,14 @@ class StateCacheManager @Inject constructor(
         rommStateId: Long,
         fileName: String,
         api: RomMApi,
-        gameId: Long,
+        version: SaveVersion,
         platformSlug: String,
         emulatorId: String,
         coreId: String? = null,
         serverState: RomMState,
         readableByCore: String? = null
     ): StateCloudResult = withContext(Dispatchers.IO) {
+        val gameId = version.gameId
         Log.d(TAG, "[StateSync] DOWNLOAD rommStateId=$rommStateId gameId=$gameId")
         val ownerUserId = syncPreferencesRepository.getRommUserId()
 
@@ -1193,7 +1192,7 @@ class StateCacheManager @Inject constructor(
             val now = Instant.now()
 
             val existing = stateCacheDao.getBySlotAndCore(
-                gameId = gameId,
+                gameId = gameId, romFileId = version.romFileId,
                 emulatorId = emulatorId,
                 slotNumber = parsedSlot,
                 channelName = channelName,
@@ -1203,7 +1202,7 @@ class StateCacheManager @Inject constructor(
 
             val entity = StateCacheEntity(
                 id = existing?.id ?: 0,
-                gameId = gameId, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                gameId = gameId, romFileId = existing?.romFileId ?: version.romFileId,
                 platformSlug = platformSlug,
                 emulatorId = emulatorId,
                 slotNumber = parsedSlot,
@@ -1247,13 +1246,14 @@ class StateCacheManager @Inject constructor(
     }
 
     /**
-     * Detaches this game's cached states whose name carries a disc serial outside [serials],
+     * Detaches this version's cached states whose name carries a disc serial outside [serials],
      * keeping row and file, and tombstones their server copies for the game. Returns the count.
      */
-    suspend fun detachForeignSerialStates(gameId: Long, serials: Set<String>): Int = withContext(Dispatchers.IO) {
+    suspend fun detachForeignSerialStates(version: SaveVersion, serials: Set<String>): Int = withContext(Dispatchers.IO) {
         if (serials.isEmpty()) return@withContext 0
+        val gameId = version.gameId
         var detached = 0
-        for (row in stateCacheDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())) {
+        for (row in getStatesForGameOnce(version)) {
             val pattern = StatePathRegistry.serialPatternFor(row.emulatorId) ?: continue
             val name = File(row.cachePath).name
             if (pattern.serialOf(name) == null || pattern.ownsSerial(name, serials)) continue
@@ -1462,8 +1462,8 @@ class StateCacheManager @Inject constructor(
     suspend fun getByRommSaveId(rommSaveId: Long): StateCacheEntity? =
         stateCacheDao.getByRommSaveId(rommSaveId, syncPreferencesRepository.getRommUserId())
 
-    suspend fun getByGameAndEmulator(gameId: Long, emulatorId: String): List<StateCacheEntity> =
-        stateCacheDao.getByGameAndEmulator(gameId, emulatorId, syncPreferencesRepository.getRommUserId())
+    suspend fun getByGameAndEmulator(version: SaveVersion, emulatorId: String): List<StateCacheEntity> =
+        stateCacheDao.getByGameAndEmulator(version.gameId, version.romFileId, emulatorId, syncPreferencesRepository.getRommUserId())
 
     suspend fun hasSameContent(state: StateCacheEntity, file: File): Boolean = withContext(Dispatchers.IO) {
         val cached = getCacheFile(state) ?: return@withContext false

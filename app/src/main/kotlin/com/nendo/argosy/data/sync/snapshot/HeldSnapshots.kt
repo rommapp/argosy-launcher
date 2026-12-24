@@ -56,13 +56,17 @@ class HeldSnapshots @Inject constructor(
         scope.launch { push(gameId) }
     }
 
+    /**
+     * Sends what is held for every version of the game.
+     */
     suspend fun push(gameId: Long): Unit = withContext(Dispatchers.IO) {
         store.removeExpired()
-        val held = store.get(owner(), gameId) ?: return@withContext
-        val isSynced = runCatchingCancellable { engine.pushHeld(held) }
-            .onFailure { Logger.warn(TAG, "Held snapshot of game $gameId was not sent: ${it.message}") }
-            .getOrDefault(false)
-        if (isSynced) store.release(held)
+        store.heldOf(owner(), gameId).forEach { held ->
+            val isSynced = runCatchingCancellable { engine.pushHeld(held) }
+                .onFailure { Logger.warn(TAG, "Held snapshot of game $gameId was not sent: ${it.message}") }
+                .getOrDefault(false)
+            if (isSynced) store.release(held)
+        }
     }
 
     suspend fun pushAll() {

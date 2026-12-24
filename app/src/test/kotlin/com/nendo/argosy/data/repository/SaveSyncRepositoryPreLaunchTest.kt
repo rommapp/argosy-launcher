@@ -70,8 +70,8 @@ class SaveSyncRepositoryPreLaunchTest {
         every { strategySelector.current() } returns mockk<LegacySaveSyncStrategy>(relaxed = true)
         every { apiClient.getDeviceId() } returns "device-1"
         coEvery { apiClient.checkSavesForGame(any(), any()) } returns emptyList()
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
-        coEvery { saveCacheDao.hasNeedingRemoteSync(any(), any(), any()) } returns false
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.hasNeedingRemoteSync(any(), any(), any(), any()) } returns false
     }
 
     private fun makeServerSave(
@@ -124,7 +124,7 @@ class SaveSyncRepositoryPreLaunchTest {
     fun `a save that could not be restored asks which save to use instead of launching`() = runTest {
         coEvery { orchestrator.checkDiskAgainstActive(any<Long>(), any(), any(), any(), any()) } returns
             SaveSyncOrchestrator.DiskCheck.Failed
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns
             storedRow(SaveSyncEntity.STATUS_SYNCED)
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
@@ -139,7 +139,7 @@ class SaveSyncRepositoryPreLaunchTest {
     fun `an emulator with no user yet asks how to launch and says why`() = runTest {
         coEvery { orchestrator.checkDiskAgainstActive(any<Long>(), any(), any(), any(), any()) } returns
             SaveSyncOrchestrator.DiskCheck.NoEmulatorUser
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns
             storedRow(SaveSyncEntity.STATUS_SYNCED)
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
@@ -162,7 +162,7 @@ class SaveSyncRepositoryPreLaunchTest {
     @Test
     fun `a download over a conflict reconcile already flagged asks the user`() = runTest {
         negotiateAnswers(op(ReconcileAction.DOWNLOAD, "autosave", 72L))
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns
             storedRow(SaveSyncEntity.STATUS_CONFLICT)
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
@@ -182,7 +182,7 @@ class SaveSyncRepositoryPreLaunchTest {
     @Test
     fun `negotiate no-op launches with the local save, whatever the client clocks say`() = runTest {
         negotiateAnswers(op(ReconcileAction.NO_OP, "autosave"))
-        coEvery { saveCacheDao.hasNeedingRemoteSync(any(), any(), any()) } returns true
+        coEvery { saveCacheDao.hasNeedingRemoteSync(any(), any(), any(), any()) } returns true
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -220,7 +220,7 @@ class SaveSyncRepositoryPreLaunchTest {
     @Test
     fun `userSelectedRestorePoint=true short-circuits to LocalIsNewer without API call`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "autosave", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "autosave", any())
         } returns SaveSyncEntity(
             id = 5L, gameId = gameId, rommId = rommId, emulatorId = emulatorId,
             channelName = "autosave",
@@ -238,7 +238,7 @@ class SaveSyncRepositoryPreLaunchTest {
     fun `userSelectedRestorePoint=true persists across long idle until cleared by upload`() = runTest {
         val pinnedLongAgo = java.time.Instant.now().minusMillis(30L * 24 * 60 * 60 * 1000)
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "autosave", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "autosave", any())
         } returns SaveSyncEntity(
             id = 5L, gameId = gameId, rommId = rommId, emulatorId = emulatorId,
             channelName = "autosave",
@@ -257,7 +257,7 @@ class SaveSyncRepositoryPreLaunchTest {
     @Test
     fun `no server save and no local dirty returns NoServerSave`() = runTest {
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns emptyList()
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns false
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -267,7 +267,7 @@ class SaveSyncRepositoryPreLaunchTest {
     @Test
     fun `no server save but local dirty returns LocalIsNewer (queue uploads later)`() = runTest {
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns emptyList()
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns true
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns true
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -279,7 +279,7 @@ class SaveSyncRepositoryPreLaunchTest {
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(
             makeServerSave(deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = true)))
         )
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns false
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -291,7 +291,7 @@ class SaveSyncRepositoryPreLaunchTest {
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(
             makeServerSave(deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = true)))
         )
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns true
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns true
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -305,7 +305,7 @@ class SaveSyncRepositoryPreLaunchTest {
             deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = false))
         )
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(server)
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns false
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -320,7 +320,7 @@ class SaveSyncRepositoryPreLaunchTest {
             deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = false))
         )
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(server)
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns true
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns true
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -335,8 +335,8 @@ class SaveSyncRepositoryPreLaunchTest {
             deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = false))
         )
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(server)
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns false
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), "autosave") } returns true
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), "autosave") } returns true
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -348,7 +348,7 @@ class SaveSyncRepositoryPreLaunchTest {
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(
             makeServerSave(deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-other", isCurrent = true)))
         )
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns false
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -377,7 +377,7 @@ class SaveSyncRepositoryPreLaunchTest {
             deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = true))
         )
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(target, unrelated)
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), "slot1") } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), "slot1") } returns false
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = "slot1", secureSaves = true)
 
@@ -393,7 +393,7 @@ class SaveSyncRepositoryPreLaunchTest {
             deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = false))
         )
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(server)
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns false
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -404,7 +404,7 @@ class SaveSyncRepositoryPreLaunchTest {
     fun `state-shaped server saves are filtered out before slot lookup`() = runTest {
         val state = makeServerSave(id = 50L, slot = "state_1").copy(fileName = "state.zip")
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(state)
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns false
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns false
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 
@@ -414,7 +414,7 @@ class SaveSyncRepositoryPreLaunchTest {
     @Test
     fun `LocalModified carries existing localSavePath from save_sync row when present`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "autosave", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "autosave", any())
         } returns SaveSyncEntity(
             id = 7L, gameId = gameId, rommId = rommId, emulatorId = emulatorId,
             channelName = "autosave",
@@ -424,7 +424,7 @@ class SaveSyncRepositoryPreLaunchTest {
         coEvery { apiClient.checkSavesForGame(gameId, rommId) } returns listOf(
             makeServerSave(deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = false)))
         )
-        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, any(), null) } returns true
+        coEvery { saveCacheDao.hasNeedingRemoteSync(gameId, 0L, any(), null) } returns true
 
         val result = repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
 

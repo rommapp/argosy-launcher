@@ -7,16 +7,23 @@ import com.nendo.argosy.data.local.ALauncherDatabase
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
+import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
+import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.local.entity.SnapshotChannelEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
+import com.nendo.argosy.data.local.entity.StateOwnershipEntity
+import com.nendo.argosy.data.local.entity.SyncPriority
+import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.model.GameSource
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,6 +64,20 @@ class SaveVersionDaoSqlTest {
         )
     }
 
+    @Test
+    fun writing_a_game_read_earlier_keeps_the_main_file_s_id() = runBlocking {
+        val readEarlier = db.gameDao().getById(GAME)!!
+        dao.recordMainFile(GAME, PATH, 61L)
+        val cacheId = cacheSave(GAME, romFileId = 0)
+
+        db.gameDao().update(readEarlier.copy(title = "updated"))
+        db.gameDao().insert(readEarlier.copy(title = "synced"))
+
+        val stored = db.gameDao().getById(GAME)!!
+        assertEquals("synced" to 61L, stored.title to stored.mainRomFileId)
+        assertEquals(listOf(61L), longs("SELECT romFileId FROM save_cache WHERE id = $cacheId"))
+    }
+
     private fun sync(romFileId: Long, channel: String? = "autosave", hash: String = "a", id: Long = 0) = SaveSyncEntity(
         id = id, gameId = GAME, rommId = 70L, emulatorId = "e", channelName = channel, localContentHash = hash,
         syncStatus = SaveSyncEntity.STATUS_SYNCED, ownerUserId = OWNER, romFileId = romFileId
@@ -82,15 +103,31 @@ class SaveVersionDaoSqlTest {
     private suspend fun cacheSave(gameId: Long, romFileId: Long): Long = db.saveCacheDao().insert(
         SaveCacheEntity(
             gameId = gameId, emulatorId = "e", cachedAt = Instant.EPOCH, saveSize = 1, cachePath = "c",
-            channelName = "autosave", ownerUserId = OWNER, romFileId = romFileId
+            channelName = "autosave", ownerUserId = OWNER, romFileId = romFileId, contentHash = "h", needsRemoteSync = true
         )
+    )
+
+    private fun queued(romFileId: Long, cacheId: Long? = null) = PendingSyncQueueEntity(
+        gameId = GAME, rommId = 701L, syncType = SyncType.SAVE_FILE, priority = SyncPriority.SAVE_FILE,
+        payloadJson = "{}", ownerUserId = OWNER, cacheId = cacheId, romFileId = romFileId
+    )
+
+    private fun ownership(romFileId: Long, path: String) = SaveOwnershipEntity(
+        savePath = path, emulatorId = "e", ownerUserId = OWNER, contentHash = "h", updatedAt = Instant.EPOCH,
+        gameId = GAME, romFileId = romFileId, channelName = "Boss"
+    )
+
+    private fun stateOwnership(romFileId: Long, path: String) = StateOwnershipEntity(
+        statePath = path, emulatorId = "e", ownerUserId = OWNER, contentHash = "h", updatedAt = Instant.EPOCH,
+        gameId = GAME, romFileId = romFileId, slotNumber = 1, channelName = "Boss", coreId = "mgba"
     )
 
     @Test
     fun the_first_known_main_file_takes_over_the_waiting_records_of_its_game_only() = runBlocking {
+        insertGame(WAITING, "/roms/waiting.gba")
         val save = cacheSave(GAME, romFileId = 0L)
         val version = cacheSave(GAME, romFileId = -5L)
-        val other = cacheSave(OTHER, romFileId = 0L)
+        val other = cacheSave(WAITING, romFileId = 0L)
         db.saveSyncDao().upsert(sync(0L))
         db.saveSyncDao().upsert(sync(0L, channel = null))
         db.stateCacheDao().upsert(state(0L))
@@ -155,67 +192,235 @@ class SaveVersionDaoSqlTest {
     }
 
     @Test
-    fun a_sync_record_written_without_its_id_replaces_the_one_of_an_earlier_main_file() = runBlocking {
-        db.saveSyncDao().upsert(sync(61L, hash = "old"))
-        db.saveSyncDao().upsert(sync(63L, hash = "new"))
-
-        val row = db.saveSyncDao().getByGame(GAME, OWNER).single()
-        assertEquals("new", row.localContentHash)
-        assertEquals(63L, row.romFileId)
-    }
-
-    @Test
-    fun a_sync_record_rewritten_under_its_id_stays_one_row() = runBlocking {
+    fun a_sync_record_read_before_its_file_was_known_updates_its_own_row() = runBlocking {
         val id = db.saveSyncDao().upsert(sync(0L))
         dao.recordMainFile(GAME, PATH, 61L)
 
-        db.saveSyncDao().upsert(sync(0L, hash = "read before the file was known", id = id))
+        val written = db.saveSyncDao().upsert(sync(0L, hash = "read before the file was known", id = id))
+        db.saveSyncDao().upsert(sync(0L, hash = "built from nothing"))
 
-        assertEquals(listOf(id), db.saveSyncDao().getByGame(GAME, OWNER).map { it.id })
-    }
-
-    @Test
-    fun a_state_replaces_the_one_in_its_slot_whichever_file_that_named() = runBlocking {
-        db.stateCacheDao().upsert(state(61L, path = "old"))
-        db.stateCacheDao().upsert(state(63L, path = "new"))
-
-        assertEquals(listOf("new"), db.stateCacheDao().getByGame(GAME, OWNER).map { it.cachePath })
-    }
-
-    @Test
-    fun a_snapshot_channel_keeps_one_record_per_label() = runBlocking {
-        db.snapshotChannelDao().upsert(held(61L, snapshotId = 41L))
-        db.snapshotChannelDao().upsert(held(62L, snapshotId = 42L))
-
-        assertEquals(42L, db.snapshotChannelDao().get(OWNER, GAME, "default")!!.heldSnapshotId)
-        assertEquals(listOf(62L), longs("SELECT romFileId FROM snapshot_channels"))
-    }
-
-    @Test
-    fun a_conflict_on_the_same_server_save_replaces_the_one_of_another_slot_or_file() = runBlocking {
-        db.pendingConflictDao().upsert(conflict(61L, slot = "autosave"))
-        db.pendingConflictDao().upsert(conflict(63L, slot = "Boss"))
-
-        assertEquals(listOf("Boss"), db.pendingConflictDao().getOpenConflicts(listOf(OWNER)).map { it.slot })
-    }
-
-    @Test
-    fun a_channel_is_registered_once_and_belongs_to_the_main_file() = runBlocking {
-        val channels = db.saveChannelDao()
-        dao.recordMainFile(GAME, PATH, 61L)
-        channels.registerAndActivate(GAME, "Boss", OWNER)
-        dao.recordMainFile(GAME, PATH, 63L)
-        channels.registerAndActivate(GAME, "Boss", OWNER)
-
-        val row = channels.getForGame(GAME, OWNER).single()
+        val row = db.saveSyncDao().getByGame(GAME, 61L, OWNER).single()
+        assertEquals(id, written)
         assertEquals(61L, row.romFileId)
-        assertEquals("Boss", channels.getActiveChannel(GAME, OWNER))
+        assertEquals("built from nothing", row.localContentHash)
+        assertEquals(1L, longs("SELECT COUNT(*) FROM save_sync").single())
+    }
+
+    @Test
+    fun no_table_keeps_a_new_record_waiting_once_the_main_file_is_known() = runBlocking {
+        dao.recordMainFile(GAME, PATH, 61L)
+
+        cacheSave(GAME, romFileId = 0L)
+        db.stateCacheDao().upsert(state(0L))
+        db.pendingConflictDao().upsert(conflict(0L, slot = "autosave"))
+        db.saveChannelDao().registerAndActivate(GAME, 0L, "Boss", OWNER)
+        db.pendingSyncQueueDao().insert(queued(0L))
+        db.saveOwnershipDao().upsert(ownership(0L, "/saves/a.srm"))
+        db.stateOwnershipDao().upsert(stateOwnership(0L, "/states/a.state"))
+
+        for (table in TABLES) assertEquals(table, listOf(61L), longs("SELECT romFileId FROM $table"))
+    }
+
+    @Test
+    fun the_main_file_is_found_by_its_id_and_by_none_before_and_after_the_id_is_known() = runBlocking {
+        val save = cacheSave(GAME, romFileId = 0L)
+        cacheSave(GAME, romFileId = 62L)
+        assertEquals(save, db.saveCacheDao().getMostRecent(GAME, 0L, OWNER)!!.id)
+
+        dao.recordMainFile(GAME, PATH, 61L)
+
+        assertEquals(save, db.saveCacheDao().getByGame(GAME, 0L, OWNER).single().id)
+        assertEquals(save, db.saveCacheDao().getByGame(GAME, 61L, OWNER).single().id)
+    }
+
+    @Test
+    fun versions_keep_their_own_cached_saves_active_save_and_limits() = runBlocking {
+        val saves = db.saveCacheDao()
+        val us = cacheSave(GAME, romFileId = 61L)
+        val french = cacheSave(GAME, romFileId = 62L)
+        assertTrue(saves.setActiveRow(GAME, 61L, OWNER, us))
+        assertTrue(saves.setActiveRow(GAME, 62L, OWNER, french))
+        assertFalse("another version's save is refused", saves.setActiveRow(GAME, 61L, OWNER, french))
+
+        assertEquals(us, saves.getActive(GAME, 61L, OWNER)!!.id)
+        assertEquals(french, saves.getActive(GAME, 62L, OWNER)!!.id)
+        assertEquals(us, saves.getByGameAndHash(GAME, 61L, OWNER, "h")!!.id)
+        assertEquals(french, saves.getAllByGameChannelAndHash(GAME, 62L, OWNER, "autosave", "h").single().id)
+        assertEquals(us, saves.getNewestIdInChannelForOwner(GAME, 61L, OWNER, "autosave"))
+        assertEquals(listOf(us), saves.getOldestUnlockedForOwnerExcluding(GAME, 61L, OWNER, emptyList()).map { it.id })
+
+        saves.clearAllDirtyFlags(GAME, 61L, OWNER)
+        saves.clearActive(GAME, 61L, OWNER)
+        saves.renameChannel(GAME, 61L, OWNER, "autosave", "Boss")
+
+        assertFalse(saves.hasNeedingRemoteSync(GAME, 61L, OWNER, "Boss"))
+        assertTrue(saves.hasNeedingRemoteSync(GAME, 62L, OWNER, "autosave"))
+        assertEquals(french, saves.getActive(GAME, 62L, OWNER)!!.id)
+        assertEquals("autosave", saves.getById(french)!!.channelName)
+    }
+
+    @Test
+    fun versions_keep_their_own_sync_records() = runBlocking {
+        val records = db.saveSyncDao()
+        records.upsert(sync(61L, hash = "us"))
+        records.upsert(sync(62L, hash = "french"))
+
+        assertEquals("us", records.getByGameEmulatorAndChannel(GAME, 61L, "e", "autosave", OWNER)!!.localContentHash)
+        assertEquals("french", records.getByGame(GAME, 62L, OWNER).single().localContentHash)
+        assertEquals(0, records.deleteDuplicateRows())
+
+        records.markUploadPending(GAME, 61L, "e", "autosave", OWNER)
+        assertEquals(SaveSyncEntity.STATUS_SYNCED, records.getByGame(GAME, 62L, OWNER).single().syncStatus)
+        assertEquals(listOf(61L), records.getStuckUploads(OWNER).map { it.romFileId })
+
+        db.pendingSyncQueueDao().insert(queued(62L))
+        assertEquals("another version's upload does not send it", 1, records.getStuckUploads(OWNER).size)
+
+        assertEquals(1, records.deleteByGameAndChannel(GAME, 61L, "autosave", OWNER))
+        assertEquals(1, records.getByGame(GAME, 62L, OWNER).size)
+    }
+
+    @Test
+    fun a_record_settles_only_against_a_snapshot_of_its_own_file() = runBlocking {
+        val records = db.saveSyncDao()
+        records.upsert(sync(61L).copy(syncStatus = SaveSyncEntity.STATUS_PENDING_UPLOAD, localUpdatedAt = Instant.EPOCH))
+        val save = cacheSave(GAME, romFileId = 61L)
+        db.saveCacheDao().clearRemoteSyncFlag(save)
+
+        db.snapshotChannelDao().upsert(held(62L, snapshotId = 42L))
+        assertEquals(0, records.settleRecordsHeldAsSnapshots())
+
+        db.snapshotChannelDao().upsert(held(61L, snapshotId = 41L))
+        assertEquals(1, records.settleRecordsHeldAsSnapshots())
+    }
+
+    @Test
+    fun versions_keep_their_own_states_in_the_same_slot() = runBlocking {
+        val states = db.stateCacheDao()
+        states.upsert(state(61L, path = "us"))
+        states.upsert(state(62L, path = "french"))
+        states.upsert(state(61L, path = "us again"))
+
+        assertEquals(listOf("us again"), states.getByGame(GAME, 61L, OWNER).map { it.cachePath })
+        assertEquals("french", states.getBySlotAndCore(GAME, 62L, "e", 1, "Boss", "mgba", OWNER)!!.cachePath)
+        assertEquals(1, states.countByGameAndOwner(GAME, 61L, OWNER))
+        assertEquals(listOf("french"), states.getOldestUnlockedForOwner(GAME, 62L, OWNER, 5).map { it.cachePath })
+    }
+
+    @Test
+    fun a_snapshot_channel_has_one_record_per_label_and_file() = runBlocking {
+        val snapshots = db.snapshotChannelDao()
+        snapshots.upsert(held(61L, snapshotId = 41L))
+        snapshots.upsert(held(62L, snapshotId = 42L))
+        snapshots.upsert(held(62L, snapshotId = 43L))
+
+        assertEquals(41L, snapshots.get(OWNER, GAME, 61L, "default")!!.heldSnapshotId)
+        assertEquals(43L, snapshots.get(OWNER, GAME, 62L, "default")!!.heldSnapshotId)
+        assertNull(snapshots.get(OWNER, GAME, 0L, "default"))
+        assertEquals(2, snapshots.getForEveryFile(OWNER, GAME, "default").size)
+    }
+
+    @Test
+    fun versions_keep_their_own_conflicts() = runBlocking {
+        val conflicts = db.pendingConflictDao()
+        conflicts.upsert(conflict(61L, slot = "autosave"))
+        conflicts.upsert(conflict(62L, slot = "autosave"))
+        conflicts.upsert(conflict(61L, slot = "Boss"))
+
+        assertEquals(listOf("Boss"), conflicts.getByGame(GAME, 61L, listOf(OWNER)).map { it.slot })
+        assertNull(conflicts.findByGameSaveAndOwner(GAME, 61L, 50L, "autosave", OWNER))
+        assertEquals(1, conflicts.deleteByGameAndSlot(GAME, 61L, "Boss", listOf(OWNER)))
+        assertEquals(1, conflicts.getByGame(GAME, 62L, listOf(OWNER)).size)
+    }
+
+    @Test
+    fun each_version_has_its_own_waiting_upload_and_pinned_saves() = runBlocking {
+        val queue = db.pendingSyncQueueDao()
+        queue.insert(queued(61L, cacheId = 5L))
+        queue.insert(queued(62L, cacheId = 6L))
+        assertEquals(listOf(5L), queue.getPinnedCacheIdsForGame(GAME, 61L))
+
+        queue.deleteByGameAndType(GAME, 61L, SyncType.SAVE_FILE, OWNER)
+        queue.insert(queued(61L, cacheId = 7L))
+        assertEquals(listOf(7L), queue.getByVersion(GAME, 61L).map { it.cacheId })
+        assertEquals(listOf(6L), queue.getByGameIdForOwner(GAME, 62L, OWNER).map { it.cacheId })
+
+        queue.deleteActiveByGameAndType(GAME, 62L, SyncType.SAVE_FILE, OWNER)
+        assertEquals(listOf(61L), longs("SELECT romFileId FROM pending_sync_queue"))
+    }
+
+    @Test
+    fun detaching_a_channel_leaves_another_version_s_ownership() = runBlocking {
+        db.saveOwnershipDao().upsert(ownership(61L, "/saves/us.srm"))
+        db.saveOwnershipDao().upsert(ownership(62L, "/saves/fr.srm"))
+        db.stateOwnershipDao().upsert(stateOwnership(61L, "/states/us.state"))
+        db.stateOwnershipDao().upsert(stateOwnership(62L, "/states/fr.state"))
+
+        assertEquals(1, db.saveOwnershipDao().detachChannel(GAME, 61L, "Boss", OWNER))
+
+        assertEquals("Boss", db.saveOwnershipDao().get("/saves/fr.srm", "e")!!.channelName)
+        assertEquals(listOf("/states/fr.state"), db.stateOwnershipDao().getByGame(GAME, 62L).map { it.statePath })
+    }
+
+    @Test
+    fun each_version_has_its_own_channels_and_active_one() = runBlocking {
+        val channels = db.saveChannelDao()
+        channels.registerAndActivate(GAME, 61L, "Boss", OWNER)
+        channels.registerAndActivate(GAME, 62L, "Boss", OWNER)
+        channels.registerAndActivate(GAME, 62L, "Second", OWNER)
+        channels.registerAndActivate(GAME, 61L, "Boss", OWNER)
+
+        assertEquals("Boss", channels.getActiveChannel(GAME, 61L, OWNER))
+        assertEquals("Second", channels.getActiveChannel(GAME, 62L, OWNER))
+        assertEquals(1, channels.getForGame(GAME, 61L, OWNER).size)
+
+        channels.delete(GAME, 61L, "Boss", OWNER)
+        assertEquals(listOf("Boss", "Second"), channels.getForGame(GAME, 62L, OWNER).map { it.channelName }.sorted())
+    }
+
+    @Test
+    fun a_renumbered_file_takes_its_records_and_leaves_one_whose_place_is_filled() = runBlocking {
+        val row = db.gameFileDao().insert(
+            GameFileEntity(
+                gameId = GAME, rommFileId = 61L, romId = 701L, fileName = "US.gba", filePath = "p", category = "game",
+                fileSize = 1L, localPath = PATH
+            )
+        )
+        dao.recordMainFile(GAME, PATH, 61L)
+        val save = cacheSave(GAME, romFileId = 61L)
+        val french = cacheSave(GAME, romFileId = 62L)
+        db.saveSyncDao().upsert(sync(61L, hash = "old"))
+        db.saveSyncDao().upsert(sync(71L, hash = "new"))
+
+        assertEquals(listOf(row), dao.filesWithoutListedId(GAME, 701L, listOf(71L), isComplete = true).map { it.id })
+        assertTrue(dao.filesWithoutListedId(GAME, 701L, listOf(71L), isComplete = false).isEmpty())
+        dao.renumberFile(GAME, row, from = 61L, rommFileId = 71L)
+
+        assertEquals(71L, dao.mainFileOf(GAME))
+        assertEquals(71L, db.gameFileDao().getById(row)!!.rommFileId)
+        assertEquals(PATH, db.gameFileDao().getById(row)!!.localPath)
+        assertEquals(71L, db.saveCacheDao().getById(save)!!.romFileId)
+        assertEquals(62L, db.saveCacheDao().getById(french)!!.romFileId)
+        assertEquals("new", db.saveSyncDao().getByGame(GAME, 71L, OWNER).single().localContentHash)
+        assertEquals(2L, longs("SELECT COUNT(*) FROM save_sync").single())
+    }
+
+    @Test
+    fun a_file_of_another_game_s_rom_never_counts_as_unlisted() = runBlocking {
+        db.gameFileDao().insert(
+            GameFileEntity(
+                gameId = GAME, rommFileId = 61L, romId = 702L, fileName = "US.gba", filePath = "p", category = "game",
+                fileSize = 1L
+            )
+        )
+
+        assertTrue(dao.filesWithoutListedId(GAME, 701L, listOf(71L), isComplete = true).isEmpty())
     }
 
     @Test
     fun a_moved_record_takes_the_new_game_s_main_file_and_never_a_held_slot() = runBlocking {
         val save = cacheSave(GAME, romFileId = 61L)
-        db.stateCacheDao().upsert(state(80L, path = "theirs", gameId = OTHER))
+        db.stateCacheDao().upsert(state(90L, path = "theirs", gameId = OTHER))
         val mine = db.stateCacheDao().upsert(state(61L, path = "mine"))
         val syncRow = db.saveSyncDao().upsert(sync(61L))
 
@@ -230,25 +435,31 @@ class SaveVersionDaoSqlTest {
     }
 
     @Test
-    fun naming_a_core_or_an_emulator_never_doubles_a_slot_held_for_another_file() = runBlocking {
+    fun naming_a_core_or_an_emulator_never_doubles_a_slot_and_ignores_another_version_s() = runBlocking {
         db.stateCacheDao().replace(state(61L, path = "unnamed", core = "e"))
-        db.stateCacheDao().replace(state(63L, path = "named", core = "mgba"))
+        db.stateCacheDao().replace(state(61L, path = "named", core = "mgba"))
+        db.stateCacheDao().replace(state(62L, path = "french", core = "e"))
         db.saveSyncDao().replace(sync(61L).copy(emulatorId = "old"))
-        db.saveSyncDao().replace(sync(63L))
-        db.stateCacheDao().replace(state(61L, path = "old").copy(emulatorId = "old"))
+        db.saveSyncDao().replace(sync(61L))
+        db.saveSyncDao().replace(sync(62L).copy(emulatorId = "old"))
 
         db.stateCacheDao().nameCore(GAME, "e", "mgba")
         db.emulatorIdRekeyDao().rekey("old", "e")
 
-        assertEquals(1L, longs("SELECT COUNT(*) FROM state_cache WHERE emulatorId = 'e' AND coreId = 'mgba'").single())
-        assertEquals(1L, longs("SELECT COUNT(*) FROM save_sync WHERE emulatorId = 'e'").single())
+        assertEquals(listOf(61L, 62L), longs("SELECT romFileId FROM state_cache WHERE coreId = 'mgba' ORDER BY romFileId"))
+        assertEquals(listOf(61L, 62L), longs("SELECT romFileId FROM save_sync WHERE emulatorId = 'e' ORDER BY romFileId"))
         assertEquals(3L, longs("SELECT COUNT(*) FROM state_cache").single())
-        assertEquals(2L, longs("SELECT COUNT(*) FROM save_sync").single())
+        assertEquals(3L, longs("SELECT COUNT(*) FROM save_sync").single())
     }
 
     private companion object {
+        val TABLES = listOf(
+            "save_cache", "save_channels", "save_ownership", "state_cache", "state_ownership", "pending_sync_queue",
+            "pending_conflicts"
+        )
         const val GAME = 1L
         const val OTHER = 2L
+        const val WAITING = 4L
         const val OWNER = 3L
         const val PATH = "/roms/usa.gba"
     }

@@ -13,6 +13,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMState
 import kotlinx.coroutines.flow.first
@@ -120,10 +121,11 @@ class PreLaunchStateSyncUseCase @Inject constructor(
 
         Log.d(TAG, "Found ${serverStates.size} server states for ${game.title}")
 
-        stateCacheManager.detachForeignSerialStates(gameId, stateSerialResolver.serialsFor(gameId, emulatorId))
+        val version = SaveVersionKeys.mainOf(gameId)
+        stateCacheManager.detachForeignSerialStates(version, stateSerialResolver.serialsFor(gameId, emulatorId))
         val tombstoned = stateCacheManager.getStateTombstones(gameId)
 
-        val localStates = stateCacheManager.getByGameAndEmulator(gameId, emulatorId)
+        val localStates = stateCacheManager.getByGameAndEmulator(version, emulatorId)
         val reconciled = reconcileDeadServerLinks(localStates, serverStates.map { it.id }.toSet())
         reconciled.filter { it.linkWasDropped }.forEach {
             Log.w(
@@ -232,7 +234,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
             rommStateId = serverState.id,
             fileName = serverState.fileName,
             api = launch.api,
-            gameId = launch.game.id,
+            version = SaveVersionKeys.mainOf(launch.game.id),
             platformSlug = launch.game.platformSlug,
             emulatorId = launch.emulatorId,
             coreId = launch.coreId,

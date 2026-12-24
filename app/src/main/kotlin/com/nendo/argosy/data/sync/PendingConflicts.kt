@@ -29,6 +29,8 @@ fun SaveSyncResult.Conflict.toPendingConflict(
 )
 
 suspend fun PendingConflictDao.record(conflict: PendingConflictEntity): Long {
-    val existing = findByGameSaveAndOwner(conflict.gameId, conflict.rommSaveId, conflict.slot, conflict.ownerUserId)
+    val existing = findByGameSaveAndOwner(
+        conflict.gameId, conflict.romFileId, conflict.rommSaveId, conflict.slot, conflict.ownerUserId
+    )
     return upsert(conflict.copy(id = existing?.id ?: 0L, dismissed = false))
 }

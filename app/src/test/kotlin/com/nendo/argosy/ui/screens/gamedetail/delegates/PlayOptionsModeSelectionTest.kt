@@ -9,6 +9,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.util.NetworkUtils
 import io.mockk.coEvery
@@ -70,7 +71,7 @@ class PlayOptionsModeSelectionTest {
         every { builtinPreferences.getBuiltinEmulatorSettings() } returns
             flowOf(BuiltinEmulatorSettings(defaultToHardcore = "ask"))
         coEvery { unifiedSaves(gameId, any(), any()) } returns emptyList()
-        coEvery { stateCacheManager.hasStatesForGame(gameId) } returns false
+        coEvery { stateCacheManager.hasStatesForGame(SaveVersionKeys.mainOf(gameId)) } returns false
     }
 
     @After
@@ -85,7 +86,7 @@ class PlayOptionsModeSelectionTest {
 
     @Test
     fun `a game played on states alone is not offered a new game`() = runTest {
-        coEvery { stateCacheManager.hasStatesForGame(gameId) } returns true
+        coEvery { stateCacheManager.hasStatesForGame(SaveVersionKeys.mainOf(gameId)) } returns true
 
         assertFalse(delegate.shouldShowModeSelection(gameId))
     }

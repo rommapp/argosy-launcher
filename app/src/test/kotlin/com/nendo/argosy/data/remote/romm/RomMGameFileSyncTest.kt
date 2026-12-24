@@ -49,6 +49,17 @@ class RomMGameFileSyncTest {
         }
     }
 
+    @Test
+    fun `renumbered files are adopted before the rows of files RomM dropped are deleted`() = runTest {
+        sync.sync(1L, rom(listOf(file(9, "Super Mario Odyssey.nsp", "game"))), "switch", fileListIsAuthoritative = true)
+
+        coVerifyOrder {
+            saveVersionKeys.adoptListedFiles(1L, 11607L, mapOf(9L to "Super Mario Odyssey.nsp"), true)
+            gameFileDao.deleteInvalidFilesForRom(1L, 11607L, listOf(9L))
+            gameFileDao.getByRommFileIds(listOf(9L))
+        }
+    }
+
     private fun file(id: Long, name: String, category: String, track: Int? = null) = RomMRomFile(
         id = id,
         romId = 11607L,

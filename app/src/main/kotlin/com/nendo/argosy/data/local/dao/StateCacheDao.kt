@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.MAIN_ROM_FILE_ID_SQL
+import com.nendo.argosy.data.local.entity.OF_VERSION_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.StateCacheEntity
@@ -25,21 +26,21 @@ private const val LOADS_IN_CORE_SQL = "(coreId IS :coreId OR coreId IS NULL OR c
  * both can now match where the unique index previously allowed only one.
  */
 @Dao
-interface StateCacheDao {
+interface StateCacheDao : VersionedRecordDao {
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+        WHERE $OF_VERSION_SQL AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY slotNumber ASC
     """)
-    fun observeByGame(gameId: Long, ownerUserId: Long?): Flow<List<StateCacheEntity>>
+    fun observeByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): Flow<List<StateCacheEntity>>
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+        WHERE $OF_VERSION_SQL AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY slotNumber ASC
     """)
-    suspend fun getByGame(gameId: Long, ownerUserId: Long?): List<StateCacheEntity>
+    suspend fun getByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): List<StateCacheEntity>
 
     /**
      * Every owner's rows for a game, for teardown only. Deleting the game removes it for the whole
@@ -54,7 +55,7 @@ interface StateCacheDao {
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND emulatorId = :emulatorId AND slotNumber = :slotNumber
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId AND slotNumber = :slotNumber
         AND $SAME_CHANNEL_SQL
         AND coreId IS :coreId
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
@@ -63,6 +64,7 @@ interface StateCacheDao {
     """)
     suspend fun getBySlotAndCore(
         gameId: Long,
+        romFileId: Long,
         emulatorId: String,
         slotNumber: Int,
         channelName: String?,
@@ -72,15 +74,15 @@ interface StateCacheDao {
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND $SAME_CHANNEL_SQL
+        WHERE $OF_VERSION_SQL AND $SAME_CHANNEL_SQL
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY slotNumber ASC
     """)
-    suspend fun getByChannel(gameId: Long, channelName: String?, ownerUserId: Long?): List<StateCacheEntity>
+    suspend fun getByChannel(gameId: Long, romFileId: Long, channelName: String?, ownerUserId: Long?): List<StateCacheEntity>
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND emulatorId = :emulatorId
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId
         AND $SAME_CHANNEL_SQL
         AND $LOADS_IN_CORE_SQL
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
@@ -88,6 +90,7 @@ interface StateCacheDao {
     """)
     suspend fun getByChannelAndCore(
         gameId: Long,
+        romFileId: Long,
         emulatorId: String,
         channelName: String?,
         coreId: String?,
@@ -96,80 +99,56 @@ interface StateCacheDao {
 
     @Query("""
         SELECT COUNT(*) FROM state_cache
-        WHERE gameId = :gameId AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
+        WHERE $OF_VERSION_SQL AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
     """)
-    suspend fun countByGameAndOwner(gameId: Long, ownerUserId: Long?): Int
+    suspend fun countByGameAndOwner(gameId: Long, romFileId: Long, ownerUserId: Long?): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun replace(entity: StateCacheEntity): Long
 
-    @Query("""
-        UPDATE OR IGNORE state_cache SET romFileId = :romFileId
-        WHERE gameId = :gameId AND emulatorId = :emulatorId AND slotNumber = :slotNumber
-          AND channelName = :channelName AND coreId = :coreId AND ownerUserId = :ownerUserId
-          AND romFileId != :romFileId
-    """)
-    suspend fun rekeySlotFile(
-        gameId: Long,
-        emulatorId: String,
-        slotNumber: Int,
-        channelName: String?,
-        coreId: String?,
-        ownerUserId: Long?,
-        romFileId: Long
-    )
-
     /**
-     * Writes the one state a game, emulator, slot, channel, core and account have, whichever RomM
-     * file the stored one names.
+     * Writes the one state a version, emulator, slot, channel, core and account have.
      */
     @Transaction
-    suspend fun upsert(entity: StateCacheEntity): Long {
-        rekeySlotFile(
-            entity.gameId, entity.emulatorId, entity.slotNumber,
-            entity.channelName, entity.coreId, entity.ownerUserId, entity.romFileId
-        )
-        return replace(entity)
-    }
+    suspend fun upsert(entity: StateCacheEntity): Long =
+        replace(entity.copy(romFileId = storedFileOf(entity.gameId, entity.romFileId)))
 
     @Insert
     suspend fun insert(entity: StateCacheEntity): Long
 
     @Update
-    suspend fun update(entity: StateCacheEntity)
+    suspend fun updateRow(entity: StateCacheEntity)
+
+    @Transaction
+    suspend fun update(entity: StateCacheEntity) =
+        updateRow(entity.copy(romFileId = storedFileOf(entity.gameId, entity.romFileId)))
 
     @Query("DELETE FROM state_cache WHERE id = :id")
     suspend fun deleteById(id: Long)
-
-    @Query("""
-        DELETE FROM state_cache
-        WHERE gameId = :gameId AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
-    """)
-    suspend fun deleteByGame(gameId: Long, ownerUserId: Long?)
 
     @Query("DELETE FROM state_cache WHERE gameId IN (SELECT id FROM games WHERE source IN (:sourceNames))")
     suspend fun deleteByGameSources(sourceNames: List<String>)
 
     /**
-     * Cache budget is per account: one account filling its slots must not evict another's states
-     * for the same rom. A null [ownerUserId] is its own bucket of unattributed legacy rows rather
+     * Cache budget is per account and version: one filling its slots must not evict another's states
+     * of the game. A null [ownerUserId] is its own bucket of unattributed legacy rows rather
      * than a wildcard, which is why these use strict equality where the read paths are tolerant.
      */
     @Query("""
         SELECT COUNT(*) FROM state_cache
-        WHERE gameId = :gameId AND isLocked = 1
+        WHERE $OF_VERSION_SQL AND isLocked = 1
           AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
     """)
-    suspend fun countLockedByGameAndOwner(gameId: Long, ownerUserId: Long?): Int
+    suspend fun countLockedByGameAndOwner(gameId: Long, romFileId: Long, ownerUserId: Long?): Int
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND isLocked = 0
+        WHERE $OF_VERSION_SQL AND isLocked = 0
           AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
         ORDER BY cachedAt ASC
         LIMIT :count
     """)
-    suspend fun getOldestUnlockedForOwner(gameId: Long, ownerUserId: Long?, count: Int): List<StateCacheEntity>
+    suspend fun getOldestUnlockedForOwner(gameId: Long, romFileId: Long, ownerUserId: Long?, count: Int): List<StateCacheEntity>
 
     @Query("DELETE FROM state_cache WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<Long>)
@@ -189,11 +168,16 @@ interface StateCacheDao {
      */
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND emulatorId = :emulatorId
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY slotNumber ASC, (ownerUserId IS NULL) DESC, id ASC
     """)
-    suspend fun getByGameAndEmulator(gameId: Long, emulatorId: String, ownerUserId: Long?): List<StateCacheEntity>
+    suspend fun getByGameAndEmulator(
+        gameId: Long,
+        romFileId: Long,
+        emulatorId: String,
+        ownerUserId: Long?
+    ): List<StateCacheEntity>
 
     @Query("""
         SELECT * FROM state_cache
@@ -205,11 +189,11 @@ interface StateCacheDao {
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND syncStatus IN ('PENDING_UPLOAD', 'LOCAL_NEWER')
+        WHERE $OF_VERSION_SQL AND syncStatus IN ('PENDING_UPLOAD', 'LOCAL_NEWER')
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY slotNumber ASC
     """)
-    suspend fun getPendingUploadsByGame(gameId: Long, ownerUserId: Long?): List<StateCacheEntity>
+    suspend fun getPendingUploadsByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): List<StateCacheEntity>
 
     @Query("""
         UPDATE state_cache
@@ -244,7 +228,7 @@ interface StateCacheDao {
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND emulatorId = :emulatorId AND slotNumber = :slotNumber
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId AND slotNumber = :slotNumber
         AND (channelName = :channelName OR (channelName IS NULL AND :channelName IS NULL))
         AND (coreId = :coreId OR (coreId IS NULL AND :coreId IS NULL))
         AND ownerUserId IS NULL
@@ -252,6 +236,7 @@ interface StateCacheDao {
     """)
     suspend fun getDeviceScopedSlotRows(
         gameId: Long,
+        romFileId: Long,
         emulatorId: String,
         slotNumber: Int,
         channelName: String?,
@@ -294,10 +279,10 @@ interface StateCacheDao {
 
     @Query("""
         SELECT * FROM state_cache
-        WHERE gameId = :gameId AND ownerUserId = :ownerUserId
+        WHERE $OF_VERSION_SQL AND ownerUserId = :ownerUserId
         ORDER BY cachedAt DESC
     """)
-    suspend fun getAllForOwnerAndGame(gameId: Long, ownerUserId: Long): List<StateCacheEntity>
+    suspend fun getAllForOwnerAndGame(gameId: Long, romFileId: Long, ownerUserId: Long): List<StateCacheEntity>
 
     @Query("DELETE FROM state_cache")
     suspend fun deleteAll()
@@ -320,13 +305,6 @@ interface StateCacheDao {
     @Query("""
         UPDATE OR IGNORE state_cache SET coreId = :coreId
         WHERE gameId = :gameId AND emulatorId = :emulatorId AND coreId = emulatorId
-          AND NOT EXISTS (
-            SELECT 1 FROM state_cache kept
-            WHERE kept.id != state_cache.id AND kept.gameId = state_cache.gameId
-              AND kept.emulatorId = state_cache.emulatorId AND kept.slotNumber = state_cache.slotNumber
-              AND kept.channelName = state_cache.channelName AND kept.ownerUserId = state_cache.ownerUserId
-              AND kept.coreId = :coreId
-          )
     """)
     suspend fun nameCore(gameId: Long, emulatorId: String, coreId: String)
 
@@ -336,12 +314,6 @@ interface StateCacheDao {
     @Query("""
         UPDATE OR IGNORE state_cache SET gameId = :gameId, channelName = :channelName, romFileId = $MAIN_ROM_FILE_ID_SQL
         WHERE id = :id
-          AND NOT EXISTS (
-            SELECT 1 FROM state_cache kept
-            WHERE kept.id != :id AND kept.gameId = :gameId AND kept.channelName = :channelName
-              AND kept.emulatorId = state_cache.emulatorId AND kept.slotNumber = state_cache.slotNumber
-              AND kept.coreId = state_cache.coreId AND kept.ownerUserId = state_cache.ownerUserId
-          )
     """)
     suspend fun moveToGame(id: Long, gameId: Long, channelName: String?): Int
 

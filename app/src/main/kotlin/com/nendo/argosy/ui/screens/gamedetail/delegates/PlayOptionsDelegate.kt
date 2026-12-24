@@ -6,6 +6,7 @@ import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -157,7 +158,7 @@ class PlayOptionsDelegate @Inject constructor(
         if (!syncPreferencesRepository.preferences.first().secureSaves) return false
         val pref = builtinEmulatorPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore
         if (pref != "ask") return false
-        if (stateCacheManager.hasStatesForGame(gameId)) return false
+        if (stateCacheManager.hasStatesForGame(SaveVersionKeys.mainOf(gameId))) return false
         val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
         return getUnifiedSavesUseCase(gameId, expandHistory = false, includeServer = isOnline).isEmpty()
     }

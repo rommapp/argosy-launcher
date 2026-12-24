@@ -14,6 +14,8 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotUpdate
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.hardware.SaveScreenshotCapture
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.runCatchingCancellable
@@ -92,7 +94,7 @@ class SnapshotChannelService @Inject constructor(
     suspend fun isAvailable(gameId: Long): Boolean = engine.isEligible(gameId)
 
     suspend fun cached(gameId: Long): SnapshotLibrary? {
-        val library = libraryCache.get(ownerUserId(), gameId) ?: return null
+        val library = libraryCache.get(ownerUserId(), mainVersion(gameId)) ?: return null
         val channels = (library.mine + library.community).map { it.channel }
         return library.copy(deviceChannelId = deviceChannelId(gameId, library.romFileId, channels))
     }
@@ -118,8 +120,11 @@ class SnapshotChannelService @Inject constructor(
             backups = ownSaves.filter { it.channelId == null }.sortedByDescending { it.updatedAt },
             deviceChannelId = deviceChannelId(gameId, file.id, channels),
             serverSaves = ServerSaveKeys.of(saves)
-        ).also { libraryCache.put(ownerUserId(), gameId, it) }
+        ).also { libraryCache.put(ownerUserId(), mainVersion(gameId), it) }
     }
+
+    private suspend fun mainVersion(gameId: Long): SaveVersion =
+        SaveVersionKeys.ofRecord(gameId, SaveVersionKeys.ofMainFile(gameDao.getById(gameId)))
 
     suspend fun localCopies(gameId: Long, library: SnapshotLibrary): List<LocalSaveCopy> = withContext(Dispatchers.IO) {
         library.serverSaves?.let { localSaves.missingFrom(it, gameId) }.orEmpty()
@@ -256,8 +261,8 @@ class SnapshotChannelService @Inject constructor(
 
     private suspend fun deviceChannelId(gameId: Long, romFileId: Long, channels: List<RomMChannel>): String? {
         val label = SnapshotChannels.labelOf(activeSaveRepository.getActiveChannel(gameId))
-        channelDao.get(ownerUserId(), gameId, label)
-            ?.takeIf { stored -> stored.romFileId == romFileId && channels.any { it.id == stored.channelId } }
+        channelDao.get(ownerUserId(), gameId, romFileId, label)
+            ?.takeIf { stored -> channels.any { it.id == stored.channelId } }
             ?.let { return it.channelId }
         return channels.filter { it.isOwn && it.label.equals(label, ignoreCase = true) }
             .maxByOrNull { it.current?.createdAt.orEmpty() }?.id

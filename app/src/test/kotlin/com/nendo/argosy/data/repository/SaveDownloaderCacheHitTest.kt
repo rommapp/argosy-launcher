@@ -90,7 +90,7 @@ class SaveDownloaderCacheHitTest {
             source = GameSource.ROMM_SYNCED,
             platformSlug = "gba"
         )
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, "mgba", any(), any()) } returns SaveSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, "mgba", any(), any()) } returns SaveSyncEntity(
             gameId = gameId,
             rommId = 100L,
             emulatorId = "mgba",
@@ -194,7 +194,7 @@ class SaveDownloaderCacheHitTest {
 
     @Test
     fun `caching a server save already held returns its row without fetching it again`() = runTest {
-        coEvery { saveCacheDao.getByGameAndOwner(gameId, any()) } returns listOf(cachedRow(isHardcore = false).copy(rommSaveId = serverSaveId))
+        coEvery { saveCacheDao.getByGameAndOwner(gameId, 0L, any()) } returns listOf(cachedRow(isHardcore = false).copy(rommSaveId = serverSaveId))
 
         val cacheId = downloader.downloadToCache(serverSaveId, gameId, "autosave", activate = false)
 

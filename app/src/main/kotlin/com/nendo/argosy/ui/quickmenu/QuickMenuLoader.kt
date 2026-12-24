@@ -15,6 +15,7 @@ import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.PlayStatsRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.RandomTileFilters
 import com.nendo.argosy.domain.usecase.quickmenu.GetTopUnplayedUseCase
 import com.nendo.argosy.ui.common.displayTitleId
@@ -196,7 +197,7 @@ class QuickMenuLoader @Inject constructor(
     private suspend fun lastFrame(gameId: Long): String? {
         val running = runningGames.state.value.toRunningGamesUi().markFor(gameId)?.snapshotPath
         if (running != null) return running
-        val newest = stateCacheManager.getStatesForGameOnce(gameId)
+        val newest = stateCacheManager.getStatesForGameOnce(SaveVersionKeys.mainOf(gameId))
             .filter { it.screenshotPath != null }
             .maxByOrNull { it.cachedAt }
             ?: return null

@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.domain.usecase.state.GetUnifiedStatesUseCase
@@ -105,7 +106,7 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
     }
 
     private suspend fun isCached(gameId: Long, ownerUserId: Long?, contentHash: String): Boolean =
-        contentHash.isNotBlank() && saveCacheDao.getByGameAndHash(gameId, ownerUserId, contentHash) != null
+        contentHash.isNotBlank() && saveCacheDao.getByGameAndHash(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId, contentHash) != null
 
     /**
      * Reading the active channel's states is what downloads them; the list is a side effect worth

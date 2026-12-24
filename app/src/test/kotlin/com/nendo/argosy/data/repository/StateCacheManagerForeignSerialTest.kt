@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.dao.StateTombstoneDao
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.local.entity.StateTombstoneEntity
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -34,7 +35,7 @@ class StateCacheManagerForeignSerialTest {
     @Before
     fun setUp() {
         BundledEmulatorDefinitions.publish()
-        coEvery { stateCacheDao.getByGame(GAME_ID, any()) } returns
+        coEvery { stateCacheDao.getByGame(GAME_ID, 0L, any()) } returns
             listOf(own, ownResume, foreign, foreignGlobal, fromServer, romNamed, foreignPpsspp)
         coEvery { stateCacheDao.detachFromGame(any()) } returns 1
         manager = StateCacheManager(
@@ -65,7 +66,7 @@ class StateCacheManagerForeignSerialTest {
 
     @Test
     fun `rows carrying another serial are detached, never deleted`() = runTest {
-        val detached = manager.detachForeignSerialStates(GAME_ID, setOf("SLUS-00001", "ULUS10064"))
+        val detached = manager.detachForeignSerialStates(SaveVersionKeys.mainOf(GAME_ID), setOf("SLUS-00001", "ULUS10064"))
 
         assertEquals(3, detached)
         coVerify { stateCacheDao.detachFromGame(foreign.id) }
@@ -79,7 +80,7 @@ class StateCacheManagerForeignSerialTest {
 
     @Test
     fun `a name with no serial and a rom-named emulator's row stay attached`() = runTest {
-        manager.detachForeignSerialStates(GAME_ID, setOf("SLUS-00001"))
+        manager.detachForeignSerialStates(SaveVersionKeys.mainOf(GAME_ID), setOf("SLUS-00001"))
 
         coVerify(exactly = 0) { stateCacheDao.detachFromGame(fromServer.id) }
         coVerify(exactly = 0) { stateCacheDao.detachFromGame(romNamed.id) }
@@ -87,7 +88,7 @@ class StateCacheManagerForeignSerialTest {
 
     @Test
     fun `a detached row's server copy is tombstoned for the game`() = runTest {
-        manager.detachForeignSerialStates(GAME_ID, setOf("SLUS-00001"))
+        manager.detachForeignSerialStates(SaveVersionKeys.mainOf(GAME_ID), setOf("SLUS-00001"))
 
         coVerify { stateTombstoneDao.insert(match<StateTombstoneEntity> { it.gameId == GAME_ID && it.rommSaveId == 900L }) }
         coVerify(exactly = 0) { stateTombstoneDao.insert(match<StateTombstoneEntity> { it.rommSaveId == 901L }) }
@@ -95,7 +96,7 @@ class StateCacheManagerForeignSerialTest {
 
     @Test
     fun `without a trusted serial nothing is detached`() = runTest {
-        assertEquals(0, manager.detachForeignSerialStates(GAME_ID, emptySet()))
+        assertEquals(0, manager.detachForeignSerialStates(SaveVersionKeys.mainOf(GAME_ID), emptySet()))
 
         coVerify(exactly = 0) { stateCacheDao.detachFromGame(any()) }
         coVerify(exactly = 0) { stateTombstoneDao.insert(any()) }

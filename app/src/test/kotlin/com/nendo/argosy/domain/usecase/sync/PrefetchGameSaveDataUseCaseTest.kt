@@ -48,8 +48,8 @@ class PrefetchGameSaveDataUseCaseTest {
         val duplicate = serverEntry(77L).also { every { it.serverContentHash } returns "99cb" }
         val fresh = serverEntry(78L).also { every { it.serverContentHash } returns "dcd0" }
         coEvery { getUnifiedSaves(GAME_ID, true, any()) } returns listOf(duplicate, fresh)
-        coEvery { saveCacheDao.getByGameAndHash(GAME_ID, any(), "99cb") } returns mockk(relaxed = true)
-        coEvery { saveCacheDao.getByGameAndHash(GAME_ID, any(), "dcd0") } returns null
+        coEvery { saveCacheDao.getByGameAndHash(GAME_ID, 0L, any(), "99cb") } returns mockk(relaxed = true)
+        coEvery { saveCacheDao.getByGameAndHash(GAME_ID, 0L, any(), "dcd0") } returns null
 
         useCase()(GAME_ID)
 

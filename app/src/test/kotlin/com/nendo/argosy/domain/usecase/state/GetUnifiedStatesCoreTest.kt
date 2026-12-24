@@ -6,6 +6,7 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMState
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -53,7 +54,7 @@ class GetUnifiedStatesCoreTest {
     fun setUp() {
         coEvery { manager.checkServerStates(ROM, api) } returns listOf(autosave, speedrun, otherCore)
         coEvery { manager.getStateTombstones(GAME) } returns emptySet()
-        coEvery { manager.getByGameAndEmulator(GAME, any()) } returns emptyList()
+        coEvery { manager.getByGameAndEmulator(MAIN, any()) } returns emptyList()
         coEvery { manager.getStatesForCore(any(), any(), any(), any()) } returns emptyList()
         coEvery { manager.runningCore(GAME, "retroarch") } returns "mgba"
         every { manager.parseStateFileName(any()) } answers {
@@ -66,12 +67,12 @@ class GetUnifiedStatesCoreTest {
         useCase(GAME, channelName = null)
 
         coVerify(exactly = 1) {
-            manager.downloadStateFromRomM(1L, any(), api, GAME, "gba", "retroarch", "mgba", autosave, "mgba")
+            manager.downloadStateFromRomM(1L, any(), api, MAIN, "gba", "retroarch", "mgba", autosave, "mgba")
         }
         coVerify(exactly = 1) {
             manager.downloadStateFromRomM(any(), any(), any(), any(), any(), any(), any(), any(), any())
         }
-        coVerify { manager.getStatesForCore(GAME, "retroarch", null, "mgba") }
+        coVerify { manager.getStatesForCore(MAIN, "retroarch", null, "mgba") }
     }
 
     private fun serverState(id: Long, channel: String, core: String) = RomMState(
@@ -86,5 +87,6 @@ class GetUnifiedStatesCoreTest {
     private companion object {
         const val GAME = 962L
         const val ROM = 40L
+        val MAIN = SaveVersionKeys.mainOf(GAME)
     }
 }

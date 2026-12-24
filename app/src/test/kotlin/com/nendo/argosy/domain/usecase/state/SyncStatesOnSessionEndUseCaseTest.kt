@@ -17,6 +17,7 @@ import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.DiscoveredState
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import io.mockk.coEvery
@@ -96,7 +97,7 @@ class SyncStatesOnSessionEndUseCaseTest {
             stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any(), any(), any())
         } returns listOf(DiscoveredState(file, slotNumber = 1, lastModified = Instant.ofEpochSecond(2_000)))
         coEvery { serialResolver.serialsFor(any(), any()) } returns emptySet()
-        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns existing
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns existing
         coEvery {
             stateCacheManager.cacheState(any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns 42L
@@ -188,7 +189,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     @Test
     fun `an off-session state older than the server copy uploads as its own state`() = runTest {
         coEvery { stateCacheManager.hasSameContent(any(), any()) } returns false
-        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns existing.copy(
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns existing.copy(
             rommSaveId = 99L,
             serverUpdatedAt = Instant.ofEpochSecond(3_000)
         )
@@ -201,7 +202,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     @Test
     fun `an off-session state newer than the server copy keeps its server link`() = runTest {
         coEvery { stateCacheManager.hasSameContent(any(), any()) } returns false
-        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns existing.copy(
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns existing.copy(
             rommSaveId = 99L,
             serverUpdatedAt = Instant.ofEpochSecond(1_500)
         )
@@ -246,7 +247,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     @Test
     fun `with Secure Saves on a state in a slot Argosy never held is kept`() = runTest {
         preferences.value = SyncPreferences(secureSaves = true)
-        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns null
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns null
 
         val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
@@ -279,7 +280,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     @Test
     fun `bytes Argosy already cached are not adopted again, even when their cached copy was deleted`() = runTest {
         recorded(contentHash = LIVE_HASH, coreId = "snes9x")
-        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns null
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns null
 
         val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
@@ -314,7 +315,7 @@ class SyncStatesOnSessionEndUseCaseTest {
 
         useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
-        coVerify { stateCacheManager.detachForeignSerialStates(GAME_ID, setOf("SLUS-00001")) }
+        coVerify { stateCacheManager.detachForeignSerialStates(MAIN, setOf("SLUS-00001")) }
         coVerify {
             stateCacheManager.discoverStatesForGame(GAME_ID, any(), any(), any(), setOf("SLUS-00001"), any(), any())
         }
@@ -324,7 +325,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     fun `the slot is compared with the cached row the session's core writes`() = runTest {
         val lookedUpCore = io.mockk.slot<String?>()
         val cachedCore = io.mockk.slot<String?>()
-        coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), captureNullable(lookedUpCore)) } returns null
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), captureNullable(lookedUpCore)) } returns null
         coEvery {
             stateCacheManager.cacheState(any(), any(), any(), any(), any(), captureNullable(cachedCore), any(), any(), any(), any())
         } returns 42L
@@ -354,6 +355,7 @@ class SyncStatesOnSessionEndUseCaseTest {
 
     private companion object {
         const val GAME_ID = 5L
+        val MAIN = SaveVersionKeys.mainOf(GAME_ID)
         const val PLATFORM_ID = 9L
         const val LIVE_HASH = "live"
     }

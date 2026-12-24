@@ -42,7 +42,7 @@ class NegotiateInventory @Inject constructor(
             val channel = row.channelName
             if (channel != null && STATE_SLOT.containsMatchIn(channel)) return@mapNotNull null
             val game = gameDao.getById(row.gameId) ?: return@mapNotNull null
-            if (!game.runsOnThisDevice) return@mapNotNull null
+            if (!game.runsOnThisDevice || row.romFileId != SaveVersionKeys.ofMainFile(game)) return@mapNotNull null
             if (RetroArchPathResolver.isRetroArch(row.emulatorId)) {
                 val core = emulatorConfigDao.getByGameId(game.id)?.coreName
                     ?: emulatorConfigDao.getDefaultForPlatform(game.platformId)?.coreName
@@ -74,7 +74,7 @@ class NegotiateInventory @Inject constructor(
     private suspend fun versionFor(gameId: Long, slot: String, ownerUserId: Long?): SaveCacheEntity? {
         val active = activeSaveRepository.getActiveRow(gameId)
         if (active != null && !active.isRollback && SaveSyncApiClient.syncKeyOf(active.channelName) == slot) return active
-        return saveCacheDao.getMostRecentInChannel(gameId, ownerUserId, slot)?.takeIf { !it.isRollback }
+        return saveCacheDao.getMostRecentInChannel(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId, slot)?.takeIf { !it.isRollback }
     }
 
     private fun stateFromVersion(

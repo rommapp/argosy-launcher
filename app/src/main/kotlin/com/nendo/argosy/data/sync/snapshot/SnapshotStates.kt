@@ -198,7 +198,7 @@ class SnapshotStates @Inject constructor(
             fetched is Stage.Ready -> held?.snapshot?.createdAt?.let(SaveSyncApiClient::parseTimestampOrNull)
             else -> null
         } ?: Instant.MIN
-        val newer = stateCache.get().getStatesForCore(game.id, emulatorId, channelName, folder.core)
+        val newer = stateCache.get().getStatesForCore(SaveVersionKeys.mainOf(game.id), emulatorId, channelName, folder.core)
             .filter { it.writerCore != null && it.slotNumber !in folder.blocked && it.cachedAt.isAfter(since) }
         newer.forEach { stateCache.get().restoreState(it.id, statePaths.liveStateFile(folder.dir, folder.romBaseName, it.slotNumber).absolutePath) }
         Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${game.id} | states swapped to ${folder.core}: #${held?.snapshot?.id} ${staged.summary}, cached=${newer.size}")

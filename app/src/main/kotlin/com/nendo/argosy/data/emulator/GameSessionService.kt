@@ -37,6 +37,7 @@ import com.nendo.argosy.core.service.startForegroundServiceSafely
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.preferences.SessionStateStore
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.PermissionHelper
@@ -494,7 +495,7 @@ class GameSessionService : Service() {
 
     private suspend fun captureEmulatorWindow(gameId: Long, emulatorPackage: String): Boolean {
         val displayId = DualScreenManagerHolder.instance?.emulatorDisplayId ?: android.view.Display.DEFAULT_DISPLAY
-        return saveScreenshotCapture.capture(gameId, emulatorPackage, displayId)
+        return saveScreenshotCapture.capture(SaveVersionKeys.mainOf(gameId), emulatorPackage, displayId)
     }
 
     private fun performCacheAndNotify() {
@@ -552,7 +553,7 @@ class GameSessionService : Service() {
                             lastMidGameCacheId = result.cacheId
                             Logger.info(TAG, "Live cache created for gameId=$gameId (cacheId=${result.cacheId}), pointing active save at it")
                             activeSaveRepository.activateCache(gameId, result.cacheId)
-                            if (picture?.await() == false) saveScreenshotCapture.discard(gameId)
+                            if (picture?.await() == false) saveScreenshotCapture.discard(SaveVersionKeys.mainOf(gameId))
                         }
                         is SaveCacheManager.CacheResult.Duplicate -> {
                             Logger.debug(TAG, "Live cache matches cache id=${result.cacheId} for gameId=$gameId, pointing active save at it")

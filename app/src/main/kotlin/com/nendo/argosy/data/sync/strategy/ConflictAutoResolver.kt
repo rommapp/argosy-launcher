@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.util.Logger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,13 +32,13 @@ class ConflictAutoResolver @Inject constructor(
         val gameId = gameRow?.id
         val ownerUserId = syncPreferencesRepository.getRommUserId()
 
-        if (gameId != null && saveCacheDao.hasActiveSaveApplied(gameId, ownerUserId)) {
+        if (gameId != null && saveCacheDao.hasActiveSaveApplied(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId)) {
             Logger.debug(TAG, "rule 1: activeSaveApplied=true for romId=${operation.romId} -> KEEP_LOCAL")
             return Resolution.KeepLocal("user-restored")
         }
 
         if (gameId != null) {
-            val queued = pendingSyncQueueDao.getByGameIdForOwner(gameId, ownerUserId)
+            val queued = pendingSyncQueueDao.getByGameIdForOwner(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId)
                 .any { it.syncType == SyncType.SAVE_FILE }
             if (queued) {
                 Logger.debug(TAG, "rule 2: queued upload exists for romId=${operation.romId} -> KEEP_LOCAL")
@@ -47,7 +48,9 @@ class ConflictAutoResolver @Inject constructor(
 
         val syncRow = gameId?.let { gid ->
             (emulatorId ?: operation.emulator)?.takeIf { it.isNotBlank() }?.let { emu ->
-                saveSyncDao.getByGameEmulatorAndChannel(gid, emu, SaveSyncApiClient.syncKeyOf(operation.slot), ownerUserId)
+                saveSyncDao.getByGameEmulatorAndChannel(
+                    gid, SaveVersionKeys.MAIN_FILE, emu, SaveSyncApiClient.syncKeyOf(operation.slot), ownerUserId
+                )
             }
         }
         val localAnchor = syncRow?.localContentHash

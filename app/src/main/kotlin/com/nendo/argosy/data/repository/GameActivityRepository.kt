@@ -11,6 +11,7 @@ import com.nendo.argosy.data.model.GameActivitySnapshot
 import com.nendo.argosy.data.model.GameDevicePlay
 import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,7 +47,7 @@ class GameActivityRepository @Inject constructor(
             PlayDay(date = date, activeMs = activeByDate[date]?.takeIf { it >= MIN_DISPLAY_MS } ?: 0L)
         }
 
-        val versions = saveCacheDao.getByGameAndOwner(gameId, ownerUserId)
+        val versions = saveCacheDao.getByGameAndOwner(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId)
         val saveDates = versions
             .map { it.cachedAt.atZone(zone).toLocalDate() }
             .filter { !it.isBefore(firstDay) }

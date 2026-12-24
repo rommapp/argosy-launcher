@@ -151,7 +151,7 @@ class NegotiateInventoryTest {
         coEvery { saveSyncDao.getAllWithLocalPath(any()) } returns listOf(row.copy(channelName = "main-save"))
         coEvery { activeSaveRepository.getActiveRow(gameId) } returns null
         coEvery { activeSaveRepository.getActiveChannel(gameId) } returns "autosave"
-        coEvery { saveCacheDao.getMostRecentInChannel(gameId, any(), "main-save") } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(gameId, 0L, any(), "main-save") } returns null
 
         assertEquals(emptyList<Any>(), inventory.build(secureSaves = true))
     }
@@ -164,7 +164,7 @@ class NegotiateInventoryTest {
         coEvery { saveSyncDao.getAllWithLocalPath(any()) } returns listOf(row.copy(localSavePath = stablePath))
         coEvery { activeSaveRepository.getActiveRow(gameId) } returns null
         coEvery { activeSaveRepository.getActiveChannel(gameId) } returns "autosave"
-        coEvery { saveCacheDao.getMostRecentInChannel(gameId, any(), "autosave") } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(gameId, 0L, any(), "autosave") } returns null
         val fal = mockk<com.nendo.argosy.data.storage.FileAccessLayer>(relaxed = true) {
             every { exists(stablePath) } returns false
             every { exists(nightlyPath) } returns true
@@ -192,7 +192,7 @@ class NegotiateInventoryTest {
     @Test
     fun `a rollback snapshot is never reported as the version`() = runTest {
         coEvery { activeSaveRepository.getActiveRow(gameId) } returns active("snapshot").copy(isRollback = true)
-        coEvery { saveCacheDao.getMostRecentInChannel(gameId, any(), "autosave") } returns active("new-progress")
+        coEvery { saveCacheDao.getMostRecentInChannel(gameId, 0L, any(), "autosave") } returns active("new-progress")
 
         val state = inventory.build(secureSaves = true).single()
 

@@ -301,7 +301,7 @@ class SigilSharedContainerRouteTest {
         coEvery { savePathResolver.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns
             memcards.absolutePath
         val saveSyncDao = mockk<SaveSyncDao>(relaxed = true)
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         val saveArchiver = mockk<SaveArchiver>(relaxed = true)
         every { saveArchiver.calculateContentHash(any()) } returns "unit-hash"
         val conflictDetector = mockk<ConflictDetector>(relaxed = true)

@@ -195,7 +195,7 @@ class SaveSyncConflictResolverTest {
 
     @Test
     fun `checkForConflict no local file returns null`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns makeSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns makeSyncEntity(
             localSavePath = "/nonexistent.srm"
         )
         coEvery { savePathResolver.discoverSavePath(
@@ -219,7 +219,7 @@ class SaveSyncConflictResolverTest {
             deviceSyncs = listOf(RomMDeviceSync(deviceId = "device-1", isCurrent = false))
         )
         coEvery { mockApiClient.checkSavesForGame(1L, 100L) } returns listOf(serverSave)
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns makeSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns makeSyncEntity(
             localSavePath = localFile.absolutePath
         )
         coEvery { mockCacheManager.calculateLocalSaveHash(any(), any(), any()) } returns null
@@ -317,7 +317,7 @@ class SaveSyncConflictResolverTest {
         val nightlySaves = saves(nightly)
         coEvery { gameDao.getById(1L) } returns testGame.copy(platformSlug = "switch")
         coEvery { emulatorResolver.getEmulatorPackageForGame(1L, testGame.platformId, "switch") } returns nightly
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns
             makeSyncEntity(localSavePath = stableSaves.absolutePath).copy(emulatorId = "eden")
         coEvery { mockApiClient.checkSavesForGame(1L, 100L) } returns emptyList()
 
@@ -380,7 +380,7 @@ class SaveSyncConflictResolverTest {
         )
         val serverSave = makeServerSave(deviceSyncs = deviceSyncs, contentHash = contentHash)
         coEvery { mockApiClient.checkSavesForGame(1L, 100L) } returns listOf(serverSave)
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns entityWithRealPath
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns entityWithRealPath
     }
 
 }

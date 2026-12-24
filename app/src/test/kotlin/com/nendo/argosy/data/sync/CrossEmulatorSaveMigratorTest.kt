@@ -90,11 +90,11 @@ class CrossEmulatorSaveMigratorTest {
         coEvery { gameDao.getById(GAME_ID) } returns GAME
         coEvery { syncPreferences.getRommUserId() } returns OWNER
         coEvery { syncPreferences.isSecureSaves() } returns true
-        coEvery { saveCacheDao.getMostRecent(GAME_ID, OWNER) } returns null
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
-        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getMostRecent(GAME_ID, 0L, OWNER) } returns null
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any(), any()) } returns null
         coEvery { saveCacheDao.insert(capture(inserted)) } answers { 100L + inserted.size }
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         coEvery { ownership.recordedHash(any(), any()) } returns null
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
@@ -249,7 +249,7 @@ class CrossEmulatorSaveMigratorTest {
         val newest = activeRow(from = STANDALONE, format = SaveCacheEntity.FORMAT_NEUTRAL).copy(isActive = false)
         coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns null
         coEvery { activeSaveRepository.getActiveChannel(GAME_ID) } returns null
-        coEvery { saveCacheDao.getMostRecentNonRollback(GAME_ID, OWNER) } returns newest
+        coEvery { saveCacheDao.getMostRecentNonRollback(GAME_ID, 0L, OWNER) } returns newest
         targetEmpty(BUILTIN)
         coEvery { sigil.restoreInto(builtinRoute, GAME_ID, any(), any()) } returns SigilRestore.Restored(false)
 
@@ -262,10 +262,10 @@ class CrossEmulatorSaveMigratorTest {
         activeRow(from = STANDALONE, format = SaveCacheEntity.FORMAT_NEUTRAL)
         coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns null
         coEvery { activeSaveRepository.getActiveChannel(GAME_ID) } returns "quick"
-        coEvery { saveCacheDao.getMostRecentInChannel(GAME_ID, OWNER, "quick") } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(GAME_ID, 0L, OWNER, "quick") } returns null
 
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Untouched, migrator.migrateBeforeLaunch(GAME_ID))
-        coVerify(exactly = 0) { saveCacheDao.getMostRecentNonRollback(any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.getMostRecentNonRollback(any(), any(), any()) }
         coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
     }
 
@@ -454,7 +454,7 @@ class CrossEmulatorSaveMigratorTest {
         assertEquals(BUILTIN, adopted.emulatorId)
         assertTrue(adopted.needsRemoteSync)
         assertEquals("autosave", adopted.channelName)
-        coVerify { saveCacheDao.setActiveRow(GAME_ID, OWNER, 101L) }
+        coVerify { saveCacheDao.setActiveRow(GAME_ID, 0L, OWNER, 101L) }
     }
 
     @Test
@@ -503,7 +503,7 @@ class CrossEmulatorSaveMigratorTest {
         assertTrue(inserted.isEmpty())
         coVerify(exactly = 0) { sigil.restoreInto(any(), any(), any(), any()) }
         coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
-        coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any(), any()) }
         refusedWith(R.string.sync_migration_refused_unreadable)
     }
 
@@ -530,7 +530,7 @@ class CrossEmulatorSaveMigratorTest {
             refusedWith(expected.second)
         }
         coVerify(exactly = 0) { ownership.record(any(), any(), any(), any(), any()) }
-        coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.setActiveRow(any(), any(), any(), any()) }
     }
 
     @Test
@@ -700,7 +700,7 @@ class CrossEmulatorSaveMigratorTest {
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Untouched, migrator.migrateBeforeLaunch(GAME_ID))
 
         val casual = activeRow(from = STANDALONE, format = SaveCacheEntity.FORMAT_NEUTRAL)
-        coEvery { saveCacheDao.getMostRecent(GAME_ID, OWNER) } returns casual.copy(id = 77L, isHardcore = true)
+        coEvery { saveCacheDao.getMostRecent(GAME_ID, 0L, OWNER) } returns casual.copy(id = 77L, isHardcore = true)
         assertEquals(CrossEmulatorSaveMigrator.Outcome.Untouched, migrator.migrateBeforeLaunch(GAME_ID))
 
         coVerify(exactly = 0) { sigil.localRoute(any(), any()) }

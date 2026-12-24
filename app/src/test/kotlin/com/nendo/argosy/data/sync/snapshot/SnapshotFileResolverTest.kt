@@ -57,6 +57,7 @@ class SnapshotFileResolverTest {
             rommId = ROMM_ID, igdbId = null, localPath = localPath, source = GameSource.ROMM_SYNCED
         )
         coEvery { saveVersionKeys.recordMainFile(GAME_ID, localPath, capture(recorded)) } returns Unit
+        coEvery { saveVersionKeys.adoptListedFiles(GAME_ID, any(), any(), true) } returns Unit
         SnapshotFileResolver(gameFileDao, saveVersionKeys).launchedFile(api, game)?.fileName
     }
 

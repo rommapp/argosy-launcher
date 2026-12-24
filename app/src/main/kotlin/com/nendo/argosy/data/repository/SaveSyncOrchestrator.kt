@@ -21,6 +21,7 @@ import com.nendo.argosy.data.sync.SaveFilePayload
 import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SyncDirection
@@ -94,10 +95,10 @@ class SaveSyncOrchestrator @Inject constructor(
         val cacheId = channelName?.let { pinCacheForQueuedUpload(gameId, emulatorId, localPath, it) }
 
         val payload = SaveFilePayload(emulatorId = emulatorId, channelName = channelName)
-        pendingSyncQueueDao.deleteByGameAndType(gameId, SyncType.SAVE_FILE, ownerUserId)
+        pendingSyncQueueDao.deleteByGameAndType(gameId, MAIN_FILE, SyncType.SAVE_FILE, ownerUserId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
-                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(game),
+                gameId = gameId, romFileId = MAIN_FILE,
                 rommId = rommId,
                 syncType = SyncType.SAVE_FILE,
                 priority = SyncPriority.SAVE_FILE,
@@ -114,9 +115,8 @@ class SaveSyncOrchestrator @Inject constructor(
      */
     suspend fun markUploadPending(gameId: Long, emulatorId: String, channelName: String?) {
         if (!saveHandlerRegistry.sigil.unitsEnabled()) return
-        saveSyncDao.markUploadPending(
-            gameId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), syncPreferencesRepository.getRommUserId()
-        )
+        val ownerUserId = syncPreferencesRepository.getRommUserId()
+        saveSyncDao.markUploadPending(gameId, MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)
     }
 
     private suspend fun pinCacheForQueuedUpload(
@@ -193,7 +193,7 @@ class SaveSyncOrchestrator @Inject constructor(
             }?.let(Instant::ofEpochMilli)
 
             val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-                game.id, emulatorId, SaveSyncApiClient.syncKeyOf(activeChannel), ownerUserId
+                game.id, MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(activeChannel), ownerUserId
             )
             val lastSynced = syncEntity?.lastSyncedAt
             val needsUpload = when {
@@ -245,7 +245,7 @@ class SaveSyncOrchestrator @Inject constructor(
         val channel = channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME
         if (isStateChannel(channel)) return@withContext RefreshOutcome.Unchanged
         if (!game.runsOnThisDevice) return@withContext RefreshOutcome.Unchanged
-        if (saveCacheDao.getMostRecent(game.id, syncPreferencesRepository.getRommUserId())?.isHardcore == true) {
+        if (saveCacheDao.getMostRecent(game.id, MAIN_FILE, syncPreferencesRepository.getRommUserId())?.isHardcore == true) {
             Logger.debug(TAG, "[SaveSync] REFRESH gameId=${game.id} | latest cache is hardcore, skipping on-system derivation")
             return@withContext RefreshOutcome.Unchanged
         }
@@ -291,13 +291,13 @@ class SaveSyncOrchestrator @Inject constructor(
             return@withContext RefreshOutcome.Unchanged
         }
 
-        val latest = saveCacheDao.getMostRecentInChannel(game.id, syncPreferencesRepository.getRommUserId(), channel)
+        val latest = saveCacheDao.getMostRecentInChannel(game.id, MAIN_FILE, syncPreferencesRepository.getRommUserId(), channel)
         if (latest == null) {
             Logger.debug(TAG, "[SaveSync] REFRESH gameId=${game.id} channel=$channel | no cache entry, adopting on-system save")
             return@withContext if (cacheSystemSave(game.id, emulatorId, savePath, channelName)) RefreshOutcome.Dirtied else RefreshOutcome.Unchanged
         }
 
-        val syncRow = saveSyncDao.getByGameEmulatorAndChannel(game.id, emulatorId, SaveSyncApiClient.syncKeyOf(channel), ownerUserId)
+        val syncRow = saveSyncDao.getByGameEmulatorAndChannel(game.id, MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channel), ownerUserId)
         val anchor = syncRow?.localUpdatedAt ?: latest.cachedAt
         val mayBeNewer = scan.newestMillis == null || scan.newestMillis > anchor.toEpochMilli()
         val dirty = mayBeNewer && when {
@@ -339,8 +339,8 @@ class SaveSyncOrchestrator @Inject constructor(
     ): Boolean {
         val disk = saveHandlerRegistry.sigil.collectHashes(gameId, emulatorId) as? SigilCollect.Found ?: return true
         return syncRow?.localContentHash == disk.contentHash ||
-            saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, channel, disk.contentHash).isNotEmpty() ||
-            saveCacheDao.getLatestByGameChannelAndIdentity(gameId, ownerUserId, channel, disk.identityHash) != null
+            saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channel, disk.contentHash).isNotEmpty() ||
+            saveCacheDao.getLatestByGameChannelAndIdentity(gameId, MAIN_FILE, ownerUserId, channel, disk.identityHash) != null
     }
 
     private suspend fun scanFolderSave(game: GameEntity, savePath: String): SystemSaveScan? {
@@ -407,7 +407,7 @@ class SaveSyncOrchestrator @Inject constructor(
             return@withContext DiskCheck.Untouched
         }
         val active = activeSaveRepository.getActiveRow(game.id)
-        if (active?.isHardcore == true || saveCacheDao.getMostRecent(game.id, ownerUserId)?.isHardcore == true) {
+        if (active?.isHardcore == true || saveCacheDao.getMostRecent(game.id, MAIN_FILE, ownerUserId)?.isHardcore == true) {
             Logger.debug(TAG, "[SaveSync] DISK gameId=${game.id} | hardcore save in play, leaving the disk to the hardcore gate")
             return@withContext DiskCheck.Untouched
         }
@@ -575,6 +575,7 @@ class SaveSyncOrchestrator @Inject constructor(
         val livePaths = liveSavePath.perGame()
         val actionable = pendingDownloads.mapNotNull { entity ->
             val game = gameDao.getById(entity.gameId) ?: return@mapNotNull null
+            if (entity.romFileId != SaveVersionKeys.ofMainFile(game)) return@mapNotNull null
             if (!game.runsOnThisDevice) {
                 Logger.debug(TAG, "downloadPendingServerSaves: skipping non-installed gameId=${entity.gameId} silently")
                 return@mapNotNull null
@@ -723,7 +724,7 @@ class SaveSyncOrchestrator @Inject constructor(
     suspend fun isUnusedArchivedSlot(entity: SaveSyncEntity): Boolean {
         val channel = entity.channelName?.takeIf(SaveSyncApiClient::isStampedName) ?: return false
         return activeSaveRepository.getActiveChannel(entity.gameId) != channel &&
-            saveCacheDao.getMostRecentInChannel(entity.gameId, entity.ownerUserId, channel) == null
+            saveCacheDao.getMostRecentInChannel(entity.gameId, entity.romFileId, entity.ownerUserId, channel) == null
     }
 
     private suspend fun holdsUntrackedLocalSave(entity: SaveSyncEntity, game: GameEntity): Boolean {
@@ -815,7 +816,7 @@ class SaveSyncOrchestrator @Inject constructor(
             val rommId = game.rommId ?: continue
             val emulatorId = client.resolveEmulatorForGame(game) ?: continue
             val romBaseName = game.localPath?.let { File(it).nameWithoutExtension }
-            val heldHashByRow = saveSyncDao.getByGame(game.id, ownerUserId).associate { it.id to it.lastUploadedHash }
+            val heldHashByRow = saveSyncDao.getByGame(game.id, MAIN_FILE, ownerUserId).associate { it.id to it.lastUploadedHash }
             val serverSaves = try {
                 client.checkSavesForGame(game.id, rommId)
             } catch (e: SaveInventoryUnavailableException) {
@@ -839,7 +840,7 @@ class SaveSyncOrchestrator @Inject constructor(
             for (latest in latestPerChannel) {
                 val channelName = SaveSyncApiClient.resolveServerChannelName(latest, romBaseName)
                 val syncKey = SaveSyncApiClient.syncKeyOf(channelName)
-                val existing = saveSyncDao.getByGameEmulatorAndChannel(game.id, emulatorId, syncKey, ownerUserId)
+                val existing = saveSyncDao.getByGameEmulatorAndChannel(game.id, MAIN_FILE, emulatorId, syncKey, ownerUserId)
                 val serverTime = SaveSyncApiClient.parseTimestamp(latest.updatedAt)
                 val livePath = livePaths.currentLocalSavePath(existing, game)
                 val localPresent = livePath?.let { File(it).exists() } == true
@@ -873,7 +874,7 @@ class SaveSyncOrchestrator @Inject constructor(
                 saveSyncDao.upsert(
                     SaveSyncEntity(
                         id = existing?.id ?: 0,
-                        gameId = game.id, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(game),
+                        gameId = game.id, romFileId = existing?.romFileId ?: MAIN_FILE,
                         rommId = rommId,
                         emulatorId = emulatorId,
                         channelName = syncKey,

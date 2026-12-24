@@ -2,6 +2,7 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import java.io.File
 import java.time.Instant
 import javax.inject.Inject
@@ -39,7 +40,7 @@ class ServerSaveGate @Inject constructor(
     suspend fun holdFor(gameId: Long, romPath: String?, channelName: String?, serverTime: Instant?): ServerSaveHold? {
         val romBaseName = romPath?.let { File(it).nameWithoutExtension }
         val bucket = bucketOf(channelName, romBaseName)
-        saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
+        saveSyncDao.getByGame(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId())
             .firstOrNull { it.userSelectedRestorePoint && bucketOf(it.channelName, romBaseName) == bucket }
             ?.let { return ServerSaveHold.PinnedRestorePoint(it.channelName) }
 

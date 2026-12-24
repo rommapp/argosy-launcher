@@ -19,7 +19,7 @@ class SaveCacheOwnerScopeTest {
 
     private val gameQueries = QUERY.findAll(source)
         .map { DaoQuery(it.groupValues[1], it.groupValues[2], it.groupValues[3]) }
-        .filter { "gameId = :gameId" in it.sql.substringAfter("WHERE", "") }
+        .filter { query -> ONE_GAME.any { it in query.sql.substringAfter("WHERE", "") } }
         .toList()
 
     @Test
@@ -35,9 +35,12 @@ class SaveCacheOwnerScopeTest {
     }
 
     private companion object {
+        val ONE_GAME = listOf("gameId = :gameId", "\$OF_VERSION_SQL")
+
         val EVERY_ACCOUNT = setOf(
             "getByGameForEveryOwner",
             "countByGame",
+            "countByVersion",
             "deleteByGame",
             "countNeedingRemoteSyncForGame"
         )

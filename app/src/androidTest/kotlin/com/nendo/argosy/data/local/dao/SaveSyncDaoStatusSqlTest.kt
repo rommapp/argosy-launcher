@@ -83,7 +83,7 @@ class SaveSyncDaoStatusSqlTest {
         )
 
     private suspend fun record(channel: String = "autosave") =
-        dao.getByGameEmulatorAndChannel(GAME, EMULATOR, channel, OWNER)!!
+        dao.getByGameEmulatorAndChannel(GAME, 0L, EMULATOR, channel, OWNER)!!
 
     @Test
     fun aPendingRecordWhoseNewestSaveIsTheHeldSnapshotSettles() = runBlocking {
@@ -161,11 +161,11 @@ class SaveSyncDaoStatusSqlTest {
     fun markingInStepWithoutATimeKeepsTheRecordedOne() = runBlocking {
         givenRecord(lastSyncedAt = Instant.ofEpochMilli(5))
 
-        dao.markInStep(GAME, EMULATOR, "autosave", OWNER, null)
+        dao.markInStep(GAME, 0L, EMULATOR, "autosave", OWNER, null)
         assertEquals(SaveSyncEntity.STATUS_SYNCED, record().syncStatus)
         assertEquals(Instant.ofEpochMilli(5), record().lastSyncedAt)
 
-        dao.markInStep(GAME, EMULATOR, "autosave", OWNER, Instant.ofEpochMilli(9))
+        dao.markInStep(GAME, 0L, EMULATOR, "autosave", OWNER, Instant.ofEpochMilli(9))
         assertEquals(Instant.ofEpochMilli(9), record().lastSyncedAt)
     }
 
@@ -174,8 +174,8 @@ class SaveSyncDaoStatusSqlTest {
         givenRecord(status = SaveSyncEntity.STATUS_SYNCED)
         givenRecord(status = SaveSyncEntity.STATUS_CONFLICT, channel = "Speedrun")
 
-        dao.markUploadPending(GAME, EMULATOR, "autosave", OWNER)
-        dao.markUploadPending(GAME, EMULATOR, "Speedrun", OWNER)
+        dao.markUploadPending(GAME, 0L, EMULATOR, "autosave", OWNER)
+        dao.markUploadPending(GAME, 0L, EMULATOR, "Speedrun", OWNER)
 
         assertEquals(SaveSyncEntity.STATUS_PENDING_UPLOAD, record().syncStatus)
         assertEquals(SaveSyncEntity.STATUS_CONFLICT, record("Speedrun").syncStatus)

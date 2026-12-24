@@ -48,8 +48,8 @@ class SaveStateManagerTest {
 
     @Before
     fun stubJudgeInputs() {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
         coEvery { gameDao.getById(any()) } returns mockk<GameEntity> { every { isServerBacked } returns true }
@@ -333,7 +333,7 @@ class SaveStateManagerTest {
         val active = builtinRow(10L, "cached")
         val unsynced = builtinRow(13L, DISK_HASH).copy(cachedAt = Instant.ofEpochMilli(2000), needsRemoteSync = true)
         coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns active
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, OWNER, "autosave", DISK_HASH) } returns listOf(unsynced)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, 0L, OWNER, "autosave", DISK_HASH) } returns listOf(unsynced)
         val (mgr, primary) = managerInSlot("progress", null, activeSaveRepository, cache)
         val onDisk = byteArrayOf(5, 6)
         diskHolds(cache, primary, onDisk)

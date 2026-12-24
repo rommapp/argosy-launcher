@@ -87,11 +87,11 @@ class SaveDownloaderCorruptZipTest {
             id = gameId, platformId = 1L, title = "Daxter", sortTitle = "daxter", localPath = "/roms/daxter.iso",
             rommId = 300L, igdbId = null, source = GameSource.ROMM_SYNCED, platformSlug = "psp", saveId = "ULUS10064"
         )
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, "ppsspp", any(), any()) } returns SaveSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, "ppsspp", any(), any()) } returns SaveSyncEntity(
             gameId = gameId, rommId = 300L, emulatorId = "ppsspp", channelName = SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
             rommSaveId = serverSaveId, syncStatus = SaveSyncEntity.STATUS_SERVER_NEWER
         )
-        coEvery { saveSyncDao.getCorruptZipTimestamp(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getCorruptZipTimestamp(any(), any(), any(), any(), any()) } returns null
         coEvery { api.getSave(serverSaveId) } returns Response.success(
             RomMSave(
                 id = serverSaveId, romId = 300L, userId = 1L, emulator = "ppsspp", fileName = "ULUS10064.zip",

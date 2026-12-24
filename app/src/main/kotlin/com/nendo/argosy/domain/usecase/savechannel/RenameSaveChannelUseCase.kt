@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.savechannel
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import javax.inject.Inject
 
 /**
@@ -31,7 +32,7 @@ class RenameSaveChannelUseCase @Inject constructor(
         saveCacheManager.renameChannel(gameId, oldName, newName)
 
         stateCacheManager.moveStatesToChannel(
-            gameId = gameId,
+            version = SaveVersionKeys.mainOf(gameId),
             sourceChannel = oldName,
             targetChannel = newName
         )

@@ -233,7 +233,7 @@ class RomMUserPropertyService @Inject constructor(
             )
 
             val current = gameDao.getById(game.id) ?: game
-            gameDao.update(updatedGame.withCurrentUserColumns(current))
+            gameDao.update(updatedGame.withCurrentUserColumns(current).copy(mainRomFileId = current.mainRomFileId))
             rom.romUser?.let {
                 overlayWriter.setRommMainSibling(overlayWriter.activeOwnerId(), game.id, it.isMainSibling)
             }

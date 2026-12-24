@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import com.nendo.argosy.data.model.AppUpdateRelease
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.update.UpdateStateStore
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.permissions.PermissionRecord
@@ -71,6 +72,21 @@ class OneTimeNoticeResetTest {
         stores.sync.resetOneTimeNotices()
 
         assertFalse(stores.sync.isSaveMigrationNoticeShown(41L))
+    }
+
+    @Test
+    fun `a save refused as too large is remembered for its own version only`() = runTest {
+        val sync = stores().sync
+        val main = SaveVersionKeys.mainOf(5L)
+        val french = SaveVersionKeys.ofRecord(5L, 62L)
+        sync.setTooLargeSaveHash(main, "us")
+        assertNull(sync.tooLargeSaveHash(french))
+
+        sync.setTooLargeSaveHash(french, "fr")
+        sync.setTooLargeSaveHash(main, null)
+
+        assertNull(sync.tooLargeSaveHash(main))
+        assertEquals("fr", sync.tooLargeSaveHash(french))
     }
 
     @Test

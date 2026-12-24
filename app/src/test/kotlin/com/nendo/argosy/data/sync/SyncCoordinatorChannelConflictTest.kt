@@ -64,7 +64,7 @@ class SyncCoordinatorChannelConflictTest {
         gameDao = mockk(relaxed = true)
         syncQueueManager = SyncQueueManager()
         pendingConflictDao = mockk(relaxed = true)
-        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any()) } returns null
+        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any(), any()) } returns null
         coEvery { pendingConflictDao.upsert(any()) } returns STORED_CONFLICT_ID
 
         mockRomM = mockk(relaxed = true)
@@ -141,7 +141,7 @@ class SyncCoordinatorChannelConflictTest {
         coordinator.processQueue()
 
         coVerify {
-            saveCacheDao.clearDirtyFlagForChannel(1L, any(), "slot1", excludeId = -1)
+            saveCacheDao.clearDirtyFlagForChannel(1L, 0L, any(), "slot1", excludeId = -1)
         }
         coVerify(exactly = 0) {
             mockSyncRepo.uploadCacheEntry(any(), any(), any(), any(), any(), any(), any(), any())
@@ -273,7 +273,7 @@ class SyncCoordinatorChannelConflictTest {
         coordinator.processQueue()
 
         coVerify {
-            saveCacheDao.clearDirtyFlagForChannel(1L, any(), "slot1", excludeId = -1)
+            saveCacheDao.clearDirtyFlagForChannel(1L, 0L, any(), "slot1", excludeId = -1)
         }
         coVerify { pendingConflictDao.upsert(match { it.gameId == 1L && it.slot == "slot1" }) }
         org.junit.Assert.assertEquals(STORED_CONFLICT_ID, syncQueueManager.pendingConflicts.value.single().conflictId)

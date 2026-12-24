@@ -98,9 +98,9 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         activeSaveRepository.getActiveRow(gameId)?.let { return it }
         val chosenChannel = activeSaveRepository.getActiveChannel(gameId)
         return if (chosenChannel != null) {
-            saveCacheDao.getMostRecentInChannel(gameId, ownerUserId, chosenChannel)
+            saveCacheDao.getMostRecentInChannel(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId, chosenChannel)
         } else {
-            saveCacheDao.getMostRecentNonRollback(gameId, ownerUserId)
+            saveCacheDao.getMostRecentNonRollback(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId)
         }
     }
 
@@ -112,7 +112,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         if (SaveSyncOrchestrator.isStateChannel(active.channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME)) {
             return@withContext Outcome.Untouched
         }
-        if (active.isHardcore || saveCacheDao.getMostRecent(gameId, ownerUserId)?.isHardcore == true) {
+        if (active.isHardcore || saveCacheDao.getMostRecent(gameId, active.romFileId, ownerUserId)?.isHardcore == true) {
             Logger.debug(TAG, "[SaveSync] MIGRATE gameId=$gameId | hardcore save in play, leaving it to the hardcore gate")
             return@withContext Outcome.Untouched
         }

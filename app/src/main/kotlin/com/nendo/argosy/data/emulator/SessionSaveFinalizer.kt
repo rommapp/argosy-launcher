@@ -13,7 +13,7 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.SaveAccessNotices
 import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.data.sync.record
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.sync.toPendingConflict
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.util.Logger
@@ -144,14 +144,14 @@ class SessionSaveFinalizer @Inject constructor(
         when (sync) {
             is SyncSaveOnSessionEndUseCase.Result.Uploaded -> {
                 linkCacheToServer(input.gameId, activeChannel, sync, cacheId, ownerUserId)
-                pendingSyncQueueDao.deleteActiveByGameAndType(input.gameId, SyncType.SAVE_FILE, ownerUserId)
+                pendingSyncQueueDao.deleteActiveByGameAndType(input.gameId, MAIN_FILE, SyncType.SAVE_FILE, ownerUserId)
             }
             is SyncSaveOnSessionEndUseCase.Result.Conflict -> {
                 conflictId = recordConflict(sync, game.title, ownerUserId)
-                saveCacheDao.clearAllDirtyFlags(input.gameId, ownerUserId)
+                saveCacheDao.clearAllDirtyFlags(input.gameId, MAIN_FILE, ownerUserId)
             }
             SyncSaveOnSessionEndUseCase.Result.NoChange,
-            SyncSaveOnSessionEndUseCase.Result.Queued -> saveCacheDao.clearAllDirtyFlags(input.gameId, ownerUserId)
+            SyncSaveOnSessionEndUseCase.Result.Queued -> saveCacheDao.clearAllDirtyFlags(input.gameId, MAIN_FILE, ownerUserId)
             SyncSaveOnSessionEndUseCase.Result.NoSaveFound,
             SyncSaveOnSessionEndUseCase.Result.NotConfigured,
             is SyncSaveOnSessionEndUseCase.Result.Error -> Unit
@@ -199,8 +199,8 @@ class SessionSaveFinalizer @Inject constructor(
     }
 
     private suspend fun hasSaveVersion(gameId: Long): Boolean =
-        saveCacheDao.countByGame(gameId) > 0 ||
-            saveSyncDao.getByGame(gameId, activeSaveRepository.activeOwnerId()).any { it.rommSaveId != null }
+        saveCacheDao.countByVersion(gameId, MAIN_FILE) > 0 ||
+            saveSyncDao.getByGame(gameId, MAIN_FILE, activeSaveRepository.activeOwnerId()).any { it.rommSaveId != null }
 
     private suspend fun recordConflict(
         sync: SyncSaveOnSessionEndUseCase.Result.Conflict,
@@ -213,7 +213,7 @@ class SessionSaveFinalizer @Inject constructor(
             emulatorId = sync.emulatorId,
             localUpdatedAt = sync.upload.localTimestamp,
             ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED,
-            romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(sync.upload.gameId))
+            romFileId = MAIN_FILE
         )
     )
 
@@ -238,9 +238,9 @@ class SessionSaveFinalizer @Inject constructor(
             )
         }
         if (channelName != null) {
-            saveCacheDao.clearDirtyFlagForChannel(gameId, ownerUserId, channelName, excludeId = -1)
+            saveCacheDao.clearDirtyFlagForChannel(gameId, MAIN_FILE, ownerUserId, channelName, excludeId = -1)
         } else {
-            saveCacheDao.clearAllDirtyFlags(gameId, ownerUserId)
+            saveCacheDao.clearAllDirtyFlags(gameId, MAIN_FILE, ownerUserId)
         }
     }
 

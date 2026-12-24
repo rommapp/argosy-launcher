@@ -12,6 +12,7 @@ import com.nendo.argosy.data.local.entity.StateOwnershipEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.LiveStateOwners
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import io.mockk.coEvery
@@ -73,7 +74,7 @@ class RestoreCachedStatesClearTest {
         coEvery { paths.resolveStateDirectories(any()) } returns listOf(live.absolutePath)
         coEvery { tracker.claim(any(), any()) } returns StateClaim.Mine
         coEvery { tracker.recordOf(any(), any()) } returns null
-        coEvery { manager.getStatesForCore(GAME, RETROARCH, null, CORE) } answers { cached.toList() }
+        coEvery { manager.getStatesForCore(SaveVersionKeys.mainOf(GAME), RETROARCH, null, CORE) } answers { cached.toList() }
         every { manager.getCacheFile(any()) } answers { File(cache, firstArg<StateCacheEntity>().cachePath) }
         coEvery { manager.runningCore(GAME, RETROARCH) } returns CORE
         coEvery { manager.calculateLiveStateHash(any()) } answers { File(firstArg<String>()).takeIf { it.isFile }?.readText() }

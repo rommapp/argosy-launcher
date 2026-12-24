@@ -2,6 +2,8 @@ package com.nendo.argosy.data.sync.snapshot
 
 import android.content.Context
 import com.nendo.argosy.data.sync.SaveBytes
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -19,7 +21,7 @@ import javax.inject.Singleton
  */
 data class HeldSnapshot(
     val ownerUserId: Long,
-    val gameId: Long,
+    val version: SaveVersion,
     val rommId: Long,
     val romPath: String?,
     val emulatorId: String,
@@ -29,11 +31,14 @@ data class HeldSnapshot(
     val isHardcore: Boolean,
     val save: SnapshotUnit?,
     val states: List<StatePart>
-)
+) {
+    val gameId: Long get() = version.gameId
+}
 
 /**
- * Held snapshots on disk, the latest one per account and game. One over [LARGE_BYTES] expires
- * [LARGE_LIFETIME] after it was kept; the rest stay until [release].
+ * Held snapshots on disk, the latest one per account and version of a game. A folder named by the
+ * game alone holds its main file's. One over [LARGE_BYTES] expires [LARGE_LIFETIME] after it was
+ * kept; the rest stay until [release].
  */
 @Singleton
 class HeldSnapshotStore @Inject constructor(@ApplicationContext private val context: Context) {
@@ -44,7 +49,7 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
      */
     @Synchronized
     fun keep(held: HeldSnapshot, now: Instant = Instant.now()): Boolean {
-        val target = dirOf(held.ownerUserId, held.gameId)
+        val target = dirFor(held)
         val staging = File(target.parentFile, "${target.name}$STAGING_SUFFIX")
         staging.deleteRecursively()
         val isKept = runCatching {
@@ -63,24 +68,30 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
         return isKept
     }
 
+    /**
+     * What is held for each version of [gameId].
+     */
     @Synchronized
-    fun get(ownerUserId: Long, gameId: Long): HeldSnapshot? = read(dirOf(ownerUserId, gameId))
+    fun heldOf(ownerUserId: Long, gameId: Long): List<HeldSnapshot> = dirsOf(ownerUserId, gameId).mapNotNull(::read)
 
     @Synchronized
     fun gamesOf(ownerUserId: Long): List<Long> =
-        ownerDir(ownerUserId).listFiles().orEmpty().mapNotNull { it.name.toLongOrNull() }.sorted()
+        ownerDir(ownerUserId).listFiles().orEmpty().mapNotNull { SaveVersion.ofStorageName(it.name)?.gameId }.distinct().sorted()
 
     /**
-     * Drops [synced], unless a newer one was kept for the game in the meantime.
+     * Drops [synced], unless a newer one was kept for that version in the meantime.
      */
     @Synchronized
     fun release(synced: HeldSnapshot) {
-        val dir = dirOf(synced.ownerUserId, synced.gameId)
-        if (read(dir)?.contents == synced.contents) dir.deleteRecursively()
+        dirsOf(synced.ownerUserId, synced.gameId)
+            .filter { read(it)?.contents == synced.contents }
+            .forEach { it.deleteRecursively() }
     }
 
     private val HeldSnapshot.contents: List<Any?>
-        get() = listOf(channelName, parentSnapshotId, save?.contentHash, states.map { Triple(it.core, it.slot, it.hash) })
+        get() = listOf(
+            version, channelName, parentSnapshotId, save?.contentHash, states.map { Triple(it.core, it.slot, it.hash) }
+        )
 
     @Synchronized
     fun removeExpired(now: Instant = Instant.now()) {
@@ -102,7 +113,16 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
 
     private fun ownerDir(ownerUserId: Long): File = File(root, "${AppPaths.ownerCacheSegment(ownerUserId)}$HELD_DIR")
 
-    private fun dirOf(ownerUserId: Long, gameId: Long): File = File(ownerDir(ownerUserId), gameId.toString())
+    private fun dirsOf(ownerUserId: Long, gameId: Long): List<File> =
+        ownerDir(ownerUserId).listFiles().orEmpty()
+            .filter { SaveVersion.ofStorageName(it.name)?.gameId == gameId }
+            .sortedBy { it.name }
+
+    private fun dirFor(held: HeldSnapshot): File {
+        val gameDir = File(ownerDir(held.ownerUserId), SaveVersionKeys.mainOf(held.gameId).storageName)
+        val isSameRom = held.romPath != null && read(gameDir)?.romPath == held.romPath
+        return if (isSameRom) gameDir else File(ownerDir(held.ownerUserId), held.version.storageName)
+    }
 
     private fun stateFile(index: Int) = "state-$index"
 
@@ -115,6 +135,7 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
         put(KEPT_AT, now.toEpochMilli())
         put("owner", held.ownerUserId)
         put("game", held.gameId)
+        put("rom_file", held.version.romFileId)
         put("romm_id", held.rommId)
         putOpt("rom_path", held.romPath)
         put("emulator", held.emulatorId)
@@ -147,7 +168,9 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
         return runCatching {
             HeldSnapshot(
                 ownerUserId = manifest.getLong("owner"),
-                gameId = manifest.getLong("game"),
+                version = SaveVersionKeys.ofRecord(
+                    manifest.getLong("game"), manifest.optLong("rom_file", SaveVersionKeys.MAIN_FILE)
+                ),
                 rommId = manifest.getLong("romm_id"),
                 romPath = manifest.textOrNull("rom_path"),
                 emulatorId = manifest.getString("emulator"),

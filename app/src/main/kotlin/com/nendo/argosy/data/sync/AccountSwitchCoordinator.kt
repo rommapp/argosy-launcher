@@ -306,10 +306,6 @@ class AccountSwitchCoordinator @Inject constructor(
             .distinctBy { it.id }
     }
 
-    /**
-     * Every slot the incoming account should end up owning: the ones just torn down, anything a
-     * previous attempt left mid-placement, and every game they hold a cache row for.
-     */
     private suspend fun collectIncoming(toUserId: Long): List<AccountSwitchArtifact> {
         val fromRows = saveOwnershipDao.getInTransition()
             .filter {
@@ -318,13 +314,13 @@ class AccountSwitchCoordinator @Inject constructor(
             }
             .mapNotNull { artifactService.artifactFor(it) }
 
-        val covered = fromRows.map { it.gameId }.toSet()
+        val covered = fromRows.map { it.version }.toSet()
         val fromCache = saveCacheDao.getGameIdsForOwner(toUserId)
-            .filter { it !in covered }
-            .mapNotNull { gameId ->
-                val cache = saveCacheDao.getPlaceableForOwner(gameId, toUserId) ?: return@mapNotNull null
+            .mapNotNull { saveCacheDao.getPlaceableForOwner(it, SaveVersionKeys.MAIN_FILE, toUserId) }
+            .filter { SaveVersionKeys.ofRecord(it.gameId, it.romFileId) !in covered }
+            .map { cache ->
                 AccountSwitchArtifact(
-                    gameId = gameId,
+                    version = SaveVersionKeys.ofRecord(cache.gameId, cache.romFileId),
                     emulatorId = cache.emulatorId,
                     channelName = cache.channelName,
                     ownershipId = null,

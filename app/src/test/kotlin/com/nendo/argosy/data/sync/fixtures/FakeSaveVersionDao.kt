@@ -2,9 +2,10 @@ package com.nendo.argosy.data.sync.fixtures
 
 import com.nendo.argosy.data.local.dao.MainRomFile
 import com.nendo.argosy.data.local.dao.SaveVersionDao
+import com.nendo.argosy.data.local.entity.GameFileEntity
 
 /**
- * One game's main file. [filled] lists the tables whose waiting records were handed a file.
+ * One game's main file. [filled] lists the tables whose records were moved, and to which file.
  */
 class FakeSaveVersionDao(
     var localPath: String? = null,
@@ -12,6 +13,8 @@ class FakeSaveVersionDao(
     var recorded: MainRomFile? = null
 ) : SaveVersionDao {
     val filled = mutableListOf<Pair<String, Long>>()
+    val movedFrom = mutableSetOf<Long>()
+    var fileRows: List<GameFileEntity> = emptyList()
 
     override suspend fun mainFileOf(gameId: Long): Long = mainFile
 
@@ -24,17 +27,30 @@ class FakeSaveVersionDao(
         mainFile = romFileId
     }
 
-    override suspend fun fillSaveCache(gameId: Long, romFileId: Long) = fill("save_cache", romFileId)
-    override suspend fun fillSaveSync(gameId: Long, romFileId: Long) = fill("save_sync", romFileId)
-    override suspend fun fillSaveChannels(gameId: Long, romFileId: Long) = fill("save_channels", romFileId)
-    override suspend fun fillSnapshotChannels(gameId: Long, romFileId: Long) = fill("snapshot_channels", romFileId)
-    override suspend fun fillSaveOwnership(gameId: Long, romFileId: Long) = fill("save_ownership", romFileId)
-    override suspend fun fillStateCache(gameId: Long, romFileId: Long) = fill("state_cache", romFileId)
-    override suspend fun fillStateOwnership(gameId: Long, romFileId: Long) = fill("state_ownership", romFileId)
-    override suspend fun fillPendingSyncQueue(gameId: Long, romFileId: Long) = fill("pending_sync_queue", romFileId)
-    override suspend fun fillPendingConflicts(gameId: Long, romFileId: Long) = fill("pending_conflicts", romFileId)
+    override suspend fun filesWithoutListedId(
+        gameId: Long,
+        romId: Long,
+        listedIds: List<Long>,
+        isComplete: Boolean
+    ): List<GameFileEntity> =
+        fileRows.filter { it.rommFileId == null || (isComplete && it.rommFileId !in listedIds) }
 
-    private fun fill(table: String, romFileId: Long) {
-        filled += table to romFileId
+    override suspend fun setRommFileId(fileRowId: Long, rommFileId: Long) {
+        fileRows = fileRows.map { if (it.id == fileRowId) it.copy(rommFileId = rommFileId) else it }
+    }
+
+    override suspend fun moveSaveCache(gameId: Long, from: Long, to: Long) = move("save_cache", from, to)
+    override suspend fun moveSaveSync(gameId: Long, from: Long, to: Long) = move("save_sync", from, to)
+    override suspend fun moveSaveChannels(gameId: Long, from: Long, to: Long) = move("save_channels", from, to)
+    override suspend fun moveSnapshotChannels(gameId: Long, from: Long, to: Long) = move("snapshot_channels", from, to)
+    override suspend fun moveSaveOwnership(gameId: Long, from: Long, to: Long) = move("save_ownership", from, to)
+    override suspend fun moveStateCache(gameId: Long, from: Long, to: Long) = move("state_cache", from, to)
+    override suspend fun moveStateOwnership(gameId: Long, from: Long, to: Long) = move("state_ownership", from, to)
+    override suspend fun movePendingSyncQueue(gameId: Long, from: Long, to: Long) = move("pending_sync_queue", from, to)
+    override suspend fun movePendingConflicts(gameId: Long, from: Long, to: Long) = move("pending_conflicts", from, to)
+
+    private fun move(table: String, from: Long, to: Long) {
+        filled += table to to
+        movedFrom += from
     }
 }

@@ -83,7 +83,8 @@ class StuckUploadRepair @Inject constructor(
             return true
         }
         val channelKey = SaveSyncApiClient.syncKeyOf(record.channelName)
-        val isActive = SaveSyncApiClient.syncKeyOf(activeSaveRepository.getActiveChannel(game.id)) == channelKey
+        val isActive = record.romFileId == SaveVersionKeys.ofMainFile(game) &&
+            SaveSyncApiClient.syncKeyOf(activeSaveRepository.getActiveChannel(game.id)) == channelKey
         return if (isActive && readsDisk) {
             syncDisk(record, game, ownerUserId)
         } else {
@@ -93,13 +94,15 @@ class StuckUploadRepair @Inject constructor(
 
     private suspend fun settleSentCache(record: SaveSyncEntity, channelKey: String, ownerUserId: Long?): Boolean {
         val newest = saveCacheDao.getNewestIdInChannelForOwner(
-            record.gameId, ownerUserId, SaveSyncApiClient.namedChannelOrNull(record.channelName)
+            record.gameId, record.romFileId, ownerUserId, SaveSyncApiClient.namedChannelOrNull(record.channelName)
         )?.let { saveCacheDao.getById(it) }
         if (newest == null || (newest.rommSaveId == null && newest.lastSyncedAt == null)) {
             Logger.info(TAG, "[SaveSync] REPAIR gameId=${record.gameId} channel=$channelKey | newest cached save ${newest?.id} never reached the server, left waiting")
             return false
         }
-        saveSyncDao.markInStep(record.gameId, record.emulatorId, channelKey, ownerUserId, syncedAt = null)
+        saveSyncDao.markInStep(
+            record.gameId, record.romFileId, record.emulatorId, channelKey, ownerUserId, syncedAt = null
+        )
         Logger.info(TAG, "[SaveSync] REPAIR gameId=${record.gameId} channel=$channelKey | cached save ${newest.id} already reached the server, settled")
         return true
     }
@@ -154,7 +157,7 @@ class StuckUploadRepair @Inject constructor(
     private suspend fun isAlreadyAsked(record: SaveSyncEntity, ownerUserId: Long?): Boolean {
         val channelKey = SaveSyncApiClient.syncKeyOf(record.channelName)
         val savedAt = record.localUpdatedAt
-        return pendingConflictDao.getByGame(record.gameId, PendingConflictEntity.ownerScope(ownerUserId))
+        return pendingConflictDao.getByGame(record.gameId, record.romFileId, PendingConflictEntity.ownerScope(ownerUserId))
             .filter { SaveSyncApiClient.syncKeyOf(it.slot) == channelKey }
             .any { !it.dismissed || savedAt == null || !it.discoveredAt.isBefore(savedAt) }
     }

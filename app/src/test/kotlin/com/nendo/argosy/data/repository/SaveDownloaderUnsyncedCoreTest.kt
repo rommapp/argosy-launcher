@@ -82,7 +82,7 @@ class SaveDownloaderUnsyncedCoreTest {
             platformSlug = "nds"
         )
         coEvery { gameDao.getById(gameId) } returns game
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, any(), any()) } returns SaveSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, any(), any()) } returns SaveSyncEntity(
             gameId = gameId,
             rommId = 100L,
             emulatorId = emulatorId,

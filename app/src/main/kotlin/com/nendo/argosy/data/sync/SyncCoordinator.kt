@@ -215,7 +215,7 @@ class SyncCoordinator @Inject constructor(
         val emu = emulatorId ?: return fallback
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val existing = saveSyncDao.getByGameEmulatorAndChannel(
-            game.id, emu, SaveSyncApiClient.syncKeyOf(slot), ownerUserId
+            game.id, SaveVersionKeys.MAIN_FILE, emu, SaveSyncApiClient.syncKeyOf(slot), ownerUserId
         )
         return resolveLocalTimeFromEntity(existing, liveSavePath.currentLocalSavePath(existing, game), fallback)
     }
@@ -755,8 +755,8 @@ class SyncCoordinator @Inject constructor(
 
     private suspend fun clearChainDirtyFlags(cache: SaveCacheEntity) {
         val channel = cache.channelName
-        if (channel == null) saveCacheDao.clearDirtyFlagForNoChannel(cache.gameId, cache.ownerUserId)
-        else saveCacheDao.clearDirtyFlagForChannel(cache.gameId, cache.ownerUserId, channel, excludeId = -1)
+        if (channel == null) saveCacheDao.clearDirtyFlagForNoChannel(cache.gameId, cache.romFileId, cache.ownerUserId)
+        else saveCacheDao.clearDirtyFlagForChannel(cache.gameId, cache.romFileId, cache.ownerUserId, channel, excludeId = -1)
     }
 
     /**
@@ -834,10 +834,10 @@ class SyncCoordinator @Inject constructor(
         }
 
         var synced = 0
-        val conflictedChains = mutableSetOf<Triple<Long, Long?, String?>>()
+        val conflictedChains = mutableSetOf<Triple<SaveVersion, Long?, String?>>()
 
         for (cache in channelCaches) {
-            val chain = Triple(cache.gameId, cache.ownerUserId, cache.channelName)
+            val chain = Triple(SaveVersionKeys.ofRecord(cache.gameId, cache.romFileId), cache.ownerUserId, cache.channelName)
             if (chain in conflictedChains) continue
             val game = gameDao.getById(cache.gameId)
             val rommId = game?.rommId
@@ -998,7 +998,7 @@ class SyncCoordinator @Inject constructor(
             val resolution = resolutions[cache.gameId]
 
             if (resolution == ConflictResolution.SKIP) {
-                saveCacheDao.clearAllDirtyFlags(cache.gameId, cache.ownerUserId)
+                saveCacheDao.clearAllDirtyFlags(cache.gameId, cache.romFileId, cache.ownerUserId)
                 Logger.debug(TAG, "processDirtySaveCaches: Skipped gameId=${cache.gameId}, cleared dirty flags")
                 continue
             }
@@ -1111,7 +1111,7 @@ class SyncCoordinator @Inject constructor(
         val payload = SaveStatePayload(stateCacheId, emulatorId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
-                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                gameId = gameId, romFileId = SaveVersionKeys.MAIN_FILE,
                 rommId = rommId,
                 syncType = SyncType.SAVE_STATE,
                 priority = SyncPriority.SAVE_STATE,
@@ -1124,10 +1124,10 @@ class SyncCoordinator @Inject constructor(
     suspend fun queuePropertyChange(gameId: Long, rommId: Long, syncType: SyncType, intValue: Int? = null, stringValue: String? = null) {
         val payload = PropertyPayload(intValue, stringValue)
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        pendingSyncQueueDao.deleteByGameAndType(gameId, syncType, ownerUserId)
+        pendingSyncQueueDao.deleteForEveryVersion(gameId, syncType, ownerUserId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
-                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                gameId = gameId, romFileId = SaveVersionKeys.MAIN_FILE,
                 rommId = rommId,
                 syncType = syncType,
                 priority = SyncPriority.PROPERTY,

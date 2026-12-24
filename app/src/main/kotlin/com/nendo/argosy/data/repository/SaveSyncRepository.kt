@@ -12,6 +12,7 @@ import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.NegotiateInventory
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.strategy.NegotiatorSaveSyncStrategy
 import com.nendo.argosy.data.sync.strategy.ReconcileAction
@@ -273,11 +274,11 @@ class SaveSyncRepository @Inject constructor(
         entityManager.getSyncStatus(gameId, emulatorId)
 
     suspend fun getSaveRowsForGame(gameId: Long): List<SaveSyncEntity> = withContext(Dispatchers.IO) {
-        saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
+        saveSyncDao.getByGame(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId())
     }
 
     suspend fun observeSaveRowsForGame(gameId: Long): Flow<List<SaveSyncEntity>> =
-        saveSyncDao.observeByGame(gameId, syncPreferencesRepository.getRommUserId()).distinctUntilChanged()
+        saveSyncDao.observeByGame(gameId, SaveVersionKeys.MAIN_FILE, syncPreferencesRepository.getRommUserId()).distinctUntilChanged()
 
     suspend fun checkForAllServerUpdates(): List<SaveSyncEntity> =
         apiClient.checkForAllServerUpdates()
@@ -460,7 +461,7 @@ class SaveSyncRepository @Inject constructor(
         }
 
         val existing = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId,
+            gameId, SaveVersionKeys.MAIN_FILE,
             emulatorId,
             effectiveChannel,
             ownerUserId
@@ -511,7 +512,7 @@ class SaveSyncRepository @Inject constructor(
             .filter { save -> save.slot != null && SaveSyncApiClient.equalsNormalized(save.slot, effectiveChannel) }
             .maxByOrNull { SaveSyncApiClient.parseTimestamp(it.updatedAt) }
         val localDirty = SaveSlotClassifier.storedChannelsFor(effectiveChannel)
-            .any { stored -> saveCacheDao.hasNeedingRemoteSync(gameId, ownerUserId, stored) }
+            .any { stored -> saveCacheDao.hasNeedingRemoteSync(gameId, SaveVersionKeys.MAIN_FILE, ownerUserId, stored) }
 
         if (active == null) {
             val decision = if (localDirty) PreLaunchSyncResult.LocalIsNewer else PreLaunchSyncResult.NoServerSave

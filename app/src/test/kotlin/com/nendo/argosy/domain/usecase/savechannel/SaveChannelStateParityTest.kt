@@ -10,6 +10,7 @@ import com.nendo.argosy.domain.usecase.save.RestoreCachedSaveUseCase
 import com.nendo.argosy.domain.usecase.state.RestoreCachedStatesUseCase
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.squareup.moshi.Moshi
 import io.mockk.Runs
@@ -107,7 +108,7 @@ class SaveChannelStateParityTest {
         useCase(GAME_ID, "old", "new")
 
         coVerify { saveCacheManager.renameChannel(GAME_ID, "old", "new") }
-        coVerify { stateCacheManager.moveStatesToChannel(GAME_ID, "old", "new") }
+        coVerify { stateCacheManager.moveStatesToChannel(SaveVersionKeys.mainOf(GAME_ID), "old", "new") }
         coVerify { activeSaveRepository.activateChannel(GAME_ID, "new") }
     }
 
@@ -156,7 +157,7 @@ class SaveChannelStateParityTest {
             saveRows.add(copy)
             copy.id
         }
-        coEvery { stateCacheManager.moveStatesToChannel(GAME_ID, any(), any()) } answers {
+        coEvery { stateCacheManager.moveStatesToChannel(SaveVersionKeys.mainOf(GAME_ID), any(), any()) } answers {
             val target = thirdArg<String>()
             val moved = stateRows.map { it.copy(channelName = target) }
             stateRows.clear()
@@ -192,7 +193,7 @@ class SaveChannelStateParityTest {
         stubContext()
         coEvery { activeSaveRepository.getActiveChannel(GAME_ID) } returns "doomed"
         coEvery { getUnifiedSaves(GAME_ID, true, any()) } returns emptyList()
-        coEvery { stateCacheManager.getStatesForChannel(GAME_ID, "doomed") } returns listOf(
+        coEvery { stateCacheManager.getStatesForChannel(SaveVersionKeys.mainOf(GAME_ID), "doomed") } returns listOf(
             StateCacheEntity(
                 id = 5L,
                 gameId = GAME_ID,
@@ -232,7 +233,7 @@ class SaveChannelStateParityTest {
 
         useCase(GAME_ID, "old", "new")
 
-        coVerify { stateCacheManager.moveStatesToChannel(GAME_ID, "old", "new") }
+        coVerify { stateCacheManager.moveStatesToChannel(SaveVersionKeys.mainOf(GAME_ID), "old", "new") }
     }
 
     @Test
@@ -240,7 +241,7 @@ class SaveChannelStateParityTest {
         stubContext(supportsStates = false)
         coEvery { activeSaveRepository.getActiveChannel(GAME_ID) } returns null
         coEvery { getUnifiedSaves(GAME_ID, true, any()) } returns emptyList()
-        coEvery { stateCacheManager.getStatesForChannel(GAME_ID, "doomed") } returns listOf(
+        coEvery { stateCacheManager.getStatesForChannel(SaveVersionKeys.mainOf(GAME_ID), "doomed") } returns listOf(
             StateCacheEntity(
                 id = 5L,
                 gameId = GAME_ID,

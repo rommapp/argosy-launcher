@@ -2958,7 +2958,7 @@ open class LibretroActivity : ComponentActivity() {
             if (coreDestroyed) return@launch
             val frame = runCatching { retroView.captureRawFrame() }.getOrNull() ?: return@launch
             withContext(Dispatchers.IO) {
-                saveScreenshotCapture.store(game, frame)
+                saveScreenshotCapture.store(saveVersionKeys.versionOfSession(game, variantFileId.takeIf { it >= 0 }), frame)
                 frame.recycle()
             }
         }

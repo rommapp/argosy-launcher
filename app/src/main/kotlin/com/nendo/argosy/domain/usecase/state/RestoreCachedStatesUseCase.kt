@@ -20,6 +20,7 @@ import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.LiveStateSlot
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import java.io.File
@@ -106,7 +107,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
             romFile.nameWithoutExtension
         }
         val serials = stateSerialResolver.serialsFor(gameId, emulatorId)
-        stateCacheManager.detachForeignSerialStates(gameId, serials)
+        stateCacheManager.detachForeignSerialStates(SaveVersionKeys.mainOf(gameId), serials)
 
         val targetDir = liveStateFolders.folderFor(game, config, emulatorId, emulatorPackage, core)
         if (targetDir == null) {
@@ -137,7 +138,9 @@ class RestoreCachedStatesUseCase @Inject constructor(
         val core: String,
         val channelName: String?,
         val targetDir: File
-    )
+    ) {
+        val version = SaveVersionKeys.mainOf(game.id)
+    }
 
     private class Placement(val state: StateCacheEntity, val cacheFile: File, val target: File)
 
@@ -147,7 +150,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
         keepsRemovedAutoState: Boolean
     ): List<Placement> {
         val runningCore = stateCacheManager.runningCore(run.game.id, run.emulatorId)
-        return stateCacheManager.getStatesForCore(run.game.id, run.emulatorId, run.channelName, run.core)
+        return stateCacheManager.getStatesForCore(run.version, run.emulatorId, run.channelName, run.core)
             .filterNot { skipAutoState && it.slotNumber == AUTO_SLOT }
             .mapNotNull { state ->
                 val cacheFile = stateCacheManager.getCacheFile(state)
@@ -214,7 +217,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
     private suspend fun archivedFor(ownerUserId: Long, run: Run, file: File): Boolean {
         val slotNumber = run.config.slotPattern.parseSlotNumber(file.name, run.nameKey) ?: return false
         return stateCacheManager.cacheState(
-            gameId = run.game.id,
+            version = run.version,
             platformSlug = run.game.platformSlug,
             emulatorId = run.emulatorId,
             slotNumber = slotNumber,

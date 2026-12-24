@@ -34,6 +34,7 @@ class SnapshotFileResolver @Inject constructor(
         val rom = runCatchingCancellable { api.getRom(rommId) }.getOrNull()?.body() ?: return null
         val files = rom.files.orEmpty()
         if (files.isEmpty()) return null
+        saveVersionKeys.adoptListedFiles(game.id, rommId, files.associate { it.id to it.fileName }, isComplete = true)
         val local = game.localPath?.let(::File)
         files.firstOrNull { it.fileName == local?.name }?.let { return certain(game, it) }
 

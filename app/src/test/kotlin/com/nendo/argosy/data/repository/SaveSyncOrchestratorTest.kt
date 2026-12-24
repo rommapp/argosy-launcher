@@ -133,11 +133,11 @@ class SaveSyncOrchestratorTest {
         coEvery { syncPreferencesRepository.getRommUserId() } returns 3L
         every { saveHandlerRegistry.sigil.unitsEnabled() } returns false
         orchestrator.markUploadPending(1L, "eden", null)
-        coVerify(exactly = 0) { saveSyncDao.markUploadPending(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncDao.markUploadPending(any(), any(), any(), any(), any()) }
 
         every { saveHandlerRegistry.sigil.unitsEnabled() } returns true
         orchestrator.markUploadPending(1L, "eden", null)
-        coVerify(exactly = 1) { saveSyncDao.markUploadPending(1L, "eden", "autosave", 3L) }
+        coVerify(exactly = 1) { saveSyncDao.markUploadPending(1L, 0L, "eden", "autosave", 3L) }
     }
 
     @Test
@@ -150,8 +150,8 @@ class SaveSyncOrchestratorTest {
             savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Found(saveFile.path)
         coEvery { saveOwnershipTracker.claim(any(), any()) } returns SaveClaim.Unowned
-        coEvery { saveCacheDao.getMostRecent(any(), any()) } returns null
-        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getMostRecent(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any(), any()) } returns null
         val writeStarted = CompletableDeferred<Unit>()
         var writeFinished = false
         coEvery {
@@ -185,8 +185,8 @@ class SaveSyncOrchestratorTest {
             every { savePathResolver.newestWriteTime(save) } returns 2_000L
         }
         coEvery { saveOwnershipTracker.claim(any(), any()) } returns SaveClaim.Unowned
-        coEvery { saveCacheDao.getMostRecent(any(), any()) } returns null
-        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getMostRecent(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any(), any()) } returns null
         coEvery {
             saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveCacheManager.CacheResult.Created(0L)
@@ -218,10 +218,10 @@ class SaveSyncOrchestratorTest {
     fun `a save in a shared folder is cached again only when it was written since and is a new version`() = runTest {
         val game = gamesSharingFolder("violet.sav", "heart and soul.sav").first()
         val latest = mockk<com.nendo.argosy.data.local.entity.SaveCacheEntity>(relaxed = true)
-        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any()) } returns latest
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
-        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(any(), any(), any(), any()) } returns latest
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any(), any()) } returns null
         coEvery { saveHandlerRegistry.sigil.collectHashes(any(), any(), any()) } returns
             com.nendo.argosy.data.sync.platform.SigilCollect.Found(null, 1L, "violet.sav", "new", "new-identity")
         suspend fun refresh() = orchestrator.refreshCacheFromSystem(game, "pokedaisy", null, 3L)
@@ -229,17 +229,17 @@ class SaveSyncOrchestratorTest {
         every { latest.cachedAt } returns java.time.Instant.ofEpochMilli(1_000L)
         assertEquals(SaveSyncOrchestrator.RefreshOutcome.Dirtied, refresh())
 
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), "new") } returns listOf(latest)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), "new") } returns listOf(latest)
         assertEquals(SaveSyncOrchestrator.RefreshOutcome.Unchanged, refresh())
 
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), "new") } returns emptyList()
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), "new") } returns emptyList()
         every { latest.cachedAt } returns java.time.Instant.ofEpochMilli(3_000L)
         assertEquals(SaveSyncOrchestrator.RefreshOutcome.Unchanged, refresh())
 
         every { savePathResolver.newestWriteTime(any()) } returns null
         assertEquals(SaveSyncOrchestrator.RefreshOutcome.Dirtied, refresh())
 
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), "new") } returns listOf(latest)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), "new") } returns listOf(latest)
         assertEquals(SaveSyncOrchestrator.RefreshOutcome.Unchanged, refresh())
     }
 
@@ -250,9 +250,9 @@ class SaveSyncOrchestratorTest {
         val row = mockk<com.nendo.argosy.data.local.entity.SaveSyncEntity>(relaxed = true)
         every { row.lastSyncedAt } returns java.time.Instant.ofEpochMilli(1_000L)
         every { row.localContentHash } returns "synced"
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns row
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
-        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns row
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any(), any()) } returns null
         coEvery { gameDao.getDownloadedRommGameIds() } returns listOf(game.id)
         coEvery { gameDao.getByIds(any()) } returns listOf(game)
         coEvery { mockApiClient.resolveEmulatorForGame(any()) } returns "pokedaisy"
@@ -352,14 +352,14 @@ class SaveSyncOrchestratorTest {
         coEvery { mockApiClient.downloadSave(any(), any(), any(), any(), any(), any()) } returns SaveSyncResult.Success(noOp = true)
 
         coEvery { activeSaveRepository.getActiveChannel(1L) } returns slot
-        coEvery { saveCacheDao.getMostRecentInChannel(1L, any(), slot) } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(1L, 0L, any(), slot) } returns null
         orchestrator.downloadPendingServerSaves()
         coEvery { activeSaveRepository.getActiveChannel(1L) } returns "autosave"
-        coEvery { saveCacheDao.getMostRecentInChannel(1L, any(), slot) } returns mockk(relaxed = true)
+        coEvery { saveCacheDao.getMostRecentInChannel(1L, 0L, any(), slot) } returns mockk(relaxed = true)
         orchestrator.downloadPendingServerSaves()
         coVerify(exactly = 0) { saveSyncDao.deleteById(any()) }
 
-        coEvery { saveCacheDao.getMostRecentInChannel(1L, any(), slot) } returns null
+        coEvery { saveCacheDao.getMostRecentInChannel(1L, 0L, any(), slot) } returns null
         orchestrator.downloadPendingServerSaves()
         coVerify(exactly = 1) { saveSyncDao.deleteById(7L) }
     }

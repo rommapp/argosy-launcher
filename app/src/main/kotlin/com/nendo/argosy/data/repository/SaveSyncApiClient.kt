@@ -144,9 +144,9 @@ class SaveSyncApiClient @Inject constructor(
             val game = gameDao.getById(gameId) ?: continue
             val localEmulator = resolveEmulatorForGame(game) ?: continue
 
-            val rows = saveSyncDao.getByGame(gameId, ownerUserId)
-            val liveChannels = rows.filter { it.emulatorId == localEmulator }.map { it.channelName }.toSet()
-            rows.filter { it.emulatorId != localEmulator && it.channelName in liveChannels }
+            val rows = saveSyncDao.getForEveryVersion(gameId, ownerUserId)
+            val liveChannels = rows.filter { it.emulatorId == localEmulator }.map { it.romFileId to it.channelName }.toSet()
+            rows.filter { it.emulatorId != localEmulator && it.romFileId to it.channelName in liveChannels }
                 .forEach { stale ->
                     Logger.debug(TAG, "[SaveSync] REKEY gameId=$gameId | dropping stale row for emulatorId=${stale.emulatorId} channel=${stale.channelName}, a row already exists for $localEmulator")
                     saveSyncDao.deleteById(stale.id)
@@ -238,7 +238,7 @@ class SaveSyncApiClient @Inject constructor(
     private suspend fun adoptServerHashes(gameId: Long, serverSaves: List<RomMSave>, ownerUserId: Long?) {
         if (serverSaves.isEmpty() || !capabilities.trustsServerHash) return
         val hashByServerId = serverSaves.associate { it.id to it.contentHash }
-        saveSyncDao.getByGame(gameId, ownerUserId).forEach { row ->
+        saveSyncDao.getForEveryVersion(gameId, ownerUserId).forEach { row ->
             val hash = row.rommSaveId?.let { hashByServerId[it] } ?: return@forEach
             if (row.lastUploadedHash != hash) {
                 saveSyncDao.updateLastUploadedHash(row.id, hash)
@@ -280,7 +280,7 @@ class SaveSyncApiClient @Inject constructor(
 
             if (channelName == null) continue
 
-            val existing = saveSyncDao.getByGameEmulatorAndChannel(game.id, emulatorId, syncKeyOf(channelName), ownerUserId)
+            val existing = saveSyncDao.getByGameEmulatorAndChannel(game.id, SaveVersionKeys.MAIN_FILE, emulatorId, syncKeyOf(channelName), ownerUserId)
 
             val serverTime = parseTimestamp(serverSave.updatedAt)
 
@@ -291,7 +291,7 @@ class SaveSyncApiClient @Inject constructor(
                     ?.maxByOrNull { it.lastSyncedAt ?: "" }
                 val entity = SaveSyncEntity(
                     id = existing?.id ?: 0,
-                    gameId = game.id, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(game),
+                    gameId = game.id, romFileId = existing?.romFileId ?: SaveVersionKeys.MAIN_FILE,
                     rommId = game.rommId!!,
                     emulatorId = emulatorId,
                     channelName = syncKeyOf(channelName),

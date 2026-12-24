@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -94,11 +95,11 @@ class StateCacheManagerLocalHistoryTest {
     fun `a local game's states are never trimmed to the cache limit`() = runTest {
         libraryGame(rommId = null)
         every { preferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
-        coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, null) } returns 20
+        coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, 0L, null) } returns 20
 
-        manager.pruneOldCaches(GAME_ID, null)
+        manager.pruneOldCaches(SaveVersionKeys.mainOf(GAME_ID), null)
 
-        coVerify(exactly = 0) { stateCacheDao.getOldestUnlockedForOwner(any(), any(), any()) }
+        coVerify(exactly = 0) { stateCacheDao.getOldestUnlockedForOwner(any(), any(), any(), any()) }
         coVerify(exactly = 0) { stateCacheDao.deleteByIds(any()) }
     }
 
@@ -106,13 +107,25 @@ class StateCacheManagerLocalHistoryTest {
     fun `a server-backed game's states are trimmed to the cache limit as before`() = runTest {
         libraryGame(rommId = 40L)
         every { preferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
-        coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, 3L) } returns 7
-        coEvery { stateCacheDao.countLockedByGameAndOwner(GAME_ID, 3L) } returns 0
-        coEvery { stateCacheDao.getOldestUnlockedForOwner(GAME_ID, 3L, 4) } returns listOf(state)
+        coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, 0L, 3L) } returns 7
+        coEvery { stateCacheDao.countLockedByGameAndOwner(GAME_ID, 0L, 3L) } returns 0
+        coEvery { stateCacheDao.getOldestUnlockedForOwner(GAME_ID, 0L, 3L, 4) } returns listOf(state)
 
-        manager.pruneOldCaches(GAME_ID, 3L)
+        manager.pruneOldCaches(SaveVersionKeys.mainOf(GAME_ID), 3L)
 
         coVerify(exactly = 1) { stateCacheDao.deleteByIds(listOf(STATE_ID)) }
+    }
+
+    @Test
+    fun `a version is trimmed by its own count, not the main file's`() = runTest {
+        libraryGame(rommId = 40L)
+        every { preferencesRepository.preferences } returns flowOf(SyncPreferences(saveCacheLimit = 1))
+        coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, 0L, 3L) } returns 7
+        coEvery { stateCacheDao.countByGameAndOwner(GAME_ID, 62L, 3L) } returns 1
+
+        manager.pruneOldCaches(SaveVersionKeys.ofRecord(GAME_ID, 62L), 3L)
+
+        coVerify(exactly = 0) { stateCacheDao.deleteByIds(any()) }
     }
 
     private companion object {

@@ -88,7 +88,7 @@ class HeldSnapshotPushTest {
         every { apiClient.getDeviceId() } returns "device"
         coEvery { gameDao.getById(GAME) } returns game
         coEvery { prefs.getRommUserId() } returns OWNER
-        coEvery { prefs.tooLargeSaveHash(GAME) } returns null
+        coEvery { prefs.tooLargeSaveHash(SaveVersionKeys.mainOf(GAME)) } returns null
         coEvery { sigil.collect(GAME, EMULATOR, any()) } returns local
         coEvery { sigil.collectHashes(GAME, EMULATOR, any()) } returns sigilHashes(local)
         coEvery { coreResolver.resolveCoreId(any(), any(), any()) } returns "snes9x"
@@ -246,6 +246,18 @@ class HeldSnapshotPushTest {
         assertNull(engine.collectHeld(game, EMULATOR, null, isHardcore = false))
     }
 
+    @Test
+    fun `offline the main file's record answers, and none of several does while the main file is not known`() = runBlocking {
+        coEvery { channelDao.getForEveryFile(OWNER, GAME, "default") } returns
+            listOf(channelRow(FILE + 1, 44, "theirs"), channelRow(FILE, 41, "older"))
+
+        val known = engine.collectHeld(game.copy(mainRomFileId = FILE), EMULATOR, null, isHardcore = false)
+        val unknown = engine.collectHeld(game, EMULATOR, null, isHardcore = false)
+
+        assertEquals(41L, known!!.parentSnapshotId)
+        assertNull(unknown!!.parentSnapshotId)
+    }
+
     private suspend fun deleteWith(vararg live: Pair<String, Int>): HeldSnapshot {
         live.forEach { (slot, size) ->
             File(states, "Zelda (USA).state${if (slot == "auto") ".auto" else slot}").writeBytes(ByteArray(size))
@@ -253,14 +265,18 @@ class HeldSnapshotPushTest {
         assertTrue(store.keep(engine.collectHeld(game, EMULATOR, null, isHardcore = false)!!))
         states.listFiles()!!.forEach { it.delete() }
         coEvery { gameDao.getById(GAME) } returns game.copy(localPath = null)
-        return store.get(OWNER, GAME)!!
+        return store.heldOf(OWNER, GAME).single()
     }
 
     private fun deviceHolds(id: Long, save: String) {
-        coEvery { channelDao.get(OWNER, GAME, "default") } returns
-            SnapshotChannelEntity(OWNER, GAME, "default", CHANNEL, FILE, id, "d", save, save, 0)
-        coEvery { channelDao.get(OWNER, GAME, neq("default")) } returns null
+        val row = channelRow(FILE, id, save)
+        coEvery { channelDao.get(OWNER, GAME, FILE, "default") } returns row
+        coEvery { channelDao.get(OWNER, GAME, FILE, neq("default")) } returns null
+        coEvery { channelDao.getForEveryFile(OWNER, GAME, "default") } returns listOf(row)
     }
+
+    private fun channelRow(file: Long, id: Long, save: String) =
+        SnapshotChannelEntity(OWNER, GAME, "default", CHANNEL, file, id, "d", save, save, 0)
 
     private fun serverHas(current: RomMSnapshot) {
         coEvery { api.listChannels(listOf(FILE)) } returns Response.success(

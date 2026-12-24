@@ -110,8 +110,8 @@ class SessionSaveFinalizerTest {
 
         assertEquals(SessionSaveOutcome.CacheFailed, outcome)
         assertFalse(outcome.isSettled)
-        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any()) }
-        coVerify(exactly = 0) { saveCacheDao.clearDirtyFlagForChannel(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearDirtyFlagForChannel(any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { useCase(any(), any(), any(), any(), any(), any()) }
     }
 
@@ -131,7 +131,7 @@ class SessionSaveFinalizerTest {
         coEvery {
             saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
-        coEvery { saveCacheDao.countByGame(gameId) } returns 2
+        coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 2
         coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
 
         val outcome = finalizer.finalize(input)
@@ -166,7 +166,7 @@ class SessionSaveFinalizerTest {
         assertEquals(SessionSaveOutcome.NothingToSave, outcome)
         assertTrue(outcome.isSettled)
         coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
-        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any(), any()) }
         coVerify(exactly = 0) { useCase(any(), any(), any(), any(), any(), any()) }
     }
 
@@ -207,7 +207,7 @@ class SessionSaveFinalizerTest {
             saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Absent
         coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns conflict
-        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any()) } returns null
+        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any(), any()) } returns null
         coEvery { pendingConflictDao.upsert(any()) } returns 12L
 
         assertEquals(
@@ -227,8 +227,8 @@ class SessionSaveFinalizerTest {
         coVerify { activeSaveRepository.activateCache(gameId, cacheId) }
         coVerify { saveCacheDao.updateRommSaveId(cacheId, 9L) }
         coVerify { saveCacheDao.updateCachedAt(cacheId, serverTime) }
-        coVerify { saveCacheDao.clearDirtyFlagForChannel(gameId, owner, "autosave", -1) }
-        coVerify { pendingSyncQueueDao.deleteActiveByGameAndType(gameId, SyncType.SAVE_FILE, owner) }
+        coVerify { saveCacheDao.clearDirtyFlagForChannel(gameId, 0L, owner, "autosave", -1) }
+        coVerify { pendingSyncQueueDao.deleteActiveByGameAndType(gameId, 0L, SyncType.SAVE_FILE, owner) }
     }
 
     @Test
@@ -239,7 +239,7 @@ class SessionSaveFinalizerTest {
 
         coVerify { saveCacheDao.markSynced(cacheId, any()) }
         coVerify(exactly = 0) { saveCacheDao.updateRommSaveId(any(), any()) }
-        coVerify { saveCacheDao.clearDirtyFlagForChannel(gameId, owner, "autosave", -1) }
+        coVerify { saveCacheDao.clearDirtyFlagForChannel(gameId, 0L, owner, "autosave", -1) }
     }
 
     @Test
@@ -263,7 +263,7 @@ class SessionSaveFinalizerTest {
             serverContentHash = "server"
         )
         syncReturns(SyncSaveOnSessionEndUseCase.Result.Conflict(gameId, "retroarch", "autosave", upload))
-        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any()) } returns null
+        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any(), any()) } returns null
         val stored = slot<PendingConflictEntity>()
         coEvery { pendingConflictDao.upsert(capture(stored)) } returns 12L
 
@@ -275,7 +275,7 @@ class SessionSaveFinalizerTest {
         assertEquals("retroarch", stored.captured.emulator)
         assertEquals(owner, stored.captured.ownerUserId)
         assertEquals("server", stored.captured.serverHash)
-        coVerify { saveCacheDao.clearAllDirtyFlags(gameId, owner) }
+        coVerify { saveCacheDao.clearAllDirtyFlags(gameId, 0L, owner) }
     }
 
     private fun probes(vararg hashes: String) {
@@ -326,7 +326,7 @@ class SessionSaveFinalizerTest {
         coEvery {
             saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
-        coEvery { saveCacheDao.countByGame(gameId) } returns 2
+        coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 2
 
         val outcome = finalizer.finalize(input)
 
@@ -339,8 +339,8 @@ class SessionSaveFinalizerTest {
         coEvery {
             saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
-        coEvery { saveCacheDao.countByGame(gameId) } returns 0
-        coEvery { saveSyncDao.getByGame(gameId, any()) } returns emptyList()
+        coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 0
+        coEvery { saveSyncDao.getByGame(gameId, 0L, any()) } returns emptyList()
 
         val outcome = finalizer.finalize(input)
 
@@ -360,7 +360,7 @@ class SessionSaveFinalizerTest {
                 needsRemoteSync = true, precomputedContentHash = any(), coreName = any(), claimNewSaves = true
             )
         }
-        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any(), any()) }
     }
 
     @Test
@@ -370,8 +370,8 @@ class SessionSaveFinalizerTest {
         val outcome = finalizer.finalize(input)
 
         assertTrue(outcome.isSettled)
-        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any()) }
-        coVerify(exactly = 0) { saveCacheDao.clearDirtyFlagForChannel(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearDirtyFlagForChannel(any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -380,7 +380,7 @@ class SessionSaveFinalizerTest {
 
         finalizer.finalize(input)
 
-        coVerify { saveCacheDao.clearAllDirtyFlags(gameId, owner) }
+        coVerify { saveCacheDao.clearAllDirtyFlags(gameId, 0L, owner) }
     }
 
     @Test(expected = CancellationException::class)

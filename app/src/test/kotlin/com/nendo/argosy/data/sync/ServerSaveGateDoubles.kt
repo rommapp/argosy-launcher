@@ -13,5 +13,5 @@ internal fun noHoldGate(): ServerSaveGate {
 }
 
 internal fun unpinnedSaveSyncDao(): SaveSyncDao = mockk<SaveSyncDao>().also {
-    coEvery { it.getByGame(any(), any()) } returns emptyList()
+    coEvery { it.getByGame(any(), any(), any()) } returns emptyList()
 }

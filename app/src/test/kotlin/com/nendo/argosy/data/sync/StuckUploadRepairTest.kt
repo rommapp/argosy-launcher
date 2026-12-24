@@ -75,8 +75,8 @@ class StuckUploadRepairTest {
         coEvery { saveSyncRepository.resolveEmulatorForGame(any()) } returns EMULATOR
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Mine
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
-        coEvery { pendingConflictDao.getByGame(any(), any()) } returns emptyList()
-        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any()) } returns null
+        coEvery { pendingConflictDao.getByGame(any(), any(), any()) } returns emptyList()
+        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any(), any()) } returns null
         givenUpload(SaveSyncResult.Success(noOp = true))
     }
 
@@ -94,7 +94,7 @@ class StuckUploadRepairTest {
     }
 
     private fun givenNewestCached(channel: String?, rommSaveId: Long? = null, lastSyncedAt: Instant? = null) {
-        coEvery { saveCacheDao.getNewestIdInChannelForOwner(GAME, OWNER, channel) } returns 5L
+        coEvery { saveCacheDao.getNewestIdInChannelForOwner(GAME, 0L, OWNER, channel) } returns 5L
         coEvery { saveCacheDao.getById(5L) } returns SaveCacheEntity(
             id = 5L, gameId = GAME, emulatorId = EMULATOR, cachedAt = SAVED_AT, saveSize = 1L,
             cachePath = "p", channelName = channel, rommSaveId = rommSaveId, lastSyncedAt = lastSyncedAt
@@ -188,7 +188,7 @@ class StuckUploadRepairTest {
 
     @Test
     fun `an open conflict is not asked again`() = runTest {
-        coEvery { pendingConflictDao.getByGame(GAME, any()) } returns
+        coEvery { pendingConflictDao.getByGame(GAME, 0L, any()) } returns
             listOf(conflict(dismissed = false, discoveredAt = SAVED_AT.minusSeconds(60), slot = null))
         assertEquals(0, repair.run())
         verifyUploads(0)
@@ -196,7 +196,7 @@ class StuckUploadRepairTest {
 
     @Test
     fun `a conflict answered after the save was written is not asked again`() = runTest {
-        coEvery { pendingConflictDao.getByGame(GAME, any()) } returns
+        coEvery { pendingConflictDao.getByGame(GAME, 0L, any()) } returns
             listOf(conflict(dismissed = true, discoveredAt = SAVED_AT))
         assertEquals(0, repair.run())
         verifyUploads(0)
@@ -204,7 +204,7 @@ class StuckUploadRepairTest {
 
     @Test
     fun `an answered conflict older than the save, or on another slot, does not hold it`() = runTest {
-        coEvery { pendingConflictDao.getByGame(GAME, any()) } returns listOf(
+        coEvery { pendingConflictDao.getByGame(GAME, 0L, any()) } returns listOf(
             conflict(dismissed = true, discoveredAt = SAVED_AT.minusSeconds(1)),
             conflict(dismissed = false, discoveredAt = SAVED_AT.plusSeconds(1), slot = "Speedrun")
         )
@@ -218,7 +218,7 @@ class StuckUploadRepairTest {
         givenNewestCached("Speedrun", rommSaveId = 9L)
 
         assertEquals(1, repair.run())
-        coVerify { saveSyncDao.markInStep(GAME, EMULATOR, "Speedrun", OWNER, null) }
+        coVerify { saveSyncDao.markInStep(GAME, 0L, EMULATOR, "Speedrun", OWNER, null) }
         verifyUploads(0)
     }
 
@@ -228,7 +228,7 @@ class StuckUploadRepairTest {
         givenNewestCached("Speedrun")
 
         assertEquals(0, repair.run())
-        coVerify(exactly = 0) { saveSyncDao.markInStep(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncDao.markInStep(any(), any(), any(), any(), any(), any()) }
         verifyUploads(0)
     }
 

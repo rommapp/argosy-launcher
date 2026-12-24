@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMState
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -98,7 +99,7 @@ class StateCacheManagerOtherCoreDownloadTest {
         rommStateId = 5L,
         fileName = FILE_NAME,
         api = api,
-        gameId = 3L,
+        version = SaveVersionKeys.mainOf(3L),
         platformSlug = "nes",
         emulatorId = EmulatorRegistry.BUILTIN_ID,
         coreId = EmulatorRegistry.BUILTIN_ID,

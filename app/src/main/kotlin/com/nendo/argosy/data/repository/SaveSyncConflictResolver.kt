@@ -13,6 +13,7 @@ import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.SigilRestore
 import com.nendo.argosy.util.Logger
@@ -155,7 +156,7 @@ class SaveSyncConflictResolver @Inject constructor(
                     )
 
                     val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-                        resolution.gameId,
+                        resolution.gameId, SaveVersionKeys.MAIN_FILE,
                         resolution.emulatorId,
                         SaveSyncApiClient.syncKeyOf(resolution.channelName),
                         syncPreferencesRepository.getRommUserId()
@@ -201,7 +202,7 @@ class SaveSyncConflictResolver @Inject constructor(
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, SaveVersionKeys.MAIN_FILE, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
@@ -279,7 +280,7 @@ class SaveSyncConflictResolver @Inject constructor(
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, SaveVersionKeys.MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
         val localHash = saveCacheManager.get().calculateLocalSaveHash(localPath, gameId, emulatorId)

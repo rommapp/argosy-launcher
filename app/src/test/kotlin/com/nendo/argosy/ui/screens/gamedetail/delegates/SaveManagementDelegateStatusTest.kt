@@ -86,7 +86,7 @@ class SaveManagementDelegateStatusTest {
         coEvery { activeSaveRepository.getActiveChannel(3) } returns null
         coEvery { activeSaveRepository.getActiveRow(3) } returns null
         coEvery { saveCacheManager.getMostRecentSave(3) } returns null
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(3, "argosy", "autosave", any()) } returnsMany listOf(pending, synced)
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(3, 0L, "argosy", "autosave", any()) } returnsMany listOf(pending, synced)
         coEvery { saveSyncRepository.observeSaveRowsForGame(3) } returns
             flowOf(emptyList(), listOf(pending), listOf(synced))
 

@@ -28,7 +28,7 @@ import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.ReadBudgetFileAccess
@@ -43,6 +43,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -197,9 +198,9 @@ class SaveCacheManager @Inject constructor(
             val identityKnown = unit != null || archived.identityHash != null
 
             if (!skipDuplicateCheck) {
-                val existingWithHash = saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, channelName, contentHash).firstOrNull()
-                    ?: identityHash.takeIf { identityKnown }?.let { saveCacheDao.getLatestByGameChannelAndIdentity(gameId, ownerUserId, channelName, it) }
-                    ?: identityHash.takeIf { identityKnown }?.let { saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, channelName, it).lastOrNull() }
+                val existingWithHash = saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channelName, contentHash).firstOrNull()
+                    ?: identityHash.takeIf { identityKnown }?.let { saveCacheDao.getLatestByGameChannelAndIdentity(gameId, MAIN_FILE, ownerUserId, channelName, it) }
+                    ?: identityHash.takeIf { identityKnown }?.let { saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channelName, it).lastOrNull() }
                 if (existingWithHash != null) {
                     Log.d(TAG, "Duplicate save detected for game $gameId (hash=$contentHash, identity=$identityHash, hardcore=$isHardcore), skipping cache")
                     SaveDebugLogger.logCacheDuplicate(
@@ -209,7 +210,7 @@ class SaveCacheManager @Inject constructor(
                         contentHash = contentHash
                     )
                     tempFile?.delete()
-                    if (channelName != null) saveCacheDao.setActiveRow(gameId, ownerUserId, existingWithHash.id)
+                    if (channelName != null) saveCacheDao.setActiveRow(gameId, MAIN_FILE, ownerUserId, existingWithHash.id)
                     if (!secureSaves && !isHardcore) recordLocalWriteAnchor(gameId, emulatorId, channelName, savePath, ownerUserId, createMissing = false)
                     saveOwnershipTracker.record(savePath, emulatorId, contentHash, gameId, channelName, deviceScoped = !serverBacked)
                     return@withContext CacheResult.Duplicate(existingWithHash.id, contentHash)
@@ -247,7 +248,7 @@ class SaveCacheManager @Inject constructor(
             val saveSize = cachedFile.length()
 
             if (slotName != null) {
-                val existing = saveCacheDao.getByGameAndSlot(gameId, ownerUserId, slotName)
+                val existing = saveCacheDao.getByGameAndSlot(gameId, MAIN_FILE, ownerUserId, slotName)
                 if (existing != null) {
                     val oldFile = File(cacheBaseDir, existing.cachePath)
                     oldFile.delete()
@@ -258,7 +259,7 @@ class SaveCacheManager @Inject constructor(
             }
 
             val entity = SaveCacheEntity(
-                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                gameId = gameId, romFileId = MAIN_FILE,
                 emulatorId = emulatorId,
                 cachedAt = now,
                 saveSize = saveSize,
@@ -278,10 +279,10 @@ class SaveCacheManager @Inject constructor(
             val insertedId = saveCacheDao.insert(entity)
 
             if (channelName != null) {
-                saveCacheDao.setActiveRow(gameId, ownerUserId, insertedId)
-                saveCacheDao.clearDirtyFlagForChannel(gameId, ownerUserId, channelName, excludeId = insertedId)
+                saveCacheDao.setActiveRow(gameId, MAIN_FILE, ownerUserId, insertedId)
+                saveCacheDao.clearDirtyFlagForChannel(gameId, MAIN_FILE, ownerUserId, channelName, excludeId = insertedId)
             } else {
-                saveCacheDao.clearDirtyFlagForLatest(gameId, ownerUserId)
+                saveCacheDao.clearDirtyFlagForLatest(gameId, MAIN_FILE, ownerUserId)
             }
             if (!secureSaves && !isHardcore) recordLocalWriteAnchor(gameId, emulatorId, channelName, savePath, ownerUserId, createMissing = false)
             saveOwnershipTracker.record(savePath, emulatorId, contentHash, gameId, channelName, deviceScoped = !serverBacked)
@@ -375,7 +376,7 @@ class SaveCacheManager @Inject constructor(
             val saveSize = cachedFile.length()
 
             val entity = SaveCacheEntity(
-                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                gameId = gameId, romFileId = MAIN_FILE,
                 emulatorId = emulatorId,
                 cachedAt = now,
                 saveSize = saveSize,
@@ -392,8 +393,8 @@ class SaveCacheManager @Inject constructor(
             val insertedId = saveCacheDao.insert(entity)
 
             if (activate) {
-                saveCacheDao.setActiveRow(gameId, ownerUserId, insertedId)
-                saveCacheDao.clearDirtyFlagForLatest(gameId, ownerUserId)
+                saveCacheDao.setActiveRow(gameId, MAIN_FILE, ownerUserId, insertedId)
+                saveCacheDao.clearDirtyFlagForLatest(gameId, MAIN_FILE, ownerUserId)
             }
 
             Log.d(TAG, "Cached server download for game $gameId at $cachePath (zip=$isZip, channel=$channelName, activate=$activate)")
@@ -436,7 +437,7 @@ class SaveCacheManager @Inject constructor(
         try {
             val ownerUserId = historyOwner(isServerBacked(gameId))
             val contentHash = saveArchiver.calculateZipHash(archive)
-            saveCacheDao.getByGameAndHash(gameId, ownerUserId, contentHash)?.let { existing ->
+            saveCacheDao.getByGameAndHash(gameId, MAIN_FILE, ownerUserId, contentHash)?.let { existing ->
                 Log.d(TAG, "Archive for game $gameId already cached as ${existing.id} (hash=$contentHash)")
                 return@withContext CacheResult.Duplicate(existing.id, contentHash)
             }
@@ -448,7 +449,7 @@ class SaveCacheManager @Inject constructor(
             archive.copyTo(cachedFile, overwrite = true)
             val insertedId = saveCacheDao.insert(
                 SaveCacheEntity(
-                    gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+                    gameId = gameId, romFileId = MAIN_FILE,
                     emulatorId = emulatorId,
                     cachedAt = now,
                     saveSize = cachedFile.length(),
@@ -710,7 +711,7 @@ class SaveCacheManager @Inject constructor(
             val contentHash = archived.contentHash
             val tempOrSource = archived.source
 
-            val existingWithHash = saveCacheDao.getAllByGameChannelAndHash(rowGameId, ownerUserId, null, contentHash).firstOrNull()
+            val existingWithHash = saveCacheDao.getAllByGameChannelAndHash(rowGameId, MAIN_FILE, ownerUserId, null, contentHash).firstOrNull()
             if (existingWithHash != null) {
                 Log.d(TAG, "Rollback skipped - identical save already cached (hash=$contentHash)")
                 tempFile?.delete()
@@ -744,7 +745,7 @@ class SaveCacheManager @Inject constructor(
             val saveSize = cachedFile.length()
 
             val entity = SaveCacheEntity(
-                gameId = rowGameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(rowGameId)),
+                gameId = rowGameId, romFileId = MAIN_FILE,
                 emulatorId = emulatorId,
                 cachedAt = now,
                 saveSize = saveSize,
@@ -791,7 +792,7 @@ class SaveCacheManager @Inject constructor(
         sigilSaveHandler.localRoute(gameId, emulatorId)?.root?.trimEnd('/') == path.trimEnd('/')
 
     suspend fun findCachedByHash(gameId: Long, contentHash: String): com.nendo.argosy.data.local.entity.SaveCacheEntity? =
-        withContext(Dispatchers.IO) { saveCacheDao.getByGameAndHash(gameId, syncPreferencesRepository.getRommUserId(), contentHash) }
+        withContext(Dispatchers.IO) { saveCacheDao.getByGameAndHash(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId(), contentHash) }
 
     /**
      * Writes cache [cacheId] to [targetPath] for [targetEmulatorId], the emulator that reads the
@@ -1069,7 +1070,7 @@ class SaveCacheManager @Inject constructor(
 
     suspend fun renameChannel(gameId: Long, oldName: String, newName: String) = withContext(Dispatchers.IO) {
         saveCacheDao.renameChannel(
-            gameId = gameId,
+            gameId = gameId, romFileId = MAIN_FILE,
             ownerUserId = syncPreferencesRepository.getRommUserId(),
             oldName = oldName,
             newName = newName
@@ -1079,7 +1080,7 @@ class SaveCacheManager @Inject constructor(
     suspend fun getSavesInChannel(gameId: Long, channelName: String): List<SaveCacheEntity> =
         withContext(Dispatchers.IO) {
             saveCacheDao.getAllInChannel(
-                gameId = gameId,
+                gameId = gameId, romFileId = MAIN_FILE,
                 ownerUserId = syncPreferencesRepository.getRommUserId(),
                 channelName = channelName
             )
@@ -1095,7 +1096,7 @@ class SaveCacheManager @Inject constructor(
     suspend fun channelsHoldingHash(gameId: Long, contentHash: String): Set<String> =
         withContext(Dispatchers.IO) {
             saveCacheDao.getAllByGameAndHash(
-                gameId = gameId,
+                gameId = gameId, romFileId = MAIN_FILE,
                 ownerUserId = syncPreferencesRepository.getRommUserId(),
                 hash = contentHash
             ).mapNotNull { it.channelName?.lowercase() }.toSet()
@@ -1159,7 +1160,7 @@ class SaveCacheManager @Inject constructor(
     suspend fun deleteSave(cacheId: Long) = deleteCachedSave(cacheId)
 
     fun getCachesForGame(gameId: Long): Flow<List<SaveCacheEntity>> = flow {
-        emitAll(saveCacheDao.observeByGame(gameId, syncPreferencesRepository.getRommUserId()))
+        emitAll(saveCacheDao.observeByGame(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId()).distinctUntilChanged())
     }
 
     /**
@@ -1284,7 +1285,7 @@ class SaveCacheManager @Inject constructor(
     suspend fun dedupeIdenticalCaches(gameId: Long): Int = withContext(Dispatchers.IO) {
         val all = saveCacheDao.getByGameForEveryOwner(gameId)
             .filter { !it.contentHash.isNullOrBlank() }
-        val groups = all.groupBy { listOf(it.ownerUserId, it.contentHash, it.channelName, it.isHardcore) }
+        val groups = all.groupBy { listOf(it.romFileId, it.ownerUserId, it.contentHash, it.channelName, it.isHardcore) }
         var deleted = 0
         for ((_, dupes) in groups) {
             if (dupes.size <= 1) continue
@@ -1326,7 +1327,7 @@ class SaveCacheManager @Inject constructor(
     }
 
     suspend fun getCachesForGameOnce(gameId: Long, ownerUserId: Long?): List<SaveCacheEntity> =
-        saveCacheDao.getByGame(gameId, ownerUserId)
+        saveCacheDao.getByGame(gameId, MAIN_FILE, ownerUserId)
 
     /**
      * Trims a game's cache to the configured limit, or for large saves to the newest
@@ -1338,7 +1339,7 @@ class SaveCacheManager @Inject constructor(
         gameId: Long,
         ownerUserId: Long?
     ) = withContext(Dispatchers.IO) {
-        val owned = saveCacheDao.getByGameAndOwner(gameId, ownerUserId)
+        val owned = saveCacheDao.getByGameAndOwner(gameId, MAIN_FILE, ownerUserId)
         if (owned.any { it.saveSize >= ReadBudgetFileAccess.IN_MEMORY_UNIT_BYTES }) {
             pruneLargeCaches(gameId, owned)
             return@withContext
@@ -1357,9 +1358,9 @@ class SaveCacheManager @Inject constructor(
         val toDeleteCount = totalCount - effectiveLimit
         if (toDeleteCount <= 0) return@withContext
 
-        val pinnedIds = pendingSyncQueueDao.getPinnedCacheIdsForGame(gameId)
+        val pinnedIds = pendingSyncQueueDao.getPinnedCacheIdsForGame(gameId, MAIN_FILE)
         val evictable = saveCacheDao
-            .getOldestUnlockedForOwnerExcluding(gameId, ownerUserId, pinnedIds)
+            .getOldestUnlockedForOwnerExcluding(gameId, MAIN_FILE, ownerUserId, pinnedIds)
             .filterNot { it.rommSaveId != null || it.isActive || it.needsRemoteSync || it.isHardcore }
         val toDelete = if (serverBacked) {
             evictable.take(toDeleteCount)
@@ -1393,7 +1394,7 @@ class SaveCacheManager @Inject constructor(
         val newestFirst = caches.sortedByDescending { it.cachedAt }
         var total = 0L
         val fitting = newestFirst.takeWhile { total += it.saveSize; total <= LARGE_CACHE_BYTES }.size
-        val pinnedIds = pendingSyncQueueDao.getPinnedCacheIdsForGame(gameId).toSet()
+        val pinnedIds = pendingSyncQueueDao.getPinnedCacheIdsForGame(gameId, MAIN_FILE).toSet()
         val toDelete = newestFirst.drop(maxOf(LARGE_CACHE_COPIES, fitting))
             .filterNot { it.id in pinnedIds || it.isActive || it.needsRemoteSync || it.isLocked || it.isHardcore }
         if (toDelete.isEmpty()) return
@@ -1428,10 +1429,10 @@ class SaveCacheManager @Inject constructor(
     }
 
     suspend fun getLatestHardcoreSave(gameId: Long): SaveCacheEntity? =
-        saveCacheDao.getLatestHardcoreSave(gameId, syncPreferencesRepository.getRommUserId())
+        saveCacheDao.getLatestHardcoreSave(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId())
 
     suspend fun hasHardcoreSave(gameId: Long): Boolean =
-        saveCacheDao.hasHardcoreSave(gameId, syncPreferencesRepository.getRommUserId())
+        saveCacheDao.hasHardcoreSave(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId())
 
     /**
      * Whether [entity] resumes as hardcore: it is marked hardcore and its file is cached. On a
@@ -1446,13 +1447,13 @@ class SaveCacheManager @Inject constructor(
     }
 
     suspend fun getMostRecentSave(gameId: Long): SaveCacheEntity? =
-        saveCacheDao.getMostRecentNonRollback(gameId, syncPreferencesRepository.getRommUserId())
+        saveCacheDao.getMostRecentNonRollback(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId())
 
     suspend fun getMostRecentInChannel(gameId: Long, channelName: String): SaveCacheEntity? =
-        saveCacheDao.getMostRecentInChannel(gameId, syncPreferencesRepository.getRommUserId(), channelName)
+        saveCacheDao.getMostRecentInChannel(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId(), channelName)
 
     suspend fun getByGameAndHash(gameId: Long, hash: String): SaveCacheEntity? =
-        saveCacheDao.getByGameAndHash(gameId, syncPreferencesRepository.getRommUserId(), hash)
+        saveCacheDao.getByGameAndHash(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId(), hash)
 
     suspend fun getSaveBytes(cacheId: Long): ByteArray? = withContext(Dispatchers.IO) {
         val entity = saveCacheDao.getById(cacheId) ?: return@withContext null
@@ -1574,7 +1575,7 @@ class SaveCacheManager @Inject constructor(
         savePath: String
     ): Boolean = withContext(Dispatchers.IO) {
         val channelKey = SaveSyncApiClient.syncKeyOf(channelName)
-        val placements = saveSyncDao.getByGame(gameId, syncPreferencesRepository.getRommUserId())
+        val placements = saveSyncDao.getByGame(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId())
             .filter { it.channelName == channelKey && it.rommSaveId != null }
             .sortedByDescending { it.emulatorId == emulatorId }
         if (placements.isEmpty()) return@withContext false
@@ -1675,8 +1676,8 @@ class SaveCacheManager @Inject constructor(
         }
         if (unit.identityHash.isEmpty() || unit.identityHash == unit.contentHash) return contentHash
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        return saveCacheDao.getLatestByGameAndIdentity(resolvedGameId, ownerUserId, unit.identityHash)?.contentHash
-            ?: saveCacheDao.getByGameAndHash(resolvedGameId, ownerUserId, unit.identityHash)?.contentHash
+        return saveCacheDao.getLatestByGameAndIdentity(resolvedGameId, MAIN_FILE, ownerUserId, unit.identityHash)?.contentHash
+            ?: saveCacheDao.getByGameAndHash(resolvedGameId, MAIN_FILE, ownerUserId, unit.identityHash)?.contentHash
             ?: contentHash
     }
 
@@ -1699,7 +1700,7 @@ class SaveCacheManager @Inject constructor(
     ) {
         if (channelName == null) return
         val key = SaveSyncApiClient.syncKeyOf(channelName)
-        val existing = saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, key, ownerUserId)
+        val existing = saveSyncDao.getByGameEmulatorAndChannel(gameId, MAIN_FILE, emulatorId, key, ownerUserId)
         if (existing == null && !createMissing) return
         val rommId = if (existing == null) gameDao.getById(gameId)?.rommId ?: return else existing.rommId
         val within = sigilSaveHandler.saveWithin(gameId, emulatorId, savePath)
@@ -1709,7 +1710,7 @@ class SaveCacheManager @Inject constructor(
         }
         if (newest <= 0L) return
         val row = existing ?: SaveSyncEntity(
-            gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
+            gameId = gameId, romFileId = MAIN_FILE,
             rommId = rommId,
             emulatorId = emulatorId,
             channelName = key,

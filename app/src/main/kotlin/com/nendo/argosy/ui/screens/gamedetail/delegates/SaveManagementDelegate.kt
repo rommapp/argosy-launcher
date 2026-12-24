@@ -12,6 +12,7 @@ import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.ui.common.savechannel.SaveChannelDelegate
 import com.nendo.argosy.ui.common.savechannel.SaveTab
 import com.nendo.argosy.core.notification.NotificationManager
@@ -75,7 +76,8 @@ class SaveManagementDelegate @Inject constructor(
             .namedChannelOrNull(activeChannel)
 
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, emulatorId, com.nendo.argosy.data.repository.SaveSyncApiClient.syncKeyOf(namedChannel), ownerUserId
+            gameId, SaveVersionKeys.MAIN_FILE, emulatorId,
+            com.nendo.argosy.data.repository.SaveSyncApiClient.syncKeyOf(namedChannel), ownerUserId
         )
 
         val newestCached = if (namedChannel != null) {

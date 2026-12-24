@@ -91,7 +91,7 @@ class SaveSyncOrchestratorDiskCheckTest {
             platformSlug = "snes"
         )
         coEvery { activeSaveRepository.getActiveRow(gameId) } returns active
-        coEvery { saveCacheDao.getMostRecent(gameId, owner) } returns active
+        coEvery { saveCacheDao.getMostRecent(gameId, 0L, owner) } returns active
         coEvery {
             savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
         } returns SaveLookup.Found(savePath)
@@ -101,7 +101,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         coEvery { saveCacheManager.cacheAsRollback(any(), any(), any()) } returns SaveCacheManager.CacheResult.Created(0L, ROLLBACK_ID)
         coEvery { saveCacheManager.restoreSave(any(), any(), any()) } returns true
         coEvery { apiClient.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) } returns true
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
     }
@@ -167,7 +167,7 @@ class SaveSyncOrchestratorDiskCheckTest {
 
     @Test
     fun `a disk holding the local form of the last transferred version matches`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "autosave", owner) } returns SaveSyncEntity(
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "autosave", owner) } returns SaveSyncEntity(
             id = 4L, gameId = gameId, rommId = 100L, emulatorId = emulatorId, channelName = "autosave",
             rommSaveId = 9L, localContentHash = "disk", syncStatus = SaveSyncEntity.STATUS_SYNCED
         )
@@ -180,7 +180,7 @@ class SaveSyncOrchestratorDiskCheckTest {
     @Test
     fun `a disk matching a newer unsynced version is progress and becomes active`() = runTest {
         val unsynced = active.copy(id = 61L, cachedAt = Instant.parse("2026-10-02T00:00:00Z"), contentHash = "disk", needsRemoteSync = true)
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(gameId, owner, "autosave", "disk") } returns listOf(unsynced)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, owner, "autosave", "disk") } returns listOf(unsynced)
 
         assertEquals(SaveSyncOrchestrator.DiskCheck.Adopted, check(secureSaves = true))
         coVerify { activeSaveRepository.activateCache(gameId, 61L) }

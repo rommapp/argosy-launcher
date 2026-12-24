@@ -286,11 +286,11 @@ class AccountSwitchStateService @Inject constructor(
      */
     suspend fun incomingArtifacts(toUserId: Long): List<StateSwitchArtifact> {
         val fromCache = stateCacheDao.getGameIdsForOwner(toUserId).flatMap { gameId ->
-            stateCacheDao.getAllForOwnerAndGame(gameId, toUserId)
+            stateCacheDao.getAllForOwnerAndGame(gameId, SaveVersionKeys.MAIN_FILE, toUserId)
                 .distinctBy { slotKey(it.emulatorId, it.slotNumber, it.channelName, it.coreId) }
                 .map { cache ->
                     StateSwitchArtifact(
-                        gameId = gameId,
+                        version = SaveVersionKeys.ofRecord(cache.gameId, cache.romFileId),
                         emulatorId = cache.emulatorId,
                         slotNumber = cache.slotNumber,
                         channelName = cache.channelName,
@@ -303,7 +303,7 @@ class AccountSwitchStateService @Inject constructor(
         }
 
         val covered = fromCache.map {
-            it.gameId to slotKey(it.emulatorId, it.slotNumber, it.channelName, it.coreId)
+            it.version to slotKey(it.emulatorId, it.slotNumber, it.channelName, it.coreId)
         }.toSet()
 
         val leftovers = stateOwnershipDao.getInTransition()
@@ -312,7 +312,7 @@ class AccountSwitchStateService @Inject constructor(
                     it.transitionState == StateOwnershipEntity.STATE_APPLYING
             }
             .mapNotNull { artifactFor(it) }
-            .filter { (it.gameId to slotKey(it.emulatorId, it.slotNumber, it.channelName, it.coreId)) !in covered }
+            .filter { (it.version to slotKey(it.emulatorId, it.slotNumber, it.channelName, it.coreId)) !in covered }
 
         return matchOwnership(fromCache) + leftovers
     }
@@ -320,7 +320,7 @@ class AccountSwitchStateService @Inject constructor(
     fun artifactFor(row: StateOwnershipEntity): StateSwitchArtifact? {
         val gameId = row.gameId ?: return null
         return StateSwitchArtifact(
-            gameId = gameId,
+            version = SaveVersionKeys.ofRecord(gameId, row.romFileId),
             emulatorId = row.emulatorId,
             slotNumber = row.slotNumber,
             channelName = row.channelName,
@@ -333,9 +333,8 @@ class AccountSwitchStateService @Inject constructor(
 
     private suspend fun matchOwnership(artifacts: List<StateSwitchArtifact>): List<StateSwitchArtifact> {
         if (artifacts.isEmpty()) return artifacts
-        val byGame = artifacts.groupBy { it.gameId }
-        return byGame.flatMap { (gameId, slots) ->
-            val rows = stateOwnershipDao.getByGame(gameId)
+        return artifacts.groupBy { it.version }.flatMap { (version, slots) ->
+            val rows = stateOwnershipDao.getByGame(version.gameId, version.romFileId)
             slots.map { artifact ->
                 val match = rows.firstOrNull {
                     it.emulatorId == artifact.emulatorId &&
@@ -388,6 +387,7 @@ class AccountSwitchStateService @Inject constructor(
     ): Long? {
         val existing = stateCacheDao.getBySlotAndCore(
             gameId = game.id,
+            romFileId = row.romFileId,
             emulatorId = row.emulatorId,
             slotNumber = row.slotNumber,
             channelName = row.channelName,
@@ -395,7 +395,7 @@ class AccountSwitchStateService @Inject constructor(
             ownerUserId = fromUserId
         )
         val cacheId = stateCacheManager.cacheState(
-            gameId = game.id,
+            version = SaveVersionKeys.ofRecord(game.id, row.romFileId),
             platformSlug = game.platformSlug,
             emulatorId = row.emulatorId,
             slotNumber = row.slotNumber,
@@ -527,14 +527,14 @@ class AccountSwitchStateService @Inject constructor(
         )
     }
 
-    private suspend fun newRow(artifact: StateSwitchArtifact, statePath: String) = StateOwnershipEntity(
+    private fun newRow(artifact: StateSwitchArtifact, statePath: String) = StateOwnershipEntity(
         statePath = statePath,
         emulatorId = artifact.emulatorId,
         ownerUserId = null,
         contentHash = null,
         updatedAt = Instant.now(),
         gameId = artifact.gameId,
-        romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(artifact.gameId)),
+        romFileId = artifact.version.romFileId,
         slotNumber = artifact.slotNumber,
         channelName = artifact.channelName,
         coreId = artifact.coreId

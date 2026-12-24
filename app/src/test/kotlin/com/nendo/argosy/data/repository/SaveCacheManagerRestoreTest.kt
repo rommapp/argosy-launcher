@@ -87,7 +87,7 @@ class SaveCacheManagerRestoreTest {
     @Test
     fun `a live save still hashing as the sync record placed it is unchanged, one played on is not`() = runTest {
         val spied = io.mockk.spyk(manager)
-        coEvery { saveSyncDao.getByGame(100L, any()) } returns
+        coEvery { saveSyncDao.getByGame(100L, 0L, any()) } returns
             listOf(syncRecord(rommSaveId = 2192L, localContentHash = "placed"))
 
         coEvery { spied.calculateLocalSaveHash("/saves/Crystal.srm", 100L, "argosy") } returns "placed"
@@ -100,7 +100,7 @@ class SaveCacheManagerRestoreTest {
     @Test
     fun `a placed save whose clock ticked but whose data did not still counts as unchanged`() = runTest {
         val spied = io.mockk.spyk(manager)
-        coEvery { saveSyncDao.getByGame(100L, any()) } returns
+        coEvery { saveSyncDao.getByGame(100L, 0L, any()) } returns
             listOf(syncRecord(rommSaveId = 2194L, localContentHash = "ram-and-old-clock").copy(localIdentityHash = "ram"))
         coEvery { spied.calculateLocalSaveHash("/saves/Silver.srm", 100L, "argosy") } returns "ram-and-new-clock"
 
@@ -114,7 +114,7 @@ class SaveCacheManagerRestoreTest {
     @Test
     fun `a sync record that never matched a server save is not a placement`() = runTest {
         val spied = io.mockk.spyk(manager)
-        coEvery { saveSyncDao.getByGame(100L, any()) } returns
+        coEvery { saveSyncDao.getByGame(100L, 0L, any()) } returns
             listOf(syncRecord(rommSaveId = null, localContentHash = "placed"))
         coEvery { spied.calculateLocalSaveHash(any(), any(), any()) } returns "placed"
 
@@ -124,7 +124,7 @@ class SaveCacheManagerRestoreTest {
     @Test
     fun `a server save carried over to another emulator is still the server's, so switching pushes nothing`() = runTest {
         val spied = io.mockk.spyk(manager)
-        coEvery { saveSyncDao.getByGame(100L, any()) } returns
+        coEvery { saveSyncDao.getByGame(100L, 0L, any()) } returns
             listOf(syncRecord(rommSaveId = 1643L, localContentHash = "ecb99e"))
         coEvery { spied.calculateLocalSaveHash("/RetroArch/saves/GBA DS/FFTA.srm", 100L, "retroarch_64") } returns "ecb99e"
         assertTrue(spied.isUnchangedServerPlacement(100L, "retroarch_64", null, "/RetroArch/saves/GBA DS/FFTA.srm"))
@@ -136,7 +136,7 @@ class SaveCacheManagerRestoreTest {
     @Test
     fun `another channel's server save does not count as this channel's placement`() = runTest {
         val spied = io.mockk.spyk(manager)
-        coEvery { saveSyncDao.getByGame(100L, any()) } returns
+        coEvery { saveSyncDao.getByGame(100L, 0L, any()) } returns
             listOf(syncRecord(rommSaveId = 1643L, localContentHash = "ecb99e").copy(channelName = "slot2"))
         coEvery { spied.calculateLocalSaveHash(any(), any(), any()) } returns "ecb99e"
 
@@ -272,7 +272,7 @@ class SaveCacheManagerRestoreTest {
     @Test
     fun `placing a save for a game with no RomM id creates no sync row`() = runTest {
         val target = File(tempDir, "placed.srm").apply { writeBytes(byteArrayOf(1)) }
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         coEvery { gameDao.getById(100L) } returns com.nendo.argosy.data.local.entity.GameEntity(
             id = 100L,
             title = "Local Game",

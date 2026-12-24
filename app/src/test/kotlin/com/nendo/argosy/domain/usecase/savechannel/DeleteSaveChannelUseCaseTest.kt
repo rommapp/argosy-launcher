@@ -13,6 +13,7 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.SaveFilePayload
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
@@ -83,8 +84,8 @@ class DeleteSaveChannelUseCaseTest {
         coEvery { activeSaveRepository.getActiveChannel(GAME_ID) } returns "autosave"
         coEvery { getUnifiedSaves(GAME_ID, true, any()) } returns entries
         coEvery { saveSyncRepository.deleteServerSaves(any()) } returns serverDeleteSucceeds
-        coEvery { stateCacheManager.getStatesForChannel(GAME_ID, CHANNEL) } returns emptyList()
-        coEvery { pendingSyncQueueDao.getByGameId(GAME_ID) } returns emptyList()
+        coEvery { stateCacheManager.getStatesForChannel(SaveVersionKeys.mainOf(GAME_ID), CHANNEL) } returns emptyList()
+        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns emptyList()
     }
 
     @Test
@@ -93,13 +94,13 @@ class DeleteSaveChannelUseCaseTest {
 
         useCase(GAME_ID, CHANNEL)
 
-        coVerify(exactly = 1) { saveSyncDao.deleteByGameAndChannel(GAME_ID, CHANNEL, OWNER) }
+        coVerify(exactly = 1) { saveSyncDao.deleteByGameAndChannel(GAME_ID, 0L, CHANNEL, OWNER) }
     }
 
     @Test
     fun `a queued upload naming the channel is dropped and the autosave's is kept`() = runTest {
         arrange(listOf(entry(cacheId = 95L, serverId = 88L)))
-        coEvery { pendingSyncQueueDao.getByGameId(GAME_ID) } returns listOf(
+        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns listOf(
             queueRow(id = 1L, channel = CHANNEL),
             queueRow(id = 2L, channel = "autosave"),
             queueRow(id = 3L, channel = null)
@@ -115,7 +116,7 @@ class DeleteSaveChannelUseCaseTest {
     @Test
     fun `a queued upload pinned to a deleted cache row is dropped whatever its payload says`() = runTest {
         arrange(listOf(entry(cacheId = 95L, serverId = 88L), entry(cacheId = 96L, serverId = null)))
-        coEvery { pendingSyncQueueDao.getByGameId(GAME_ID) } returns listOf(
+        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns listOf(
             queueRow(id = 4L, channel = "autosave", cacheId = 96L),
             queueRow(id = 5L, channel = "autosave", cacheId = 500L)
         )
@@ -129,7 +130,7 @@ class DeleteSaveChannelUseCaseTest {
     @Test
     fun `another account's queued upload for the same channel name is kept`() = runTest {
         arrange(listOf(entry(cacheId = 95L, serverId = 88L)))
-        coEvery { pendingSyncQueueDao.getByGameId(GAME_ID) } returns listOf(
+        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns listOf(
             queueRow(id = 6L, channel = CHANNEL, owner = OTHER_OWNER)
         )
 
@@ -145,9 +146,9 @@ class DeleteSaveChannelUseCaseTest {
         useCase(GAME_ID, CHANNEL)
 
         coVerify(exactly = 1) {
-            pendingConflictDao.deleteByGameAndSlot(GAME_ID, CHANNEL, PendingConflictEntity.ownerScope(OWNER))
+            pendingConflictDao.deleteByGameAndSlot(GAME_ID, 0L, CHANNEL, PendingConflictEntity.ownerScope(OWNER))
         }
-        coVerify(exactly = 1) { saveOwnershipDao.detachChannel(GAME_ID, CHANNEL, OWNER) }
+        coVerify(exactly = 1) { saveOwnershipDao.detachChannel(GAME_ID, 0L, CHANNEL, OWNER) }
     }
 
     @Test
@@ -159,7 +160,7 @@ class DeleteSaveChannelUseCaseTest {
         assertEquals(DeleteSaveChannelUseCase.Result.ServerDeleteFailed, result)
         coVerify(exactly = 1) { saveSyncRepository.deleteServerSaves(listOf(88L)) }
         coVerify(exactly = 1) { saveCacheManager.deleteSave(95L) }
-        coVerify(exactly = 1) { saveSyncDao.deleteByGameAndChannel(GAME_ID, CHANNEL, OWNER) }
+        coVerify(exactly = 1) { saveSyncDao.deleteByGameAndChannel(GAME_ID, 0L, CHANNEL, OWNER) }
         coVerify(exactly = 1) { activeSaveRepository.forgetChannel(GAME_ID, CHANNEL) }
     }
 

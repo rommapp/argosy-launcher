@@ -10,6 +10,8 @@ import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.util.Logger
@@ -63,7 +65,8 @@ class DeleteSaveChannelUseCase @Inject constructor(
         val cacheIds = entries.mapNotNull { it.localCacheId }.toSet()
         cacheIds.forEach { saveCacheManager.deleteSave(it) }
 
-        stateCacheManager.getStatesForChannel(gameId, channelName).forEach { state ->
+        val version = SaveVersionKeys.mainOf(gameId)
+        stateCacheManager.getStatesForChannel(version, channelName).forEach { state ->
             stateCacheManager.purgeState(
                 gameId = gameId,
                 cacheId = state.id,
@@ -71,11 +74,14 @@ class DeleteSaveChannelUseCase @Inject constructor(
             )
         }
 
-        forgetQueuedUploads(gameId, channelName, ownerUserId, cacheIds)
-        saveSyncDao.deleteByGameAndChannel(gameId, channelName, ownerUserId)
-        pendingConflictDao.deleteByGameAndSlot(gameId, channelName, PendingConflictEntity.ownerScope(ownerUserId))
+        forgetQueuedUploads(version, channelName, ownerUserId, cacheIds)
+        val romFileId = version.romFileId
+        saveSyncDao.deleteByGameAndChannel(gameId, romFileId, channelName, ownerUserId)
+        pendingConflictDao.deleteByGameAndSlot(
+            gameId, romFileId, channelName, PendingConflictEntity.ownerScope(ownerUserId)
+        )
         if (ownerUserId != null) {
-            saveOwnershipDao.detachChannel(gameId, channelName, ownerUserId)
+            saveOwnershipDao.detachChannel(gameId, romFileId, channelName, ownerUserId)
         }
 
         activeSaveRepository.forgetChannel(gameId, channelName)
@@ -86,12 +92,12 @@ class DeleteSaveChannelUseCase @Inject constructor(
     }
 
     private suspend fun forgetQueuedUploads(
-        gameId: Long,
+        version: SaveVersion,
         channelName: String,
         ownerUserId: Long?,
         deletedCacheIds: Set<Long>
     ) {
-        pendingSyncQueueDao.getByGameId(gameId)
+        pendingSyncQueueDao.getByVersion(version.gameId, version.romFileId)
             .filter { row -> row.syncType == SyncType.SAVE_FILE }
             .filter { row ->
                 val pinsDeletedCache = row.cacheId?.let { it in deletedCacheIds } == true
@@ -100,7 +106,7 @@ class DeleteSaveChannelUseCase @Inject constructor(
                 pinsDeletedCache || namesChannel
             }
             .forEach { row ->
-                Logger.debug(TAG, "Dropping queued upload id=${row.id} for deleted channel gameId=$gameId channel=$channelName")
+                Logger.debug(TAG, "Dropping queued upload id=${row.id} for deleted channel gameId=${version.gameId} channel=$channelName")
                 pendingSyncQueueDao.deleteById(row.id)
             }
     }

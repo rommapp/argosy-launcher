@@ -14,6 +14,7 @@ import com.nendo.argosy.data.remote.romm.RomMState
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.repository.StateCacheManager.StateCloudResult
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.MockKMatcherScope
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -67,7 +68,7 @@ class PreLaunchOtherCoreFallbackTest {
 
         coEvery { stateCacheManager.checkServerStates(ROMM_ID, api) } returns listOf(older, newest)
         coEvery { stateCacheManager.getStateTombstones(GAME_ID) } returns emptySet()
-        coEvery { stateCacheManager.getByGameAndEmulator(GAME_ID, any()) } returns emptyList()
+        coEvery { stateCacheManager.getByGameAndEmulator(MAIN, any()) } returns emptyList()
         coEvery { stateCacheManager.runningCore(GAME_ID, any()) } returns "fceumm"
         every { stateCacheManager.parseStateFileName(any()) } returns
             StateCacheManager.ParsedStateFileName(romBaseName = "smb3", channelName = null, slotNumber = 1)
@@ -131,7 +132,7 @@ class PreLaunchOtherCoreFallbackTest {
 
     @Test
     fun `another core's cached state in the slot does not hold back the download`() = runTest {
-        coEvery { stateCacheManager.getByGameAndEmulator(GAME_ID, any()) } returns listOf(
+        coEvery { stateCacheManager.getByGameAndEmulator(MAIN, any()) } returns listOf(
             StateCacheEntity(
                 id = 5L,
                 gameId = GAME_ID,
@@ -156,8 +157,8 @@ class PreLaunchOtherCoreFallbackTest {
 
         useCase(GAME_ID, "com.retroarch")
 
-        coVerify { stateCacheManager.getByGameAndEmulator(GAME_ID, "retroarch") }
-        coVerify(exactly = 0) { stateCacheManager.getByGameAndEmulator(GAME_ID, EmulatorRegistry.BUILTIN_ID) }
+        coVerify { stateCacheManager.getByGameAndEmulator(MAIN, "retroarch") }
+        coVerify(exactly = 0) { stateCacheManager.getByGameAndEmulator(MAIN, EmulatorRegistry.BUILTIN_ID) }
     }
 
     private fun downloadReturns(state: RomMState, result: StateCloudResult) {
@@ -168,7 +169,7 @@ class PreLaunchOtherCoreFallbackTest {
         rommStateId = state.id,
         fileName = state.fileName,
         api = api,
-        gameId = GAME_ID,
+        version = MAIN,
         platformSlug = "nes",
         emulatorId = EmulatorRegistry.BUILTIN_ID,
         coreId = any(),
@@ -187,5 +188,6 @@ class PreLaunchOtherCoreFallbackTest {
     private companion object {
         const val GAME_ID = 9L
         const val ROMM_ID = 90L
+        val MAIN = SaveVersionKeys.mainOf(GAME_ID)
     }
 }

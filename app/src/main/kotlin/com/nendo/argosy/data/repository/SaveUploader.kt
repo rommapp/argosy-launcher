@@ -19,7 +19,7 @@ import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -105,7 +105,7 @@ class SaveUploader @Inject constructor(
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncEntity = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, MAIN_FILE, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
@@ -241,7 +241,7 @@ class SaveUploader @Inject constructor(
             val contentHash = saveArchiver.calculateContentHash(uploadFile)
 
             run {
-                val matchingCache = saveCacheDao.getByGameAndHash(gameId, ownerUserId, contentHash)
+                val matchingCache = saveCacheDao.getByGameAndHash(gameId, MAIN_FILE, ownerUserId, contentHash)
                 SaveDebugLogger.logUploadHash(
                     gameId = gameId,
                     channel = channelName,
@@ -264,8 +264,8 @@ class SaveUploader @Inject constructor(
                 if (prepared.isTemporary) fileToUpload.delete()
                 tempTrailerFile?.delete()
                 syncEntity.rommSaveId?.let { knownId ->
-                    val cache = saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, channelName, contentHash).firstOrNull()
-                        ?: saveCacheDao.getActive(gameId, ownerUserId)
+                    val cache = saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channelName, contentHash).firstOrNull()
+                        ?: saveCacheDao.getActive(gameId, MAIN_FILE, ownerUserId)
                             ?.takeIf { SaveSyncApiClient.syncKeyOf(it.channelName) == SaveSyncApiClient.syncKeyOf(channelName) && it.rommSaveId == null }
                     if (cache != null && cache.rommSaveId != knownId) {
                         saveCacheDao.updateRommSaveId(cache.id, knownId)
@@ -393,7 +393,7 @@ class SaveUploader @Inject constructor(
                 saveSyncDao.upsert(
                     SaveSyncEntity(
                         id = syncEntity?.id ?: 0,
-                        gameId = gameId, romFileId = syncEntity?.romFileId ?: SaveVersionKeys.ofMainFile(game),
+                        gameId = gameId, romFileId = syncEntity?.romFileId ?: MAIN_FILE,
                         rommId = rommId,
                         emulatorId = resolvedEmulatorId,
                         channelName = SaveSyncApiClient.syncKeyOf(channelName),
@@ -561,7 +561,7 @@ class SaveUploader @Inject constructor(
                     .filter { it.slot != null && SaveSyncApiClient.equalsNormalized(it.slot, channelName) }
                     .maxByOrNull { SaveSyncApiClient.parseTimestamp(it.updatedAt) }
                 val serverTime = conflictSlotSave?.let { SaveSyncApiClient.parseTimestamp(it.updatedAt) } ?: Instant.now()
-                val conflictLocalTime = saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.lastSyncedAt
+                val conflictLocalTime = saveSyncDao.getByGameEmulatorAndChannel(gameId, MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.lastSyncedAt
                     ?: Instant.ofEpochMilli(cacheFile.lastModified())
                 Logger.debug(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId | Server returned 409 (device out of sync for slot=$channelName) | preSyncTime=$conflictLocalTime, server=$serverTime")
                 return@withContext SaveSyncResult.Conflict(
@@ -587,7 +587,7 @@ class SaveUploader @Inject constructor(
                     uploadedCacheId = uploadedCacheId,
                     serverSave = serverSave
                 )
-                saveSyncDao.getByGameEmulatorAndChannel(gameId, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.let { row ->
+                saveSyncDao.getByGameEmulatorAndChannel(gameId, MAIN_FILE, resolvedEmulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId)?.let { row ->
                     saveSyncDao.updateLocalContentHash(row.id, saveArchiver.calculateContentHash(cacheFile))
                     serverSave.contentHash?.takeIf { client.getCapabilities().trustsServerHash }?.let {
                         saveSyncDao.updateLastUploadedHash(row.id, it)
@@ -659,7 +659,7 @@ class SaveUploader @Inject constructor(
         ownerUserId: Long?
     ) {
         val row = saveSyncDao.getByGameEmulatorAndChannel(
-            gameId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
+            gameId, MAIN_FILE, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
         if (row?.userSelectedRestorePoint == true) {
             saveSyncDao.clearUserSelectedRestorePoint(row.id)
@@ -676,7 +676,7 @@ class SaveUploader @Inject constructor(
         uploadedCacheId?.let { saveCacheDao.updateServerCurrentAtSync(it, true) }
         val verifiedHash = serverSave.contentHash ?: return
         val serverTimestamp = SaveSyncApiClient.parseTimestamp(serverSave.updatedAt)
-        val matches = saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, channelName, verifiedHash)
+        val matches = saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channelName, verifiedHash)
         val older = matches.firstOrNull { uploadedCacheId == null || it.id != uploadedCacheId }
         if (uploadedCacheId != null && older != null) {
             saveCacheManager.get().deleteCachedSave(uploadedCacheId)

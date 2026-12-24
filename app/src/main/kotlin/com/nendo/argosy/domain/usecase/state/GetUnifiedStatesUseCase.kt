@@ -12,6 +12,7 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.remote.romm.RomMState
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.UnifiedStateEntry
 import java.time.Instant
 import kotlinx.coroutines.async
@@ -63,7 +64,7 @@ class GetUnifiedStatesUseCase @Inject constructor(
         val coreId = currentCoreId ?: coreVersionExtractor.getCoreIdForEmulator(effectiveEmulatorId, game)
 
         val remoteOnlyStates = syncServerStates(game, effectiveEmulatorId, channelName, coreId)
-        val localStates = stateCacheManager.getStatesForCore(gameId, effectiveEmulatorId, channelName, coreId)
+        val localStates = stateCacheManager.getStatesForCore(SaveVersionKeys.mainOf(gameId),effectiveEmulatorId, channelName, coreId)
 
         return buildSlotList(
             localStates = localStates,
@@ -101,11 +102,12 @@ class GetUnifiedStatesUseCase @Inject constructor(
         stateCacheManager.pruneStateTombstones(game.id, serverStates.map { it.id })
         val tombstoned = stateCacheManager.getStateTombstones(game.id)
 
-        stateCacheManager.getByGameAndEmulator(game.id, emulatorId)
+        val version = SaveVersionKeys.mainOf(game.id)
+        stateCacheManager.getByGameAndEmulator(version, emulatorId)
             .filter { it.rommSaveId != null && it.rommSaveId in tombstoned }
             .forEach { stateCacheManager.clearServerLink(it.id) }
 
-        val localByRommId = stateCacheManager.getByGameAndEmulator(game.id, emulatorId)
+        val localByRommId = stateCacheManager.getByGameAndEmulator(version, emulatorId)
             .filter { it.rommSaveId != null }.associateBy { it.rommSaveId }
 
         val toFetch = matching.filter { serverState ->
@@ -123,7 +125,7 @@ class GetUnifiedStatesUseCase @Inject constructor(
                                 rommStateId = serverState.id,
                                 fileName = serverState.fileName,
                                 api = api,
-                                gameId = game.id,
+                                version = version,
                                 platformSlug = game.platformSlug,
                                 emulatorId = emulatorId,
                                 coreId = coreId,

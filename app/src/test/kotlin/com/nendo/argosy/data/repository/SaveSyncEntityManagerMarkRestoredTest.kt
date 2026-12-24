@@ -34,9 +34,9 @@ class SaveSyncEntityManagerMarkRestoredTest {
         val written = mutableListOf<SaveSyncEntity>()
         coEvery { saveSyncDao.upsert(capture(written)) } returns 1L
 
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         manager.createOrUpdateSyncEntity(7L, 100L, "mgba", "/saves/g.srm", null)
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns
             written.single().copy(id = 42L, romFileId = 55L)
         manager.createOrUpdateSyncEntity(7L, 100L, "mgba", "/saves/g.srm", null)
 
@@ -46,7 +46,7 @@ class SaveSyncEntityManagerMarkRestoredTest {
 
     @Test
     fun `markRestored creates a fresh SYNCED row when none exists`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         val captured = slot<SaveSyncEntity>()
         coEvery { saveSyncDao.upsert(capture(captured)) } returns 1L
 
@@ -88,7 +88,7 @@ class SaveSyncEntityManagerMarkRestoredTest {
             lastUploadedHash = "old-hash"
         )
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(7L, "mgba", "slot1", any())
+            saveSyncDao.getByGameEmulatorAndChannel(7L, 0L, "mgba", "slot1", any())
         } returns existing
         val captured = slot<SaveSyncEntity>()
         coEvery { saveSyncDao.upsert(capture(captured)) } returns 1L
@@ -121,7 +121,7 @@ class SaveSyncEntityManagerMarkRestoredTest {
             lastUploadedHash = "old-hash"
         )
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(7L, "mgba", "slot1", any())
+            saveSyncDao.getByGameEmulatorAndChannel(7L, 0L, "mgba", "slot1", any())
         } returns existing
         val captured = slot<SaveSyncEntity>()
         coEvery { saveSyncDao.upsert(capture(captured)) } returns 1L
@@ -153,7 +153,7 @@ class SaveSyncEntityManagerMarkRestoredTest {
             rommSaveId = 999L,
             syncStatus = SaveSyncEntity.STATUS_SERVER_NEWER
         )
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, "mgba", "autosave", any()) } returns existing
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, 0L, "mgba", "autosave", any()) } returns existing
         val captured = slot<SaveSyncEntity>()
         coEvery { saveSyncDao.upsert(capture(captured)) } returns 1L
 
@@ -172,8 +172,8 @@ class SaveSyncEntityManagerMarkRestoredTest {
 
     @Test
     fun `a named restore with no row of its own never takes over the autosave row`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, "mgba", "slot1", any()) } returns null
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, "mgba", "autosave", any()) } returns
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, 0L, "mgba", "slot1", any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, 0L, "mgba", "autosave", any()) } returns
             SaveSyncEntity(id = 42L, gameId = 7L, rommId = 100L, emulatorId = "mgba", channelName = "autosave", syncStatus = SaveSyncEntity.STATUS_SYNCED)
         val captured = slot<SaveSyncEntity>()
         coEvery { saveSyncDao.upsert(capture(captured)) } returns 1L
@@ -196,7 +196,7 @@ class SaveSyncEntityManagerMarkRestoredTest {
     fun `every spelling of the latest slot restores into the autosave row`() = runTest {
         for (spelling in listOf(null, "autosave", "AutoSave", "argosy-latest")) {
             val existing = SaveSyncEntity(id = 42L, gameId = 7L, rommId = 100L, emulatorId = "mgba", channelName = "autosave", syncStatus = SaveSyncEntity.STATUS_SYNCED)
-            coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, "mgba", "autosave", any()) } returns existing
+            coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, 0L, "mgba", "autosave", any()) } returns existing
             val captured = slot<SaveSyncEntity>()
             coEvery { saveSyncDao.upsert(capture(captured)) } returns 1L
 
@@ -218,7 +218,7 @@ class SaveSyncEntityManagerMarkRestoredTest {
     @Test
     fun `a restore point on the latest slot lands on the row the restore wrote`() = runTest {
         val restored = SaveSyncEntity(id = 42L, gameId = 7L, rommId = 100L, emulatorId = "mgba", channelName = "autosave", syncStatus = SaveSyncEntity.STATUS_SYNCED)
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, "mgba", "autosave", any()) } returns restored
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(7L, 0L, "mgba", "autosave", any()) } returns restored
 
         manager.markUserSelectedRestorePoint(gameId = 7L, emulatorId = "mgba", channelName = null)
 

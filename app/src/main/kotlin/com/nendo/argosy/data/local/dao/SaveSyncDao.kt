@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.nendo.argosy.data.local.entity.MAIN_ROM_FILE_ID_SQL
+import com.nendo.argosy.data.local.entity.OF_VERSION_SQL
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -17,17 +18,17 @@ import java.time.Instant
  * both can now match where the unique index previously allowed only one.
  */
 @Dao
-interface SaveSyncDao {
+interface SaveSyncDao : VersionedRecordDao {
 
     @Query("""
         SELECT * FROM save_sync
-        WHERE gameId = :gameId AND emulatorId = :emulatorId AND channelName = :channelName
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId AND channelName = :channelName
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY (ownerUserId IS NULL) ASC, id DESC
         LIMIT 1
     """)
     suspend fun getByGameEmulatorAndChannel(
-        gameId: Long,
+        gameId: Long, romFileId: Long,
         emulatorId: String,
         channelName: String,
         ownerUserId: Long?
@@ -37,23 +38,29 @@ interface SaveSyncDao {
         DELETE FROM save_sync
         WHERE id NOT IN (
             SELECT MAX(id) FROM save_sync
-            GROUP BY gameId, emulatorId, IFNULL(channelName, '__null__'), IFNULL(ownerUserId, -1)
+            GROUP BY gameId, romFileId, emulatorId, IFNULL(channelName, '__null__'), IFNULL(ownerUserId, -1)
         )
     """)
     suspend fun deleteDuplicateRows(): Int
 
     @Query("""
         SELECT * FROM save_sync
-        WHERE gameId = :gameId AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+        WHERE $OF_VERSION_SQL AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
     """)
-    suspend fun getByGame(gameId: Long, ownerUserId: Long?): List<SaveSyncEntity>
+    suspend fun getByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): List<SaveSyncEntity>
 
     @Query("""
         SELECT * FROM save_sync
         WHERE gameId = :gameId AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
+    """)
+    suspend fun getForEveryVersion(gameId: Long, ownerUserId: Long?): List<SaveSyncEntity>
+
+    @Query("""
+        SELECT * FROM save_sync
+        WHERE $OF_VERSION_SQL AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY id
     """)
-    fun observeByGame(gameId: Long, ownerUserId: Long?): Flow<List<SaveSyncEntity>>
+    fun observeByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): Flow<List<SaveSyncEntity>>
 
     @Query("""
         SELECT * FROM save_sync
@@ -80,39 +87,23 @@ interface SaveSyncDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun replace(entity: SaveSyncEntity): Long
 
-    @Query("""
-        UPDATE OR IGNORE save_sync SET romFileId = :romFileId
-        WHERE gameId = :gameId AND emulatorId = :emulatorId AND channelName = :channelName
-          AND ownerUserId = :ownerUserId AND romFileId != :romFileId
-    """)
-    suspend fun rekeyChannelFile(
-        gameId: Long,
-        emulatorId: String,
-        channelName: String?,
-        ownerUserId: Long?,
-        romFileId: Long
-    )
-
     /**
-     * Writes the one record a game, emulator, channel and account have, whichever RomM file the
-     * stored one names.
+     * Writes the one record a version, emulator, channel and account have.
      */
     @Transaction
-    suspend fun upsert(entity: SaveSyncEntity): Long {
-        rekeyChannelFile(entity.gameId, entity.emulatorId, entity.channelName, entity.ownerUserId, entity.romFileId)
-        return replace(entity)
-    }
+    suspend fun upsert(entity: SaveSyncEntity): Long =
+        replace(entity.copy(romFileId = storedFileOf(entity.gameId, entity.romFileId)))
 
     @Query("""
         UPDATE save_sync
         SET corruptZipTimestamp = :serverTimestamp,
             lastSyncError = :error
-        WHERE gameId = :gameId AND emulatorId = :emulatorId
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId
           AND (:channelName IS NULL OR channelName = :channelName)
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
     """)
     suspend fun markCorruptZip(
-        gameId: Long,
+        gameId: Long, romFileId: Long,
         emulatorId: String,
         channelName: String?,
         ownerUserId: Long?,
@@ -122,14 +113,14 @@ interface SaveSyncDao {
 
     @Query("""
         SELECT corruptZipTimestamp FROM save_sync
-        WHERE gameId = :gameId AND emulatorId = :emulatorId
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId
           AND (:channelName IS NULL OR channelName = :channelName)
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY (ownerUserId IS NULL) ASC, id DESC
         LIMIT 1
     """)
     suspend fun getCorruptZipTimestamp(
-        gameId: Long,
+        gameId: Long, romFileId: Long,
         emulatorId: String,
         channelName: String?,
         ownerUserId: Long?
@@ -137,21 +128,21 @@ interface SaveSyncDao {
 
     @Query("""
         UPDATE save_sync SET corruptZipTimestamp = NULL
-        WHERE gameId = :gameId AND emulatorId = :emulatorId
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId
           AND (:channelName IS NULL OR channelName = :channelName)
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
     """)
-    suspend fun clearCorruptZip(gameId: Long, emulatorId: String, channelName: String?, ownerUserId: Long?)
+    suspend fun clearCorruptZip(gameId: Long, romFileId: Long, emulatorId: String, channelName: String?, ownerUserId: Long?)
 
     @Query("DELETE FROM save_sync WHERE gameId = :gameId AND ownerUserId IS :ownerUserId")
     suspend fun deleteByGameForOwner(gameId: Long, ownerUserId: Long?)
 
     @Query("""
         DELETE FROM save_sync
-        WHERE gameId = :gameId AND channelName = :channelName
+        WHERE $OF_VERSION_SQL AND channelName = :channelName
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
     """)
-    suspend fun deleteByGameAndChannel(gameId: Long, channelName: String, ownerUserId: Long?): Int
+    suspend fun deleteByGameAndChannel(gameId: Long, romFileId: Long, channelName: String, ownerUserId: Long?): Int
 
     @Query("DELETE FROM save_sync WHERE gameId = :gameId")
     suspend fun deleteByGame(gameId: Long)
@@ -196,11 +187,11 @@ interface SaveSyncDao {
         SET syncStatus = '${SaveSyncEntity.STATUS_SYNCED}',
             lastSyncedAt = COALESCE(:syncedAt, lastSyncedAt),
             lastSyncError = NULL
-        WHERE gameId = :gameId AND emulatorId = :emulatorId AND channelName = :channelName
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId AND channelName = :channelName
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
     """)
     suspend fun markInStep(
-        gameId: Long,
+        gameId: Long, romFileId: Long,
         emulatorId: String,
         channelName: String,
         ownerUserId: Long?,
@@ -210,11 +201,11 @@ interface SaveSyncDao {
     @Query("""
         UPDATE save_sync
         SET syncStatus = '${SaveSyncEntity.STATUS_PENDING_UPLOAD}'
-        WHERE gameId = :gameId AND emulatorId = :emulatorId AND channelName = :channelName
+        WHERE $OF_VERSION_SQL AND emulatorId = :emulatorId AND channelName = :channelName
           AND syncStatus = '${SaveSyncEntity.STATUS_SYNCED}'
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
     """)
-    suspend fun markUploadPending(gameId: Long, emulatorId: String, channelName: String, ownerUserId: Long?)
+    suspend fun markUploadPending(gameId: Long, romFileId: Long, emulatorId: String, channelName: String, ownerUserId: Long?)
 
     @Query("""
         UPDATE save_sync
@@ -224,13 +215,18 @@ interface SaveSyncDao {
             SELECT 1 FROM snapshot_channels held
             INNER JOIN save_cache sent ON sent.id = (
                 SELECT newest.id FROM save_cache newest
-                WHERE newest.gameId = save_sync.gameId
+                WHERE newest.gameId = save_sync.gameId AND newest.romFileId = save_sync.romFileId
                   AND IFNULL(newest.channelName, 'autosave') = save_sync.channelName
                   AND newest.isRollback = 0
                   AND (newest.ownerUserId IS NULL OR newest.ownerUserId = save_sync.ownerUserId)
                 ORDER BY newest.cachedAt DESC LIMIT 1
             )
             WHERE held.gameId = save_sync.gameId
+              AND (held.romFileId = save_sync.romFileId OR save_sync.romFileId = 0 AND NOT EXISTS (
+                SELECT 1 FROM snapshot_channels other
+                WHERE other.gameId = held.gameId AND other.ownerUserId = held.ownerUserId
+                  AND other.romFileId != held.romFileId
+              ))
               AND held.ownerUserId = save_sync.ownerUserId
               AND held.label = CASE save_sync.channelName WHEN 'autosave' THEN 'default' ELSE save_sync.channelName END
                   COLLATE NOCASE
@@ -240,7 +236,7 @@ interface SaveSyncDao {
           )
           AND NOT EXISTS (
             SELECT 1 FROM save_cache unsent
-            WHERE unsent.gameId = save_sync.gameId
+            WHERE unsent.gameId = save_sync.gameId AND unsent.romFileId = save_sync.romFileId
               AND IFNULL(unsent.channelName, 'autosave') = save_sync.channelName
               AND unsent.needsRemoteSync = 1
           )
@@ -254,13 +250,13 @@ interface SaveSyncDao {
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
           AND NOT EXISTS (
             SELECT 1 FROM save_cache unsent
-            WHERE unsent.gameId = save_sync.gameId
+            WHERE unsent.gameId = save_sync.gameId AND unsent.romFileId = save_sync.romFileId
               AND IFNULL(unsent.channelName, 'autosave') = save_sync.channelName
               AND unsent.needsRemoteSync = 1
           )
           AND NOT EXISTS (
             SELECT 1 FROM pending_sync_queue queued
-            WHERE queued.gameId = save_sync.gameId
+            WHERE queued.gameId = save_sync.gameId AND queued.romFileId = save_sync.romFileId
               AND queued.syncType = 'SAVE_FILE'
               AND queued.status IN ('PENDING', 'IN_PROGRESS')
           )
@@ -274,8 +270,8 @@ interface SaveSyncDao {
     @Query("UPDATE save_sync SET userSelectedRestorePoint = 0, userSelectedRestorePointAt = NULL WHERE id = :id AND userSelectedRestorePoint = 1")
     suspend fun clearUserSelectedRestorePoint(id: Long)
 
-    @Query("UPDATE save_sync SET userSelectedRestorePoint = 0, userSelectedRestorePointAt = NULL WHERE gameId = :gameId AND userSelectedRestorePoint = 1")
-    suspend fun clearUserSelectedRestorePointForGame(gameId: Long)
+    @Query("UPDATE save_sync SET userSelectedRestorePoint = 0, userSelectedRestorePointAt = NULL WHERE $OF_VERSION_SQL AND userSelectedRestorePoint = 1")
+    suspend fun clearUserSelectedRestorePointForGame(gameId: Long, romFileId: Long)
 
     @Query("DELETE FROM save_sync WHERE id = :id")
     suspend fun deleteById(id: Long)
@@ -292,7 +288,7 @@ interface SaveSyncDao {
 
     /**
      * UPDATE OR REPLACE: rewriting emulatorId can collide with an existing row on the unique
-     * (gameId, emulatorId, channelName, ownerUserId) index, and SQLite drops the conflicting row
+     * (gameId, romFileId, emulatorId, channelName, ownerUserId) index, and SQLite drops the conflicting row
      * instead of aborting - without it the migration crash-loops on a game holding rows for both
      * the old and the new emulator in one channel. Scoped by owner because the dropped row would
      * otherwise be another account's, and the caller only cleans up its own stale rows.

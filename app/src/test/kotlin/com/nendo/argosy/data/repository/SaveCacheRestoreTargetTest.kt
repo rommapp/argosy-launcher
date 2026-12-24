@@ -66,7 +66,7 @@ class SaveCacheRestoreTargetTest {
         coEvery { gameDao.getById(GAME_ID) } returns GAME
         coEvery { saveUnitResolver.resolveForSavePath(any(), any(), any(), any(), any()) } returns null
         coEvery { saveUnitResolver.layoutFor(any(), any(), any()) } returns null
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
         coEvery { sigil.localRoute(any(), any()) } returns null
         coEvery { sigil.saveWithin(any(), any(), any()) } returns null
         coEvery { sigil.collect(any(), any(), any()) } returns SigilCollect.NotRouted

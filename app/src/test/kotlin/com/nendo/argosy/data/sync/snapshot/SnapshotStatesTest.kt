@@ -12,6 +12,7 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotState
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.LiveStateOwners
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import com.nendo.argosy.libretro.LibretroStateSlots
 import io.mockk.coEvery
@@ -169,7 +170,7 @@ class SnapshotStatesTest {
             id = id, gameId = GAME, platformSlug = "snes", emulatorId = BUILTIN, slotNumber = slot, cachedAt = cachedAt,
             stateSize = 1, cachePath = "cached", coreId = "bsnes"
         )
-        coEvery { stateCache.getStatesForCore(GAME, BUILTIN, null, "bsnes") } returns cachedStates.toList()
+        coEvery { stateCache.getStatesForCore(SaveVersionKeys.mainOf(GAME), BUILTIN, null, "bsnes") } returns cachedStates.toList()
         coEvery { stateCache.restoreState(id, any()) } answers {
             File(secondArg<String>()).writeText("cached $id")
             true

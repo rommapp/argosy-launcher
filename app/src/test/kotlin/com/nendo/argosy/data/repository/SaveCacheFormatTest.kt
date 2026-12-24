@@ -51,8 +51,8 @@ class SaveCacheFormatTest {
         every { saveHandlerRegistry.getFolderHandler(any()) } returns null
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
         coEvery { saveCacheDao.insert(capture(stored)) } returns ROW_ID
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
-        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getLatestByGameChannelAndIdentity(any(), any(), any(), any(), any()) } returns null
         coEvery { sigil.localRoute(any(), any()) } returns null
         notRouted()
 

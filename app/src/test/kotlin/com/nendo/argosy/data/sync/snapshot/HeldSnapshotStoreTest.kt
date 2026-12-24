@@ -2,6 +2,7 @@ package com.nendo.argosy.data.sync.snapshot
 
 import android.content.Context
 import com.nendo.argosy.data.sync.SaveBytes
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.every
 import io.mockk.mockk
 import okio.Buffer
@@ -44,7 +45,7 @@ class HeldSnapshotStoreTest {
         state.delete()
         shot.delete()
 
-        val read = store.get(OWNER, GAME)!!
+        val read = kept(GAME)!!
         assertEquals("game.zip", read.romPath)
         assertEquals(41L, read.parentSnapshotId)
         assertNull(read.channelName)
@@ -65,21 +66,21 @@ class HeldSnapshotStoreTest {
 
         assertFalse(store.keep(held(hash = "newer", states = listOf(missing)), keptAt))
 
-        assertEquals("save-hash", store.get(OWNER, GAME)!!.save!!.contentHash)
+        assertEquals("save-hash", kept(GAME)!!.save!!.contentHash)
         assertEquals(listOf(GAME), store.gamesOf(OWNER))
     }
 
     @Test
     fun `releasing a synced snapshot leaves a newer one alone`() {
         store.keep(held(), keptAt)
-        val synced = store.get(OWNER, GAME)!!
+        val synced = kept(GAME)!!
         store.keep(held(hash = "newer"), keptAt)
 
         store.release(synced)
-        assertEquals("newer", store.get(OWNER, GAME)!!.save!!.contentHash)
+        assertEquals("newer", kept(GAME)!!.save!!.contentHash)
 
-        store.release(store.get(OWNER, GAME)!!)
-        assertNull(store.get(OWNER, GAME))
+        store.release(kept(GAME)!!)
+        assertNull(kept(GAME))
     }
 
     @Test
@@ -88,13 +89,13 @@ class HeldSnapshotStoreTest {
         store.keep(held(game = 6L, states = listOf(largeState())), keptAt)
 
         store.removeExpired(keptAt + Duration.ofHours(71))
-        assertNotNull(store.get(OWNER, 6L))
+        assertNotNull(kept(6L))
 
         store.removeExpired(keptAt + Duration.ofHours(72))
-        assertNull(store.get(OWNER, 6L))
+        assertNull(kept(6L))
 
         store.removeExpired(keptAt + Duration.ofDays(365))
-        assertNotNull(store.get(OWNER, GAME))
+        assertNotNull(kept(GAME))
     }
 
     private fun largeState(): StatePart {
@@ -106,11 +107,56 @@ class HeldSnapshotStoreTest {
     private fun bytesOf(unit: SnapshotUnit): ByteArray =
         Buffer().also { unit.bytes.requestBody(null).writeTo(it) }.readByteArray()
 
-    private fun held(game: Long = GAME, hash: String = "save-hash", states: List<StatePart> = emptyList()) = HeldSnapshot(
+    @Test
+    fun `two versions of a game are held side by side and released on their own`() {
+        store.keep(held(hash = "us", file = 61L), keptAt)
+        store.keep(held(hash = "french", file = 62L, romPath = "france.zip"), keptAt)
+        store.keep(held(hash = "newer us", file = 61L), keptAt)
+
+        assertEquals(listOf(GAME), store.gamesOf(OWNER))
+        assertEquals(mapOf(61L to "newer us", 62L to "french"), hashesByFile())
+
+        store.release(store.heldOf(OWNER, GAME).first { it.version.romFileId == 61L })
+        assertEquals(mapOf(62L to "french"), hashesByFile())
+    }
+
+    @Test
+    fun `a folder named by the game alone is the main file's, is replaced by that rom only and can be released`() {
+        store.keep(held(hash = "old", file = 0L), keptAt)
+        val folder = heldFolders().single()
+        assertEquals("5", folder.name)
+        val manifest = File(folder, "snapshot.json")
+        manifest.writeText(org.json.JSONObject(manifest.readText()).apply { remove("rom_file") }.toString())
+        assertEquals(SaveVersionKeys.mainOf(GAME), kept(GAME)!!.version)
+
+        store.keep(held(hash = "french", file = 62L, romPath = "france.zip"), keptAt)
+        assertEquals(mapOf(0L to "old", 62L to "french"), hashesByFile())
+
+        store.keep(held(hash = "newer", file = 61L), keptAt)
+        assertEquals(mapOf(61L to "newer", 62L to "french"), hashesByFile())
+
+        store.heldOf(OWNER, GAME).forEach(store::release)
+        assertTrue(store.gamesOf(OWNER).isEmpty())
+    }
+
+    private fun hashesByFile() =
+        store.heldOf(OWNER, GAME).associate { it.version.romFileId to it.save!!.contentHash }
+
+    private fun heldFolders() = temp.root.walkTopDown().filter { File(it, "snapshot.json").isFile }.toList()
+
+    private fun kept(game: Long) = store.heldOf(OWNER, game).singleOrNull()
+
+    private fun held(
+        game: Long = GAME,
+        hash: String = "save-hash",
+        states: List<StatePart> = emptyList(),
+        file: Long = 0L,
+        romPath: String = "game.zip"
+    ) = HeldSnapshot(
         ownerUserId = OWNER,
-        gameId = game,
+        version = SaveVersionKeys.ofRecord(game, file),
         rommId = 70L,
-        romPath = "game.zip",
+        romPath = romPath,
         emulatorId = "argosy",
         channelName = null,
         parentSnapshotId = 41L,

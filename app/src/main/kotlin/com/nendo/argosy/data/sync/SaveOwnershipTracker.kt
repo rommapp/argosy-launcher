@@ -59,7 +59,7 @@ class SaveOwnershipTracker @Inject constructor(
         val existing = saveOwnershipDao.get(savePath, emulatorId)
         val romFileId = gameId?.let { SaveVersionKeys.ofMainFile(gameDao.getById(it)) }
             ?: existing?.romFileId
-            ?: SaveVersionKeys.UNKNOWN_MAIN_FILE
+            ?: SaveVersionKeys.MAIN_FILE
         if (existing != null && existing.transitionState != SaveOwnershipEntity.STATE_STABLE) {
             saveOwnershipDao.upsert(
                 existing.copy(

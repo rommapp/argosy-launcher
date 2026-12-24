@@ -4,9 +4,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
-import androidx.room.Update
 import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.MAIN_ROM_FILE_ID_SQL
+import com.nendo.argosy.data.local.entity.OF_VERSION_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
@@ -22,23 +22,23 @@ data class OwnerPendingUploads(
 )
 
 @Dao
-interface SaveCacheDao {
+interface SaveCacheDao : VersionedRecordDao {
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC
     """)
-    fun observeByGame(gameId: Long, ownerUserId: Long?): Flow<List<SaveCacheEntity>>
+    fun observeByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): Flow<List<SaveCacheEntity>>
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC
     """)
-    suspend fun getByGame(gameId: Long, ownerUserId: Long?): List<SaveCacheEntity>
+    suspend fun getByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): List<SaveCacheEntity>
 
     @Query("SELECT * FROM save_cache WHERE gameId = :gameId ORDER BY cachedAt DESC")
     suspend fun getByGameForEveryOwner(gameId: Long): List<SaveCacheEntity>
@@ -48,29 +48,29 @@ interface SaveCacheDao {
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND contentHash = :hash
+        WHERE $OF_VERSION_SQL AND contentHash = :hash
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         LIMIT 1
     """)
-    suspend fun getByGameAndHash(gameId: Long, ownerUserId: Long?, hash: String): SaveCacheEntity?
+    suspend fun getByGameAndHash(gameId: Long, romFileId: Long, ownerUserId: Long?, hash: String): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND contentHash = :hash
+        WHERE $OF_VERSION_SQL AND contentHash = :hash
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
     """)
-    suspend fun getAllByGameAndHash(gameId: Long, ownerUserId: Long?, hash: String): List<SaveCacheEntity>
+    suspend fun getAllByGameAndHash(gameId: Long, romFileId: Long, ownerUserId: Long?, hash: String): List<SaveCacheEntity>
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND ((channelName IS NULL AND :channelName IS NULL) OR channelName = :channelName)
           AND contentHash = :hash
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt ASC
     """)
     suspend fun getAllByGameChannelAndHash(
-        gameId: Long,
+        gameId: Long, romFileId: Long,
         ownerUserId: Long?,
         channelName: String?,
         hash: String
@@ -78,7 +78,7 @@ interface SaveCacheDao {
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND ((channelName IS NULL AND :channelName IS NULL) OR channelName = :channelName)
           AND identityHash = :identityHash
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
@@ -86,7 +86,7 @@ interface SaveCacheDao {
         LIMIT 1
     """)
     suspend fun getLatestByGameChannelAndIdentity(
-        gameId: Long,
+        gameId: Long, romFileId: Long,
         ownerUserId: Long?,
         channelName: String?,
         identityHash: String
@@ -94,71 +94,63 @@ interface SaveCacheDao {
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND identityHash = :identityHash
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC
         LIMIT 1
     """)
-    suspend fun getLatestByGameAndIdentity(gameId: Long, ownerUserId: Long?, identityHash: String): SaveCacheEntity?
+    suspend fun getLatestByGameAndIdentity(gameId: Long, romFileId: Long, ownerUserId: Long?, identityHash: String): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND slotName = :slotName
+        WHERE $OF_VERSION_SQL AND slotName = :slotName
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         LIMIT 1
     """)
-    suspend fun getByGameAndSlot(gameId: Long, ownerUserId: Long?, slotName: String): SaveCacheEntity?
+    suspend fun getByGameAndSlot(gameId: Long, romFileId: Long, ownerUserId: Long?, slotName: String): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND isHardcore = 1
+        WHERE $OF_VERSION_SQL AND isHardcore = 1
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC LIMIT 1
     """)
-    suspend fun getLatestHardcoreSave(gameId: Long, ownerUserId: Long?): SaveCacheEntity?
+    suspend fun getLatestHardcoreSave(gameId: Long, romFileId: Long, ownerUserId: Long?): SaveCacheEntity?
 
     @Query("""
         SELECT EXISTS(
             SELECT 1 FROM save_cache
-            WHERE gameId = :gameId AND isHardcore = 1
+            WHERE $OF_VERSION_SQL AND isHardcore = 1
               AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         )
     """)
-    suspend fun hasHardcoreSave(gameId: Long, ownerUserId: Long?): Boolean
-
-    @Update
-    suspend fun update(entity: SaveCacheEntity)
+    suspend fun hasHardcoreSave(gameId: Long, romFileId: Long, ownerUserId: Long?): Boolean
 
     @Query("SELECT COUNT(*) FROM save_cache WHERE gameId = :gameId")
     suspend fun countByGame(gameId: Long): Int
 
+    @Query("SELECT COUNT(*) FROM save_cache WHERE $OF_VERSION_SQL")
+    suspend fun countByVersion(gameId: Long, romFileId: Long): Int
+
     /**
-     * Cache budget is per account, not per game: one account filling its history must not
-     * evict another's restore points for the same rom. A null [ownerUserId] is its own bucket
-     * of unattributed legacy rows rather than a wildcard.
+     * Cache budget is per account and version: neither another account's history nor another
+     * version's may evict restore points. A null [ownerUserId] is its own bucket of unattributed
+     * legacy rows rather than a wildcard.
      */
     @Query(
         """
-        SELECT COUNT(*) FROM save_cache
-        WHERE gameId = :gameId AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
-        """
-    )
-    suspend fun countByGameAndOwner(gameId: Long, ownerUserId: Long?): Int
-
-    @Query(
-        """
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
+        WHERE $OF_VERSION_SQL AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
         ORDER BY cachedAt DESC
         """
     )
-    suspend fun getByGameAndOwner(gameId: Long, ownerUserId: Long?): List<SaveCacheEntity>
+    suspend fun getByGameAndOwner(gameId: Long, romFileId: Long, ownerUserId: Long?): List<SaveCacheEntity>
 
     @Query(
         """
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND IFNULL(ownerUserId, -1) = IFNULL(:ownerUserId, -1)
           AND isLocked = 0
           AND id NOT IN (:pinnedIds)
@@ -166,13 +158,17 @@ interface SaveCacheDao {
         """
     )
     suspend fun getOldestUnlockedForOwnerExcluding(
-        gameId: Long,
+        gameId: Long, romFileId: Long,
         ownerUserId: Long?,
         pinnedIds: List<Long>
     ): List<SaveCacheEntity>
 
     @Insert
-    suspend fun insert(entity: SaveCacheEntity): Long
+    suspend fun insertRow(entity: SaveCacheEntity): Long
+
+    @Transaction
+    suspend fun insert(entity: SaveCacheEntity): Long =
+        insertRow(entity.copy(romFileId = storedFileOf(entity.gameId, entity.romFileId)))
 
     @Query("UPDATE save_cache SET note = :note, channelName = :note, isLocked = (:note IS NOT NULL) WHERE id = :id")
     suspend fun setNote(id: Long, note: String?)
@@ -200,35 +196,35 @@ interface SaveCacheDao {
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC LIMIT 1
     """)
-    suspend fun getMostRecent(gameId: Long, ownerUserId: Long?): SaveCacheEntity?
+    suspend fun getMostRecent(gameId: Long, romFileId: Long, ownerUserId: Long?): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND isRollback = 0
+        WHERE $OF_VERSION_SQL AND isRollback = 0
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC LIMIT 1
     """)
-    suspend fun getMostRecentNonRollback(gameId: Long, ownerUserId: Long?): SaveCacheEntity?
+    suspend fun getMostRecentNonRollback(gameId: Long, romFileId: Long, ownerUserId: Long?): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND channelName = :channelName
+        WHERE $OF_VERSION_SQL AND channelName = :channelName
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC LIMIT 1
     """)
-    suspend fun getMostRecentInChannel(gameId: Long, ownerUserId: Long?, channelName: String): SaveCacheEntity?
+    suspend fun getMostRecentInChannel(gameId: Long, romFileId: Long, ownerUserId: Long?, channelName: String): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND channelName = :channelName
+        WHERE $OF_VERSION_SQL AND channelName = :channelName
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
         ORDER BY cachedAt DESC
     """)
-    suspend fun getAllInChannel(gameId: Long, ownerUserId: Long?, channelName: String): List<SaveCacheEntity>
+    suspend fun getAllInChannel(gameId: Long, romFileId: Long, ownerUserId: Long?, channelName: String): List<SaveCacheEntity>
 
     /**
      * Renames every save in a channel, not only the one the user had selected. A channel is one
@@ -237,10 +233,10 @@ interface SaveCacheDao {
      */
     @Query("""
         UPDATE save_cache SET note = :newName, channelName = :newName
-        WHERE gameId = :gameId AND channelName = :oldName
+        WHERE $OF_VERSION_SQL AND channelName = :oldName
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
     """)
-    suspend fun renameChannel(gameId: Long, ownerUserId: Long?, oldName: String, newName: String)
+    suspend fun renameChannel(gameId: Long, romFileId: Long, ownerUserId: Long?, oldName: String, newName: String)
 
     @Query("DELETE FROM save_cache WHERE gameId IN (SELECT id FROM games WHERE platformId = :platformId AND $SERVER_BACKED_SQL)")
     suspend fun deleteByPlatform(platformId: Long)
@@ -295,26 +291,26 @@ interface SaveCacheDao {
     @Query("""
         UPDATE save_cache
         SET needsRemoteSync = 0
-        WHERE gameId = :gameId AND channelName = :channelName AND id != :excludeId
+        WHERE $OF_VERSION_SQL AND channelName = :channelName AND id != :excludeId
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
     """)
-    suspend fun clearDirtyFlagForChannel(gameId: Long, ownerUserId: Long?, channelName: String?, excludeId: Long)
+    suspend fun clearDirtyFlagForChannel(gameId: Long, romFileId: Long, ownerUserId: Long?, channelName: String?, excludeId: Long)
 
     @Query("""
         UPDATE save_cache
         SET needsRemoteSync = 0
-        WHERE gameId = :gameId AND channelName IS NULL
+        WHERE $OF_VERSION_SQL AND channelName IS NULL
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
     """)
-    suspend fun clearDirtyFlagForNoChannel(gameId: Long, ownerUserId: Long?)
+    suspend fun clearDirtyFlagForNoChannel(gameId: Long, romFileId: Long, ownerUserId: Long?)
 
     @Query("""
         UPDATE save_cache
         SET needsRemoteSync = 0
-        WHERE gameId = :gameId AND channelName IS NULL
+        WHERE $OF_VERSION_SQL AND channelName IS NULL
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
     """)
-    suspend fun clearDirtyFlagForLatest(gameId: Long, ownerUserId: Long?)
+    suspend fun clearDirtyFlagForLatest(gameId: Long, romFileId: Long, ownerUserId: Long?)
 
     @Query("""
         UPDATE save_cache
@@ -354,22 +350,22 @@ interface SaveCacheDao {
      */
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND ownerUserId = :ownerUserId
           AND isRollback = 0
           AND (serverCurrentAtSync = 1 OR needsRemoteSync = 1)
         ORDER BY cachedAt DESC
         LIMIT 1
     """)
-    suspend fun getPlaceableForOwner(gameId: Long, ownerUserId: Long): SaveCacheEntity?
+    suspend fun getPlaceableForOwner(gameId: Long, romFileId: Long, ownerUserId: Long): SaveCacheEntity?
 
     @Query("""
         SELECT * FROM save_cache
-        WHERE gameId = :gameId AND ownerUserId = :ownerUserId
+        WHERE $OF_VERSION_SQL AND ownerUserId = :ownerUserId
         ORDER BY cachedAt DESC
         LIMIT 1
     """)
-    suspend fun getNewestForOwner(gameId: Long, ownerUserId: Long): SaveCacheEntity?
+    suspend fun getNewestForOwner(gameId: Long, romFileId: Long, ownerUserId: Long): SaveCacheEntity?
 
     @Query("""
         UPDATE save_cache
@@ -395,24 +391,24 @@ interface SaveCacheDao {
     @Query("""
         SELECT EXISTS(
             SELECT 1 FROM save_cache
-            WHERE gameId = :gameId
+            WHERE $OF_VERSION_SQL
               AND needsRemoteSync = 1
               AND IFNULL(channelName, '') = IFNULL(:channelName, '')
               AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
               AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)
         )
     """)
-    suspend fun hasNeedingRemoteSync(gameId: Long, ownerUserId: Long?, channelName: String?): Boolean
+    suspend fun hasNeedingRemoteSync(gameId: Long, romFileId: Long, ownerUserId: Long?, channelName: String?): Boolean
 
     @Query("SELECT COUNT(*) FROM save_cache WHERE needsRemoteSync = 1 AND gameId IN ($SERVER_BACKED_GAME_IDS_SQL)")
     fun observeNeedingRemoteSyncCount(): Flow<Int>
 
     @Query("""
         UPDATE save_cache SET needsRemoteSync = 0
-        WHERE gameId = :gameId AND needsRemoteSync = 1
+        WHERE $OF_VERSION_SQL AND needsRemoteSync = 1
           AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
     """)
-    suspend fun clearAllDirtyFlags(gameId: Long, ownerUserId: Long?)
+    suspend fun clearAllDirtyFlags(gameId: Long, romFileId: Long, ownerUserId: Long?)
 
     @Query("UPDATE save_cache SET rommSaveId = :rommSaveId WHERE id = :id")
     suspend fun updateRommSaveId(id: Long, rommSaveId: Long)
@@ -432,31 +428,31 @@ interface SaveCacheDao {
     @Query(
         """
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND isActive = 1
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY cachedAt DESC
         LIMIT 1
         """
     )
-    suspend fun getActive(gameId: Long, ownerUserId: Long?): SaveCacheEntity?
+    suspend fun getActive(gameId: Long, romFileId: Long, ownerUserId: Long?): SaveCacheEntity?
 
     @Query(
         """
         SELECT * FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND isActive = 1
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         ORDER BY cachedAt DESC
         LIMIT 1
         """
     )
-    fun observeActive(gameId: Long, ownerUserId: Long?): Flow<List<SaveCacheEntity>>
+    fun observeActive(gameId: Long, romFileId: Long, ownerUserId: Long?): Flow<List<SaveCacheEntity>>
 
     @Query(
         """
         SELECT id FROM save_cache
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND isRollback = 0
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
           AND (channelName IS :channelName OR (:channelName IS NULL AND LOWER(channelName) = 'autosave'))
@@ -464,56 +460,50 @@ interface SaveCacheDao {
         LIMIT 1
         """
     )
-    suspend fun getNewestIdInChannelForOwner(gameId: Long, ownerUserId: Long?, channelName: String?): Long?
+    suspend fun getNewestIdInChannelForOwner(gameId: Long, romFileId: Long, ownerUserId: Long?, channelName: String?): Long?
 
     @Query(
         """
         UPDATE save_cache SET isActive = 0
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND isActive = 1
           AND id IS NOT :exceptId
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         """
     )
-    suspend fun clearActive(gameId: Long, ownerUserId: Long?, exceptId: Long? = null)
+    suspend fun clearActive(gameId: Long, romFileId: Long, ownerUserId: Long?, exceptId: Long? = null)
 
     @Query(
         """
         UPDATE save_cache SET isActive = 1
         WHERE id = :cacheId
-          AND gameId = :gameId
+          AND $OF_VERSION_SQL
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         """
     )
-    suspend fun markActive(gameId: Long, ownerUserId: Long?, cacheId: Long): Int
+    suspend fun markActive(gameId: Long, romFileId: Long, ownerUserId: Long?, cacheId: Long): Int
 
     /**
-     * The only writer of `isActive`. Room cannot declare a partial unique index, so the
-     * "one active row per owner and game" invariant is held here: the clear and the set are one
-     * transaction and no call site is allowed to perform them separately.
-     *
-     * Returns false when [cacheId] belongs to another owner. The set is owner-scoped for the same
-     * reason the clear is: marking a foreign row leaves the acting owner with no readable active
-     * pointer, and an unset pointer is what lets a resume fall through to another owner's newest
-     * save and write it over the live one.
+     * The only writer of `isActive`, which one row per owner and version holds. False, with nothing
+     * changed, when [cacheId] belongs to another owner or version.
      */
     @Transaction
-    suspend fun setActiveRow(gameId: Long, ownerUserId: Long?, cacheId: Long): Boolean {
-        val marked = markActive(gameId, ownerUserId, cacheId)
+    suspend fun setActiveRow(gameId: Long, romFileId: Long, ownerUserId: Long?, cacheId: Long): Boolean {
+        val marked = markActive(gameId, romFileId, ownerUserId, cacheId)
         if (marked == 0) return false
-        clearActive(gameId, ownerUserId, exceptId = cacheId)
+        clearActive(gameId, romFileId, ownerUserId, exceptId = cacheId)
         return true
     }
 
     @Query(
         """
         UPDATE save_cache SET activeSaveApplied = :applied
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND isActive = 1
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         """
     )
-    suspend fun setActiveSaveApplied(gameId: Long, ownerUserId: Long?, applied: Boolean)
+    suspend fun setActiveSaveApplied(gameId: Long, romFileId: Long, ownerUserId: Long?, applied: Boolean)
 
     @Query("UPDATE save_cache SET activeSaveApplied = 0 WHERE activeSaveApplied = 1")
     suspend fun resetAllActiveSaveApplied()
@@ -521,23 +511,23 @@ interface SaveCacheDao {
     @Query(
         """
         UPDATE save_cache SET pendingDeviceSyncSaveId = :saveId
-        WHERE gameId = :gameId
+        WHERE $OF_VERSION_SQL
           AND isActive = 1
           AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         """
     )
-    suspend fun setPendingDeviceSyncSaveId(gameId: Long, ownerUserId: Long?, saveId: Long?)
+    suspend fun setPendingDeviceSyncSaveId(gameId: Long, romFileId: Long, ownerUserId: Long?, saveId: Long?)
 
     @Query(
         """
         SELECT EXISTS(
             SELECT 1 FROM save_cache
-            WHERE gameId = :gameId AND isActive = 1 AND activeSaveApplied = 1
+            WHERE $OF_VERSION_SQL AND isActive = 1 AND activeSaveApplied = 1
               AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
         )
         """
     )
-    suspend fun hasActiveSaveApplied(gameId: Long, ownerUserId: Long?): Boolean
+    suspend fun hasActiveSaveApplied(gameId: Long, romFileId: Long, ownerUserId: Long?): Boolean
 
     @Query("SELECT COUNT(*) FROM save_cache WHERE ownerUserId IS NULL")
     suspend fun countUnowned(): Int

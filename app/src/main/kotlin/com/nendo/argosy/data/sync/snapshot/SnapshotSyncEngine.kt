@@ -25,6 +25,8 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveBytes
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.platform.SigilPendingState
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -127,7 +129,9 @@ class SnapshotSyncEngine @Inject constructor(
         val channelId: String,
         val isNewChannel: Boolean,
         val ownChannelLabels: List<String>
-    )
+    ) {
+        val version: SaveVersion = SaveVersionKeys.mainOf(game.id)
+    }
 
     private sealed class LocalSave {
         data object None : LocalSave()
@@ -451,7 +455,7 @@ class SnapshotSyncEngine @Inject constructor(
         }
         val label = SnapshotChannels.labelOf(channelName)
         val ownerUserId = syncPreferencesRepository.getRommUserId() ?: SigilSyncStateEntity.NO_OWNER
-        val stored = channelDao.get(ownerUserId, gameId, label)?.takeIf { it.romFileId == file.id }
+        val stored = channelDao.get(ownerUserId, gameId, file.id, label)
         val channels = runCatchingCancellable { api.listChannels(listOf(file.id)) }.getOrNull()
             ?.takeIf { it.isSuccessful }?.body() ?: return null
         val channel = channels.firstOrNull { it.id == stored?.channelId }
@@ -564,7 +568,7 @@ class SnapshotSyncEngine @Inject constructor(
     ): HeldSnapshot? = withContext(Dispatchers.IO) {
         val rommId = game.rommId ?: return@withContext null
         val owner = syncPreferencesRepository.getRommUserId() ?: SigilSyncStateEntity.NO_OWNER
-        val stored = channelDao.get(owner, game.id, SnapshotChannels.labelOf(channelName))
+        val stored = channelDao.getForEveryFile(owner, game.id, SnapshotChannels.labelOf(channelName)).ofMainFileOrOnlyFile(game)
         if (stored == null && !apiClient.get().getCapabilities().supportsSnapshots) return@withContext null
         val local = localSave(game, emulatorId)
         val synced = stored?.heldSaveHash?.let { SaveHashes(it, stored.heldSaveIdentityHash ?: it) }
@@ -578,7 +582,7 @@ class SnapshotSyncEngine @Inject constructor(
         if (save == null && states.isEmpty()) return@withContext null
         HeldSnapshot(
             ownerUserId = owner,
-            gameId = game.id,
+            version = SaveVersionKeys.ofRecord(game.id, SaveVersionKeys.ofMainFile(game)),
             rommId = rommId,
             romPath = game.localPath,
             emulatorId = emulatorId,
@@ -786,7 +790,7 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private suspend fun refusedAsTooLarge(ctx: ChannelView, contentHash: String): Boolean =
-        syncPreferencesRepository.tooLargeSaveHash(ctx.game.id) == contentHash
+        syncPreferencesRepository.tooLargeSaveHash(ctx.version) == contentHash
 
     private fun tooLarge(ctx: ChannelView): SnapshotSyncResult.Failed {
         Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | the server refused this save as too large, not sent again until it changes")
@@ -796,7 +800,7 @@ class SnapshotSyncEngine @Inject constructor(
     private suspend fun recordTooLarge(ctx: ChannelView, unit: SnapshotUnit, pushed: SnapshotSyncResult) {
         when {
             pushed is SnapshotSyncResult.Failed && pushed.failure == SnapshotFailure.TOO_LARGE -> {
-                syncPreferencesRepository.setTooLargeSaveHash(ctx.game.id, unit.contentHash)
+                syncPreferencesRepository.setTooLargeSaveHash(ctx.version,unit.contentHash)
                 Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | the server refused a save of ${unit.bytes.size} bytes as too large")
                 notificationManager.show(
                     title = NotificationText.Res(noticeCopy.saveTooLargeTitle, listOf(ctx.game.title)),
@@ -806,7 +810,7 @@ class SnapshotSyncEngine @Inject constructor(
                     key = "save-too-large-${ctx.game.id}"
                 )
             }
-            pushed is SnapshotSyncResult.Pushed -> syncPreferencesRepository.setTooLargeSaveHash(ctx.game.id, null)
+            pushed is SnapshotSyncResult.Pushed -> syncPreferencesRepository.setTooLargeSaveHash(ctx.version,null)
         }
     }
 
@@ -820,17 +824,17 @@ class SnapshotSyncEngine @Inject constructor(
 
     private suspend fun isNewestCached(ctx: ChannelView, cacheId: Long?): Boolean =
         cacheId != null && cacheId == saveCacheDao.getNewestIdInChannelForOwner(
-            ctx.game.id, cacheOwnerOf(ctx), SnapshotChannels.argosyChannelOf(ctx.label)
+            ctx.version.gameId, ctx.version.romFileId, cacheOwnerOf(ctx), SnapshotChannels.argosyChannelOf(ctx.label)
         )
 
     private fun syncKeyOf(ctx: ChannelView): String =
         SaveSyncApiClient.syncKeyOf(SnapshotChannels.argosyChannelOf(ctx.label))
 
     private suspend fun markInStep(ctx: ChannelView, emulatorId: String, syncedAt: Instant? = null) =
-        saveSyncDao.markInStep(ctx.game.id, emulatorId, syncKeyOf(ctx), cacheOwnerOf(ctx), syncedAt)
+        saveSyncDao.markInStep(ctx.version.gameId, ctx.version.romFileId, emulatorId, syncKeyOf(ctx), cacheOwnerOf(ctx), syncedAt)
 
     private suspend fun markUploadPending(ctx: ChannelView, emulatorId: String) =
-        saveSyncDao.markUploadPending(ctx.game.id, emulatorId, syncKeyOf(ctx), cacheOwnerOf(ctx))
+        saveSyncDao.markUploadPending(ctx.version.gameId, ctx.version.romFileId, emulatorId, syncKeyOf(ctx), cacheOwnerOf(ctx))
 
     private suspend fun send(
         ctx: ChannelView,
@@ -866,7 +870,7 @@ class SnapshotSyncEngine @Inject constructor(
             if (approveHardcoreDowngrade) put("approve_hardcore_downgrade", true)
         }
         emulatorStamper.stampFor(ctx.game, source.emulatorId).writeTo(manifest)
-        val screenshot = if (unit == null) null else saveScreenshots.recentFor(ctx.game.id)
+        val screenshot = if (unit == null) null else saveScreenshots.recentFor(ctx.version)
         val saveServerHasIt = unit != null && ctx.current?.save?.contentHash == unit.contentHash
         return when (val outcome = pusher.push(ctx.api, ctx.deviceId, manifest, unit, screenshot, states, saveServerHasIt)) {
             is PushOutcome.Written -> {
@@ -950,12 +954,9 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private suspend fun activatePlacedSave(ctx: ChannelView, serverSaveId: Long) {
-        val owner = syncPreferencesRepository.getRommUserId()
-        val row = saveCacheDao.getByGameAndOwner(ctx.game.id, owner).firstOrNull { it.rommSaveId == serverSaveId }
-        if (row == null) {
-            Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | no cache row holds save $serverSaveId to make active")
-            return
-        }
+        val rows = saveCacheDao.getByGameAndOwner(ctx.version.gameId, ctx.version.romFileId, syncPreferencesRepository.getRommUserId())
+        val row = rows.firstOrNull { it.rommSaveId == serverSaveId }
+            ?: return Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | no cache row holds save $serverSaveId to make active")
         val activated = activeSaveRepository.activateCache(ctx.game.id, row.id)
         Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | active cache id=${row.id} for save $serverSaveId (ok=$activated)")
     }
@@ -991,9 +992,9 @@ class SnapshotSyncEngine @Inject constructor(
         val owner = cacheOwnerOf(ctx)
         cacheChannelsOf(ctx).forEach { channel ->
             if (channel == null) {
-                saveCacheDao.clearDirtyFlagForNoChannel(ctx.game.id, owner)
+                saveCacheDao.clearDirtyFlagForNoChannel(ctx.version.gameId, ctx.version.romFileId, owner)
             } else {
-                saveCacheDao.clearDirtyFlagForChannel(ctx.game.id, owner, channel, NO_CACHE_ID)
+                saveCacheDao.clearDirtyFlagForChannel(ctx.version.gameId, ctx.version.romFileId, owner, channel, NO_CACHE_ID)
             }
         }
     }
@@ -1001,7 +1002,8 @@ class SnapshotSyncEngine @Inject constructor(
     private suspend fun markReached(ctx: ChannelView, contentHash: String?, cacheId: Long? = null) {
         val owner = cacheOwnerOf(ctx)
         val matching = contentHash?.let { hash ->
-            cacheChannelsOf(ctx).flatMap { saveCacheDao.getAllByGameChannelAndHash(ctx.game.id, owner, it, hash) }.map { it.id }
+            val (gameId, romFileId) = ctx.version
+            cacheChannelsOf(ctx).flatMap { saveCacheDao.getAllByGameChannelAndHash(gameId, romFileId, owner, it, hash) }.map { it.id }
         }.orEmpty()
         val now = Instant.now()
         (matching + listOfNotNull(cacheId)).distinct().forEach { saveCacheDao.markSynced(it, now) }

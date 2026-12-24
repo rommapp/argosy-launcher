@@ -4,7 +4,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
+import androidx.room.Transaction
+import com.nendo.argosy.data.local.entity.OF_VERSION_SQL
 import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.SyncStatus
 import com.nendo.argosy.data.local.entity.SyncType
@@ -13,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 @Dao
-interface PendingSyncQueueDao {
+interface PendingSyncQueueDao : VersionedRecordDao {
 
     @Query("""
         SELECT * FROM pending_sync_queue
@@ -25,23 +26,33 @@ interface PendingSyncQueueDao {
     @Query("SELECT * FROM pending_sync_queue WHERE gameId = :gameId")
     suspend fun getByGameId(gameId: Long): List<PendingSyncQueueEntity>
 
-    @Query("SELECT * FROM pending_sync_queue WHERE gameId = :gameId AND ownerUserId IS :ownerUserId")
-    suspend fun getByGameIdForOwner(gameId: Long, ownerUserId: Long?): List<PendingSyncQueueEntity>
+    @Query("SELECT * FROM pending_sync_queue WHERE $OF_VERSION_SQL")
+    suspend fun getByVersion(gameId: Long, romFileId: Long): List<PendingSyncQueueEntity>
+
+    @Query("SELECT * FROM pending_sync_queue WHERE $OF_VERSION_SQL AND ownerUserId IS :ownerUserId")
+    suspend fun getByGameIdForOwner(gameId: Long, romFileId: Long, ownerUserId: Long?): List<PendingSyncQueueEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(entity: PendingSyncQueueEntity): Long
+    suspend fun insertRow(entity: PendingSyncQueueEntity): Long
 
-    @Update
-    suspend fun update(entity: PendingSyncQueueEntity)
+    @Transaction
+    suspend fun insert(entity: PendingSyncQueueEntity): Long =
+        insertRow(entity.copy(romFileId = storedFileOf(entity.gameId, entity.romFileId)))
 
     @Query("DELETE FROM pending_sync_queue WHERE id = :id")
     suspend fun deleteById(id: Long)
 
+    /**
+     * For what belongs to the game and not to one of its versions, such as a rating.
+     */
     @Query("DELETE FROM pending_sync_queue WHERE gameId = :gameId AND syncType = :syncType AND ownerUserId IS :ownerUserId")
-    suspend fun deleteByGameAndType(gameId: Long, syncType: SyncType, ownerUserId: Long?)
+    suspend fun deleteForEveryVersion(gameId: Long, syncType: SyncType, ownerUserId: Long?)
 
-    @Query("DELETE FROM pending_sync_queue WHERE gameId = :gameId AND syncType = :syncType AND ownerUserId IS :ownerUserId AND status IN ('PENDING', 'IN_PROGRESS')")
-    suspend fun deleteActiveByGameAndType(gameId: Long, syncType: SyncType, ownerUserId: Long?)
+    @Query("DELETE FROM pending_sync_queue WHERE $OF_VERSION_SQL AND syncType = :syncType AND ownerUserId IS :ownerUserId")
+    suspend fun deleteByGameAndType(gameId: Long, romFileId: Long, syncType: SyncType, ownerUserId: Long?)
+
+    @Query("DELETE FROM pending_sync_queue WHERE $OF_VERSION_SQL AND syncType = :syncType AND ownerUserId IS :ownerUserId AND status IN ('PENDING', 'IN_PROGRESS')")
+    suspend fun deleteActiveByGameAndType(gameId: Long, romFileId: Long, syncType: SyncType, ownerUserId: Long?)
 
     @Query("""
         UPDATE pending_sync_queue
@@ -180,10 +191,10 @@ interface PendingSyncQueueDao {
      */
     @Query("""
         SELECT DISTINCT cacheId FROM pending_sync_queue
-        WHERE gameId = :gameId AND cacheId IS NOT NULL
+        WHERE $OF_VERSION_SQL AND cacheId IS NOT NULL
           AND status IN ('PENDING', 'IN_PROGRESS', 'FAILED')
     """)
-    suspend fun getPinnedCacheIdsForGame(gameId: Long): List<Long>
+    suspend fun getPinnedCacheIdsForGame(gameId: Long, romFileId: Long): List<Long>
 
     @Query("SELECT COUNT(*) FROM pending_sync_queue WHERE ownerUserId IS NULL")
     suspend fun countUnowned(): Int

@@ -35,7 +35,7 @@ class ServerSaveGatePinTest {
 
     private fun given(rows: List<SaveSyncEntity>, activeAt: Instant? = null) {
         coEvery { prefs.getRommUserId() } returns 1L
-        coEvery { saveSyncDao.getByGame(gameId, 1L) } returns rows
+        coEvery { saveSyncDao.getByGame(gameId, 0L, 1L) } returns rows
         coEvery { activeSaves.getActiveRow(gameId) } returns activeAt?.let {
             SaveCacheEntity(id = 7L, gameId = gameId, emulatorId = "argosy", cachedAt = it, saveSize = 1, cachePath = "x", channelName = "autosave")
         }

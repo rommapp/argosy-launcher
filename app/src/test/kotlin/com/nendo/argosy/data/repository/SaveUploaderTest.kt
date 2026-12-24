@@ -152,10 +152,10 @@ class SaveUploaderTest {
             localContentHash = "deadbeef"
         )
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns syncEntity
         every { saveArchiver.calculateContentHash(any()) } returns "deadbeef"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns null
 
         val result = uploader.uploadSave(gameId, emulatorId, channelName = null)
 
@@ -169,7 +169,7 @@ class SaveUploaderTest {
     fun `a retroarch core without save sync uploads nothing even from an earlier core's cached path`() = runTest {
         coEvery { apiClient.resolveCoreForGame(any<GameEntity>(), "retroarch_64") } returns "mesen2"
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, "retroarch_64", SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, "retroarch_64", SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns SaveSyncEntity(
             id = 12L, gameId = gameId, rommId = rommId, emulatorId = "retroarch_64", channelName = null,
             rommSaveId = 556L, localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_SYNCED
@@ -196,7 +196,7 @@ class SaveUploaderTest {
     @Test
     fun `a save whose folder cannot be opened is neither read nor uploaded`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns SaveSyncEntity(
             id = 11L, gameId = gameId, rommId = rommId, emulatorId = emulatorId,
             localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_PENDING_UPLOAD
@@ -214,7 +214,7 @@ class SaveUploaderTest {
     @Test
     fun `a save another game last wrote at the shared path is never uploaded for this game`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns SaveSyncEntity(
             id = 11L, gameId = gameId, rommId = rommId, emulatorId = emulatorId,
             localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_PENDING_UPLOAD
@@ -241,7 +241,7 @@ class SaveUploaderTest {
     @Test
     fun `a save whose clock ticked but whose save data did not is skipped by identity`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns SaveSyncEntity(
             id = 11L, gameId = gameId, rommId = rommId, emulatorId = emulatorId, rommSaveId = 555L,
             localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_SYNCED,
@@ -249,7 +249,7 @@ class SaveUploaderTest {
         )
         every { saveArchiver.calculateContentHash(any()) } returns "ram-and-new-clock"
         coEvery { saveCacheManager.calculateLocalSaveIdentity(any(), gameId, any()) } returns "ram"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns null
 
         val result = uploader.uploadSave(gameId, emulatorId, channelName = null)
 
@@ -261,7 +261,7 @@ class SaveUploaderTest {
     @Test
     fun `a save whose data changed is not skipped when only an old identity is recorded`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns SaveSyncEntity(
             id = 11L, gameId = gameId, rommId = rommId, emulatorId = emulatorId, rommSaveId = 555L,
             localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_SYNCED,
@@ -269,7 +269,7 @@ class SaveUploaderTest {
         )
         every { saveArchiver.calculateContentHash(any()) } returns "played-and-new-clock"
         coEvery { saveCacheManager.calculateLocalSaveIdentity(any(), gameId, any()) } returns "played"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns null
 
         val result = uploader.uploadSave(gameId, emulatorId, channelName = null)
 
@@ -279,15 +279,15 @@ class SaveUploaderTest {
     @Test
     fun `an unchanged upload links the active version to the server save it already is`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns SaveSyncEntity(
             id = 11L, gameId = gameId, rommId = rommId, emulatorId = emulatorId, channelName = "autosave",
             rommSaveId = 555L, localSavePath = preparedFile.absolutePath, syncStatus = SaveSyncEntity.STATUS_SYNCED,
             lastUploadedHash = "zip-md5", localContentHash = "zip-md5"
         )
         every { saveArchiver.calculateContentHash(any()) } returns "zip-md5"
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
-        coEvery { saveCacheDao.getActive(gameId, any()) } returns SaveCacheEntity(
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveCacheDao.getActive(gameId, 0L, any()) } returns SaveCacheEntity(
             id = 42L, gameId = gameId, emulatorId = emulatorId, cachedAt = Instant.parse("2026-05-01T00:00:00Z"),
             saveSize = 256L, cachePath = "a/path", channelName = "autosave", contentHash = "folder-form", isActive = true
         )
@@ -323,7 +323,7 @@ class SaveUploaderTest {
         )
 
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "manual", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "manual", any())
         } returns SaveSyncEntity(
             id = 1L,
             gameId = gameId,
@@ -335,9 +335,9 @@ class SaveUploaderTest {
             lastUploadedHash = null
         )
         every { saveArchiver.calculateContentHash(any()) } returns "abc123"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns newlyUploaded
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns newlyUploaded
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(gameId, any(), "manual", "abc123")
+            saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, any(), "manual", "abc123")
         } returns listOf(older, newlyUploaded)
 
         val serverSave = serverSaveOf(id = 999L, contentHash = "abc123")
@@ -356,7 +356,7 @@ class SaveUploaderTest {
     @Test
     fun `bytes already matching the server's current save are a no-op, never an upload or a conflict`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "autosave", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "autosave", any())
         } returns SaveSyncEntity(
             id = 1L,
             gameId = gameId,
@@ -399,7 +399,7 @@ class SaveUploaderTest {
         )
 
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "manual", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "manual", any())
         } returns SaveSyncEntity(
             id = 1L,
             gameId = gameId,
@@ -411,9 +411,9 @@ class SaveUploaderTest {
             lastUploadedHash = null
         )
         every { saveArchiver.calculateContentHash(any()) } returns "xyz789"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns newlyUploaded
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns newlyUploaded
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(gameId, any(), "manual", "xyz789")
+            saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, any(), "manual", "xyz789")
         } returns listOf(newlyUploaded)
 
         val serverSave = serverSaveOf(id = 999L, contentHash = "xyz789")
@@ -454,7 +454,7 @@ class SaveUploaderTest {
         )
 
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "channel-A", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "channel-A", any())
         } returns SaveSyncEntity(
             id = 11L,
             gameId = gameId,
@@ -468,9 +468,9 @@ class SaveUploaderTest {
             localContentHash = "shared-hash"
         )
         every { saveArchiver.calculateContentHash(any()) } returns "shared-hash"
-        coEvery { saveCacheDao.getByGameAndHash(gameId, any(), "shared-hash") } returns channelBCache
+        coEvery { saveCacheDao.getByGameAndHash(gameId, 0L, any(), "shared-hash") } returns channelBCache
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(gameId, any(), "channel-A", "shared-hash")
+            saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, any(), "channel-A", "shared-hash")
         } returns listOf(channelACache)
 
         val result = uploader.uploadSave(gameId, emulatorId, channelName = "channel-A")
@@ -500,7 +500,7 @@ class SaveUploaderTest {
         )
 
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "manual", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "manual", any())
         } returns SaveSyncEntity(
             id = 1L,
             gameId = gameId,
@@ -512,9 +512,9 @@ class SaveUploaderTest {
             lastUploadedHash = null
         )
         every { saveArchiver.calculateContentHash(any()) } returns "h-older"
-        coEvery { saveCacheDao.getByGameAndHash(gameId, any(), "h-older") } returns older
+        coEvery { saveCacheDao.getByGameAndHash(gameId, 0L, any(), "h-older") } returns older
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(gameId, any(), "manual", "h-older")
+            saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, any(), "manual", "h-older")
         } returns listOf(older)
 
         val serverSave = serverSaveOf(id = 999L, contentHash = "h-older")
@@ -537,7 +537,7 @@ class SaveUploaderTest {
     @Test
     fun `serverSave with null contentHash does not leak local hash into SaveSyncEntity write (coverage gap)`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "manual", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "manual", any())
         } returns SaveSyncEntity(
             id = 1L,
             gameId = gameId,
@@ -549,9 +549,9 @@ class SaveUploaderTest {
             lastUploadedHash = null
         )
         every { saveArchiver.calculateContentHash(any()) } returns "local-hash"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns null
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any())
+            saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any())
         } returns emptyList()
 
         val serverSave = RomMSave(
@@ -624,7 +624,7 @@ class SaveUploaderTest {
         )
 
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, "manual", any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, "manual", any())
         } returns SaveSyncEntity(
             id = 1L,
             gameId = gameId,
@@ -636,9 +636,9 @@ class SaveUploaderTest {
             lastUploadedHash = null
         )
         every { saveArchiver.calculateContentHash(any()) } returns "shared"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns olderA
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns olderA
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(gameId, any(), "manual", "shared")
+            saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, any(), "manual", "shared")
         } returns listOf(olderA, olderB, newlyUploaded)
 
         val serverSave = serverSaveOf(id = 999L, contentHash = "shared")
@@ -663,7 +663,7 @@ class SaveUploaderTest {
     @Test
     fun `hardcore upload with null channelName threads through without misbehavior (coverage gap)`() = runTest {
         coEvery {
-            saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
+            saveSyncDao.getByGameEmulatorAndChannel(gameId, 0L, emulatorId, SaveSyncApiClient.AUTOSAVE_SLOT_NAME, any())
         } returns SaveSyncEntity(
             id = 1L,
             gameId = gameId,
@@ -675,9 +675,9 @@ class SaveUploaderTest {
             lastUploadedHash = null
         )
         every { saveArchiver.calculateContentHash(any()) } returns "hc-hash"
-        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getByGameAndHash(any(), any(), any(), any()) } returns null
         coEvery {
-            saveCacheDao.getAllByGameChannelAndHash(gameId, any(), null, "hc-hash")
+            saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, any(), null, "hc-hash")
         } returns emptyList()
 
         val serverSave = serverSaveOf(id = 7L, contentHash = "hc-hash")
@@ -695,7 +695,7 @@ class SaveUploaderTest {
 
         assertTrue("expected Success but got $result", result is SaveSyncResult.Success)
         coVerify(exactly = 1) {
-            saveCacheDao.getAllByGameChannelAndHash(gameId, any(), null, "hc-hash")
+            saveCacheDao.getAllByGameChannelAndHash(gameId, 0L, any(), null, "hc-hash")
         }
     }
 

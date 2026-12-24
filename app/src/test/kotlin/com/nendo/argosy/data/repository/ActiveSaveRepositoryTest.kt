@@ -21,7 +21,7 @@ class ActiveSaveRepositoryTest {
     private val repository = ActiveSaveRepository(saveCacheDao, saveChannelDao, syncPreferences)
 
     private fun newestIs(cacheId: Long?) {
-        coEvery { saveCacheDao.getNewestIdInChannelForOwner(7L, 1L, any()) } returns cacheId
+        coEvery { saveCacheDao.getNewestIdInChannelForOwner(7L, 0L, 1L, any()) } returns cacheId
     }
 
     @Test
@@ -30,8 +30,8 @@ class ActiveSaveRepositoryTest {
 
         assertFalse(repository.activateChannel(7L, "ztest"))
 
-        coVerify { saveChannelDao.registerAndActivate(7L, "ztest", 1L) }
-        coVerify { saveCacheDao.clearActive(7L, 1L, null) }
+        coVerify { saveChannelDao.registerAndActivate(7L, 0L, "ztest", 1L) }
+        coVerify { saveCacheDao.clearActive(7L, 0L, 1L, null) }
     }
 
     @Test
@@ -41,7 +41,7 @@ class ActiveSaveRepositoryTest {
         repository.activateChannel(7L, null)
         repository.activateChannel(7L, "autosave")
 
-        coVerify(exactly = 0) { saveChannelDao.registerAndActivate(any(), any(), any()) }
+        coVerify(exactly = 0) { saveChannelDao.registerAndActivate(any(), any(), any(), any()) }
     }
 
     @Test
@@ -50,7 +50,7 @@ class ActiveSaveRepositoryTest {
 
         assertTrue(repository.activateChannel(7L, "ztest"))
 
-        coVerify { saveCacheDao.setActiveRow(7L, 1L, 41L) }
-        coVerify(exactly = 0) { saveChannelDao.registerAndActivate(any(), any(), any()) }
+        coVerify { saveCacheDao.setActiveRow(7L, 0L, 1L, 41L) }
+        coVerify(exactly = 0) { saveChannelDao.registerAndActivate(any(), any(), any(), any()) }
     }
 }

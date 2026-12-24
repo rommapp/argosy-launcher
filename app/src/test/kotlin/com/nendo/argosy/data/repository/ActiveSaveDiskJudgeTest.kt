@@ -43,8 +43,8 @@ class ActiveSaveDiskJudgeTest {
 
     @Before
     fun setup() {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any()) } returns emptyList()
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
         coEvery { gameDao.getById(GAME_ID) } returns game(rommId = 100L)
@@ -68,10 +68,10 @@ class ActiveSaveDiskJudgeTest {
 
     @Test
     fun `the local form of the last transfer matches only for the same server save`() = runTest {
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(GAME_ID, EMULATOR, "autosave", OWNER) } returns syncRow(9L)
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(GAME_ID, 0L, EMULATOR, "autosave", OWNER) } returns syncRow(9L)
         assertEquals(DiskVerdict.Matches, verdict("local-form", secureSaves = true))
 
-        coEvery { saveSyncDao.getByGameEmulatorAndChannel(GAME_ID, EMULATOR, "autosave", OWNER) } returns syncRow(8L)
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(GAME_ID, 0L, EMULATOR, "autosave", OWNER) } returns syncRow(8L)
         assertEquals(DiskVerdict.ProtectThenRestore, verdict("local-form", secureSaves = true))
     }
 
@@ -82,13 +82,13 @@ class ActiveSaveDiskJudgeTest {
         val older = newer.copy(id = 63L, cachedAt = Instant.parse("2026-09-30T00:00:00Z"))
         val synced = newer.copy(id = 64L, needsRemoteSync = false)
 
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, OWNER, "autosave", "disk") } returns listOf(newer)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, 0L, OWNER, "autosave", "disk") } returns listOf(newer)
         assertEquals(DiskVerdict.Progress(61L), verdict("disk", secureSaves = true))
 
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, OWNER, "autosave", "disk") } returns listOf(same)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, 0L, OWNER, "autosave", "disk") } returns listOf(same)
         assertEquals(DiskVerdict.Progress(62L), verdict("disk", secureSaves = false))
 
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, OWNER, "autosave", "disk") } returns listOf(older, synced)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, 0L, OWNER, "autosave", "disk") } returns listOf(older, synced)
         assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = true))
     }
 
@@ -109,7 +109,7 @@ class ActiveSaveDiskJudgeTest {
     @Test
     fun `a newer flagless version is progress for a local game and not for a server-backed one`() = runTest {
         val newer = target.copy(id = 71L, cachedAt = Instant.parse("2026-10-02T00:00:00Z"), contentHash = "disk", needsRemoteSync = false, rommSaveId = null)
-        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, OWNER, "autosave", "disk") } returns listOf(newer)
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, 0L, OWNER, "autosave", "disk") } returns listOf(newer)
 
         assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = true))
 

@@ -208,9 +208,10 @@ class AccountSwitchArtifactService @Inject constructor(
             return@withContext PlacementResult.FAILED
         }
 
-        val cache = saveCacheDao.getPlaceableForOwner(artifact.gameId, toUserId)
+        val (gameId, romFileId) = artifact.version
+        val cache = saveCacheDao.getPlaceableForOwner(gameId, romFileId, toUserId)
         if (cache == null) {
-            val anyCopy = saveCacheDao.getNewestForOwner(artifact.gameId, toUserId)
+            val anyCopy = saveCacheDao.getNewestForOwner(gameId, romFileId, toUserId)
             if (anyCopy == null) {
                 existingRow?.let { saveOwnershipDao.delete(it.savePath, it.emulatorId) }
                 return@withContext PlacementResult.NOTHING_TO_PLACE
@@ -266,7 +267,7 @@ class AccountSwitchArtifactService @Inject constructor(
     fun artifactFor(row: SaveOwnershipEntity): AccountSwitchArtifact? {
         val gameId = row.gameId ?: return null
         return AccountSwitchArtifact(
-            gameId = gameId,
+            version = SaveVersionKeys.ofRecord(gameId, row.romFileId),
             emulatorId = row.emulatorId,
             channelName = row.channelName,
             ownershipId = row.id,
@@ -475,14 +476,14 @@ class AccountSwitchArtifactService @Inject constructor(
         )
     }
 
-    private suspend fun newRow(artifact: AccountSwitchArtifact, savePath: String) = SaveOwnershipEntity(
+    private fun newRow(artifact: AccountSwitchArtifact, savePath: String) = SaveOwnershipEntity(
         savePath = savePath,
         emulatorId = artifact.emulatorId,
         ownerUserId = null,
         contentHash = null,
         updatedAt = Instant.now(),
         gameId = artifact.gameId,
-        romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(artifact.gameId)),
+        romFileId = artifact.version.romFileId,
         channelName = artifact.channelName
     )
 

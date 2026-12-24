@@ -44,7 +44,10 @@ class ActiveSaveDiskJudge @Inject constructor(
         ownerUserId: Long?
     ): DiskJudgement {
         val channel = channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME
-        val syncRow = saveSyncDao.getByGameEmulatorAndChannel(gameId, emulatorId, SaveSyncApiClient.syncKeyOf(channel), ownerUserId)
+        val romFileId = target.romFileId
+        val syncRow = saveSyncDao.getByGameEmulatorAndChannel(
+            gameId, romFileId, emulatorId, SaveSyncApiClient.syncKeyOf(channel), ownerUserId
+        )
         val knownForms = setOfNotNull(
             target.contentHash,
             target.identityHash,
@@ -53,7 +56,8 @@ class ActiveSaveDiskJudge @Inject constructor(
         if (diskHash in knownForms) return DiskJudgement(DiskVerdict.Matches, syncRow)
 
         val serverBacked = gameDao.isServerBacked(gameId)
-        val newerUnsynced = saveCacheDao.getAllByGameChannelAndHash(gameId, ownerUserId, target.channelName, diskHash)
+        val newerUnsynced = saveCacheDao
+            .getAllByGameChannelAndHash(gameId, romFileId, ownerUserId, target.channelName, diskHash)
             .firstOrNull { (it.needsRemoteSync || !serverBacked) && !it.cachedAt.isBefore(target.cachedAt) }
         if (newerUnsynced != null) return DiskJudgement(DiskVerdict.Progress(newerUnsynced.id), syncRow)
 

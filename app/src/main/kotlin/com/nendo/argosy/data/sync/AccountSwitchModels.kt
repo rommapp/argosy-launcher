@@ -72,12 +72,14 @@ data class AccountSwitchOutcome(
  * emulator or channel they are acting for.
  */
 data class AccountSwitchArtifact(
-    val gameId: Long,
+    val version: SaveVersion,
     val emulatorId: String,
     val channelName: String?,
     val ownershipId: Long?,
     val savePath: String?
-)
+) {
+    val gameId: Long get() = version.gameId
+}
 
 /**
  * One save state on disk, or one that wants to be, as the switch sees it.
@@ -87,7 +89,7 @@ data class AccountSwitchArtifact(
  * slot must be the same artifact or the two halves act on different files.
  */
 data class StateSwitchArtifact(
-    val gameId: Long,
+    val version: SaveVersion,
     val emulatorId: String,
     val slotNumber: Int,
     val channelName: String?,
@@ -95,4 +97,6 @@ data class StateSwitchArtifact(
     val cacheId: Long?,
     val ownershipId: Long?,
     val statePath: String?
-)
+) {
+    val gameId: Long get() = version.gameId
+}

@@ -70,7 +70,7 @@ class ReconcileEffectApplier @Inject constructor(
         val emulatorId = game?.let { canonicalEmulatorId(op.emulator, it) }
         val existing = game?.id?.let { gid ->
             saveSyncDao.getByGameEmulatorAndChannel(
-                gid, emulatorId.orEmpty(), SaveSyncApiClient.syncKeyOf(op.slot), ownerUserId
+                gid, SaveVersionKeys.MAIN_FILE, emulatorId.orEmpty(), SaveSyncApiClient.syncKeyOf(op.slot), ownerUserId
             )
         }
         val livePath = game?.let { liveSavePath.currentLocalSavePath(existing, it) }
@@ -105,7 +105,9 @@ class ReconcileEffectApplier @Inject constructor(
         if (game == null) return ReconcileEffectOutcome.NONE
         val opServerTime = op.serverUpdatedAt?.let { parseInstantOrNull(it) }
         val ownerUserId = syncPreferencesRepository.getRommUserId() ?: PendingConflictEntity.UNATTRIBUTED
-        val existing = pendingConflictDao.findByGameSaveAndOwner(game.id, op.saveId, op.slot, ownerUserId)
+        val existing = pendingConflictDao.findByGameSaveAndOwner(
+            game.id, SaveVersionKeys.MAIN_FILE, op.saveId, op.slot, ownerUserId
+        )
         val previouslyDismissedUnchanged = existing != null &&
             existing.dismissed &&
             existing.serverHash == op.serverContentHash &&
@@ -159,7 +161,7 @@ class ReconcileEffectApplier @Inject constructor(
                     return false
                 }
         }
-        pendingSyncQueueDao.deleteByGameAndType(game.id, SyncType.SAVE_FILE, ownerUserId)
+        pendingSyncQueueDao.deleteByGameAndType(game.id, SaveVersionKeys.MAIN_FILE, SyncType.SAVE_FILE, ownerUserId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
                 gameId = game.id,
@@ -191,7 +193,9 @@ class ReconcileEffectApplier @Inject constructor(
         }
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val syncKey = SaveSyncApiClient.syncKeyOf(op.slot)
-        val existing = saveSyncDao.getByGameEmulatorAndChannel(game.id, emulatorId, syncKey, ownerUserId)
+        val existing = saveSyncDao.getByGameEmulatorAndChannel(
+            game.id, SaveVersionKeys.MAIN_FILE, emulatorId, syncKey, ownerUserId
+        )
         if (!overridesOpenDecision && existing?.syncStatus in AWAITING_DECISION) {
             Logger.debug(TAG, "applyPlan DOWNLOAD: gameId=${game.id} slot=$syncKey is ${existing?.syncStatus}; leaving it for the user")
             return false

@@ -43,6 +43,9 @@ class RomMGameFileSync @Inject constructor(
             return
         }
 
+        val listed = rom.files.orEmpty().filter { it.id > 0 }.associate { it.id to it.fileName }
+        saveVersionKeys.adoptListedFiles(gameId, rom.id, listed, isComplete = fileListIsAuthoritative)
+
         val validIds = files.mapNotNull { if (it.id > 0) it.id else null }
         if (validIds.isNotEmpty() && fileListIsAuthoritative) {
             gameFileDao.deleteInvalidFilesForRom(gameId, rom.id, validIds)

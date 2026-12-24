@@ -2,13 +2,15 @@ package com.nendo.argosy.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.OF_VERSION_SQL
 import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface SaveOwnershipDao {
+interface SaveOwnershipDao : VersionedRecordDao {
 
     @Query("SELECT * FROM save_ownership WHERE savePath = :savePath AND emulatorId = :emulatorId LIMIT 1")
     suspend fun get(savePath: String, emulatorId: String): SaveOwnershipEntity?
@@ -29,7 +31,13 @@ interface SaveOwnershipDao {
     fun observeNeedingSync(): Flow<List<SaveOwnershipEntity>>
 
     @Upsert
-    suspend fun upsert(entity: SaveOwnershipEntity)
+    suspend fun upsertRow(entity: SaveOwnershipEntity)
+
+    @Transaction
+    suspend fun upsert(entity: SaveOwnershipEntity) {
+        val romFileId = entity.gameId?.let { storedFileOf(it, entity.romFileId) } ?: entity.romFileId
+        upsertRow(entity.copy(romFileId = romFileId))
+    }
 
     @Query("DELETE FROM save_ownership WHERE savePath = :savePath AND emulatorId = :emulatorId")
     suspend fun delete(savePath: String, emulatorId: String)
@@ -59,7 +67,7 @@ interface SaveOwnershipDao {
 
     @Query("""
         UPDATE save_ownership SET channelName = NULL
-        WHERE gameId = :gameId AND channelName = :channelName AND ownerUserId = :ownerUserId
+        WHERE $OF_VERSION_SQL AND channelName = :channelName AND ownerUserId = :ownerUserId
     """)
-    suspend fun detachChannel(gameId: Long, channelName: String, ownerUserId: Long): Int
+    suspend fun detachChannel(gameId: Long, romFileId: Long, channelName: String, ownerUserId: Long): Int
 }

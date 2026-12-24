@@ -79,7 +79,66 @@ class SaveVersionKeysTest {
         assertEquals(61L, dao.mainFile)
     }
 
+    private fun row(id: Long, rommFileId: Long?, name: String) = file(id, rommFileId).copy(fileName = name)
+
+    @Test
+    fun `a file listed under a new ID keeps its row and takes its records and the main file along`() = runTest {
+        coEvery { gameFileDao.getByRommFileId(any()) } returns null
+        dao.mainFile = 61L
+        dao.fileRows = listOf(row(5L, 61L, "US.gba"), row(6L, 62L, "France.gba"))
+
+        keys.adoptListedFiles(GAME, ROM, mapOf(71L to "US.gba", 62L to "France.gba"), isComplete = true)
+
+        assertEquals(listOf(5L to 71L, 6L to 62L), dao.fileRows.map { it.id to it.rommFileId })
+        assertEquals(71L, dao.mainFile)
+        assertEquals(setOf(61L), dao.movedFrom)
+        assertEquals(TABLES, dao.filled.filter { it.second == 71L }.map { it.first }.toSet())
+    }
+
+    @Test
+    fun `a file RomM did not have takes the ID it is listed under`() = runTest {
+        coEvery { gameFileDao.getByRommFileId(any()) } returns null
+        dao.mainFile = 61L
+        dao.fileRows = listOf(row(6L, null, "France.gba"))
+
+        keys.adoptListedFiles(GAME, ROM, mapOf(61L to "US.gba", 62L to "France.gba"), isComplete = false)
+
+        assertEquals(62L, dao.fileRows.single().rommFileId)
+        assertEquals(setOf(-6L), dao.movedFrom)
+        assertEquals(61L, dao.mainFile)
+    }
+
+    @Test
+    fun `nothing moves when a name fits more than one file, the ID has a row or the list is partial`() = runTest {
+        coEvery { gameFileDao.getByRommFileId(any()) } returns null
+        dao.fileRows = listOf(row(5L, 61L, "US.gba"), row(6L, 62L, "US.gba"))
+        keys.adoptListedFiles(GAME, ROM, mapOf(71L to "US.gba"), isComplete = true)
+
+        dao.fileRows = listOf(row(5L, 61L, "US.gba"))
+        keys.adoptListedFiles(GAME, ROM, mapOf(71L to "US.gba", 72L to "US.gba"), isComplete = true)
+        keys.adoptListedFiles(GAME, ROM, mapOf(71L to "US.gba"), isComplete = false)
+
+        coEvery { gameFileDao.getByRommFileId(71L) } returns row(9L, 71L, "US.gba")
+        keys.adoptListedFiles(GAME, ROM, mapOf(71L to "US.gba"), isComplete = true)
+
+        assertTrue(dao.filled.isEmpty())
+        assertEquals(61L, dao.fileRows.single().rommFileId)
+    }
+
+    @Test
+    fun `a version is named by its game alone while it is the main file`() = runTest {
+        coEvery { gameFileDao.getById(5L) } returns file(id = 5L, rommFileId = 62L)
+        coEvery { gameFileDao.getById(6L) } returns file(id = 6L, rommFileId = null)
+
+        val versions = listOf(null, 5L, 6L).map { keys.versionOfSession(GAME, it) }
+
+        assertEquals(listOf("7", "7_62", "7_-6"), versions.map { it.storageName })
+        assertEquals(versions, versions.map { SaveVersion.ofStorageName(it.storageName) })
+        assertEquals(listOf(null, null), listOf("7.tmp", "7_62.tmp").map(SaveVersion::ofStorageName))
+    }
+
     private companion object {
+        const val ROM = 70L
         const val GAME = 7L
         const val US = "/roms/Emerald (USA).gba"
         val TABLES = setOf(

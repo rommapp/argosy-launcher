@@ -326,6 +326,17 @@ const val LOCAL_GAME_IDS_SQL = "SELECT id FROM games WHERE NOT ($SERVER_BACKED_S
  */
 const val MAIN_ROM_FILE_ID_SQL = "IFNULL((SELECT mainRomFileId FROM games WHERE id = :gameId), 0)"
 
+/**
+ * The file a query names `:gameId` and `:romFileId`, where 0 is the game's main file under whatever
+ * ID it has when the query runs.
+ */
+const val ROM_FILE_ID_SQL = "(CASE :romFileId WHEN 0 THEN $MAIN_ROM_FILE_ID_SQL ELSE :romFileId END)"
+
+/**
+ * The rows of a save or state table that belong to the version `:gameId` and `:romFileId` name.
+ */
+const val OF_VERSION_SQL = "gameId = :gameId AND romFileId = $ROM_FILE_ID_SQL"
+
 fun isServerRemovedRomm(source: GameSource, rommId: Long?): Boolean =
     (source == GameSource.ROMM_REMOTE || source == GameSource.ROMM_SYNCED) &&
         rommId != null && rommId < 0

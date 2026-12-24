@@ -13,6 +13,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.DiscoveredState
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import kotlinx.coroutines.Dispatchers
@@ -142,7 +143,8 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         }
 
         val serials = stateSerialResolver.serialsFor(gameId, emulatorId)
-        stateCacheManager.detachForeignSerialStates(gameId, serials)
+        val version = SaveVersionKeys.mainOf(gameId)
+        stateCacheManager.detachForeignSerialStates(version, serials)
 
         val discoveredStates = stateCacheManager.discoverStatesForGame(
             gameId = gameId,
@@ -187,7 +189,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             val stateCore = record?.coreId?.takeIf { isAsRecorded && it != emulatorId } ?: coreId
 
             val existingCache = stateCacheManager.getStateBySlot(
-                gameId = gameId,
+                version = version,
                 emulatorId = emulatorId,
                 slotNumber = state.slotNumber,
                 channelName = channelName,
@@ -216,7 +218,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
 
             if (shouldCache) {
                 val cacheId = stateCacheManager.cacheState(
-                    gameId = gameId,
+                    version = version,
                     platformSlug = game.platformSlug,
                     emulatorId = emulatorId,
                     slotNumber = state.slotNumber,
@@ -252,7 +254,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     }
 
     private suspend fun queueStatesForUpload(gameId: Long, rommId: Long, emulatorId: String): Int {
-        val pendingStates = stateCacheManager.getByGameAndEmulator(gameId, emulatorId)
+        val pendingStates = stateCacheManager.getByGameAndEmulator(SaveVersionKeys.mainOf(gameId), emulatorId)
             .filter { it.syncStatus != StateCacheEntity.STATUS_SYNCED || it.rommSaveId == null }
 
         if (pendingStates.isEmpty()) {

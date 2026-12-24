@@ -16,6 +16,7 @@ import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncEngine
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
+import com.nendo.argosy.data.sync.snapshot.SnapshotTarget
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.model.UnifiedStateEntry
@@ -100,7 +101,7 @@ suspend fun SnapshotSyncEngine.restoreLocally(
     emulatorId: String,
     channelName: String?,
     snapshotId: Long
-): SnapshotSyncResult = restoreLocally(mainOf(gameId), emulatorId, channelName, snapshotId)
+): SnapshotSyncResult = switchTo(mainOf(gameId), emulatorId, SnapshotTarget(channelName, null, snapshotId)) { true }
 
 suspend fun SnapshotSyncEngine.collectHeld(
     game: GameEntity,

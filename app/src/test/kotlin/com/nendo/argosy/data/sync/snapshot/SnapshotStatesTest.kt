@@ -14,6 +14,7 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.fixtures.hasOtherCores
 import com.nendo.argosy.data.sync.fixtures.live
 import com.nendo.argosy.data.sync.fixtures.swapToRunningCore
@@ -154,6 +155,20 @@ class SnapshotStatesTest {
         live("Zelda.state2", "before cores were recorded")
 
         assertFalse(states.hasOtherCores(game, BUILTIN))
+    }
+
+    @Test
+    fun `undoing placed states brings back every one they replaced`() = runTest {
+        live("Zelda.state1", "old one")
+        live("Zelda.state2", "old two")
+        val before = contents()
+        val staged = states.stage(api, VersionFile.ofMain(game), snapshot("bsnes" to "1"), BUILTIN) as SnapshotStates.Stage.Ready
+
+        assertTrue(states.commit(staged))
+        assertEquals(mapOf("Zelda.state1" to "bsnes states/1"), contents())
+
+        assertTrue(states.undo(staged))
+        assertEquals(before, contents())
     }
 
     private fun live(name: String, content: String): File = File(dir, name).apply { writeText(content) }

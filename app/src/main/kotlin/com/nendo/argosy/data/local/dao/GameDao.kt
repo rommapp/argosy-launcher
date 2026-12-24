@@ -27,7 +27,30 @@ internal const val INSTALLED_SQL =
 
 internal const val PLAYABLE_IN_PEANUTS_SQL = "playableInPeanuts = 1"
 
-internal const val INSTALLED_OR_BUILT_SQL = "($INSTALLED_SQL OR $PLAYABLE_IN_PEANUTS_SQL)"
+internal const val OTHER_VERSION_GAME_IDS_SQL =
+    "SELECT v.gameId FROM game_files v INNER JOIN games m ON m.id = v.gameId " +
+        "WHERE m.localPath IS NULL AND v.localPath IS NOT NULL AND v.isLaunchTarget = 1 " +
+        "AND v.category NOT IN ('mod', 'hack', 'update', 'dlc', 'manual', 'walkthrough', 'cheat', 'soundtrack', 'screenshot') " +
+        "AND m.platformSlug NOT IN ('switch', 'switch2', '3ds', 'vita', 'psvita', 'wiiu', " +
+        "'win', 'windows', 'win3x', 'win9x', 'dos', 'steam') " +
+        "AND v.fileName != IFNULL(m.rommFileName, '') AND (m.isMultiDisc = 0 OR v.category != 'game')"
+
+internal const val HAS_OTHER_VERSION_SQL = "games.id IN ($OTHER_VERSION_GAME_IDS_SQL)"
+
+internal const val MOVE_TO_FILE_SQL = """
+    UPDATE games SET localPath = :path, fileOrigin = :fileOrigin, source = :source, addedAt = :addedAt,
+        mainRomFileId = CASE
+            WHEN mainRomFileId = 0 OR isMultiDisc = 1 OR m3uPath IS NOT NULL OR LOWER(:path) LIKE '%.m3u' THEN mainRomFileId
+            ELSE IFNULL((
+                SELECT CASE WHEN COUNT(*) = 1 THEN MIN(IFNULL(f.rommFileId, -f.id)) END FROM game_files f
+                WHERE f.gameId = :gameId
+                  AND (f.localPath = :path OR SUBSTR(:path, -LENGTH(f.fileName) - 1) = '/' || f.fileName)
+            ), mainRomFileId)
+        END
+    WHERE id = :gameId
+"""
+
+internal const val INSTALLED_OR_BUILT_SQL = "($INSTALLED_SQL OR $PLAYABLE_IN_PEANUTS_SQL OR $HAS_OTHER_VERSION_SQL)"
 
 internal const val OWNERSHIP_TIER_SQL =
     "CASE WHEN $INSTALLED_OR_BUILT_SQL AND isFavorite = 1 THEN 0 WHEN $INSTALLED_OR_BUILT_SQL THEN 1 " +
@@ -135,7 +158,7 @@ private const val HOLDS_UNMOVED_ROWS_SQL =
 internal const val PLAYABLE_SOURCE_SQL =
     "(((source = 'LOCAL_ONLY' OR source = 'ROMM_SYNCED' OR source = 'STEAM' OR source = 'ANDROID_APP') " +
         "AND (source != 'STEAM' OR localPath IS NOT NULL OR (steamLauncher IS NOT NULL AND steamLauncher != 'native'))) " +
-        "OR $PLAYABLE_IN_PEANUTS_SQL)"
+        "OR $PLAYABLE_IN_PEANUTS_SQL OR $HAS_OTHER_VERSION_SQL)"
 
 internal const val LIBRARY_LINK_CANDIDATE_SCOPE_SQL =
     "FROM games WHERE ((:source = 'HIDDEN') = $HIDDEN_FOR_OWNER_SQL) " +
@@ -152,7 +175,7 @@ internal const val GAME_LIST_COLUMNS =
         "isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes, " +
         "lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt, " +
         "achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec, " +
-        "playableInPeanuts"
+        "playableInPeanuts, $HAS_OTHER_VERSION_SQL AS hasOtherVersion"
 
 internal const val ALL_LIST_SCOPE_SQL = "isGroupVisible = 1 AND $LISTED_SQL AND $ENABLED_PLATFORM_SQL"
 
@@ -338,7 +361,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE source = :source
         AND $LISTED_SQL
@@ -358,7 +381,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE NOT $LOCAL_FILE_MISSING_SQL
         ORDER BY sortTitle ASC
@@ -371,7 +394,7 @@ interface GameDao {
                g.isMultiDisc, g.rommId, g.steamAppId, g.packageName, g.steamLauncher, g.playCount, g.playTimeMinutes,
                g.lastPlayed, g.genre, g.players, g.rating, g.userRating, g.userDifficulty, g.releaseYear, g.addedAt,
                g.achievementCount, g.earnedAchievementCount, g.completion, g.status, g.developer, g.igdbId, g.timeToBeatMainSec,
-               g.playableInPeanuts
+               g.playableInPeanuts, g.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games g
         INNER JOIN platforms p ON g.platformId = p.id
         WHERE p.syncEnabled = 1
@@ -432,7 +455,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE platformId = :platformId
         AND NOT $LOCAL_FILE_MISSING_SQL
@@ -446,7 +469,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE isFavorite = 1
         AND NOT $LOCAL_FILE_MISSING_SQL
@@ -460,7 +483,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE $HIDDEN_FOR_OWNER_SQL AND NOT $LOCAL_FILE_MISSING_SQL
         AND $ENABLED_PLATFORM_SQL
@@ -474,7 +497,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE $LISTED_SYSTEM_PLATFORM_SQL
         AND $HIDDEN_FOR_OWNER_SQL AND NOT $LOCAL_FILE_MISSING_SQL
@@ -592,7 +615,7 @@ interface GameDao {
         AND (:installedOnly = 0
             OR localPath IS NOT NULL OR source = 'ANDROID_APP'
             OR (source = 'STEAM' AND steamLauncher IS NOT NULL AND steamLauncher != 'native')
-            OR $PLAYABLE_IN_PEANUTS_SQL)
+            OR $PLAYABLE_IN_PEANUTS_SQL OR $HAS_OTHER_VERSION_SQL)
         ORDER BY addedAt DESC
         LIMIT :limit
     """)
@@ -696,7 +719,7 @@ interface GameDao {
 
     /**
      * Writes [game], or adds it when it is new. A stored game keeps its main file's RomM ID, which
-     * only [SaveVersionDao] changes.
+     * only [SaveVersionDao] and [updateLocalPath] change.
      */
     @Transaction
     suspend fun insert(game: GameEntity): Long = writeOrInsert(game.withStoredMainFile())
@@ -705,7 +728,7 @@ interface GameDao {
     suspend fun insertAll(games: List<GameEntity>) = games.forEach { insert(it) }
 
     /**
-     * Writes [game], which keeps its main file's RomM ID. Only [SaveVersionDao] changes that.
+     * Writes [game], which keeps the main file's RomM ID it has in the database.
      */
     @Transaction
     suspend fun update(game: GameEntity) = write(game.withStoredMainFile())
@@ -778,11 +801,11 @@ interface GameDao {
     ): Int
 
     /**
-     * Every caller states where the file came from: a download completion writes its download
-     * origin, a scan writes ADOPTED, and a repair that re-points the same content passes the
-     * row's current origin through.
+     * Points a game at [path]. When another known version of the game is at that path, it becomes
+     * the main file. [fileOrigin] is the download's own origin, ADOPTED for a scan, and the row's
+     * current one when the same content only moved.
      */
-    @Query("UPDATE games SET localPath = :path, fileOrigin = :fileOrigin, source = :source, addedAt = :addedAt WHERE id = :gameId")
+    @Query(MOVE_TO_FILE_SQL)
     suspend fun updateLocalPath(
         gameId: Long,
         path: String?,
@@ -1493,7 +1516,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE $LISTED_SQL
         AND id != :excludeGameId
@@ -1517,7 +1540,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE $LISTED_SQL
         AND id != :excludeGameId
@@ -1541,7 +1564,7 @@ interface GameDao {
                isMultiDisc, rommId, steamAppId, packageName, steamLauncher, playCount, playTimeMinutes,
                lastPlayed, genre, players, rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         WHERE $LISTED_SQL
         AND id != :excludeGameId
@@ -1582,6 +1605,15 @@ interface GameDao {
 
     @Query("UPDATE games SET activeVariantFileId = :fileId WHERE id = :gameId")
     suspend fun updateActiveVariantFileId(gameId: Long, fileId: Long?)
+
+    @Query(OTHER_VERSION_GAME_IDS_SQL)
+    fun observeOtherVersionGameIds(): Flow<List<Long>>
+
+    /**
+     * Stamps the row as changed, for a change to the game's files that leaves its own columns alone.
+     */
+    @Query("UPDATE games SET changeSeq = changeSeq WHERE id = :gameId")
+    suspend fun markChanged(gameId: Long)
 
     @Query("UPDATE games SET lastPlayedFileId = :fileId WHERE id = :gameId")
     suspend fun updateLastPlayedFileId(gameId: Long, fileId: Long?)
@@ -1731,7 +1763,7 @@ interface GameDao {
         SELECT id, genres FROM games
         WHERE $LISTED_SQL
         AND (status IS NULL OR status NOT IN ('retired', 'never_playing'))
-        AND (:downloadedOnly = 0 OR localPath IS NOT NULL OR $PLAYABLE_IN_PEANUTS_SQL)
+        AND (:downloadedOnly = 0 OR localPath IS NOT NULL OR $PLAYABLE_IN_PEANUTS_SQL OR $HAS_OTHER_VERSION_SQL)
         AND (:neverPlayed = 0 OR (playCount = 0 AND lastPlayed IS NULL))
         AND (:platformCount = 0 OR $LISTED_SYSTEM_PLATFORMS_SQL)
         AND $ENABLED_PLATFORM_SQL
@@ -1746,7 +1778,7 @@ interface GameDao {
 
     @Query("""
         SELECT id, genre, players, developer, releaseYear, status, addedAt, achievementCount,
-            earnedAchievementCount, isGroupVisible, sortTitle, localPath IS NOT NULL AS isInstalled,
+            earnedAchievementCount, isGroupVisible, sortTitle, (localPath IS NOT NULL OR $HAS_OTHER_VERSION_SQL) AS isInstalled,
             isFavorite, rating, userRating, userDifficulty, playCount, playTimeMinutes, lastPlayed
         $LIBRARY_LINK_CANDIDATE_SCOPE_SQL
     """)
@@ -1796,6 +1828,7 @@ interface GameDao {
             OR localPath IS NOT NULL
             OR (steamLauncher IS NOT NULL AND steamLauncher != 'native')
             OR $PLAYABLE_IN_PEANUTS_SQL
+            OR $HAS_OTHER_VERSION_SQL
         )
         AND $ENABLED_PLATFORM_SQL
         ORDER BY
@@ -1820,7 +1853,7 @@ interface GameDao {
         AND $ENABLED_PLATFORM_SQL
         ORDER BY
             CASE WHEN source = 'ANDROID_APP'
-                OR localPath IS NOT NULL
+                OR localPath IS NOT NULL OR $HAS_OTHER_VERSION_SQL
                 OR (steamLauncher IS NOT NULL AND steamLauncher != 'native') THEN 0 ELSE 1 END,
             CASE WHEN searchTitle LIKE :query || '%' THEN 0 ELSE 1 END,
             CASE WHEN rating IS NULL THEN 1 ELSE 0 END,
@@ -1860,7 +1893,7 @@ interface GameDao {
                playCount, playTimeMinutes, lastPlayed, genre, players,
                rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         $COVER_ART_JOIN
         WHERE $RESOLVED_ART_SQL LIKE '/%'
@@ -1876,7 +1909,7 @@ interface GameDao {
                playCount, playTimeMinutes, lastPlayed, genre, players,
                rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         $COVER_ART_JOIN
         WHERE $RESOLVED_ART_SQL LIKE '/%' AND lastPlayed IS NOT NULL AND localPath IS NOT NULL
@@ -1893,7 +1926,7 @@ interface GameDao {
                playCount, playTimeMinutes, lastPlayed, genre, players,
                rating, userRating, userDifficulty, releaseYear, addedAt,
                achievementCount, earnedAchievementCount, completion, status, developer, igdbId, timeToBeatMainSec,
-               playableInPeanuts
+               playableInPeanuts, games.id IN ($OTHER_VERSION_GAME_IDS_SQL) AS hasOtherVersion
         FROM games
         $COVER_ART_JOIN
         WHERE $RESOLVED_ART_SQL LIKE '/%' AND lastPlayed IS NOT NULL

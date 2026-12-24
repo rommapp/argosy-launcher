@@ -38,7 +38,8 @@ data class SnapshotLibrary(
     val community: List<SnapshotChannelEntry>,
     val backups: List<RomMSave>,
     val deviceChannelId: String?,
-    val serverSaves: ServerSaveKeys? = null
+    val serverSaves: ServerSaveKeys? = null,
+    val deviceSnapshotId: Long? = null
 )
 
 sealed interface SnapshotSaveSource {
@@ -52,6 +53,8 @@ enum class SnapshotFailure {
     NOT_FOUND,
     CONFLICT,
     TOO_LARGE,
+    NOT_MATCHED,
+    NO_SAVE_HERE,
     UNKNOWN;
 
     companion object {
@@ -101,8 +104,11 @@ class SnapshotChannelService @Inject constructor(
     suspend fun cached(version: SaveVersion): SnapshotLibrary? {
         val library = libraryCache.get(ownerUserId(), storedAs(version))?.takeIf { isFileOf(version, it.romFileId) } ?: return null
         val channels = (library.mine + library.community).map { it.channel }
-        return library.copy(deviceChannelId = deviceChannelId(version, library.romFileId, channels))
+        val device = deviceChannel(version, library.romFileId, channels)
+        return library.copy(deviceChannelId = device?.channelId, deviceSnapshotId = device?.snapshotId)
     }
+
+    suspend fun isMissingOnServer(version: SaveVersion): Boolean = withContext(Dispatchers.IO) { engine.isMissingOnServer(version) }
 
     suspend fun load(version: SaveVersion): SnapshotLibrary? = withContext(Dispatchers.IO) {
         val api = apiClient.get().getApi() ?: return@withContext null
@@ -118,13 +124,15 @@ class SnapshotChannelService @Inject constructor(
             channel,
             ownSaves.filter { it.channelId == channel.id && it.slot != null }.sortedByDescending { it.updatedAt }
         )
+        val device = deviceChannel(version, file.id, channels)
         SnapshotLibrary(
             romFileId = file.id,
             mine = channels.filter { it.isOwn }.map(::entry),
             community = channels.filter { !it.isOwn }.map { SnapshotChannelEntry(it, emptyList()) },
             backups = ownSaves.filter { source.isMain && it.channelId == null }.sortedByDescending { it.updatedAt },
-            deviceChannelId = deviceChannelId(version, file.id, channels),
-            serverSaves = ServerSaveKeys.of(saves)
+            deviceChannelId = device?.channelId,
+            serverSaves = ServerSaveKeys.of(saves),
+            deviceSnapshotId = device?.snapshotId
         ).also { libraryCache.put(ownerUserId(), storedAs(version), it) }
     }
 
@@ -144,6 +152,17 @@ class SnapshotChannelService @Inject constructor(
         val api = apiClient.get().getApi() ?: return@withContext null
         runCatchingCancellable { api.listSnapshotHistory(channelId, HISTORY_PAGE, before?.toString()) }.getOrNull()
             ?.takeIf { it.isSuccessful }?.body()
+    }
+
+    /**
+     * One snapshot by its ID, null when it is gone, in a channel this account cannot see, or the
+     * server could not be reached. This device's held snapshot stays as it is.
+     */
+    suspend fun snapshot(snapshotId: Long): RomMSnapshot? = withContext(Dispatchers.IO) {
+        val client = apiClient.get()
+        val api = client.getApi() ?: return@withContext null
+        val deviceId = client.getDeviceId() ?: return@withContext null
+        runCatchingCancellable { api.getSnapshot(snapshotId, deviceId) }.getOrNull()?.takeIf { it.isSuccessful }?.body()
     }
 
     suspend fun fork(
@@ -272,13 +291,15 @@ class SnapshotChannelService @Inject constructor(
         return SnapshotActionResult.Failed(SnapshotFailure.ofStatus(code))
     }
 
-    private suspend fun deviceChannelId(version: SaveVersion, romFileId: Long, channels: List<RomMChannel>): String? {
+    private class DeviceChannel(val channelId: String, val snapshotId: Long?)
+
+    private suspend fun deviceChannel(version: SaveVersion, romFileId: Long, channels: List<RomMChannel>): DeviceChannel? {
         val label = SnapshotChannels.labelOf(activeSaveRepository.getActiveChannel(version))
         channelDao.get(ownerUserId(), version.gameId, romFileId, label)
             ?.takeIf { stored -> channels.any { it.id == stored.channelId } }
-            ?.let { return it.channelId }
+            ?.let { return DeviceChannel(it.channelId, it.heldSnapshotId) }
         return channels.filter { it.isOwn && it.label.equals(label, ignoreCase = true) }
-            .maxByOrNull { it.current?.createdAt.orEmpty() }?.id
+            .maxByOrNull { it.current?.createdAt.orEmpty() }?.let { DeviceChannel(it.id, snapshotId = null) }
     }
 
     private suspend fun ownerUserId(): Long = syncPreferencesRepository.getRommUserId() ?: SigilSyncStateEntity.NO_OWNER

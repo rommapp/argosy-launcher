@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
@@ -17,6 +19,33 @@ data class SaveHistoryNodeLines(val above: Boolean, val below: Boolean)
 
 internal fun saveHistoryNodeLines(index: Int, count: Int): SaveHistoryNodeLines =
     SaveHistoryNodeLines(above = index > 0, below = index < count - 1)
+
+/**
+ * The end of a save history timeline that goes on in another channel: the line from the node above
+ * turns towards the row's content.
+ */
+@Composable
+fun SaveHistoryBend(modifier: Modifier = Modifier) {
+    val lineColor = LocalArgosyTheme.current.hairlineHigh
+    val lineWidth = DimensionTokens.Layout.saveHistoryLine.dp
+    Box(
+        modifier = modifier
+            .width(DimensionTokens.Layout.saveHistoryRailWidth.dp)
+            .height(Dimens.menuRowHeight)
+            .drawBehind {
+                val centerX = size.width / 2f
+                val centerY = size.height / 2f
+                val turn = minOf(size.width / 2f, centerY)
+                val path = Path().apply {
+                    moveTo(centerX, -size.height * 2f)
+                    lineTo(centerX, centerY - turn)
+                    arcTo(Rect(centerX, centerY - turn * 2f, centerX + turn * 2f, centerY), 180f, -90f, forceMoveTo = false)
+                    lineTo(size.width, centerY)
+                }
+                drawPath(path, lineColor, style = Stroke(lineWidth.toPx()))
+            }
+    )
+}
 
 /**
  * One node of the save history timeline, with the line to its neighbours. The line runs past

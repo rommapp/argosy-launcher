@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_versions_row_label">Version</string>
+    <string name="save_versions_picker_title">Version</string>
+    <string name="save_versions_picker_subtitle">Spielen startet die hier gewählte Version</string>
+
+    <string name="save_versions_load_not_matched">Keine Datei auf RomM passt zu dieser Version</string>
+    <string name="save_versions_timeline_not_matched">Keine Datei auf RomM passt zu dieser Version</string>
+    <string name="save_versions_notice_not_matched">Keine Datei auf RomM passt zu dieser Version</string>
+    <string name="save_versions_sync_not_matched">Nicht synchronisiert, keine Datei auf RomM passt zu diesem Spiel</string>
+    <string name="save_versions_sync_unreachable">Server nicht erreichbar</string>
+    <string name="save_versions_session_not_matched">Keine Datei auf RomM passt zu diesem Spiel</string>
+    <string name="save_versions_session_unreachable">Server nicht erreichbar</string>
+
+    <string name="save_versions_channel_active_save">Aktiver Spielstand</string>
+    <plurals name="save_versions_channel_save_count">
+        <item quantity="one">%1$d Spielstand</item>
+        <item quantity="other">%1$d Spielstände</item>
+    </plurals>
+
+    <plurals name="save_versions_past_saves_count">
+        <item quantity="one">%1$d Spielstand</item>
+        <item quantity="other">%1$d Spielstände</item>
+    </plurals>
+    <string name="save_versions_past_saves_active_save">Aktiver Spielstand</string>
+    <string name="save_versions_past_saves_forked_from">Abgezweigt von %1$s</string>
+
+    <string name="save_versions_panel_latest">Neuester, %1$s</string>
+    <string name="save_versions_panel_latest_active">Neuester, %1$s · aktiver Spielstand</string>
+    <string name="save_versions_panel_this_is_latest">Dieser Spielstand ist der neueste</string>
+    <plurals name="save_versions_panel_this_behind">
+        <item quantity="one">Dieser Spielstand, %1$d Spielstand hinter dem neuesten</item>
+        <item quantity="other">Dieser Spielstand, %1$d Spielstände hinter dem neuesten</item>
+    </plurals>
+    <string name="save_versions_panel_continues_from">Setzt fort: %1$s</string>
+    <string name="save_versions_panel_forked_from">Abgezweigt von %1$s, %2$s</string>
+    <plurals name="save_versions_panel_states">
+        <item quantity="one">Mit %1$d Savestate</item>
+        <item quantity="other">Mit %1$d Savestates</item>
+    </plurals>
+    <string name="save_versions_panel_make_snapshot">Snapshot erstellen</string>
+    <string name="save_versions_panel_active_save">Aktiver Spielstand</string>
+    <string name="save_versions_panel_apply_save">Spielstand anwenden</string>
+
+    <string name="save_versions_options_group_save">Dieser Spielstand</string>
+    <string name="save_versions_options_group_channel">Kanal</string>
+    <string name="save_versions_options_new_channel">Neuer Kanal</string>
+    <string name="save_versions_options_copy">Kopieren nach…</string>
+    <string name="save_versions_options_pin">Anheften</string>
+    <string name="save_versions_options_unpin">Lösen</string>
+</resources>

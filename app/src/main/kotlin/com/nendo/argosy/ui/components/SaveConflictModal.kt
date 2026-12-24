@@ -49,7 +49,8 @@ data class SaveConflictInfo(
     val serverDeviceName: String? = null,
     val conflictId: Long? = null,
     val isHardcoreDowngrade: Boolean = false,
-    val snapshotConflict: Boolean = false
+    val snapshotConflict: Boolean = false,
+    val versionName: String? = null
 ) {
     val optionCount: Int
         get() = if (snapshotConflict) SnapshotConflictChoice.entries.size + 1 else 2
@@ -90,7 +91,8 @@ fun SaveConflictModal(
         titleContent = {
             ConflictHeading(
                 gameName = info.gameName,
-                channel = info.channelName ?: stringResource(R.string.ui_save_conflict_default_slot)
+                channel = info.channelName ?: stringResource(R.string.ui_save_conflict_default_slot),
+                versionName = info.versionName
             )
         },
         actions = if (info.snapshotConflict) null else buttons
@@ -142,7 +144,7 @@ fun SaveConflictModal(
 }
 
 @Composable
-internal fun ConflictHeading(gameName: String, channel: String) {
+internal fun ConflictHeading(gameName: String, channel: String, versionName: String?) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     Row(
@@ -159,7 +161,7 @@ internal fun ConflictHeading(gameName: String, channel: String) {
             modifier = Modifier.weight(1f)
         )
         Text(
-            text = channel,
+            text = versionName?.let { stringResource(R.string.save_channels_row_fact_joined, it, channel) } ?: channel,
             style = type.fact,
             color = theme.textSecondary,
             maxLines = 1,

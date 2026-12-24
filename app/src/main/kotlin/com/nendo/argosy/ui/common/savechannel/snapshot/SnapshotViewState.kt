@@ -21,8 +21,13 @@ data class SnapshotTileUi(
     val hasOnlyOlderSaves: Boolean,
     val isDeviceChannel: Boolean,
     val savedAt: String?,
-    val device: SnapshotDeviceUi?
-)
+    val device: SnapshotDeviceUi?,
+    val saveCount: Int = 0,
+    val hasSnapshot: Boolean = false
+) {
+    val hasSaves: Boolean get() = hasSnapshot || hasOnlyOlderSaves
+    val holdsActiveSave: Boolean get() = isDeviceChannel && hasSaves
+}
 
 data class SnapshotCardUi(
     val key: String,
@@ -37,24 +42,64 @@ data class SnapshotCardUi(
     val isPinned: Boolean,
     val isHardcore: Boolean,
     val isArchival: Boolean = false,
-    val isPublic: Boolean = false
+    val isPublic: Boolean = false,
+    val isActive: Boolean = false
 ) {
     val isOlderClient: Boolean get() = snapshotId == null
 }
 
-data class SnapshotExpandedUi(
+/**
+ * The save in another channel that a channel started from.
+ */
+data class SnapshotForkUi(val channelId: String, val channelLabel: String, val card: SnapshotCardUi)
+
+/**
+ * The open list of a channel's saves, latest first. A fork row follows the first save once every
+ * save is loaded.
+ */
+data class SnapshotPastSavesUi(
     val channelId: String,
-    val isMine: Boolean,
+    val label: String,
+    val versionName: String? = null,
+    val saveCount: Int = 0,
     val cards: List<SnapshotCardUi> = emptyList(),
+    val fork: SnapshotForkUi? = null,
     val isLoading: Boolean = true,
     val hasMore: Boolean = false,
     val isLoadingMore: Boolean = false,
+    val hasOlderFailed: Boolean = false,
     val focusIndex: Int = 0
 ) {
-    val stopCount: Int get() = cards.size + if (hasMore) 1 else 0
-    val isLoadMoreFocused: Boolean get() = hasMore && focusIndex == cards.size
+    val rowCount: Int get() = cards.size + if (fork != null) 1 else 0
     val focusedCard: SnapshotCardUi? get() = cards.getOrNull(focusIndex)
+    val isForkFocused: Boolean get() = fork != null && focusIndex == cards.size
+    val canLoadOlder: Boolean get() = hasMore && !isLoading && !isLoadingMore && !hasOlderFailed
 }
+
+data class SnapshotPickUi(val channelId: String, val cardKey: String)
+
+sealed interface SnapshotOriginUi {
+    val card: SnapshotCardUi
+
+    data class Continues(override val card: SnapshotCardUi) : SnapshotOriginUi
+    data class Forked(val channelLabel: String, override val card: SnapshotCardUi) : SnapshotOriginUi
+}
+
+data class SnapshotStateUi(val core: String, val slot: String, val thumbnailUrl: String?)
+
+/**
+ * One save in the panel beside the channels. [latest] is the channel's latest save when this is
+ * another one, and [behindLatest] how many of the channel's own saves are newer.
+ */
+data class SnapshotPanelUi(
+    val channelId: String,
+    val card: SnapshotCardUi,
+    val core: String? = null,
+    val latest: SnapshotCardUi? = null,
+    val behindLatest: Int = 0,
+    val origin: SnapshotOriginUi? = null,
+    val states: List<SnapshotStateUi> = emptyList()
+)
 
 data class SnapshotBackupUi(
     val source: SnapshotSaveSource,
@@ -87,12 +132,26 @@ data class SnapshotDetailUi(
     val hasActivate: Boolean get() = actions.firstOrNull() == SnapshotDetailAction.ACTIVATE
 }
 
-enum class SnapshotChannelAction { USE_ON_DEVICE, RENAME, SHARE, STOP_SHARING, DELETE }
+enum class SnapshotChannelAction(val isForSave: Boolean = false) {
+    FORK_SAVE(isForSave = true),
+    COPY_SAVE(isForSave = true),
+    PIN_SAVE(isForSave = true),
+    UNPIN_SAVE(isForSave = true),
+    USE_ON_DEVICE,
+    RENAME,
+    SHARE,
+    STOP_SHARING,
+    DELETE
+}
 
+/**
+ * The options of a channel, and of its save [card] when the menu was opened on one.
+ */
 data class SnapshotChannelMenuUi(
     val channelId: String,
     val label: String,
     val actions: List<SnapshotChannelAction>,
+    val card: SnapshotCardUi? = null,
     val focusIndex: Int = 0
 ) {
     val focusedAction: SnapshotChannelAction? get() = actions.getOrNull(focusIndex)
@@ -149,25 +208,35 @@ sealed interface SnapshotConfirmUi {
 }
 
 sealed interface SnapshotStop {
+    data object Version : SnapshotStop
     data object Timeline : SnapshotStop
     data object NewChannel : SnapshotStop
     data object MineTiles : SnapshotStop
-    data object Cards : SnapshotStop
     data class Backup(val index: Int) : SnapshotStop
     data object CommunityTiles : SnapshotStop
+    data object PanelButton : SnapshotStop
 }
 
+/**
+ * [versionName] is set while the game has more than one version to choose from. With the panel's
+ * button in focus, [panelStop] names the list its channel is in.
+ */
 data class SnapshotViewState(
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,
+    val hasNoMatchingFile: Boolean = false,
+    val versionName: String? = null,
     val isBusy: Boolean = false,
     val showsTimeline: Boolean = false,
     val canCreateChannel: Boolean = false,
     val mine: List<SnapshotTileUi> = emptyList(),
     val backups: List<SnapshotBackupUi> = emptyList(),
     val community: List<SnapshotTileUi> = emptyList(),
-    val expanded: SnapshotExpandedUi? = null,
     val stop: SnapshotStop = SnapshotStop.MineTiles,
+    val panelStop: SnapshotStop = SnapshotStop.MineTiles,
+    val panel: SnapshotPanelUi? = null,
+    val picked: SnapshotPickUi? = null,
+    val pastSaves: SnapshotPastSavesUi? = null,
     val mineIndex: Int = 0,
     val communityIndex: Int = 0,
     val detail: SnapshotDetailUi? = null,
@@ -178,6 +247,7 @@ data class SnapshotViewState(
 ) {
     val stops: List<SnapshotStop>
         get() = buildList {
+            if (versionName != null) add(SnapshotStop.Version)
             if (showsTimeline) add(SnapshotStop.Timeline)
             if (mine.isNotEmpty()) add(SnapshotStop.MineTiles)
             if (canCreateChannel) add(SnapshotStop.NewChannel)
@@ -187,10 +257,15 @@ data class SnapshotViewState(
 
     val hasOverlay: Boolean
         get() = detail != null || channelMenu != null || copyPicker != null ||
-            labelEntry != null || confirm != null
+            labelEntry != null || confirm != null || pastSaves != null
+
+    /**
+     * The stop the list is on, which with the panel's button in focus is the channel behind it.
+     */
+    val listStop: SnapshotStop get() = if (stop == SnapshotStop.PanelButton) panelStop else stop
 
     val focusedTile: SnapshotTileUi?
-        get() = when (stop) {
+        get() = when (listStop) {
             SnapshotStop.MineTiles -> mine.getOrNull(mineIndex)
             SnapshotStop.CommunityTiles -> community.getOrNull(communityIndex)
             else -> null

@@ -118,7 +118,6 @@ class HeldSnapshotPushTest {
             saveCacheManager = dagger.Lazy { mockk(relaxed = true) },
             saveDownloader = dagger.Lazy { mockk() },
             apiClient = dagger.Lazy { apiClient },
-            emulatorResolver = mockk(relaxed = true),
             saveArchiver = archiver,
             syncPreferencesRepository = prefs,
             pusher = SnapshotPusher(moshi),
@@ -135,7 +134,8 @@ class HeldSnapshotPushTest {
             activeSaveRepository = activeSaves,
             notificationManager = mockk(relaxed = true),
             noticeCopy = mockk(relaxed = true),
-            versionFiles = mainVersionFiles(gameDao)
+            versionFiles = mainVersionFiles(gameDao),
+            deviceSaves = mockk()
         )
     }
 

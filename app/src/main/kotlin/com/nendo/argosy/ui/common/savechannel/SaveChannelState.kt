@@ -57,8 +57,16 @@ data class SaveChannelState(
     val slotPickerEntry: UnifiedSaveEntry? = null,
     val slotPickerItems: List<SlotPickerItem> = emptyList(),
     val slotPickerIndex: Int = 0,
-    val snapshot: SnapshotViewState? = null
+    val snapshot: SnapshotViewState? = null,
+    val versions: List<SaveVersionUi> = emptyList(),
+    val versionPickerIndex: Int? = null,
+    val isVersionFocused: Boolean = false
 ) {
+    /**
+     * The version on screen by name, null while the game has no other to choose.
+     */
+    val versionName: String? get() = versions.takeIf { it.size > 1 }?.firstOrNull { it.isActive }?.name
+
     /**
      * What the page of game [pageGameId] shows for the app-wide [shared] state: [shared] when it is
      * that game's, or this page's own channel and path with nothing open.
@@ -126,7 +134,7 @@ data class SaveChannelState(
         get() = slotPickerItems.getOrNull(slotPickerIndex)
 
     fun isSlotFocused(index: Int): Boolean =
-        saveFocusColumn == SaveFocusColumn.SLOTS && selectedSlotIndex == index
+        !isVersionFocused && saveFocusColumn == SaveFocusColumn.SLOTS && selectedSlotIndex == index
 
     fun isHistoryFocused(index: Int): Boolean =
         saveFocusColumn == SaveFocusColumn.HISTORY && selectedHistoryIndex == index

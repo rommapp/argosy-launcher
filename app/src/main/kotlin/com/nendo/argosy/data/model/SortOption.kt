@@ -218,7 +218,8 @@ object GameEntityProps : SortableProps<com.nendo.argosy.data.local.entity.GameEn
 }
 
 object GameListItemProps : SortableProps<GameListItem> {
-    override fun isInstalled(item: GameListItem) = item.localPath != null || item.playableInPeanuts
+    override fun isInstalled(item: GameListItem) =
+        item.localPath != null || item.playableInPeanuts || item.hasOtherVersion
     override fun isFavorite(item: GameListItem) = item.isFavorite
     override fun sortTitle(item: GameListItem) = item.sortTitle
     override fun rating(item: GameListItem) = item.rating

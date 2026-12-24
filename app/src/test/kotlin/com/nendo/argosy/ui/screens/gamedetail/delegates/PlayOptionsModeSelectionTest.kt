@@ -6,9 +6,11 @@ import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.repository.ActiveVersionRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.util.NetworkUtils
@@ -34,6 +36,9 @@ class PlayOptionsModeSelectionTest {
     private val syncPreferences = mockk<SyncPreferencesRepository>()
     private val builtinPreferences = mockk<BuiltinEmulatorPreferencesRepository>()
     private val stateCacheManager = mockk<StateCacheManager>()
+    private val activeVersions = mockk<ActiveVersionRepository> {
+        coEvery { of(gameId) } returns SaveVersionKeys.mainOf(gameId)
+    }
 
     private val delegate = PlayOptionsDelegate(
         context = mockk(relaxed = true),
@@ -46,7 +51,9 @@ class PlayOptionsModeSelectionTest {
         builtinEmulatorPreferencesRepository = builtinPreferences,
         emulatorResolver = mockk(relaxed = true),
         stateSupportResolver = mockk(relaxed = true),
-        stateCacheManager = stateCacheManager
+        stateCacheManager = stateCacheManager,
+        activeVersions = activeVersions,
+        versionNames = mockk { coEvery { nameOf(any()) } returns null }
     )
 
     private fun game(achievementCount: Int) = GameEntity(
@@ -87,6 +94,15 @@ class PlayOptionsModeSelectionTest {
     @Test
     fun `a game played on states alone is not offered a new game`() = runTest {
         coEvery { stateCacheManager.hasStatesForGame(SaveVersionKeys.mainOf(gameId)) } returns true
+
+        assertFalse(delegate.shouldShowModeSelection(gameId))
+    }
+
+    @Test
+    fun `the saves and states asked about are the active version's`() = runTest {
+        val japan = SaveVersion(gameId, 12L)
+        coEvery { activeVersions.of(gameId) } returns japan
+        coEvery { stateCacheManager.hasStatesForGame(japan) } returns true
 
         assertFalse(delegate.shouldShowModeSelection(gameId))
     }

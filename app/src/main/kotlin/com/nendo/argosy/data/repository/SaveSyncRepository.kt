@@ -61,7 +61,7 @@ sealed class SaveSyncResult {
         val isFolderBased: Boolean,
         val channelName: String?
     ) : SaveSyncResult()
-    data class Error(val message: String) : SaveSyncResult()
+    data class Error(val message: String, val reason: SaveSyncFailure? = null) : SaveSyncResult()
     data object NoSaveFound : SaveSyncResult()
     data object NotConfigured : SaveSyncResult()
 
@@ -115,8 +115,13 @@ sealed class ForceSyncResult {
     data class Uploaded(val rommSaveId: Long?) : ForceSyncResult()
     data class Downloaded(val channelName: String?) : ForceSyncResult()
     data object SkippedByUser : ForceSyncResult()
-    data class Error(val message: String) : ForceSyncResult()
+    data class Error(val message: String, val reason: SaveSyncFailure? = null) : ForceSyncResult()
 }
+
+/**
+ * The sync failures the app has words for. Any other carries only its untranslated text.
+ */
+enum class SaveSyncFailure { SERVER_UNREACHABLE, NO_MATCHING_FILE }
 
 enum class HardcoreResolutionChoice {
     KEEP_HARDCORE,
@@ -608,7 +613,7 @@ class SaveSyncRepository @Inject constructor(
     ): ForceSyncResult = when (val result = apiClient.uploadSave(version, emulatorId, channelName, forceOverwrite)) {
         is SaveSyncResult.Success -> ForceSyncResult.Uploaded(result.rommSaveId)
         is SaveSyncResult.Conflict -> ForceSyncResult.Error("Server changed during sync - try again")
-        is SaveSyncResult.Error -> ForceSyncResult.Error(result.message)
+        is SaveSyncResult.Error -> ForceSyncResult.Error(result.message, result.reason)
         is SaveSyncResult.NeedsHardcoreResolution -> ForceSyncResult.Error("Hardcore save requires resolution")
         SaveSyncResult.NoSaveFound -> ForceSyncResult.Error("No local save to upload")
         SaveSyncResult.NotConfigured -> ForceSyncResult.Error("Save sync not configured")
@@ -623,7 +628,7 @@ class SaveSyncRepository @Inject constructor(
     ): ForceSyncResult = when (val result = apiClient.downloadSave(version, emulatorId, channelName, knownServerSaveId = knownServerSaveId)) {
         is SaveSyncResult.Success -> ForceSyncResult.Downloaded(channelName)
         is SaveSyncResult.NeedsHardcoreResolution -> ForceSyncResult.Error("Hardcore save requires resolution")
-        is SaveSyncResult.Error -> ForceSyncResult.Error(result.message)
+        is SaveSyncResult.Error -> ForceSyncResult.Error(result.message, result.reason)
         is SaveSyncResult.Conflict -> ForceSyncResult.Error("Conflict during download")
         SaveSyncResult.NoSaveFound -> ForceSyncResult.Error("Nothing to download")
         SaveSyncResult.NotConfigured -> ForceSyncResult.Error("Save sync not configured")

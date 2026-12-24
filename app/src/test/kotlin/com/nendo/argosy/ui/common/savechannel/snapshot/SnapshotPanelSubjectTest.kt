@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.common.savechannel.snapshot
 
+import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -17,7 +18,8 @@ class SnapshotPanelSubjectTest {
         hasOnlyOlderSaves = false,
         isDeviceChannel = false,
         savedAt = null,
-        device = null
+        device = null,
+        hasSnapshot = true
     )
 
     private fun card(key: String) = SnapshotCardUi(
@@ -34,42 +36,31 @@ class SnapshotPanelSubjectTest {
         isHardcore = false
     )
 
-    private val backup = SnapshotBackupUi(source = com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource.ServerSave(7), fileName = "old.srm", savedAt = null, thumbnailUrl = null)
+    private val backup = SnapshotBackupUi(SnapshotSaveSource.ServerSave(7), fileName = "old.srm", savedAt = null, thumbnailUrl = null)
 
-    private val open = SnapshotExpandedUi(
-        channelId = "main",
-        isMine = true,
-        cards = listOf(card("a"), card("b")),
-        isLoading = false,
-        hasMore = true,
-        focusIndex = 1
-    )
+    private val panel = SnapshotPanelUi(channelId = "main", card = card("b"), behindLatest = 1)
 
     private val base = SnapshotViewState(
         isLoading = false,
         mine = listOf(tile("main", "Main"), tile("run")),
         backups = listOf(backup),
         community = listOf(tile("shared")),
-        expanded = open
+        panel = panel
     )
 
     @Test
-    fun `a focused save is the subject with its channel and its place in the list`() {
-        val subject = snapshotPanelSubject(base.copy(stop = SnapshotStop.Cards))
-        assertEquals(SnapshotPanelSubject.Save(card("b"), 1, "Main"), subject)
+    fun `a focused channel shows the save the panel has for it`() {
+        assertEquals(SnapshotPanelSubject.Save(panel), snapshotPanelSubject(base))
     }
 
     @Test
-    fun `the load more row has no subject`() {
-        assertNull(snapshotPanelSubject(base.copy(stop = SnapshotStop.Cards, expanded = open.copy(focusIndex = 2))))
+    fun `the save stays while the panel's button is in focus`() {
+        assertEquals(SnapshotPanelSubject.Save(panel), snapshotPanelSubject(SnapshotFocus.enterPanel(base)))
     }
 
     @Test
-    fun `a focused channel is the subject on either list`() {
-        assertEquals(
-            SnapshotPanelSubject.Channel(tile("run")),
-            snapshotPanelSubject(base.copy(stop = SnapshotStop.MineTiles, mineIndex = 1))
-        )
+    fun `a channel never shows another channel's save`() {
+        assertEquals(SnapshotPanelSubject.Channel(tile("run")), snapshotPanelSubject(base.copy(mineIndex = 1)))
         assertEquals(
             SnapshotPanelSubject.Channel(tile("shared")),
             snapshotPanelSubject(base.copy(stop = SnapshotStop.CommunityTiles))
@@ -83,17 +74,17 @@ class SnapshotPanelSubjectTest {
     }
 
     @Test
-    fun `the timeline and new playthrough rows have no subject`() {
-        assertNull(snapshotPanelSubject(base.copy(stop = SnapshotStop.Timeline)))
-        assertNull(snapshotPanelSubject(base.copy(stop = SnapshotStop.NewChannel)))
+    fun `the version, timeline and new channel rows have no subject`() {
+        listOf(SnapshotStop.Version, SnapshotStop.Timeline, SnapshotStop.NewChannel).forEach {
+            assertNull(snapshotPanelSubject(base.copy(stop = it)))
+        }
     }
 
     @Test
     fun `an open sheet keeps the subject it was opened from`() {
         val withSheet = base.copy(
-            stop = SnapshotStop.Cards,
             channelMenu = SnapshotChannelMenuUi(channelId = "main", label = "Main", actions = emptyList())
         )
-        assertEquals(SnapshotPanelSubject.Save(card("b"), 1, "Main"), snapshotPanelSubject(withSheet))
+        assertEquals(SnapshotPanelSubject.Save(panel), snapshotPanelSubject(withSheet))
     }
 }

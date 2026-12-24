@@ -60,14 +60,12 @@ internal fun SnapshotEntryOverlays(state: SnapshotViewState, actions: SnapshotVi
 @Composable
 private fun SnapshotLabelOverlay(entry: SnapshotLabelEntryUi, isBusy: Boolean, actions: SnapshotViewActions) {
     val title = when (entry.mode) {
-        SnapshotLabelMode.NEW_CHANNEL -> stringResource(R.string.save_channels_label_title_new)
+        SnapshotLabelMode.NEW_CHANNEL, SnapshotLabelMode.FORK -> stringResource(R.string.save_channels_label_title_new)
         SnapshotLabelMode.RENAME -> stringResource(R.string.save_channels_label_title_rename)
-        SnapshotLabelMode.FORK -> stringResource(R.string.save_channels_label_title_fork)
     }
     val confirmLabel = when (entry.mode) {
-        SnapshotLabelMode.NEW_CHANNEL -> stringResource(R.string.save_channels_label_confirm_new)
+        SnapshotLabelMode.NEW_CHANNEL, SnapshotLabelMode.FORK -> stringResource(R.string.save_channels_label_confirm_new)
         SnapshotLabelMode.RENAME -> stringResource(R.string.save_channels_label_confirm_rename)
-        SnapshotLabelMode.FORK -> stringResource(R.string.save_channels_label_confirm_fork)
     }
     TextEntryModal(
         title = title,

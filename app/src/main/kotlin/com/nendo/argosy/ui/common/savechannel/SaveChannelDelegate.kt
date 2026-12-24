@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.common.savechannel
 
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewDelegate
 import com.nendo.argosy.ui.components.TextEntryRow
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -21,6 +22,7 @@ class SaveChannelDelegate @Inject constructor(
     val savesDelegate: SaveChannelSavesDelegate,
     val statesDelegate: SaveChannelStatesDelegate,
     val snapshotDelegate: SnapshotViewDelegate,
+    val versionDelegate: SaveVersionDelegate,
     private val saveSyncRepository: SaveSyncRepository,
     private val activeSaveRepository: ActiveSaveRepository,
     private val soundManager: SoundFeedbackManager
@@ -32,11 +34,9 @@ class SaveChannelDelegate @Inject constructor(
     private val _state get() = holder.state
 
     /**
-     * Opens the save manager, on whichever tab this game actually has something on.
-     *
-     * A null [savePath] means the emulator has no save location Argosy can resolve, so the saves
-     * tab can only ever be empty. The modal is reachable for such a game because its states are
-     * manageable, and landing on the empty half would look like the feature is broken.
+     * Opens the save manager on the tab this game has something on. A null [savePath] is an
+     * emulator with no known save location, whose states can still be managed. [activeChannel] is
+     * shown until the active version's own channel is read.
      */
     fun show(
         scope: CoroutineScope,
@@ -47,36 +47,60 @@ class SaveChannelDelegate @Inject constructor(
         emulatorPackage: String? = null,
         currentCoreId: String? = null
     ) {
-        holder.currentGameId = gameId
-        val deviceId = saveSyncRepository.getDeviceId()
-        val isDeviceAware = deviceId != null
-
+        holder.currentVersion = SaveVersionKeys.mainOf(gameId)
         _state.update {
             it.copy(
                 gameId = gameId,
                 isVisible = true,
-                isLoading = true,
-                selectedSlotIndex = 0,
-                selectedHistoryIndex = 0,
-                saveFocusColumn = SaveFocusColumn.SLOTS,
-                focusIndex = 0,
                 activeChannel = activeChannel,
                 savePath = savePath,
                 emulatorId = emulatorId,
                 emulatorPackage = emulatorPackage,
                 currentCoreId = currentCoreId,
+                versions = emptyList(),
+                versionPickerIndex = null
+            )
+        }
+        soundManager.play(SoundType.OPEN_MODAL)
+        load(scope, gameId)
+    }
+
+    /**
+     * Switches the save manager and Play to the version at [index] of the list.
+     */
+    fun chooseVersion(scope: CoroutineScope, index: Int) {
+        val gameId = holder.currentGameId
+        scope.launch {
+            if (versionDelegate.choose(index)) load(scope, gameId)
+        }
+    }
+
+    private fun load(scope: CoroutineScope, gameId: Long) {
+        val isDeviceAware = saveSyncRepository.getDeviceId() != null
+        val savePath = _state.value.savePath
+        val emulatorId = _state.value.emulatorId
+        val currentCoreId = _state.value.currentCoreId
+        snapshotDelegate.clear()
+        _state.update {
+            it.copy(
+                isLoading = true,
+                selectedSlotIndex = 0,
+                selectedHistoryIndex = 0,
+                saveFocusColumn = SaveFocusColumn.SLOTS,
+                focusIndex = 0,
                 isDeviceAwareMode = isDeviceAware,
                 snapshot = null
             )
         }
-        soundManager.play(SoundType.OPEN_MODAL)
 
         holder.loadJob?.cancel()
         holder.loadJob = scope.launch {
-            val version = holder.currentVersion
+            val version = versionDelegate.load(gameId)
+            val activeChannel = activeSaveRepository.getActiveChannel(version)
+            _state.update { it.copy(activeChannel = activeChannel) }
             val snapshotMode = snapshotDelegate.isAvailable(version)
             if (snapshotMode) {
-                snapshotDelegate.start(scope, showsTimeline = true)
+                snapshotDelegate.start(scope, showsTimeline = true, versionName = _state.value.versionName)
                 _state.update { it.copy(isLoading = false, selectedTab = SaveTab.SAVES) }
             }
             val activeRow = activeSaveRepository.getActiveRow(version)
@@ -179,6 +203,7 @@ class SaveChannelDelegate @Inject constructor(
         _state.update {
             it.copy(
                 selectedTab = tab,
+                isVersionFocused = false,
                 saveFocusColumn = SaveFocusColumn.SLOTS,
                 focusIndex = 0
             )
@@ -191,13 +216,21 @@ class SaveChannelDelegate @Inject constructor(
     }
 
     fun focusHistoryColumn() {
-        if (_state.value.showSlotPicker) return
+        if (_state.value.showSlotPicker || _state.value.isVersionFocused) return
         savesDelegate.focusHistoryColumn()
     }
 
-    fun setSlotIndex(index: Int) = savesDelegate.setSlotIndex(index)
+    fun setSlotIndex(index: Int) {
+        focusVersion(isFocused = false)
+        savesDelegate.setSlotIndex(index)
+    }
 
-    fun setHistoryIndex(index: Int) = savesDelegate.setHistoryIndex(index)
+    fun setHistoryIndex(index: Int) {
+        focusVersion(isFocused = false)
+        savesDelegate.setHistoryIndex(index)
+    }
+
+    private fun focusVersion(isFocused: Boolean) = _state.update { it.copy(isVersionFocused = isFocused) }
 
     fun setFocusIndex(index: Int) = statesDelegate.setFocusIndex(index)
 
@@ -210,12 +243,18 @@ class SaveChannelDelegate @Inject constructor(
         when (state.selectedTab) {
             SaveTab.SAVES -> {
                 when (state.saveFocusColumn) {
-                    SaveFocusColumn.SLOTS -> savesDelegate.moveSlotSelection(delta)
+                    SaveFocusColumn.SLOTS -> moveSlotOrVersion(state, delta)
                     SaveFocusColumn.HISTORY -> savesDelegate.moveHistorySelection(delta)
                 }
             }
             SaveTab.STATES -> statesDelegate.moveStateFocus(delta)
         }
+    }
+
+    private fun moveSlotOrVersion(state: SaveChannelState, delta: Int) = when {
+        state.isVersionFocused -> focusVersion(isFocused = delta < 0)
+        delta < 0 && state.selectedSlotIndex == 0 && state.versionName != null -> focusVersion(isFocused = true)
+        else -> savesDelegate.moveSlotSelection(delta)
     }
 
     fun handleLongPress(scope: CoroutineScope, index: Int) {
@@ -245,6 +284,10 @@ class SaveChannelDelegate @Inject constructor(
         onRestored: () -> Unit = {}
     ) {
         val state = _state.value
+        if (state.isVersionFocused && state.selectedTab == SaveTab.SAVES) {
+            versionDelegate.open()
+            return
+        }
         if (state.showSlotPicker) {
             savesDelegate.confirmSlotPicker(
                 scope, emulatorId, onSaveStatusChanged, refreshingStates(scope, onRestored)
@@ -331,7 +374,7 @@ class SaveChannelDelegate @Inject constructor(
 
     fun secondaryAction() {
         val state = _state.value
-        if (state.showSlotPicker) return
+        if (state.showSlotPicker || state.isVersionFocused) return
         if (state.showRestoreConfirmation || state.showRenameDialog ||
             state.showDeleteConfirmation || state.showMigrateConfirmation ||
             state.showDeleteLegacyConfirmation ||
@@ -362,7 +405,7 @@ class SaveChannelDelegate @Inject constructor(
 
     fun tertiaryAction(scope: CoroutineScope) {
         val state = _state.value
-        if (state.showSlotPicker) return
+        if (state.showSlotPicker || state.isVersionFocused) return
         if (state.showRestoreConfirmation || state.showRenameDialog ||
             state.showDeleteConfirmation || state.showMigrateConfirmation ||
             state.showDeleteLegacyConfirmation ||

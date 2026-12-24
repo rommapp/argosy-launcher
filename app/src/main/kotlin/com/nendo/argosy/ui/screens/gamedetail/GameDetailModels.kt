@@ -402,6 +402,7 @@ data class GameDetailUiState(
     val launchDisplayNumbers: List<Int> = emptyList(),
     val launchDisplayIndex: Int = 0,
     val showPlayOptions: Boolean = false,
+    val playOptionsVersionName: String? = null,
     val playOptionsFocusIndex: Int = 0,
     val hasCasualSaves: Boolean = false,
     val hasHardcoreSave: Boolean = false,
@@ -531,7 +532,8 @@ data class GameDetailUiState(
         isAndroidApp = game?.isAndroidApp == true,
         needsInstall = downloadStatus == GameDownloadStatus.NEEDS_INSTALL,
         isSteamGame = game?.isSteamGame == true,
-        canRemoveFromLibrary = game?.canRemoveFromLibrary == true,
+        canRemoveFromLibrary = game?.canRemoveFromLibrary == true &&
+            (downloadStatus != GameDownloadStatus.DOWNLOADED || playableWithoutFile),
         canManageSaves = game?.canManageSaves == true,
         canManageStates = game?.canManageStates == true,
         hasSteamBackups = hasSteamBackups,

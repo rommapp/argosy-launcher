@@ -14,8 +14,10 @@ import com.nendo.argosy.data.local.entity.GameArtEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.repository.SaveSyncFailure
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveLookup
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.ui.common.SessionEndNoticeCopyResources
 import io.mockk.coEvery
@@ -41,13 +43,15 @@ class SessionEndNoticesTest {
     private val notificationManager: NotificationManager = mockk(relaxed = true)
     private val game: GameEntity = mockk(relaxed = true)
     private val application: Application = mockk(relaxed = true)
+    private val versionNames: VersionNames = mockk { coEvery { nameOfSession(any(), any()) } returns null }
 
     private val notices = SessionEndNotices(
         application = application,
         gameDao = gameDao,
         gameArtDao = gameArtDao,
         notificationManager = notificationManager,
-        copy = SessionEndNoticeCopyResources()
+        copy = SessionEndNoticeCopyResources(),
+        versionNames = versionNames
     )
 
     @Before
@@ -93,6 +97,43 @@ class SessionEndNoticesTest {
         notices.sessionSaveSynced(gameId, SyncSaveOnSessionEndUseCase.Result.Uploaded())
 
         verifyToast(R.string.sync_session_save_uploaded, NotificationType.SUCCESS, NotificationDuration.MEDIUM)
+    }
+
+    @Test
+    fun `a game with more than one version names the one that was played`() = runTest {
+        coEvery { versionNames.nameOfSession(gameId, 12L) } returns "Japan"
+        val subtitles = mutableListOf<NotificationText?>()
+        every {
+            notificationManager.show(any(), captureNullable(subtitles), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns "id"
+
+        notices.sessionSaveSynced(gameId, SyncSaveOnSessionEndUseCase.Result.Uploaded(), variantFileId = 12L)
+
+        assertEquals(
+            listOf<NotificationText?>(NotificationText.Res(R.string.save_channels_row_fact_joined, listOf(gameTitle, "Japan"))),
+            subtitles
+        )
+    }
+
+    @Test
+    fun `a save RomM has no file for says so instead of blaming the connection`() = runTest {
+        every { application.getString(R.string.save_versions_session_not_matched) } returns "No match"
+        val subtitles = mutableListOf<NotificationText?>()
+        every {
+            notificationManager.show(any(), captureNullable(subtitles), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns "id"
+
+        notices.sessionSaveSynced(
+            gameId,
+            SyncSaveOnSessionEndUseCase.Result.Error("RomM has no file", SaveSyncFailure.NO_MATCHING_FILE)
+        )
+
+        assertEquals(
+            listOf<NotificationText?>(
+                NotificationText.Res(R.string.sync_session_save_upload_failed_subtitle, listOf(gameTitle, "No match"))
+            ),
+            subtitles
+        )
     }
 
     @Test

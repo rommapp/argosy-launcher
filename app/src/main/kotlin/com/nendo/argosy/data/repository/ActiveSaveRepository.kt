@@ -60,6 +60,20 @@ class ActiveSaveRepository @Inject constructor(
     suspend fun activateCache(version: SaveVersion, cacheId: Long): Boolean =
         saveCacheDao.setActiveRow(version.gameId, version.romFileId, activeOwnerId(), cacheId)
 
+    /**
+     * Where a version stands: its channel, and its active save's cache row when it has one.
+     */
+    data class Point(val channelName: String?, val cacheId: Long?)
+
+    suspend fun pointOf(version: SaveVersion): Point = Point(getActiveChannel(version), getActiveRow(version)?.id)
+
+    /**
+     * Makes the save of [point] the active one again. The channel is left alone.
+     */
+    suspend fun returnToSaveOf(version: SaveVersion, point: Point) {
+        if (point.cacheId == null) clearActive(version) else activateCache(version, point.cacheId)
+    }
+
     suspend fun activateChannel(version: SaveVersion, channelName: String?): Boolean {
         val (gameId, romFileId) = version
         val ownerUserId = activeOwnerId()

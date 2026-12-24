@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_versions_row_label">Versão</string>
+    <string name="save_versions_picker_title">Versão</string>
+    <string name="save_versions_picker_subtitle">Jogar inicia a versão escolhida aqui</string>
+
+    <string name="save_versions_load_not_matched">Nenhum arquivo no RomM corresponde a esta versão</string>
+    <string name="save_versions_timeline_not_matched">Nenhum arquivo no RomM corresponde a esta versão</string>
+    <string name="save_versions_notice_not_matched">Nenhum arquivo no RomM corresponde a esta versão</string>
+    <string name="save_versions_sync_not_matched">Não sincronizado, nenhum arquivo no RomM corresponde a este jogo</string>
+    <string name="save_versions_sync_unreachable">Servidor inacessível</string>
+    <string name="save_versions_session_not_matched">Nenhum arquivo no RomM corresponde a este jogo</string>
+    <string name="save_versions_session_unreachable">Servidor inacessível</string>
+
+    <string name="save_versions_channel_active_save">Save ativo</string>
+    <plurals name="save_versions_channel_save_count">
+        <item quantity="one">%1$d save</item>
+        <item quantity="many">%1$d saves</item>
+        <item quantity="other">%1$d saves</item>
+    </plurals>
+
+    <plurals name="save_versions_past_saves_count">
+        <item quantity="one">%1$d save</item>
+        <item quantity="many">%1$d saves</item>
+        <item quantity="other">%1$d saves</item>
+    </plurals>
+    <string name="save_versions_past_saves_active_save">Save ativo</string>
+    <string name="save_versions_past_saves_forked_from">Derivado de %1$s</string>
+
+    <string name="save_versions_panel_latest">Mais recente, %1$s</string>
+    <string name="save_versions_panel_latest_active">Mais recente, %1$s · save ativo</string>
+    <string name="save_versions_panel_this_is_latest">Este save é o mais recente</string>
+    <plurals name="save_versions_panel_this_behind">
+        <item quantity="one">Este save, %1$d save atrás do mais recente</item>
+        <item quantity="many">Este save, %1$d saves atrás do mais recente</item>
+        <item quantity="other">Este save, %1$d saves atrás do mais recente</item>
+    </plurals>
+    <string name="save_versions_panel_continues_from">Continua de %1$s</string>
+    <string name="save_versions_panel_forked_from">Derivado de %1$s, %2$s</string>
+    <plurals name="save_versions_panel_states">
+        <item quantity="one">Vem com %1$d state</item>
+        <item quantity="many">Vem com %1$d states</item>
+        <item quantity="other">Vem com %1$d states</item>
+    </plurals>
+    <string name="save_versions_panel_make_snapshot">Criar snapshot</string>
+    <string name="save_versions_panel_active_save">Save ativo</string>
+    <string name="save_versions_panel_apply_save">Aplicar save</string>
+
+    <string name="save_versions_options_group_save">Este save</string>
+    <string name="save_versions_options_group_channel">Canal</string>
+    <string name="save_versions_options_new_channel">Novo canal</string>
+    <string name="save_versions_options_copy">Copiar para…</string>
+    <string name="save_versions_options_pin">Fixar</string>
+    <string name="save_versions_options_unpin">Desfixar</string>
+</resources>

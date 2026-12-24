@@ -231,7 +231,8 @@ data class GameEntity(
 /**
  * [isHidden] is not a column on `games`. Every projection computes it as the existence of a
  * `user_roms_hidden` row for the owner the query was run for, so it means "hidden for that
- * account" and nothing more.
+ * account" and nothing more. [hasOtherVersion] is computed too, true while the main file is not on
+ * the device and another version is.
  */
 data class GameListItem(
     val id: Long,
@@ -265,7 +266,8 @@ data class GameListItem(
     val developer: String?,
     val igdbId: Long?,
     val timeToBeatMainSec: Int?,
-    val playableInPeanuts: Boolean = false
+    val playableInPeanuts: Boolean = false,
+    val hasOtherVersion: Boolean = false
 ) {
     val isExternallyManaged: Boolean
         get() = steamLauncher != null && steamLauncher != GameEntity.LAUNCHER_UNSPECIFIED

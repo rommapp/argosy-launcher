@@ -16,6 +16,7 @@ import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotChannel
 import com.nendo.argosy.data.remote.romm.RomMSnapshotSave
+import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.sync.fixtures.activateCache
 import com.nendo.argosy.data.sync.fixtures.branch
@@ -127,7 +128,6 @@ class SnapshotSyncEngineTest {
             saveCacheManager = dagger.Lazy { cacheManager },
             saveDownloader = dagger.Lazy { downloader },
             apiClient = dagger.Lazy { apiClient },
-            emulatorResolver = mockk(relaxed = true),
             saveArchiver = archiver,
             syncPreferencesRepository = prefs,
             pusher = SnapshotPusher(moshi),
@@ -144,8 +144,14 @@ class SnapshotSyncEngineTest {
             versionFiles = com.nendo.argosy.data.sync.VersionFileResolver(
                 gameDao, gameFileDao,
                 mockk { coEvery { of(any(), any()) } returns com.nendo.argosy.data.emulator.VersionFileIds.NONE }
+            ),
+            deviceSaves = DeviceSaves(
+                sigil, { cacheManager }, { apiClient }, saveSyncDao, activeSaves, mockk(relaxed = true), prefs
             )
         )
+        coEvery { apiClient.isSigilRoutedFor(any(), any(), any(), any()) } returns false
+        coEvery { cacheManager.keepBeforeOverwrite(any(), any(), any()) } returns SaveCacheManager.CacheResult.Absent
+        coEvery { activeSaves.pointOf(any()) } returns com.nendo.argosy.data.repository.ActiveSaveRepository.Point("before", 11L)
         coEvery { gameDao.getAllRomPathOwners() } returns emptyList()
         coEvery { tracker.recordOf(any(), any()) } returns null
         every { stateCache.copyLiveStateAside(any(), any()) } returns true
@@ -309,15 +315,22 @@ class SnapshotSyncEngineTest {
         )
         coEvery { api.getRom(ROMM_ID) } returns Response.success(rom)
 
-        assertEquals(SnapshotSyncResult.NoConnection, engine.sync(GAME_ID, EMULATOR, null))
-        assertEquals(SnapshotSyncResult.NoConnection, engine.keepLocal(GAME_ID, EMULATOR, null))
-        assertEquals(SnapshotSyncResult.NoConnection, engine.keepServer(GAME_ID, EMULATOR, null))
+        assertEquals(SnapshotSyncResult.NotMatched, engine.sync(GAME_ID, EMULATOR, null))
+        assertEquals(SnapshotSyncResult.NotMatched, engine.keepLocal(GAME_ID, EMULATOR, null))
+        assertEquals(SnapshotSyncResult.NotMatched, engine.keepServer(GAME_ID, EMULATOR, null))
 
         coVerify(exactly = 0) { api.listChannels(any()) }
         coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
         coVerify(exactly = 0) { channelDao.upsert(any()) }
         coVerify(exactly = 0) { saveCacheDao.markSynced(any(), any()) }
         coVerify(exactly = 0) { saveSyncDao.markInStep(any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a server that doesn't answer reads as no connection, not as an unknown file`(): Unit = runBlocking {
+        coEvery { api.getRom(ROMM_ID) } throws java.io.IOException("reset")
+
+        assertEquals(SnapshotSyncResult.NoConnection, engine.sync(GAME_ID, EMULATOR, null))
     }
 
     @Test
@@ -972,6 +985,8 @@ class SnapshotSyncEngineTest {
         coEvery { api.getSnapshot(37, any(), any()) } returns Response.success(snapshot(37, "older"))
         coEvery { downloader.downloadSave(GAME_ID, EMULATOR, null, false, 370L, true) } returns
             com.nendo.argosy.data.repository.SaveSyncResult.Success()
+        coEvery { saveCacheDao.getByGameAndOwner(GAME_ID, 0L, 3L) } returns listOf(cachedRow(37L, null, "older"))
+        coEvery { activeSaves.activateCache(MAIN, 37L) } returns true
 
         assertEquals(SnapshotSyncResult.Applied(37), engine.restoreLocally(GAME_ID, EMULATOR, null, 37))
         assertEquals(37L, stored.captured.heldSnapshotId)
@@ -1146,6 +1161,128 @@ class SnapshotSyncEngineTest {
         engine.sync(GAME_ID, EMULATOR, null)
 
         assertTrue("an unplaced bank must not cost the states it was replacing", live.stray.exists() && live.strayShot.exists())
+    }
+
+    private val moved = mutableListOf<String?>()
+
+    private fun stubSaveBefore() {
+        coEvery { apiClient.discoverSavePath(any(), any(), any(), any()) } returns "/saves/Lunar.srm"
+        coEvery { cacheManager.keepBeforeOverwrite(MAIN, EMULATOR, "/saves/Lunar.srm") } returns
+            SaveCacheManager.CacheResult.Created(1L, 70L)
+        coEvery { saveCacheDao.getByGameAndOwner(GAME_ID, 0L, 3L) } returns
+            listOf(cachedRow(90L, null, "newest here"), cachedRow(35L, null, "theirs", "speedrun"), cachedRow(34L, null, "theirs"))
+        coEvery { activeSaves.activateCache(MAIN, any()) } returns true
+        var onDisk = "before"
+        coEvery { cacheManager.calculateLocalSaveHash("/saves/Lunar.srm", MAIN, EMULATOR) } answers { onDisk }
+        coEvery { downloader.downloadSave(GAME_ID, EMULATOR, null, false, 420L, true) } answers {
+            onDisk = "theirs"
+            com.nendo.argosy.data.repository.SaveSyncResult.Success()
+        }
+        coEvery { cacheManager.restoreSave(70L, "/saves/Lunar.srm", EMULATOR) } answers {
+            onDisk = "before"
+            true
+        }
+    }
+
+    private suspend fun apply42(moves: Boolean = true): SnapshotSyncResult =
+        engine.switchTo(MAIN, EMULATOR, SnapshotTarget(null, null, 42L)) { channel ->
+            moved += channel
+            moves
+        }
+
+    private fun verifyNothingChanged(live: LiveStates) {
+        assertTrue(byteArrayOf(1).contentEquals(live.auto.readBytes()))
+        assertTrue(live.stray.exists() && live.strayShot.exists())
+        assertEquals(listOf("Lunar (USA).state.auto", "Lunar (USA).state3", "Lunar (USA).state3.png"), live.dir.list()!!.sorted())
+        coVerify(exactly = 0) { channelDao.upsert(any()) }
+        coVerify { activeSaves.returnToSaveOf(MAIN, com.nendo.argosy.data.repository.ActiveSaveRepository.Point("before", 11L)) }
+        assertEquals("before", moved.last())
+    }
+
+    @Test
+    fun `states that can't be placed bring the save, the channel and the held snapshot back`(): Unit = runBlocking {
+        val live = stubBankedApply()
+        stubSaveBefore()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+        coEvery { api.getSnapshot(41, any(), any()) } returns Response.success(snapshot(41, "content-a"))
+        every { stateCache.copyLiveStateAside(live.stray, any()) } returns false
+
+        assertTrue(apply42() is SnapshotSyncResult.Failed)
+
+        verifyNothingChanged(live)
+        coVerify(exactly = 1) { cacheManager.restoreSave(70L, "/saves/Lunar.srm", EMULATOR) }
+        coVerify(exactly = 1) { api.getSnapshot(41, DEVICE, true) }
+    }
+
+    @Test
+    fun `a save that can't be placed changes nothing else and is put back`(): Unit = runBlocking {
+        val live = stubBankedApply()
+        stubSaveBefore()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+        coEvery { cacheManager.calculateLocalSaveHash("/saves/Lunar.srm", MAIN, EMULATOR) } returnsMany listOf("before", "half", "before")
+        coEvery { downloader.downloadSave(GAME_ID, EMULATOR, null, false, 420L, true) } returns
+            com.nendo.argosy.data.repository.SaveSyncResult.Error("disk full")
+
+        assertEquals(SnapshotSyncResult.Failed("disk full"), apply42())
+
+        verifyNothingChanged(live)
+        assertEquals("the channel never moved on", listOf<String?>("before"), moved)
+        coVerify(exactly = 1) { cacheManager.restoreSave(70L, "/saves/Lunar.srm", EMULATOR) }
+    }
+
+    @Test
+    fun `a channel that can't be moved to brings the save and the states back`(): Unit = runBlocking {
+        val live = stubBankedApply()
+        stubSaveBefore()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+
+        assertTrue(apply42(moves = false) is SnapshotSyncResult.Failed)
+
+        verifyNothingChanged(live)
+        assertEquals(listOf(null, "before"), moved)
+        coVerify(exactly = 0) { tracker.record(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a save that can't be kept in history is not replaced`(): Unit = runBlocking {
+        val live = stubBankedApply()
+        stubSaveBefore()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+        coEvery { cacheManager.keepBeforeOverwrite(any(), any(), any()) } returns SaveCacheManager.CacheResult.Failed
+
+        assertTrue(apply42() is SnapshotSyncResult.Failed)
+
+        coVerify(exactly = 0) { downloader.downloadSave(any(), any(), any(), any(), any(), any()) }
+        assertTrue(byteArrayOf(1).contentEquals(live.auto.readBytes()))
+        assertTrue(moved.isEmpty())
+    }
+
+    @Test
+    fun `an apply moves the save, the states and the channel together`(): Unit = runBlocking {
+        val live = stubBankedApply()
+        stubSaveBefore()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+
+        assertEquals(SnapshotSyncResult.Applied(42), apply42())
+
+        assertTrue(byteArrayOf(5, 5, 5).contentEquals(live.auto.readBytes()))
+        assertEquals(listOf<String?>(null), moved)
+        assertEquals(42L, stored.captured.heldSnapshotId)
+        coVerify(exactly = 0) { cacheManager.restoreSave(any(), any(), any()) }
+        coVerify(exactly = 0) { activeSaves.returnToSaveOf(any(), any()) }
+        coVerify(exactly = 1) { activeSaves.activateCache(MAIN, 34L) }
+    }
+
+    @Test
+    fun `an applied save that can't be made the active one is undone`(): Unit = runBlocking {
+        val live = stubBankedApply()
+        stubSaveBefore()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+        coEvery { saveCacheDao.getByGameAndOwner(GAME_ID, 0L, 3L) } returns listOf(cachedRow(90L, null, "newest here"))
+
+        assertTrue(apply42() is SnapshotSyncResult.Failed)
+
+        verifyNothingChanged(live)
     }
 
     @Test

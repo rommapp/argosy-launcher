@@ -103,7 +103,7 @@ fun SourceFilter.admitsSource(game: GameListItem): Boolean = when (this) {
     SourceFilter.HIDDEN -> game.isHidden
     SourceFilter.FAVORITES -> !game.isHidden && game.isFavorite
     SourceFilter.PLAYABLE -> !game.isHidden && (
-        game.playableInPeanuts ||
+        game.playableInPeanuts || game.hasOtherVersion ||
             (game.source in PLAYABLE_SOURCES &&
                 (game.source != GameSource.STEAM || game.localPath != null || game.isExternallyManaged))
         )

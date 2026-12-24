@@ -167,6 +167,7 @@ internal fun GameDetailModals(
             isOnline = uiState.isOnline,
             canSkipSync = uiState.isOnline,
             statesAvailable = uiState.statesAvailable,
+            versionName = uiState.playOptionsVersionName,
             onAction = viewModel::handlePlayOption,
             onDismiss = viewModel::dismissPlayOptions
         )
@@ -499,6 +500,7 @@ internal fun GameDetailModals(
         onDismiss = viewModel::dismissSaveCacheDialog,
         coverPath = com.nendo.argosy.ui.common.rememberResolvedCoverPath(game.id, game.coverPath),
         snapshotActions = viewModel.snapshotViewActions,
+        versionActions = viewModel.saveVersionActions,
         onSync = { inputHandler.onNextSection() }
     )
 

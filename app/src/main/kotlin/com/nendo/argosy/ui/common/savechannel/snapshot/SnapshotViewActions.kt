@@ -7,9 +7,12 @@ class SnapshotViewActions(
     private val delegate: SnapshotViewDelegate,
     private val scope: CoroutineScope,
     private val onSaveStatusChanged: (SaveStatusEvent) -> Unit,
-    private val onOpenTimeline: () -> Unit = {}
+    private val onOpenTimeline: () -> Unit = {},
+    private val onOpenVersions: () -> Unit = {}
 ) {
     fun tapNewChannel() = delegate.tapNewChannel()
+
+    fun openVersions() = onOpenVersions()
 
     fun openTimeline() = onOpenTimeline()
 
@@ -17,7 +20,11 @@ class SnapshotViewActions(
 
     fun longPressTile(isMine: Boolean, index: Int) = delegate.longPressTile(isMine, index)
 
-    fun tapCard(index: Int) = delegate.tapCard(scope, index)
+    fun tapPanelButton() = delegate.tapPanelButton(scope, onSaveStatusChanged)
+
+    fun tapPastSave(index: Int) = delegate.tapPastSave(scope, index)
+
+    fun reachEndOfPastSaves() = delegate.loadOlderPastSaves(scope, isAtEnd = true)
 
     fun tapBackup(index: Int) = delegate.tapBackup(index)
 

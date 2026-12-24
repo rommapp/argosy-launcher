@@ -338,8 +338,9 @@ private fun SaveStatusLine(status: SaveStatusUi) {
                 .size(Dimens.spacingSm)
                 .background(color, CircleShape)
         )
+        val saved = stringResource(textRes, savedAt)
         Text(
-            text = stringResource(textRes, savedAt),
+            text = status.versionName?.let { stringResource(R.string.save_channels_row_fact_joined, it, saved) } ?: saved,
             style = LocalArgosyType.current.body,
             color = theme.textPrimary
         )

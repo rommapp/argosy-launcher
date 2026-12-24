@@ -871,12 +871,14 @@ private fun GameSaveRowItem(
 }
 
 @Composable
-private fun playthroughName(channelName: String?, channelDisplay: String): String =
-    if (channelName != null && SaveSyncApiClient.isAutosaveChannel(channelName)) {
+private fun playthroughName(channelName: String?, channelDisplay: String, versionName: String?): String {
+    val playthrough = if (channelName != null && SaveSyncApiClient.isAutosaveChannel(channelName)) {
         stringResource(R.string.savesync_playthrough_main)
     } else {
         channelDisplay
     }
+    return versionName?.let { stringResource(R.string.save_channels_row_fact_joined, it, playthrough) } ?: playthrough
+}
 
 private enum class PaneStatus(val icon: ImageVector, @StringRes val label: Int) {
     SYNCED(Icons.Default.CloudDone, R.string.savesync_pane_fact_synced),
@@ -939,7 +941,7 @@ private fun slotEntry(slot: SaveSlotEntry, current: Boolean): PaneEntry = paneEn
     } else {
         slot.lastSyncDeviceName?.takeIf { it.isNotBlank() }
     },
-    playthrough = playthroughName(slot.channelName, slot.channelDisplay),
+    playthrough = playthroughName(slot.channelName, slot.channelDisplay, slot.versionName),
     state = when (summarizeGameSaves(listOf(slot)).state) {
         GameSaveState.SYNCED -> stringResource(R.string.savesync_pane_fact_synced)
         GameSaveState.WAITING_UPLOAD -> stringResource(R.string.savesync_pane_fact_waiting)
@@ -951,7 +953,7 @@ private fun slotEntry(slot: SaveSlotEntry, current: Boolean): PaneEntry = paneEn
 
 @Composable
 private fun conflictEntries(row: AttentionRow, action: AttentionAction): List<PaneEntry> {
-    val playthrough = playthroughName(row.channelName, row.channelDisplay)
+    val playthrough = playthroughName(row.channelName, row.channelDisplay, row.versionName)
     val kept = stringResource(R.string.savesync_pane_fact_kept)
     val keepsLocal = action == AttentionAction.KEEP_LOCAL
     val keepsServer = action == AttentionAction.KEEP_SERVER
@@ -1020,7 +1022,7 @@ private fun SaveDetailPane(
         if (row is GameSaveRow && hasPlaythroughChoice(row)) {
             SegmentedPreference(
                 title = stringResource(R.string.savesync_detail_playthrough),
-                options = row.slots.map { playthroughName(it.channelName, it.channelDisplay) },
+                options = row.slots.map { playthroughName(it.channelName, it.channelDisplay, it.versionName) },
                 selectedIndex = detail.playthroughIndex,
                 isFocused = detail.playthroughFocused,
                 onSelect = onSelectPlaythrough,

@@ -10,6 +10,7 @@ import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.data.sync.ConflictResolutionService
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.usecase.savechannel.ResolveSnapshotConflictUseCase
 import com.nendo.argosy.ui.components.SaveConflictInfo
@@ -42,7 +43,8 @@ class SaveConflictPrompts @Inject constructor(
     private val conflictResolutionService: ConflictResolutionService,
     private val saveSyncRepository: SaveSyncRepository,
     private val syncQueueManager: SyncQueueManager,
-    private val resolveSnapshotConflict: ResolveSnapshotConflictUseCase
+    private val resolveSnapshotConflict: ResolveSnapshotConflictUseCase,
+    private val versionNames: VersionNames
 ) {
     private lateinit var scope: CoroutineScope
 
@@ -60,6 +62,9 @@ class SaveConflictPrompts @Inject constructor(
 
     private val _backgroundConflictSnapshot = MutableStateFlow(false)
     val backgroundConflictSnapshot: StateFlow<Boolean> = _backgroundConflictSnapshot.asStateFlow()
+
+    private val _backgroundConflictVersion = MutableStateFlow<String?>(null)
+    val backgroundConflictVersion: StateFlow<String?> = _backgroundConflictVersion.asStateFlow()
 
     fun start(scope: CoroutineScope) {
         this.scope = scope
@@ -80,7 +85,8 @@ class SaveConflictPrompts @Inject constructor(
                     snapshotConflict = offersSnapshotChoices(
                         parkedDowngrade = event.isHardcoreDowngrade,
                         snapshotServer = resolveSnapshotConflict.appliesTo(event.version)
-                    )
+                    ),
+                    versionName = versionNames.nameOf(event.version)
                 )
                 _saveConflictButtonIndex.value = 0
             }
@@ -93,6 +99,7 @@ class SaveConflictPrompts @Inject constructor(
                         parkedDowngrade = resolveSnapshotConflict.isParkedDowngrade(first.conflictId),
                         snapshotServer = resolveSnapshotConflict.appliesTo(first.version)
                     )
+                    _backgroundConflictVersion.value = versionNames.nameOf(first.version)
                     _backgroundConflictInfo.value = first
                     _backgroundConflictButtonIndex.value = 0
                 } else {

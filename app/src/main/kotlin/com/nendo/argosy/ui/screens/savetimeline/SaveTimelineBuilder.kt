@@ -46,7 +46,7 @@ internal object SaveTimelineBuilder {
         val pendingByLane = entries.mapIndexed { lane, entry ->
             val history = histories[entry.channel.id].orEmpty()
             val parents = history.associate { it.id to it.parentSnapshotId }
-            mapper.cards(entry, history)
+            mapper.cards(entry, history, library.deviceSnapshotId)
                 .map { card ->
                     PendingNode(
                         lane = lane,

@@ -58,7 +58,11 @@ class SnapshotStates @Inject constructor(
         val staging: File,
         val placements: List<Placement>,
         val size: Int
-    )
+    ) {
+        val dropped: List<File> get() = folder.own.filterKeys { it !in kept }.values.toList()
+        val setAside = mutableListOf<Pair<File, File>>()
+        val placed = mutableListOf<File>()
+    }
 
     internal class Placement(val slot: Int, val target: File, val files: List<Pair<File, File>>)
 
@@ -146,26 +150,57 @@ class SnapshotStates @Inject constructor(
     }
 
     /**
-     * Makes the live states exactly the [staged] ones. Every state it replaces or removes is copied
-     * aside first, and false means none was removed.
+     * Makes the live states exactly the [staged] ones. False means every live state is where it
+     * was. [undo] reverses it until [discard], and [settle] makes it final.
      */
-    suspend fun commit(staged: Stage.Ready): Boolean {
+    fun commit(staged: Stage.Ready): Boolean {
         val bank = staged.bank
-        val dropped = bank.folder.own.filterKeys { it !in bank.kept }.values
-        if (!dropped.all { stateCache.get().copyLiveStateAside(it, EmulatorRegistry.BUILTIN_ID) }) return false
-        val placed = bank.placements.flatMap { it.files }.all { (temp, target) ->
-            temp.renameTo(target) || runCatching { temp.copyTo(target, overwrite = true); true }.getOrDefault(false)
+        if (!bank.dropped.all { stateCache.get().copyLiveStateAside(it, EmulatorRegistry.BUILTIN_ID) }) return false
+        val incoming = bank.placements.flatMap { it.files }
+        val outgoing = (bank.dropped.flatMap { listOf(it, screenshotOf(it)) } + incoming.map { it.second })
+            .distinctBy { it.absolutePath }
+            .filter { it.isFile }
+        val aside = File(bank.staging, REPLACED_DIR)
+        val isPlaced = outgoing.all { file ->
+            val copy = File(aside, file.name)
+            aside.mkdirs()
+            move(file, copy).also { if (it) bank.setAside += copy to file }
+        } && incoming.all { (temp, target) ->
+            move(temp, target).also { if (it) bank.placed += target }
         }
-        if (!placed) return false
-        val targets = bank.placements.map { it.target.absolutePath }.toSet()
-        dropped.filterNot { it.absolutePath in targets }.forEach { file ->
-            file.delete()
-            screenshotOf(file).delete()
-            tracker.clear(file.absolutePath, EmulatorRegistry.BUILTIN_ID)
-        }
-        bank.placements.forEach { record(bank.folder, it.slot, it.target) }
-        return true
+        if (!isPlaced) undo(staged)
+        return isPlaced
     }
+
+    /**
+     * Puts back the live states a [commit] replaced or removed. True when all of them are back.
+     */
+    fun undo(staged: Stage.Ready): Boolean {
+        val bank = staged.bank
+        bank.placed.forEach { it.delete() }
+        bank.placed.clear()
+        val stuck = bank.setAside.filterNot { (copy, original) -> move(copy, original) }
+        stuck.forEach { (_, original) -> Logger.error(TAG, "Could not put ${original.absolutePath} back, its copy is with the displaced states") }
+        bank.setAside.clear()
+        return stuck.isEmpty()
+    }
+
+    /**
+     * Records who the committed live states belong to.
+     */
+    suspend fun settle(staged: Stage.Ready) {
+        val bank = staged.bank
+        val targets = bank.placements.map { it.target.absolutePath }.toSet()
+        bank.dropped.filterNot { it.absolutePath in targets }
+            .forEach { tracker.clear(it.absolutePath, EmulatorRegistry.BUILTIN_ID) }
+        bank.placements.forEach { record(bank.folder, it.slot, it.target) }
+    }
+
+    private fun move(from: File, to: File): Boolean = from.renameTo(to) || runCatching {
+        from.copyTo(to, overwrite = true)
+        from.delete()
+        true
+    }.getOrDefault(false)
 
     fun discard(staged: Stage) {
         (staged as? Stage.Ready)?.bank?.staging?.deleteRecursively()
@@ -193,6 +228,7 @@ class SnapshotStates @Inject constructor(
                 Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId |the states for ${folder.core} could not be moved into place")
                 return
             }
+            settle(staged)
         } finally {
             discard(staged)
         }
@@ -263,5 +299,6 @@ class SnapshotStates @Inject constructor(
         private const val TAG = "SnapshotStates"
         private const val SCREENSHOT_EXTENSION = ".png"
         private const val STAGING_PREFIX = ".snapshot-bank-"
+        private const val REPLACED_DIR = "replaced"
     }
 }

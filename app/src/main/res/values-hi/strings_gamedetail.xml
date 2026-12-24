@@ -221,7 +221,7 @@
     <string name="gamedetail_more_options_title_id">टाइटल ID</string>
     <string name="gamedetail_more_options_title_id_missing">पता नहीं चला</string>
     <string name="gamedetail_more_options_select_disc">डिस्क चुनें</string>
-    <string name="gamedetail_more_options_select_variant">वैरिएंट चुनें</string>
+    <string name="gamedetail_more_options_select_variant">वर्शन चुनें</string>
     <string name="gamedetail_more_options_files">फ़ाइलें</string>
     <string name="gamedetail_more_options_artwork">आर्टवर्क</string>
     <string name="gamedetail_more_options_unlink_from_launcher">%1$s से अनलिंक करें</string>
@@ -334,9 +334,8 @@
     <string name="gamedetail_app_picker_intro">इस गेम के लिए कोई भी इंस्टॉल ऐप चुनें। प्लेटफ़ॉर्म के बाकी गेम अपना एमुलेटर रखते हैं।</string>
     <string name="gamedetail_emulator_picker_builtin_core_build">%1$s (बिल्ड %2$s)</string>
 
-    <string name="gamedetail_variant_picker_title">वैरिएंट चुनें</string>
+    <string name="gamedetail_variant_picker_title">वर्शन चुनें</string>
     <string name="gamedetail_variant_picker_subtitle">कौन सा वर्शन लॉन्च करना है चुनें</string>
-    <string name="gamedetail_variant_picker_original">डिफ़ॉल्ट (मूल)</string>
 
     <string name="gamedetail_art_picker_footer_search">खोजें</string>
     <string name="gamedetail_art_picker_footer_from_file">फ़ाइल से</string>
@@ -485,7 +484,7 @@
     <string name="gamedetail_notice_save_uploaded">लोकल सेव अपलोड हुआ</string>
     <string name="gamedetail_notice_save_downloaded">सर्वर सेव डाउनलोड हुआ</string>
     <string name="gamedetail_notice_sync_skipped">सिंक छोड़ा गया</string>
-    <string name="gamedetail_notice_variant_local_only">लोकल-ओनली वैरिएंट डाउनलोड नहीं हो सकता</string>
+    <string name="gamedetail_notice_variant_local_only">यह वर्शन सिर्फ़ इस डिवाइस पर है, डाउनलोड करने के लिए कुछ नहीं है</string>
     <string name="gamedetail_notice_downloading_variant">%1$s डाउनलोड हो रहा है</string>
     <plurals name="gamedetail_notice_files_queued">
         <item quantity="one">%1$d कतार में जोड़ा गया</item>

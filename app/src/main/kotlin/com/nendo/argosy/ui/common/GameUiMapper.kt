@@ -19,7 +19,7 @@ private suspend fun GameEntity.resolveLocalContent(
 ): Boolean = when {
     source == GameSource.ANDROID_APP -> true
     steamAppId != null -> downloadStatus.isSteamInstalled(isExternallyManaged, localPath)
-    else -> localPath != null
+    else -> localPath != null || downloadStatus.hasOtherVersion(id)
 }
 
 private suspend fun GameListItem.resolveLocalContent(
@@ -27,7 +27,7 @@ private suspend fun GameListItem.resolveLocalContent(
 ): Boolean = when {
     source == GameSource.ANDROID_APP -> true
     steamAppId != null -> downloadStatus.isSteamInstalled(isExternallyManaged, localPath)
-    else -> localPath != null
+    else -> localPath != null || hasOtherVersion
 }
 
 internal suspend fun GameEntity.resolveDownloaded(
@@ -73,7 +73,7 @@ suspend fun GameEntity.toHomeGameUi(
         isRommGame = isRommGame,
         isUserLibrary = source.isUserLibrary,
         managingLauncherName = managingLauncherName,
-        canRemoveFromLibrary = canRemoveFromLibrary,
+        canRemoveFromLibrary = canRemoveFromLibrary && !localContent,
         isSteamGame = isSteamGame,
         rating = rating,
         userRating = userRating,
@@ -135,7 +135,7 @@ suspend fun GameEntity.toLibraryGameUi(
         canRemoveOriginal = localContent && hasRemovableOriginal(playableInPeanuts, localPath),
         isRommGame = isRommGame,
         managingLauncherName = managingLauncherName,
-        canRemoveFromLibrary = canRemoveFromLibrary,
+        canRemoveFromLibrary = canRemoveFromLibrary && !localContent,
         isAndroidApp = isAndroidApp,
         emulatorName = emulatorName,
         needsInstall = needsAndroidInstall,
@@ -172,7 +172,7 @@ suspend fun GameListItem.toHomeGameUi(
         isRommGame = rommId != null,
         isUserLibrary = source.isUserLibrary,
         managingLauncherName = managingLauncherName,
-        canRemoveFromLibrary = canRemoveFromLibrary,
+        canRemoveFromLibrary = canRemoveFromLibrary && !localContent,
         isSteamGame = steamAppId != null,
         rating = rating,
         userRating = userRating,
@@ -223,7 +223,7 @@ suspend fun GameListItem.toLibraryGameUi(
         canRemoveOriginal = localContent && hasRemovableOriginal(playableInPeanuts, localPath),
         isRommGame = isRommGame,
         managingLauncherName = managingLauncherName,
-        canRemoveFromLibrary = canRemoveFromLibrary,
+        canRemoveFromLibrary = canRemoveFromLibrary && !localContent,
         isAndroidApp = isAndroidApp,
         emulatorName = emulatorName,
         needsInstall = needsAndroidInstall,

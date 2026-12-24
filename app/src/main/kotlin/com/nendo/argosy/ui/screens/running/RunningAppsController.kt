@@ -334,7 +334,9 @@ class RunningAppsController private constructor(
             raEarned = game.earnedAchievementCount,
             raTotal = game.achievementCount,
             hardcore = app.hardcore,
-            lastSavedAtMillis = deps.saveCacheManager.getMostRecentSave(SaveVersionKeys.mainOf(game.id))?.cachedAt?.toEpochMilli(),
+            lastSavedAtMillis = deps.saveCacheManager
+                .getMostRecentSave(deps.saveVersionKeys.versionOfSession(game.id, app.game?.variantFileId))
+                ?.cachedAt?.toEpochMilli(),
             friendsPlaying = friendsPlaying(game.igdbId)
         )
 
@@ -699,6 +701,7 @@ class RunningAppsController private constructor(
         internal val gameRepository: GameRepository,
         internal val platformRepository: PlatformRepository,
         internal val saveCacheManager: SaveCacheManager,
+        internal val saveVersionKeys: SaveVersionKeys,
         internal val socialRepository: SocialRepository,
         internal val screenCatalog: ScreenCatalog,
         internal val playSessionTracker: PlaySessionTracker,

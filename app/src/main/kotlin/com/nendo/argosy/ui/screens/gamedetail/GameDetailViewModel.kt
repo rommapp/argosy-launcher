@@ -235,9 +235,31 @@ class GameDetailViewModel @Inject constructor(
             saveManagement.saveChannelDelegate.snapshotDelegate,
             viewModelScope,
             ::handleSaveStatusChanged,
-            ::openSaveTimeline
+            ::openSaveTimeline,
+            ::openSaveVersions
         )
     }
+
+    val saveVersionActions by lazy {
+        com.nendo.argosy.ui.common.savechannel.SaveVersionActions(
+            onOpen = ::openSaveVersions,
+            onChoose = ::chooseSaveVersion,
+            onDismiss = { saveManagement.saveChannelDelegate.versionDelegate.close() }
+        )
+    }
+
+    private val versionInput: InputHandler by lazy {
+        com.nendo.argosy.ui.common.savechannel.SaveVersionInputHandler(saveManagement.saveChannelDelegate.versionDelegate) {
+            saveManagement.saveChannelDelegate.state.value.versionPickerIndex?.let(::chooseSaveVersion)
+        }
+    }
+
+    private fun openSaveVersions() {
+        val saves = saveManagement.saveChannelDelegate
+        if (saves.state.value.snapshot?.isBusy != true) saves.versionDelegate.open()
+    }
+
+    private fun chooseSaveVersion(index: Int) = saveManagement.saveChannelDelegate.chooseVersion(viewModelScope, index)
 
     private val snapshotInput: InputHandler by lazy {
         com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotInputHandler(
@@ -245,7 +267,8 @@ class GameDetailViewModel @Inject constructor(
             saveState = { saveManagement.saveChannelDelegate.state.value },
             scope = viewModelScope,
             onSaveStatusChanged = ::handleSaveStatusChanged,
-            onOpenTimeline = ::openSaveTimeline
+            onOpenTimeline = ::openSaveTimeline,
+            onOpenVersions = ::openSaveVersions
         )
     }
 
@@ -255,12 +278,15 @@ class GameDetailViewModel @Inject constructor(
         viewModelScope.launch { _launchEvents.emit(LaunchEvent.OpenSaveTimeline(gameId)) }
     }
 
-    private fun routeSnapshotInput(press: (InputHandler) -> InputResult): InputResult? =
-        if (saveManagement.saveChannelDelegate.state.value.let { it.gameId == currentGameId && it.isSnapshotSavesView }) {
-            press(snapshotInput).takeIf { it.handled }
-        } else {
-            null
+    private fun routeSnapshotInput(press: (InputHandler) -> InputResult): InputResult? {
+        val saves = saveManagement.saveChannelDelegate.state.value
+        return when {
+            saves.gameId != currentGameId -> null
+            saves.isVisible && saves.versionPickerIndex != null -> press(versionInput)
+            saves.isSnapshotSavesView -> press(snapshotInput).takeIf { it.handled }
+            else -> null
         }
+    }
 
     override fun onCleared() {
         super.onCleared()
@@ -471,6 +497,7 @@ class GameDetailViewModel @Inject constructor(
                         hasRASupport = poState.hasRASupport,
                         hardcoreAvailable = poState.hardcoreAvailable,
                         statesAvailable = poState.statesAvailable,
+                        playOptionsVersionName = poState.versionName,
                         isOnline = poState.isOnline
                     )
                 }
@@ -718,7 +745,7 @@ class GameDetailViewModel @Inject constructor(
                 game.source == GameSource.ANDROID_APP -> GameDownloadStatus.DOWNLOADED
                 isAndroidApp && fileExists && game.packageName == null -> GameDownloadStatus.NEEDS_INSTALL
                 isSteamGame -> if (steamInstalled) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED
-                fileExists -> GameDownloadStatus.DOWNLOADED
+                fileExists || variantResolver.resolveVariant(game) != null -> GameDownloadStatus.DOWNLOADED
                 game.isMultiDisc -> {
                     val downloadedCount = gameDiscDao.getDownloadedDiscCount(gameId)
                     if (downloadedCount > 0) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED
@@ -760,7 +787,7 @@ class GameDetailViewModel @Inject constructor(
                     platformSlug = game.platformSlug
                 )
 
-            val version = SaveVersionKeys.mainOf(gameId)
+            val version = saveManagement.activeVersionOf(gameId)
             val activeSave = activeSaveRepository.getActiveRow(version)
             val activeSaveChannel = activeSaveRepository.getActiveChannel(version)
             val saveStatusInfo = if (canManageSaves) {
@@ -989,18 +1016,10 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    /**
-     * The active save lives on its `save_cache` row, so the games row no longer changes when the
-     * user switches slot or restores a point. This is what keeps the save status and slot
-     * highlight live on this screen.
-     */
     private fun observeActiveSave(gameId: Long) {
         activeSaveObserverJob?.cancel()
         activeSaveObserverJob = viewModelScope.launch {
-            val version = SaveVersionKeys.mainOf(gameId)
-            activeSaveRepository.observeActiveRow(version).collect { activeSave ->
-                val newChannel = activeSaveRepository.getActiveChannel(version)
-                val newTimestamp = activeSave?.cachedAt?.toEpochMilli()
+            saveManagement.observeActiveSave(gameId).collect { (newChannel, newTimestamp) ->
                 _uiState.update { state ->
                     val oldTimestamp = state.saveStatusInfo?.activeSaveTimestamp
                     val oldChannel = state.saveChannel.activeChannel
@@ -1847,7 +1866,8 @@ class GameDetailViewModel @Inject constructor(
                     status = state.saveStatusInfo?.status ?: com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus.NO_SAVE,
                     channelName = event.channelName,
                     activeSaveTimestamp = event.timestamp,
-                    lastSyncTime = if (event.timestamp != null) null else state.saveStatusInfo?.lastSyncTime
+                    lastSyncTime = if (event.timestamp != null) null else state.saveStatusInfo?.lastSyncTime,
+                    versionName = state.saveStatusInfo?.versionName
                 )
             )
         }

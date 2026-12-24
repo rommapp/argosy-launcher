@@ -11,7 +11,6 @@
     <string name="save_channels_tile_chip_shared">Общий</string>
     <string name="save_channels_tile_chip_by_owner">автор: %1$s</string>
     <string name="save_channels_tile_chip_no_snapshots">Только устаревшие</string>
-    <string name="save_channels_tile_chip_this_device">Это устройство</string>
     <string name="save_channels_tile_subtitle_empty">Пусто</string>
     <string name="save_channels_footer_channel_actions">Действия</string>
     <string name="save_channels_footer_timeline">Хронология</string>
@@ -20,14 +19,13 @@
     <string name="save_channels_device_unknown">Неизвестно</string>
     <string name="save_channels_device_other_user">Другой пользователь</string>
 
-    <string name="save_channels_card_badge_current">Текущий</string>
+    <string name="save_channels_card_badge_current">Последний</string>
     <string name="save_channels_card_badge_branch">Ветка</string>
     <string name="save_channels_card_badge_pinned">Закреплён</string>
     <string name="save_channels_card_badge_hardcore">Хардкор</string>
     <string name="save_channels_card_badge_older_client">Устаревшее</string>
     <string name="save_channels_card_caption_id">#%1$d</string>
     <string name="save_channels_cards_empty">Пусто</string>
-    <string name="save_channels_card_load_more">Ещё</string>
 
     <string name="save_channels_backup_action_copy_to">Копировать в…</string>
 
@@ -44,8 +42,8 @@
     <string name="save_channels_detail_states_none">Нет</string>
     <string name="save_channels_detail_state_slot_auto">Авто</string>
     <string name="save_channels_detail_state_slot_numbered">Слот %1$s</string>
-    <string name="save_channels_detail_action_activate">Активировать</string>
-    <string name="save_channels_detail_action_fork">Ответвить</string>
+    <string name="save_channels_detail_action_activate">Применить сохранение</string>
+    <string name="save_channels_detail_action_fork">Новый канал</string>
     <string name="save_channels_detail_action_copy_over">Копировать в…</string>
     <string name="save_channels_detail_action_pin">Закрепить</string>
     <string name="save_channels_detail_action_unpin">Открепить</string>
@@ -57,7 +55,7 @@
     <string name="save_channels_copy_picker_this_device">Это устройство</string>
     <string name="save_channels_backup_on_device">На этом устройстве</string>
 
-    <string name="save_channels_menu_action_use_on_device">Активировать</string>
+    <string name="save_channels_menu_action_use_on_device">Использовать этот канал</string>
     <string name="save_channels_menu_action_rename">Переименовать</string>
     <string name="save_channels_menu_action_share">Открыть доступ</string>
     <string name="save_channels_menu_action_stop_sharing">Закрыть доступ</string>
@@ -65,11 +63,9 @@
 
     <string name="save_channels_label_title_new">Новый канал</string>
     <string name="save_channels_label_title_rename">Переименовать</string>
-    <string name="save_channels_label_title_fork">Ответвить</string>
     <string name="save_channels_label_field_placeholder">Название</string>    <string name="save_channels_label_cancel">Отмена</string>
     <string name="save_channels_label_confirm_new">Создать</string>
     <string name="save_channels_label_confirm_rename">Переименовать</string>
-    <string name="save_channels_label_confirm_fork">Ответвить</string>
     <string name="save_channels_label_error_reserved">Название занято</string>
 
     <string name="save_channels_share_confirm_title">Открыть доступ к каналу?</string>
@@ -79,7 +75,7 @@
     <string name="save_channels_hardcore_confirm_body">Хардкорное сохранение останется в истории.</string>
     <string name="save_channels_hardcore_confirm_action">Заменить</string>
     <string name="save_channels_delete_confirm_title">Удалить %1$s?</string>
-    <string name="save_channels_delete_confirm_body">Текущее, закреплённые (%1$d) и устаревшие (%2$d) сохранения станут резервными копиями. Остальные будут удалены.</string>
+    <string name="save_channels_delete_confirm_body">Последнее, закреплённые (%1$d) и устаревшие (%2$d) сохранения станут резервными копиями. Остальные будут удалены.</string>
     <string name="save_channels_delete_confirm_hold">Удалить</string>
 
     <string name="save_channels_timeline_header_device">Это устройство: %1$s</string>
@@ -114,5 +110,4 @@
     <string name="save_channels_drawer_title">Сохранения</string>
     <string name="save_channels_drawer_status_syncing">Синхронизация</string>
     <string name="save_channels_delete_confirm_cancel">Отмена</string>
-    <string name="save_channels_panel_action_open">Действия с сохранением</string>
 </resources>

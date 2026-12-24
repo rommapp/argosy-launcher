@@ -1,14 +1,23 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.storage.FileAccessLayer
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val DOWNLOAD_COMPLETE_MARKER = ".download_complete"
+
+private const val SHARE_IDLE_MS = 5_000L
 
 /**
  * Single source of truth for "is this game's payload present on disk." Routes every
@@ -18,8 +27,23 @@ private const val DOWNLOAD_COMPLETE_MARKER = ".download_complete"
  */
 @Singleton
 class DownloadFileStatusRepository @Inject constructor(
-    private val fileAccessLayer: FileAccessLayer
+    private val fileAccessLayer: FileAccessLayer,
+    private val gameDao: GameDao
 ) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val otherVersionGames by lazy {
+        gameDao.observeOtherVersionGameIds()
+            .map { it.toSet() }
+            .shareIn(scope, SharingStarted.WhileSubscribed(SHARE_IDLE_MS, replayExpirationMillis = 0), replay = 1)
+    }
+
+    /**
+     * The games whose main file is not on the device while another version is.
+     */
+    suspend fun otherVersionGameIds(): Set<Long> = otherVersionGames.first()
+
+    suspend fun hasOtherVersion(gameId: Long): Boolean = gameId in otherVersionGameIds()
 
     suspend fun pathExists(localPath: String?): Boolean {
         if (localPath.isNullOrBlank()) return false
@@ -49,7 +73,7 @@ class DownloadFileStatusRepository @Inject constructor(
         game.isExternallyManaged -> true
         game.playableInPeanuts -> true
         game.localPath != null -> pathExists(game.localPath)
-        else -> false
+        else -> hasOtherVersion(game.id)
     }
 
     /**

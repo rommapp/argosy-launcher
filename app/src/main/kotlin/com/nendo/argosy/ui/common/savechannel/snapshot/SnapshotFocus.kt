@@ -2,14 +2,11 @@ package com.nendo.argosy.ui.common.savechannel.snapshot
 
 internal object SnapshotFocus {
 
-    private fun rowStop(state: SnapshotViewState): SnapshotStop =
-        if (state.stop == SnapshotStop.Cards) {
-            if (state.expanded?.isMine == false) SnapshotStop.CommunityTiles else SnapshotStop.MineTiles
-        } else state.stop
-
     fun clampStop(state: SnapshotViewState, stop: SnapshotStop): SnapshotStop {
+        if (stop == SnapshotStop.PanelButton) {
+            return if (state.focusedTile?.hasSaves == true) stop else clampStop(state, state.panelStop)
+        }
         val stops = state.stops
-        if (stop == SnapshotStop.Cards && state.expanded != null) return stop
         if (stops.isEmpty() || stop in stops) return stop
         if (stop is SnapshotStop.Backup && state.backups.isNotEmpty()) {
             return SnapshotStop.Backup(stop.index.coerceAtMost(state.backups.lastIndex))
@@ -17,87 +14,72 @@ internal object SnapshotFocus {
         return stops.firstOrNull { it == SnapshotStop.MineTiles } ?: stops.first()
     }
 
-    fun collapse(state: SnapshotViewState): SnapshotViewState {
-        val open = state.expanded ?: return state
-        val stop = if (open.isMine) SnapshotStop.MineTiles else SnapshotStop.CommunityTiles
-        val collapsed = state.copy(expanded = null)
-        return collapsed.copy(stop = clampStop(collapsed, stop))
+    private fun tileIndex(state: SnapshotViewState): Int = when (state.listStop) {
+        SnapshotStop.MineTiles -> state.mineIndex
+        SnapshotStop.CommunityTiles -> state.communityIndex
+        else -> NO_TILE
     }
 
-    private fun openIndex(state: SnapshotViewState, isMine: Boolean): Int {
-        val open = state.expanded?.takeIf { it.isMine == isMine } ?: return -1
-        val tiles = if (isMine) state.mine else state.community
-        return tiles.indexOfFirst { it.channelId == open.channelId }
-    }
-
-    private fun currentRow(state: SnapshotViewState): Pair<SnapshotStop, Int> = when (val row = rowStop(state)) {
-        SnapshotStop.MineTiles ->
-            row to if (state.stop == SnapshotStop.Cards) openIndex(state, isMine = true) else state.mineIndex
-        SnapshotStop.CommunityTiles ->
-            row to if (state.stop == SnapshotStop.Cards) openIndex(state, isMine = false) else state.communityIndex
-        else -> row to -1
-    }
-
-    private fun openAt(state: SnapshotViewState, row: SnapshotStop, tileIndex: Int): SnapshotExpandedUi? {
-        if (row != SnapshotStop.MineTiles && row != SnapshotStop.CommunityTiles) return null
-        val isMine = row == SnapshotStop.MineTiles
-        return state.expanded?.takeIf { it.isMine == isMine && openIndex(state, isMine) == tileIndex }
-    }
-
-    private fun focusRow(state: SnapshotViewState, row: SnapshotStop, tileIndex: Int): SnapshotViewState =
-        when (row) {
+    /**
+     * Focuses a row of the list. The save picked in one channel is dropped on the way to another.
+     */
+    fun focusRow(state: SnapshotViewState, row: SnapshotStop, tileIndex: Int = NO_TILE): SnapshotViewState {
+        val next = when (row) {
             SnapshotStop.MineTiles -> state.copy(stop = row, mineIndex = tileIndex)
             SnapshotStop.CommunityTiles -> state.copy(stop = row, communityIndex = tileIndex)
             else -> state.copy(stop = row)
         }
+        val tile = next.focusedTile ?: return next
+        return if (next.picked == null || next.picked.channelId == tile.channelId) next else next.copy(picked = null)
+    }
 
-    /**
-     * Up and down through one row per channel, then the backups and the community channels. An
-     * open channel's saves sit under its row: down from the row enters them, up from the first
-     * returns to it, and the row below is entered from the last.
-     */
-    fun moveVertical(state: SnapshotViewState, delta: Int): SnapshotViewState {
-        val rows = buildList {
-            state.stops.forEach { stop ->
-                when (stop) {
-                    SnapshotStop.MineTiles -> state.mine.indices.forEach { add(stop to it) }
-                    SnapshotStop.CommunityTiles -> state.community.indices.forEach { add(stop to it) }
-                    else -> add(stop to -1)
-                }
-            }
-        }
-        if (rows.isEmpty()) return state
-        val (row, tileIndex) = currentRow(state)
-        val open = openAt(state, row, tileIndex)?.takeIf { it.stopCount > 0 }
-        if (open != null && state.stop == SnapshotStop.Cards) {
-            val next = open.focusIndex + delta
-            if (next < 0) return focusRow(state, row, tileIndex)
-            if (next < open.stopCount) return state.copy(expanded = open.copy(focusIndex = next))
-        } else if (open != null && delta > 0) {
-            return state.copy(stop = SnapshotStop.Cards, expanded = open.copy(focusIndex = 0))
-        }
-        val current = rows.indexOf(row to tileIndex).coerceAtLeast(0)
-        val (targetRow, targetIndex) = rows[(current + delta).mod(rows.size)]
-        val targetOpen = openAt(state, targetRow, targetIndex)?.takeIf { it.stopCount > 0 }
-        if (delta < 0 && targetOpen != null) {
-            return state.copy(
-                stop = SnapshotStop.Cards,
-                expanded = targetOpen.copy(focusIndex = targetOpen.stopCount - 1)
-            )
-        }
-        return focusRow(state, targetRow, targetIndex)
+    fun focusChannel(state: SnapshotViewState, channelId: String): SnapshotViewState {
+        val mineIndex = state.mine.indexOfFirst { it.channelId == channelId }
+        if (mineIndex >= 0) return focusRow(state, SnapshotStop.MineTiles, mineIndex)
+        val communityIndex = state.community.indexOfFirst { it.channelId == channelId }
+        return if (communityIndex >= 0) focusRow(state, SnapshotStop.CommunityTiles, communityIndex) else state
     }
 
     /**
-     * Right from an open channel's row enters its saves, and left from a save returns to the row.
+     * Up and down through one row per channel, with the backups between the player's channels and
+     * the community's. The panel's button holds focus until left.
      */
-    fun moveHorizontal(state: SnapshotViewState, delta: Int): SnapshotViewState {
-        val (row, tileIndex) = currentRow(state)
-        val open = openAt(state, row, tileIndex)?.takeIf { it.stopCount > 0 } ?: return state
-        if (state.stop == SnapshotStop.Cards) {
-            return if (delta < 0) focusRow(state, row, tileIndex) else state
+    fun moveVertical(state: SnapshotViewState, delta: Int): SnapshotViewState {
+        if (state.stop == SnapshotStop.PanelButton) return state
+        val rows = state.stops.flatMap { stop ->
+            when (stop) {
+                SnapshotStop.MineTiles -> state.mine.indices.map { stop to it }
+                SnapshotStop.CommunityTiles -> state.community.indices.map { stop to it }
+                else -> listOf(stop to NO_TILE)
+            }
         }
-        return if (delta > 0) state.copy(stop = SnapshotStop.Cards, expanded = open.copy(focusIndex = 0)) else state
+        if (rows.isEmpty()) return state
+        val current = rows.indexOf(state.stop to tileIndex(state)).coerceAtLeast(0)
+        val (row, index) = rows[(current + delta).mod(rows.size)]
+        return focusRow(state, row, index)
+    }
+
+    /**
+     * Right from a channel with saves reaches the panel's button, and left returns to the channel.
+     */
+    fun moveHorizontal(state: SnapshotViewState, delta: Int): SnapshotViewState = when {
+        delta < 0 -> leavePanel(state)
+        state.stop != SnapshotStop.PanelButton && state.focusedTile?.hasSaves == true -> enterPanel(state)
+        else -> state
+    }
+
+    fun enterPanel(state: SnapshotViewState): SnapshotViewState =
+        state.copy(stop = SnapshotStop.PanelButton, panelStop = state.listStop)
+
+    fun leavePanel(state: SnapshotViewState): SnapshotViewState = state.copy(stop = state.listStop)
+
+    /**
+     * Closes the list of past saves with [card] picked: its channel shows it in the panel, and the
+     * panel's button is in focus.
+     */
+    fun pick(state: SnapshotViewState, channelId: String, card: SnapshotCardUi): SnapshotViewState {
+        val onChannel = focusChannel(state.copy(pastSaves = null), channelId)
+        return enterPanel(onChannel).copy(picked = SnapshotPickUi(channelId, card.key))
     }
 
     fun moveOverlay(state: SnapshotViewState, delta: Int): SnapshotViewState {
@@ -109,6 +91,7 @@ internal object SnapshotFocus {
             if (menu.actions.isEmpty()) return state
             return state.copy(channelMenu = menu.copy(focusIndex = (menu.focusIndex + delta).mod(menu.actions.size)))
         }
+        state.pastSaves?.let { open -> return state.copy(pastSaves = movePastSaves(open, delta)) }
         state.detail?.let { detail ->
             if (detail.actions.isEmpty()) return state
             if (!detail.hasActivate) {
@@ -121,8 +104,15 @@ internal object SnapshotFocus {
         return state
     }
 
+    private fun movePastSaves(open: SnapshotPastSavesUi, delta: Int): SnapshotPastSavesUi {
+        if (open.rowCount == 0) return open
+        val target = open.focusIndex + delta
+        val next = if (open.hasMore) target.coerceIn(0, open.rowCount - 1) else target.mod(open.rowCount)
+        return open.copy(focusIndex = next)
+    }
+
     /**
-     * Left and right between a detail sheet's Activate button and the column of its other actions.
+     * Left and right between a detail sheet's Apply button and the column of its other actions.
      */
     fun moveDetailColumn(state: SnapshotViewState, delta: Int): SnapshotViewState {
         val detail = state.detail?.takeIf { it.hasActivate && it.actions.size > 1 } ?: return state
@@ -134,4 +124,6 @@ internal object SnapshotFocus {
         }
         return state.copy(detail = detail.copy(focusIndex = next))
     }
+
+    private const val NO_TILE = -1
 }

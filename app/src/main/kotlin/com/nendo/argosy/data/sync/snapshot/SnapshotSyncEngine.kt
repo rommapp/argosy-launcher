@@ -5,7 +5,6 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
-import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
@@ -38,6 +37,7 @@ import com.squareup.moshi.Moshi
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -57,6 +57,11 @@ import javax.inject.Singleton
 sealed class SnapshotSyncResult {
     data object NotEligible : SnapshotSyncResult()
     data object NoConnection : SnapshotSyncResult()
+
+    /**
+     * RomM answers and none of the game's files there is known to be this one.
+     */
+    data object NotMatched : SnapshotSyncResult()
     data object UpToDate : SnapshotSyncResult()
 
     /**
@@ -74,6 +79,12 @@ sealed class SnapshotSyncResult {
     data class HardcoreDowngrade(val currentId: Long?) : SnapshotSyncResult()
     data class Failed(val reason: String, val failure: SnapshotFailure? = null) : SnapshotSyncResult()
 }
+
+/**
+ * A snapshot to put on this device: [snapshotId] in the channel [channelId], or that channel's
+ * latest when null.
+ */
+data class SnapshotTarget(val channelName: String?, val channelId: String?, val snapshotId: Long?)
 
 /**
  * A save as it travels in a push: [format] is `neutral` for a unit Sigil built and `native` for the
@@ -105,7 +116,6 @@ class SnapshotSyncEngine @Inject constructor(
     private val saveCacheManager: Lazy<SaveCacheManager>,
     private val saveDownloader: Lazy<SaveDownloader>,
     private val apiClient: Lazy<SaveSyncApiClient>,
-    private val emulatorResolver: EmulatorResolver,
     private val saveArchiver: SaveArchiver,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val pusher: SnapshotPusher,
@@ -116,7 +126,8 @@ class SnapshotSyncEngine @Inject constructor(
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
     private val notificationManager: NotificationManager,
     private val noticeCopy: SnapshotNoticeCopy,
-    private val versionFiles: VersionFileResolver
+    private val versionFiles: VersionFileResolver,
+    private val deviceSaves: DeviceSaves
 ) {
     private val locks = ConcurrentHashMap<Long, Mutex>()
 
@@ -195,7 +206,7 @@ class SnapshotSyncEngine @Inject constructor(
             if (!placesServerSave && local is LocalSave.None) {
                 Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | no save on disk to push for $emulatorId, nothing placed")
                 if (pushesStates) pushStatesAlone(ctx, emulatorId, isHardcore, NO_SAVE_ON_DISK_REASON)
-                return@locked SnapshotSyncResult.Failed(NO_SAVE_ON_DISK_REASON)
+                return@locked SnapshotSyncResult.Failed(NO_SAVE_ON_DISK_REASON, SnapshotFailure.NO_SAVE_HERE)
             }
             syncWithoutSave(ctx, local, emulatorId, channelName, isHardcore, pushesStates)?.let { return@locked it }
             val action = SnapshotDecision.decide(held(ctx), currentPoint(ctx.current), local.hashes)
@@ -444,42 +455,52 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     /**
-     * Places [snapshotId] on this device without changing the channel on the server. The device
-     * keeps it until it is played on, and the next push names it as the parent.
+     * Puts [target] and its channel on this device without changing the channel on the server. The
+     * device keeps the snapshot until it is played on, and the next push names it as the parent.
+     * [moveChannel] makes the named channel the version's active one. When it answers false, or any
+     * other step fails, everything goes back, and it is asked to return to the channel before.
      */
-    suspend fun restoreLocally(
+    suspend fun switchTo(
         version: SaveVersion,
         emulatorId: String,
-        channelName: String?,
-        snapshotId: Long
+        target: SnapshotTarget,
+        moveChannel: suspend (String?) -> Boolean
     ): SnapshotSyncResult = locked(version) {
-        val ctx = load(version, channelName) ?: return@locked notReady(version)
-        apply(ctx, snapshotId, emulatorId, channelName, byChoice = snapshotId != ctx.current?.id)
+        val ctx = load(version, target.channelName, target.channelId) ?: return@locked notReady(version)
+        val snapshotId = target.snapshotId ?: ctx.current?.id ?: return@locked SnapshotSyncResult.Empty
+        apply(ctx, snapshotId, emulatorId, target.channelName, byChoice = snapshotId != ctx.current?.id, moveChannel = moveChannel)
     }
 
     private suspend fun <T> locked(version: SaveVersion, block: suspend () -> T): T = withContext(Dispatchers.IO) {
         locks.computeIfAbsent(version.gameId) { Mutex() }.withLock { block() }
     }
 
-    private suspend fun notReady(version: SaveVersion): SnapshotSyncResult =
-        if (!isEligible(version) || isMissingOnServer(version)) SnapshotSyncResult.NotEligible else SnapshotSyncResult.NoConnection
-
-    private suspend fun isMissingOnServer(version: SaveVersion): Boolean {
-        if (versionFiles.isMain(version)) return false
-        val api = apiClient.get().getApi() ?: return false
-        return versionFiles.resolve(version)?.let { fileResolver.isMissingOnServer(api, it) } ?: true
+    private suspend fun notReady(version: SaveVersion): SnapshotSyncResult = when {
+        !isEligible(version) -> SnapshotSyncResult.NotEligible
+        !isMissingOnServer(version) -> SnapshotSyncResult.NoConnection
+        versionFiles.isMain(version) -> SnapshotSyncResult.NotMatched
+        else -> SnapshotSyncResult.NotEligible
     }
 
-    private suspend fun load(version: SaveVersion, channelName: String?): ChannelView? {
+    /**
+     * Whether RomM answers for [version]'s game and has no file known to be [version]'s.
+     */
+    suspend fun isMissingOnServer(version: SaveVersion): Boolean {
+        val api = apiClient.get().getApi() ?: return false
+        val file = versionFiles.resolve(version) ?: return !versionFiles.isMain(version)
+        return fileResolver.isMissingOnServer(api, file)
+    }
+
+    private suspend fun load(version: SaveVersion, channelName: String?, channelId: String? = null): ChannelView? {
         if (!isEligible(version)) return null
-        return versionFiles.resolve(version)?.let { source -> load(source, channelName) { source.isMain } }
+        return versionFiles.resolve(version)?.let { source -> load(source, channelName, channelId) { source.isMain } }
     }
 
     private suspend fun loadHeld(held: HeldSnapshot, channelName: String?): ChannelView? {
         if (!isEligible(held.version)) return null
         val source = versionFiles.resolveHeld(held.version, held.romPath) ?: return null
         val game = gameDao.getById(held.gameId) ?: return null
-        return load(source, channelName) { file ->
+        return load(source, channelName, channelId = null) { file ->
             source.isMain && when (game.mainRomFileId) {
                 SaveVersionKeys.MAIN_FILE -> game.localPath == null || game.localPath == source.romPath
                 else -> game.mainRomFileId == file.id
@@ -487,7 +508,12 @@ class SnapshotSyncEngine @Inject constructor(
         }
     }
 
-    private suspend fun load(source: VersionFile, channelName: String?, isMain: (RomMRomFile) -> Boolean): ChannelView? {
+    private suspend fun load(
+        source: VersionFile,
+        channelName: String?,
+        channelId: String?,
+        isMain: (RomMRomFile) -> Boolean
+    ): ChannelView? {
         val gameId = source.game.id
         val client = apiClient.get()
         val api = client.getApi() ?: return null
@@ -501,10 +527,10 @@ class SnapshotSyncEngine @Inject constructor(
         val stored = channelDao.get(ownerUserId, gameId, file.id, label)
         val channels = runCatchingCancellable { api.listChannels(listOf(file.id)) }.getOrNull()
             ?.takeIf { it.isSuccessful }?.body() ?: return null
-        val channel = channels.firstOrNull { it.id == stored?.channelId }
+        val channel = channels.firstOrNull { it.id == (channelId ?: stored?.channelId) }
             ?: channels.filter { it.isOwn && it.label.equals(label, ignoreCase = true) }
                 .maxByOrNull { it.current?.createdAt.orEmpty() }
-        val channelId = channel?.id ?: UUID.randomUUID().toString()
+        val foundId = channel?.id ?: UUID.randomUUID().toString()
         return ChannelView(
             api = api,
             deviceId = deviceId,
@@ -513,9 +539,9 @@ class SnapshotSyncEngine @Inject constructor(
             version = if (isMain(file)) SaveVersionKeys.mainOf(gameId) else SaveVersionKeys.ofRecord(gameId, file.id),
             file = file,
             label = label,
-            stored = stored?.takeIf { it.channelId == channelId },
+            stored = stored?.takeIf { it.channelId == foundId },
             current = channel?.current,
-            channelId = channelId,
+            channelId = foundId,
             isNewChannel = channel == null,
             ownChannelLabels = channels.filter { it.isOwn }.map { it.label }
         )
@@ -529,24 +555,13 @@ class SnapshotSyncEngine @Inject constructor(
             SigilCollect.NotRouted -> nativeSave(file, emulatorId)
         }
 
-    private suspend fun discoverSavePath(file: VersionFile, emulatorId: String): String? {
-        val game = file.game
-        val client = apiClient.get()
-        return client.discoverSavePath(
-            file = file,
-            emulatorId = emulatorId,
-            coreName = client.resolveCoreForGame(game, emulatorId),
-            emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
-        )
-    }
-
     private suspend fun isUnchangedServerPlacement(file: VersionFile, emulatorId: String, channelName: String?): Boolean {
-        val savePath = discoverSavePath(file, emulatorId) ?: return false
+        val savePath = deviceSaves.discoverSavePath(file, emulatorId) ?: return false
         return saveCacheManager.get().isUnchangedServerPlacement(file.version, emulatorId, channelName, savePath)
     }
 
     private suspend fun nativeSave(file: VersionFile, emulatorId: String): LocalSave {
-        val savePath = discoverSavePath(file, emulatorId) ?: return LocalSave.None
+        val savePath = deviceSaves.discoverSavePath(file, emulatorId) ?: return LocalSave.None
         val hash = saveCacheManager.get().calculateLocalSaveHash(savePath, file.version, emulatorId) ?: return LocalSave.None
         return LocalSave.Native(savePath, hash)
     }
@@ -960,56 +975,115 @@ class SnapshotSyncEngine @Inject constructor(
         return SnapshotSyncResult.Applied(current.id)
     }
 
+    private class Incoming(
+        val snapshot: RomMSnapshot,
+        val states: SnapshotStates.Stage.Ready?,
+        val emulatorId: String,
+        val channelName: String?,
+        val byChoice: Boolean,
+        val moveChannel: (suspend (String?) -> Boolean)?
+    )
+
     private suspend fun apply(
         ctx: ChannelView,
         snapshotId: Long,
         emulatorId: String,
         channelName: String?,
-        byChoice: Boolean = false
+        byChoice: Boolean = false,
+        moveChannel: (suspend (String?) -> Boolean)? = null
     ): SnapshotSyncResult {
         val snapshot = runCatchingCancellable { ctx.api.getSnapshot(snapshotId, ctx.deviceId, hold = true) }
             .getOrNull()?.takeIf { it.isSuccessful }?.body()
             ?: return SnapshotSyncResult.Failed("could not read snapshot #$snapshotId")
         val staged = when (val stage = snapshotStates.stage(ctx.api, ctx.source, snapshot, emulatorId)) {
             SnapshotStates.Stage.None -> null
-            is SnapshotStates.Stage.Failed -> return SnapshotSyncResult.Failed(stage.reason)
+            is SnapshotStates.Stage.Failed -> return notApplied(ctx, stage.reason)
             is SnapshotStates.Stage.Ready -> stage
         }
-        val save = snapshot.save
-        try {
-            if (save != null) {
-                val placed = saveDownloader.get().downloadSave(
-                    version = ctx.version,
-                    emulatorId = emulatorId,
-                    channelName = channelName,
-                    knownServerSaveId = save.id,
-                    fromSnapshot = true
-                )
-                when (placed) {
-                    is SaveSyncResult.Success -> Unit
-                    is SaveSyncResult.Error -> return SnapshotSyncResult.Failed(placed.message)
-                    else -> return SnapshotSyncResult.Failed("save ${save.id} was not placed: ${placed::class.simpleName}")
-                }
-            }
-            if (staged != null && !snapshotStates.commit(staged)) {
-                return SnapshotSyncResult.Failed("the states of snapshot #${snapshot.id} could not be moved into place")
+        return try {
+            withContext(NonCancellable) {
+                applyWholeOrNotAtAll(ctx, Incoming(snapshot, staged, emulatorId, channelName, byChoice, moveChannel))
             }
         } finally {
             staged?.let { snapshotStates.discard(it) }
         }
-        staged?.let { Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | bank of #${snapshot.id}: ${it.summary}") }
-        save?.let { activatePlacedSave(ctx, it.id) }
-        record(ctx, snapshot.id, snapshot.digest, save?.hashes(), byChoice)
-        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | applied #${snapshot.id} from ${ctx.label}/${ctx.channelId}")
-        return SnapshotSyncResult.Applied(snapshot.id)
     }
 
-    private suspend fun activatePlacedSave(ctx: ChannelView, serverSaveId: Long) {
+    private suspend fun applyWholeOrNotAtAll(ctx: ChannelView, incoming: Incoming): SnapshotSyncResult {
+        val before = deviceSaves.checkpoint(ctx.version, ctx.source, incoming.emulatorId, incoming.channelName)
+            ?: return notApplied(ctx, "the save on this device could not be kept, nothing was applied")
+        val failure = try {
+            place(ctx, incoming)
+        } catch (e: Exception) {
+            Logger.error(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | applying #${incoming.snapshot.id} threw", e)
+            e.message ?: "applying #${incoming.snapshot.id} failed"
+        }
+        if (failure == null) {
+            Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | applied #${incoming.snapshot.id} from ${ctx.label}/${ctx.channelId}")
+            return SnapshotSyncResult.Applied(incoming.snapshot.id)
+        }
+        undo(ctx, incoming, before)
+        return notApplied(ctx, failure)
+    }
+
+    private suspend fun undo(ctx: ChannelView, incoming: Incoming, before: DeviceSaves.Checkpoint) {
+        val steps = listOf<suspend () -> Boolean>(
+            { incoming.states?.let { snapshotStates.undo(it) } ?: true },
+            { incoming.moveChannel?.invoke(before.active.channelName) ?: true },
+            { deviceSaves.goBack(before) }
+        )
+        val isBack = steps.map { step -> runCatching { step() }.onFailure { Logger.error(TAG, "undo step failed", it) }.getOrDefault(false) }
+        Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | #${incoming.snapshot.id} was not applied, states, channel and save back=$isBack")
+    }
+
+    private suspend fun notApplied(ctx: ChannelView, reason: String): SnapshotSyncResult.Failed {
+        ctx.stored?.heldSnapshotId?.let { report(ctx, it) }
+        return SnapshotSyncResult.Failed(reason)
+    }
+
+    private suspend fun place(ctx: ChannelView, incoming: Incoming): String? {
+        val snapshot = incoming.snapshot
+        val save = snapshot.save
+        if (save != null) {
+            val placed = saveDownloader.get().downloadSave(
+                version = ctx.version,
+                emulatorId = incoming.emulatorId,
+                channelName = incoming.channelName,
+                knownServerSaveId = save.id,
+                fromSnapshot = true
+            )
+            when (placed) {
+                is SaveSyncResult.Success -> Unit
+                is SaveSyncResult.Error -> return placed.message
+                else -> return "save ${save.id} was not placed: ${placed::class.simpleName}"
+            }
+        }
+        incoming.states?.let { states ->
+            if (!snapshotStates.commit(states)) return "the states of snapshot #${snapshot.id} could not be moved into place"
+            Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | bank of #${snapshot.id}: ${states.summary}")
+        }
+        if (incoming.moveChannel?.invoke(incoming.channelName) == false) return "this device could not be moved to ${ctx.label}"
+        val isActive = save == null || activatePlacedSave(ctx, save)
+        if (!isActive && incoming.moveChannel != null) return "save ${save?.id} could not be made the active one"
+        incoming.states?.let { snapshotStates.settle(it) }
+        record(ctx, snapshot.id, snapshot.digest, save?.hashes(), incoming.byChoice)
+        return null
+    }
+
+    private suspend fun activatePlacedSave(ctx: ChannelView, save: RomMSnapshotSave): Boolean {
         val rows = saveCacheDao.getByGameAndOwner(ctx.version.gameId, ctx.version.romFileId, syncPreferencesRepository.getRommUserId())
-        val row = rows.firstOrNull { it.rommSaveId == serverSaveId }
-            ?: return Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | no cache row holds save $serverSaveId to make active")
+        val row = rows.firstOrNull { it.rommSaveId == save.id }
+            ?: rows.firstOrNull {
+                !it.isRollback && save.contentHash != null && it.contentHash == save.contentHash &&
+                    SnapshotChannels.labelOf(it.channelName).equals(ctx.label, ignoreCase = true)
+            }
+        if (row == null) {
+            Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | no cache row holds save ${save.id} to make active")
+            return false
+        }
         val activated = activeSaveRepository.activateCache(ctx.version, row.id)
-        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | active cache id=${row.id} for save $serverSaveId (ok=$activated)")
+        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | active cache id=${row.id} for save ${save.id} (ok=$activated)")
+        return activated
     }
 
     private fun RomMSnapshotSave.hashes(): SaveHashes? = contentHash?.let { content ->

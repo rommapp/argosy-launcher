@@ -12,4 +12,7 @@ interface SessionEndNoticeCopy {
     @get:StringRes val notKept: Int
     @get:StringRes val uploadedOrphan: Int
     @get:StringRes val queuedOrphan: Int
+    @get:StringRes val gameWithVersion: Int
+    @get:StringRes val reasonNotMatched: Int
+    @get:StringRes val reasonUnreachable: Int
 }

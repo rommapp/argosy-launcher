@@ -48,18 +48,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
+import com.nendo.argosy.data.sync.snapshot.SnapshotStates
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.util.formatAbsoluteTimestamp
 import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.OffsetDateTime
 
 private val PICKER_MAX_HEIGHT = DimensionTokens.Layout.slotPickerListMaxHeight.dp
 
@@ -73,9 +71,23 @@ internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, acti
             actions = actions
         )
     }
+    state.pastSaves?.let { open ->
+        SnapshotPastSavesModal(open = open, isActive = state.confirm == null, coverPath = coverPath, actions = actions)
+    }
     state.channelMenu?.let { menu ->
         Modal(centered = true, title = menu.label, onDismiss = actions::closeOverlay) {
+            val isGrouped = menu.actions.any { it.isForSave } && menu.actions.any { !it.isForSave }
             menu.actions.forEachIndexed { index, action ->
+                val startsGroup = index == 0 || menu.actions[index - 1].isForSave != action.isForSave
+                if (isGrouped && startsGroup) {
+                    GroupHeader(
+                        title = stringResource(
+                            if (action.isForSave) R.string.save_versions_options_group_save else R.string.save_versions_options_group_channel
+                        ),
+                        modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs),
+                        ruled = true
+                    )
+                }
                 SnapshotOverlayRow(
                     label = action.label(),
                     isFocused = state.labelEntry == null && state.confirm == null && menu.focusIndex == index,
@@ -253,16 +265,19 @@ private fun CoreStates(core: SnapshotCoreStatesUi) {
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {
             core.slots.forEach { slot ->
-                SnapshotChip(
-                    text = if (slot == AUTO_SLOT) stringResource(R.string.save_channels_detail_state_slot_auto)
-                    else stringResource(R.string.save_channels_detail_state_slot_numbered, slot),
-                    color = theme.textSecondary,
-                    outlined = true
-                )
+                SnapshotChip(text = snapshotSlotLabel(slot), color = theme.textSecondary, outlined = true)
             }
         }
     }
 }
+
+@Composable
+internal fun snapshotSlotLabel(slot: String): String =
+    if (slot == SnapshotStates.AUTO_SLOT) {
+        stringResource(R.string.save_channels_detail_state_slot_auto)
+    } else {
+        stringResource(R.string.save_channels_detail_state_slot_numbered, slot)
+    }
 
 @Composable
 private fun StatesNote(text: String) {
@@ -288,6 +303,10 @@ internal fun SnapshotOverlayRow(
 
 private val SnapshotChannelAction.icon: ImageVector
     get() = when (this) {
+        SnapshotChannelAction.FORK_SAVE -> Icons.AutoMirrored.Filled.CallSplit
+        SnapshotChannelAction.COPY_SAVE -> Icons.Filled.ContentCopy
+        SnapshotChannelAction.PIN_SAVE -> Icons.Filled.PushPin
+        SnapshotChannelAction.UNPIN_SAVE -> Icons.Outlined.PushPin
         SnapshotChannelAction.USE_ON_DEVICE -> Icons.Filled.PhoneAndroid
         SnapshotChannelAction.RENAME -> Icons.Filled.Edit
         SnapshotChannelAction.SHARE -> Icons.Filled.Share
@@ -338,6 +357,10 @@ private fun SnapshotCopyRow.label(): String = stringResource(
 @Composable
 private fun SnapshotChannelAction.label(): String = stringResource(
     when (this) {
+        SnapshotChannelAction.FORK_SAVE -> R.string.save_versions_options_new_channel
+        SnapshotChannelAction.COPY_SAVE -> R.string.save_versions_options_copy
+        SnapshotChannelAction.PIN_SAVE -> R.string.save_versions_options_pin
+        SnapshotChannelAction.UNPIN_SAVE -> R.string.save_versions_options_unpin
         SnapshotChannelAction.USE_ON_DEVICE -> R.string.save_channels_menu_action_use_on_device
         SnapshotChannelAction.RENAME -> R.string.save_channels_menu_action_rename
         SnapshotChannelAction.SHARE -> R.string.save_channels_menu_action_share
@@ -349,13 +372,5 @@ private fun SnapshotChannelAction.label(): String = stringResource(
 @Composable
 private fun absoluteTime(iso: String?): String? {
     val context = LocalContext.current
-    return remember(iso) {
-        iso?.let { raw ->
-            val instant = runCatching { OffsetDateTime.parse(raw).toInstant() }.getOrNull()
-                ?: runCatching { Instant.parse(raw) }.getOrNull()
-            instant?.let { formatAbsoluteTimestamp(context, it) }
-        }
-    }
+    return remember(iso) { iso?.let(::instantOf)?.let { formatAbsoluteTimestamp(context, it) } }
 }
-
-private const val AUTO_SLOT = "auto"

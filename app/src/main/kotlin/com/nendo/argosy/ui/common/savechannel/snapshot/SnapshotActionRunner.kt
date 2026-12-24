@@ -24,6 +24,9 @@ import com.nendo.argosy.ui.common.savechannel.SaveChannelStateHolder
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,17 +63,25 @@ class SnapshotActionRunner @Inject constructor(
         saveScreenshots.snapshotThumbFor(snapshotId)?.absolutePath
     }
     private var pending: SnapshotPush? = null
+    private var viewScope: CoroutineScope? = null
+    private var viewJob: Job? = null
+    private var panelJob: Job? = null
+    private val parents = MutableStateFlow<Map<Long, RomMSnapshot?>>(emptyMap())
+    private val fullyLoaded = MutableStateFlow<Set<String>>(emptySet())
 
     suspend fun isAvailable(version: SaveVersion): Boolean =
         withContext(Dispatchers.IO) { runCatching { service.isAvailable(version) }.getOrDefault(false) }
 
-    fun start(scope: CoroutineScope, showsTimeline: Boolean = false) {
-        holder.snapshotHistories.value = emptyMap()
-        holder.snapshotLibrary.value = null
-        pending = null
+    /**
+     * Loads the view for the version the holder names. [versionName] is what its row says, null
+     * when there is no other version to choose.
+     */
+    fun start(scope: CoroutineScope, showsTimeline: Boolean = false, versionName: String? = null) {
+        clear()
+        viewScope = scope
         focusDeviceChannel = true
-        holder.state.update { it.copy(snapshot = SnapshotViewState(showsTimeline = showsTimeline)) }
-        scope.launch {
+        holder.state.update { it.copy(snapshot = SnapshotViewState(showsTimeline = showsTimeline, versionName = versionName)) }
+        viewJob = scope.launch {
             service.cached(holder.currentVersion)?.let { show(it) }
             reload()
         }
@@ -85,15 +96,121 @@ class SnapshotActionRunner @Inject constructor(
             val applied = mapper.applyLibrary(state, library, localCopies)
             if (!focusDeviceChannel) return@updateSnapshot applied
             val index = applied.mine.indexOfFirst { it.channelId == library.deviceChannelId }
-            if (index < 0) applied else applied.copy(stop = SnapshotStop.MineTiles, mineIndex = index)
+            if (index < 0) applied else SnapshotFocus.focusRow(applied, SnapshotStop.MineTiles, index)
         }
         if (library.deviceChannelId != null) focusDeviceChannel = false
+        onFocusMoved()
     }
 
     fun clear() {
+        viewJob?.cancel()
+        panelJob?.cancel()
         holder.snapshotHistories.value = emptyMap()
         holder.snapshotLibrary.value = null
+        parents.value = emptyMap()
+        fullyLoaded.value = emptySet()
         pending = null
+    }
+
+    private fun lineage(): SnapshotLineage? = holder.snapshotLibrary.value?.let { library ->
+        SnapshotLineage(mapper, library, holder.snapshotHistories.value, parents.value)
+    }
+
+    fun refreshPanel() {
+        val lineage = lineage()
+        holder.updateSnapshot { state ->
+            state.copy(panel = state.focusedTile?.let { lineage?.panel(it, state.picked?.cardKey) })
+        }
+    }
+
+    /**
+     * Shows the focused channel's save in the panel, and fetches what the panel still lacks once
+     * focus has rested on the channel.
+     */
+    fun onFocusMoved() {
+        refreshPanel()
+        panelJob?.cancel()
+        val state = holder.state.value.snapshot?.takeIf { it.showsTimeline } ?: return
+        val channelId = state.focusedTile?.takeIf { it.hasSnapshot }?.channelId ?: return
+        panelJob = viewScope?.launch {
+            delay(PANEL_SETTLE_MS)
+            if (holder.snapshotHistories.value[channelId] == null) fetchHistory(channelId, more = false, isQuiet = true)
+            val panel = holder.state.value.snapshot?.panel ?: return@launch
+            val shown = holder.snapshotHistories.value[panel.channelId]?.firstOrNull { it.id == panel.card.snapshotId }
+            fetchParent(shown?.parentSnapshotId)
+            refreshPanel()
+        }
+    }
+
+    private suspend fun fetchParent(snapshotId: Long?) {
+        if (snapshotId == null || lineage()?.isKnown(snapshotId) != false) return
+        val parent = service.snapshot(snapshotId)
+        parents.update { it + (snapshotId to parent) }
+    }
+
+    /**
+     * Opens the list of a channel's past saves on [focusKey], loading as far back as that save is.
+     */
+    fun openPastSaves(scope: CoroutineScope, channelId: String, focusKey: String?) {
+        val tile = holder.state.value.snapshot?.tile(channelId) ?: return
+        holder.updateSnapshot {
+            it.copy(pastSaves = SnapshotPastSavesUi(channelId, tile.label, it.versionName, tile.saveCount))
+        }
+        showPastSaves(channelId, focusKey)
+        scope.launch {
+            if (holder.snapshotHistories.value[channelId] == null) fetchHistory(channelId, more = false)
+            while (focusKey != null && isMissing(channelId, focusKey) && hasMore(channelId)) {
+                if (!fetchHistory(channelId, more = true)) break
+            }
+            showPastSaves(channelId, focusKey, isLoaded = true)
+            showFork(channelId)
+        }
+    }
+
+    private fun isMissing(channelId: String, cardKey: String): Boolean {
+        val lineage = lineage() ?: return false
+        return lineage.entryOf(channelId)?.let { entry -> lineage.cards(entry).none { it.key == cardKey } } == true
+    }
+
+    private fun hasMore(channelId: String): Boolean =
+        channelId !in fullyLoaded.value && holder.snapshotHistories.value[channelId].orEmpty().isNotEmpty()
+
+    fun loadOlderPastSaves(scope: CoroutineScope) {
+        val open = holder.state.value.snapshot?.pastSaves?.takeIf { it.canLoadOlder } ?: return
+        holder.updateSnapshot { it.copy(pastSaves = it.pastSaves?.copy(isLoadingMore = true)) }
+        scope.launch {
+            val isLoaded = fetchHistory(open.channelId, more = true)
+            showPastSaves(open.channelId, focusKey = null, isLoaded = true, hasOlderFailed = !isLoaded)
+            showFork(open.channelId)
+        }
+    }
+
+    private suspend fun showFork(channelId: String) {
+        if (hasMore(channelId)) return
+        fetchParent(holder.snapshotHistories.value[channelId]?.lastOrNull()?.parentSnapshotId)
+        showPastSaves(channelId, focusKey = null, isLoaded = true)
+    }
+
+    private fun showPastSaves(channelId: String, focusKey: String?, isLoaded: Boolean = false, hasOlderFailed: Boolean = false) {
+        val lineage = lineage() ?: return
+        val entry = lineage.entryOf(channelId) ?: return
+        val isEveryLoaded = !hasMore(channelId)
+        val isReady = isLoaded || channelId in holder.snapshotHistories.value || entry.channel.current == null
+        val cards = lineage.cards(entry).filter { isEveryLoaded || !it.isOlderClient }
+        val fork = if (isEveryLoaded && isReady) lineage.forkOf(entry) else null
+        holder.updateSnapshot { state ->
+            val open = state.pastSaves?.takeIf { it.channelId == channelId } ?: return@updateSnapshot state
+            val focused = cards.indexOfFirst { it.key == focusKey }.takeIf { it >= 0 } ?: open.focusIndex
+            val next = open.copy(
+                cards = if (isReady) cards else emptyList(),
+                fork = fork,
+                isLoading = !isReady,
+                hasMore = !isEveryLoaded,
+                isLoadingMore = false,
+                hasOlderFailed = hasOlderFailed
+            )
+            state.copy(pastSaves = next.copy(focusIndex = focused.coerceIn(0, (next.rowCount - 1).coerceAtLeast(0))))
+        }
     }
 
     fun entryOf(channelId: String): SnapshotChannelEntry? {
@@ -112,10 +229,6 @@ class SnapshotActionRunner @Inject constructor(
         }
 
     fun romFileIdFor(channel: RomMChannel?): Long? = channel?.romFileId ?: holder.snapshotLibrary.value?.romFileId
-
-    fun loadHistory(scope: CoroutineScope, channelId: String, more: Boolean) {
-        scope.launch { fetchHistory(channelId, more) }
-    }
 
     fun push(scope: CoroutineScope, push: SnapshotPush, approve: Boolean = false) {
         if (!beginBusy()) return
@@ -151,12 +264,8 @@ class SnapshotActionRunner @Inject constructor(
             NotificationText.Res(if (shared) R.string.save_channels_notice_shared else R.string.save_channels_notice_unshared)
         ) { service.setShared(channelId, shared) }
 
-    fun delete(scope: CoroutineScope, channelId: String) {
-        holder.updateSnapshot { state ->
-            if (state.expanded?.channelId == channelId) SnapshotFocus.collapse(state) else state
-        }
+    fun delete(scope: CoroutineScope, channelId: String) =
         call(scope, NotificationText.Res(R.string.save_channels_notice_deleted)) { service.delete(channelId) }
-    }
 
     fun setPinned(scope: CoroutineScope, channelId: String, snapshotId: Long, pinned: Boolean) =
         updateFlag(
@@ -194,14 +303,14 @@ class SnapshotActionRunner @Inject constructor(
                 return@launch
             }
             val entry = entryOf(channelId) ?: return@launch
-            val history = holder.snapshotHistories.value[channelId].orEmpty().map {
-                if (it.id == snapshotId) applyToSnapshot(it) else it
-            }
+            val saves = holder.snapshotHistories.value[channelId] ?: listOfNotNull(entry.channel.current)
+            val history = saves.map { if (it.id == snapshotId) applyToSnapshot(it) else it }
             holder.snapshotHistories.update { it + (channelId to history) }
+            refreshPanel()
             holder.updateSnapshot { state ->
-                val cards = mapper.cards(entry, history)
+                val cards = mapper.cards(entry, history, holder.snapshotLibrary.value?.deviceSnapshotId)
                 state.copy(
-                    expanded = state.expanded?.takeIf { it.channelId == channelId }?.copy(cards = cards) ?: state.expanded,
+                    channelMenu = null,
                     detail = state.detail?.takeIf { it.card.snapshotId == snapshotId }?.let { detail ->
                         detail.copy(
                             card = cards.firstOrNull { it.snapshotId == snapshotId } ?: detail.card,
@@ -281,7 +390,9 @@ class SnapshotActionRunner @Inject constructor(
             SnapshotActionResult.Done -> {
                 notificationManager.showSuccess(done)
                 holder.updateSnapshot {
-                    it.copy(detail = null, channelMenu = null, copyPicker = null, labelEntry = null, confirm = null)
+                    it.copy(
+                        detail = null, channelMenu = null, copyPicker = null, labelEntry = null, confirm = null, pastSaves = null
+                    )
                 }
                 reload()
             }
@@ -315,59 +426,47 @@ class SnapshotActionRunner @Inject constructor(
     }
 
     private suspend fun reload() {
-        val library = service.load(holder.currentVersion)
+        val version = holder.currentVersion
+        val library = service.load(version)
         if (library == null) {
+            val isUnmatched = service.isMissingOnServer(version)
             holder.updateSnapshot { state ->
-                if (state.mine.isEmpty() && state.community.isEmpty()) state.copy(isLoading = false, loadFailed = true)
-                else state.copy(isLoading = false)
+                if (state.mine.isEmpty() && state.community.isEmpty()) {
+                    val failed = state.copy(isLoading = false, loadFailed = true, hasNoMatchingFile = isUnmatched)
+                    if (state.versionName == null) failed else failed.copy(stop = SnapshotStop.Version)
+                } else {
+                    state.copy(isLoading = false)
+                }
             }
             return
         }
+        dropChangedHistories(library)
         show(library)
-        holder.state.value.snapshot?.expanded?.let { fetchHistory(it.channelId, more = false) }
     }
 
-    private suspend fun fetchHistory(channelId: String, more: Boolean) {
-        val entry = entryOf(channelId) ?: return
-        if (entry.channel.current == null) {
-            holder.updateSnapshot { state -> state.withCards(channelId, mapper.cards(entry, emptyList()), hasMore = false) }
-            return
+    private fun dropChangedHistories(library: SnapshotLibrary) {
+        val currentIds = (library.mine + library.community).associate { it.channel.id to (it.channel.currentSnapshotId ?: it.channel.current?.id) }
+        holder.snapshotHistories.update { histories ->
+            histories.filter { (channelId, history) -> history.any { it.id == currentIds[channelId] } }
         }
+        fullyLoaded.update { it intersect holder.snapshotHistories.value.keys }
+        parents.update { known -> known.filterValues { it != null } }
+    }
+
+    private suspend fun fetchHistory(channelId: String, more: Boolean, isQuiet: Boolean = false): Boolean {
+        if (entryOf(channelId)?.channel?.current == null) return true
         val loaded = holder.snapshotHistories.value[channelId].orEmpty()
-        if (more) {
-            holder.updateSnapshot { state ->
-                state.copy(expanded = state.expanded?.takeIf { it.channelId == channelId }?.copy(isLoadingMore = true) ?: state.expanded)
-            }
-        }
         val page = service.history(channelId, if (more) loaded.lastOrNull()?.id else null)
         if (page == null) {
-            notificationManager.showError(NotificationText.Res(R.string.save_channels_notice_history_failed))
-            holder.updateSnapshot { state ->
-                state.copy(
-                    expanded = state.expanded?.takeIf { it.channelId == channelId }
-                        ?.copy(isLoading = false, isLoadingMore = false) ?: state.expanded
-                )
-            }
-            return
+            if (!isQuiet) notificationManager.showError(NotificationText.Res(R.string.save_channels_notice_history_failed))
+            return false
         }
-        val history = if (more) loaded + page else page
-        holder.snapshotHistories.update { it + (channelId to history) }
-        holder.updateSnapshot { state ->
-            state.withCards(channelId, mapper.cards(entry, history), hasMore = page.size == SnapshotChannelService.HISTORY_PAGE)
-        }
+        fullyLoaded.update { if (page.size < SnapshotChannelService.HISTORY_PAGE) it + channelId else it - channelId }
+        holder.snapshotHistories.update { it + (channelId to if (more) it[channelId].orEmpty() + page else page) }
+        return true
     }
 
-    private fun SnapshotViewState.withCards(channelId: String, cards: List<SnapshotCardUi>, hasMore: Boolean): SnapshotViewState {
-        val open = expanded?.takeIf { it.channelId == channelId } ?: return this
-        val stopCount = cards.size + if (hasMore) 1 else 0
-        return copy(
-            expanded = open.copy(
-                cards = cards,
-                isLoading = false,
-                isLoadingMore = false,
-                hasMore = hasMore,
-                focusIndex = open.focusIndex.coerceIn(0, (stopCount - 1).coerceAtLeast(0))
-            )
-        )
+    private companion object {
+        const val PANEL_SETTLE_MS = 250L
     }
 }

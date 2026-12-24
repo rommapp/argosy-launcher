@@ -91,7 +91,8 @@ data class HomeMediaRow(
 
 /**
  * Everything the Columns loop is built from. Game lists arrive in the order their source ranks
- * them; [genrePlay] is play per game inside the genre window.
+ * them; [genrePlay] is play per game inside the genre window. [otherVersionGames] are the games
+ * played from another version while the main file is not on the device.
  */
 data class HomeColumnSources(
     val recent: List<GameEntity> = emptyList(),
@@ -105,5 +106,6 @@ data class HomeColumnSources(
     val pinnedCollections: List<HomePinnedCollection> = emptyList(),
     val genrePlay: List<HomePlayedGame> = emptyList(),
     val platforms: List<HomePlatformGames> = emptyList(),
-    val media: List<HomeMediaRow> = emptyList()
+    val media: List<HomeMediaRow> = emptyList(),
+    val otherVersionGames: Set<Long> = emptySet()
 )

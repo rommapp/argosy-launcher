@@ -13,6 +13,7 @@ import com.nendo.argosy.data.preferences.dataStore
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileAccessLayerImpl
 import com.nendo.argosy.data.sync.SyncNotificationCopyResources
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.data.sync.snapshot.SnapshotNoticeCopy
 import com.nendo.argosy.data.wallpaper.LockScreenCopy
 import com.nendo.argosy.domain.usecase.recap.MonthlyRecapOverride
@@ -26,6 +27,7 @@ import com.nendo.argosy.ui.common.LockScreenCopyResources
 import com.nendo.argosy.ui.common.RunningGameNoticeCopyResources
 import com.nendo.argosy.ui.common.SessionEndNoticeCopyResources
 import com.nendo.argosy.ui.common.SnapshotNoticeCopyResources
+import com.nendo.argosy.ui.common.VersionNamesFromFiles
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.screens.common.LibrarySyncBus
 import com.squareup.moshi.Moshi
@@ -70,6 +72,10 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun bindSnapshotNoticeCopy(impl: SnapshotNoticeCopyResources): SnapshotNoticeCopy
+
+    @Binds
+    @Singleton
+    abstract fun bindVersionNames(impl: VersionNamesFromFiles): VersionNames
 
     @Binds
     @Singleton

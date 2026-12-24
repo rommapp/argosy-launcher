@@ -15,11 +15,13 @@ import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.data.sync.ConflictResolutionService
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SyncDirection
 import com.nendo.argosy.data.sync.SyncOperation
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.SyncQueueState
 import com.nendo.argosy.data.sync.SyncStatus
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -60,6 +62,7 @@ class SaveSyncViewModelTest {
     private lateinit var getUnifiedSaves: GetUnifiedSavesUseCase
     private lateinit var quickNavigation: QuickNavigationSource
     private val quickNavigationEnabled = MutableStateFlow(false)
+    private val versionNames = mockk<VersionNames> { coEvery { nameOf(any()) } returns null }
 
     @Before
     fun setup() {
@@ -201,6 +204,25 @@ class SaveSyncViewModelTest {
         val row = vm.uiState.value.gameRows.single()
 
         assertEquals(listOf("Slot 2", "Slot 1"), row.slots.map { it.channelDisplay })
+    }
+
+    @Test
+    fun `two versions of one game keep a slot each, named after the version`() = runTest(testDispatcher) {
+        val usa = SaveSyncEntity(
+            id = 100L, gameId = 1L, rommId = 1L, emulatorId = "snes9x", channelName = "Slot 1",
+            syncStatus = SaveSyncEntity.STATUS_SYNCED, lastSyncedAt = Instant.now(), romFileId = 11L
+        )
+        val japan = usa.copy(id = 101L, romFileId = 12L, lastSyncedAt = Instant.now().minusSeconds(60))
+        every { saveSyncRepository.observeSaveRows(any()) } returns flowOf(listOf(usa, japan))
+        coEvery { gameRepository.getByIdsBatched(listOf(1L)) } returns listOf(makeGame(1L, "Chrono Trigger"))
+        coEvery { versionNames.nameOf(SaveVersion(1L, 11L)) } returns "USA"
+        coEvery { versionNames.nameOf(SaveVersion(1L, 12L)) } returns "Japan"
+
+        val vm = build()
+        backgroundScope.launch { vm.uiState.collect {} }
+        advanceUntilIdle()
+
+        assertEquals(setOf("USA", "Japan"), vm.uiState.value.gameRows.single().slots.map { it.versionName }.toSet())
     }
 
     @Test
@@ -605,7 +627,8 @@ class SaveSyncViewModelTest {
         syncCoordinator = mockk(relaxed = true),
         gameRepository = gameRepository,
         getUnifiedSaves = getUnifiedSaves,
-        quickNavigation = quickNavigation
+        quickNavigation = quickNavigation,
+        versionNames = versionNames
     )
 
     private fun givenTwoSlotGame() {

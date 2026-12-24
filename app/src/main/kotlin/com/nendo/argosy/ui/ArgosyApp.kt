@@ -165,6 +165,7 @@ fun ArgosyApp(
     val backgroundConflictInfo by viewModel.saveConflicts.backgroundConflictInfo.collectAsState()
     val backgroundConflictButtonIndex by viewModel.saveConflicts.backgroundConflictButtonIndex.collectAsState()
     val backgroundConflictSnapshot by viewModel.saveConflicts.backgroundConflictSnapshot.collectAsState()
+    val backgroundConflictVersion by viewModel.saveConflicts.backgroundConflictVersion.collectAsState()
     val coreCrashPrompt by viewModel.coreCrashController.prompt.collectAsState()
     val pushedApkPrompt by viewModel.apkInstallManager.pushedPrompt.collectAsState()
     val privilegedAccessPrompt by viewModel.privilegedAccess.prompt.collectAsState()
@@ -1529,6 +1530,7 @@ fun ArgosyApp(
                     onKeepLocal = { viewModel.saveConflicts.resolveBackgroundConflict(ConflictResolution.KEEP_LOCAL) },
                     onKeepServer = { viewModel.saveConflicts.resolveBackgroundConflict(ConflictResolution.KEEP_SERVER) },
                     onSkip = { viewModel.saveConflicts.resolveBackgroundConflict(ConflictResolution.SKIP) },
+                    versionName = backgroundConflictVersion,
                     snapshotConflict = backgroundConflictSnapshot,
                     onSnapshotChoice = viewModel.saveConflicts::resolveBackgroundSnapshotConflict
                 )

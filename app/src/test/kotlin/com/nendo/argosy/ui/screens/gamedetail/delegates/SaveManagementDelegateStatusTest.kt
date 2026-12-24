@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.fixtures.activateCache
 import com.nendo.argosy.data.sync.fixtures.getActiveChannel
 import com.nendo.argosy.data.sync.fixtures.getActiveRow
@@ -15,6 +16,7 @@ import com.nendo.argosy.data.sync.fixtures.observeSaveRowsForGame
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
@@ -45,6 +47,11 @@ class SaveManagementDelegateStatusTest {
         notificationManager = mockk(relaxed = true),
         retroArchPathResolver = mockk(relaxed = true),
         coreVersionExtractor = mockk(relaxed = true),
+        activeVersions = mockk {
+            coEvery { of(3) } returns SaveVersionKeys.mainOf(3)
+            every { observe(3) } returns flowOf(SaveVersionKeys.mainOf(3))
+        },
+        versionNames = mockk { coEvery { nameOf(any()) } returns null },
         saveChannelDelegate = mockk(relaxed = true)
     )
 

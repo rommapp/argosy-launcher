@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_versions_row_label">版本</string>
+    <string name="save_versions_picker_title">版本</string>
+    <string name="save_versions_picker_subtitle">开始游戏时会启动在此选择的版本</string>
+
+    <string name="save_versions_load_not_matched">RomM 上没有与此版本匹配的文件</string>
+    <string name="save_versions_timeline_not_matched">RomM 上没有与此版本匹配的文件</string>
+    <string name="save_versions_notice_not_matched">RomM 上没有与此版本匹配的文件</string>
+    <string name="save_versions_sync_not_matched">未同步，RomM 上没有与此游戏匹配的文件</string>
+    <string name="save_versions_sync_unreachable">无法连接服务器</string>
+    <string name="save_versions_session_not_matched">RomM 上没有与此游戏匹配的文件</string>
+    <string name="save_versions_session_unreachable">无法连接服务器</string>
+
+    <string name="save_versions_channel_active_save">使用中的存档</string>
+    <plurals name="save_versions_channel_save_count">
+        <item quantity="other">%1$d 个存档</item>
+    </plurals>
+
+    <plurals name="save_versions_past_saves_count">
+        <item quantity="other">%1$d 个存档</item>
+    </plurals>
+    <string name="save_versions_past_saves_active_save">使用中的存档</string>
+    <string name="save_versions_past_saves_forked_from">派生自%1$s</string>
+
+    <string name="save_versions_panel_latest">最新，%1$s</string>
+    <string name="save_versions_panel_latest_active">最新，%1$s · 使用中的存档</string>
+    <string name="save_versions_panel_this_is_latest">此存档是最新的</string>
+    <plurals name="save_versions_panel_this_behind">
+        <item quantity="other">此存档，比最新存档早 %1$d 个存档</item>
+    </plurals>
+    <string name="save_versions_panel_continues_from">接续自 %1$s</string>
+    <string name="save_versions_panel_forked_from">派生自%1$s，%2$s</string>
+    <plurals name="save_versions_panel_states">
+        <item quantity="other">附带 %1$d 个即时存档</item>
+    </plurals>
+    <string name="save_versions_panel_make_snapshot">创建快照</string>
+    <string name="save_versions_panel_active_save">使用中的存档</string>
+    <string name="save_versions_panel_apply_save">应用存档</string>
+
+    <string name="save_versions_options_group_save">此存档</string>
+    <string name="save_versions_options_group_channel">通道</string>
+    <string name="save_versions_options_new_channel">新建通道</string>
+    <string name="save_versions_options_copy">复制到…</string>
+    <string name="save_versions_options_pin">固定</string>
+    <string name="save_versions_options_unpin">取消固定</string>
+</resources>

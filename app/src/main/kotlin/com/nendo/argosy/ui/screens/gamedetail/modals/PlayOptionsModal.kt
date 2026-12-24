@@ -180,6 +180,7 @@ fun PlayOptionsModal(
     isOnline: Boolean,
     canSkipSync: Boolean = false,
     statesAvailable: Boolean = true,
+    versionName: String? = null,
     onAction: (PlayOptionAction) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -196,6 +197,7 @@ fun PlayOptionsModal(
 
     Modal(
         title = stringResource(R.string.gamedetail_play_options_title),
+        subtitle = versionName,
         onDismiss = onDismiss
     ) {
         var lastSection: PlayOptionSection? = null

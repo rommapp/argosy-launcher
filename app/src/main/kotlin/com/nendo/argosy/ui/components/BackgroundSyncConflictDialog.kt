@@ -36,6 +36,7 @@ fun BackgroundSyncConflictDialog(
     onKeepLocal: () -> Unit,
     onKeepServer: () -> Unit,
     onSkip: () -> Unit,
+    versionName: String? = null,
     snapshotConflict: Boolean = false,
     onSnapshotChoice: (SnapshotConflictChoice) -> Unit = {}
 ) {
@@ -51,7 +52,8 @@ fun BackgroundSyncConflictDialog(
             ConflictHeading(
                 gameName = conflictInfo.gameName,
                 channel = conflictInfo.channelName
-                    ?: stringResource(R.string.ui_background_conflict_default_slot)
+                    ?: stringResource(R.string.ui_background_conflict_default_slot),
+                versionName = versionName
             )
         }
     ) {

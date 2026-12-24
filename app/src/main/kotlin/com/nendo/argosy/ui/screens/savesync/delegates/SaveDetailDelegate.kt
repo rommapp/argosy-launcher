@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.savesync.delegates
 import android.util.Log
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.QuickNavigationSource
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -56,26 +56,29 @@ class SaveDetailDelegate(
     private fun playthroughFocused(): Boolean = _detailFocus.value == 0 && choiceOffset() == 1
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class, kotlinx.coroutines.FlowPreview::class)
-    private val focusedGameSaves = uiState
-        .map { state -> (state.focusedRow as? GameSaveRow)?.let { it.gameId to it.lastSyncedAt } }
+    private val focusedVersionSaves = combine(uiState, _playthroughIndex) { state, index ->
+        val row = state.focusedRow as? GameSaveRow
+        row?.let { SaveVersionKeys.ofRecord(it.gameId, it.slots.getOrNull(index)?.romFileId ?: SaveVersionKeys.MAIN_FILE) to it.lastSyncedAt }
+    }
         .distinctUntilChanged()
         .debounce(ACTIVITY_DEBOUNCE_MS)
-        .mapLatest { key -> key?.let { (gameId, _) -> gameId to loadGameSaves(gameId) } }
+        .mapLatest { key -> key?.let { (version, _) -> version to loadSaves(version) } }
 
     /**
-     * The focused game's detail. The saves come from the same history the game's saves drawer
-     * reads, loaded when focus settles on a game.
+     * The focused game's detail. The saves are the shown playthrough's version's, from the same
+     * history the game's saves drawer reads, loaded when focus settles.
      */
     val saveDetail: StateFlow<SaveDetailUi> = combine(
         uiState,
         _playthroughIndex,
-        focusedGameSaves.onStart { emit(null) },
+        focusedVersionSaves.onStart { emit(null) },
         _detailFocus,
         _playthroughPickerRequest
-    ) { state, playthroughIndex, gameSaves, focus, pickerRequest ->
+    ) { state, playthroughIndex, versionSaves, focus, pickerRequest ->
         val row = state.focusedRow as? GameSaveRow ?: return@combine SaveDetailUi()
         val slot = row.slots.getOrNull(playthroughIndex)
-        val entries = gameSaves?.takeIf { it.first == row.gameId }?.second.orEmpty()
+        val version = SaveVersionKeys.ofRecord(row.gameId, slot?.romFileId ?: SaveVersionKeys.MAIN_FILE)
+        val entries = versionSaves?.takeIf { it.first == version }?.second.orEmpty()
         val offset = if (hasPlaythroughChoice(row)) 1 else 0
         SaveDetailUi(
             gameId = row.gameId,
@@ -87,13 +90,13 @@ class SaveDetailDelegate(
         )
     }.stateIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000), SaveDetailUi())
 
-    private suspend fun loadGameSaves(gameId: Long): List<UnifiedSaveEntry> = withContext(Dispatchers.IO) {
+    private suspend fun loadSaves(version: SaveVersion): List<UnifiedSaveEntry> = withContext(Dispatchers.IO) {
         try {
-            getUnifiedSaves(SaveVersionKeys.mainOf(gameId))
+            getUnifiedSaves(version)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Save history load failed for game $gameId", e)
+            Log.w(TAG, "Save history load failed for $version", e)
             emptyList()
         }
     }

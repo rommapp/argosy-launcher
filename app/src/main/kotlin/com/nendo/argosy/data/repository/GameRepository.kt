@@ -391,6 +391,7 @@ class GameRepository @Inject constructor(
                 continue
             }
             gameFileDao.clearLocalPath(row.id)
+            gameDao.markChanged(row.gameId)
             invalidatedFiles++
             Log.d(TAG, "Invalidated file row ${row.id} (${row.fileName}): path no longer valid ($path)")
         }
@@ -883,6 +884,7 @@ class GameRepository @Inject constructor(
             val path = file.localPath ?: continue
             if (!probe.isGenuinelyAbsent(path)) continue
             gameFileDao.clearLocalPath(file.id)
+            gameDao.markChanged(file.gameId)
             invalidated++
         }
         invalidated

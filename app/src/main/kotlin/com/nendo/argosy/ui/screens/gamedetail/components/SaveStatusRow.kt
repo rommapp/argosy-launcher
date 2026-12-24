@@ -67,7 +67,8 @@ data class SaveStatusInfo(
     val status: SaveSyncStatus,
     val channelName: String?,
     val activeSaveTimestamp: Long?,
-    val lastSyncTime: Instant?
+    val lastSyncTime: Instant?,
+    val versionName: String? = null
 ) {
     val displayLabel: String get() = SaveSyncApiClient.syncKeyOf(channelName)
 
@@ -108,7 +109,9 @@ fun SaveStatusRow(
 
         androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = status.displayLabel,
+                text = status.versionName
+                    ?.let { stringResource(R.string.save_channels_row_fact_joined, it, status.displayLabel) }
+                    ?: status.displayLabel,
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalArgosyTheme.current.statusWarning,
                 maxLines = 1,

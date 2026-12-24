@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.sync.snapshot
 
+import com.nendo.argosy.data.repository.SaveSyncFailure
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.fixtures.approveHardcoreDowngrade
 import com.nendo.argosy.data.sync.fixtures.download
@@ -82,7 +83,31 @@ class SnapshotSyncRouterTest {
     }
 
     @Test
-    fun `a launch or download the engine cannot match to a file never falls back to the older endpoints`() = runBlocking {
+    fun `a file RomM can't match is told apart from a server that doesn't answer`(): Unit = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, false, placesServerSave = false) } returnsMany
+            listOf(SnapshotSyncResult.NotMatched, SnapshotSyncResult.NoConnection)
+
+        val unmatched = router.upload(5, "argosy", null, keepLocal = false, isHardcore = false) as SaveSyncResult.Error
+        val offline = router.upload(5, "argosy", null, keepLocal = false, isHardcore = false) as SaveSyncResult.Error
+
+        org.junit.Assert.assertEquals(SaveSyncFailure.NO_MATCHING_FILE, unmatched.reason)
+        org.junit.Assert.assertEquals(SaveSyncFailure.SERVER_UNREACHABLE, offline.reason)
+    }
+
+    @Test
+    fun `a launch of a file RomM can't match starts with the local save and no offline question`() = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.NotMatched
+
+        org.junit.Assert.assertEquals(
+            com.nendo.argosy.data.repository.PreLaunchSyncResult.LocalIsNewer,
+            router.preLaunch(5, "argosy", null)
+        )
+    }
+
+    @Test
+    fun `a launch or download that loses the server never falls back to the older endpoints`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
         coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.NoConnection
         coEvery { engine.keepServer(5, "argosy", null) } returns SnapshotSyncResult.NoConnection

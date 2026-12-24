@@ -234,7 +234,8 @@ data class AttentionRow(
     val serverTime: Instant?,
     val localDeviceName: String?,
     val serverDeviceName: String?,
-    val isLocalNewer: Boolean
+    val isLocalNewer: Boolean,
+    val versionName: String? = null
 ) : SaveSyncRow {
     override val key: String get() = "attention:$conflictId"
 }
@@ -261,7 +262,9 @@ data class SaveSlotEntry(
     val serverUpdatedAt: Instant?,
     val lastSyncDeviceName: String?,
     val isLastSyncThisDevice: Boolean,
-    val isJustSynced: Boolean
+    val isJustSynced: Boolean,
+    val romFileId: Long = 0L,
+    val versionName: String? = null
 ) {
     val savedAt: Instant?
         get() = when (syncStatus) {

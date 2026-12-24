@@ -63,6 +63,7 @@ import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotChannelView
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotEntryOverlays
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotFocusPanel
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotOverlays
+import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotStop
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewActions
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewState
 import com.nendo.argosy.ui.components.FocusedScroll
@@ -108,6 +109,11 @@ private data class SaveDrawerAction(
 )
 
 /**
+ * Touch on the version row and on the list it opens.
+ */
+class SaveVersionActions(val onOpen: () -> Unit, val onChoose: (Int) -> Unit, val onDismiss: () -> Unit)
+
+/**
  * The saves view for a game: a drawer at 16:9 and a takeover at 4:3. [onSync] is drawn as the
  * Sync button while the shoulder button syncs, which is when the States tab is absent.
  */
@@ -128,6 +134,7 @@ fun SaveChannelModal(
     onDismiss: () -> Unit = {},
     coverPath: String? = null,
     snapshotActions: SnapshotViewActions? = null,
+    versionActions: SaveVersionActions? = null,
     onSync: (() -> Unit)? = null
 ) {
     if (!state.isVisible) return
@@ -145,15 +152,16 @@ fun SaveChannelModal(
                     bottom = sidePadding
                 )
         ) {
+        val isWide = isWiderThanSavesDrawer(maxWidth)
         val panelView = snapshotView?.takeIf {
             snapshotActions != null && state.selectedTab == SaveTab.SAVES &&
-                !it.isLoading && !it.loadFailed && isWiderThanSavesDrawer(maxWidth)
+                !it.isLoading && !it.loadFailed && (isWide || it.stop == SnapshotStop.PanelButton)
         }
         Row(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)
         ) {
-        Column(modifier = Modifier.weight(SAVE_LIST_WEIGHT).fillMaxHeight()) {
+        if (isWide || panelView == null) Column(modifier = Modifier.weight(SAVE_LIST_WEIGHT).fillMaxHeight()) {
             DrawerHeader(
                 coverPath = coverPath,
                 activeChannel = state.activeChannel,
@@ -189,11 +197,17 @@ fun SaveChannelModal(
                         coverPath = coverPath,
                         actions = snapshotActions
                     )
-                    else -> SavesTabContent(
-                        state = state,
-                        onSlotClick = onSlotClick,
-                        onHistoryClick = onHistoryClick
-                    )
+                    else -> Column(modifier = Modifier.fillMaxSize()) {
+                        state.versionName?.let { name ->
+                            SaveVersionRow(name, state.isVersionFocused, onClick = { versionActions?.onOpen?.invoke() })
+                            Spacer(modifier = Modifier.height(Dimens.spacingSm))
+                        }
+                        SavesTabContent(
+                            state = state,
+                            onSlotClick = onSlotClick,
+                            onHistoryClick = onHistoryClick
+                        )
+                    }
                 }
             }
 
@@ -219,6 +233,10 @@ fun SaveChannelModal(
     if (snapshotView != null && snapshotActions != null && state.selectedTab == SaveTab.SAVES) {
         SnapshotOverlays(state = snapshotView, coverPath = coverPath, actions = snapshotActions)
         SnapshotEntryOverlays(state = snapshotView, actions = snapshotActions)
+    }
+
+    if (state.versionPickerIndex != null && versionActions != null) {
+        SaveVersionPicker(state.versions, state.versionPickerIndex, versionActions.onChoose, versionActions.onDismiss)
     }
 
     if (state.showRestoreConfirmation && state.restoreSelectedEntry != null) {
@@ -435,7 +453,7 @@ private fun snapshotDrawerActions(snapshot: SnapshotViewState): List<SaveDrawerA
 
 @Composable
 private fun legacyDrawerActions(state: SaveChannelState): List<SaveDrawerAction> {
-    if (state.showSlotPicker) return emptyList()
+    if (state.showSlotPicker || state.isVersionFocused) return emptyList()
     val delete = Icons.Default.Delete
     val migrate = SaveDrawerAction(
         InputButton.A,
@@ -554,8 +572,7 @@ private fun SavesTabContent(
             Spacer(modifier = Modifier.height(Dimens.spacingXs))
             LazyColumn(state = slotListState) {
                 itemsIndexed(state.saveSlots, key = { _, slot -> slot.slotKey }) { index, slot ->
-                    val isSelected = index == state.selectedSlotIndex &&
-                        state.saveFocusColumn == SaveFocusColumn.SLOTS
+                    val isSelected = state.isSlotFocused(index)
                     when {
                         slot.isCreateAction -> NewSlotRow(isSelected = isSelected, onClick = { onSlotClick(index) })
                         slot.isMigrationCandidate -> MigrationSlotRow(

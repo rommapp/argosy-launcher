@@ -13,6 +13,7 @@ import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.LaunchVersion
 import io.mockk.coEvery
@@ -93,6 +94,7 @@ class RunningVersionTest {
             gameRepository = gameRepository,
             platformRepository = mockk(relaxed = true),
             saveCacheManager = saves,
+            saveVersionKeys = mockk { coEvery { versionOfSession(any(), any()) } returns SaveVersionKeys.mainOf(GAME) },
             socialRepository = mockk(relaxed = true),
             screenCatalog = mockk(relaxed = true),
             playSessionTracker = tracker,

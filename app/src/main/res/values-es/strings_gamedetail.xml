@@ -225,7 +225,7 @@
     <string name="gamedetail_more_options_title_id">ID del título</string>
     <string name="gamedetail_more_options_title_id_missing">No detectado</string>
     <string name="gamedetail_more_options_select_disc">Seleccionar disco</string>
-    <string name="gamedetail_more_options_select_variant">Seleccionar variante</string>
+    <string name="gamedetail_more_options_select_variant">Seleccionar versión</string>
     <string name="gamedetail_more_options_files">Archivos</string>
     <string name="gamedetail_more_options_artwork">Imágenes</string>
     <string name="gamedetail_more_options_unlink_from_launcher">Desvincular de %1$s</string>
@@ -339,9 +339,8 @@
     <string name="gamedetail_app_picker_intro">Elige cualquier app instalada para este juego. El resto de la plataforma mantiene su emulador.</string>
     <string name="gamedetail_emulator_picker_builtin_core_build">%1$s (compilación del %2$s)</string>
 
-    <string name="gamedetail_variant_picker_title">SELECCIONAR VARIANTE</string>
+    <string name="gamedetail_variant_picker_title">SELECCIONAR VERSIÓN</string>
     <string name="gamedetail_variant_picker_subtitle">Elige qué versión iniciar</string>
-    <string name="gamedetail_variant_picker_original">Predeterminada (Original)</string>
 
     <string name="gamedetail_art_picker_footer_search">Buscar</string>
     <string name="gamedetail_art_picker_footer_from_file">Desde archivo</string>
@@ -491,7 +490,7 @@
     <string name="gamedetail_notice_save_uploaded">Partida guardada local subida</string>
     <string name="gamedetail_notice_save_downloaded">Partida guardada del servidor descargada</string>
     <string name="gamedetail_notice_sync_skipped">Sincronización omitida</string>
-    <string name="gamedetail_notice_variant_local_only">No se puede descargar una variante solo local</string>
+    <string name="gamedetail_notice_variant_local_only">Esta versión solo está en este dispositivo, no hay nada que descargar</string>
     <string name="gamedetail_notice_downloading_variant">Descargando %1$s</string>
     <plurals name="gamedetail_notice_files_queued">
         <item quantity="one">%1$d en cola</item>

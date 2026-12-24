@@ -8,8 +8,10 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
+import com.nendo.argosy.data.repository.ActiveVersionRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelService
 import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
 import com.nendo.argosy.ui.common.savechannel.SaveChannelStateHolder
@@ -58,7 +60,9 @@ class SaveTimelineViewModel @Inject constructor(
     private val service: SnapshotChannelService,
     private val gameRepository: GameRepository,
     private val platformRepository: PlatformRepository,
-    private val notificationManager: NotificationManager
+    private val notificationManager: NotificationManager,
+    private val activeVersions: ActiveVersionRepository,
+    private val versionNames: VersionNames
 ) : ViewModel() {
 
     private val gameId: Long = checkNotNull(savedStateHandle["gameId"])
@@ -225,8 +229,11 @@ class SaveTimelineViewModel @Inject constructor(
     }
 
     private suspend fun ensureLibrary() {
-        if (holder.currentGameId == gameId && holder.state.value.snapshot != null) return
-        holder.currentGameId = gameId
+        val isLoaded = holder.currentGameId == gameId && holder.state.value.snapshot != null
+        if (!isLoaded) holder.currentVersion = activeVersions.of(gameId)
+        val versionName = versionNames.nameOf(holder.currentVersion)
+        _uiState.update { it.copy(versionName = versionName) }
+        if (isLoaded) return
         if (!delegate.isAvailable(holder.currentVersion)) {
             unavailable.value = true
             return

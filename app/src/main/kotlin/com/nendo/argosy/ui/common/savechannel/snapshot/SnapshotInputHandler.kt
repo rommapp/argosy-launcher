@@ -18,18 +18,19 @@ class SnapshotInputHandler(
     private val saveState: () -> SaveChannelState,
     private val scope: CoroutineScope,
     private val onSaveStatusChanged: (SaveStatusEvent) -> Unit,
-    private val onOpenTimeline: () -> Unit
+    private val onOpenTimeline: () -> Unit,
+    private val onOpenVersions: () -> Unit
 ) : InputHandler {
 
     private val view: SnapshotViewState? get() = saveState().snapshot
 
-    override fun onUp(): InputResult {
-        delegate.moveVertical(-1)
-        return InputResult.HANDLED
-    }
+    override fun onUp(): InputResult = vertical(-1)
 
-    override fun onDown(): InputResult {
-        delegate.moveVertical(1)
+    override fun onDown(): InputResult = vertical(1)
+
+    private fun vertical(delta: Int): InputResult {
+        delegate.moveVertical(delta)
+        delegate.loadOlderPastSaves(scope)
         return InputResult.HANDLED
     }
 
@@ -45,8 +46,12 @@ class SnapshotInputHandler(
 
     override fun onConfirm(): InputResult {
         val state = view
-        if (state != null && state.isStopFocused(SnapshotStop.Timeline)) onOpenTimeline()
-        else delegate.confirm(scope, onSaveStatusChanged)
+        when {
+            state == null -> Unit
+            state.isStopFocused(SnapshotStop.Timeline) -> onOpenTimeline()
+            state.isStopFocused(SnapshotStop.Version) -> if (!state.isBusy) onOpenVersions()
+            else -> delegate.confirm(scope, onSaveStatusChanged)
+        }
         return InputResult.HANDLED
     }
 
@@ -54,12 +59,12 @@ class SnapshotInputHandler(
         if (delegate.back()) InputResult.HANDLED else InputResult.UNHANDLED
 
     override fun onContextMenu(): InputResult {
-        delegate.openChannelActions()
+        delegate.openOptions()
         return InputResult.HANDLED
     }
 
     override fun onLongConfirm(): InputResult {
-        delegate.openChannelActions()
+        delegate.openOptions()
         return InputResult.HANDLED
     }
 

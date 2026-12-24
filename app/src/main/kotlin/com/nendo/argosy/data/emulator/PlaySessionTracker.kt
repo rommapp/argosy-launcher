@@ -349,7 +349,7 @@ class PlaySessionTracker @Inject constructor(
             return SessionSaveOutcome.CacheFailed
         }
         Logger.info(TAG, "[SaveSync] ORPHAN gameId=${orphaned.gameId} | Recovery outcome=${outcome::class.simpleName} settled=${outcome.isSettled}")
-        sessionEndNotices.orphanSaveRecovered(orphaned.gameId, outcome)
+        sessionEndNotices.orphanSaveRecovered(orphaned.gameId, outcome, orphaned.variantFileId)
         return outcome
     }
 
@@ -969,8 +969,9 @@ class PlaySessionTracker @Inject constructor(
                 }
 
                 when (saveOutcome) {
-                    is SessionSaveOutcome.Synced -> sessionEndNotices.sessionSaveSynced(session.gameId, saveOutcome.sync)
-                    SessionSaveOutcome.CacheFailed -> sessionEndNotices.sessionSaveNotKept(session.gameId)
+                    is SessionSaveOutcome.Synced ->
+                        sessionEndNotices.sessionSaveSynced(session.gameId, saveOutcome.sync, session.variantFileId)
+                    SessionSaveOutcome.CacheFailed -> sessionEndNotices.sessionSaveNotKept(session.gameId, session.variantFileId)
                     else -> Unit
                 }
                 releaseSession(keepRecord = !saveOutcome.isSettled, startedAt = session.startTime)

@@ -17,6 +17,8 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.data.sync.ConflictResolutionService
 import com.nendo.argosy.data.sync.SaveAccessNotices
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.data.sync.SyncDirection
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.SyncStatus
@@ -66,7 +68,8 @@ class SaveSyncViewModel @Inject constructor(
     private val syncCoordinator: com.nendo.argosy.data.sync.SyncCoordinator,
     private val gameRepository: com.nendo.argosy.data.repository.GameRepository,
     private val getUnifiedSaves: GetUnifiedSavesUseCase,
-    private val quickNavigation: QuickNavigationSource
+    private val quickNavigation: QuickNavigationSource,
+    private val versionNames: VersionNames
 ) : ViewModel() {
 
     private val _forceCheckStatus = MutableStateFlow<ForceSaveCheckUiState>(ForceSaveCheckUiState.Idle)
@@ -204,7 +207,9 @@ class SaveSyncViewModel @Inject constructor(
 
         val attentionRows = conflicts.mapNotNull { conflict ->
             val game = gameById[conflict.gameId] ?: return@mapNotNull null
+            val version = SaveVersionKeys.ofRecord(conflict.gameId, conflict.romFileId)
             buildAttentionRow(conflict, game, artById[game.id]?.coverPath, deviceCard.deviceName)
+                .copy(versionName = versionNames.nameOf(version))
         }
 
         val attentionGameIds = attentionRows.map { it.gameId }.toSet()
@@ -232,7 +237,7 @@ class SaveSyncViewModel @Inject constructor(
             }
 
         val gameRows = saveRows
-            .groupBy { it.gameId to it.channelName }
+            .groupBy { SaveVersionKeys.ofRecord(it.gameId, it.romFileId) to it.channelName }
             .map { (_, rows) -> rows.maxByOrNull { it.lastSyncedAt ?: Instant.MIN }!! }
             .filterNot { it.isConflicted() }
             .groupBy { it.gameId }
@@ -244,7 +249,10 @@ class SaveSyncViewModel @Inject constructor(
                     platformDisplayName = game.platformSlug,
                     coverPath = artById[gameId]?.coverPath,
                     slots = entities
-                        .map { buildSaveSlotEntry(it, prefs.rommDeviceId) }
+                        .map { entity ->
+                            val version = SaveVersionKeys.ofRecord(entity.gameId, entity.romFileId)
+                            buildSaveSlotEntry(entity, prefs.rommDeviceId).copy(versionName = versionNames.nameOf(version))
+                        }
                         .sortedByDescending { it.lastSyncedAt ?: Instant.MIN }
                 )
             }
@@ -565,6 +573,7 @@ class SaveSyncViewModel @Inject constructor(
             ?.isAfter(Instant.now().minus(JUST_SYNCED_THRESHOLD_MINUTES, ChronoUnit.MINUTES)) == true
         return SaveSlotEntry(
             saveSyncId = entity.id,
+            romFileId = entity.romFileId,
             channelName = entity.channelName,
             channelDisplay = effectiveChannelLabel(entity.channelName),
             syncStatus = entity.syncStatus,

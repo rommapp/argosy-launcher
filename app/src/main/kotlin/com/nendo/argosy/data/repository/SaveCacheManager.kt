@@ -662,20 +662,27 @@ class SaveCacheManager @Inject constructor(
      * it. True when there is nothing to protect or it is now cached (or already was); false when
      * the bytes could not be cached, and the caller must not overwrite them.
      */
-    suspend fun protectBeforeOverwrite(version: SaveVersion, emulatorId: String, savePath: String): Boolean = withContext(Dispatchers.IO) {
-        if (!fal.prepareSaveAccess(savePath)) return@withContext false
+    suspend fun protectBeforeOverwrite(version: SaveVersion, emulatorId: String, savePath: String): Boolean =
+        keepBeforeOverwrite(version, emulatorId, savePath) !is CacheResult.Failed
+
+    /**
+     * [protectBeforeOverwrite], answering with the cache row that holds the save.
+     */
+    suspend fun keepBeforeOverwrite(version: SaveVersion, emulatorId: String, savePath: String): CacheResult = withContext(Dispatchers.IO) {
+        if (!fal.prepareSaveAccess(savePath)) return@withContext CacheResult.Failed
         when (sigilSaveHandler.collectHashes(version, emulatorId)) {
             SigilCollect.NotRouted -> {
                 val live = if (fal.isProvenAbsent(savePath)) unitMemberPaths(version, emulatorId, savePath).first() else savePath
-                fal.isProvenAbsent(live) || when (holdsSaveOf(version, live)) {
-                    false -> true
-                    null -> false
-                    true -> cacheAsRollback(version, emulatorId, live) !is CacheResult.Failed
+                val holdsSave = if (fal.isProvenAbsent(live)) false else holdsSaveOf(version, live)
+                when (holdsSave) {
+                    false -> CacheResult.Absent
+                    null -> CacheResult.Failed
+                    true -> cacheAsRollback(version, emulatorId, live)
                 }
             }
-            SigilCollect.Absent -> true
-            is SigilCollect.Unreadable -> false
-            is SigilCollect.Found -> cacheAsRollback(version, emulatorId, savePath) !is CacheResult.Failed
+            SigilCollect.Absent -> CacheResult.Absent
+            is SigilCollect.Unreadable -> CacheResult.Failed
+            is SigilCollect.Found -> cacheAsRollback(version, emulatorId, savePath)
         }
     }
 

@@ -342,7 +342,8 @@ class HomeColumnsDelegate @Inject constructor(
                     HomePinnedCollection(collectionId = pin.id, name = pin.displayName, games = reader.pinned(pin, limit))
                 },
                 genrePlay = reader.genrePlay(GENRE_CANDIDATE_LIMIT),
-                platforms = platformGames
+                platforms = platformGames,
+                otherVersionGames = downloadFileStatusRepository.otherVersionGameIds()
             ),
             pins = orderedPins,
             favoriteCount = favoriteCount,

@@ -4,6 +4,7 @@ import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.screens.gamedetail.delegates.MoreOptionsState
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -206,8 +207,9 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
         savesDelegate = mockk(relaxed = true),
         statesDelegate = mockk(relaxed = true),
         snapshotDelegate = mockk(relaxed = true),
+        versionDelegate = mockk(relaxed = true),
         saveSyncRepository = mockk(relaxed = true),
-        activeSaveRepository = mockk(relaxed = true),
+        activeSaveRepository = mockk(relaxed = true) { io.mockk.coEvery { getActiveChannel(any()) } returns "slot" },
         soundManager = mockk(relaxed = true)
     )
     val modalResetSignal = com.nendo.argosy.ui.ModalResetSignal()
@@ -340,7 +342,7 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
         socialRepository = socialRepository,
         steamLauncherLinkController = mockk(relaxed = true),
         variantScanner = mockk(relaxed = true),
-        variantResolver = mockk(relaxed = true),
+        variantResolver = mockk(relaxed = true) { coEvery { resolveVariant(any()) } returns null },
         downloadManager = mockk(relaxed = true),
         downloadFileStatusRepository = mockk(relaxed = true),
         getRelatedGamesUseCase = mockk(relaxed = true),

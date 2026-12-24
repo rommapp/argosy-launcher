@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.common.savechannel
 
 enum class SaveFocusColumn { SLOTS, HISTORY }
 
+data class SaveVersionUi(val variantFileId: Long?, val name: String, val fileName: String, val isActive: Boolean)
+
 sealed interface SaveDeleteTarget {
     data class Channel(val channelName: String) : SaveDeleteTarget
     data class Version(val cacheId: Long, val timestamp: Long, val onServer: Boolean) : SaveDeleteTarget

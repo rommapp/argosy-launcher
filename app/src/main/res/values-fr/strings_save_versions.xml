@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_versions_row_label">Version</string>
+    <string name="save_versions_picker_title">Version</string>
+    <string name="save_versions_picker_subtitle">Jouer lance la version choisie ici</string>
+
+    <string name="save_versions_load_not_matched">Aucun fichier sur RomM ne correspond à cette version</string>
+    <string name="save_versions_timeline_not_matched">Aucun fichier sur RomM ne correspond à cette version</string>
+    <string name="save_versions_notice_not_matched">Aucun fichier sur RomM ne correspond à cette version</string>
+    <string name="save_versions_sync_not_matched">Non synchronisé, aucun fichier sur RomM ne correspond à ce jeu</string>
+    <string name="save_versions_sync_unreachable">Serveur injoignable</string>
+    <string name="save_versions_session_not_matched">Aucun fichier sur RomM ne correspond à ce jeu</string>
+    <string name="save_versions_session_unreachable">Serveur injoignable</string>
+
+    <string name="save_versions_channel_active_save">Sauvegarde active</string>
+    <plurals name="save_versions_channel_save_count">
+        <item quantity="one">%1$d sauvegarde</item>
+        <item quantity="many">%1$d sauvegardes</item>
+        <item quantity="other">%1$d sauvegardes</item>
+    </plurals>
+
+    <plurals name="save_versions_past_saves_count">
+        <item quantity="one">%1$d sauvegarde</item>
+        <item quantity="many">%1$d sauvegardes</item>
+        <item quantity="other">%1$d sauvegardes</item>
+    </plurals>
+    <string name="save_versions_past_saves_active_save">Sauvegarde active</string>
+    <string name="save_versions_past_saves_forked_from">Dérivé de %1$s</string>
+
+    <string name="save_versions_panel_latest">La plus récente, %1$s</string>
+    <string name="save_versions_panel_latest_active">La plus récente, %1$s · sauvegarde active</string>
+    <string name="save_versions_panel_this_is_latest">Cette sauvegarde est la plus récente</string>
+    <plurals name="save_versions_panel_this_behind">
+        <item quantity="one">Cette sauvegarde, %1$d sauvegarde derrière la plus récente</item>
+        <item quantity="many">Cette sauvegarde, %1$d sauvegardes derrière la plus récente</item>
+        <item quantity="other">Cette sauvegarde, %1$d sauvegardes derrière la plus récente</item>
+    </plurals>
+    <string name="save_versions_panel_continues_from">Suite de %1$s</string>
+    <string name="save_versions_panel_forked_from">Dérivé de %1$s, %2$s</string>
+    <plurals name="save_versions_panel_states">
+        <item quantity="one">Avec %1$d état</item>
+        <item quantity="many">Avec %1$d états</item>
+        <item quantity="other">Avec %1$d états</item>
+    </plurals>
+    <string name="save_versions_panel_make_snapshot">Créer un instantané</string>
+    <string name="save_versions_panel_active_save">Sauvegarde active</string>
+    <string name="save_versions_panel_apply_save">Appliquer la sauvegarde</string>
+
+    <string name="save_versions_options_group_save">Cette sauvegarde</string>
+    <string name="save_versions_options_group_channel">Canal</string>
+    <string name="save_versions_options_new_channel">Nouveau canal</string>
+    <string name="save_versions_options_copy">Copier vers…</string>
+    <string name="save_versions_options_pin">Épingler</string>
+    <string name="save_versions_options_unpin">Désépingler</string>
+</resources>

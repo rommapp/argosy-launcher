@@ -91,6 +91,7 @@ fun SaveTimelineScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             SaveTimelineTopBar(
                 header = state.header,
+                versionName = state.versionName,
                 deviceChannel = state.deviceChannel,
                 coverPath = coverPath
             )
@@ -104,7 +105,12 @@ fun SaveTimelineScreen(
                     .fillMaxWidth()
             ) {
                 when {
-                    state.loadFailed -> TimelineMessage(stringResource(R.string.save_channels_timeline_load_failed))
+                    state.loadFailed -> TimelineMessage(
+                        stringResource(
+                            if (snapshot?.hasNoMatchingFile == true) R.string.save_versions_timeline_not_matched
+                            else R.string.save_channels_timeline_load_failed
+                        )
+                    )
                     state.isLoading -> SaveTimelineSkeleton()
                     state.lanes.isEmpty() -> TimelineMessage(stringResource(R.string.save_channels_timeline_no_channels))
                     else -> SaveTimelineGraph(
@@ -139,6 +145,7 @@ fun SaveTimelineScreen(
 @Composable
 private fun SaveTimelineTopBar(
     header: SaveTimelineHeaderUi?,
+    versionName: String?,
     deviceChannel: String?,
     coverPath: String?
 ) {
@@ -160,7 +167,13 @@ private fun SaveTimelineTopBar(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            header?.platformName?.let {
+            val platformName = header?.platformName
+            val subtitle = if (platformName != null && versionName != null) {
+                stringResource(R.string.save_channels_row_fact_joined, platformName, versionName)
+            } else {
+                platformName ?: versionName
+            }
+            subtitle?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,

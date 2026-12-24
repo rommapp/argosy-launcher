@@ -1492,6 +1492,7 @@ class DownloadManager internal constructor(
         when {
             progress.isGameFileDownload && progress.gameFileId != null -> {
                 gameFileDao.updateLocalPath(progress.gameFileId, finalPath, Instant.now())
+                gameDao.markChanged(progress.gameId)
                 maybeComputeRomHashPrefix(progress.gameFileId, progress.gameId, finalPath)
                 val isDisc = gameFileDao.getById(progress.gameFileId)
                     ?.let { m3uManager.recordDiscFile(progress.gameId, it.fileName, finalPath) } == true
@@ -2302,6 +2303,7 @@ class DownloadManager internal constructor(
                 }
                 queueEntry.gameFileId != null -> {
                     gameFileDao.updateLocalPath(queueEntry.gameFileId, finalPath, Instant.now())
+                    gameDao.markChanged(gameId)
                     gameFileDao.getById(queueEntry.gameFileId)
                         ?.let { m3uManager.recordDiscFile(gameId, it.fileName, finalPath) }
                 }

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Owner: ui/common/savechannel and every screen that names the version of a game a save is for
+      Key prefix: save_versions_
+      "Version" means one file of a game, such as its USA or Japan release, never an app version.
+      "Channel" means a named line of saves. "Save" is a noun, a saved game, unless noted.
+    -->
+
+    <!-- Row above the save timeline that opens the list of a game's versions. The current version is shown beside it. -->
+    <string name="save_versions_row_label">Version</string>
+    <!-- Title of the list of a game's downloaded versions. -->
+    <string name="save_versions_picker_title">Version</string>
+    <!-- Under that title: the picked version is also the one the game starts with. -->
+    <string name="save_versions_picker_subtitle">Play starts the version picked here</string>
+
+    <!-- Shown in place of the channels when the server has no file that matches this version. RomM is the server software. -->
+    <string name="save_versions_load_not_matched">No file on RomM matches this version</string>
+    <!-- The same, in place of the timeline. -->
+    <string name="save_versions_timeline_not_matched">No file on RomM matches this version</string>
+    <!-- Notice when a channel action failed for the same reason. -->
+    <string name="save_versions_notice_not_matched">No file on RomM matches this version</string>
+    <!-- Notice when syncing a game\'s saves failed for the same reason. -->
+    <string name="save_versions_sync_not_matched">Not synced, no file on RomM matches this game</string>
+    <!-- Notice when syncing a game\'s saves failed because the server did not answer. -->
+    <string name="save_versions_sync_unreachable">Server unreachable</string>
+    <!-- Reason in the notice after playing: the save stayed on the device because no file on the server matches. -->
+    <string name="save_versions_session_not_matched">No file on RomM matches this game</string>
+    <!-- Reason in the notice after playing: the server did not answer. -->
+    <string name="save_versions_session_unreachable">Server unreachable</string>
+
+    <!-- Tag on the channel holding the save in play on this device. -->
+    <string name="save_versions_channel_active_save">Active save</string>
+    <!-- How many saves a channel holds. -->
+    <plurals name="save_versions_channel_save_count">
+        <item quantity="one">%1$d save</item>
+        <item quantity="other">%1$d saves</item>
+    </plurals>
+
+    <!-- Under the title of a channel\'s list of past saves. -->
+    <plurals name="save_versions_past_saves_count">
+        <item quantity="one">%1$d save</item>
+        <item quantity="other">%1$d saves</item>
+    </plurals>
+    <!-- Tag in that list on the save in play on this device. -->
+    <string name="save_versions_past_saves_active_save">Active save</string>
+    <!-- Last row of that list: the save this channel was started from. %1$s is the other channel\'s name. -->
+    <string name="save_versions_past_saves_forked_from">Forked from %1$s</string>
+
+    <!-- Small timeline beside a save: the channel\'s latest save. %1$s is when it was saved. -->
+    <string name="save_versions_panel_latest">Latest, %1$s</string>
+    <!-- The same when the latest save is the one in play. -->
+    <string name="save_versions_panel_latest_active">Latest, %1$s · active save</string>
+    <!-- Small timeline: the save shown is the channel\'s latest one. -->
+    <string name="save_versions_panel_this_is_latest">This save is the latest</string>
+    <!-- Small timeline: how many saves the channel holds after the one shown. -->
+    <plurals name="save_versions_panel_this_behind">
+        <item quantity="one">This save, %1$d save behind the latest</item>
+        <item quantity="other">This save, %1$d saves behind the latest</item>
+    </plurals>
+    <!-- Small timeline: the save before the one shown. %1$s is when it was saved. -->
+    <string name="save_versions_panel_continues_from">Continues from %1$s</string>
+    <!-- Small timeline: the save in another channel this channel was started from. %1$s is that channel, %2$s when it was saved. -->
+    <string name="save_versions_panel_forked_from">Forked from %1$s, %2$s</string>
+    <!-- Over the pictures of the save states kept with a save. "States" means save states. -->
+    <plurals name="save_versions_panel_states">
+        <item quantity="one">Comes with %1$d state</item>
+        <item quantity="other">Comes with %1$d states</item>
+    </plurals>
+    <!-- Button on a save from an older client: turns it into a snapshot. Verb. -->
+    <string name="save_versions_panel_make_snapshot">Make snapshot</string>
+    <!-- Button label when the save shown is already in play. -->
+    <string name="save_versions_panel_active_save">Active save</string>
+    <!-- Button that puts the save shown in play on this device. Verb. -->
+    <string name="save_versions_panel_apply_save">Apply save</string>
+
+    <!-- Heading over the options for the save shown. -->
+    <string name="save_versions_options_group_save">This save</string>
+    <!-- Heading over the options for its channel. -->
+    <string name="save_versions_options_group_channel">Channel</string>
+    <!-- Option that starts a new channel from the save shown. -->
+    <string name="save_versions_options_new_channel">New channel</string>
+    <!-- Option that puts the save shown on top of another channel. -->
+    <string name="save_versions_options_copy">Copy to…</string>
+    <!-- Option that keeps the save shown from being cleaned up. Verb. -->
+    <string name="save_versions_options_pin">Pin</string>
+    <!-- Undoes Pin. Verb. -->
+    <string name="save_versions_options_unpin">Unpin</string>
+</resources>

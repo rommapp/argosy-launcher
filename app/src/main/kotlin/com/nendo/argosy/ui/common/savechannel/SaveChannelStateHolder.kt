@@ -15,12 +15,12 @@ import javax.inject.Singleton
 @Singleton
 class SaveChannelStateHolder @Inject constructor() {
     val state = MutableStateFlow(SaveChannelState())
-    var currentGameId: Long = 0
 
     /**
      * The version of the game on screen, whose saves and states every action here applies to.
      */
-    val currentVersion: SaveVersion get() = SaveVersionKeys.mainOf(currentGameId)
+    var currentVersion: SaveVersion = SaveVersionKeys.mainOf(gameId = 0)
+    val currentGameId: Long get() = currentVersion.gameId
     var loadJob: Job? = null
     var rawEntries: List<UnifiedSaveEntry> = emptyList()
     var pendingSaveStatusChanged: ((SaveStatusEvent) -> Unit)? = null

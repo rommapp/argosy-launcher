@@ -4,6 +4,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.repository.SaveSyncFailure
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveNameRepair
 import com.nendo.argosy.data.sync.SaveVersion
@@ -67,6 +68,10 @@ class SnapshotSyncRouter @Inject constructor(
         return when (val result = engine.sync(version, emulatorId, channelName, pushesStates = false)) {
             SnapshotSyncResult.NotEligible, SnapshotSyncResult.Empty -> null
             SnapshotSyncResult.NoConnection -> PreLaunchSyncResult.NoConnection
+            SnapshotSyncResult.NotMatched -> {
+                Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | RomM has no file for $version, launching the local save")
+                PreLaunchSyncResult.LocalIsNewer
+            }
             is SnapshotSyncResult.Conflict -> PreLaunchSyncResult.LocalModified(
                 localSavePath = result.localSavePath.orEmpty(),
                 serverTimestamp = timestampOf(result),
@@ -147,7 +152,8 @@ class SnapshotSyncRouter @Inject constructor(
 
     private fun toSaveSyncResult(version: SaveVersion, result: SnapshotSyncResult): SaveSyncResult? = when (result) {
         SnapshotSyncResult.NotEligible -> null
-        SnapshotSyncResult.NoConnection -> SaveSyncResult.Error(SERVER_UNREACHABLE)
+        SnapshotSyncResult.NoConnection -> SaveSyncResult.Error(SERVER_UNREACHABLE, SaveSyncFailure.SERVER_UNREACHABLE)
+        SnapshotSyncResult.NotMatched -> SaveSyncResult.Error(NO_MATCHING_FILE, SaveSyncFailure.NO_MATCHING_FILE)
         SnapshotSyncResult.UpToDate, SnapshotSyncResult.Empty -> SaveSyncResult.Success(noOp = true)
         is SnapshotSyncResult.Pushed -> SaveSyncResult.Success()
         is SnapshotSyncResult.Branched -> SaveSyncResult.Success()
@@ -173,5 +179,6 @@ class SnapshotSyncRouter @Inject constructor(
     private companion object {
         const val TAG = "SnapshotSyncRouter"
         const val SERVER_UNREACHABLE = "the server could not be reached"
+        const val NO_MATCHING_FILE = "RomM has no file that matches this one"
     }
 }

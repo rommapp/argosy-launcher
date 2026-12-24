@@ -626,7 +626,7 @@
     <string name="gamedetail_more_options_select_disc">Select Disc</string>
     <!-- Row in the options menu when the library holds several editions of the same game. Verb
          phrase: chooses which edition to launch. -->
-    <string name="gamedetail_more_options_select_variant">Select Variant</string>
+    <string name="gamedetail_more_options_select_variant">Select Version</string>
     <!-- Row in the options menu. Noun, plural: opens the list of the game's downloadable files so
          individual ones can be added or removed. -->
     <string name="gamedetail_more_options_files">Files</string>
@@ -865,12 +865,9 @@
 
     <!-- Heading of the picker for which edition of the game to launch. Verb phrase. Rendered in
          caps in English. -->
-    <string name="gamedetail_variant_picker_title">SELECT VARIANT</string>
+    <string name="gamedetail_variant_picker_title">SELECT VERSION</string>
     <!-- Second line under that heading. Verb phrase addressed to the user. -->
     <string name="gamedetail_variant_picker_subtitle">Choose which version to launch</string>
-    <!-- Row of the variant picker standing for the game as the library first held it, before any
-         alternate edition was added. Noun phrase. -->
-    <string name="gamedetail_variant_picker_original">Default (Original)</string>
 
     <!-- ================================ Artwork picker ================================= -->
 
@@ -1281,8 +1278,8 @@
     <!-- Brief message after the user chose not to sync. Past tense statement about the sync. -->
     <string name="gamedetail_notice_sync_skipped">Sync skipped</string>
     <!-- Brief message when an edition of the game exists only on this device, so there is nothing
-         to fetch. "Variant" is one edition of a game. -->
-    <string name="gamedetail_notice_variant_local_only">Cannot download local-only variant</string>
+         to fetch. "Version" is one edition of a game, such as the French release. -->
+    <string name="gamedetail_notice_variant_local_only">This version is only on this device, so there\'s nothing to download</string>
     <!-- Brief message when an edition starts downloading. %1$s is the file's name. -->
     <string name="gamedetail_notice_downloading_variant">Downloading %1$s</string>
     <!-- Brief message counting files queued by the manage-files panel. %1$d is how many. -->

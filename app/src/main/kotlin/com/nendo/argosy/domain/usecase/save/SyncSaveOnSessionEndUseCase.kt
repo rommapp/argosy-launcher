@@ -8,6 +8,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.repository.SaveSyncFailure
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.storage.FileAccessLayer
@@ -48,7 +49,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         ) : Result()
         data object NoSaveFound : Result()
         data object NotConfigured : Result()
-        data class Error(val message: String) : Result()
+        data class Error(val message: String, val reason: SaveSyncFailure? = null) : Result()
     }
 
     suspend fun canSync(gameId: Long, emulatorPackage: String): Boolean {
@@ -91,7 +92,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         return when (synced) {
             is SaveSyncResult.Success -> if (synced.noOp) Result.NoChange else Result.Uploaded()
             is SaveSyncResult.Conflict -> Result.Conflict(gameId, emulatorId, channel, synced)
-            is SaveSyncResult.Error -> Result.Error(synced.message)
+            is SaveSyncResult.Error -> Result.Error(synced.message, synced.reason)
             SaveSyncResult.NotConfigured -> Result.NotConfigured
             else -> Result.NoSaveFound
         }

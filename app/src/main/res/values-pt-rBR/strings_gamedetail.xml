@@ -260,7 +260,7 @@
     <string name="gamedetail_more_options_title_id">ID do título</string>
     <string name="gamedetail_more_options_title_id_missing">Não detectado</string>
     <string name="gamedetail_more_options_select_disc">Selecionar disco</string>
-    <string name="gamedetail_more_options_select_variant">Selecionar variante</string>
+    <string name="gamedetail_more_options_select_variant">Selecionar versão</string>
     <string name="gamedetail_more_options_files">Arquivos</string>
     <string name="gamedetail_more_options_artwork">Arte</string>
     <string name="gamedetail_more_options_unlink_from_launcher">Desvincular de %1$s</string>
@@ -486,7 +486,7 @@
     <string name="gamedetail_notice_sync_skipped">Sincronização ignorada</string>
     <!-- Brief message when an edition of the game exists only on this device, so there is nothing
          to download. -->
-    <string name="gamedetail_notice_variant_local_only">Não é possível baixar variantes disponíveis apenas localmente</string>
+    <string name="gamedetail_notice_variant_local_only">Esta versão está só neste dispositivo, não há nada para baixar</string>
     <!-- Brief message after the server's save was fetched onto this device. Past tense
          statement. -->
     <string name="gamedetail_notice_save_downloaded">Save do servidor baixado</string>
@@ -889,12 +889,9 @@
 
     <!-- Heading of the picker for which edition of the game to launch. Verb phrase. Rendered in
          caps in English. -->
-    <string name="gamedetail_variant_picker_title">SELECIONAR VARIANTE</string>
+    <string name="gamedetail_variant_picker_title">SELECIONAR VERSÃO</string>
     <!-- Second line under that heading. Verb phrase addressed to the user. -->
     <string name="gamedetail_variant_picker_subtitle">Escolha qual versão iniciar</string>
-    <!-- Row of the variant picker standing for the game as the library first held it, before any
-         alternate edition was added. Noun phrase. -->
-    <string name="gamedetail_variant_picker_original">Padrão (Original)</string>
 
     <!-- Confirmation to delete a category. %1$s is the category's name. -->
     <string name="gamedetail_speedrun_confirm_delete_title">Excluir \"%1$s\"?</string>

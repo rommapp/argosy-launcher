@@ -64,7 +64,7 @@ class BuildHomeColumnsUseCase @Inject constructor() {
             emptyList()
         } else {
             sources.platforms.mapNotNull { platform ->
-                platformColumn(platform, leads, limit)?.also { leads += it.games.first().id }
+                platformColumn(platform, leads, sources.otherVersionGames, limit)?.also { leads += it.games.first().id }
             }
         }
         val media = sources.media.mapNotNull { row ->
@@ -118,8 +118,13 @@ class BuildHomeColumnsUseCase @Inject constructor() {
         return HomeColumn(id = id, label = HomeColumnLabel.Theme(theme, subject), games = capped)
     }
 
-    private fun platformColumn(platform: HomePlatformGames, leads: Set<Long>, limit: (String) -> Int): HomeColumn? {
-        val ranked = platform.games.distinctBy { it.id }.sortedWith(LEAD_ORDER)
+    private fun platformColumn(
+        platform: HomePlatformGames,
+        leads: Set<Long>,
+        otherVersionGames: Set<Long>,
+        limit: (String) -> Int
+    ): HomeColumn? {
+        val ranked = platform.games.distinctBy { it.id }.sortedWith(leadOrder(otherVersionGames))
         if (ranked.isEmpty()) return null
         val id = platformColumnId(platform.platformId)
         val lead = ranked.firstOrNull { it.id !in leads } ?: ranked.first()
@@ -180,8 +185,10 @@ class BuildHomeColumnsUseCase @Inject constructor() {
         fun platformIdOf(columnId: String): Long? =
             columnId.removePrefix(ID_PLATFORM).takeIf { it != columnId }?.toLongOrNull()
 
-        private val LEAD_ORDER: Comparator<GameEntity> =
-            compareBy<GameEntity> { ownershipTier(it.isDownloaded || it.playableInPeanuts, it.isFavorite) }
+        private fun leadOrder(otherVersionGames: Set<Long>): Comparator<GameEntity> =
+            compareBy<GameEntity> {
+                ownershipTier(it.isDownloaded || it.playableInPeanuts || it.id in otherVersionGames, it.isFavorite)
+            }
                 .thenBy { it.lastPlayed == null }
                 .thenByDescending { it.lastPlayed }
                 .thenBy { it.rating == null }

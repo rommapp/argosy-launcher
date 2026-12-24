@@ -8,6 +8,7 @@ import com.nendo.argosy.data.sync.snapshot.LocalSaveCopy
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
 import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
 import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
+import com.nendo.argosy.data.sync.snapshot.SnapshotStates
 
 class SnapshotUiMapper(
     private val mediaUrl: (String?) -> String?,
@@ -37,7 +38,9 @@ class SnapshotUiMapper(
             hasOnlyOlderSaves = current == null && entry.olderClientSaves.isNotEmpty(),
             isDeviceChannel = channel.id == deviceChannelId,
             savedAt = current?.createdAt ?: newestOlder?.updatedAt,
-            device = current?.let { device(it.device) }
+            device = current?.let { device(it.device) },
+            saveCount = maxOf(channel.snapshotCount, if (current == null) 0 else 1) + entry.olderClientSaves.size,
+            hasSnapshot = current != null
         )
     }
 
@@ -57,7 +60,7 @@ class SnapshotUiMapper(
             thumbnailUrl = null
         )
 
-    fun snapshotCard(snapshot: RomMSnapshot, channel: RomMChannel): SnapshotCardUi =
+    fun snapshotCard(snapshot: RomMSnapshot, channel: RomMChannel, activeSnapshotId: Long? = null): SnapshotCardUi =
         SnapshotCardUi(
             key = "s-${snapshot.id}",
             snapshotId = snapshot.id,
@@ -71,7 +74,8 @@ class SnapshotUiMapper(
             isPinned = snapshot.isPinned,
             isHardcore = snapshot.isHardcore,
             isArchival = snapshot.isArchival,
-            isPublic = snapshot.isPublic
+            isPublic = snapshot.isPublic,
+            isActive = snapshot.id == activeSnapshotId
         )
 
     fun olderSaveCard(save: RomMSave): SnapshotCardUi =
@@ -89,8 +93,18 @@ class SnapshotUiMapper(
             isHardcore = false
         )
 
-    fun cards(entry: SnapshotChannelEntry, history: List<RomMSnapshot>): List<SnapshotCardUi> =
-        history.map { snapshotCard(it, entry.channel) } + entry.olderClientSaves.map(::olderSaveCard)
+    fun cards(entry: SnapshotChannelEntry, history: List<RomMSnapshot>, activeSnapshotId: Long? = null): List<SnapshotCardUi> =
+        history.map { snapshotCard(it, entry.channel, activeSnapshotId) } + entry.olderClientSaves.map(::olderSaveCard)
+
+    /**
+     * The states [snapshot] holds with their pictures, each core's automatic one first.
+     */
+    fun stateThumbs(snapshot: RomMSnapshot): List<SnapshotStateUi> =
+        snapshot.states.entries.sortedBy { it.key }.flatMap { (core, slots) ->
+            slots.entries
+                .sortedWith(compareBy({ it.key != SnapshotStates.AUTO_SLOT }, { it.key.toIntOrNull() ?: Int.MAX_VALUE }))
+                .map { (slot, state) -> SnapshotStateUi(core, slot, mediaUrl(state.screenshot?.downloadPath)) }
+        }
 
     fun states(snapshot: RomMSnapshot): List<SnapshotCoreStatesUi> =
         snapshot.states.entries
@@ -104,17 +118,17 @@ class SnapshotUiMapper(
     ): SnapshotViewState {
         val mine = library.mine.map { tile(it, library.deviceChannelId) }
         val community = library.community.map { tile(it, library.deviceChannelId) }
-        val expanded = state.expanded?.takeIf { open ->
-            (mine + community).any { it.channelId == open.channelId }
-        }
+        val channelIds = (mine + community).map { it.channelId }.toSet()
         val next = state.copy(
             isLoading = false,
             loadFailed = false,
+            hasNoMatchingFile = false,
             canCreateChannel = true,
             mine = mine,
             backups = localCopies.map(::localBackup) + library.backups.map(::backup),
             community = community,
-            expanded = expanded,
+            pastSaves = state.pastSaves?.takeIf { it.channelId in channelIds },
+            picked = state.picked?.takeIf { it.channelId in channelIds },
             mineIndex = state.mineIndex.coerceIn(0, (mine.size - 1).coerceAtLeast(0)),
             communityIndex = state.communityIndex.coerceIn(0, (community.size - 1).coerceAtLeast(0))
         )

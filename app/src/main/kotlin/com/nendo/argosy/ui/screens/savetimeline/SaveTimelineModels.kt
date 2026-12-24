@@ -36,6 +36,7 @@ data class SaveTimelineHeaderUi(val title: String, val platformName: String?)
 data class SaveTimelineUiState(
     val gameId: Long = 0,
     val header: SaveTimelineHeaderUi? = null,
+    val versionName: String? = null,
     val deviceChannel: String? = null,
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false,

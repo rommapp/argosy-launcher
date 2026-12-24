@@ -4,9 +4,10 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.repository.ActiveVersionRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -32,7 +33,8 @@ data class PlayOptionsState(
     val isRALoggedIn: Boolean = false,
     val isOnline: Boolean = false,
     val secureSaves: Boolean = true,
-    val statesAvailable: Boolean = false
+    val statesAvailable: Boolean = false,
+    val versionName: String? = null
 ) {
     /** Hardcore requires a RetroAchievements login and Secure Saves. */
     val hardcoreAvailable: Boolean get() = hasRASupport && isRALoggedIn && secureSaves
@@ -56,7 +58,9 @@ class PlayOptionsDelegate @Inject constructor(
     private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val emulatorResolver: com.nendo.argosy.data.emulator.EmulatorResolver,
     private val stateSupportResolver: com.nendo.argosy.data.emulator.StateSupportResolver,
-    private val stateCacheManager: com.nendo.argosy.data.repository.StateCacheManager
+    private val stateCacheManager: com.nendo.argosy.data.repository.StateCacheManager,
+    private val activeVersions: ActiveVersionRepository,
+    private val versionNames: VersionNames
 ) {
     private val _state = MutableStateFlow(PlayOptionsState())
     val state: StateFlow<PlayOptionsState> = _state.asStateFlow()
@@ -66,14 +70,14 @@ class PlayOptionsDelegate @Inject constructor(
     }
 
     /**
-     * Opens the play-options modal. Save existence (Continue vs New) comes from the unified
-     * local+server view so a server-only cloud save still offers Continue, but the server fetch is
-     * skipped when offline to avoid the sync client's connect timeout.
+     * Opens the play options for the active version. Continue is offered for a save on this device
+     * or, while online, one only the server has.
      */
     fun showPlayOptions(scope: CoroutineScope, gameId: Long, hasAchievements: Boolean) {
         scope.launch {
             val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
-            val entries = getUnifiedSavesUseCase(SaveVersionKeys.mainOf(gameId), expandHistory = false, includeServer = isOnline)
+            val version = activeVersions.of(gameId)
+            val entries = getUnifiedSavesUseCase(version, expandHistory = false, includeServer = isOnline)
             val hasCasualSaves = entries.any { !it.isHardcore }
             val hasHardcoreSave = entries.any { it.isHardcore }
             val isRALoggedIn = raRepository.isLoggedIn()
@@ -97,7 +101,8 @@ class PlayOptionsDelegate @Inject constructor(
                 isRALoggedIn = isRALoggedIn,
                 isOnline = isOnline,
                 secureSaves = secureSaves,
-                statesAvailable = statesAvailable
+                statesAvailable = statesAvailable,
+                versionName = versionNames.nameOf(version)
             )
             openModal(newState, PlayOptionAction.ResumeHardcore.takeIf { defaultToHardcore && newState.hardcoreAvailable })
         }
@@ -158,9 +163,10 @@ class PlayOptionsDelegate @Inject constructor(
         if (!syncPreferencesRepository.preferences.first().secureSaves) return false
         val pref = builtinEmulatorPreferencesRepository.getBuiltinEmulatorSettings().first().defaultToHardcore
         if (pref != "ask") return false
-        if (stateCacheManager.hasStatesForGame(SaveVersionKeys.mainOf(gameId))) return false
+        val version = activeVersions.of(gameId)
+        if (stateCacheManager.hasStatesForGame(version)) return false
         val isOnline = com.nendo.argosy.util.NetworkUtils.isOnline(context)
-        return getUnifiedSavesUseCase(SaveVersionKeys.mainOf(gameId), expandHistory = false, includeServer = isOnline).isEmpty()
+        return getUnifiedSavesUseCase(version, expandHistory = false, includeServer = isOnline).isEmpty()
     }
 
     fun showFreshGameModeSelection(scope: CoroutineScope, gameId: Long) {
@@ -174,7 +180,8 @@ class PlayOptionsDelegate @Inject constructor(
                 hasRASupport = true,
                 isRALoggedIn = true,
                 isOnline = isOnline,
-                secureSaves = secureSaves
+                secureSaves = secureSaves,
+                versionName = versionNames.nameOf(activeVersions.of(gameId))
             )
             openModal(newState, PlayOptionAction.NewHardcore.takeIf { isDefaultToHardcore() && isOnline && secureSaves })
         }

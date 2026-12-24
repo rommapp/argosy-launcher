@@ -3,6 +3,7 @@ package com.nendo.argosy.domain.usecase.game
 import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.data.download.ZipExtractor
 import com.nendo.argosy.data.emulator.PeanutsBuilds
+import com.nendo.argosy.data.emulator.isLaunchableVariantOf
 import com.nendo.argosy.data.emulator.isNativeBuildFile
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
@@ -63,7 +64,9 @@ class DeleteGameUseCase @Inject constructor(
             return deleteSteamGame(game.steamAppId)
         }
 
-        val path = game.localPath ?: return false
+        val path = game.localPath
+            ?: gameFileDao.getFilesForGame(gameId).firstOrNull { it.localPath != null && it.isLaunchableVariantOf(game) }?.localPath
+            ?: return false
         val leavesLibrary = game.source.isUserLibrary
         val platformFolder = gameRepository.getDownloadDirForPlatformId(game.platformId)
         if (platformFolder == null && !leavesLibrary) {
@@ -85,6 +88,7 @@ class DeleteGameUseCase @Inject constructor(
         val sharedAddonPaths = fileRowPaths
             .filter { File(it).parentFile?.name?.lowercase() == ZipExtractor.EXTCONTENT_FOLDER }
         gameFileDao.clearLocalPathsByGameIdExcludingPrefix(gameId, musicDirPrefix)
+        gameDao.markChanged(gameId)
         val discPaths = gameDiscDao.getDiscsForGame(gameId).mapNotNull { disc ->
             disc.localPath?.also { gameDiscDao.clearLocalPath(disc.id) }
         }

@@ -8,6 +8,7 @@ import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.GridDensity
 import com.nendo.argosy.data.preferences.QuickMenuPreferencesRepository
+import com.nendo.argosy.data.repository.ActiveVersionRepository
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameActivityRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -15,7 +16,7 @@ import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.PlayStatsRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.domain.model.RandomTileFilters
 import com.nendo.argosy.domain.usecase.quickmenu.GetTopUnplayedUseCase
 import com.nendo.argosy.ui.common.displayTitleId
@@ -59,7 +60,9 @@ class QuickMenuLoader @Inject constructor(
     private val quickMenuPreferences: QuickMenuPreferencesRepository,
     private val displayPreferences: DisplayPreferencesRepository,
     private val appPreferences: AppPreferencesRepository,
-    private val runningGames: RunningGames
+    private val runningGames: RunningGames,
+    private val activeVersions: ActiveVersionRepository,
+    private val versionNames: VersionNames
 ) {
     private val platformNames = ConcurrentHashMap<Long, String>()
 
@@ -197,7 +200,7 @@ class QuickMenuLoader @Inject constructor(
     private suspend fun lastFrame(gameId: Long): String? {
         val running = runningGames.state.value.toRunningGamesUi().markFor(gameId)?.snapshotPath
         if (running != null) return running
-        val newest = stateCacheManager.getStatesForGameOnce(SaveVersionKeys.mainOf(gameId))
+        val newest = stateCacheManager.getStatesForGameOnce(activeVersions.of(gameId))
             .filter { it.screenshotPath != null }
             .maxByOrNull { it.cachedAt }
             ?: return null
@@ -205,7 +208,8 @@ class QuickMenuLoader @Inject constructor(
     }
 
     private suspend fun saveStatus(gameId: Long): SaveStatusUi? {
-        val newest = saveSyncRepository.getSaveRowsForGame(SaveVersionKeys.mainOf(gameId))
+        val version = activeVersions.of(gameId)
+        val newest = saveSyncRepository.getSaveRowsForGame(version)
             .mapNotNull { row -> (row.localUpdatedAt ?: row.lastSyncedAt)?.let { row to it } }
             .maxByOrNull { it.second }
             ?: return null
@@ -214,7 +218,7 @@ class QuickMenuLoader @Inject constructor(
             SaveSyncEntity.STATUS_LOCAL_NEWER, SaveSyncEntity.STATUS_PENDING_UPLOAD -> SaveSyncState.PENDING
             else -> SaveSyncState.LOCAL_ONLY
         }
-        return SaveStatusUi(savedAt = newest.second, state = state)
+        return SaveStatusUi(savedAt = newest.second, state = state, versionName = versionNames.nameOf(version))
     }
 
     private suspend fun platformName(platformId: Long): String? {

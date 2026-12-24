@@ -3,7 +3,9 @@ package com.nendo.argosy.domain.usecase.game
 import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.data.emulator.PeanutsBuilds
 import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.local.entity.RomPathOwnerRow
 import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
@@ -30,6 +32,7 @@ class DeleteGameUseCaseTest {
     val tempFolder = TemporaryFolder()
 
     private val gameDao = mockk<GameDao>(relaxed = true)
+    private val gameFileDao = mockk<GameFileDao>(relaxed = true)
     private val gameRepository = mockk<GameRepository>(relaxed = true)
     private val musicDirectoryManager = mockk<MusicDirectoryManager>(relaxed = true)
     private val saveCacheManager = mockk<SaveCacheManager>(relaxed = true)
@@ -50,7 +53,7 @@ class DeleteGameUseCaseTest {
             gameDao = gameDao,
             gameRepository = gameRepository,
             downloadManager = dagger.Lazy { mockk<DownloadManager>(relaxed = true) },
-            gameFileDao = mockk(relaxed = true),
+            gameFileDao = gameFileDao,
             gameDiscDao = mockk(relaxed = true),
             saveCacheManager = saveCacheManager,
             stateCacheManager = stateCacheManager,
@@ -258,6 +261,35 @@ class DeleteGameUseCaseTest {
 
         assertTrue(shared.exists())
     }
+
+    @Test
+    fun `a game with only other versions on the device deletes every one of them`() = runTest {
+        val japan = rom("Zelda (Japan).nes")
+        val europe = rom("Zelda (Europe).nes")
+        val someoneElses = rom("Metroid.nes")
+        coEvery { gameDao.getById(1L) } returns game(1L, rom("gone.nes"), FileOrigin.ROMM_DOWNLOAD).copy(localPath = null)
+        coEvery { gameFileDao.getFilesForGame(1L) } returns listOf(versionRow(11L, japan), versionRow(12L, europe))
+
+        assertTrue(useCase(1L))
+
+        assertFalse(japan.exists())
+        assertFalse(europe.exists())
+        assertTrue(someoneElses.exists())
+        coVerify { gameFileDao.clearLocalPathsByGameIdExcludingPrefix(1L, any()) }
+    }
+
+    @Test
+    fun `a game with nothing on the device has nothing to delete`() = runTest {
+        coEvery { gameDao.getById(1L) } returns game(1L, rom("gone.nes"), FileOrigin.ROMM_DOWNLOAD).copy(localPath = null)
+        coEvery { gameFileDao.getFilesForGame(1L) } returns listOf(versionRow(11L, rom("a.nes")).copy(localPath = null))
+
+        assertFalse(useCase(1L))
+    }
+
+    private fun versionRow(id: Long, file: File) = GameFileEntity(
+        id = id, gameId = 1L, rommFileId = id, fileName = file.name, filePath = "p",
+        category = "game", fileSize = 1L, localPath = file.absolutePath, isLaunchTarget = true
+    )
 
     private fun rom(relative: String): File =
         File(platformFolder, relative).apply {

@@ -17,6 +17,7 @@ import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.local.entity.StateOwnershipEntity
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncType
+import com.nendo.argosy.data.model.FileOrigin
 import com.nendo.argosy.data.model.GameSource
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -76,6 +77,49 @@ class SaveVersionDaoSqlTest {
         val stored = db.gameDao().getById(GAME)!!
         assertEquals("synced" to 61L, stored.title to stored.mainRomFileId)
         assertEquals(listOf(61L), longs("SELECT romFileId FROM save_cache WHERE id = $cacheId"))
+    }
+
+    private suspend fun insertVersion(name: String, rommFileId: Long?, localPath: String?): Long = db.gameFileDao().insert(
+        GameFileEntity(
+            gameId = OTHER, rommFileId = rommFileId, romId = 700L + OTHER, fileName = name, filePath = "roms",
+            category = "game", fileSize = 1L, localPath = localPath, isLaunchTarget = true
+        )
+    )
+
+    private suspend fun mainFileAfterMovingTo(path: String?): Long {
+        db.gameDao().updateLocalPath(OTHER, path, GameSource.ROMM_SYNCED, FileOrigin.ADOPTED)
+        return dao.mainFileOf(OTHER)!!
+    }
+
+    @Test
+    fun another_version_found_at_the_game_s_path_becomes_the_main_file_with_its_own_records() = runBlocking {
+        insertVersion("Lunar (France).gba", 90L, "/roms/Lunar/Lunar (France).gba")
+        insertVersion("Lunar (USA).gba", 91L, null)
+        val french = cacheSave(OTHER, romFileId = 90L)
+        val american = cacheSave(OTHER, romFileId = 91L)
+
+        assertEquals(91L, mainFileAfterMovingTo("/roms/Lunar/Lunar (USA).gba"))
+
+        assertEquals(listOf(90L, 91L), longs("SELECT romFileId FROM save_cache WHERE id IN ($french, $american) ORDER BY id"))
+        assertEquals(american, db.saveCacheDao().getMostRecentNonRollback(OTHER, 0L, OWNER)?.id)
+    }
+
+    @Test
+    fun a_version_romm_does_not_have_becomes_the_main_file_under_its_own_key() = runBlocking {
+        val row = insertVersion("Lunar (Hack).gba", null, "/roms/Lunar/Lunar (Hack).gba")
+
+        assertEquals(-row, mainFileAfterMovingTo("/roms/Lunar/Lunar (Hack).gba"))
+    }
+
+    @Test
+    fun a_moved_an_unknown_and_a_cleared_path_keep_the_main_file() = runBlocking {
+        insertVersion("other.gba", 90L, "/roms/other.gba")
+        insertVersion("twice.gba", 91L, null)
+        insertVersion("twice.gba", 92L, null)
+
+        listOf("/moved/other.gba", "/roms/brother.gba", "/roms/twice.gba", "/roms/set.m3u", null).forEach {
+            assertEquals("$it", 90L, mainFileAfterMovingTo(it))
+        }
     }
 
     private fun sync(romFileId: Long, channel: String? = "autosave", hash: String = "a", id: Long = 0) = SaveSyncEntity(

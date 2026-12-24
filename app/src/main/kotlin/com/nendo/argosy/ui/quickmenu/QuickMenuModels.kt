@@ -494,7 +494,7 @@ fun busiestWeekOf(weeks: List<Long>): Int? {
 
 enum class SaveSyncState { SYNCED, PENDING, LOCAL_ONLY }
 
-data class SaveStatusUi(val savedAt: Instant, val state: SaveSyncState)
+data class SaveStatusUi(val savedAt: Instant, val state: SaveSyncState, val versionName: String? = null)
 
 data class QuickMenuPreviewExtras(
     val gameId: Long,

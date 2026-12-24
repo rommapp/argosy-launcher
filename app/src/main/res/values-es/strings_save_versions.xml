@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_versions_row_label">Versión</string>
+    <string name="save_versions_picker_title">Versión</string>
+    <string name="save_versions_picker_subtitle">Jugar inicia la versión elegida aquí</string>
+
+    <string name="save_versions_load_not_matched">Ningún archivo de RomM coincide con esta versión</string>
+    <string name="save_versions_timeline_not_matched">Ningún archivo de RomM coincide con esta versión</string>
+    <string name="save_versions_notice_not_matched">Ningún archivo de RomM coincide con esta versión</string>
+    <string name="save_versions_sync_not_matched">Sin sincronizar, ningún archivo de RomM coincide con este juego</string>
+    <string name="save_versions_sync_unreachable">Servidor inaccesible</string>
+    <string name="save_versions_session_not_matched">Ningún archivo de RomM coincide con este juego</string>
+    <string name="save_versions_session_unreachable">Servidor inaccesible</string>
+
+    <string name="save_versions_channel_active_save">Partida activa</string>
+    <plurals name="save_versions_channel_save_count">
+        <item quantity="one">%1$d partida guardada</item>
+        <item quantity="many">%1$d partidas guardadas</item>
+        <item quantity="other">%1$d partidas guardadas</item>
+    </plurals>
+
+    <plurals name="save_versions_past_saves_count">
+        <item quantity="one">%1$d partida guardada</item>
+        <item quantity="many">%1$d partidas guardadas</item>
+        <item quantity="other">%1$d partidas guardadas</item>
+    </plurals>
+    <string name="save_versions_past_saves_active_save">Partida activa</string>
+    <string name="save_versions_past_saves_forked_from">Bifurcado de %1$s</string>
+
+    <string name="save_versions_panel_latest">La más reciente, %1$s</string>
+    <string name="save_versions_panel_latest_active">La más reciente, %1$s · partida activa</string>
+    <string name="save_versions_panel_this_is_latest">Esta partida es la más reciente</string>
+    <plurals name="save_versions_panel_this_behind">
+        <item quantity="one">Esta partida, %1$d por detrás de la más reciente</item>
+        <item quantity="many">Esta partida, %1$d por detrás de la más reciente</item>
+        <item quantity="other">Esta partida, %1$d por detrás de la más reciente</item>
+    </plurals>
+    <string name="save_versions_panel_continues_from">Continúa desde %1$s</string>
+    <string name="save_versions_panel_forked_from">Bifurcado de %1$s, %2$s</string>
+    <plurals name="save_versions_panel_states">
+        <item quantity="one">Incluye %1$d estado guardado</item>
+        <item quantity="many">Incluye %1$d estados guardados</item>
+        <item quantity="other">Incluye %1$d estados guardados</item>
+    </plurals>
+    <string name="save_versions_panel_make_snapshot">Crear instantánea</string>
+    <string name="save_versions_panel_active_save">Partida activa</string>
+    <string name="save_versions_panel_apply_save">Aplicar partida</string>
+
+    <string name="save_versions_options_group_save">Esta partida</string>
+    <string name="save_versions_options_group_channel">Canal</string>
+    <string name="save_versions_options_new_channel">Nuevo canal</string>
+    <string name="save_versions_options_copy">Copiar a…</string>
+    <string name="save_versions_options_pin">Fijar</string>
+    <string name="save_versions_options_unpin">Desfijar</string>
+</resources>

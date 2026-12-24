@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save_versions_row_label">वर्शन</string>
+    <string name="save_versions_picker_title">वर्शन</string>
+    <string name="save_versions_picker_subtitle">खेलने पर यहाँ चुना गया वर्शन शुरू होता है</string>
+
+    <string name="save_versions_load_not_matched">RomM पर इस वर्शन से मेल खाती कोई फ़ाइल नहीं है</string>
+    <string name="save_versions_timeline_not_matched">RomM पर इस वर्शन से मेल खाती कोई फ़ाइल नहीं है</string>
+    <string name="save_versions_notice_not_matched">RomM पर इस वर्शन से मेल खाती कोई फ़ाइल नहीं है</string>
+    <string name="save_versions_sync_not_matched">सिंक नहीं हुआ, RomM पर इस गेम से मेल खाती कोई फ़ाइल नहीं है</string>
+    <string name="save_versions_sync_unreachable">सर्वर से संपर्क नहीं हो सका</string>
+    <string name="save_versions_session_not_matched">RomM पर इस गेम से मेल खाती कोई फ़ाइल नहीं है</string>
+    <string name="save_versions_session_unreachable">सर्वर से संपर्क नहीं हो सका</string>
+
+    <string name="save_versions_channel_active_save">सक्रिय सेव</string>
+    <plurals name="save_versions_channel_save_count">
+        <item quantity="one">%1$d सेव</item>
+        <item quantity="other">%1$d सेव</item>
+    </plurals>
+
+    <plurals name="save_versions_past_saves_count">
+        <item quantity="one">%1$d सेव</item>
+        <item quantity="other">%1$d सेव</item>
+    </plurals>
+    <string name="save_versions_past_saves_active_save">सक्रिय सेव</string>
+    <string name="save_versions_past_saves_forked_from">%1$s से फ़ोर्क किया गया</string>
+
+    <string name="save_versions_panel_latest">सबसे नई, %1$s</string>
+    <string name="save_versions_panel_latest_active">सबसे नई, %1$s · सक्रिय सेव</string>
+    <string name="save_versions_panel_this_is_latest">यह सेव सबसे नई है</string>
+    <plurals name="save_versions_panel_this_behind">
+        <item quantity="one">यह सेव, सबसे नई से %1$d सेव पीछे</item>
+        <item quantity="other">यह सेव, सबसे नई से %1$d सेव पीछे</item>
+    </plurals>
+    <string name="save_versions_panel_continues_from">%1$s से आगे</string>
+    <string name="save_versions_panel_forked_from">%1$s से फ़ोर्क किया गया, %2$s</string>
+    <plurals name="save_versions_panel_states">
+        <item quantity="one">इसके साथ %1$d स्टेट है</item>
+        <item quantity="other">इसके साथ %1$d स्टेट हैं</item>
+    </plurals>
+    <string name="save_versions_panel_make_snapshot">स्नैपशॉट बनाएं</string>
+    <string name="save_versions_panel_active_save">सक्रिय सेव</string>
+    <string name="save_versions_panel_apply_save">सेव लागू करें</string>
+
+    <string name="save_versions_options_group_save">यह सेव</string>
+    <string name="save_versions_options_group_channel">चैनल</string>
+    <string name="save_versions_options_new_channel">नया चैनल</string>
+    <string name="save_versions_options_copy">यहाँ कॉपी करें…</string>
+    <string name="save_versions_options_pin">पिन करें</string>
+    <string name="save_versions_options_unpin">अनपिन करें</string>
+</resources>

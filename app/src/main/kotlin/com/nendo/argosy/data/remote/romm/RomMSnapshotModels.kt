@@ -19,8 +19,11 @@ data class RomMSnapshot(
     @Json(name = "channel") val channel: RomMSnapshotChannel? = null,
     @Json(name = "save") val save: RomMSnapshotSave? = null,
     @Json(name = "states") val states: Map<String, Map<String, RomMSnapshotState>> = emptyMap(),
-    @Json(name = "thumbnail") val thumbnail: RomMScreenshotRef? = null
+    @Json(name = "thumbnail") val thumbnail: RomMScreenshotRef? = null,
+    @Json(name = "channel_id") val channelId: String? = null
 ) {
+    val ownChannelId: String? get() = channelId ?: channel?.id
+
     val isBranch: Boolean get() = kind == KIND_BRANCH
 
     val isArchival: Boolean get() = kind == KIND_ARCHIVAL
@@ -80,7 +83,8 @@ data class RomMSnapshotSave(
     @Json(name = "file_name") val fileName: String? = null,
     @Json(name = "file_size_bytes") val fileSizeBytes: Long? = null,
     @Json(name = "download_path") val downloadPath: String? = null,
-    @Json(name = "screenshot") val screenshot: RomMScreenshotRef? = null
+    @Json(name = "screenshot") val screenshot: RomMScreenshotRef? = null,
+    @Json(name = "core") val core: String? = null
 )
 
 @JsonClass(generateAdapter = true)

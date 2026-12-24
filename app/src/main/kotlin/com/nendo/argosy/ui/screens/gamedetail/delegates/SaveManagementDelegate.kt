@@ -11,8 +11,11 @@ import com.nendo.argosy.data.repository.ForceSyncResult
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.repository.ActiveVersionRepository
+import com.nendo.argosy.data.repository.SaveSyncFailure
 import com.nendo.argosy.data.repository.SaveSyncRepository
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.ui.common.savechannel.SaveChannelDelegate
 import com.nendo.argosy.ui.common.savechannel.SaveTab
 import com.nendo.argosy.core.notification.NotificationManager
@@ -25,12 +28,16 @@ import com.nendo.argosy.ui.screens.gamedetail.components.SaveSyncStatus
 import com.nendo.argosy.ui.screens.gamedetail.components.mapSaveSyncStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SaveManagementDelegate @Inject constructor(
     @ApplicationContext private val context: Context,
     private val gameRepository: GameRepository,
@@ -46,22 +53,38 @@ class SaveManagementDelegate @Inject constructor(
     private val notificationManager: NotificationManager,
     private val retroArchPathResolver: com.nendo.argosy.data.emulator.RetroArchPathResolver,
     private val coreVersionExtractor: com.nendo.argosy.data.emulator.CoreVersionExtractor,
+    private val activeVersions: ActiveVersionRepository,
+    private val versionNames: VersionNames,
     val saveChannelDelegate: SaveChannelDelegate
 ) {
+    data class ActiveSaveMark(val channelName: String?, val timestamp: Long?)
+
+    suspend fun activeVersionOf(gameId: Long): SaveVersion = activeVersions.of(gameId)
 
     /**
-     * The status of [gameId]'s active save, read again each time one of its sync records changes.
-     * Nothing while the game has no sync record.
+     * The channel and time of the active version's active save, following the version too.
+     */
+    fun observeActiveSave(gameId: Long): Flow<ActiveSaveMark> = activeVersions.observe(gameId).flatMapLatest { version ->
+        activeSaveRepository.observeActiveRow(version).map { row ->
+            ActiveSaveMark(activeSaveRepository.getActiveChannel(version), row?.cachedAt?.toEpochMilli())
+        }
+    }
+
+    /**
+     * The status of the active version's active save, read again each time one of its sync records
+     * or the version changes. Nothing at first while the version has no sync record.
      */
     suspend fun observeSaveStatusInfo(gameId: Long, emulatorId: String): Flow<SaveStatusInfo?> =
-        saveSyncRepository.observeSaveRowsForGame(SaveVersionKeys.mainOf(gameId)).filter { it.isNotEmpty() }.map {
-            loadSaveStatusInfo(
-                gameId = gameId,
-                emulatorId = emulatorId,
-                activeChannel = activeSaveRepository.getActiveChannel(SaveVersionKeys.mainOf(gameId)),
-                activeSaveTimestamp = activeSaveRepository.getActiveRow(SaveVersionKeys.mainOf(gameId))?.cachedAt?.toEpochMilli(),
-                includeServer = false
-            )
+        activeVersions.observe(gameId).withIndex().flatMapLatest { (index, version) ->
+            saveSyncRepository.observeSaveRowsForGame(version).filter { index > 0 || it.isNotEmpty() }.map {
+                statusOf(
+                    version = version,
+                    emulatorId = emulatorId,
+                    activeChannel = activeSaveRepository.getActiveChannel(version),
+                    activeSaveTimestamp = activeSaveRepository.getActiveRow(version)?.cachedAt?.toEpochMilli(),
+                    includeServer = false
+                )
+            }
         }
 
     suspend fun loadSaveStatusInfo(
@@ -70,8 +93,16 @@ class SaveManagementDelegate @Inject constructor(
         activeChannel: String?,
         activeSaveTimestamp: Long?,
         includeServer: Boolean
-    ): SaveStatusInfo? {
-        val version = SaveVersionKeys.mainOf(gameId)
+    ): SaveStatusInfo? = statusOf(activeVersions.of(gameId), emulatorId, activeChannel, activeSaveTimestamp, includeServer)
+
+    private suspend fun statusOf(
+        version: SaveVersion,
+        emulatorId: String,
+        activeChannel: String?,
+        activeSaveTimestamp: Long?,
+        includeServer: Boolean
+    ): SaveStatusInfo {
+        val versionName = versionNames.nameOf(version)
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val namedChannel = com.nendo.argosy.data.repository.SaveSyncApiClient
             .namedChannelOrNull(activeChannel)
@@ -122,7 +153,8 @@ class SaveManagementDelegate @Inject constructor(
                 status = mapSaveSyncStatus(syncEntity.syncStatus),
                 channelName = activeChannel,
                 activeSaveTimestamp = effectiveTimestamp,
-                lastSyncTime = lastSyncTime
+                lastSyncTime = lastSyncTime,
+                versionName = versionName
             )
         } else {
             SaveStatusInfo(
@@ -133,7 +165,8 @@ class SaveManagementDelegate @Inject constructor(
                 },
                 channelName = activeChannel,
                 activeSaveTimestamp = effectiveTimestamp,
-                lastSyncTime = lastSyncTime
+                lastSyncTime = lastSyncTime,
+                versionName = versionName
             )
         }
     }
@@ -268,7 +301,7 @@ class SaveManagementDelegate @Inject constructor(
                     )
                     return@launch
                 }
-                val version = SaveVersionKeys.mainOf(gameId)
+                val version = activeVersions.of(gameId)
                 when (val result = saveSyncRepository.forceSyncChannel(version, emulatorId, channelName)) {
                     ForceSyncResult.AlreadyInSync -> notificationManager.showSuccess(
                         NotificationText.Res(R.string.gamedetail_notice_saves_up_to_date)
@@ -288,7 +321,13 @@ class SaveManagementDelegate @Inject constructor(
                     ForceSyncResult.SkippedByUser -> notificationManager.showSuccess(
                         NotificationText.Res(R.string.gamedetail_notice_sync_skipped)
                     )
-                    is ForceSyncResult.Error -> notificationManager.showError(NotificationText.Raw(result.message))
+                    is ForceSyncResult.Error -> notificationManager.showError(
+                        when (result.reason) {
+                            SaveSyncFailure.NO_MATCHING_FILE -> NotificationText.Res(R.string.save_versions_sync_not_matched)
+                            SaveSyncFailure.SERVER_UNREACHABLE -> NotificationText.Res(R.string.save_versions_sync_unreachable)
+                            null -> NotificationText.Raw(result.message)
+                        }
+                    )
                 }
             } finally {
                 onLoadingChange(false)

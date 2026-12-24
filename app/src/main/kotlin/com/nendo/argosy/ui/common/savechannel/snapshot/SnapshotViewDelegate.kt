@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.common.savechannel.snapshot
 
 import com.nendo.argosy.R
+import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannels
 import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
@@ -25,7 +26,8 @@ class SnapshotViewDelegate @Inject constructor(
 
     suspend fun isAvailable(version: SaveVersion): Boolean = runner.isAvailable(version)
 
-    fun start(scope: CoroutineScope, showsTimeline: Boolean = false) = runner.start(scope, showsTimeline)
+    fun start(scope: CoroutineScope, showsTimeline: Boolean = false, versionName: String? = null) =
+        runner.start(scope, showsTimeline, versionName)
 
     fun clear() = runner.clear()
 
@@ -35,8 +37,22 @@ class SnapshotViewDelegate @Inject constructor(
             state.confirm != null -> Unit
             state.labelEntry != null -> updateLabelFocus { it.copy(row = if (delta < 0) TextEntryRow.FIELD else TextEntryRow.BUTTONS) }
             state.hasOverlay -> holder.updateSnapshot { SnapshotFocus.moveOverlay(it, delta) }
-            else -> holder.updateSnapshot { SnapshotFocus.moveVertical(it, delta) }
+            else -> moveFocus { SnapshotFocus.moveVertical(it, delta) }
         }
+    }
+
+    private fun moveFocus(transform: (SnapshotViewState) -> SnapshotViewState) {
+        holder.updateSnapshot(transform)
+        runner.onFocusMoved()
+    }
+
+    /**
+     * Fetches the next older saves of the open list when the cursor is near its end, or at once
+     * when [isAtEnd] says a finger scrolled there.
+     */
+    fun loadOlderPastSaves(scope: CoroutineScope, isAtEnd: Boolean = false) {
+        val open = snapshot?.pastSaves?.takeIf { it.canLoadOlder } ?: return
+        if (isAtEnd || open.focusIndex >= open.cards.size - LOAD_AHEAD) runner.loadOlderPastSaves(scope)
     }
 
     fun moveHorizontal(delta: Int) {
@@ -63,9 +79,35 @@ class SnapshotViewDelegate @Inject constructor(
             }
             state.copyPicker != null -> confirmCopyTarget(scope, onSaveStatusChanged)
             state.channelMenu != null -> runChannelAction(scope, onSaveStatusChanged)
+            state.pastSaves != null -> confirmPastSave(scope, state.pastSaves)
             state.detail != null -> runDetailAction(scope, onSaveStatusChanged)
+            state.stop == SnapshotStop.PanelButton -> runPanelButton(scope, state, onSaveStatusChanged)
             else -> confirmStop(scope, state)
         }
+    }
+
+    private fun confirmPastSave(scope: CoroutineScope, open: SnapshotPastSavesUi) {
+        val fork = open.fork?.takeIf { open.isForkFocused }
+        val card = open.focusedCard
+        when {
+            fork != null -> runner.openPastSaves(scope, fork.channelId, fork.card.key)
+            card != null -> moveFocus { SnapshotFocus.pick(it, open.channelId, card) }
+        }
+    }
+
+    private fun runPanelButton(scope: CoroutineScope, state: SnapshotViewState, onSaveStatusChanged: (SaveStatusEvent) -> Unit) {
+        val panel = state.panel ?: return
+        val card = panel.card
+        when {
+            card.isActive -> Unit
+            card.snapshotId != null -> runner.useOnDevice(scope, panel.channelId, onSaveStatusChanged, card.snapshotId)
+            else -> makeSnapshot(scope, panel.channelId, card)
+        }
+    }
+
+    private fun makeSnapshot(scope: CoroutineScope, channelId: String, card: SnapshotCardUi) {
+        val channel = runner.entryOf(channelId)?.channel?.takeIf { it.isOwn } ?: return
+        runner.push(scope, SnapshotPush.MakeSnapshot(channel, SnapshotSaveSource.ServerSave(card.saveId ?: return)))
     }
 
     /**
@@ -79,8 +121,9 @@ class SnapshotViewDelegate @Inject constructor(
             state.labelEntry != null -> holder.updateSnapshot { it.copy(labelEntry = null) }
             state.copyPicker != null -> holder.updateSnapshot { it.copy(copyPicker = null) }
             state.channelMenu != null -> holder.updateSnapshot { it.copy(channelMenu = null) }
+            state.pastSaves != null -> holder.updateSnapshot { it.copy(pastSaves = null) }
             state.detail != null -> holder.updateSnapshot { it.copy(detail = null) }
-            state.stop == SnapshotStop.Cards -> holder.updateSnapshot(SnapshotFocus::collapse)
+            state.stop == SnapshotStop.PanelButton -> holder.updateSnapshot(SnapshotFocus::leavePanel)
             else -> return false
         }
         return true
@@ -88,21 +131,38 @@ class SnapshotViewDelegate @Inject constructor(
 
     val mapper: SnapshotUiMapper get() = runner.mapper
 
-    fun openChannelActions() {
+    /**
+     * Opens the options of the focused channel and of the save the panel shows for it.
+     */
+    fun openOptions() {
         val state = snapshot ?: return
         if (state.hasOverlay) return
-        state.focusedTile?.let(::openChannelMenu)
+        val tile = state.focusedTile ?: return
+        openChannelMenu(tile, state.panel?.takeIf { it.channelId == tile.channelId }?.card, canUse = !tile.hasSnapshot)
     }
 
     fun openChannelActions(channelId: String) {
         val state = snapshot ?: return
         if (state.hasOverlay) return
-        state.tile(channelId)?.let(::openChannelMenu)
+        state.tile(channelId)?.let { openChannelMenu(it, card = null, canUse = true) }
     }
 
-    private fun openChannelMenu(tile: SnapshotTileUi) {
+    private fun saveActions(channelId: String, card: SnapshotCardUi): List<SnapshotChannelAction> {
+        val channel = runner.entryOf(channelId)?.channel ?: return emptyList()
+        if (card.isOlderClient) return emptyList()
+        return buildList {
+            if (runner.romFileIdFor(channel) != null) add(SnapshotChannelAction.FORK_SAVE)
+            if (runner.copyTargets(channel).isNotEmpty()) add(SnapshotChannelAction.COPY_SAVE)
+            if (channel.isOwn || channel.isPublic) {
+                add(if (card.isPinned) SnapshotChannelAction.UNPIN_SAVE else SnapshotChannelAction.PIN_SAVE)
+            }
+        }
+    }
+
+    private fun openChannelMenu(tile: SnapshotTileUi, card: SnapshotCardUi?, canUse: Boolean) {
         val actions = buildList {
-            if (!tile.isDeviceChannel) add(SnapshotChannelAction.USE_ON_DEVICE)
+            card?.let { addAll(saveActions(tile.channelId, it)) }
+            if (canUse && !tile.isDeviceChannel) add(SnapshotChannelAction.USE_ON_DEVICE)
             if (tile.isOwn) {
                 if (!SnapshotChannels.isDefaultLabel(tile.label)) add(SnapshotChannelAction.RENAME)
                 add(if (tile.isShared) SnapshotChannelAction.STOP_SHARING else SnapshotChannelAction.SHARE)
@@ -110,7 +170,7 @@ class SnapshotViewDelegate @Inject constructor(
             }
         }
         if (actions.isEmpty()) return
-        holder.updateSnapshot { it.copy(channelMenu = SnapshotChannelMenuUi(tile.channelId, tile.label, actions)) }
+        holder.updateSnapshot { it.copy(channelMenu = SnapshotChannelMenuUi(tile.channelId, tile.label, actions, card)) }
     }
 
     /**
@@ -126,18 +186,12 @@ class SnapshotViewDelegate @Inject constructor(
                 channelMenu = null,
                 copyPicker = null,
                 labelEntry = null,
-                confirm = null
+                confirm = null,
+                pastSaves = null
             )
-            val mineIndex = closed.mine.indexOfFirst { it.channelId == channelId }
-            val communityIndex = closed.community.indexOfFirst { it.channelId == channelId }
-            if (mineIndex < 0 && communityIndex < 0) return@updateSnapshot closed
-            if (closed.expanded?.channelId == channelId && closed.stop == SnapshotStop.Cards) {
-                return@updateSnapshot closed
-            }
-            val collapsed = SnapshotFocus.collapse(closed)
-            if (mineIndex >= 0) collapsed.copy(stop = SnapshotStop.MineTiles, mineIndex = mineIndex)
-            else collapsed.copy(stop = SnapshotStop.CommunityTiles, communityIndex = communityIndex)
+            if (channelId == null) closed else SnapshotFocus.focusChannel(closed, channelId)
         }
+        runner.refreshPanel()
     }
 
     fun tapNewChannel() {
@@ -154,27 +208,28 @@ class SnapshotViewDelegate @Inject constructor(
             confirmStop(scope, state)
             return
         }
-        holder.updateSnapshot {
-            if (isMine) it.copy(stop = stop, mineIndex = index) else it.copy(stop = stop, communityIndex = index)
-        }
+        moveFocus { SnapshotFocus.focusRow(it, stop, index) }
     }
 
     fun longPressTile(isMine: Boolean, index: Int) {
         val stop = if (isMine) SnapshotStop.MineTiles else SnapshotStop.CommunityTiles
-        holder.updateSnapshot {
-            if (isMine) it.copy(stop = stop, mineIndex = index) else it.copy(stop = stop, communityIndex = index)
-        }
-        openChannelActions()
+        moveFocus { SnapshotFocus.focusRow(it, stop, index) }
+        openOptions()
     }
 
-    fun tapCard(scope: CoroutineScope, index: Int) {
+    fun tapPanelButton(scope: CoroutineScope, onSaveStatusChanged: (SaveStatusEvent) -> Unit) {
         val state = snapshot ?: return
-        val expanded = state.expanded ?: return
-        if (state.isStopFocused(SnapshotStop.Cards) && expanded.focusIndex == index) {
-            confirmStop(scope, state)
-            return
-        }
-        holder.updateSnapshot { it.copy(stop = SnapshotStop.Cards, expanded = expanded.copy(focusIndex = index)) }
+        if (state.hasOverlay || state.isBusy) return
+        val focused = if (state.stop == SnapshotStop.PanelButton) state else SnapshotFocus.enterPanel(state)
+        holder.updateSnapshot { focused }
+        runPanelButton(scope, focused, onSaveStatusChanged)
+    }
+
+    fun tapPastSave(scope: CoroutineScope, index: Int) {
+        val state = snapshot ?: return
+        val open = state.pastSaves?.copy(focusIndex = index) ?: return
+        holder.updateSnapshot { it.copy(pastSaves = it.pastSaves?.copy(focusIndex = index)) }
+        confirmPastSave(scope, open)
     }
 
     fun tapBackup(index: Int) {
@@ -259,37 +314,19 @@ class SnapshotViewDelegate @Inject constructor(
     }
 
     private fun focusStop(stop: SnapshotStop) {
-        holder.updateSnapshot { if (it.hasOverlay) it else it.copy(stop = stop) }
+        if (snapshot?.hasOverlay != false) return
+        moveFocus { SnapshotFocus.focusRow(it, stop) }
     }
 
     private fun confirmStop(scope: CoroutineScope, state: SnapshotViewState) {
         when (val stop = state.stop) {
-            SnapshotStop.Timeline -> Unit
+            SnapshotStop.Version, SnapshotStop.Timeline, SnapshotStop.PanelButton -> Unit
             SnapshotStop.NewChannel -> openLabelEntry()
-            SnapshotStop.MineTiles, SnapshotStop.CommunityTiles -> state.focusedTile?.let {
-                toggleExpanded(scope, it, isMine = stop == SnapshotStop.MineTiles)
-            }
-            SnapshotStop.Cards -> {
-                val expanded = state.expanded ?: return
-                if (expanded.isLoadMoreFocused) {
-                    if (!expanded.isLoadingMore) runner.loadHistory(scope, expanded.channelId, more = true)
-                } else {
-                    expanded.focusedCard?.let { openDetail(expanded.channelId, it) }
-                }
+            SnapshotStop.MineTiles, SnapshotStop.CommunityTiles -> state.focusedTile?.let { tile ->
+                runner.openPastSaves(scope, tile.channelId, state.picked?.cardKey)
             }
             is SnapshotStop.Backup -> openBackupCopy(stop.index)
         }
-    }
-
-    private fun toggleExpanded(scope: CoroutineScope, tile: SnapshotTileUi, isMine: Boolean) {
-        if (snapshot?.expanded?.channelId == tile.channelId) {
-            holder.updateSnapshot(SnapshotFocus::collapse)
-            return
-        }
-        holder.updateSnapshot {
-            it.copy(expanded = SnapshotExpandedUi(channelId = tile.channelId, isMine = isMine), stop = SnapshotStop.Cards)
-        }
-        runner.loadHistory(scope, tile.channelId, more = false)
     }
 
     fun openDetail(channelId: String, card: SnapshotCardUi) {
@@ -304,7 +341,7 @@ class SnapshotViewDelegate @Inject constructor(
             listOfNotNull(SnapshotDetailAction.MAKE_SNAPSHOT.takeIf { channel.isOwn })
         } else {
             buildList {
-                if (card.snapshotId != null) add(SnapshotDetailAction.ACTIVATE)
+                if (card.snapshotId != null && !card.isActive) add(SnapshotDetailAction.ACTIVATE)
                 if (runner.romFileIdFor(channel) != null) add(SnapshotDetailAction.FORK)
                 if (runner.copyTargets(channel).isNotEmpty()) add(SnapshotDetailAction.COPY_OVER)
                 if (canWrite) add(if (card.isPinned) SnapshotDetailAction.UNPIN else SnapshotDetailAction.PIN)
@@ -331,30 +368,33 @@ class SnapshotViewDelegate @Inject constructor(
         when (detail.focusedAction ?: return) {
             SnapshotDetailAction.ACTIVATE ->
                 runner.useOnDevice(scope, detail.channelId, onSaveStatusChanged, snapshotId)
-            SnapshotDetailAction.FORK -> holder.updateSnapshot {
-                it.copy(
-                    labelEntry = SnapshotLabelEntryUi(
-                        mode = SnapshotLabelMode.FORK,
-                        snapshotId = snapshotId,
-                        romFileId = runner.romFileIdFor(channel)
-                    )
-                )
-            }
-            SnapshotDetailAction.COPY_OVER -> holder.updateSnapshot {
-                it.copy(
-                    copyPicker = SnapshotCopyPickerUi(
-                        source = SnapshotCopySource.Snapshot(snapshotId ?: return@updateSnapshot it),
-                        targets = runner.copyTargets(channel).map { target -> SnapshotPickTargetUi(target.id, target.label) }
-                    )
-                )
-            }
+            SnapshotDetailAction.FORK -> openFork(channel, snapshotId ?: return)
+            SnapshotDetailAction.COPY_OVER -> openCopy(channel, snapshotId ?: return)
             SnapshotDetailAction.PIN -> runner.setPinned(scope, detail.channelId, snapshotId ?: return, pinned = true)
             SnapshotDetailAction.UNPIN -> runner.setPinned(scope, detail.channelId, snapshotId ?: return, pinned = false)
             SnapshotDetailAction.SHARE -> runner.setPublic(scope, detail.channelId, snapshotId ?: return, public = true)
             SnapshotDetailAction.UNSHARE -> runner.setPublic(scope, detail.channelId, snapshotId ?: return, public = false)
-            SnapshotDetailAction.MAKE_SNAPSHOT ->
-                runner.push(scope, SnapshotPush.MakeSnapshot(channel, SnapshotSaveSource.ServerSave(detail.card.saveId ?: return)))
+            SnapshotDetailAction.MAKE_SNAPSHOT -> makeSnapshot(scope, detail.channelId, detail.card)
         }
+    }
+
+    private fun openFork(channel: RomMChannel, snapshotId: Long) = holder.updateSnapshot {
+        it.copy(
+            labelEntry = SnapshotLabelEntryUi(
+                mode = SnapshotLabelMode.FORK,
+                snapshotId = snapshotId,
+                romFileId = runner.romFileIdFor(channel)
+            )
+        )
+    }
+
+    private fun openCopy(channel: RomMChannel, snapshotId: Long) = holder.updateSnapshot {
+        it.copy(
+            copyPicker = SnapshotCopyPickerUi(
+                source = SnapshotCopySource.Snapshot(snapshotId),
+                targets = runner.copyTargets(channel).map { target -> SnapshotPickTargetUi(target.id, target.label) }
+            )
+        )
     }
 
     private fun confirmCopyTarget(scope: CoroutineScope, onSaveStatusChanged: (SaveStatusEvent) -> Unit) {
@@ -386,7 +426,13 @@ class SnapshotViewDelegate @Inject constructor(
 
     private fun runChannelAction(scope: CoroutineScope, onSaveStatusChanged: (SaveStatusEvent) -> Unit) {
         val menu = snapshot?.channelMenu ?: return
+        val channel = runner.entryOf(menu.channelId)?.channel ?: return
+        val snapshotId = menu.card?.snapshotId
         when (menu.focusedAction ?: return) {
+            SnapshotChannelAction.FORK_SAVE -> openFork(channel, snapshotId ?: return)
+            SnapshotChannelAction.COPY_SAVE -> openCopy(channel, snapshotId ?: return)
+            SnapshotChannelAction.PIN_SAVE -> runner.setPinned(scope, menu.channelId, snapshotId ?: return, pinned = true)
+            SnapshotChannelAction.UNPIN_SAVE -> runner.setPinned(scope, menu.channelId, snapshotId ?: return, pinned = false)
             SnapshotChannelAction.USE_ON_DEVICE -> runner.useOnDevice(scope, menu.channelId, onSaveStatusChanged)
             SnapshotChannelAction.RENAME -> holder.updateSnapshot {
                 it.copy(
@@ -434,5 +480,9 @@ class SnapshotViewDelegate @Inject constructor(
         )
         if (picker.rowCount == 0) return
         holder.updateSnapshot { it.copy(copyPicker = picker) }
+    }
+
+    private companion object {
+        const val LOAD_AHEAD = 5
     }
 }

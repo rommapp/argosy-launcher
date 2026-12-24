@@ -1,10 +1,12 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.sync.SyncQueueManager
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
@@ -16,13 +18,31 @@ import java.time.Instant
 class SaveSyncEntityManagerMarkRestoredTest {
 
     private val saveSyncDao: SaveSyncDao = mockk(relaxed = true)
+    private val gameDao: GameDao = mockk(relaxed = true)
 
     private val manager = SaveSyncEntityManager(
         saveSyncDao = saveSyncDao,
         saveCacheDao = mockk(relaxed = true),
         syncQueueManager = SyncQueueManager(),
-        syncPreferencesRepository = mockk(relaxed = true)
+        syncPreferencesRepository = mockk(relaxed = true),
+        gameDao = gameDao
     )
+
+    @Test
+    fun `a fresh row belongs to the main file and a rewritten one keeps its file`() = runTest {
+        coEvery { gameDao.getById(7L) } returns mockk(relaxed = true) { every { mainRomFileId } returns 61L }
+        val written = mutableListOf<SaveSyncEntity>()
+        coEvery { saveSyncDao.upsert(capture(written)) } returns 1L
+
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns null
+        manager.createOrUpdateSyncEntity(7L, 100L, "mgba", "/saves/g.srm", null)
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any()) } returns
+            written.single().copy(id = 42L, romFileId = 55L)
+        manager.createOrUpdateSyncEntity(7L, 100L, "mgba", "/saves/g.srm", null)
+
+        assertEquals(listOf(61L, 55L), written.map { it.romFileId })
+        assertEquals(listOf(0L, 42L), written.map { it.id })
+    }
 
     @Test
     fun `markRestored creates a fresh SYNCED row when none exists`() = runTest {

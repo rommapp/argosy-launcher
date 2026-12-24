@@ -118,6 +118,7 @@ class ReconcileEffectApplier @Inject constructor(
             PendingConflictEntity(
                 id = existing?.id ?: 0L,
                 gameId = game.id,
+                romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(game),
                 rommSaveId = op.saveId,
                 fileName = op.fileName,
                 slot = op.slot,
@@ -162,6 +163,7 @@ class ReconcileEffectApplier @Inject constructor(
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
                 gameId = game.id,
+                romFileId = SaveVersionKeys.ofMainFile(game),
                 rommId = op.romId,
                 syncType = SyncType.SAVE_FILE,
                 priority = SyncPriority.SAVE_FILE,
@@ -208,6 +210,7 @@ class ReconcileEffectApplier @Inject constructor(
             SaveSyncEntity(
                 id = existing?.id ?: 0,
                 gameId = game.id,
+                romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(game),
                 rommId = op.romId,
                 emulatorId = emulatorId,
                 channelName = syncKey,

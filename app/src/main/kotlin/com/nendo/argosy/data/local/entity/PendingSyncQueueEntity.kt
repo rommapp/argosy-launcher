@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -41,7 +42,9 @@ data class PendingSyncQueueEntity(
     val updatedAt: Instant = Instant.now(),
     val sessionId: Long? = null,
     val ownerUserId: Long? = null,
-    val cacheId: Long? = null
+    val cacheId: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 )
 
 data class UnsentSyncTypeRow(

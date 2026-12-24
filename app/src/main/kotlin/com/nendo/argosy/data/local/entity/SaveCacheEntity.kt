@@ -69,7 +69,9 @@ data class SaveCacheEntity(
      * format was recorded, or a server download whose format the server did not report; a push
      * treats null as native.
      */
-    val saveFormat: String? = null
+    val saveFormat: String? = null,
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 ) {
     companion object {
         const val FORMAT_NEUTRAL = "neutral"

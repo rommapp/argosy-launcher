@@ -10,9 +10,11 @@ fun SaveSyncResult.Conflict.toPendingConflict(
     slot: String?,
     emulatorId: String?,
     localUpdatedAt: Instant?,
-    ownerUserId: Long
+    ownerUserId: Long,
+    romFileId: Long
 ): PendingConflictEntity = PendingConflictEntity(
     gameId = gameId,
+    romFileId = romFileId,
     rommSaveId = serverSaveId,
     fileName = fileName,
     slot = slot,

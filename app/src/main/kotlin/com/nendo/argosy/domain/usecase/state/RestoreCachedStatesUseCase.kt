@@ -19,6 +19,7 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.LiveStateOwners
+import com.nendo.argosy.data.sync.LiveStateSlot
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import java.io.File
@@ -233,10 +234,13 @@ class RestoreCachedStatesUseCase @Inject constructor(
             statePath = placement.target.absolutePath,
             emulatorId = run.emulatorId,
             contentHash = stateCacheManager.calculateLiveStateHash(placement.target.absolutePath),
-            gameId = run.game.id,
-            slotNumber = state.slotNumber,
-            channelName = state.channelName,
-            coreId = state.writerCore ?: run.core,
+            slot = LiveStateSlot(
+                gameId = run.game.id,
+                romFileId = state.romFileId,
+                slotNumber = state.slotNumber,
+                channelName = state.channelName,
+                coreId = state.writerCore ?: run.core
+            ),
             ownerUserIdOverride = state.ownerUserId
         )
         Log.d(TAG, "Restored state slot ${state.slotNumber} to ${placement.target.absolutePath}")

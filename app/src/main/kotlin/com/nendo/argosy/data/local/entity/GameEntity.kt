@@ -172,7 +172,12 @@ data class GameEntity(
      */
     @ColumnInfo(defaultValue = "0")
     val playableInPeanuts: Boolean = false,
-    val metadataState: LocalMetadataState? = null
+    val metadataState: LocalMetadataState? = null,
+    /**
+     * The RomM file ID of the file at [localPath], or 0 while it is not known.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val mainRomFileId: Long = 0
 ) {
     val effectiveRaId: Long? get() = if (raIdVerified) verifiedRaId else (verifiedRaId ?: raId)
 
@@ -315,6 +320,11 @@ const val SERVER_BACKED_SQL = "rommId IS NOT NULL"
 const val SERVER_BACKED_GAME_IDS_SQL = "SELECT id FROM games WHERE $SERVER_BACKED_SQL"
 
 const val LOCAL_GAME_IDS_SQL = "SELECT id FROM games WHERE NOT ($SERVER_BACKED_SQL)"
+
+/**
+ * [GameEntity.mainRomFileId] of the game a query names `:gameId`, or 0 when that game is gone.
+ */
+const val MAIN_ROM_FILE_ID_SQL = "IFNULL((SELECT mainRomFileId FROM games WHERE id = :gameId), 0)"
 
 fun isServerRemovedRomm(source: GameSource, rommId: Long?): Boolean =
     (source == GameSource.ROMM_REMOTE || source == GameSource.ROMM_SYNCED) &&

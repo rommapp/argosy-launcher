@@ -4,8 +4,10 @@ import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.music.MusicDirectoryManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.coVerifyOrder
 import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
@@ -26,6 +28,7 @@ class RomMGameFileSyncTest {
 
     private val gameFileDao = mockk<GameFileDao>(relaxed = true)
     private val musicDirectoryManager = mockk<MusicDirectoryManager>(relaxed = true)
+    private val saveVersionKeys = mockk<SaveVersionKeys>(relaxed = true)
     private lateinit var sync: RomMGameFileSync
 
     @Before
@@ -33,7 +36,17 @@ class RomMGameFileSyncTest {
         coEvery { gameFileDao.getByRommFileId(any()) } returns null
         coEvery { musicDirectoryManager.targetFileFor(any(), any(), any(), any(), any()) } returns
             File("/does/not/exist.mp3")
-        sync = RomMGameFileSync(gameFileDao, musicDirectoryManager)
+        sync = RomMGameFileSync(gameFileDao, musicDirectoryManager, saveVersionKeys)
+    }
+
+    @Test
+    fun `the main file is looked up once the rows are written`() = runTest {
+        sync.sync(1L, rom(listOf(file(1, "Super Mario Odyssey.nsp", "game"))), "switch", fileListIsAuthoritative = true)
+
+        coVerifyOrder {
+            gameFileDao.insertAll(any())
+            saveVersionKeys.recordMainFileFromRows(1L)
+        }
     }
 
     private fun file(id: Long, name: String, category: String, track: Int? = null) = RomMRomFile(

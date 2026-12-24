@@ -12,6 +12,7 @@ import com.nendo.argosy.data.repository.ScreenshotUploader
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.FileInfo
 import com.nendo.argosy.data.sync.PendingScreenshotStore
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.ScreenshotPayload
 import com.nendo.argosy.data.sync.ScreenshotUploadLedger
 import com.nendo.argosy.data.sync.SyncPayloadCodec
@@ -59,7 +60,8 @@ class SessionScreenshotScanner @Inject constructor(
             if (connection.isConnected() && !connection.getCapabilities().supportsScreenshotUpload) {
                 return@withContext 0
             }
-            val rommId = gameDao.getById(gameId)?.rommId ?: return@withContext 0
+            val game = gameDao.getById(gameId)
+            val rommId = game?.rommId ?: return@withContext 0
             val ownerUserId = prefs.rommUserId
 
             val builtIn = emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE
@@ -89,6 +91,7 @@ class SessionScreenshotScanner @Inject constructor(
                 pendingSyncQueueDao.insert(
                     PendingSyncQueueEntity(
                         gameId = gameId,
+                        romFileId = SaveVersionKeys.ofMainFile(game),
                         rommId = rommId,
                         syncType = SyncType.SCREENSHOT,
                         priority = SyncPriority.PROPERTY,

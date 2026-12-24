@@ -544,7 +544,7 @@ class SyncCoordinator @Inject constructor(
                         fileName = payload.channelName ?: game.title,
                         slot = payload.channelName,
                         emulatorId = payload.emulatorId,
-                        localUpdatedAt = localTime,
+                        localUpdatedAt = localTime, romFileId = item.romFileId,
                         ownerUserId = item.ownerUserId ?: signedInUserId ?: PendingConflictEntity.UNATTRIBUTED
                     )
                 )
@@ -881,7 +881,7 @@ class SyncCoordinator @Inject constructor(
                     clearChainDirtyFlags(cache)
                     val conflictId = pendingConflictDao.record(
                         PendingConflictEntity(
-                            gameId = cache.gameId,
+                            gameId = cache.gameId, romFileId = cache.romFileId,
                             rommSaveId = conflictInfo.serverSaveId,
                             fileName = cache.channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME,
                             slot = cache.channelName,
@@ -1102,7 +1102,7 @@ class SyncCoordinator @Inject constructor(
                 fileName = cache.channelName ?: gameTitle,
                 slot = cache.channelName,
                 emulatorId = cache.emulatorId,
-                localUpdatedAt = cache.cachedAt,
+                localUpdatedAt = cache.cachedAt, romFileId = cache.romFileId,
                 ownerUserId = ownerUserId
             ).copy(gameId = cache.gameId, localHash = cache.contentHash)
         )
@@ -1111,7 +1111,7 @@ class SyncCoordinator @Inject constructor(
         val payload = SaveStatePayload(stateCacheId, emulatorId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
-                gameId = gameId,
+                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                 rommId = rommId,
                 syncType = SyncType.SAVE_STATE,
                 priority = SyncPriority.SAVE_STATE,
@@ -1127,7 +1127,7 @@ class SyncCoordinator @Inject constructor(
         pendingSyncQueueDao.deleteByGameAndType(gameId, syncType, ownerUserId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
-                gameId = gameId,
+                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                 rommId = rommId,
                 syncType = syncType,
                 priority = SyncPriority.PROPERTY,

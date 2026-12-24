@@ -19,6 +19,7 @@ import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -392,7 +393,7 @@ class SaveUploader @Inject constructor(
                 saveSyncDao.upsert(
                     SaveSyncEntity(
                         id = syncEntity?.id ?: 0,
-                        gameId = gameId,
+                        gameId = gameId, romFileId = syncEntity?.romFileId ?: SaveVersionKeys.ofMainFile(game),
                         rommId = rommId,
                         emulatorId = resolvedEmulatorId,
                         channelName = SaveSyncApiClient.syncKeyOf(channelName),

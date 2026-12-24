@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -8,7 +9,7 @@ import java.time.Instant
 @Entity(
     tableName = "save_sync",
     indices = [
-        Index(value = ["gameId", "emulatorId", "channelName", "ownerUserId"], unique = true),
+        Index(value = ["gameId", "romFileId", "emulatorId", "channelName", "ownerUserId"], unique = true),
         Index("rommSaveId"),
         Index("lastSyncedAt"),
         Index("ownerUserId")
@@ -50,7 +51,9 @@ data class SaveSyncEntity(
      * RomM user this sync row belongs to. Null is an unattributed row written before accounts
      * existed; reads treat it as visible to whoever is signed in rather than orphaning it.
      */
-    val ownerUserId: Long? = null
+    val ownerUserId: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 ) {
     companion object {
         const val STATUS_SYNCED = "SYNCED"

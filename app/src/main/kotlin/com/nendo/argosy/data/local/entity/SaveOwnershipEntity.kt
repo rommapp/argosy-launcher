@@ -44,7 +44,9 @@ data class SaveOwnershipEntity(
     val archivedCacheId: Long? = null,
     val incomingCacheId: Long? = null,
     @ColumnInfo(defaultValue = "0")
-    val needsSync: Boolean = false
+    val needsSync: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 ) {
     companion object {
         const val STATE_STABLE = "stable"

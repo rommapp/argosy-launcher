@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
+import com.nendo.argosy.data.local.entity.MAIN_ROM_FILE_ID_SQL
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -76,7 +78,30 @@ interface SaveSyncDao {
     suspend fun countByStatus(status: String): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(entity: SaveSyncEntity): Long
+    suspend fun replace(entity: SaveSyncEntity): Long
+
+    @Query("""
+        UPDATE OR IGNORE save_sync SET romFileId = :romFileId
+        WHERE gameId = :gameId AND emulatorId = :emulatorId AND channelName = :channelName
+          AND ownerUserId = :ownerUserId AND romFileId != :romFileId
+    """)
+    suspend fun rekeyChannelFile(
+        gameId: Long,
+        emulatorId: String,
+        channelName: String?,
+        ownerUserId: Long?,
+        romFileId: Long
+    )
+
+    /**
+     * Writes the one record a game, emulator, channel and account have, whichever RomM file the
+     * stored one names.
+     */
+    @Transaction
+    suspend fun upsert(entity: SaveSyncEntity): Long {
+        rekeyChannelFile(entity.gameId, entity.emulatorId, entity.channelName, entity.ownerUserId, entity.romFileId)
+        return replace(entity)
+    }
 
     @Query("""
         UPDATE save_sync
@@ -154,7 +179,7 @@ interface SaveSyncDao {
     """)
     suspend fun getRowsKeyedToAnotherRom(): List<SaveSyncEntity>
 
-    @Query("UPDATE OR IGNORE save_sync SET gameId = :gameId, channelName = :channelName WHERE id = :id")
+    @Query("UPDATE OR IGNORE save_sync SET gameId = :gameId, channelName = :channelName, romFileId = $MAIN_ROM_FILE_ID_SQL WHERE id = :id")
     suspend fun moveToGame(id: Long, gameId: Long, channelName: String?): Int
 
     @Query("SELECT COUNT(*) FROM save_sync WHERE gameId = :gameId")

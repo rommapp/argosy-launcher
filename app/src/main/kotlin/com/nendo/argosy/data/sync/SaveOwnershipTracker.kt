@@ -57,10 +57,14 @@ class SaveOwnershipTracker @Inject constructor(
     ) {
         val ownerUserId = if (deviceScoped) null else signedInUserId() ?: return
         val existing = saveOwnershipDao.get(savePath, emulatorId)
+        val romFileId = gameId?.let { SaveVersionKeys.ofMainFile(gameDao.getById(it)) }
+            ?: existing?.romFileId
+            ?: SaveVersionKeys.UNKNOWN_MAIN_FILE
         if (existing != null && existing.transitionState != SaveOwnershipEntity.STATE_STABLE) {
             saveOwnershipDao.upsert(
                 existing.copy(
                     contentHash = contentHash,
+                    romFileId = romFileId,
                     gameId = gameId ?: existing.gameId,
                     channelName = channelName ?: existing.channelName,
                     updatedAt = Instant.now()
@@ -78,6 +82,7 @@ class SaveOwnershipTracker @Inject constructor(
                 transitionState = SaveOwnershipEntity.STATE_STABLE,
                 updatedAt = Instant.now(),
                 gameId = gameId ?: existing?.gameId,
+                romFileId = romFileId,
                 channelName = channelName ?: existing?.channelName,
                 pendingOwnerUserId = null,
                 archivedCacheId = null,

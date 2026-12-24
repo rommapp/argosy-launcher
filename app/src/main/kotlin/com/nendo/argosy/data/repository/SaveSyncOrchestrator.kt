@@ -20,6 +20,7 @@ import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveFilePayload
 import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SyncDirection
@@ -96,7 +97,7 @@ class SaveSyncOrchestrator @Inject constructor(
         pendingSyncQueueDao.deleteByGameAndType(gameId, SyncType.SAVE_FILE, ownerUserId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
-                gameId = gameId,
+                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(game),
                 rommId = rommId,
                 syncType = SyncType.SAVE_FILE,
                 priority = SyncPriority.SAVE_FILE,
@@ -872,7 +873,7 @@ class SaveSyncOrchestrator @Inject constructor(
                 saveSyncDao.upsert(
                     SaveSyncEntity(
                         id = existing?.id ?: 0,
-                        gameId = game.id,
+                        gameId = game.id, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(game),
                         rommId = rommId,
                         emulatorId = emulatorId,
                         channelName = syncKey,

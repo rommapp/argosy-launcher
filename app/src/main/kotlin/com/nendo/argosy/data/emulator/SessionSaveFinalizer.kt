@@ -13,6 +13,7 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.SaveAccessNotices
 import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.data.sync.record
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.toPendingConflict
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.util.Logger
@@ -211,7 +212,8 @@ class SessionSaveFinalizer @Inject constructor(
             slot = sync.channelName,
             emulatorId = sync.emulatorId,
             localUpdatedAt = sync.upload.localTimestamp,
-            ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED
+            ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED,
+            romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(sync.upload.gameId))
         )
     )
 

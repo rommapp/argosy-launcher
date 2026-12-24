@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -11,9 +12,9 @@ import java.time.Instant
         Index("gameId"),
         Index("cachedAt"),
         Index(
-            value = ["gameId", "emulatorId", "slotNumber", "channelName", "coreId", "ownerUserId"],
+            value = ["gameId", "romFileId", "emulatorId", "slotNumber", "channelName", "coreId", "ownerUserId"],
             unique = true,
-            name = "index_state_cache_game_emu_slot_channel_core_owner"
+            name = "index_state_cache_game_file_emu_slot_channel_core_owner"
         ),
         Index("rommSaveId"),
         Index("syncStatus"),
@@ -46,7 +47,9 @@ data class StateCacheEntity(
      * strategy is REPLACE: without it, one account caching a slot deletes the other account's row
      * and leaks its cache file. Null is an unattributed pre-accounts row.
      */
-    val ownerUserId: Long? = null
+    val ownerUserId: Long? = null,
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 ) {
     /**
      * The core that made this state, or null for a state saved before cores were recorded.

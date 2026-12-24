@@ -15,6 +15,18 @@ sealed interface StateClaim {
 }
 
 /**
+ * Whose state sits at a live path: the game and [romFileId] ([SaveVersionKeys]) it belongs to, and
+ * its slot there. A null channel or core leaves the recorded one.
+ */
+data class LiveStateSlot(
+    val gameId: Long,
+    val romFileId: Long,
+    val slotNumber: Int,
+    val channelName: String?,
+    val coreId: String?
+)
+
+/**
  * Tracks which account wrote the bytes currently at a live save-state path.
  *
  * The peer of [SaveOwnershipTracker], and deliberately the same shape: recording happens wherever
@@ -52,10 +64,7 @@ class StateOwnershipTracker @Inject constructor(
         statePath: String,
         emulatorId: String,
         contentHash: String?,
-        gameId: Long? = null,
-        slotNumber: Int? = null,
-        channelName: String? = null,
-        coreId: String? = null,
+        slot: LiveStateSlot,
         ownerUserIdOverride: Long? = null
     ) {
         val ownerUserId = ownerUserIdOverride ?: signedInUserId() ?: return
@@ -64,10 +73,11 @@ class StateOwnershipTracker @Inject constructor(
             stateOwnershipDao.upsert(
                 existing.copy(
                     contentHash = contentHash,
-                    gameId = gameId ?: existing.gameId,
-                    slotNumber = slotNumber ?: existing.slotNumber,
-                    channelName = channelName ?: existing.channelName,
-                    coreId = coreId ?: existing.coreId,
+                    gameId = slot.gameId,
+                    romFileId = slot.romFileId,
+                    slotNumber = slot.slotNumber,
+                    channelName = slot.channelName ?: existing.channelName,
+                    coreId = slot.coreId ?: existing.coreId,
                     updatedAt = Instant.now()
                 )
             )
@@ -82,10 +92,11 @@ class StateOwnershipTracker @Inject constructor(
                 contentHash = contentHash,
                 transitionState = StateOwnershipEntity.STATE_STABLE,
                 updatedAt = Instant.now(),
-                gameId = gameId ?: existing?.gameId,
-                slotNumber = slotNumber ?: existing?.slotNumber ?: 0,
-                channelName = channelName ?: existing?.channelName,
-                coreId = coreId ?: existing?.coreId,
+                gameId = slot.gameId,
+                romFileId = slot.romFileId,
+                slotNumber = slot.slotNumber,
+                channelName = slot.channelName ?: existing?.channelName,
+                coreId = slot.coreId ?: existing?.coreId,
                 pendingOwnerUserId = null,
                 archivedCacheId = null,
                 incomingCacheId = null,

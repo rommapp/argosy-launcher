@@ -233,6 +233,7 @@ class AccountSwitchArtifactService @Inject constructor(
             (existingRow ?: newRow(artifact, targetPath)).copy(
                 savePath = targetPath,
                 gameId = artifact.gameId,
+                romFileId = cache.romFileId,
                 channelName = cache.channelName ?: artifact.channelName,
                 transitionState = SaveOwnershipEntity.STATE_APPLYING,
                 pendingOwnerUserId = toUserId,
@@ -249,6 +250,7 @@ class AccountSwitchArtifactService @Inject constructor(
 
         persist(
             applying.copy(
+                romFileId = cache.romFileId,
                 ownerUserId = toUserId,
                 contentHash = cache.contentHash,
                 transitionState = SaveOwnershipEntity.STATE_STABLE,
@@ -473,13 +475,14 @@ class AccountSwitchArtifactService @Inject constructor(
         )
     }
 
-    private fun newRow(artifact: AccountSwitchArtifact, savePath: String) = SaveOwnershipEntity(
+    private suspend fun newRow(artifact: AccountSwitchArtifact, savePath: String) = SaveOwnershipEntity(
         savePath = savePath,
         emulatorId = artifact.emulatorId,
         ownerUserId = null,
         contentHash = null,
         updatedAt = Instant.now(),
         gameId = artifact.gameId,
+        romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(artifact.gameId)),
         channelName = artifact.channelName
     )
 

@@ -9,6 +9,7 @@ import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMRom
 import com.nendo.argosy.data.remote.romm.RomMRomFile
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.util.DiscSheets
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.runCatchingCancellable
@@ -20,22 +21,26 @@ import javax.inject.Singleton
  * The RomM file a game's channels key to: the file Argosy launches, or for a game that is one
  * version only, the file RomM keys by, a disc set's loader file before its tracks and then the first
  * game file by name. Null when RomM's files may be different versions and none is known to be the
- * launched one.
+ * launched one. A match by name, by record or by a playlist's first disc is recorded as the game's
+ * main file.
  */
 @Singleton
-class SnapshotFileResolver @Inject constructor(private val gameFileDao: GameFileDao) {
+class SnapshotFileResolver @Inject constructor(
+    private val gameFileDao: GameFileDao,
+    private val saveVersionKeys: SaveVersionKeys
+) {
     suspend fun launchedFile(api: RomMApi, game: GameEntity): RomMRomFile? {
         val rommId = game.rommId ?: return null
         val rom = runCatchingCancellable { api.getRom(rommId) }.getOrNull()?.body() ?: return null
         val files = rom.files.orEmpty()
         if (files.isEmpty()) return null
         val local = game.localPath?.let(::File)
-        files.firstOrNull { it.fileName == local?.name }?.let { return it }
+        files.firstOrNull { it.fileName == local?.name }?.let { return certain(game, it) }
 
         val rows = gameFileDao.getFilesForGame(game.id)
         val recorded = recordedFile(files, rows, game.localPath)
         val isPlaylist = local != null && DiscSets.isPlaylist(local.name)
-        if (recorded != null && !isPlaylist) return recorded
+        if (recorded != null && !isPlaylist) return certain(game, recorded)
 
         val games = gameFilesOf(files)
         val found = if (isRomFolder(local, rom) || DiscSets.isOneGame(launchableNames(games, files))) {
@@ -52,8 +57,14 @@ class SnapshotFileResolver @Inject constructor(private val gameFileDao: GameFile
                 "[SaveSync] SNAPSHOT gameId=${game.id} | '${game.title}' has ${games.size} game files on RomM and " +
                     "none is known to be ${local?.name}, its save is not matched to any of them"
             )
+            return null
         }
-        return found
+        return if (isPlaylist && (games.size > 1 || found == recorded)) certain(game, found) else found
+    }
+
+    private suspend fun certain(game: GameEntity, file: RomMRomFile): RomMRomFile {
+        saveVersionKeys.recordMainFile(game.id, game.localPath, file.id)
+        return file
     }
 
     private fun gameFilesOf(files: List<RomMRomFile>): List<RomMRomFile> = files

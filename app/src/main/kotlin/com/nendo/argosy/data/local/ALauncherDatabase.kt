@@ -207,7 +207,7 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.SteamAchievementEntity::class,
         com.nendo.argosy.data.local.entity.GameOverlayLayoutEntity::class
     ],
-    version = 250,
+    version = 251,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -231,6 +231,7 @@ abstract class ALauncherDatabase : RoomDatabase() {
     abstract fun saveCacheDao(): SaveCacheDao
     abstract fun saveChannelDao(): SaveChannelDao
     abstract fun saveOwnershipDao(): SaveOwnershipDao
+    abstract fun saveVersionDao(): com.nendo.argosy.data.local.dao.SaveVersionDao
     abstract fun rommAccountDao(): RomMAccountDao
     abstract fun stateCacheDao(): StateCacheDao
     abstract fun stateOwnershipDao(): StateOwnershipDao

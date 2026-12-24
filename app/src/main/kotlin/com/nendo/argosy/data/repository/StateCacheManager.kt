@@ -23,7 +23,9 @@ import com.nendo.argosy.data.local.entity.PendingSyncQueueEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.local.entity.SyncPriority
 import com.nendo.argosy.data.local.entity.SyncType
+import com.nendo.argosy.data.sync.LiveStateSlot
 import com.nendo.argosy.data.sync.SaveStatePayload
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.targetsRomOf
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
@@ -265,7 +267,7 @@ class StateCacheManager @Inject constructor(
 
             val entity = StateCacheEntity(
                 id = existing?.id ?: 0,
-                gameId = gameId,
+                gameId = gameId, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                 platformSlug = platformSlug,
                 emulatorId = emulatorId,
                 slotNumber = slotNumber,
@@ -293,10 +295,7 @@ class StateCacheManager @Inject constructor(
                     statePath = statePath,
                     emulatorId = emulatorId,
                     contentHash = calculateFileHash(cachedFile),
-                    gameId = gameId,
-                    slotNumber = slotNumber,
-                    channelName = channelName,
-                    coreId = coreId,
+                    slot = LiveStateSlot(gameId, entity.romFileId, slotNumber, channelName, coreId),
                     ownerUserIdOverride = ownerUserId
                 )
             }
@@ -334,10 +333,7 @@ class StateCacheManager @Inject constructor(
                 statePath = targetPath,
                 emulatorId = entity.emulatorId,
                 contentHash = calculateFileHash(targetFile),
-                gameId = entity.gameId,
-                slotNumber = entity.slotNumber,
-                channelName = entity.channelName,
-                coreId = entity.coreId,
+                slot = LiveStateSlot(entity.gameId, entity.romFileId, entity.slotNumber, entity.channelName, entity.coreId),
                 ownerUserIdOverride = entity.ownerUserId
             )
             true
@@ -1207,7 +1203,7 @@ class StateCacheManager @Inject constructor(
 
             val entity = StateCacheEntity(
                 id = existing?.id ?: 0,
-                gameId = gameId,
+                gameId = gameId, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                 platformSlug = platformSlug,
                 emulatorId = emulatorId,
                 slotNumber = parsedSlot,
@@ -1634,7 +1630,7 @@ class StateCacheManager @Inject constructor(
         val payload = SaveStatePayload(stateCacheId, emulatorId)
         pendingSyncQueueDao.insert(
             PendingSyncQueueEntity(
-                gameId = gameId,
+                gameId = gameId, romFileId = state.romFileId,
                 rommId = rommId,
                 syncType = SyncType.SAVE_STATE,
                 priority = SyncPriority.SAVE_STATE,

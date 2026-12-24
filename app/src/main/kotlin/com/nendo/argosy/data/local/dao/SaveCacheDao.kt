@@ -6,6 +6,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.MAIN_ROM_FILE_ID_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
@@ -549,8 +550,8 @@ interface SaveCacheDao {
 
     @Query(
         """
-        UPDATE save_cache SET gameId = :gameId, channelName = :channelName, isActive = 0, activeSaveApplied = 0
-        WHERE id = :id
+        UPDATE save_cache SET gameId = :gameId, channelName = :channelName, romFileId = $MAIN_ROM_FILE_ID_SQL,
+        isActive = 0, activeSaveApplied = 0 WHERE id = :id
         """
     )
     suspend fun moveToGame(id: Long, gameId: Long, channelName: String?): Int

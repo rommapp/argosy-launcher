@@ -112,7 +112,9 @@ class SnapshotSyncEngineTest {
             saveArchiver = archiver,
             syncPreferencesRepository = prefs,
             pusher = SnapshotPusher(moshi),
-            fileResolver = SnapshotFileResolver(mockk { coEvery { getFilesForGame(any()) } returns emptyList() }),
+            fileResolver = SnapshotFileResolver(
+                mockk { coEvery { getFilesForGame(any()) } returns emptyList() }, mockk(relaxed = true)
+            ),
             saveScreenshots = screenshots,
             snapshotStates = SnapshotStates(
                 coreResolver, statePaths, archiver, tracker,

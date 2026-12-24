@@ -1308,7 +1308,7 @@ class RomMLibrarySyncService @Inject constructor(
             ?.takeIf { platformId == LocalPlatformIds.ANDROID && installedAppResolver.isAppInstalled(it) }
 
         val game = GameEntity(
-            id = existing?.id ?: 0,
+            id = existing?.id ?: 0, mainRomFileId = existing?.mainRomFileId ?: 0, lastPlayedFileId = existing?.lastPlayedFileId,
             platformId = platformId,
             platformSlug = platformSlug,
             title = rom.name,

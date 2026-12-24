@@ -11,7 +11,9 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshotState
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.LiveStateOwners
+import com.nendo.argosy.data.sync.LiveStateSlot
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.libretro.LibretroStateSlots
@@ -225,9 +227,7 @@ class SnapshotStates @Inject constructor(
         statePath = file.absolutePath,
         emulatorId = EmulatorRegistry.BUILTIN_ID,
         contentHash = null,
-        gameId = folder.game.id,
-        slotNumber = slot,
-        coreId = folder.core
+        slot = LiveStateSlot(folder.game.id, SaveVersionKeys.ofMainFile(folder.game), slot, channelName = null, folder.core)
     )
 
     private fun screenshotOf(state: File): File = File(state.parentFile, "${state.name}$SCREENSHOT_EXTENSION")

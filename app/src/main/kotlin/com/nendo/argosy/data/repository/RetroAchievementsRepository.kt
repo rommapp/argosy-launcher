@@ -11,6 +11,7 @@ import com.nendo.argosy.data.model.TrophyProgress
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.AchievementPayload
 import com.nendo.argosy.data.sync.RAPatchBackfillWorker
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.remote.ra.RAAchievementPatch
 import com.nendo.argosy.data.remote.ra.RAApi
 import com.nendo.argosy.data.remote.ra.RAApiProvider
@@ -305,7 +306,7 @@ class RetroAchievementsRepository @Inject constructor(
             earnedAt = Instant.now().toEpochMilli()
         )
         val entity = PendingSyncQueueEntity(
-            gameId = gameId,
+            gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
             rommId = 0,
             syncType = SyncType.ACHIEVEMENT,
             priority = SyncPriority.PROPERTY,

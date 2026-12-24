@@ -44,7 +44,9 @@ class SnapshotChannelServiceTest {
             apiClient = dagger.Lazy { apiClient },
             engine = mockk(relaxed = true),
             pusher = SnapshotPusher(moshi),
-            fileResolver = SnapshotFileResolver(mockk { coEvery { getFilesForGame(any()) } returns emptyList() }),
+            fileResolver = SnapshotFileResolver(
+                mockk { coEvery { getFilesForGame(any()) } returns emptyList() }, mockk(relaxed = true)
+            ),
             saveScreenshots = screenshots,
             libraryCache = mockk(relaxed = true),
             localSaves = localSaves

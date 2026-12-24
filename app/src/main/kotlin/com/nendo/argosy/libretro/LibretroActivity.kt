@@ -275,6 +275,7 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var configureEmulatorUseCase: com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
     @Inject lateinit var speedrunRepository: com.nendo.argosy.data.speedrun.SpeedrunRepository
     @Inject lateinit var stateOwnershipTracker: com.nendo.argosy.data.sync.StateOwnershipTracker
+    @Inject lateinit var saveVersionKeys: com.nendo.argosy.data.sync.SaveVersionKeys
     @Inject lateinit var screenCatalog: com.nendo.argosy.util.ScreenCatalog
     @Inject lateinit var gameRepository: com.nendo.argosy.data.repository.GameRepository
     @Inject lateinit var romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository
@@ -1041,10 +1042,9 @@ open class LibretroActivity : ComponentActivity() {
                 statePath = stateFile.absolutePath,
                 emulatorId = EmulatorRegistry.BUILTIN_ID,
                 contentHash = null,
-                gameId = gameId,
-                slotNumber = slotNumber,
-                channelName = channelName,
-                coreId = resolvedCoreId
+                slot = com.nendo.argosy.data.sync.LiveStateSlot(
+                    gameId, saveVersionKeys.ofSession(gameId, variantFileId.takeIf { it >= 0 }), slotNumber, channelName, resolvedCoreId
+                )
             )
         }
     }

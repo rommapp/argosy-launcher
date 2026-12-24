@@ -4777,6 +4777,110 @@ object Migration_249_250 : Migration(249, 250) {
     }
 }
 
+/**
+ * Gives every save and state record the RomM file it belongs to, and a game the RomM file at its
+ * own path. A game's ID comes from its one matching `game_files` row, or for a disc set from its
+ * snapshot channels when they all name the same file. Any other game keeps 0, and so do its
+ * records. A file under `variants/<id>` belongs to that version instead. Snapshot channels keep the
+ * file they already name. No row is removed.
+ */
+object Migration_250_251 : Migration(250, 251) {
+    private const val IS_DISC_SET =
+        "(`isMultiDisc` = 1 OR `m3uPath` IS NOT NULL OR LOWER(`localPath`) LIKE '%.m3u')"
+
+    private const val FILES_AT_GAME_PATH =
+        "FROM `game_files` f WHERE f.`gameId` = `games`.`id` AND f.`rommFileId` IS NOT NULL " +
+            "AND f.`localPath` = `games`.`localPath`"
+
+    private const val CHANNELS_OF_GAME = "FROM `snapshot_channels` c WHERE c.`gameId` = `games`.`id`"
+
+    private val RECORD_TABLES = listOf(
+        "save_cache", "save_sync", "save_channels", "save_ownership", "state_cache", "state_ownership",
+        "pending_sync_queue", "pending_conflicts"
+    )
+
+    private const val SNAPSHOT_CHANNEL_COLUMNS =
+        "`ownerUserId`, `gameId`, `label`, `channelId`, `romFileId`, `heldSnapshotId`, `heldDigest`, " +
+            "`heldSaveHash`, `heldSaveIdentityHash`, `updatedAt`, `heldByChoice`"
+
+    override fun migrate(db: SupportSQLiteDatabase) {
+        fillMainFiles(db)
+        RECORD_TABLES.forEach { table ->
+            db.execSQL("ALTER TABLE `$table` ADD COLUMN `romFileId` INTEGER NOT NULL DEFAULT 0")
+            db.execSQL(
+                "UPDATE `$table` SET `romFileId` = " +
+                    "(SELECT g.`mainRomFileId` FROM `games` g WHERE g.`id` = `$table`.`gameId`) " +
+                    "WHERE `gameId` IN (SELECT `id` FROM `games` WHERE `mainRomFileId` != 0)"
+            )
+        }
+        fillVersionFolders(db, "save_ownership", "savePath")
+        fillVersionFolders(db, "state_ownership", "statePath")
+        widenUniqueIndices(db)
+        rebuildSnapshotChannels(db)
+    }
+
+    private fun fillVersionFolders(db: SupportSQLiteDatabase, table: String, pathColumn: String) {
+        val fileOfFolder = "FROM `game_files` f WHERE f.`gameId` = `$table`.`gameId` " +
+            "AND INSTR(`$table`.`$pathColumn`, '/variants/' || f.`id` || '/') > 0"
+        db.execSQL(
+            "UPDATE `$table` SET `romFileId` = (SELECT IFNULL(f.`rommFileId`, -f.`id`) $fileOfFolder) " +
+                "WHERE EXISTS (SELECT 1 $fileOfFolder)"
+        )
+    }
+
+    private fun fillMainFiles(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `games` ADD COLUMN `mainRomFileId` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL(
+            "UPDATE `games` SET `mainRomFileId` = (SELECT MIN(f.`rommFileId`) $FILES_AT_GAME_PATH) " +
+                "WHERE `localPath` IS NOT NULL AND NOT $IS_DISC_SET AND (SELECT COUNT(*) $FILES_AT_GAME_PATH) = 1"
+        )
+        db.execSQL(
+            "UPDATE `games` SET `mainRomFileId` = (SELECT MIN(c.`romFileId`) $CHANNELS_OF_GAME) " +
+                "WHERE $IS_DISC_SET AND (SELECT COUNT(DISTINCT c.`romFileId`) $CHANNELS_OF_GAME) = 1"
+        )
+    }
+
+    private fun widenUniqueIndices(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP INDEX IF EXISTS `index_save_sync_gameId_emulatorId_channelName_ownerUserId`")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_save_sync_gameId_romFileId_emulatorId_channelName_ownerUserId` " +
+                "ON `save_sync` (`gameId`, `romFileId`, `emulatorId`, `channelName`, `ownerUserId`)"
+        )
+        db.execSQL("DROP INDEX IF EXISTS `index_save_channels_ownerUserId_gameId_channelName`")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_save_channels_ownerUserId_gameId_romFileId_channelName` " +
+                "ON `save_channels` (`ownerUserId`, `gameId`, `romFileId`, `channelName`)"
+        )
+        db.execSQL("DROP INDEX IF EXISTS `index_state_cache_game_emu_slot_channel_core_owner`")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_state_cache_game_file_emu_slot_channel_core_owner` " +
+                "ON `state_cache` (`gameId`, `romFileId`, `emulatorId`, `slotNumber`, `channelName`, `coreId`, `ownerUserId`)"
+        )
+        db.execSQL("DROP INDEX IF EXISTS `index_pending_conflicts_gameId_rommSaveId_ownerUserId`")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_pending_conflicts_gameId_romFileId_rommSaveId_ownerUserId` " +
+                "ON `pending_conflicts` (`gameId`, `romFileId`, `rommSaveId`, `ownerUserId`)"
+        )
+    }
+
+    private fun rebuildSnapshotChannels(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `snapshot_channels_new` (" +
+                "`ownerUserId` INTEGER NOT NULL, `gameId` INTEGER NOT NULL, `label` TEXT NOT NULL, " +
+                "`channelId` TEXT NOT NULL, `romFileId` INTEGER NOT NULL DEFAULT 0, `heldSnapshotId` INTEGER, " +
+                "`heldDigest` TEXT, `heldSaveHash` TEXT, `heldSaveIdentityHash` TEXT, `updatedAt` INTEGER NOT NULL, " +
+                "`heldByChoice` INTEGER NOT NULL DEFAULT 0, " +
+                "PRIMARY KEY(`ownerUserId`, `gameId`, `romFileId`, `label`))"
+        )
+        db.execSQL(
+            "INSERT INTO `snapshot_channels_new` ($SNAPSHOT_CHANNEL_COLUMNS) " +
+                "SELECT $SNAPSHOT_CHANNEL_COLUMNS FROM `snapshot_channels`"
+        )
+        db.execSQL("DROP TABLE `snapshot_channels`")
+        db.execSQL("ALTER TABLE `snapshot_channels_new` RENAME TO `snapshot_channels`")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

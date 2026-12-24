@@ -1,11 +1,11 @@
 package com.nendo.argosy.data.local.dao
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import com.nendo.argosy.data.local.entity.MAIN_ROM_FILE_ID_SQL
 import com.nendo.argosy.data.local.entity.SaveChannelEntity
+import java.time.Instant
 
 /**
  * Every read is scoped to an account, and a pre-account row carries a null owner and counts for
@@ -26,8 +26,13 @@ interface SaveChannelDao {
     )
     suspend fun getActiveChannel(gameId: Long, ownerUserId: Long?): String?
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(entity: SaveChannelEntity): Long
+    @Query(
+        "INSERT INTO save_channels (ownerUserId, gameId, romFileId, channelName, isActive, createdAt) " +
+            "SELECT :ownerUserId, :gameId, $MAIN_ROM_FILE_ID_SQL, :channelName, 0, :createdAt " +
+            "WHERE NOT EXISTS (SELECT 1 FROM save_channels WHERE ownerUserId = :ownerUserId " +
+            "AND gameId = :gameId AND channelName = :channelName)"
+    )
+    suspend fun insertUnlessKnown(gameId: Long, channelName: String, ownerUserId: Long?, createdAt: Instant)
 
     @Query(
         "DELETE FROM save_channels WHERE gameId = :gameId AND channelName = :channelName " +
@@ -55,13 +60,7 @@ interface SaveChannelDao {
      */
     @Transaction
     suspend fun registerAndActivate(gameId: Long, channelName: String, ownerUserId: Long?) {
-        insert(
-            SaveChannelEntity(
-                ownerUserId = ownerUserId,
-                gameId = gameId,
-                channelName = channelName
-            )
-        )
+        insertUnlessKnown(gameId, channelName, ownerUserId, Instant.now())
         clearActive(gameId, ownerUserId)
         markActive(gameId, channelName, ownerUserId)
     }

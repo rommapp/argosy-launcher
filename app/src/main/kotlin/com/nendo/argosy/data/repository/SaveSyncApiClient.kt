@@ -19,6 +19,7 @@ import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveClearGuard
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.platform.FolderSaveHandler
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandler
@@ -290,7 +291,7 @@ class SaveSyncApiClient @Inject constructor(
                     ?.maxByOrNull { it.lastSyncedAt ?: "" }
                 val entity = SaveSyncEntity(
                     id = existing?.id ?: 0,
-                    gameId = game.id,
+                    gameId = game.id, romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(game),
                     rommId = game.rommId!!,
                     emulatorId = emulatorId,
                     channelName = syncKeyOf(channelName),

@@ -27,7 +27,9 @@ class SaveSyncEntityManagerTest {
 
     @Before
     fun setUp() {
-        manager = SaveSyncEntityManager(saveSyncDao, saveCacheDao, syncQueueManager, syncPreferencesRepository)
+        manager = SaveSyncEntityManager(
+            saveSyncDao, saveCacheDao, syncQueueManager, syncPreferencesRepository, gameDao = mockk(relaxed = true)
+        )
     }
 
     @Test

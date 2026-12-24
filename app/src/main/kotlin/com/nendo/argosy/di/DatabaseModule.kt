@@ -108,6 +108,10 @@ object DatabaseModule {
         database.snapshotChannelDao()
 
     @Provides
+    fun provideSaveVersionDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.SaveVersionDao =
+        database.saveVersionDao()
+
+    @Provides
     fun provideGameDiscDao(database: ALauncherDatabase): GameDiscDao = database.gameDiscDao()
 
     @Provides

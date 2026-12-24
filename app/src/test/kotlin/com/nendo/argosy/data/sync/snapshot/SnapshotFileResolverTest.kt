@@ -7,6 +7,7 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMRom
 import com.nendo.argosy.data.remote.romm.RomMRomFile
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
@@ -25,6 +26,8 @@ class SnapshotFileResolverTest {
 
     private val api = mockk<RomMApi>()
     private val gameFileDao = mockk<GameFileDao>()
+    private val saveVersionKeys = mockk<SaveVersionKeys>()
+    private val recorded = mutableListOf<Long>()
 
     private fun file(name: String, category: String? = "game", path: String = "roms/game") =
         RomMRomFile(name.hashCode().toLong(), ROMM_ID, name, path, 1L, "$path/$name", category)
@@ -53,7 +56,31 @@ class SnapshotFileResolverTest {
             id = GAME_ID, title = "Emerald", sortTitle = "emerald", platformId = 1L, platformSlug = "gba",
             rommId = ROMM_ID, igdbId = null, localPath = localPath, source = GameSource.ROMM_SYNCED
         )
-        SnapshotFileResolver(gameFileDao).launchedFile(api, game)?.fileName
+        coEvery { saveVersionKeys.recordMainFile(GAME_ID, localPath, capture(recorded)) } returns Unit
+        SnapshotFileResolver(gameFileDao, saveVersionKeys).launchedFile(api, game)?.fileName
+    }
+
+    @Test
+    fun `a match by name, by record or by a playlist's first disc is recorded as the main file`() {
+        val renamed = "Emerald (USA) (Rev 1).gba"
+        val discs = listOf(file("FF7 (USA) (Disc 2).chd"), file("FF7 (USA) (Disc 1).chd"))
+
+        resolve("/roms/$US", listOf(file(FR), file(US)))
+        resolve("/roms/$US", listOf(file(FR), file(renamed)), rows = listOf(row(renamed, "/roms/$US")))
+        resolve("/roms/FF7/FF7.m3u", discs)
+
+        assertEquals(listOf(file(US).id, file(renamed).id, discs.last().id), recorded)
+    }
+
+    @Test
+    fun `an only file, an archive of the same name and a track sheet are used without being recorded`() {
+        assertEquals("Emerald.zip", resolve("/roms/$US", listOf(file("Emerald.zip"))))
+        assertEquals("FF7.zip", resolve("/roms/FF7/FF7.m3u", listOf(file("FF7.zip"))))
+        resolve("/roms/$US", listOf(file("Emerald (France).zip"), file("Emerald (USA).zip")))
+        resolve("/roms/Lunar.chd", listOf(file("Lunar (USA) (Track 1).bin"), file("Lunar (USA).cue")))
+        assertNull(resolve("/roms/$US", listOf(file(FR), file("Emerald (Germany).gba"))))
+
+        assertEquals(emptyList<Long>(), recorded)
     }
 
     @Test

@@ -4,8 +4,10 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
+import com.nendo.argosy.data.local.entity.MAIN_ROM_FILE_ID_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.StateCacheEntity
@@ -99,7 +101,36 @@ interface StateCacheDao {
     suspend fun countByGameAndOwner(gameId: Long, ownerUserId: Long?): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(entity: StateCacheEntity): Long
+    suspend fun replace(entity: StateCacheEntity): Long
+
+    @Query("""
+        UPDATE OR IGNORE state_cache SET romFileId = :romFileId
+        WHERE gameId = :gameId AND emulatorId = :emulatorId AND slotNumber = :slotNumber
+          AND channelName = :channelName AND coreId = :coreId AND ownerUserId = :ownerUserId
+          AND romFileId != :romFileId
+    """)
+    suspend fun rekeySlotFile(
+        gameId: Long,
+        emulatorId: String,
+        slotNumber: Int,
+        channelName: String?,
+        coreId: String?,
+        ownerUserId: Long?,
+        romFileId: Long
+    )
+
+    /**
+     * Writes the one state a game, emulator, slot, channel, core and account have, whichever RomM
+     * file the stored one names.
+     */
+    @Transaction
+    suspend fun upsert(entity: StateCacheEntity): Long {
+        rekeySlotFile(
+            entity.gameId, entity.emulatorId, entity.slotNumber,
+            entity.channelName, entity.coreId, entity.ownerUserId, entity.romFileId
+        )
+        return replace(entity)
+    }
 
     @Insert
     suspend fun insert(entity: StateCacheEntity): Long
@@ -286,13 +317,32 @@ interface StateCacheDao {
     @Query("SELECT DISTINCT gameId FROM state_cache WHERE emulatorId = :emulatorId AND coreId = emulatorId")
     suspend fun getGameIdsWithoutCore(emulatorId: String): List<Long>
 
-    @Query("UPDATE OR IGNORE state_cache SET coreId = :coreId WHERE gameId = :gameId AND emulatorId = :emulatorId AND coreId = emulatorId")
+    @Query("""
+        UPDATE OR IGNORE state_cache SET coreId = :coreId
+        WHERE gameId = :gameId AND emulatorId = :emulatorId AND coreId = emulatorId
+          AND NOT EXISTS (
+            SELECT 1 FROM state_cache kept
+            WHERE kept.id != state_cache.id AND kept.gameId = state_cache.gameId
+              AND kept.emulatorId = state_cache.emulatorId AND kept.slotNumber = state_cache.slotNumber
+              AND kept.channelName = state_cache.channelName AND kept.ownerUserId = state_cache.ownerUserId
+              AND kept.coreId = :coreId
+          )
+    """)
     suspend fun nameCore(gameId: Long, emulatorId: String, coreId: String)
 
     @Query("SELECT * FROM state_cache WHERE channelName IS NOT NULL")
     suspend fun getRowsWithChannel(): List<StateCacheEntity>
 
-    @Query("UPDATE OR IGNORE state_cache SET gameId = :gameId, channelName = :channelName WHERE id = :id")
+    @Query("""
+        UPDATE OR IGNORE state_cache SET gameId = :gameId, channelName = :channelName, romFileId = $MAIN_ROM_FILE_ID_SQL
+        WHERE id = :id
+          AND NOT EXISTS (
+            SELECT 1 FROM state_cache kept
+            WHERE kept.id != :id AND kept.gameId = :gameId AND kept.channelName = :channelName
+              AND kept.emulatorId = state_cache.emulatorId AND kept.slotNumber = state_cache.slotNumber
+              AND kept.coreId = state_cache.coreId AND kept.ownerUserId = state_cache.ownerUserId
+          )
+    """)
     suspend fun moveToGame(id: Long, gameId: Long, channelName: String?): Int
 
     /**

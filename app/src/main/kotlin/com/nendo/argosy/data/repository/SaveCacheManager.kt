@@ -28,6 +28,7 @@ import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.ReadBudgetFileAccess
@@ -257,7 +258,7 @@ class SaveCacheManager @Inject constructor(
             }
 
             val entity = SaveCacheEntity(
-                gameId = gameId,
+                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                 emulatorId = emulatorId,
                 cachedAt = now,
                 saveSize = saveSize,
@@ -374,7 +375,7 @@ class SaveCacheManager @Inject constructor(
             val saveSize = cachedFile.length()
 
             val entity = SaveCacheEntity(
-                gameId = gameId,
+                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                 emulatorId = emulatorId,
                 cachedAt = now,
                 saveSize = saveSize,
@@ -447,7 +448,7 @@ class SaveCacheManager @Inject constructor(
             archive.copyTo(cachedFile, overwrite = true)
             val insertedId = saveCacheDao.insert(
                 SaveCacheEntity(
-                    gameId = gameId,
+                    gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                     emulatorId = emulatorId,
                     cachedAt = now,
                     saveSize = cachedFile.length(),
@@ -743,7 +744,7 @@ class SaveCacheManager @Inject constructor(
             val saveSize = cachedFile.length()
 
             val entity = SaveCacheEntity(
-                gameId = rowGameId,
+                gameId = rowGameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(rowGameId)),
                 emulatorId = emulatorId,
                 cachedAt = now,
                 saveSize = saveSize,
@@ -1127,7 +1128,7 @@ class SaveCacheManager @Inject constructor(
 
             val cachePath = "$relativeDir/${sourceFile.name}"
             val entity = SaveCacheEntity(
-                gameId = source.gameId,
+                gameId = source.gameId, romFileId = source.romFileId,
                 emulatorId = source.emulatorId,
                 cachedAt = now,
                 saveSize = destFile.length(),
@@ -1708,7 +1709,7 @@ class SaveCacheManager @Inject constructor(
         }
         if (newest <= 0L) return
         val row = existing ?: SaveSyncEntity(
-            gameId = gameId,
+            gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
             rommId = rommId,
             emulatorId = emulatorId,
             channelName = key,

@@ -1,9 +1,11 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.SyncQueueState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,7 +23,8 @@ class SaveSyncEntityManager @Inject constructor(
     private val saveSyncDao: SaveSyncDao,
     private val saveCacheDao: SaveCacheDao,
     private val syncQueueManager: SyncQueueManager,
-    private val syncPreferencesRepository: SyncPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val gameDao: GameDao
 ) {
     val syncQueueState: StateFlow<SyncQueueState> = syncQueueManager.state
 
@@ -85,6 +88,7 @@ class SaveSyncEntityManager @Inject constructor(
             SaveSyncEntity(
                 id = existing?.id ?: 0,
                 gameId = gameId,
+                romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
                 rommId = rommId,
                 emulatorId = emulatorId,
                 channelName = SaveSyncApiClient.syncKeyOf(channelName),
@@ -128,6 +132,7 @@ class SaveSyncEntityManager @Inject constructor(
         val entity = SaveSyncEntity(
             id = existing?.id ?: 0,
             gameId = gameId,
+            romFileId = existing?.romFileId ?: SaveVersionKeys.ofMainFile(gameDao.getById(gameId)),
             rommId = rommId,
             emulatorId = emulatorId,
             channelName = SaveSyncApiClient.syncKeyOf(channelName),

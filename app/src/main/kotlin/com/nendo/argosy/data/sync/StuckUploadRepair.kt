@@ -143,7 +143,8 @@ class StuckUploadRepair @Inject constructor(
                     slot = record.channelName,
                     emulatorId = emulatorId,
                     localUpdatedAt = record.localUpdatedAt,
-                    ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED
+                    ownerUserId = ownerUserId ?: PendingConflictEntity.UNATTRIBUTED,
+                    romFileId = record.romFileId
                 )
             )
         }

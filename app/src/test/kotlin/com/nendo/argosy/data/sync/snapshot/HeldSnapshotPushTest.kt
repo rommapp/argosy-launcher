@@ -21,6 +21,8 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshotState
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.fixtures.FakeSaveVersionDao
 import com.nendo.argosy.data.sync.fixtures.sigilHashes
 import com.nendo.argosy.data.sync.fixtures.sigilUnit
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -63,6 +65,7 @@ class HeldSnapshotPushTest {
     private val moshi = Moshi.Builder().build()
     private val pushes = mutableListOf<List<MultipartBody.Part>>()
     private val stored = mutableListOf<SnapshotChannelEntity>()
+    private val versions = FakeSaveVersionDao()
     private lateinit var states: File
     private lateinit var store: HeldSnapshotStore
     private lateinit var engine: SnapshotSyncEngine
@@ -114,7 +117,9 @@ class HeldSnapshotPushTest {
             saveArchiver = archiver,
             syncPreferencesRepository = prefs,
             pusher = SnapshotPusher(moshi),
-            fileResolver = SnapshotFileResolver(mockk { coEvery { getFilesForGame(any()) } returns emptyList() }),
+            fileResolver = SnapshotFileResolver(
+                mockk { coEvery { getFilesForGame(any()) } returns emptyList() }, SaveVersionKeys(versions, mockk())
+            ),
             saveScreenshots = screenshots,
             snapshotStates = SnapshotStates(
                 coreResolver, statePaths, archiver,
@@ -142,6 +147,19 @@ class HeldSnapshotPushTest {
         assertEquals(41L, manifest.getLong("parent_snapshot_id"))
         assertEquals("md5-of-7", manifest.getJSONObject("states").getJSONObject("snes9x").getString("auto"))
         assertFalse(manifest.has("save"))
+    }
+
+    @Test
+    fun `pushing a held snapshot of another file leaves the game's main file as it is`() = runBlocking {
+        versions.localPath = "/roms/snes/Zelda (France).sfc"
+        versions.mainFile = 98L
+        deviceHolds(41, "older")
+        serverHas(snapshot(41, "older"))
+
+        assertTrue(engine.pushHeld(deleteWith("1" to 7)))
+
+        assertEquals(98L, versions.mainFile)
+        assertTrue(versions.filled.isEmpty())
     }
 
     @Test

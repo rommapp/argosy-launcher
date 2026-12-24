@@ -18,7 +18,7 @@ import java.time.Instant
 @Entity(
     tableName = "pending_conflicts",
     indices = [
-        Index(value = ["gameId", "rommSaveId", "ownerUserId"], unique = true),
+        Index(value = ["gameId", "romFileId", "rommSaveId", "ownerUserId"], unique = true),
         Index("dismissed")
     ]
 )
@@ -40,7 +40,9 @@ data class PendingConflictEntity(
     @ColumnInfo(defaultValue = "0")
     val ownerUserId: Long = UNATTRIBUTED,
     @ColumnInfo(defaultValue = "0")
-    val isHardcoreDowngrade: Boolean = false
+    val isHardcoreDowngrade: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 ) {
     companion object {
         const val UNATTRIBUTED = 0L

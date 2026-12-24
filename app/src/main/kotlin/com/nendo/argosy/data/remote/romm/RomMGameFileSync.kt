@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.music.MusicDirectoryManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.util.Logger
 import java.time.Instant
 import javax.inject.Inject
@@ -12,7 +13,8 @@ import javax.inject.Singleton
 @Singleton
 class RomMGameFileSync @Inject constructor(
     private val gameFileDao: GameFileDao,
-    private val musicDirectoryManager: MusicDirectoryManager
+    private val musicDirectoryManager: MusicDirectoryManager,
+    private val saveVersionKeys: SaveVersionKeys
 ) {
     companion object {
         private const val TAG = "RomMGameFileSync"
@@ -95,6 +97,7 @@ class RomMGameFileSync @Inject constructor(
             )
         }
         gameFileDao.insertAll(entities)
+        saveVersionKeys.recordMainFileFromRows(gameId)
     }
 
     private data class ClassifiedFile(

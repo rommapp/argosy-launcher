@@ -233,6 +233,7 @@ class AccountSwitchStateService @Inject constructor(
                 statePath = targetPath,
                 emulatorId = cache.emulatorId,
                 gameId = artifact.gameId,
+                romFileId = cache.romFileId,
                 slotNumber = cache.slotNumber,
                 channelName = cache.channelName,
                 coreId = cache.coreId,
@@ -526,13 +527,14 @@ class AccountSwitchStateService @Inject constructor(
         )
     }
 
-    private fun newRow(artifact: StateSwitchArtifact, statePath: String) = StateOwnershipEntity(
+    private suspend fun newRow(artifact: StateSwitchArtifact, statePath: String) = StateOwnershipEntity(
         statePath = statePath,
         emulatorId = artifact.emulatorId,
         ownerUserId = null,
         contentHash = null,
         updatedAt = Instant.now(),
         gameId = artifact.gameId,
+        romFileId = SaveVersionKeys.ofMainFile(gameDao.getById(artifact.gameId)),
         slotNumber = artifact.slotNumber,
         channelName = artifact.channelName,
         coreId = artifact.coreId

@@ -20,6 +20,7 @@ import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.sync.platform.ExtractResult
 import com.nendo.argosy.data.sync.platform.FolderSaveHandler
@@ -179,7 +180,7 @@ class SaveDownloader @Inject constructor(
         ) ?: knownServerSaveId?.let { serverId ->
             Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | No sync entity in DB; synthesizing from knownServerSaveId=$serverId")
             SaveSyncEntity(
-                gameId = gameId,
+                gameId = gameId, romFileId = SaveVersionKeys.ofMainFile(game),
                 rommId = game.rommId ?: 0,
                 emulatorId = resolvedEmulatorId,
                 channelName = SaveSyncApiClient.syncKeyOf(channelName),

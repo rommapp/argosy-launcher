@@ -945,7 +945,7 @@ interface GameDao {
     suspend fun moveMusicGameContexts(fromGameId: Long, toGameId: Long)
 
     @Query(
-        "UPDATE pending_sync_queue SET gameId = :toGameId " +
+        "UPDATE pending_sync_queue SET gameId = :toGameId, romFileId = IFNULL((SELECT mainRomFileId FROM games WHERE id = :toGameId), 0) " +
             "WHERE gameId = :fromGameId AND syncType NOT IN ('SAVE_FILE', 'SAVE_STATE')"
     )
     suspend fun movePendingSyncRows(fromGameId: Long, toGameId: Long)

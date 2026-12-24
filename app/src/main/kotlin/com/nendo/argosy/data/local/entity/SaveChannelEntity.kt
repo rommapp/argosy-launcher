@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -14,7 +15,7 @@ import java.time.Instant
 @Entity(
     tableName = "save_channels",
     indices = [
-        Index(value = ["ownerUserId", "gameId", "channelName"], unique = true),
+        Index(value = ["ownerUserId", "gameId", "romFileId", "channelName"], unique = true),
         Index(value = ["ownerUserId", "gameId"])
     ]
 )
@@ -25,5 +26,7 @@ data class SaveChannelEntity(
     val gameId: Long,
     val channelName: String,
     val isActive: Boolean = false,
-    val createdAt: Instant = Instant.now()
+    val createdAt: Instant = Instant.now(),
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 )

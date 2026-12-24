@@ -52,7 +52,9 @@ data class StateOwnershipEntity(
     val archivedCacheId: Long? = null,
     val incomingCacheId: Long? = null,
     @ColumnInfo(defaultValue = "0")
-    val needsSync: Boolean = false
+    val needsSync: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val romFileId: Long = 0
 ) {
     /**
      * Whether the file, whose bytes hash to [liveHash], is still the one this row describes. A row

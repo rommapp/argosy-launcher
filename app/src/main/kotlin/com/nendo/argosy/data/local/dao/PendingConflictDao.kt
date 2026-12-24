@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -11,7 +12,23 @@ import kotlinx.coroutines.flow.Flow
 interface PendingConflictDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsert(entity: PendingConflictEntity): Long
+    suspend fun replace(entity: PendingConflictEntity): Long
+
+    @Query("""
+        UPDATE OR IGNORE pending_conflicts SET romFileId = :romFileId
+        WHERE gameId = :gameId AND rommSaveId = :rommSaveId AND ownerUserId = :ownerUserId AND romFileId != :romFileId
+    """)
+    suspend fun rekeySaveFile(gameId: Long, rommSaveId: Long?, ownerUserId: Long, romFileId: Long)
+
+    /**
+     * Writes the one conflict a game, server save and account have, whichever RomM file the stored
+     * one names.
+     */
+    @Transaction
+    suspend fun upsert(entity: PendingConflictEntity): Long {
+        rekeySaveFile(entity.gameId, entity.rommSaveId, entity.ownerUserId, entity.romFileId)
+        return replace(entity)
+    }
 
     @Query("SELECT * FROM pending_conflicts WHERE dismissed = 0 AND ownerUserId IN (:owners) ORDER BY discoveredAt DESC")
     suspend fun getOpenConflicts(owners: List<Long>): List<PendingConflictEntity>

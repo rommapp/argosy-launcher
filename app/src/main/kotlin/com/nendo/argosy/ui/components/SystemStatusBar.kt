@@ -46,6 +46,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material.icons.outlined.SignalCellularAlt
+import androidx.compose.material.icons.outlined.VpnKey
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Icon
@@ -141,43 +142,54 @@ data class StatusBarItems(
 
 enum class NetworkLink { OFFLINE, WIFI, ETHERNET, CELLULAR }
 
+/**
+ * What the device is online through. [link] is null when a VPN carries the connection without
+ * saying what is under it.
+ */
+data class NetworkStatus(val link: NetworkLink?, val isVpn: Boolean = false) {
+    companion object {
+        val OFFLINE = NetworkStatus(NetworkLink.OFFLINE)
+    }
+}
+
 @Composable
-fun rememberNetworkLink(): State<NetworkLink> {
+fun rememberNetworkStatus(): State<NetworkStatus> {
     val context = LocalContext.current
-    val link = remember { mutableStateOf(NetworkLink.OFFLINE) }
+    val status = remember { mutableStateOf(NetworkStatus.OFFLINE) }
 
     DisposableEffect(context) {
         val manager = context.getSystemService(ConnectivityManager::class.java)
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                link.value = caps.toNetworkLink()
+                status.value = caps.toNetworkStatus()
             }
 
             override fun onLost(network: Network) {
-                link.value = NetworkLink.OFFLINE
+                status.value = NetworkStatus.OFFLINE
             }
         }
-        link.value = manager
+        status.value = manager
             ?.let { it.getNetworkCapabilities(it.activeNetwork) }
-            .toNetworkLink()
+            .toNetworkStatus()
         manager?.registerDefaultNetworkCallback(callback)
 
         onDispose { manager?.unregisterNetworkCallback(callback) }
     }
 
-    return link
+    return status
 }
 
-private fun NetworkCapabilities?.toNetworkLink(): NetworkLink {
-    if (this == null || !hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
-        return NetworkLink.OFFLINE
-    }
-    return when {
+internal fun NetworkCapabilities?.toNetworkStatus(): NetworkStatus {
+    if (this == null) return NetworkStatus.OFFLINE
+    val isVpn = hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+    if (!isVpn && !hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return NetworkStatus.OFFLINE
+    val link = when {
         hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> NetworkLink.ETHERNET
         hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> NetworkLink.WIFI
         hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> NetworkLink.CELLULAR
-        else -> NetworkLink.OFFLINE
+        else -> NetworkLink.OFFLINE.takeUnless { isVpn }
     }
+    return NetworkStatus(link, isVpn)
 }
 
 val LocalStatusBarItems = androidx.compose.runtime.compositionLocalOf { StatusBarItems() }
@@ -483,19 +495,19 @@ private fun ArtworkScrapeIndicator(color: Color, modifier: Modifier = Modifier) 
 
 @Composable
 private fun NetworkIndicator(color: Color, modifier: Modifier = Modifier) {
-    val link by rememberNetworkLink()
-    val icon = when (link) {
+    val status by rememberNetworkStatus()
+    val linkIcon = when (status.link) {
         NetworkLink.OFFLINE -> Icons.Outlined.WifiOff
         NetworkLink.WIFI -> Icons.Outlined.Wifi
         NetworkLink.ETHERNET -> Icons.Outlined.SettingsEthernet
         NetworkLink.CELLULAR -> Icons.Outlined.SignalCellularAlt
+        null -> null
     }
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = color,
-        modifier = modifier.size(Dimens.iconSm)
-    )
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        listOfNotNull(linkIcon, Icons.Outlined.VpnKey.takeIf { status.isVpn }).forEach { icon ->
+            Icon(imageVector = icon, contentDescription = null, tint = color, modifier = Modifier.size(Dimens.iconSm))
+        }
+    }
 }
 
 @Composable

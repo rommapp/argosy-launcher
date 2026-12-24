@@ -84,5 +84,8 @@ object AppPaths {
 
     fun libretroStatesDir(filesDir: File): File = File(filesDir, LIBRETRO_STATES_SUBDIR)
 
+    fun libretroStatesDir(filesDir: File, platformSlug: String): File =
+        File(libretroStatesDir(filesDir), platformSlug)
+
     fun libretroSystemDir(filesDir: File): File = File(filesDir, LIBRETRO_SYSTEM_SUBDIR)
 }

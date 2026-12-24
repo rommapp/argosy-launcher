@@ -902,7 +902,8 @@ internal fun routeResetPlatformStatePath(vm: SettingsViewModel, platformId: Long
                 else vm.libretroSettingsRepo.deleteByPlatformId(platformId)
             }
             val custom = vm.libretroSettingsRepo.getBuiltinEmulatorSettings().first().customStatePath
-            val defaultPath = custom ?: AppPaths.libretroStatesDir(vm.context.filesDir).absolutePath
+            val slug = vm.platformRepository.getById(platformId)?.slug.orEmpty()
+            val defaultPath = custom ?: AppPaths.libretroStatesDir(vm.context.filesDir, slug).absolutePath
             vm.storageDelegate.updatePlatformStatePath(platformId, defaultPath, custom != null)
             vm.loadSettings()
         }

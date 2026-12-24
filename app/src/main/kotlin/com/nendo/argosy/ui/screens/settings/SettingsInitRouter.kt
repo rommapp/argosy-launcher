@@ -1072,7 +1072,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                     }
                 }
                 config.effectiveEmulatorId == EmulatorRegistry.BUILTIN_ID ->
-                    builtinStateOverride ?: AppPaths.libretroStatesDir(vm.context.filesDir).absolutePath
+                    builtinStateOverride ?: AppPaths.libretroStatesDir(vm.context.filesDir, config.platform.slug).absolutePath
                 isUserStatePathOverride && userStatePathPattern != null -> userStatePathPattern
                 else -> null
             }

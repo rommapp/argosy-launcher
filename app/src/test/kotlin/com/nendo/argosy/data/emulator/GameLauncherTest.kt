@@ -8,7 +8,6 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
-import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameFileEntity
@@ -57,7 +56,6 @@ class GameLauncherTest {
     private lateinit var emulatorLaunchArgsDao: EmulatorLaunchArgsDao
     private lateinit var variantResolver: VariantResolver
     private lateinit var installedAppResolver: InstalledAppResolver
-    private lateinit var platformLibretroSettingsDao: PlatformLibretroSettingsDao
     private lateinit var emulatorDetector: EmulatorDetector
     private lateinit var m3uManager: M3uManager
     private lateinit var libretroCoreMgr: LibretroCoreManager
@@ -112,7 +110,6 @@ class GameLauncherTest {
         emulatorLaunchArgsDao = mockk(relaxed = true)
         variantResolver = mockk(relaxed = true)
         installedAppResolver = mockk(relaxed = true)
-        platformLibretroSettingsDao = mockk(relaxed = true)
         emulatorDetector = mockk(relaxed = true)
         m3uManager = mockk(relaxed = true)
         libretroCoreMgr = mockk(relaxed = true)
@@ -157,7 +154,6 @@ class GameLauncherTest {
             emulatorConfigDao = emulatorConfigDao,
             emulatorLaunchArgsDao = emulatorLaunchArgsDao,
             variantResolver = variantResolver,
-            platformLibretroSettingsDao = platformLibretroSettingsDao,
             emulatorDetector = emulatorDetector,
             builtinCoreResolver = BuiltinCoreResolver(
                 emulatorConfigDao,

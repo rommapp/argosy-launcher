@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.emulator.BuiltinStateFolders
 import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
 import com.nendo.argosy.data.local.entity.FastForwardMode
 import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
@@ -20,7 +21,8 @@ import javax.inject.Singleton
 @Singleton
 class LibretroSettingsRepository @Inject constructor(
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
-    private val builtinPrefs: BuiltinEmulatorPreferencesRepository
+    private val builtinPrefs: BuiltinEmulatorPreferencesRepository,
+    private val stateFolders: BuiltinStateFolders
 ) {
     // Per-platform override DAO passthroughs
 
@@ -161,8 +163,13 @@ class LibretroSettingsRepository @Inject constructor(
     suspend fun setBuiltinCustomSavePath(path: String?) =
         builtinPrefs.setBuiltinCustomSavePath(path)
 
-    suspend fun setBuiltinCustomStatePath(path: String?) =
+    suspend fun setBuiltinCustomStatePath(path: String?) {
         builtinPrefs.setBuiltinCustomStatePath(path)
+        if (path == null) stateFolders.forgetSettled()
+    }
+
+    suspend fun moveBuiltinStatesInto(path: String) =
+        stateFolders.moveAllInto(java.io.File(path))
 
     suspend fun setBuiltinRumbleEnabled(enabled: Boolean) =
         builtinPrefs.setBuiltinRumbleEnabled(enabled)

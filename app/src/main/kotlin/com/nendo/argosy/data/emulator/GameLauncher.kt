@@ -131,7 +131,6 @@ class GameLauncher @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val emulatorLaunchArgsDao: EmulatorLaunchArgsDao,
     private val variantResolver: VariantResolver,
-    private val platformLibretroSettingsDao: com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao,
     private val emulatorDetector: EmulatorDetector,
     private val builtinCoreResolver: BuiltinCoreResolver,
     private val m3uManager: M3uManager,
@@ -835,11 +834,8 @@ class GameLauncher @Inject constructor(
                 if (graphics.choice.fellBackToSystem) append(" (requested ${graphics.choice.requested})")
             }
         })
-        val platformLibretroOverride = platformLibretroSettingsDao.getByPlatformId(game.platformId)
         val effectiveSavePath = builtinSaveBase.forGame(game, romFile.absolutePath)
-        val effectiveStatePath = libretroStatePathResolver
-            .liveStateBaseDir(platformLibretroOverride?.statePath, builtinSettings.customStatePath)
-            .absolutePath
+        val effectiveStatePath = libretroStatePathResolver.liveStateBaseDir(game.id).absolutePath
         dreamcastVmuMigrator.seedLegacyCard(
             platformSlug = game.platformSlug,
             romFile = romFile,

@@ -13,18 +13,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Single source of truth for the built-in libretro core's FLAT live save-state directory.
- *
- * Live states are flat ({base}/rom.state.X), mirroring SRAM and external emulators; channels
- * live only in the cache. The base dir mirrors the precedence [GameLauncher] uses when it builds
- * the launch intent: per-platform override -> global custom path -> default
- * ({filesDir}/libretro/states). Routing the cache/restore side through here keeps it in step with
- * the live engine and fixes the old bug where the cache side used StatePathRegistry's unexpanded
- * "{filesDir}/libretro/states" token for built-in.
- *
- * Keyed by gameId because the cache/restore callers have a gameId but not always the numeric
- * platformId the per-platform override is keyed on. Variant isolation ({base}/variants/{id}) is
- * applied by LibretroActivity at launch and is not modelled here (cache/restore is non-variant).
+ * Where the built-in player keeps a game's live save states, for the launch and for everything that
+ * reads or writes them outside it. The first of these that is set: the platform's own state folder,
+ * the state folder for every platform, the platform's folder in [BuiltinStateFolders]. A chosen
+ * folder holds its states directly. Channels live only in the cache, and LibretroActivity adds the
+ * folder of a variant at launch.
  */
 @Singleton
 class LibretroStatePathResolver @Inject constructor(
@@ -32,23 +25,17 @@ class LibretroStatePathResolver @Inject constructor(
     private val gameDao: GameDao,
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
     private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
+    private val stateFolders: BuiltinStateFolders,
 ) {
     suspend fun liveStateBaseDir(gameId: Long): File {
-        val platformId = gameDao.getById(gameId)?.platformId
-        val platformOverride = platformId?.let { platformLibretroSettingsDao.getByPlatformId(it)?.statePath }
-        val custom = builtinPreferences.getBuiltinEmulatorSettings().first().customStatePath
-        return liveStateBaseDir(platformOverride, custom)
-    }
-
-    /**
-     * Overload for callers ([GameLauncher]) that already hold the resolved per-platform override and
-     * custom paths -- avoids the extra game/platform/prefs lookups the gameId overload performs.
-     */
-    fun liveStateBaseDir(platformStatePath: String?, customStatePath: String?): File {
-        val base = platformStatePath?.takeIf { it.isNotBlank() }
-            ?: customStatePath?.takeIf { it.isNotBlank() }
-            ?: AppPaths.libretroStatesDir(context.filesDir).absolutePath
-        return File(base)
+        val game = gameDao.getById(gameId)
+        val chosen = game?.let { platformLibretroSettingsDao.getByPlatformId(it.platformId)?.statePath }?.takeIf { it.isNotBlank() }
+            ?: builtinPreferences.getBuiltinEmulatorSettings().first().customStatePath?.takeIf { it.isNotBlank() }
+        return when {
+            chosen != null -> File(chosen)
+            game != null -> stateFolders.folderFor(game)
+            else -> AppPaths.libretroStatesDir(context.filesDir)
+        }
     }
 
     fun liveStateFile(baseDir: File, romBaseName: String, slotNumber: Int): File =

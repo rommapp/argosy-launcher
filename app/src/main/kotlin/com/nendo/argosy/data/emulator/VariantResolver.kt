@@ -12,8 +12,15 @@ private fun pathOnDisk(path: String?): Boolean = path != null && File(path).exis
 
 private val GameFileEntity.isOnDisk: Boolean get() = pathOnDisk(localPath)
 
-private val GameEntity.primaryFileName: String?
-    get() = rommFileName ?: localPath?.substringAfterLast('/')
+/**
+ * The file name of the game's own rom. RomM names a game kept as a folder after the folder, so the
+ * file on this device names that one.
+ */
+val GameEntity.mainFileName: String?
+    get() {
+        val onDevice = localPath?.let(::File)
+        return onDevice?.name?.takeIf { onDevice.parentFile?.name == rommFileName } ?: rommFileName ?: onDevice?.name
+    }
 
 /**
  * True when this file may run in place of [game]'s own rom as a variant session: it belongs to
@@ -25,7 +32,7 @@ fun GameFileEntity.isLaunchableVariantOf(game: GameEntity): Boolean =
         game.platformSlug !in VariantCategory.VARIANT_EXCLUDED_PLATFORMS &&
         isLaunchTarget &&
         VariantCategory.fromKey(category).isLaunchTarget &&
-        fileName != game.primaryFileName &&
+        fileName != game.mainFileName &&
         !isDiscOf(game) &&
         (localPath == null || localPath != game.localPath)
 
@@ -64,7 +71,7 @@ class VariantResolver @Inject constructor(
 
         val primary = VariantOption(
             fileId = null,
-            fileName = game.primaryFileName ?: game.title,
+            fileName = game.mainFileName ?: game.title,
             category = VariantCategory.GAME.key,
             isDownloaded = pathOnDisk(game.localPath),
             isMultiDisc = game.isMultiDisc,

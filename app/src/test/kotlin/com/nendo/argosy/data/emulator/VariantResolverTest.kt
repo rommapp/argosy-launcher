@@ -239,6 +239,14 @@ class VariantResolverTest {
     }
 
     @Test
+    fun `the main file goes by its own name when RomM only knows its folder`() {
+        assertEquals("Game (France).gba", game(localPath = "/roms/gba/Game/Game (France).gba", rommFileName = "Game").mainFileName)
+        assertEquals("Game (USA).gba", game(localPath = "/roms/gba/Renamed.gba", rommFileName = "Game (USA).gba").mainFileName)
+        assertEquals("Game", game(localPath = null, rommFileName = "Game").mainFileName)
+        assertEquals("Game.gba", game(localPath = "/roms/gba/Game.gba").mainFileName)
+    }
+
+    @Test
     fun `resolveVariant returns null when nothing is selected`() = runTest {
         assertNull(resolver.resolveVariant(game()))
     }

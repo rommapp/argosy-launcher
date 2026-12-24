@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.common
 
+import com.nendo.argosy.data.emulator.mainFileName
 import com.nendo.argosy.data.sync.NamedVersion
 import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
@@ -36,7 +37,7 @@ class VersionNamesFromFiles @Inject constructor(
 
     private fun fileNameOf(file: VersionFile): String {
         val onDevice = file.romPath?.let { File(it).name }
-        val recorded = if (file.version.romFileId == SaveVersionKeys.MAIN_FILE) null else file.game.rommFileName
+        val recorded = if (file.version.romFileId == SaveVersionKeys.MAIN_FILE) null else file.game.mainFileName
         return recorded ?: onDevice ?: file.game.rommFileName ?: file.game.title
     }
 }

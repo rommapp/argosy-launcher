@@ -33,7 +33,8 @@ internal const val OTHER_VERSION_GAME_IDS_SQL =
         "AND v.category NOT IN ('mod', 'hack', 'update', 'dlc', 'manual', 'walkthrough', 'cheat', 'soundtrack', 'screenshot') " +
         "AND m.platformSlug NOT IN ('switch', 'switch2', '3ds', 'vita', 'psvita', 'wiiu', " +
         "'win', 'windows', 'win3x', 'win9x', 'dos', 'steam') " +
-        "AND v.fileName != IFNULL(m.rommFileName, '') AND (m.isMultiDisc = 0 OR v.category != 'game')"
+        "AND v.fileName != IFNULL(m.rommFileName, '') AND (m.isMultiDisc = 0 OR v.category != 'game') " +
+        "AND EXISTS (SELECT 1 FROM game_files o WHERE o.gameId = v.gameId AND o.id != v.id AND o.isLaunchTarget = 1 AND o.category = 'game')"
 
 internal const val HAS_OTHER_VERSION_SQL = "games.id IN ($OTHER_VERSION_GAME_IDS_SQL)"
 

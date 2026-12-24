@@ -58,8 +58,10 @@ class GameDaoOtherVersionSqlTest {
                 id = PLATFORM, slug = "snes", name = "SNES", shortName = "SNES", romExtensions = "sfc", isVisible = true, syncEnabled = true
             )
         )
-        listOf(PLAYED_FROM_JAPAN, NOT_DOWNLOADED, ONLY_A_MANUAL, MAIN_ROW).forEach { gameDao.insert(game(it)) }
+        listOf(PLAYED_FROM_JAPAN, NOT_DOWNLOADED, ONLY_A_MANUAL, MAIN_ROW, ONE_FILE).forEach { gameDao.insert(game(it)) }
         gameFileDao.insert(file(PLAYED_FROM_JAPAN, "Game 10 (Japan).sfc"))
+        gameFileDao.insert(file(PLAYED_FROM_JAPAN, "Game 10 (USA).sfc", localPath = null))
+        gameFileDao.insert(file(ONE_FILE, "Game 14 (Japan).sfc"))
         gameFileDao.insert(file(NOT_DOWNLOADED, "Game 11 (Japan).sfc", localPath = null))
         gameFileDao.insert(file(ONLY_A_MANUAL, "Game 12.pdf", category = "manual"))
         gameFileDao.insert(file(MAIN_ROW, "Game 13 (USA).sfc"))
@@ -82,7 +84,7 @@ class GameDaoOtherVersionSqlTest {
     @Test
     fun marking_a_game_changed_brings_its_files_into_the_changed_rows() = runBlocking {
         val before = changeDao.maxChangeSeq()
-        val file = gameFileDao.getFilesForGame(PLAYED_FROM_JAPAN).single()
+        val file = gameFileDao.getFilesForGame(PLAYED_FROM_JAPAN).single { it.localPath != null }
         gameFileDao.clearLocalPath(file.id)
         gameDao.markChanged(PLAYED_FROM_JAPAN)
 
@@ -98,5 +100,6 @@ class GameDaoOtherVersionSqlTest {
         const val NOT_DOWNLOADED = 11L
         const val ONLY_A_MANUAL = 12L
         const val MAIN_ROW = 13L
+        const val ONE_FILE = 14L
     }
 }

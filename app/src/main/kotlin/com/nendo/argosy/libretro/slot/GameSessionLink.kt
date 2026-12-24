@@ -41,7 +41,7 @@ interface GameSessionLink {
     fun hasActiveSession(): Boolean
     fun onResumed()
     fun onPaused()
-    fun updateHardcore(gameId: Long, isHardcore: Boolean)
+    fun updateHardcore(gameId: Long, variantFileId: Long?, isHardcore: Boolean)
     fun reportSaveWritten()
     suspend fun cacheForQuit()
 
@@ -64,10 +64,10 @@ interface GameSessionLink {
     fun reportPadSession(report: PadSessionReport)
 
     /**
-     * Ends the session when it is still [gameId]'s built-in session; another game's session is
-     * left alone.
+     * Ends the session when it is still the built-in session of [gameId] running [variantFileId],
+     * null for its main file; the session of another game or another version is left alone.
      */
-    fun endSessionIfOwned(gameId: Long, skipSaveSync: Boolean)
+    fun endSessionIfOwned(gameId: Long, variantFileId: Long?, skipSaveSync: Boolean)
 
     /**
      * Opens Argosy's Resume overlay over [displayId] in the main process. [onClosed] runs once:
@@ -117,7 +117,8 @@ class LocalGameSessionLink(
         tracker.onBuiltInGamePaused()
     }
 
-    override fun updateHardcore(gameId: Long, isHardcore: Boolean) = tracker.updateSessionHardcore(gameId, isHardcore)
+    override fun updateHardcore(gameId: Long, variantFileId: Long?, isHardcore: Boolean) =
+        tracker.updateSessionHardcore(gameId, variantFileId, isHardcore)
 
     override fun reportSaveWritten() = tracker.reportSaveWritten()
 
@@ -133,8 +134,8 @@ class LocalGameSessionLink(
 
     override fun reportPadSession(report: PadSessionReport) = padSessions().onSlotReport(LOCAL_SLOT, report)
 
-    override fun endSessionIfOwned(gameId: Long, skipSaveSync: Boolean) =
-        endBuiltInSessionIfOwned(tracker, gameId, skipSaveSync)
+    override fun endSessionIfOwned(gameId: Long, variantFileId: Long?, skipSaveSync: Boolean) =
+        endBuiltInSessionIfOwned(tracker, gameId, variantFileId, skipSaveSync)
 
     override fun showResumeOverlay(displayId: Int, onClosed: (shown: Boolean) -> Unit) {
         if (!resumeOverlay().show(displayId) { onClosed(true) }) onClosed(false)
@@ -157,9 +158,14 @@ internal suspend fun cacheSessionForQuit(tracker: PlaySessionTracker) {
         .onFailure { com.nendo.argosy.util.Logger.warn(LINK_TAG, "Pre-quit state cache failed", it) }
 }
 
-internal fun endBuiltInSessionIfOwned(tracker: PlaySessionTracker, gameId: Long, skipSaveSync: Boolean) {
+internal fun endBuiltInSessionIfOwned(
+    tracker: PlaySessionTracker,
+    gameId: Long,
+    variantFileId: Long?,
+    skipSaveSync: Boolean
+) {
     val owned = tracker.activeSession.value?.let {
-        it.gameId == gameId && it.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE
+        it.gameId == gameId && it.variantFileId == variantFileId && it.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE
     } ?: false
     if (!owned || gameId == -1L) return
     com.nendo.argosy.DualScreenManagerHolder.instance?.onSessionChanged(-1L)

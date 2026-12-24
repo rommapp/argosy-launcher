@@ -743,18 +743,16 @@ class PlaySessionTracker @Inject constructor(
      * than the launch flag. Hardcore saves live outside named channels, so the channel is
      * recomputed exactly as startSession does.
      */
-    fun updateSessionHardcore(gameId: Long, isHardcore: Boolean) {
+    fun updateSessionHardcore(gameId: Long, variantFileId: Long?, isHardcore: Boolean) {
         scope.launch {
             sessionServiceMutex.withLock {
                 val session = _activeSession.value ?: return@withLock
-                if (session.isStream || session.gameId != gameId || session.isHardcore == isHardcore) return@withLock
+                val isSameGame = session.gameId == gameId && session.variantFileId == variantFileId
+                if (session.isStream || !isSameGame || session.isHardcore == isHardcore) return@withLock
                 val activeSave = activeSaveRepository.getActiveRow(gameId)
                 val channelName = if (session.variantFileId != null) null
                 else snapshotRouter.get().sessionChannel(gameId, isHardcore, activeSave?.channelName)
-                val updated = session.copy(
-                    isHardcore = isHardcore,
-                    channelName = channelName
-                )
+                val updated = session.copy(isHardcore = isHardcore, channelName = channelName)
                 _activeSession.update { current ->
                     if (current?.startTime == session.startTime) {
                         current.copy(isHardcore = isHardcore, channelName = channelName)

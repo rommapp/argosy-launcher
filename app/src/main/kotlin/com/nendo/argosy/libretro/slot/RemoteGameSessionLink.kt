@@ -128,9 +128,13 @@ class RemoteGameSessionLink(
 
     override fun onPaused() = send(SlotProtocol.PAUSED, Bundle())
 
-    override fun updateHardcore(gameId: Long, isHardcore: Boolean) = send(
+    override fun updateHardcore(gameId: Long, variantFileId: Long?, isHardcore: Boolean) = send(
         SlotProtocol.UPDATE_HARDCORE,
-        bundleOf(SlotProtocol.KEY_GAME_ID to gameId, SlotProtocol.KEY_HARDCORE to isHardcore)
+        bundleOf(
+            SlotProtocol.KEY_GAME_ID to gameId,
+            SlotProtocol.KEY_VARIANT_FILE_ID to (variantFileId ?: SlotProtocol.NONE),
+            SlotProtocol.KEY_HARDCORE to isHardcore
+        )
     )
 
     override fun reportSaveWritten() = send(SlotProtocol.SAVE_WRITTEN, Bundle())
@@ -168,9 +172,13 @@ class RemoteGameSessionLink(
 
     internal fun post(what: Int, data: Bundle) = send(what, data)
 
-    override fun endSessionIfOwned(gameId: Long, skipSaveSync: Boolean) = send(
+    override fun endSessionIfOwned(gameId: Long, variantFileId: Long?, skipSaveSync: Boolean) = send(
         SlotProtocol.END_SESSION,
-        bundleOf(SlotProtocol.KEY_GAME_ID to gameId, SlotProtocol.KEY_SKIP_SAVE_SYNC to skipSaveSync)
+        bundleOf(
+            SlotProtocol.KEY_GAME_ID to gameId,
+            SlotProtocol.KEY_VARIANT_FILE_ID to (variantFileId ?: SlotProtocol.NONE),
+            SlotProtocol.KEY_SKIP_SAVE_SYNC to skipSaveSync
+        )
     )
 
     override fun showResumeOverlay(displayId: Int, onClosed: (shown: Boolean) -> Unit) {

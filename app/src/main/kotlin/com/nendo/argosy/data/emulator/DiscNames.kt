@@ -18,5 +18,12 @@ object DiscNames {
 
     fun isSet(fileNames: Collection<String>): Boolean = fileNames.mapNotNull(::numberOf).distinct().size >= 2
 
+    /**
+     * The text before the disc number in [fileName], or null when it names no disc.
+     */
+    fun titleBeforeNumber(fileName: String): String? =
+        listOf(BRACKETED, LETTERED, LOOSE).firstNotNullOfOrNull { it.find(fileName) }
+            ?.let { fileName.substring(0, it.range.first).trim() }
+
     private fun firstGroup(pattern: Regex, text: String): String? = pattern.find(text)?.groupValues?.get(1)
 }

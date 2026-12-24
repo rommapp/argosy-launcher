@@ -324,14 +324,8 @@ class SaveStateManager(
             return RestoreResult(null)
         }
         if (isVariant) {
-            return when (launchMode) {
-                LaunchMode.NEW_HARDCORE, LaunchMode.NEW_CASUAL -> {
-                    primarySaveFile.delete()
-                    deleteAllStates()
-                    RestoreResult(null)
-                }
-                else -> RestoreResult(coreBytes(primarySaveFile.takeIf { it.exists() }?.readBytes()))
-            }
+            if (launchMode.isNewGame && setVersionAside()) return RestoreResult(null)
+            return RestoreResult(coreBytes(diskBytes()))
         }
         if (gameId < 0) {
             Log.w(TAG, "No valid gameId, using existing save")
@@ -491,8 +485,8 @@ class SaveStateManager(
 
     suspend fun preserveUnloadedSave(): Boolean {
         val sramFile = primarySaveFile
-        val kept = !sramFile.exists() ||
-            when (saveCacheManager.cacheAsRollback(gameId, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath)) {
+        val kept = !sramFile.exists() || if (isVariant) SetAsideFiles.keepCopy(sramFile)
+            else when (saveCacheManager.cacheAsRollback(gameId, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath)) {
                 is SaveCacheManager.CacheResult.Created, is SaveCacheManager.CacheResult.Duplicate -> true
                 is SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent -> false
             }
@@ -512,7 +506,7 @@ class SaveStateManager(
             )
             if (result is SaveCacheManager.CacheResult.Failed) {
                 Log.w(TAG, "Fresh start: rollback backup failed, moving the save aside instead of deleting it")
-                (listOf(sramFile.absolutePath) + members).distinct().forEach(::setAside)
+                (listOf(sramFile.absolutePath) + members).distinct().map(::File).filter { it.exists() }.forEach(SetAsideFiles::move)
                 return
             }
             sramFile.delete()
@@ -524,12 +518,17 @@ class SaveStateManager(
         }
     }
 
-    private fun setAside(path: String) {
-        val file = File(path)
-        if (!file.exists()) return
-        val aside = File(file.parentFile, "${file.name}.${System.currentTimeMillis()}$SET_ASIDE_SUFFIX")
-        val moved = file.renameTo(aside)
-        Log.d(TAG, "Fresh start set aside | path=$path to=${aside.name} moved=$moved")
+    private suspend fun setVersionAside(): Boolean {
+        val members = saveCacheManager.unitMemberPaths(gameId, EmulatorRegistry.BUILTIN_ID, primarySaveFile.absolutePath)
+            .map(::File).filter { it.startsWith(savesDir) }
+        val saves = SetAsideFiles.namedAfter(romBaseName, savesDir) + legacySaveCandidates() + members + primarySaveFile
+        val slots = LibretroStateSlots.ALL_SLOTS
+        val liveSlots = slots.filter { getSlotFile(it).exists() }
+        val states = slots.flatMap { listOf(getSlotFile(it), getSlotScreenshotFile(it), saveMemoryRecordFile(it)) }
+        if (!SetAsideFiles.moveAll(saves + states)) return false
+        liveSlots.forEach { onLiveStateRemoved?.invoke(it, getSlotFile(it)) }
+        hasQuickSave = false
+        return true
     }
 
     private suspend fun restoreResumeSave(activeSave: SaveCacheEntity?): RestoreResult {
@@ -1013,7 +1012,6 @@ class SaveStateManager(
 
     companion object {
         private const val TAG = "SaveStateManager"
-        private const val SET_ASIDE_SUFFIX = ".argosy-aside"
         private const val SAVE_MEMORY_RECORD_SUFFIX = ".sram"
         private const val RECORD_STATE_LENGTH_KEY = "stateLength"
         private const val RECORD_STATE_MODIFIED_KEY = "stateModified"

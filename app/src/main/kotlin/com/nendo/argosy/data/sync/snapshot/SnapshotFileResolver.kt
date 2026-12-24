@@ -1,34 +1,101 @@
 package com.nendo.argosy.data.sync.snapshot
 
+import com.nendo.argosy.data.emulator.DiscNames
+import com.nendo.argosy.data.emulator.DiscSets
+import com.nendo.argosy.data.emulator.M3uManager
+import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.remote.romm.RomMApi
+import com.nendo.argosy.data.remote.romm.RomMRom
 import com.nendo.argosy.data.remote.romm.RomMRomFile
 import com.nendo.argosy.util.DiscSheets
+import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.runCatchingCancellable
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The RomM file a game's channels key to: the file Argosy launches when RomM lists it, else the
- * one RomM keys by, a disc set's loader file before its tracks and then the first game file by name.
+ * The RomM file a game's channels key to: the file Argosy launches, or for a game that is one
+ * version only, the file RomM keys by, a disc set's loader file before its tracks and then the first
+ * game file by name. Null when RomM's files may be different versions and none is known to be the
+ * launched one.
  */
 @Singleton
-class SnapshotFileResolver @Inject constructor() {
+class SnapshotFileResolver @Inject constructor(private val gameFileDao: GameFileDao) {
     suspend fun launchedFile(api: RomMApi, game: GameEntity): RomMRomFile? {
         val rommId = game.rommId ?: return null
-        val files = runCatchingCancellable { api.getRom(rommId) }.getOrNull()?.body()?.files.orEmpty()
+        val rom = runCatchingCancellable { api.getRom(rommId) }.getOrNull()?.body() ?: return null
+        val files = rom.files.orEmpty()
         if (files.isEmpty()) return null
-        val launched = game.localPath?.let { File(it).name }
-        files.firstOrNull { it.fileName == launched }?.let { return it }
-        val games = files
-            .filter { it.category == null || it.category.equals(GAME_FILE_CATEGORY, ignoreCase = true) }
-            .sortedBy { it.fileName.lowercase() }
-        return games.firstOrNull { DiscSheets.isLoader(it.fileName) }
-            ?: games.firstOrNull()
+        val local = game.localPath?.let(::File)
+        files.firstOrNull { it.fileName == local?.name }?.let { return it }
+
+        val rows = gameFileDao.getFilesForGame(game.id)
+        val recorded = recordedFile(files, rows, game.localPath)
+        val isPlaylist = local != null && DiscSets.isPlaylist(local.name)
+        if (recorded != null && !isPlaylist) return recorded
+
+        val games = gameFilesOf(files)
+        val found = if (isRomFolder(local, rom) || DiscSets.isOneGame(launchableNames(games, files))) {
+            val isSingle = !isPlaylist && games.count { DiscSheets.isLoader(it.fileName) || games.size == 1 } == 1
+            keyFileOf(games)?.takeUnless { isSingle && isOtherDownload(it, rows, local) }
+        } else if (isPlaylist) {
+            firstDiscOf(local, games) ?: recorded
+        } else {
+            sameNamedFile(local, games)
+        }
+        if (found == null) {
+            Logger.warn(
+                TAG,
+                "[SaveSync] SNAPSHOT gameId=${game.id} | '${game.title}' has ${games.size} game files on RomM and " +
+                    "none is known to be ${local?.name}, its save is not matched to any of them"
+            )
+        }
+        return found
+    }
+
+    private fun gameFilesOf(files: List<RomMRomFile>): List<RomMRomFile> = files
+        .filter { it.isGameContent && (it.category == null || it.category.equals(GAME_FILE_CATEGORY, ignoreCase = true)) }
+        .sortedBy { it.fileName.lowercase() }
+
+    private fun keyFileOf(games: List<RomMRomFile>): RomMRomFile? =
+        games.firstOrNull { DiscSheets.isLoader(it.fileName) } ?: games.firstOrNull()
+
+    private fun recordedFile(files: List<RomMRomFile>, rows: List<GameFileEntity>, localPath: String?): RomMRomFile? {
+        val rommFileId = rows.firstOrNull { localPath != null && it.localPath == localPath && it.rommFileId != null }
+            ?.rommFileId ?: return null
+        return files.firstOrNull { it.id == rommFileId }
+    }
+
+    private fun isRomFolder(local: File?, rom: RomMRom): Boolean =
+        local != null && (local.isDirectory || local.name == rom.fileName)
+
+    private fun launchableNames(games: List<RomMRomFile>, files: List<RomMRomFile>): List<String> {
+        val rootLength = files.filter { it.isGameContent }.minOfOrNull { it.filePath.length } ?: 0
+        return games.filterNot { it.category == null && it.filePath.length > rootLength }
+            .ifEmpty { games }
+            .map { it.fileName }
+    }
+
+    private fun isOtherDownload(file: RomMRomFile, rows: List<GameFileEntity>, local: File?): Boolean {
+        if (local == null || local.isDirectory) return false
+        val download = rows.firstOrNull { it.rommFileId == file.id }?.localPath?.let(::File) ?: return false
+        return download.isFile && !download.nameWithoutExtension.equals(local.nameWithoutExtension, ignoreCase = true)
+    }
+
+    private fun firstDiscOf(playlist: File?, games: List<RomMRomFile>): RomMRomFile? {
+        val discs = playlist?.let { M3uManager.parseAllDiscs(it) }.orEmpty().map { it.name }.toSet()
+        return keyFileOf(games.filter { it.fileName in discs })?.takeIf { DiscNames.numberOf(it.fileName) == 1 }
+    }
+
+    private fun sameNamedFile(local: File?, games: List<RomMRomFile>): RomMRomFile? = games.singleOrNull {
+        it.fileName.substringBeforeLast('.').equals(local?.nameWithoutExtension, ignoreCase = true)
     }
 
     private companion object {
+        const val TAG = "SnapshotFileResolver"
         const val GAME_FILE_CATEGORY = "game"
     }
 }

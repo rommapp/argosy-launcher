@@ -114,7 +114,7 @@ class HeldSnapshotPushTest {
             saveArchiver = archiver,
             syncPreferencesRepository = prefs,
             pusher = SnapshotPusher(moshi),
-            fileResolver = SnapshotFileResolver(),
+            fileResolver = SnapshotFileResolver(mockk { coEvery { getFilesForGame(any()) } returns emptyList() }),
             saveScreenshots = screenshots,
             snapshotStates = SnapshotStates(
                 coreResolver, statePaths, archiver,

@@ -112,7 +112,7 @@ class SnapshotSyncEngineTest {
             saveArchiver = archiver,
             syncPreferencesRepository = prefs,
             pusher = SnapshotPusher(moshi),
-            fileResolver = SnapshotFileResolver(),
+            fileResolver = SnapshotFileResolver(mockk { coEvery { getFilesForGame(any()) } returns emptyList() }),
             saveScreenshots = screenshots,
             snapshotStates = SnapshotStates(
                 coreResolver, statePaths, archiver, tracker,
@@ -272,6 +272,27 @@ class SnapshotSyncEngineTest {
 
         assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
         coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `a main version RomM no longer lists sends, places and settles nothing`() = runBlocking {
+        val rom = mockk<RomMRom>()
+        every { rom.fileName } returns "Lunar"
+        every { rom.files } returns listOf(
+            RomMRomFile(FILE_ID, ROMM_ID, "Lunar (France).chd", "p", 1L, "p/Lunar (France).chd"),
+            RomMRomFile(FILE_ID + 1, ROMM_ID, "Lunar (Japan).chd", "p", 1L, "p/Lunar (Japan).chd")
+        )
+        coEvery { api.getRom(ROMM_ID) } returns Response.success(rom)
+
+        assertEquals(SnapshotSyncResult.NoConnection, engine.sync(GAME_ID, EMULATOR, null))
+        assertEquals(SnapshotSyncResult.NoConnection, engine.keepLocal(GAME_ID, EMULATOR, null))
+        assertEquals(SnapshotSyncResult.NoConnection, engine.keepServer(GAME_ID, EMULATOR, null))
+
+        coVerify(exactly = 0) { api.listChannels(any()) }
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+        coVerify(exactly = 0) { channelDao.upsert(any()) }
+        coVerify(exactly = 0) { saveCacheDao.markSynced(any(), any()) }
+        coVerify(exactly = 0) { saveSyncDao.markInStep(any(), any(), any(), any(), any()) }
     }
 
     @Test

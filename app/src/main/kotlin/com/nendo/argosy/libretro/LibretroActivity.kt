@@ -942,7 +942,7 @@ open class LibretroActivity : ComponentActivity() {
                 if (confirmed == hardcoreConfirmed) return@collect
                 hardcoreConfirmed = confirmed
                 Log.d(TAG, "[Startup] gameId=$gameId, hardcore confirmed=$confirmed (requested=$hardcoreMode)")
-                sessionLink.updateHardcore(gameId, confirmed)
+                sessionLink.updateHardcore(gameId, variantFileId.takeIf { it >= 0 }, confirmed)
                 val sramLoaded = ::retroView.isInitialized && !retroView.sramLoadFailed
                 if (confirmed && casualSaveInHardcore && sramLoaded) {
                     showNotice(NotificationSeverity.INFO, R.string.ingame_libretro_casual_save_in_hardcore)
@@ -4246,7 +4246,7 @@ open class LibretroActivity : ComponentActivity() {
     private fun saveAndCloseForHost() {
         val onScreen = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
         if (!onScreen && slotIndex > 0) {
-            sessionLink.endSessionIfOwned(gameId, skipSaveSync = isGuestJoinedSession)
+            sessionLink.endSessionIfOwned(gameId, variantFileId.takeIf { it >= 0 }, skipSaveSync = isGuestJoinedSession)
             sessionLink.release()
             android.os.Process.killProcess(android.os.Process.myPid())
             return
@@ -4825,7 +4825,7 @@ open class LibretroActivity : ComponentActivity() {
         }
         if (::achievementBridge.isInitialized) achievementBridge.destroy()
         if (isFinishing) {
-            sessionLink.endSessionIfOwned(gameId, skipSaveSync = isGuestJoinedSession)
+            sessionLink.endSessionIfOwned(gameId, variantFileId.takeIf { it >= 0 }, skipSaveSync = isGuestJoinedSession)
             val ctx = applicationContext
             val finishedTaskId = taskId
             SafeCoroutineScope(Dispatchers.IO, TAG).launch { TaskSnapshots.deleteGameFrame(ctx, finishedTaskId) }

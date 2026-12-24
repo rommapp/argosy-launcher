@@ -1380,8 +1380,8 @@ class GameDetailViewModel @Inject constructor(
         skipPreLaunchSync: Boolean
     ) {
         if (gameLaunchDelegate.isSessionEndBusy) return
-        if (launchMode == com.nendo.argosy.libretro.LaunchMode.NEW_CASUAL ||
-            launchMode == com.nendo.argosy.libretro.LaunchMode.NEW_HARDCORE) {
+        if (launchMode.isNewGame &&
+            gameRepository.getById(currentGameId)?.let { variantResolver.resolveVariant(it) } == null) {
             activeSaveRepository.clearActive(currentGameId)
             _uiState.update { state ->
                 state.copy(
@@ -1391,9 +1391,7 @@ class GameDetailViewModel @Inject constructor(
             }
         }
 
-        val isResume = launchMode == com.nendo.argosy.libretro.LaunchMode.RESUME ||
-            launchMode == com.nendo.argosy.libretro.LaunchMode.RESUME_HARDCORE
-        if (isResume) {
+        if (!launchMode.isNewGame) {
             gameLaunchDelegate.launchGame(
                 scope = viewModelScope,
                 request = launchRequest().copy(launchMode = launchMode),

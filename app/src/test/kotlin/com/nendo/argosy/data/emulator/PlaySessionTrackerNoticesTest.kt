@@ -18,6 +18,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -365,6 +366,20 @@ class PlaySessionTrackerNoticesTest {
         }
         assertEquals(gameId, tracker.activeSession.value?.gameId)
         coVerify(exactly = 0) { sessionSaveFinalizer.finalize(any()) }
+    }
+
+    @Test
+    fun `a hardcore answer for another version of the game leaves the session alone`() = runTest {
+        val tracker = trackerWithLiveSession()
+
+        tracker.updateSessionHardcore(gameId, variantFileId = 40L, isHardcore = true)
+        withContext(Dispatchers.Default) { delay(300L) }
+        assertEquals(false, tracker.activeSession.value?.isHardcore)
+
+        tracker.updateSessionHardcore(gameId, variantFileId = null, isHardcore = true)
+        withContext(Dispatchers.Default) {
+            withTimeout(5_000L) { tracker.activeSession.first { it?.isHardcore == true } }
+        }
     }
 
     @Test

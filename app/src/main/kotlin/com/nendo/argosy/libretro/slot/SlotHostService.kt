@@ -114,7 +114,11 @@ class SlotHostService : Service() {
             SlotProtocol.UPDATE_HARDCORE -> {
                 val hardcore = data.getBoolean(SlotProtocol.KEY_HARDCORE)
                 registry.update(slotIndex) { it.copy(hardcore = hardcore) }
-                tracker.updateSessionHardcore(data.getLong(SlotProtocol.KEY_GAME_ID), hardcore)
+                tracker.updateSessionHardcore(
+                    data.getLong(SlotProtocol.KEY_GAME_ID),
+                    data.optionalLong(SlotProtocol.KEY_VARIANT_FILE_ID),
+                    hardcore
+                )
             }
             SlotProtocol.SAVE_WRITTEN -> if (owns(slotIndex)) tracker.reportSaveWritten()
             SlotProtocol.CACHE_FOR_QUIT -> scope.launch {
@@ -148,6 +152,7 @@ class SlotHostService : Service() {
                 endBuiltInSessionIfOwned(
                     tracker,
                     data.getLong(SlotProtocol.KEY_GAME_ID),
+                    data.optionalLong(SlotProtocol.KEY_VARIANT_FILE_ID),
                     data.getBoolean(SlotProtocol.KEY_SKIP_SAVE_SYNC)
                 )
                 val ended = registry.slots.value[slotIndex]
@@ -205,7 +210,7 @@ class SlotHostService : Service() {
                 ResumedGameRouter.release(resumedOwner(slot.slotIndex))
                 registry.reportDied(slot)
             }
-            endBuiltInSessionIfOwned(tracker, slot.gameId, skipSaveSync = false)
+            endBuiltInSessionIfOwned(tracker, slot.gameId, slot.variantFileId, skipSaveSync = false)
             removeTask(slot.taskId)
             forgetFrame(slot.taskId)
         }

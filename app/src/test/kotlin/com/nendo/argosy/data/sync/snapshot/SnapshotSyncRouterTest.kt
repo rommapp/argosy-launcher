@@ -71,6 +71,19 @@ class SnapshotSyncRouterTest {
     }
 
     @Test
+    fun `a launch or download the engine cannot match to a file never falls back to the older endpoints`() = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.NoConnection
+        coEvery { engine.keepServer(5, "argosy", null) } returns SnapshotSyncResult.NoConnection
+
+        org.junit.Assert.assertEquals(
+            com.nendo.argosy.data.repository.PreLaunchSyncResult.NoConnection,
+            router.preLaunch(5, "argosy", null)
+        )
+        assertTrue(router.download(5, "argosy", null, placeOutsideChannel = true) is SaveSyncResult.Error)
+    }
+
+    @Test
     fun `a refused softcore push over a hardcore current parks as a hardcore conflict`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
         coEvery { engine.sync(5, "argosy", null, false, placesServerSave = false) } returns SnapshotSyncResult.HardcoreDowngrade(41)

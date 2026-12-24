@@ -9,6 +9,7 @@ import com.nendo.argosy.libretro.LaunchMode
 import com.nendo.argosy.ui.screens.gamedetail.delegates.MoreOptionsState
 import com.nendo.argosy.ui.screens.gamedetail.modals.PlayOptionAction
 import com.nendo.argosy.util.AttachedScreen
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -70,6 +71,8 @@ class GameDetailPlayOptionsSessionEndTest {
         mockk<com.nendo.argosy.ui.screens.common.GradientExtractionDelegate>(relaxed = true)
     private val appsRepository = mockk<com.nendo.argosy.data.repository.AppsRepository>(relaxed = true)
     private val siblingChoice = mockk<com.nendo.argosy.ui.screens.common.SiblingChoiceDelegate>(relaxed = true)
+    private val gameRepository = mockk<com.nendo.argosy.data.repository.GameRepository>(relaxed = true)
+    private val variantResolver = mockk<com.nendo.argosy.data.emulator.VariantResolver>(relaxed = true)
     private val moreOptionsState = MutableStateFlow(MoreOptionsState())
     private val dualScreenManager = mockk<DualScreenManager>(relaxed = true)
     private val viewModels = ViewModelStore()
@@ -129,6 +132,8 @@ class GameDetailPlayOptionsSessionEndTest {
         every { gradientExtractionDelegate.gradients } returns MutableStateFlow(emptyMap())
         every { appsRepository.packageChanges } returns emptyFlow()
         every { siblingChoice.state } returns MutableStateFlow(null)
+        coEvery { gameRepository.getById(any()) } returns mockk(relaxed = true)
+        coEvery { variantResolver.resolveVariant(any()) } returns null
     }
 
     @After
@@ -282,6 +287,25 @@ class GameDetailPlayOptionsSessionEndTest {
             }
         }
 
+    @Test
+    fun `new game on a remembered version keeps the main version's active save`() = runTest(dispatcher) {
+        coEvery { variantResolver.resolveVariant(any()) } returns mockk(relaxed = true)
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.handlePlayOption(PlayOptionAction.NewCasual)
+        viewModel.handlePlayOption(PlayOptionAction.NewHardcore)
+        advanceUntilIdle()
+
+        coVerify(exactly = 0) { activeSaveRepository.clearActive(any()) }
+        verify(exactly = 1) {
+            gameLaunchDelegate.launchFresh(any(), match { it.launchMode == LaunchMode.NEW_CASUAL }, any(), any(), any())
+        }
+        verify(exactly = 1) {
+            gameLaunchDelegate.launchFresh(any(), match { it.launchMode == LaunchMode.NEW_HARDCORE }, any(), any(), any())
+        }
+    }
+
     private fun viewModel() = GameDetailViewModel(
         context = mockk(relaxed = true),
         gameDiscDao = mockk(relaxed = true),
@@ -295,7 +319,7 @@ class GameDetailPlayOptionsSessionEndTest {
         prefetchGameSaveDataUseCase = mockk(relaxed = true),
         builtinCoreResolver = mockk(relaxed = true),
         notificationManager = mockk(relaxed = true),
-        gameRepository = mockk(relaxed = true),
+        gameRepository = gameRepository,
         activeSaveRepository = activeSaveRepository,
         gameNavigationContext = mockk(relaxed = true),
         configureEmulatorUseCase = mockk(relaxed = true),
@@ -333,7 +357,7 @@ class GameDetailPlayOptionsSessionEndTest {
         socialRepository = socialRepository,
         steamLauncherLinkController = mockk(relaxed = true),
         variantScanner = mockk(relaxed = true),
-        variantResolver = mockk(relaxed = true),
+        variantResolver = variantResolver,
         downloadManager = mockk(relaxed = true),
         downloadFileStatusRepository = mockk(relaxed = true),
         getRelatedGamesUseCase = mockk(relaxed = true),

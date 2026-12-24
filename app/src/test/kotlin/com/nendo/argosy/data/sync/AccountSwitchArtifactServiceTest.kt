@@ -45,7 +45,9 @@ class AccountSwitchArtifactServiceTest {
         saveSyncRepository = saveSyncRepository,
         emulatorResolver = mockk<EmulatorResolver>(relaxed = true),
         saveHandlerRegistry = mockk<PlatformSaveHandlerRegistry>(relaxed = true),
-        fal = fal
+        fal = fal,
+        versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(gameDao),
+        sharedSaves = com.nendo.argosy.data.sync.fixtures.noSharedSaves()
     )
 
     private val row = SaveOwnershipEntity(

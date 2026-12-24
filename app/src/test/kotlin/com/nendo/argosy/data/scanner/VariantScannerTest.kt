@@ -38,7 +38,8 @@ class VariantScannerTest {
         coEvery { dao.getByLocalPath(any()) } returns null
         coEvery { dao.insert(capture(inserted)) } returns 1L
         coEvery { dao.deleteById(capture(deleted)) } just Runs
-        scanner = VariantScanner(dao)
+        val removed = com.nendo.argosy.data.sync.fixtures.removedVersionRows()
+        scanner = VariantScanner(dao, com.nendo.argosy.data.sync.VersionFileRows(dao, mockk(relaxed = true), removed))
     }
 
     @After

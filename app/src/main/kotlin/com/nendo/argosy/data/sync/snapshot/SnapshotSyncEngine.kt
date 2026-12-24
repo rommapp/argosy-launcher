@@ -434,6 +434,16 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     /**
+     * Fetches the save of the channel's current snapshot into the save cache. The save on disk, the
+     * active save and the held snapshot stay as they are.
+     */
+    suspend fun cacheCurrent(version: SaveVersion, channelName: String?): Boolean = locked(version) {
+        val ctx = load(version, channelName) ?: return@locked false
+        val save = ctx.current?.save ?: return@locked false
+        saveDownloader.get().downloadToCache(save.id, ctx.version, syncKeyOf(ctx), activate = false, fromSnapshot = true) != null
+    }
+
+    /**
      * Places [snapshotId] on this device without changing the channel on the server. The device
      * keeps it until it is played on, and the next push names it as the parent.
      */
@@ -452,7 +462,13 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     private suspend fun notReady(version: SaveVersion): SnapshotSyncResult =
-        if (!isEligible(version)) SnapshotSyncResult.NotEligible else SnapshotSyncResult.NoConnection
+        if (!isEligible(version) || isMissingOnServer(version)) SnapshotSyncResult.NotEligible else SnapshotSyncResult.NoConnection
+
+    private suspend fun isMissingOnServer(version: SaveVersion): Boolean {
+        if (versionFiles.isMain(version)) return false
+        val api = apiClient.get().getApi() ?: return false
+        return versionFiles.resolve(version)?.let { fileResolver.isMissingOnServer(api, it) } ?: true
+    }
 
     private suspend fun load(version: SaveVersion, channelName: String?): ChannelView? {
         if (!isEligible(version)) return null
@@ -582,21 +598,23 @@ class SnapshotSyncEngine @Inject constructor(
     }
 
     /**
-     * What this device has for [file] that its last synced snapshot may not: a changed save, and
-     * every live state. Works without a connection. Null when there is nothing to hold.
+     * What this device has for [file] that its last synced snapshot may not: a changed save, unless
+     * [ownsSave] says the one here is another version's, and every live state. Works without a
+     * connection. Null when there is nothing to hold.
      */
     suspend fun collectHeld(
         file: VersionFile,
         emulatorId: String,
         channelName: String?,
-        isHardcore: Boolean
+        isHardcore: Boolean,
+        ownsSave: Boolean = true
     ): HeldSnapshot? = withContext(Dispatchers.IO) {
         val game = file.game
         val rommId = game.rommId ?: return@withContext null
         val owner = syncPreferencesRepository.getRommUserId() ?: SigilSyncStateEntity.NO_OWNER
         val stored = channelDao.getForEveryFile(owner, game.id, SnapshotChannels.labelOf(channelName)).ofVersion(file)
         if (stored == null && !apiClient.get().getCapabilities().supportsSnapshots) return@withContext null
-        val local = localSave(file, emulatorId)
+        val local = if (ownsSave) localSave(file, emulatorId) else LocalSave.None
         val synced = stored?.heldSaveHash?.let { SaveHashes(it, stored.heldSaveIdentityHash ?: it) }
         val isSaveSynced = synced != null && local.hashes?.sameSaveAs(synced) == true
         val packed = if (isSaveSynced) PackedSave.Nothing else packLocal(file, local, emulatorId, channelName, isHardcore)

@@ -270,12 +270,11 @@ interface StateCacheDao : VersionedRecordDao {
     suspend fun updateOwner(id: Long, ownerUserId: Long?)
 
     /**
-     * Distinct games the account holds a cached state for. Strict owner equality, unlike the
-     * tolerant read paths: an account switch places what this account owns, and an unattributed
-     * legacy row belongs to nobody in particular.
+     * Every version of a game the account holds a cached state for. A row without an owner is
+     * nobody's here.
      */
-    @Query("SELECT DISTINCT gameId FROM state_cache WHERE ownerUserId = :ownerUserId")
-    suspend fun getGameIdsForOwner(ownerUserId: Long): List<Long>
+    @Query("SELECT DISTINCT gameId, romFileId FROM state_cache WHERE ownerUserId = :ownerUserId")
+    suspend fun getVersionsForOwner(ownerUserId: Long): List<GameVersionRow>
 
     @Query("""
         SELECT * FROM state_cache

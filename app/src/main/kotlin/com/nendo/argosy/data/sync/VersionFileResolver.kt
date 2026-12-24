@@ -50,6 +50,36 @@ class VersionFileResolver @Inject constructor(
         version.romFileId == SaveVersionKeys.MAIN_FILE || resolve(version)?.isMain == true
 
     /**
+     * Whether [first] and [second] are one file of one game, however each names the main file.
+     */
+    suspend fun areSame(first: SaveVersion, second: SaveVersion): Boolean {
+        if (first == second) return true
+        if (first.gameId != second.gameId) return false
+        val mainFileId = SaveVersionKeys.ofMainFile(gameDao.getById(first.gameId))
+        return first.fileIdWhen(mainFileId) == second.fileIdWhen(mainFileId)
+    }
+
+    /**
+     * [version] by the ID RomM has given its file since, or [version] itself while there is none.
+     */
+    suspend fun withKnownId(version: SaveVersion): SaveVersion {
+        if (!version.isUnknownToRomM) return version
+        val rommFileId = rowOf(version)?.takeIf { it.gameId == version.gameId }?.rommFileId ?: return version
+        return SaveVersion(version.gameId, rommFileId)
+    }
+
+    suspend fun hasOtherVersions(gameId: Long): Boolean {
+        val game = gameDao.getById(gameId) ?: return false
+        return gameFileDao.getVariantsForGame(gameId).any { it.isLaunchableVariantOf(game) }
+    }
+
+    /**
+     * The RomM IDs of the files that are [game]'s other versions.
+     */
+    suspend fun otherRomFileIds(game: GameEntity): List<Long> =
+        gameFileDao.getVariantsForGame(game.id).filter { it.isLaunchableVariantOf(game) }.mapNotNull { it.rommFileId }
+
+    /**
      * Whether RomM's save endpoints from before snapshots may carry [version]. They name a game and
      * not a file, so they stand for the main file only.
      */

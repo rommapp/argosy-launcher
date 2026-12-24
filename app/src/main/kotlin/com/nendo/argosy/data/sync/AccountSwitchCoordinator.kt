@@ -3,7 +3,6 @@ package com.nendo.argosy.data.sync
 import com.nendo.argosy.data.local.dao.DownloadQueueDao
 import com.nendo.argosy.data.local.dao.PendingSocialSyncDao
 import com.nendo.argosy.data.local.dao.PendingSyncQueueDao
-import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveOwnershipDao
 import com.nendo.argosy.data.local.dao.StateOwnershipDao
 import com.nendo.argosy.data.local.entity.RomMAccountEntity
@@ -55,7 +54,7 @@ class AccountSwitchCoordinator @Inject constructor(
     private val overlayWriter: GameUserOverlayWriter,
     private val saveOwnershipDao: SaveOwnershipDao,
     private val stateOwnershipDao: StateOwnershipDao,
-    private val saveCacheDao: SaveCacheDao,
+    private val incomingSaves: AccountSwitchIncomingSaves,
     private val pendingSyncQueueDao: PendingSyncQueueDao,
     private val pendingSocialSyncDao: PendingSocialSyncDao,
     private val downloadQueueDao: DownloadQueueDao,
@@ -199,7 +198,7 @@ class AccountSwitchCoordinator @Inject constructor(
             _progress.value = AccountSwitchProgress.SwappingIdentity
             swapIdentity(target, fromUserId)
 
-            val artifacts = collectIncoming(toUserId)
+            val artifacts = incomingSaves.artifactsFor(toUserId)
             val stateArtifacts = stateService.incomingArtifacts(toUserId)
             val placementTotal = artifacts.size + stateArtifacts.size
             artifacts.forEachIndexed { index, artifact ->
@@ -304,31 +303,6 @@ class AccountSwitchCoordinator @Inject constructor(
         return (owned + interrupted)
             .filter { it.transitionState != SaveOwnershipEntity.STATE_CLEARED }
             .distinctBy { it.id }
-    }
-
-    private suspend fun collectIncoming(toUserId: Long): List<AccountSwitchArtifact> {
-        val fromRows = saveOwnershipDao.getInTransition()
-            .filter {
-                it.transitionState == SaveOwnershipEntity.STATE_CLEARED ||
-                    it.transitionState == SaveOwnershipEntity.STATE_APPLYING
-            }
-            .mapNotNull { artifactService.artifactFor(it) }
-
-        val covered = fromRows.map { it.version }.toSet()
-        val fromCache = saveCacheDao.getGameIdsForOwner(toUserId)
-            .mapNotNull { saveCacheDao.getPlaceableForOwner(it, SaveVersionKeys.MAIN_FILE, toUserId) }
-            .filter { SaveVersionKeys.ofRecord(it.gameId, it.romFileId) !in covered }
-            .map { cache ->
-                AccountSwitchArtifact(
-                    version = SaveVersionKeys.ofRecord(cache.gameId, cache.romFileId),
-                    emulatorId = cache.emulatorId,
-                    channelName = cache.channelName,
-                    ownershipId = null,
-                    savePath = null
-                )
-            }
-
-        return fromRows + fromCache
     }
 
     /**

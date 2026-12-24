@@ -112,7 +112,7 @@ class SaveNameRepairTest {
         coEvery { statePaths.liveStateBaseDir(GAME) } returns states
         every { stateCache.displaceLiveState(any(), any()) } answers { firstArg<File>().delete() }
         coEvery { cache.protectBeforeOverwrite(any(), any(), any()) } returns true
-        val keeper = PlayedSaveKeeper({ cache }, active, channelDao)
+        val keeper = PlayedSaveKeeper({ cache }, active, channelDao, com.nendo.argosy.data.sync.fixtures.mainVersionFiles(gameDao))
         val move = PlaylistSaveMove(statePaths, { stateCache }, keeper, fal)
         repair = SaveNameRepair(gameDao, emulators, base, units, keeper, move, saveSyncDao, prefs, fal)
     }

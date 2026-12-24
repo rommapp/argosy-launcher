@@ -44,7 +44,9 @@ class AccountSwitchArtifactService @Inject constructor(
     private val saveSyncRepository: SaveSyncRepository,
     private val emulatorResolver: EmulatorResolver,
     private val saveHandlerRegistry: PlatformSaveHandlerRegistry,
-    private val fal: FileAccessLayer
+    private val fal: FileAccessLayer,
+    private val versionFiles: VersionFileResolver,
+    private val sharedSaves: SharedVersionSaves
 ) {
     enum class TeardownResult { RECLAIMED, ABORTED, NOTHING_TO_DO }
 
@@ -188,12 +190,22 @@ class AccountSwitchArtifactService @Inject constructor(
         artifact: AccountSwitchArtifact,
         toUserId: Long
     ): PlacementResult = withContext(Dispatchers.IO) {
-        val game = gameDao.getById(artifact.gameId) ?: return@withContext PlacementResult.NOTHING_TO_PLACE
+        if (gameDao.getById(artifact.gameId) == null) return@withContext PlacementResult.NOTHING_TO_PLACE
         val priorRow = artifact.ownershipId?.let { saveOwnershipDao.getById(it) }
+        val file = versionFiles.resolve(artifact.version)?.takeIf { it.isMain || it.romPath != null }
+        if (file == null) {
+            Logger.info(TAG, "${artifact.version} is not on this device; its save stays cached")
+            priorRow?.let { saveOwnershipDao.delete(it.savePath, it.emulatorId) }
+            return@withContext PlacementResult.NOTHING_TO_PLACE
+        }
 
         val targetPath = priorRow?.savePath
             ?: artifact.savePath
-            ?: resolveTargetPath(game, artifact.emulatorId)
+            ?: resolveTargetPath(file, artifact.emulatorId)
+        if (priorRow == null && targetPath != null && holdsAnotherVersion(targetPath, artifact)) {
+            Logger.warn(TAG, "Not placing the save of ${artifact.version}: another version's is at $targetPath")
+            return@withContext PlacementResult.NOTHING_TO_PLACE
+        }
 
         if (priorRow != null && targetPath != null && priorRow.savePath != targetPath) {
             saveOwnershipDao.delete(priorRow.savePath, priorRow.emulatorId)
@@ -326,7 +338,8 @@ class AccountSwitchArtifactService @Inject constructor(
             return false
         }
 
-        val saveId = game.saveId ?: game.titleId
+        val file = versionFiles.resolve(version) ?: versionFiles.resolveHeld(version, romPath = null) ?: return false
+        val saveId = file.lookupId
         val folderHandler = saveHandlerRegistry.getFolderHandler(game.platformSlug)
         if (folderHandler != null) {
             val ok = saveSyncRepository.clearSavesForTitle(row.savePath, game.platformSlug, saveId, version, row.emulatorId)
@@ -339,7 +352,7 @@ class AccountSwitchArtifactService @Inject constructor(
             return ok
         }
 
-        val paths = sourcePaths(row, game)
+        val paths = sourcePaths(row, file)
         if (paths.isEmpty()) {
             Logger.warn(TAG, "No source paths resolved for game ${game.id}; nothing removed | path=${row.savePath}")
             return false
@@ -358,7 +371,8 @@ class AccountSwitchArtifactService @Inject constructor(
      * Every live path this artifact occupies. GameCube resolves to the first matching .gci while
      * the artifact is all of them, so the resolved path alone is not the removal set.
      */
-    private suspend fun sourcePaths(row: SaveOwnershipEntity, game: GameEntity): List<String> {
+    private suspend fun sourcePaths(row: SaveOwnershipEntity, file: VersionFile): List<String> {
+        val game = file.game
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
         val config = emulatorPackage?.let { SavePathRegistry.getConfigForPlatformByPackage(it, game.platformSlug) }
             ?: SavePathRegistry.getConfigForPlatform(row.emulatorId, game.platformSlug)
@@ -368,7 +382,7 @@ class AccountSwitchArtifactService @Inject constructor(
         val context = SaveContext(
             config = config,
             romPath = game.localPath,
-            saveId = game.saveId ?: game.titleId,
+            saveId = file.lookupId,
             emulatorPackage = emulatorPackage,
             version = version,
             gameTitle = game.title,
@@ -382,10 +396,16 @@ class AccountSwitchArtifactService @Inject constructor(
         return paths.ifEmpty { listOf(row.savePath) }
     }
 
-    private suspend fun resolveTargetPath(game: GameEntity, emulatorId: String): String? {
+    private suspend fun holdsAnotherVersion(targetPath: String, artifact: AccountSwitchArtifact): Boolean {
+        val row = saveOwnershipDao.get(targetPath, artifact.emulatorId) ?: return false
+        if (row.transitionState != SaveOwnershipEntity.STATE_STABLE || row.gameId != artifact.gameId) return false
+        return fal.exists(targetPath) && sharedSaves.otherVersionAt(targetPath, artifact.emulatorId, artifact.version) != null
+    }
+
+    private suspend fun resolveTargetPath(file: VersionFile, emulatorId: String): String? {
+        val game = file.game
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
         val coreName = saveSyncRepository.resolveCoreForGame(game.id)
-        val file = VersionFile.ofMain(game)
         return saveSyncRepository.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
             ?: saveSyncRepository.constructSavePath(file, emulatorId, coreName, emulatorPackage = emulatorPackage)
     }
@@ -412,6 +432,7 @@ class AccountSwitchArtifactService @Inject constructor(
         persist(
             base.copy(
                 gameId = artifact.gameId,
+                romFileId = artifact.version.romFileId,
                 ownerUserId = toUserId,
                 contentHash = null,
                 transitionState = SaveOwnershipEntity.STATE_CLEARED,

@@ -1,5 +1,6 @@
 package com.nendo.argosy.domain.usecase.sync
 
+import com.nendo.argosy.data.emulator.VariantResolver
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.dao.GameFileDao
@@ -8,7 +9,9 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.domain.usecase.state.GetUnifiedStatesUseCase
@@ -45,7 +48,9 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
     private val getUnifiedStatesUseCase: GetUnifiedStatesUseCase,
     private val saveSyncRepository: SaveSyncRepository,
     private val saveCacheDao: SaveCacheDao,
-    private val syncPreferencesRepository: SyncPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val variantResolver: VariantResolver,
+    private val snapshotRouter: SnapshotSyncRouter
 ) {
     private val lastRunAt = ConcurrentHashMap<Long, Long>()
 
@@ -70,6 +75,12 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
         lastRunAt.values.removeAll { now - it >= THROTTLE_MS }
         lastRunAt[gameId] = now
 
+        val variant = variantResolver.resolveVariant(game)
+        if (variant != null) {
+            runCatching { prefetchSnapshot(SaveVersionKeys.ofRecord(gameId, SaveVersionKeys.ofFile(variant))) }
+                .onFailure { Logger.warn(TAG, "Save prefetch failed for ${variant.fileName} of gameId=$gameId", it) }
+            return
+        }
         runCatching { prefetchSaves(gameId) }
             .onFailure { Logger.warn(TAG, "Save prefetch failed for gameId=$gameId", it) }
         runCatching { prefetchStates(gameId) }
@@ -86,6 +97,11 @@ class PrefetchGameSaveDataUseCase @Inject constructor(
         game.localPath != null ||
             gameFileDao.getDownloadedCount(game.id) > 0 ||
             gameDiscDao.getDownloadedDiscCount(game.id) > 0
+
+    private suspend fun prefetchSnapshot(version: SaveVersion) {
+        if (!snapshotRouter.handles(version)) return
+        snapshotRouter.cacheCurrent(version, activeSaveRepository.getActiveChannel(version))
+    }
 
     private suspend fun prefetchSaves(gameId: Long) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()

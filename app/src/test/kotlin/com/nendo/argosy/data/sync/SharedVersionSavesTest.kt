@@ -36,8 +36,9 @@ class SharedVersionSavesTest {
     private val registry = mockk<PlatformSaveHandlerRegistry>()
     private val emulatorResolver = mockk<EmulatorResolver>(relaxed = true)
     private val apiClient = mockk<SaveSyncApiClient>(relaxed = true)
+    private val ownership = mockk<SaveOwnershipTracker>()
     private val shared = SharedVersionSaves(
-        VersionFileResolver(gameDao, gameFileDao, fileIds), paths, registry, emulatorResolver
+        VersionFileResolver(gameDao, gameFileDao, fileIds), paths, registry, emulatorResolver, ownership
     ) { apiClient }
 
     private lateinit var usRom: File
@@ -125,7 +126,32 @@ class SharedVersionSavesTest {
         assertEquals(emptyList<SaveVersion>(), shared.sharingWith(SaveVersionKeys.mainOf(GAME), EMULATOR))
     }
 
+    private fun sharedCardLastHeldBy(last: SaveVersion?) {
+        versionsOn("wii", usId = "RSBE", frenchId = "RSBE")
+        savesAt(us = SHARED, french = SHARED)
+        coEvery { paths.discoverSavePath(any(), EMULATOR, any(), any()) } returns SHARED
+        coEvery { ownership.lastVersionAt(SHARED, EMULATOR) } returns last
+        coEvery { ownership.otherVersionAt(SHARED, EMULATOR, any()) } answers {
+            last?.takeIf { it != thirdArg<SaveVersion>() }
+        }
+    }
+
+    @Test
+    fun `a shared save belongs to the version that last had it`() = runTest {
+        sharedCardLastHeldBy(FRENCH)
+        assertEquals(false, shared.ownsSave(SaveVersionKeys.mainOf(GAME), EMULATOR))
+        assertEquals(true, shared.ownsSave(FRENCH, EMULATOR))
+    }
+
+    @Test
+    fun `a shared save nobody is recorded for is the main file's`() = runTest {
+        sharedCardLastHeldBy(null)
+        assertEquals(true, shared.ownsSave(SaveVersionKeys.mainOf(GAME), EMULATOR))
+        assertEquals(false, shared.ownsSave(FRENCH, EMULATOR))
+    }
+
     private companion object {
+        const val SHARED = "/nand/title/52534245"
         const val GAME = 7L
         const val FRENCH_FILE = 62L
         const val EMULATOR = "retroarch"

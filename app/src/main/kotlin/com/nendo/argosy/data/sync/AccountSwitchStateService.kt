@@ -5,8 +5,10 @@ import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
+import com.nendo.argosy.data.emulator.VariantResolver
 import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.dao.GameVersionRow
 import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.dao.StateOwnershipDao
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -36,7 +38,9 @@ class AccountSwitchStateService @Inject constructor(
     private val stateCacheManager: StateCacheManager,
     private val coreVersionExtractor: CoreVersionExtractor,
     private val emulatorResolver: EmulatorResolver,
-    private val stateSerialResolver: StateSerialResolver
+    private val stateSerialResolver: StateSerialResolver,
+    private val versionFiles: VersionFileResolver,
+    private val variantResolver: VariantResolver
 ) {
     enum class TeardownResult { RECLAIMED, ABORTED, NOTHING_TO_DO }
 
@@ -184,12 +188,13 @@ class AccountSwitchStateService @Inject constructor(
         }
 
         val cache = artifact.cacheId?.let { stateCacheDao.getById(it) }
-        if (cache == null) {
+        val file = versionFiles.resolve(artifact.version)?.takeIf { it.isMain || it.romPath != null }
+        if (cache == null || file == null) {
             priorRow?.let { stateOwnershipDao.delete(it.statePath, it.emulatorId) }
             return@withContext PlacementResult.NOTHING_TO_PLACE
         }
 
-        val targetPath = resolveTargetPath(game, cache)
+        val targetPath = resolveTargetPath(file, cache)
         if (targetPath == null) {
             Logger.warn(TAG, "Cannot resolve a state location for game ${artifact.gameId} slot ${cache.slotNumber}")
             markNeedsSync(priorRow, artifact, null, toUserId)
@@ -208,6 +213,11 @@ class AccountSwitchStateService @Inject constructor(
                 "Refusing to place over a state still owned by user ${existingRow?.ownerUserId} | game=${artifact.gameId}, path=$targetPath"
             )
             return@withContext PlacementResult.FAILED
+        }
+
+        if (holdsAnotherVersion(existingRow, artifact.version, toUserId)) {
+            Logger.info(TAG, "Not placing a state of ${artifact.version}: another version's is at $targetPath")
+            return@withContext PlacementResult.NOTHING_TO_PLACE
         }
 
         if (!isPlaceable(cache)) {
@@ -281,12 +291,12 @@ class AccountSwitchStateService @Inject constructor(
 
     /**
      * Every slot the incoming account should end up owning: the newest cached state per slot they
-     * hold, plus any ownership row a previous attempt left cleared or mid-placement so it is
-     * resolved rather than stranded.
+     * hold, plus any ownership row a previous attempt left cleared or mid-placement. The active
+     * version of a game comes before its others.
      */
     suspend fun incomingArtifacts(toUserId: Long): List<StateSwitchArtifact> {
-        val fromCache = stateCacheDao.getGameIdsForOwner(toUserId).flatMap { gameId ->
-            stateCacheDao.getAllForOwnerAndGame(gameId, SaveVersionKeys.MAIN_FILE, toUserId)
+        val fromCache = activeFirst(stateCacheDao.getVersionsForOwner(toUserId)).flatMap { version ->
+            stateCacheDao.getAllForOwnerAndGame(version.gameId, version.romFileId, toUserId)
                 .distinctBy { slotKey(it.emulatorId, it.slotNumber, it.channelName, it.coreId) }
                 .map { cache ->
                     StateSwitchArtifact(
@@ -315,6 +325,20 @@ class AccountSwitchStateService @Inject constructor(
             .filter { (it.version to slotKey(it.emulatorId, it.slotNumber, it.channelName, it.coreId)) !in covered }
 
         return matchOwnership(fromCache) + leftovers
+    }
+
+    private suspend fun activeFirst(rows: List<GameVersionRow>): List<SaveVersion> =
+        rows.map { SaveVersionKeys.ofRecord(it.gameId, it.romFileId) }.groupBy { it.gameId }.flatMap { (gameId, versions) ->
+            val active = if (versions.size > 1) activeVersionOf(gameId) else null
+            if (active == null) return@flatMap versions
+            val (first, others) = versions.partition { versionFiles.areSame(it, active) }
+            first + others
+        }
+
+    private suspend fun activeVersionOf(gameId: Long): SaveVersion? {
+        val game = gameDao.getById(gameId) ?: return null
+        val file = variantResolver.resolveVariant(game) ?: return SaveVersionKeys.mainOf(gameId)
+        return SaveVersionKeys.ofRecord(gameId, SaveVersionKeys.ofFile(file))
     }
 
     fun artifactFor(row: StateOwnershipEntity): StateSwitchArtifact? {
@@ -372,6 +396,13 @@ class AccountSwitchStateService @Inject constructor(
         if (row.transitionState != StateOwnershipEntity.STATE_STABLE) return false
         val owner = row.ownerUserId ?: return false
         return owner != toUserId && File(row.statePath).exists()
+    }
+
+    private suspend fun holdsAnotherVersion(row: StateOwnershipEntity?, version: SaveVersion, toUserId: Long): Boolean {
+        if (row == null || row.gameId != version.gameId) return false
+        if (row.transitionState != StateOwnershipEntity.STATE_STABLE || row.ownerUserId != toUserId) return false
+        val last = row.version ?: return false
+        return !versionFiles.areSame(last, version) && File(row.statePath).exists()
     }
 
     private suspend fun coreRejects(game: GameEntity, cache: StateCacheEntity): Boolean {
@@ -443,10 +474,10 @@ class AccountSwitchStateService @Inject constructor(
         return removed
     }
 
-    private suspend fun resolveTargetPath(game: GameEntity, cache: StateCacheEntity): String? {
+    private suspend fun resolveTargetPath(file: VersionFile, cache: StateCacheEntity): String? {
+        val game = file.game
         val romPath = game.localPath ?: return null
         val config = StatePathRegistry.getConfig(cache.emulatorId) ?: return null
-        val file = VersionFile.ofMain(game)
         val serials = stateSerialResolver.serialsFor(file, cache.emulatorId)
         val emulatorPackage = emulatorResolver.packageForEmulator(
             game.id,

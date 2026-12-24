@@ -3,7 +3,9 @@ package com.nendo.argosy.data.sync
 import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.emulator.isLaunchableVariantOf
 import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.snapshot.HeldSnapshots
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -19,6 +21,7 @@ class SaveSyncDownloadObserver @Inject constructor(
     private val downloadManager: DownloadManager,
     private val saveSyncRepository: dagger.Lazy<SaveSyncRepository>,
     private val gameDao: GameDao,
+    private val gameFileDao: GameFileDao,
     private val emulatorResolver: EmulatorResolver,
     private val heldSnapshots: HeldSnapshots,
     private val saveNameRepair: SaveNameRepair,
@@ -55,6 +58,12 @@ class SaveSyncDownloadObserver @Inject constructor(
         val game = gameDao.getById(event.gameId)
         if (game == null) {
             Logger.error(TAG, "handleDownloadCompletion: game ${event.gameId} not found")
+            return
+        }
+
+        if (gameFileDao.getByLocalPath(event.localPath)?.isLaunchableVariantOf(game) == true) {
+            Logger.debug(TAG, "handleDownloadCompletion: another version of game ${event.gameId}, the main version's saves stay as they are")
+            heldSnapshots.push(event.gameId)
             return
         }
 

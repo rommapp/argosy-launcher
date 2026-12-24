@@ -138,7 +138,8 @@ class SaveSyncOrchestratorTest {
             fileAccessLayer = fileAccessLayer,
             gameArtDao = mockk(relaxed = true),
             diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, saveOwnershipTracker, gameDao),
-            liveSavePath = com.nendo.argosy.data.sync.LiveSavePath(emulatorResolver, gameDao)
+            liveSavePath = com.nendo.argosy.data.sync.LiveSavePath(emulatorResolver, gameDao),
+            sharedSaves = com.nendo.argosy.data.sync.fixtures.noSharedSaves()
         )
     }
 

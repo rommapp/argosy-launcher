@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.music.MusicDirectoryManager
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFileRows
 import com.nendo.argosy.util.Logger
 import java.time.Instant
 import javax.inject.Inject
@@ -14,7 +15,8 @@ import javax.inject.Singleton
 class RomMGameFileSync @Inject constructor(
     private val gameFileDao: GameFileDao,
     private val musicDirectoryManager: MusicDirectoryManager,
-    private val saveVersionKeys: SaveVersionKeys
+    private val saveVersionKeys: SaveVersionKeys,
+    private val versionRows: VersionFileRows
 ) {
     companion object {
         private const val TAG = "RomMGameFileSync"
@@ -39,6 +41,7 @@ class RomMGameFileSync @Inject constructor(
                 Logger.debug(TAG, "sync: no files in this response, keeping existing rows | gameId=$gameId")
                 return
             }
+            versionRows.rememberRemoved(gameFileDao.getFilesForGame(gameId))
             gameFileDao.deleteByGameId(gameId)
             return
         }
@@ -48,6 +51,9 @@ class RomMGameFileSync @Inject constructor(
 
         val validIds = files.mapNotNull { if (it.id > 0) it.id else null }
         if (validIds.isNotEmpty() && fileListIsAuthoritative) {
+            val dropped = gameFileDao.getFilesForGame(gameId)
+                .filter { it.romId == rom.id && it.rommFileId != null && it.rommFileId !in validIds }
+            versionRows.rememberRemoved(dropped)
             gameFileDao.deleteInvalidFilesForRom(gameId, rom.id, validIds)
         }
 
@@ -99,7 +105,7 @@ class RomMGameFileSync @Inject constructor(
                 docSourceUrl = file.docMeta?.sourceUrl ?: existing?.docSourceUrl
             )
         }
-        gameFileDao.insertAll(entities)
+        versionRows.insertAll(entities)
         saveVersionKeys.recordMainFileFromRows(gameId)
     }
 

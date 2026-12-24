@@ -4,11 +4,9 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PendingConflictDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
-import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
-import com.nendo.argosy.data.preferences.SessionPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
@@ -45,7 +43,8 @@ class StuckUploadRepair @Inject constructor(
     private val snapshotRouter: Lazy<SnapshotSyncRouter>,
     private val saveOwnershipTracker: SaveOwnershipTracker,
     private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val sessionPreferences: SessionPreferencesRepository,
+    private val versionWork: VersionWork,
+    private val versionFiles: VersionFileResolver,
     private val accountSwitchMarkerStore: AccountSwitchMarkerStore,
     private val saveCacheManager: Lazy<SaveCacheManager>
 ) {
@@ -56,8 +55,7 @@ class StuckUploadRepair @Inject constructor(
         if (accountSwitchMarkerStore.isSwitching()) return@withContext 0
         val prefs = syncPreferencesRepository.preferences.first()
         if (!prefs.saveSyncEnabled) return@withContext 0
-        val inPlay = sessionPreferences.activeSessionFlow.first()?.gameId
-        val stuck = saveSyncDao.getStuckUploads(prefs.rommUserId).filterNot { it.gameId == inPlay }
+        val stuck = saveSyncDao.getStuckUploads(prefs.rommUserId).filterNot { versionWork.isHeldByPlay(it.version) }
         var settled = 0
         for (record in stuck) {
             try {
@@ -76,17 +74,18 @@ class StuckUploadRepair @Inject constructor(
 
     private suspend fun repair(record: SaveSyncEntity, ownerUserId: Long?, readsDisk: Boolean): Boolean {
         val game = gameDao.getById(record.gameId) ?: return false
-        if (!game.runsOnThisDevice || !snapshotRouter.get().handles(record.version)) return false
+        if (!versionWork.isAnyVersionOnDevice(game) || !snapshotRouter.get().handles(record.version)) return false
+        val file = versionFiles.resolve(record.version) ?: return false
         if (orchestrator.isUnusedArchivedSlot(record)) {
             saveSyncDao.deleteById(record.id)
             Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | archived save, not a slot; dropped its sync record")
             return true
         }
         val channelKey = SaveSyncApiClient.syncKeyOf(record.channelName)
-        val isActive = record.romFileId == SaveVersionKeys.ofMainFile(game) &&
+        val isActive = file.game.runsOnThisDevice &&
             SaveSyncApiClient.syncKeyOf(activeSaveRepository.getActiveChannel(record.version)) == channelKey
         return if (isActive && readsDisk) {
-            syncDisk(record, game, ownerUserId)
+            syncDisk(record, file, ownerUserId)
         } else {
             settleSentCache(record, channelKey, ownerUserId)
         }
@@ -107,19 +106,21 @@ class StuckUploadRepair @Inject constructor(
         return true
     }
 
-    private suspend fun syncDisk(record: SaveSyncEntity, game: GameEntity, ownerUserId: Long?): Boolean {
+    private suspend fun syncDisk(record: SaveSyncEntity, file: VersionFile, ownerUserId: Long?): Boolean {
+        val game = file.game
         val emulatorId = saveSyncRepository.get().resolveEmulatorForGame(game)
         if (emulatorId != record.emulatorId) return false
         val version = record.version
-        val lookup = orchestrator.lookupSystemSave(VersionFile.ofMain(game), emulatorId)
+        val lookup = orchestrator.lookupSystemSave(file, emulatorId)
         if (lookup !is SaveLookup.Found) {
             Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | no readable save on disk, left waiting | $lookup")
             return false
         }
         if (saveOwnershipTracker.claim(lookup.path, emulatorId) is SaveClaim.Foreign ||
-            saveOwnershipTracker.otherGameAt(lookup.path, emulatorId, version) != null
+            saveOwnershipTracker.otherGameAt(lookup.path, emulatorId, version) != null ||
+            !versionWork.ownsSaveOnDevice(version, emulatorId)
         ) {
-            Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | save on disk belongs to another account or game, left waiting")
+            Logger.info(TAG, "[SaveSync] REPAIR gameId=${game.id} channel=${record.channelName} | save on disk belongs to another account, game or version, left waiting")
             return false
         }
         if (isAlreadyAsked(record, ownerUserId)) return false

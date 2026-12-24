@@ -36,7 +36,9 @@ class RomMGameFileSyncTest {
         coEvery { gameFileDao.getByRommFileId(any()) } returns null
         coEvery { musicDirectoryManager.targetFileFor(any(), any(), any(), any(), any()) } returns
             File("/does/not/exist.mp3")
-        sync = RomMGameFileSync(gameFileDao, musicDirectoryManager, saveVersionKeys)
+        val removed = com.nendo.argosy.data.sync.fixtures.removedVersionRows()
+        val versionRows = com.nendo.argosy.data.sync.VersionFileRows(gameFileDao, mockk(relaxed = true), removed)
+        sync = RomMGameFileSync(gameFileDao, musicDirectoryManager, saveVersionKeys, versionRows)
     }
 
     @Test

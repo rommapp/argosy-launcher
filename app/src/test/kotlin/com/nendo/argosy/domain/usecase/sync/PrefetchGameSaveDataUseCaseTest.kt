@@ -42,8 +42,45 @@ class PrefetchGameSaveDataUseCaseTest {
 
     private fun useCase() = PrefetchGameSaveDataUseCase(
         gameDao, gameFileDao, gameDiscDao, activeSaveRepository,
-        getUnifiedSaves, getUnifiedStates, saveSyncRepository, saveCacheDao, syncPreferencesRepository
+        getUnifiedSaves, getUnifiedStates, saveSyncRepository, saveCacheDao, syncPreferencesRepository,
+        com.nendo.argosy.data.emulator.VariantResolver(gameFileDao), snapshotRouter
     )
+
+    private val snapshotRouter = mockk<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>(relaxed = true)
+    private val french = com.nendo.argosy.data.sync.SaveVersion(GAME_ID, 62L)
+
+    private fun lastPlayedFrench() {
+        arrange()
+        val rom = java.io.File.createTempFile("Test (France)", ".sfc").apply { deleteOnExit() }
+        coEvery { gameDao.getById(GAME_ID) } returns game().copy(lastPlayedFileId = 40L)
+        coEvery { gameFileDao.getById(40L) } returns com.nendo.argosy.data.local.entity.GameFileEntity(
+            id = 40L, gameId = GAME_ID, rommFileId = french.romFileId, fileName = rom.name, filePath = "roms",
+            category = "game", fileSize = 1L, localPath = rom.absolutePath, isLaunchTarget = true
+        )
+        coEvery { activeSaveRepository.getActiveChannel(french) } returns "Speedrun"
+    }
+
+    @Test
+    fun `the version played last is fetched from its own channel, and the main one is left alone`() = runTest {
+        lastPlayedFrench()
+        coEvery { snapshotRouter.handles(french) } returns true
+
+        useCase()(GAME_ID)
+
+        coVerify(exactly = 1) { snapshotRouter.cacheCurrent(french, "Speedrun") }
+        coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `an older server is asked for nothing when another version was played last`() = runTest {
+        lastPlayedFrench()
+        coEvery { snapshotRouter.handles(french) } returns false
+
+        useCase()(GAME_ID)
+
+        coVerify(exactly = 0) { snapshotRouter.cacheCurrent(any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.downloadAndCacheSave(any(), any(), any(), any()) }
+    }
 
     @Test
     fun `a server save whose bytes are already cached is not downloaded again`() = runTest {

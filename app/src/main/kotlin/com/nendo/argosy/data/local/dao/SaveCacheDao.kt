@@ -179,13 +179,11 @@ interface SaveCacheDao : VersionedRecordDao {
     @Query("DELETE FROM save_cache WHERE gameId = :gameId")
     suspend fun deleteByGame(gameId: Long)
 
-    /**
-     * Drops the server-side half of a game's cached saves, keeping the files themselves.
-     * Used when the rom they were synced against is gone or has been renumbered: the save
-     * ids name saves on a rom that no longer answers, and a pending upload against it can
-     * only fail.
-     */
-    @Query("UPDATE save_cache SET rommSaveId = NULL, needsRemoteSync = 0, remoteSyncError = NULL WHERE gameId = :gameId AND ownerUserId IS :ownerUserId")
+    @Query(
+        "UPDATE save_cache SET rommSaveId = NULL, remoteSyncError = NULL, " +
+            "needsRemoteSync = CASE WHEN romFileId < 0 THEN needsRemoteSync ELSE 0 END " +
+            "WHERE gameId = :gameId AND ownerUserId IS :ownerUserId"
+    )
     suspend fun clearRemoteLinkage(gameId: Long, ownerUserId: Long?)
 
     @Query("DELETE FROM save_cache WHERE gameId IN (SELECT id FROM games WHERE source IN (:sourceNames))")
@@ -340,14 +338,10 @@ interface SaveCacheDao : VersionedRecordDao {
     suspend fun updateServerCurrentAtSync(id: Long, serverCurrent: Boolean)
 
     /**
-     * Distinct games the account holds a cache row for, newest first. The account switch uses
-     * this to decide which artifacts the incoming account has anything to place at all.
+     * Every version of a game the account holds a cache row for.
      */
-    @Query("""
-        SELECT DISTINCT gameId FROM save_cache
-        WHERE ownerUserId = :ownerUserId
-    """)
-    suspend fun getGameIdsForOwner(ownerUserId: Long): List<Long>
+    @Query("SELECT DISTINCT gameId, romFileId FROM save_cache WHERE ownerUserId = :ownerUserId")
+    suspend fun getVersionsForOwner(ownerUserId: Long): List<GameVersionRow>
 
     /**
      * The newest cache row for this account and game that is safe to write over a live save.

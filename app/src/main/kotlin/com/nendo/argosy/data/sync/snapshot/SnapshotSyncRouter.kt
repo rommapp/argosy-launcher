@@ -35,6 +35,8 @@ class SnapshotSyncRouter @Inject constructor(
 
     suspend fun handles(version: SaveVersion): Boolean = engine.isEligible(version)
 
+    suspend fun cacheCurrent(version: SaveVersion, channelName: String?): Boolean = engine.cacheCurrent(version, channelName)
+
     /**
      * Whether the version's live states under [emulatorId] come from its snapshot.
      */

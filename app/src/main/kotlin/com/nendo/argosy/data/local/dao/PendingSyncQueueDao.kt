@@ -61,6 +61,9 @@ interface PendingSyncQueueDao : VersionedRecordDao {
     """)
     suspend fun markInProgress(id: Long, now: Instant = Instant.now())
 
+    @Query("UPDATE pending_sync_queue SET status = 'PENDING', updatedAt = :now WHERE id = :id AND status = 'IN_PROGRESS'")
+    suspend fun returnToPending(id: Long, now: Instant = Instant.now())
+
     @Query("""
         UPDATE pending_sync_queue
         SET status = 'COMPLETED', updatedAt = :now

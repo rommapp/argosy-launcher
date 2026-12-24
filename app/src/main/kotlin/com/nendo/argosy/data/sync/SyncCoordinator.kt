@@ -70,10 +70,8 @@ class SyncCoordinator @Inject constructor(
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val snapshotRouter: Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
     private val liveSavePath: LiveSavePath,
-    private val sessionPreferences: com.nendo.argosy.data.preferences.SessionPreferencesRepository
+    private val versionWork: VersionWork
 ) {
-    private suspend fun gameInPlay(): Long? = sessionPreferences.activeSessionFlow.first()?.gameId
-
     companion object {
         private const val TAG = "SyncCoordinator"
         private val NEGOTIATE_COOLDOWN: Duration = Duration.ofMinutes(5)
@@ -101,6 +99,21 @@ class SyncCoordinator @Inject constructor(
         data object NotConnected : ProcessResult()
         data class Completed(val processed: Int, val failed: Int) : ProcessResult()
     }
+
+    private suspend fun waitsForServer(version: SaveVersion, takesSnapshots: Boolean): Boolean =
+        gameDao.getById(version.gameId)?.isServerBacked == true && !versionWork.hasPlaceOnServer(version, takesSnapshots)
+
+    private suspend fun waitsForServer(cache: SaveCacheEntity, signedInUserId: Long?): Boolean =
+        waitsForServer(cache.version, takesSnapshots = isSignedIn(cache.ownerUserId, signedInUserId))
+
+    private suspend fun waitsForServer(item: PendingSyncQueueEntity, signedInUserId: Long?): Boolean = when (item.syncType) {
+        SyncType.SAVE_FILE -> waitsForServer(item.version, takesSnapshots = isSignedIn(item.ownerUserId, signedInUserId))
+        SyncType.SAVE_STATE -> waitsForServer(item.version, takesSnapshots = false)
+        else -> false
+    }
+
+    private fun isSignedIn(ownerUserId: Long?, signedInUserId: Long?): Boolean =
+        ownerUserId == null || ownerUserId == signedInUserId
 
     @Volatile private var lastReconnectReconcileAtMs = 0L
 
@@ -208,6 +221,7 @@ class SyncCoordinator @Inject constructor(
 
     private suspend fun resolveConflictLocalTime(
         game: GameEntity,
+        romFileId: Long,
         emulatorId: String?,
         slot: String?,
         fallback: Instant?
@@ -215,7 +229,7 @@ class SyncCoordinator @Inject constructor(
         val emu = emulatorId ?: return fallback
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val existing = saveSyncDao.getByGameEmulatorAndChannel(
-            game.id, SaveVersionKeys.MAIN_FILE, emu, SaveSyncApiClient.syncKeyOf(slot), ownerUserId
+            game.id, romFileId, emu, SaveSyncApiClient.syncKeyOf(slot), ownerUserId
         )
         return resolveLocalTimeFromEntity(existing, liveSavePath.currentLocalSavePath(existing, game), fallback)
     }
@@ -309,7 +323,7 @@ class SyncCoordinator @Inject constructor(
             }
             for (priority in priorities) {
                 val items = pendingSyncQueueDao.getPendingByPriorityTier(priority)
-                    .filterNot { it.syncType == SyncType.ACHIEVEMENT }
+                    .filterNot { it.syncType == SyncType.ACHIEVEMENT || waitsForServer(it, signedInUserId) }
                 if (items.isNotEmpty()) Logger.debug(TAG, "processQueue: Processing ${items.size} items at priority $priority")
 
                 for ((index, item) in items.withIndex()) {
@@ -338,6 +352,7 @@ class SyncCoordinator @Inject constructor(
                             pendingSyncQueueDao.recordRetryableFailure(item.id, outcome.reason)
                             failed++
                         }
+                        ItemOutcome.Waiting -> pendingSyncQueueDao.returnToPending(item.id)
                         is ItemOutcome.Rejected -> {
                             Logger.warn(TAG, "processQueue: ${item.syncType} row ${item.id} gameId=${item.gameId} rejected by the server, dropped | reason=${outcome.reason}")
                             pendingSyncQueueDao.deleteById(item.id)
@@ -403,6 +418,7 @@ class SyncCoordinator @Inject constructor(
 
     private sealed interface ItemOutcome {
         data object Done : ItemOutcome
+        data object Waiting : ItemOutcome
         data class Failed(val reason: String) : ItemOutcome
         data class Deferred(val reason: String) : ItemOutcome
         data class Rejected(val reason: String) : ItemOutcome
@@ -453,14 +469,17 @@ class SyncCoordinator @Inject constructor(
      * than the signed-in one, because the bytes on that path are then not the owner's.
      */
     private suspend fun processSaveFile(item: PendingSyncQueueEntity, signedInUserId: Long?): ItemOutcome {
-        if (gameInPlay() == item.gameId) return ItemOutcome.Deferred("game ${item.gameId} is being played")
+        if (versionWork.isHeldByPlay(item.version)) return ItemOutcome.Deferred("game ${item.gameId} is being played")
         val game = gameDao.getById(item.gameId) ?: return ItemOutcome.Failed("Game ${item.gameId} not found")
-        if (!game.runsOnThisDevice) {
-            if (item.cacheId?.let { saveCacheDao.getById(it) } != null) {
+        val pinnedCache = item.cacheId?.let { saveCacheDao.getById(it) }
+        if (!versionWork.isOnDevice(item.version)) {
+            if (pinnedCache == null) {
+                Logger.debug(TAG, "processSaveFile: dropping queue item for non-local ${item.version}")
+                return ItemOutcome.Done
+            }
+            if (!versionWork.isAnyVersionOnDevice(game)) {
                 return ItemOutcome.Deferred("game ${item.gameId} is not on this device; its cached save waits")
             }
-            Logger.debug(TAG, "processSaveFile: dropping queue item for non-local game gameId=${item.gameId}")
-            return ItemOutcome.Done
         }
         if (!item.targetsRomOf(game)) {
             Logger.warn(
@@ -483,7 +502,6 @@ class SyncCoordinator @Inject constructor(
             return ItemOutcome.Failed("No client for owner ${route.ownerUserId}")
         }
         val ownerApi = (route as? OwnerRoute.Delegated)?.account
-        val pinnedCache = item.cacheId?.let { saveCacheDao.getById(it) }
 
         if (pinnedCache == null && ownerApi != null) {
             Logger.warn(
@@ -501,6 +519,10 @@ class SyncCoordinator @Inject constructor(
             )
             return ItemOutcome.Failed("Named channel $namedChannel pins no cache row")
         }
+        if (pinnedCache == null && !versionWork.ownsSaveOnDevice(item.version, payload.emulatorId)) {
+            Logger.info(TAG, "processSaveFile: the save on this device is another version's, ${item.version} waits")
+            return ItemOutcome.Waiting
+        }
 
         syncQueueManager.addOperation(
             SyncOperation(
@@ -517,7 +539,7 @@ class SyncCoordinator @Inject constructor(
             uploadPinnedCache(item, game.rommId, pinnedCache, payload.emulatorId, ownerApi)
         } else {
             saveSyncRepository.get().uploadSave(
-                version = SaveVersionKeys.ofRecord(item.gameId, item.romFileId),
+                version = item.version,
                 emulatorId = payload.emulatorId,
                 channelName = payload.channelName,
                 forceOverwrite = false
@@ -537,7 +559,7 @@ class SyncCoordinator @Inject constructor(
             is SaveSyncResult.Error -> syncQueueManager.completeOperation(item.gameId, result.message)
             is SaveSyncResult.Conflict -> {
                 val localTime = resolveConflictLocalTime(
-                    game, payload.emulatorId, payload.channelName, result.localTimestamp
+                    game, item.romFileId, payload.emulatorId, payload.channelName, result.localTimestamp
                 )
                 pendingConflictDao.record(
                     result.toPendingConflict(
@@ -560,7 +582,7 @@ class SyncCoordinator @Inject constructor(
             is SaveSyncResult.NeedsHardcoreResolution -> ItemOutcome.Failed("Hardcore save requires resolution")
             SaveSyncResult.NoSaveFound -> ItemOutcome.Failed("No save found")
             SaveSyncResult.NotConfigured -> ItemOutcome.Failed("Save sync not configured")
-            SaveSyncResult.KeptOnDevice -> ItemOutcome.Deferred("the server has no place for this version of game ${item.gameId}")
+            SaveSyncResult.KeptOnDevice -> ItemOutcome.Waiting
         }
     }
 
@@ -771,8 +793,8 @@ class SyncCoordinator @Inject constructor(
         kotlinx.coroutines.withTimeoutOrNull(SESSION_END_WAIT_MS) { saveRecoveryGate.awaitSettled() }
             ?: Logger.warn(TAG, "processDirtySaveCaches: a session end is still syncing, draining anyway")
 
-        val inPlay = gameInPlay()
-        val dirtySaves = saveCacheDao.getNeedingRemoteSync().filterNot { it.gameId == inPlay }
+        val dirtySaves = saveCacheDao.getNeedingRemoteSync()
+            .filterNot { versionWork.isHeldByPlay(it.version) || waitsForServer(it, signedInUserId) }
         if (dirtySaves.isEmpty()) return 0
 
         Logger.debug(TAG, "processDirtySaveCaches: Found ${dirtySaves.size} saves needing sync")
@@ -846,7 +868,7 @@ class SyncCoordinator @Inject constructor(
                 dropOffServerFlag(cache)
                 continue
             }
-            if (!game.runsOnThisDevice) {
+            if (!versionWork.isAnyVersionOnDevice(game)) {
                 Logger.debug(TAG, "processDirtySaveCaches: skipping channel cache for non-local game gameId=${cache.gameId}, cacheId=${cache.id}")
                 continue
             }

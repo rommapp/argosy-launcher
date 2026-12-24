@@ -28,4 +28,7 @@ interface SnapshotChannelDao {
 
     @Query("DELETE FROM snapshot_channels WHERE gameId = :gameId")
     suspend fun deleteAllForGame(gameId: Long)
+
+    @Query("DELETE FROM snapshot_channels WHERE gameId = :gameId AND romFileId NOT IN (:keptRomFileIds)")
+    suspend fun deleteForGameExcept(gameId: Long, keptRomFileIds: List<Long>)
 }

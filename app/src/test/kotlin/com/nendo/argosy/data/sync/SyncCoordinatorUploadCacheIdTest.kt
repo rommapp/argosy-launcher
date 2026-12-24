@@ -122,7 +122,7 @@ class SyncCoordinatorUploadCacheIdTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = snapshotRouter,
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay(),
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao),
         )
     }
 

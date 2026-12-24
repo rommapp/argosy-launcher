@@ -40,8 +40,21 @@ class SnapshotFileResolver @Inject constructor(
         return files.firstOrNull { it.id == recordedId }
     }
 
+    /**
+     * Whether RomM answers with the files of [version]'s game and [version]'s own is not among them.
+     * False for the main file.
+     */
+    suspend fun isMissingOnServer(api: RomMApi, version: VersionFile): Boolean {
+        val variantFileId = version.variantFileId ?: return false
+        val rommId = version.game.rommId ?: return false
+        val files = runCatchingCancellable { api.getRom(rommId) }.getOrNull()?.body()?.files ?: return false
+        val recordedId = gameFileDao.getById(variantFileId)?.rommFileId ?: version.version.romFileId
+        return files.none { it.id == recordedId }
+    }
+
     private suspend fun mainFileOf(game: GameEntity, rom: RomMRom, files: List<RomMRomFile>): RomMRomFile? {
         val local = game.localPath?.let(::File)
+        if (local == null) files.firstOrNull { it.id == game.mainRomFileId }?.let { return it }
         files.firstOrNull { it.fileName == local?.name }?.let { return certain(game, it) }
 
         val rows = gameFileDao.getFilesForGame(game.id)

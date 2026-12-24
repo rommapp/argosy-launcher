@@ -74,7 +74,8 @@ class SaveSyncOrchestratorDiskCheckTest {
         fileAccessLayer = mockk(relaxed = true),
         gameArtDao = mockk(relaxed = true),
         diskJudge = ActiveSaveDiskJudge(saveCacheDao, saveSyncDao, ownership, gameDao),
-        liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored()
+        liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
+        sharedSaves = com.nendo.argosy.data.sync.fixtures.noSharedSaves()
     )
 
     private val active = SaveCacheEntity(

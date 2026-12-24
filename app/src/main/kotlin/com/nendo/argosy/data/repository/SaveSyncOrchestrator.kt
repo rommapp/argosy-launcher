@@ -25,6 +25,7 @@ import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.sync.SyncPayloadCodec
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.SharedVersionSaves
 import com.nendo.argosy.data.sync.SyncDirection
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilCollect
@@ -69,7 +70,8 @@ class SaveSyncOrchestrator @Inject constructor(
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val diskJudge: ActiveSaveDiskJudge,
     private val liveSavePath: LiveSavePath,
-    private val versionFiles: VersionFileResolver
+    private val versionFiles: VersionFileResolver,
+    private val sharedSaves: SharedVersionSaves
 ) {
     sealed interface RefreshOutcome {
         data object Dirtied : RefreshOutcome
@@ -189,6 +191,7 @@ class SaveSyncOrchestrator @Inject constructor(
             val localFile = File(savePath)
             if (!localFile.exists()) continue
             if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, version) != null) continue
+            if (sharedSaves.otherVersionAt(savePath, emulatorId, version) != null) continue
 
             val within = saveHandlerRegistry.sigil.saveWithin(version, emulatorId, savePath)
             val localModified = when {
@@ -296,6 +299,10 @@ class SaveSyncOrchestrator @Inject constructor(
         }
         saveOwnershipTracker.otherGameAt(savePath, emulatorId, version)?.let { owner ->
             Logger.info(TAG, "[SaveSync] REFRESH gameId=${game.id} channel=$channel | on-system save was last written by game $owner, not adopting | path=$savePath")
+            return@withContext RefreshOutcome.Unchanged
+        }
+        sharedSaves.otherVersionAt(savePath, emulatorId, version)?.let { owner ->
+            Logger.info(TAG, "[SaveSync] REFRESH gameId=${game.id} channel=$channel | on-system save was last $owner's, not adopting | path=$savePath")
             return@withContext RefreshOutcome.Unchanged
         }
 
@@ -592,6 +599,10 @@ class SaveSyncOrchestrator @Inject constructor(
                 Logger.debug(TAG, "downloadPendingServerSaves: skipping non-installed gameId=${entity.gameId} silently")
                 return@mapNotNull null
             }
+            if (!sharedSaves.ownsSave(entity.version, entity.emulatorId)) {
+                Logger.info(TAG, "[SaveSync] DOWNLOAD gameId=${entity.gameId} channel=${entity.channelName} | the save on this device is another version's, not replaced")
+                return@mapNotNull null
+            }
             if (isUnusedArchivedSlot(entity)) {
                 Logger.info(TAG, "[SaveSync] DOWNLOAD gameId=${entity.gameId} channel=${entity.channelName} | archived save, not a slot; dropping its sync record")
                 saveSyncDao.deleteById(entity.id)
@@ -725,6 +736,11 @@ class SaveSyncOrchestrator @Inject constructor(
         }
 
         val headSlot = slotOf[head]
+        if (!sharedSaves.ownsSave(version, canonicalEmulatorId)) {
+            client.downloadToCache(head.id, version, headSlot)
+            Logger.info(TAG, "syncSavesForNewDownload: gameId=$gameId | the save on this device is another version's, head saveId=${head.id} cached only")
+            return@withContext
+        }
         val result = client.downloadSave(
             version, canonicalEmulatorId, headSlot, skipBackup = false, knownServerSaveId = head.id, placeOutsideChannel = true
         )

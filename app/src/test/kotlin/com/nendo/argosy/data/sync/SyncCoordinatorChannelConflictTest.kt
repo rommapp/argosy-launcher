@@ -138,7 +138,7 @@ class SyncCoordinatorChannelConflictTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao)
         )
 
         coordinator.processQueue()
@@ -200,7 +200,7 @@ class SyncCoordinatorChannelConflictTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao)
         )
 
         coordinator.processQueue()
@@ -270,7 +270,7 @@ class SyncCoordinatorChannelConflictTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao)
         )
 
         coordinator.processQueue()
@@ -323,7 +323,7 @@ class SyncCoordinatorChannelConflictTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao)
         )
 
         coordinator.processQueue()
@@ -401,7 +401,7 @@ class SyncCoordinatorChannelConflictTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao)
         )
 
         coordinator.processQueue()
@@ -478,7 +478,7 @@ class SyncCoordinatorChannelConflictTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao)
         )
 
         coordinator.processQueue()
@@ -589,7 +589,7 @@ class SyncCoordinatorChannelConflictTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = snapshotRouter,
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = com.nendo.argosy.data.sync.fixtures.noSessionInPlay()
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao)
         )
 
     private fun makeDirtyChannelCache(channelName: String) = SaveCacheEntity(

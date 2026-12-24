@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.data.sync.VersionFileRows
 import com.nendo.argosy.util.Logger
 import java.io.File
 import javax.inject.Inject
@@ -17,7 +18,8 @@ private val DISC_COMPONENT_EXTENSIONS = setOf("bin", "raw", "wav", "ogg", "img",
 
 @Singleton
 class VariantScanner @Inject constructor(
-    private val gameFileDao: GameFileDao
+    private val gameFileDao: GameFileDao,
+    private val versionRows: VersionFileRows
 ) {
     suspend fun scanForVariants(game: GameEntity): Int {
         if (game.platformSlug in VariantCategory.VARIANT_EXCLUDED_PLATFORMS) return 0
@@ -66,7 +68,7 @@ class VariantScanner @Inject constructor(
                 if (variant.rommFileId != null) continue
                 val path = variant.localPath
                 if (path == null || path !in launchTargetPaths) {
-                    gameFileDao.deleteById(variant.id)
+                    versionRows.remove(variant)
                     Logger.debug(TAG, "Removed stale local variant: ${variant.fileName} for game ${game.title}")
                 }
             }
@@ -86,8 +88,9 @@ class VariantScanner @Inject constructor(
                     gameFileDao.updateLocalPath(synced.id, file.absolutePath, synced.downloadedAt ?: java.time.Instant.now())
                     Logger.debug(TAG, "Adopted local file into synced variant: ${file.name} for game ${game.title}")
                 }
+                var kept: GameFileEntity = synced
                 for (orphan in localRows) {
-                    gameFileDao.deleteById(orphan.id)
+                    kept = versionRows.fold(orphan.copy(localPath = file.absolutePath), kept)
                     Logger.debug(TAG, "Folded duplicate local variant into synced row: ${orphan.fileName} for game ${game.title}")
                 }
                 continue
@@ -99,13 +102,13 @@ class VariantScanner @Inject constructor(
                     gameFileDao.updateLocalPath(keeper.id, file.absolutePath, keeper.downloadedAt ?: java.time.Instant.now())
                 }
                 for (extra in localRows.drop(1)) {
-                    gameFileDao.deleteById(extra.id)
+                    versionRows.fold(extra, keeper)
                 }
                 continue
             }
 
             val isM3u = file.extension.equals("m3u", ignoreCase = true)
-            gameFileDao.insert(
+            versionRows.insert(
                 GameFileEntity(
                     gameId = game.id,
                     fileName = file.name,

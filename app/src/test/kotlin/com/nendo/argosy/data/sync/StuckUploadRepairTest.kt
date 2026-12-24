@@ -58,7 +58,9 @@ class StuckUploadRepairTest {
     private val repair = StuckUploadRepair(
         saveSyncDao, saveCacheDao, pendingConflictDao, gameDao, activeSaveRepository, orchestrator,
         Lazy { saveSyncRepository }, Lazy { snapshotRouter }, ownership, syncPreferences,
-        sessionPreferences, switchMarker, Lazy { saveCacheManager }
+        versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao, sessionPreferences),
+        versionFiles = com.nendo.argosy.data.sync.fixtures.mainVersionFiles(gameDao),
+        accountSwitchMarkerStore = switchMarker, saveCacheManager = Lazy { saveCacheManager }
     )
 
     private val game = GameEntity(

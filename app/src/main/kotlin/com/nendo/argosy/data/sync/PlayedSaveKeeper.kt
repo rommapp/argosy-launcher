@@ -13,7 +13,8 @@ import javax.inject.Singleton
 class PlayedSaveKeeper @Inject constructor(
     private val saveCacheManager: Lazy<SaveCacheManager>,
     private val activeSaveRepository: ActiveSaveRepository,
-    private val snapshotChannelDao: SnapshotChannelDao
+    private val snapshotChannelDao: SnapshotChannelDao,
+    private val versionFiles: VersionFileResolver
 ) {
     /**
      * Caches the built-in save at [path] and makes it the active save of [game]'s main file. A
@@ -37,9 +38,14 @@ class PlayedSaveKeeper @Inject constructor(
     }
 
     /**
-     * Forgets what [game] last synced. The next sync asks which save to keep when the two differ.
+     * Forgets what [game]'s main file last synced. The next sync asks which save to keep when the
+     * two differ.
      */
-    suspend fun forgetSynced(game: GameEntity) = snapshotChannelDao.deleteAllForGame(game.id)
+    suspend fun forgetSynced(game: GameEntity) {
+        val others = versionFiles.otherRomFileIds(game)
+        if (others.isEmpty()) snapshotChannelDao.deleteAllForGame(game.id)
+        else snapshotChannelDao.deleteForGameExcept(game.id, others)
+    }
 
     suspend fun protect(game: GameEntity, path: String): Boolean =
         saveCacheManager.get().protectBeforeOverwrite(SaveVersionKeys.mainOf(game.id), EmulatorRegistry.BUILTIN_ID, path)

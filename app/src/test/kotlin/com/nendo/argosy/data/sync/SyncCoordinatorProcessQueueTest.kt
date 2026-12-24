@@ -139,7 +139,7 @@ class SyncCoordinatorProcessQueueTest {
             negotiateInventory = mockk(relaxed = true),
             gameArtDao = mockk(relaxed = true),
             snapshotRouter = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
-            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), sessionPreferences = sessionPrefs,
+            liveSavePath = com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(), versionWork = com.nendo.argosy.data.sync.fixtures.mainVersionWork(gameDao, sessionPrefs),
         )
     }
 

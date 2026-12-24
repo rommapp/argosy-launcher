@@ -18,6 +18,7 @@ class SharedVersionSaves @Inject constructor(
     private val savePathResolver: SavePathResolver,
     private val saveHandlerRegistry: PlatformSaveHandlerRegistry,
     private val emulatorResolver: EmulatorResolver,
+    private val saveOwnershipTracker: SaveOwnershipTracker,
     private val apiClient: dagger.Lazy<SaveSyncApiClient>
 ) {
     private data class Place(val path: String, val entry: String?)
@@ -34,11 +35,40 @@ class SharedVersionSaves @Inject constructor(
         others.filter { isSamePlace(place, placeOf(it, emulatorId)) }.map { it.version }
     }
 
+    /**
+     * The other version of [version]'s game that last had the save at [savePath], or null when it is
+     * [version]'s own or that other file is not among the game's.
+     */
+    suspend fun otherVersionAt(savePath: String, emulatorId: String, version: SaveVersion): SaveVersion? =
+        saveOwnershipTracker.otherVersionAt(savePath, emulatorId, version)?.takeIf { versionFiles.resolve(it) != null }
+
+    /**
+     * Whether the save where [emulatorId] keeps [version]'s is [version]'s own. One that two versions
+     * share and nobody is recorded for is the main file's. True when there is no save there.
+     */
+    suspend fun ownsSave(version: SaveVersion, emulatorId: String): Boolean = withContext(Dispatchers.IO) {
+        if (!versionFiles.hasOtherVersions(version.gameId)) return@withContext true
+        val file = versionFiles.resolve(version) ?: return@withContext false
+        val path = existingSaveOf(file, emulatorId) ?: return@withContext true
+        when {
+            otherVersionAt(path, emulatorId, version) != null -> false
+            file.isMain || saveOwnershipTracker.lastVersionAt(path, emulatorId) != null -> true
+            else -> sharingWith(version, emulatorId).isEmpty()
+        }
+    }
+
+    private suspend fun existingSaveOf(file: VersionFile, emulatorId: String): String? {
+        val game = file.game
+        val coreName = apiClient.get().resolveCoreForGame(game, emulatorId)
+        val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
+        return savePathResolver.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
+    }
+
     private suspend fun placeOf(file: VersionFile, emulatorId: String): Place? {
         val game = file.game
         val coreName = apiClient.get().resolveCoreForGame(game, emulatorId)
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
-        val path = savePathResolver.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
+        val path = existingSaveOf(file, emulatorId)
             ?: savePathResolver.constructSavePath(file, emulatorId, coreName, emulatorPackage = emulatorPackage)
             ?: return null
         val within = saveHandlerRegistry.sigil.saveWithin(file.version, emulatorId, path)?.key

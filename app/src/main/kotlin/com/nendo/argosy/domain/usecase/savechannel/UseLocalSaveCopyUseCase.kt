@@ -7,6 +7,8 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotActionResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotFailure
+import com.nendo.argosy.data.sync.VersionFileResolver
+import com.nendo.argosy.data.sync.version
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.RestoreCachedSaveUseCase
 import com.nendo.argosy.util.Logger
@@ -19,11 +21,12 @@ import javax.inject.Inject
 class UseLocalSaveCopyUseCase @Inject constructor(
     private val saveCacheManager: SaveCacheManager,
     private val activeSaveRepository: ActiveSaveRepository,
-    private val restoreCachedSave: RestoreCachedSaveUseCase
+    private val restoreCachedSave: RestoreCachedSaveUseCase,
+    private val versionFiles: VersionFileResolver
 ) {
     suspend operator fun invoke(version: SaveVersion, emulatorId: String, cacheId: Long): SnapshotActionResult {
         val gameId = version.gameId
-        val row = saveCacheManager.getCacheById(cacheId)?.takeIf { it.gameId == gameId }
+        val row = saveCacheManager.getCacheById(cacheId)?.takeIf { versionFiles.areSame(it.version, version) }
             ?: return SnapshotActionResult.Failed(SnapshotFailure.NOT_FOUND)
         val channel = activeSaveRepository.getActiveChannel(version)
         val played = if (row.belongsTo(channel)) {

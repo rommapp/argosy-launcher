@@ -10,6 +10,11 @@ data class MainRomFile(
     val romFileId: Long
 )
 
+data class GameVersionRow(
+    val gameId: Long,
+    val romFileId: Long
+)
+
 /**
  * Keeps `games.mainRomFileId` and the file every save and state record of a game belongs to.
  */

@@ -951,13 +951,15 @@ class SaveDownloader @Inject constructor(
 
     /**
      * Downloads server save [serverSaveId] into the save cache and returns the cache row's id,
-     * or null when the save could not be fetched or cached. Nothing on disk is touched.
+     * or null when the save could not be fetched or cached. Nothing on disk is touched. A version
+     * other than the main file only takes a save its own snapshot names ([fromSnapshot]).
      */
     suspend fun downloadToCache(
         serverSaveId: Long,
         version: SaveVersion,
         channelName: String?,
-        activate: Boolean
+        activate: Boolean,
+        fromSnapshot: Boolean = false
     ): Long? = downloadMutexes.computeIfAbsent(version.gameId) { kotlinx.coroutines.sync.Mutex() }.withLock {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val held = saveCacheDao.getByGameAndOwner(version.gameId, version.romFileId, ownerUserId)
@@ -966,7 +968,8 @@ class SaveDownloader @Inject constructor(
             if (activate) activeSaveRepository.activateCache(version, held.id)
             return@withLock held.id
         }
-        if (versionFiles.olderEndpointsCarry(version)) fetchIntoCache(serverSaveId, version, channelName, activate) else null
+        val isOfVersion = fromSnapshot || versionFiles.olderEndpointsCarry(version)
+        if (isOfVersion) fetchIntoCache(serverSaveId, version, channelName, activate) else null
     }
 
     private suspend fun fetchIntoCache(

@@ -23,7 +23,9 @@ import com.nendo.argosy.data.local.dao.clearCachedPathsChunked
 import com.nendo.argosy.data.local.dao.clearOverride
 import com.nendo.argosy.data.local.dao.resolved
 import com.nendo.argosy.data.model.ArtSlot
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.ResolvedGameArt
+import com.nendo.argosy.data.remote.playstore.PlayStoreImage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -922,7 +924,9 @@ class ImageCacheManager @Inject constructor(
             if (backfill.isNotEmpty()) gameArtDao.backfillCachedFromUrls(backfill)
             stale.forEach { art ->
                 val slot = ArtSlot.entries.firstOrNull { it.name == art.slot } ?: return@forEach
-                queueArt(art.gameId, slot, listOf(art.sourceUrl), art.rommId, art.steamAppId, art.title, art.cachedPath)
+                val repaired = PlayStoreImage.repairedIcon(art.sourceUrl).takeIf { slot == ArtSlot.COVER }
+                if (repaired != null) gameArtDao.setSourceUrl(art.gameId, slot, repaired)
+                queueArt(art.gameId, slot, listOf(repaired ?: art.sourceUrl), art.rommId, art.steamAppId, art.title, art.cachedPath)
             }
             val iconless = gameArtDao.getAndroidGamesWithoutCover()
             iconless.forEach { queueAppIconCache(it.gameId, it.packageName) }
@@ -1477,6 +1481,8 @@ class ImageCacheManager @Inject constructor(
         }
 
         logAllCandidatesRejected("cover", idLabel, request)
+        val installedApp = game?.takeIf { it.source == GameSource.ANDROID_APP }?.packageName ?: return
+        if (storedArtPath(request, ArtSlot.COVER) == null) processAppIconRequest(AppIconCacheRequest(game.id, installedApp))
     }
 
     private fun writeCoverBitmap(bitmap: Bitmap, coverDir: File, baseName: String): File? {

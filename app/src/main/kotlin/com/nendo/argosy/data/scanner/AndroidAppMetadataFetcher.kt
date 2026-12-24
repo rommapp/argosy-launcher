@@ -20,8 +20,8 @@ class AndroidAppMetadataFetcher @Inject constructor(
 ) {
     /**
      * Fills [gameId] from its Play Store page: text fields, background, screenshots and a cover,
-     * which falls back to the installed app's icon when the page has none. True when the page
-     * was found.
+     * which falls back to the installed app's icon when the page has none that loads. True when the
+     * page was found.
      */
     suspend fun fetch(gameId: Long, packageName: String): Boolean {
         val details = runCatching { playStoreService.getAppDetails(packageName).getOrNull() }
@@ -49,9 +49,9 @@ class AndroidAppMetadataFetcher @Inject constructor(
             }
         }
 
-        val coverUrl = details?.coverUrl
-        if (coverUrl != null) {
-            recordArtSource(gameArtDao, imageCacheManager, gameId, ArtSlot.COVER, listOf(coverUrl), "")
+        val coverUrls = details?.coverUrls.orEmpty()
+        if (coverUrls.isNotEmpty()) {
+            recordArtSource(gameArtDao, imageCacheManager, gameId, ArtSlot.COVER, coverUrls, "")
         } else {
             imageCacheManager.queueAppIconCache(gameId, packageName)
         }

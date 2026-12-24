@@ -13,6 +13,7 @@ import com.nendo.argosy.data.repository.MediaImageType
 import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.ui.dualscreen.CompanionDetail
 import com.nendo.argosy.ui.dualscreen.CompanionFact
+import com.nendo.argosy.util.plainText
 
 private const val TICKS_PER_SECOND = MediaRepository.TICKS_PER_SECOND
 private const val SECONDS_PER_MINUTE = 60
@@ -197,24 +198,6 @@ internal fun MediaItemEntity.heroImageUrl(repository: MediaRepository): String {
     primaryImageTag?.let { return repository.imageUrl(itemId, MediaImageType.PRIMARY, it) }
     return ""
 }
-
-/**
- * Overviews arrive as HTML. Break tags become line breaks, every other tag is dropped, and the
- * handful of entities a synopsis actually carries are decoded, so a description reads as prose
- * rather than as markup.
- */
-internal fun plainText(html: String): String = html
-    .replace(Regex("(?i)<br\\s*/?>"), "\n")
-    .replace(Regex("(?i)</p>"), "\n")
-    .replace(Regex("<[^>]*>"), "")
-    .replace("&nbsp;", " ")
-    .replace("&amp;", "&")
-    .replace("&lt;", "<")
-    .replace("&gt;", ">")
-    .replace("&quot;", "\"")
-    .replace("&#39;", "'")
-    .replace(Regex("\n{3,}"), "\n\n")
-    .trim()
 
 private fun progressFraction(positionTicks: Long, runTimeTicks: Long?, played: Boolean): Float {
     if (played) return 1f

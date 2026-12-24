@@ -9,7 +9,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -20,21 +19,6 @@ private const val PLAY_STORE_SEARCH_URL = "https://play.google.com/store/search"
 private const val THROTTLE_DELAY_MS = 500L
 private const val TITLE_SIMILARITY_THRESHOLD = 0.7
 private const val MAX_SEARCH_RESULTS_TO_CHECK = 5
-
-data class PlayStoreAppDetails(
-    val title: String?,
-    val category: String?,
-    val description: String?,
-    val developer: String?,
-    val genre: String?,
-    val rating: Float?,
-    val iconUrl: String?,
-    val coverUrl: String?,
-    val screenshotUrls: List<String>
-) {
-    val isGame: Boolean get() = category?.startsWith("GAME_", ignoreCase = true) == true
-    val ratingPercent: Float? get() = rating?.let { it / 5f * 100f }
-}
 
 @Singleton
 class PlayStoreService @Inject constructor() {
@@ -76,7 +60,7 @@ class PlayStoreService @Inject constructor() {
             }
 
             val body = response.body?.string() ?: return@withContext Result.success(null)
-            val details = parseAppDetails(body)
+            val details = PlayStorePage(body).details()
 
             Log.d(TAG, "Details for $packageName: category=${details.category}, rating=${details.rating}, screenshots=${details.screenshotUrls.size}")
             Result.success(details)
@@ -84,118 +68,6 @@ class PlayStoreService @Inject constructor() {
             Log.e(TAG, "Failed to fetch details for $packageName: ${e.message}")
             Result.failure(e)
         }
-    }
-
-    internal fun parseAppDetails(html: String): PlayStoreAppDetails {
-        val rawTitle = extractPattern(html, """<meta property="og:title" content="([^"]+)"""")
-        val title = rawTitle?.let { normalizeTitle(it) }
-        val category = extractPattern(html, """"applicationCategory":"([^"]+)"""")
-        val description = extractDescription(html)
-        val developer = extractPattern(html, """"author":\{"@type":"Person","name":"([^"]+)"""")
-            ?: extractPattern(html, """"developer":\s*"([^"]+)"""")
-        val genre = extractPattern(html, """"genre":\s*"([^"]+)"""")
-            ?: category?.removePrefix("GAME_")?.replace("_", " ")?.lowercase()?.replaceFirstChar { it.uppercase() }
-        val rating = extractPattern(html, """"ratingValue":\s*"?([0-9.]+)"?""")?.toFloatOrNull()
-        val iconUrl = extractPattern(html, """<img(?=[^>]*alt="Icon image")[^>]*?\ssrc="([^"]+)"""")
-            ?.let(::cleanImageUrl)
-        val screenshotUrls = extractScreenshots(html)
-        val coverUrl = extractFeatureGraphic(html) ?: screenshotUrls.firstOrNull()
-
-        return PlayStoreAppDetails(
-            title = title,
-            category = category,
-            description = description,
-            developer = developer,
-            genre = genre,
-            rating = rating,
-            iconUrl = iconUrl,
-            coverUrl = coverUrl,
-            screenshotUrls = screenshotUrls
-        )
-    }
-
-    private fun extractPattern(html: String, pattern: String): String? {
-        return Regex(pattern).find(html)?.groupValues?.getOrNull(1)
-    }
-
-    private fun extractDescription(html: String): String? {
-        val jsonLdMatch = Regex("""<script type="application/ld\+json"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-            .find(html)?.groupValues?.getOrNull(1) ?: return null
-
-        return try {
-            val json = JSONObject(jsonLdMatch)
-            json.optString("description").takeIf { it.isNotBlank() }
-        } catch (_: Exception) {
-            extractPattern(html, """"description":\s*"([^"]{10,})"""")
-                ?.replace("\\n", "\n")
-                ?.replace("\\\"", "\"")
-        }
-    }
-
-    private fun extractFeatureGraphic(html: String): String? {
-        val patterns = listOf(
-            """"featureGraphic":\s*\{"url":\s*"([^"]+)"""",
-            """srcset="([^"]*=w\d+-h\d+[^"]*)"[^>]*class="[^"]*feature"""",
-            """data-screenshot-item-src-large="([^"]+)"""",
-            """<meta property="og:image" content="([^"]+)"""",
-            """<meta name="twitter:image" content="([^"]+)""""
-        )
-        for (pattern in patterns) {
-            extractPattern(html, pattern)?.let { url ->
-                val cleaned = cleanImageUrl(url)
-                if (cleaned.contains("=s") && !cleaned.contains("=w")) {
-                    return@let
-                }
-                return cleaned
-            }
-        }
-        return null
-    }
-
-    private fun extractScreenshots(html: String): List<String> {
-        val screenshots = mutableListOf<String>()
-
-        val screenshotIndexMatches =
-            Regex("""data-screenshot-index="\d+"[^>]*>\s*<img[^>]*?\ssrc="([^"]+)"""").findAll(html)
-        for (match in screenshotIndexMatches) {
-            match.groupValues.getOrNull(1)?.let { screenshots.add(cleanImageUrl(it)) }
-        }
-
-        if (screenshots.isEmpty()) {
-            val altMatches = Regex("""<img(?=[^>]*alt="Screenshot \d+ of \d+")[^>]*?\ssrc="([^"]+)"""").findAll(html)
-            for (match in altMatches) {
-                match.groupValues.getOrNull(1)?.let { screenshots.add(cleanImageUrl(it)) }
-            }
-        }
-
-        if (screenshots.isEmpty()) {
-            val srcsetMatches = Regex("""srcset="([^"]+)"[^>]*class="[^"]*screenshot""").findAll(html)
-            for (match in srcsetMatches) {
-                val srcset = match.groupValues.getOrNull(1) ?: continue
-                val bestUrl = srcset.split(",").lastOrNull()?.trim()?.split(" ")?.firstOrNull()
-                if (bestUrl != null) {
-                    screenshots.add(cleanImageUrl(bestUrl))
-                }
-            }
-        }
-
-        if (screenshots.isEmpty()) {
-            val urlMatches = Regex(""""screenshotUrls":\s*\[(.*?)\]""", RegexOption.DOT_MATCHES_ALL).find(html)
-            urlMatches?.groupValues?.getOrNull(1)?.let { arrayStr ->
-                Regex(""""([^"]+)"""").findAll(arrayStr).forEach { match ->
-                    match.groupValues.getOrNull(1)?.let { screenshots.add(cleanImageUrl(it)) }
-                }
-            }
-        }
-
-        return screenshots.distinct().take(10)
-    }
-
-    private fun cleanImageUrl(url: String): String {
-        return url
-            .replace("=w\\d+-h\\d+".toRegex(), "=w1280")
-            .replace("=s\\d+".toRegex(), "=s1280")
-            .let { if (it.startsWith("//")) "https:$it" else it }
     }
 
     suspend fun getAppCategory(packageName: String): Result<String?> = withContext(Dispatchers.IO) {
@@ -277,23 +149,6 @@ class PlayStoreService @Inject constructor() {
             Log.e(TAG, "Search failed for '$title': ${e.message}")
             emptyList()
         }
-    }
-
-    private fun normalizeTitle(title: String): String {
-        val suffixes = listOf(
-            " - Apps on Google Play",
-            " - Google Play",
-            " on Google Play",
-            " - Android Apps on Google Play"
-        )
-        var normalized = title
-        for (suffix in suffixes) {
-            if (normalized.endsWith(suffix, ignoreCase = true)) {
-                normalized = normalized.dropLast(suffix.length)
-                break
-            }
-        }
-        return normalized.trim()
     }
 
     private fun calculateTitleSimilarity(a: String, b: String): Double {

@@ -9,7 +9,7 @@ import com.nendo.argosy.data.media.MediaAvailability
 import com.nendo.argosy.data.media.mediaAvailabilityOf
 import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.ui.screens.media.heroImageUrl
-import com.nendo.argosy.ui.screens.media.plainText
+import com.nendo.argosy.util.plainText
 
 private const val FINISHED_FRACTION = 0.95f
 

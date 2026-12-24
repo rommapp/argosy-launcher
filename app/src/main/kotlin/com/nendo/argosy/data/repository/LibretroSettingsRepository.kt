@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.repository
 
+import com.nendo.argosy.data.emulator.BuiltinSaveFolders
 import com.nendo.argosy.data.emulator.BuiltinStateFolders
 import com.nendo.argosy.data.local.dao.PlatformLibretroSettingsDao
 import com.nendo.argosy.data.local.entity.FastForwardMode
@@ -7,6 +8,7 @@ import com.nendo.argosy.data.local.entity.PlatformLibretroSettingsEntity
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import kotlinx.coroutines.flow.Flow
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,7 +24,8 @@ import javax.inject.Singleton
 class LibretroSettingsRepository @Inject constructor(
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
     private val builtinPrefs: BuiltinEmulatorPreferencesRepository,
-    private val stateFolders: BuiltinStateFolders
+    private val stateFolders: BuiltinStateFolders,
+    private val saveFolders: BuiltinSaveFolders
 ) {
     // Per-platform override DAO passthroughs
 
@@ -160,16 +163,28 @@ class LibretroSettingsRepository @Inject constructor(
     suspend fun setBuiltinDefaultToHardcore(mode: String) =
         builtinPrefs.setBuiltinDefaultToHardcore(mode)
 
-    suspend fun setBuiltinCustomSavePath(path: String?) =
+    suspend fun setBuiltinCustomSavePath(path: String?) {
+        if (path == null) saveFolders.forgetSettled()
         builtinPrefs.setBuiltinCustomSavePath(path)
-
-    suspend fun setBuiltinCustomStatePath(path: String?) {
-        builtinPrefs.setBuiltinCustomStatePath(path)
-        if (path == null) stateFolders.forgetSettled()
     }
 
-    suspend fun moveBuiltinStatesInto(path: String) =
-        stateFolders.moveAllInto(java.io.File(path))
+    suspend fun setBuiltinCustomStatePath(path: String?) {
+        if (path == null) stateFolders.forgetSettled()
+        builtinPrefs.setBuiltinCustomStatePath(path)
+    }
+
+    /**
+     * Moves the built-in player's saves or states from their platform folders into [newPath]. False
+     * when [oldPath] is neither one's default folder, and nothing moved.
+     */
+    suspend fun moveOutOfPlatformFolders(oldPath: String, newPath: String): Boolean {
+        when (File(oldPath)) {
+            stateFolders.root -> stateFolders.moveAllInto(File(newPath))
+            saveFolders.root -> saveFolders.moveAllInto(File(newPath))
+            else -> return false
+        }
+        return true
+    }
 
     suspend fun setBuiltinRumbleEnabled(enabled: Boolean) =
         builtinPrefs.setBuiltinRumbleEnabled(enabled)

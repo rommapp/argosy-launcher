@@ -40,6 +40,14 @@ interface SaveOwnershipDao {
     """)
     suspend fun relocateSavePaths(oldPrefix: String, newPrefix: String)
 
+    @Query("""
+        UPDATE OR IGNORE save_ownership SET savePath = :folder || SUBSTR(savePath, LENGTH(:root) + 1)
+        WHERE gameId IN (SELECT id FROM games WHERE platformId = :platformId)
+        AND (savePath = :root OR SUBSTR(savePath, 1, LENGTH(:root) + 1) = :root || '/')
+        AND savePath != :folder AND SUBSTR(savePath, 1, LENGTH(:folder) + 1) != :folder || '/'
+    """)
+    suspend fun repointPlatform(platformId: Long, root: String, folder: String)
+
     @Query("DELETE FROM save_ownership WHERE ownerUserId = :ownerUserId AND (gameId IS NULL OR gameId NOT IN ($LOCAL_GAME_IDS_SQL))")
     suspend fun deleteByOwner(ownerUserId: Long)
 

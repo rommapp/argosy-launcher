@@ -281,9 +281,9 @@ private fun commitBuiltinPathChange(
     migrate: Boolean
 ) {
     vm.viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-        val isStateDefault = pathType == BuiltinPathType.STATE && oldPath == AppPaths.libretroStatesDir(vm.context.filesDir).absolutePath
-        if (migrate && isStateDefault) vm.libretroSettingsRepo.moveBuiltinStatesInto(newPath)
-        else if (migrate) migrateFiles(java.io.File(oldPath), java.io.File(newPath))
+        if (migrate && !vm.libretroSettingsRepo.moveOutOfPlatformFolders(oldPath, newPath)) {
+            migrateFiles(java.io.File(oldPath), java.io.File(newPath))
+        }
         val isCustom = when (pathType) {
             BuiltinPathType.SAVE -> {
                 val defaultPath = AppPaths.libretroSavesDir(vm.context.filesDir).absolutePath

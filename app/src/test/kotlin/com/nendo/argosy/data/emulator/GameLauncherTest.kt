@@ -126,7 +126,7 @@ class GameLauncherTest {
         coEvery { libretroStatePathResolver.liveStateBaseDir(any()) } returns
             java.io.File("/data/data/com.nendo.argosy/files/libretro/states")
         libretroSavePathResolver = mockk(relaxed = true)
-        every { libretroSavePathResolver.liveSaveBaseDir(any(), any(), any()) } returns
+        coEvery { libretroSavePathResolver.liveSaveBaseDir(any<Long>(), any()) } returns
             java.io.File("/data/data/com.nendo.argosy/files/libretro/saves")
 
         every { builtinPreferences.isBuiltinLibretroEnabled() } returns flowOf(true)

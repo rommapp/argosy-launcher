@@ -862,11 +862,11 @@ class SavePathResolver @Inject constructor(
         return saveHandlerRegistry.sigil.localRoute(gameId, BUILTIN_ID)?.root
     }
 
-    private suspend fun builtinSavesDir(config: SavePathConfig, gameId: Long?): String? {
+    private suspend fun builtinSavesDir(config: SavePathConfig, gameId: Long?, platformSlug: String?): String? {
         if (config.emulatorId != BUILTIN_ID) return null
         val game = gameId?.let { gameDao.getById(it) }
         return game?.let { builtinSaveBase.forGame(it) }
-            ?: libretroSavePathResolver.liveSaveBaseDir(null).absolutePath
+            ?: libretroSavePathResolver.liveSaveBaseDir(platformSlug.orEmpty()).absolutePath
     }
 
     /**
@@ -880,7 +880,7 @@ class SavePathResolver @Inject constructor(
         platformSlug: String?,
         emulatorPackage: String?
     ): String? =
-        builtinSavesDir(config, gameId)?.let { "$it/$BUILTIN_GC_SUBDIR" }
+        builtinSavesDir(config, gameId, platformSlug)?.let { "$it/$BUILTIN_GC_SUBDIR" }
             ?: platformSlug?.let { userBaseOverride(config.emulatorId, it, emulatorPackage) }?.takeIf { it.isNotBlank() }
 
     private suspend fun resolveFolderBasePaths(
@@ -896,7 +896,7 @@ class SavePathResolver @Inject constructor(
                 emulatorPackage,
                 context.filesDir.absolutePath,
                 fal.externalStorageRoots(),
-                builtinSavesDir(config, gameId)
+                builtinSavesDir(config, gameId, platformSlug)
             )
         ).distinct()
 
@@ -1331,7 +1331,7 @@ class SavePathResolver @Inject constructor(
                 emulatorPackage,
                 filesDir,
                 fal.externalStorageRoots(),
-                builtinSavesDir(config, gameId)
+                builtinSavesDir(config, gameId, platformSlug)
             )
         }
         return SavePathRegistry.resolvePath(
@@ -1339,7 +1339,7 @@ class SavePathResolver @Inject constructor(
             platformSlug,
             filesDir,
             fal.externalStorageRoots(),
-            builtinSavesDir(config, gameId)
+            builtinSavesDir(config, gameId, platformSlug)
         )
     }
 

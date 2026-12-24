@@ -305,6 +305,14 @@ interface SaveSyncDao {
     suspend fun relocateLocalSavePaths(oldPrefix: String, newPrefix: String)
 
     @Query("""
+        UPDATE save_sync SET localSavePath = :folder || SUBSTR(localSavePath, LENGTH(:root) + 1)
+        WHERE gameId IN (SELECT id FROM games WHERE platformId = :platformId)
+        AND (localSavePath = :root OR SUBSTR(localSavePath, 1, LENGTH(:root) + 1) = :root || '/')
+        AND localSavePath != :folder AND SUBSTR(localSavePath, 1, LENGTH(:folder) + 1) != :folder || '/'
+    """)
+    suspend fun repointPlatform(platformId: Long, root: String, folder: String)
+
+    @Query("""
         SELECT * FROM save_sync
         WHERE ownerUserId IS NULL OR ownerUserId IS :ownerUserId
         ORDER BY lastSyncedAt DESC, gameId ASC

@@ -11,46 +11,31 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The one answer to where the built-in libretro core keeps its live SRAM. The launch intent,
- * save discovery, the download target and the settings screens all read the base directory from
- * here, so a folder the user picks is the folder the core writes to and the folder sync reads.
- *
- * Precedence: saves-beside-rom -> per-platform override -> global custom path -> default
- * ({filesDir}/libretro/saves). The default matches the fallback LibretroActivity applies when no
- * EXTRA_SAVES_DIR is supplied. Folder-based cores hang their own tree off the base (PSP/SAVEDATA,
- * Azahar/sdmc/...), which SavePathRegistry appends through its `{builtinSaves}` token.
- *
- * Blank overrides are treated as absent so an empty string never shadows the fallback.
+ * Where the built-in player keeps battery saves: beside the rom, else the folder chosen for the
+ * platform, else the one chosen for every platform, else the platform's folder in
+ * [BuiltinSaveFolders]. Cores that save whole folders keep them inside it.
  */
 @Singleton
 class LibretroSavePathResolver @Inject constructor(
     @ApplicationContext private val context: Context,
     private val platformLibretroSettingsDao: PlatformLibretroSettingsDao,
     private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
+    private val saveFolders: BuiltinSaveFolders,
 ) {
     suspend fun liveSaveBaseDir(platformId: Long?, besideRomDir: String? = null): File {
-        val platformOverride = platformId?.let { platformLibretroSettingsDao.getByPlatformId(it)?.savePath }
-        val custom = builtinPreferences.getBuiltinEmulatorSettings().firstOrNull()?.customSavePath
-        return liveSaveBaseDir(platformOverride, custom, besideRomDir)
+        val chosen = besideRomDir?.takeIf { it.isNotBlank() }
+            ?: platformId?.let { platformLibretroSettingsDao.getByPlatformId(it)?.savePath }?.takeIf { it.isNotBlank() }
+            ?: builtinPreferences.getBuiltinEmulatorSettings().firstOrNull()?.customSavePath?.takeIf { it.isNotBlank() }
+        return when {
+            chosen != null -> File(chosen)
+            platformId != null -> saveFolders.folderFor(platformId)
+            else -> AppPaths.libretroSavesDir(context.filesDir)
+        }
     }
 
-    /**
-     * Overload for callers that already hold the resolved per-platform override, global custom
-     * path and (optional) saves-beside-rom directory.
-     */
-    fun liveSaveBaseDir(
-        platformSavePath: String?,
-        customSavePath: String?,
-        besideRomDir: String?,
-    ): File {
-        val base = besideRomDir?.takeIf { it.isNotBlank() }
-            ?: platformSavePath?.takeIf { it.isNotBlank() }
-            ?: customSavePath?.takeIf { it.isNotBlank() }
-            ?: defaultBaseDir().absolutePath
-        return File(base)
-    }
+    suspend fun liveSaveBaseDir(platformSlug: String): File =
+        liveSaveBaseDir(saveFolders.platformIdOf(platformSlug))
 
-    fun defaultBaseDir(): File = AppPaths.libretroSavesDir(context.filesDir)
-
-    fun isDefaultBase(dir: File): Boolean = dir.absolutePath == defaultBaseDir().absolutePath
+    fun isDefaultBase(dir: File): Boolean =
+        AppPaths.libretroSavesDir(context.filesDir).let { it == dir.absoluteFile || it == dir.absoluteFile.parentFile }
 }

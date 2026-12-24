@@ -14,7 +14,7 @@ import org.junit.Test
 class LibretroSettingsRepositoryTest {
     private val platformSettingsDao = mockk<PlatformLibretroSettingsDao>()
     private val builtinPreferences = mockk<BuiltinEmulatorPreferencesRepository>(relaxed = true)
-    private val repository = LibretroSettingsRepository(platformSettingsDao, builtinPreferences, mockk(relaxed = true))
+    private val repository = LibretroSettingsRepository(platformSettingsDao, builtinPreferences, mockk(relaxed = true), mockk(relaxed = true))
 
     @Test
     fun `setPlatformShaderChain preserves other platform overrides without changing global settings`() = runTest {

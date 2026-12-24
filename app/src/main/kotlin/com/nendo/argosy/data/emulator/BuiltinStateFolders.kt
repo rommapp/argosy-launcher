@@ -31,7 +31,7 @@ class BuiltinStateFolders @Inject constructor(
     private val mutex = Mutex()
     private val settledGames = mutableSetOf<Long>()
 
-    private val root: File get() = AppPaths.libretroStatesDir(context.filesDir)
+    val root: File get() = AppPaths.libretroStatesDir(context.filesDir)
 
     /**
      * [game]'s platform folder, holding any of its states that were still loose in the root. A loose

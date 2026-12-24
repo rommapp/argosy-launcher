@@ -455,6 +455,91 @@ class DualScreenManagerRoleSwapTest {
     }
 
     @Test
+    fun `the lower panel dropping out leaves the control role where it was`() {
+        var screens = listOf(TOP_SCREEN, LOWER_SCREEN)
+        thorWithLayout(primary = LOWER_SCREEN, override = DisplayRoleOverride.STANDARD, attached = { screens })
+        manager.applyStoredScreenLayout()
+        testScope.testScheduler.runCurrent()
+        assertTrue(manager.hasPresentationScreen.value)
+
+        screens = listOf(TOP_SCREEN)
+        manager.applyStoredScreenLayout()
+        manager.rederiveRolesFromLayout()
+        testScope.testScheduler.runCurrent()
+
+        assertFalse(manager.hasPresentationScreen.value)
+        assertFalse(manager.isRolesSwapped.value)
+        verify(exactly = 0) { sessionStateStore.setRolesSwapped(any()) }
+        verify(exactly = 0) { sessionStateStore.setDisplayRoleOverride(any()) }
+    }
+
+    @Test
+    fun `a device with one panel of its own still gives it the control role`() {
+        var screens = listOf(TOP_SCREEN, EXTERNAL_SCREEN)
+        thorWithLayout(primary = LOWER_SCREEN, override = DisplayRoleOverride.AUTO, attached = { screens })
+        manager.applyStoredScreenLayout()
+        testScope.testScheduler.advanceUntilIdle()
+        manager.setRolesSwapped(false)
+
+        screens = listOf(TOP_SCREEN)
+        manager.applyStoredScreenLayout()
+        testScope.testScheduler.advanceUntilIdle()
+
+        assertTrue(manager.isRolesSwapped.value)
+    }
+
+    @Test
+    fun `the companion starting after the lower panel came late puts the control role back`() {
+        var screens = listOf(TOP_SCREEN)
+        thorWithLayout(primary = LOWER_SCREEN, override = DisplayRoleOverride.AUTO, attached = { screens })
+        manager.applyStoredScreenLayout()
+        testScope.testScheduler.advanceUntilIdle()
+        assertTrue(manager.isRolesSwapped.value)
+
+        screens = listOf(TOP_SCREEN, LOWER_SCREEN)
+        manager.onCompanionResumed()
+        testScope.testScheduler.advanceUntilIdle()
+
+        assertFalse(manager.isRolesSwapped.value)
+        assertTrue(manager.hasPresentationScreen.value)
+    }
+
+    @Test
+    fun `the companion resuming with the same screens leaves a fresh swap alone`() {
+        thorWithLayout(primary = LOWER_SCREEN, override = DisplayRoleOverride.AUTO)
+        manager.applyStoredScreenLayout()
+        testScope.testScheduler.runCurrent()
+        assertTrue(manager.hasPresentationScreen.value)
+
+        manager.swapRoles()
+        manager.onCompanionResumed()
+        testScope.testScheduler.runCurrent()
+
+        assertTrue(manager.isRolesSwapped.value)
+    }
+
+    @Test
+    fun `a layout read that finishes late uses the screens attached by then`() {
+        var screens = listOf(TOP_SCREEN)
+        thorWithLayout(primary = LOWER_SCREEN, override = DisplayRoleOverride.AUTO, attached = { screens })
+        val stored = displayPreferencesRepository.preferences
+        val loaded = kotlinx.coroutines.CompletableDeferred<Unit>()
+        every { displayPreferencesRepository.preferences } returns kotlinx.coroutines.flow.flow {
+            loaded.await()
+            stored.collect { emit(it) }
+        }
+
+        manager.applyStoredScreenLayout()
+        testScope.testScheduler.runCurrent()
+        screens = listOf(TOP_SCREEN, LOWER_SCREEN)
+        loaded.complete(Unit)
+        testScope.testScheduler.runCurrent()
+
+        assertFalse(manager.isRolesSwapped.value)
+        assertTrue(manager.hasPresentationScreen.value)
+    }
+
+    @Test
     fun `a virtual display coming and going during a session leaves roles, override and session alone`() {
         val (listener, tracker) = sessionOnLowerScreen(screens = { listOf(TOP_SCREEN, LOWER_SCREEN) })
 
@@ -1156,7 +1241,8 @@ class DualScreenManagerRoleSwapTest {
 
     private fun thorWithLayout(
         primary: com.nendo.argosy.util.AttachedScreen,
-        override: DisplayRoleOverride
+        override: DisplayRoleOverride,
+        attached: () -> List<com.nendo.argosy.util.AttachedScreen> = { listOf(TOP_SCREEN, LOWER_SCREEN) }
     ) {
         val screens = listOf(TOP_SCREEN, LOWER_SCREEN)
         val layout = com.nendo.argosy.domain.model.ScreenLayout(
@@ -1179,7 +1265,7 @@ class DualScreenManagerRoleSwapTest {
         every { syncPreferencesRepository.preferences } returns
             kotlinx.coroutines.flow.flowOf(UserPreferences().sync)
         every { sessionStateStore.getDisplayRoleOverride() } returns override.name
-        manager = newManager(attachedScreens = { screens })
+        manager = newManager(scope = testScope.backgroundScope, attachedScreens = attached)
         manager.setRolesSwapped(false)
     }
 
@@ -1199,6 +1285,9 @@ class DualScreenManagerRoleSwapTest {
         )
         val LOWER_SCREEN = com.nendo.argosy.util.AttachedScreen(
             key = "lower", displayId = 4, number = 2, widthPx = 1240, heightPx = 1080, builtIn = true
+        )
+        val EXTERNAL_SCREEN = com.nendo.argosy.util.AttachedScreen(
+            key = "tv", displayId = 5, number = 2, widthPx = 1920, heightPx = 1080, builtIn = false
         )
     }
 

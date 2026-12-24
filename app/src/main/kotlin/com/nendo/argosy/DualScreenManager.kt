@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -195,15 +196,26 @@ class DualScreenManager(
         primaryDisplayId: Int,
         presentationDisplayId: Int?,
         appTargetDisplayId: Int?,
-        hasPresentation: Boolean
+        hasPresentation: Boolean,
+        keepsRoles: Boolean
     ) {
         displayAffinityHelper.appTargetDisplayId = appTargetDisplayId
         displayAffinityHelper.roleDisplayIds = presentationDisplayId?.let {
             primaryDisplayId to it
         }
         _hasPresentationScreen.value = hasPresentation
-        setPrimaryDisplayId(primaryDisplayId)
+        if (!keepsRoles) setPrimaryDisplayId(primaryDisplayId)
         appliedLayoutTick.update { it + 1 }
+    }
+
+    private var appliedScreenSet: String? = null
+
+    private var builtInScreensSeen = 0
+
+    private fun ownPanelMissing(attached: List<com.nendo.argosy.util.AttachedScreen>): Boolean {
+        val builtIn = attached.count { it.builtIn }
+        builtInScreensSeen = maxOf(builtInScreensSeen, builtIn)
+        return attached.size == 1 && builtIn < builtInScreensSeen
     }
 
     private val _unconfiguredScreenSet = MutableStateFlow<String?>(null)
@@ -301,11 +313,11 @@ class DualScreenManager(
     )
 
     suspend fun resolveScreenLayout(): ResolvedScreenLayout? {
+        val stored = displayPreferencesRepository.preferences.firstOrNull()?.screenLayouts ?: return null
         val attached = attachedScreens()
         if (attached.isEmpty()) return null
         val keys = attached.map { it.key }
         val setKey = com.nendo.argosy.domain.model.ScreenLayouts.setKeyOf(keys)
-        val stored = displayPreferencesRepository.preferences.first().screenLayouts
         val known = stored.layoutFor(setKey)?.takeIf { stored -> attached.any { it.key == stored.primaryKey } }
         val layout = known ?: com.nendo.argosy.domain.model.ScreenLayout.defaultFor(
             attached.map {
@@ -321,12 +333,17 @@ class DualScreenManager(
         return ResolvedScreenLayout(attached, setKey, stored, known, layout)
     }
 
-    fun applyStoredScreenLayout(promptWhenUnknown: Boolean = false) {
+    /**
+     * Applies the stored layout of the attached screens. With [onlyIfScreensChanged] it does nothing
+     * when the attached screens are the ones a layout was last applied for.
+     */
+    fun applyStoredScreenLayout(promptWhenUnknown: Boolean = false, onlyIfScreensChanged: Boolean = false) {
         if (displayAffinityHelper.isDockedDark || displayAffinityHelper.isDesktopMode) return
         scope.launch {
             val resolved = resolveScreenLayout() ?: return@launch
             val attached = resolved.attached
             val setKey = resolved.setKey
+            if (onlyIfScreensChanged && setKey == appliedScreenSet) return@launch
             val known = resolved.known
             val layout = resolved.layout
             val primary = attached.find { it.key == layout.primaryKey } ?: return@launch
@@ -334,11 +351,21 @@ class DualScreenManager(
                 .filter { layout.roleFor(it.key) == com.nendo.argosy.domain.model.ScreenRole.OFF }
                 .map { it.displayId }
                 .toSet()
+            val keepsRoles = ownPanelMissing(attached)
+            if (setKey != appliedScreenSet) {
+                Log.i(
+                    TAG,
+                    "Screens attached: ${attached.map { it.displayId }}, layout puts control on " +
+                        "${primary.displayId}, keepsRoles=$keepsRoles, swapped=${_isRolesSwapped.value}"
+                )
+            }
+            appliedScreenSet = setKey
             applyScreenLayout(
                 primaryDisplayId = primary.displayId,
                 presentationDisplayId = attached.find { it.key == layout.presentationKey }?.displayId,
                 appTargetDisplayId = attached.find { it.key == layout.appTargetKey }?.displayId,
-                hasPresentation = !layout.isSingleDisplay
+                hasPresentation = !layout.isSingleDisplay,
+                keepsRoles = keepsRoles
             )
             val prompts = promptWhenUnknown && !isWizardActive.value && known == null && attached.size > 1
             if (prompts) displayPreferencesRepository.setScreenLayouts(resolved.stored.with(setKey, layout))
@@ -361,17 +388,19 @@ class DualScreenManager(
      * Sets the live arrangement from the stored layout of the attached screen set, the only source
      * of the swapped flag outside an explicit swap or Control Screen choice. Built-in screens off
      * beside an external display always resolve unswapped, session or not. Any other arrangement
-     * waits while a session is active; every session end calls this again.
+     * waits while a session is active; every session end calls this again. A two-panel device
+     * missing one of its own panels keeps the arrangement it has.
      */
     fun rederiveRolesFromLayout() {
         if (displayAffinityHelper.isDesktopMode) return
         if (displayAffinityHelper.isDockedDark) {
-            if (_isRolesSwapped.value) commitRoleSwap(false)
+            if (_isRolesSwapped.value) commitRoleSwap(false, reason = "docked")
             return
         }
         activityIndependentScope.launch {
             if (sessionStateStore.hasActiveSession()) return@launch
             val resolved = resolveScreenLayout() ?: return@launch
+            if (ownPanelMissing(resolved.attached)) return@launch
             val swapped = DisplayAffinityHelper.rolesSwappedFor(resolved.layout, resolved.attached)
                 ?: return@launch
             applyLayoutRoles(swapped)
@@ -382,10 +411,10 @@ class DualScreenManager(
         recordOverrideFollowingLayout(swapped)
         if (swapped == _isRolesSwapped.value) return
         if (sessionStateStore.hasActiveSession()) {
-            moveGameWithRoles(swapped) { commitRoleSwap(swapped) }
+            moveGameWithRoles(swapped) { commitRoleSwap(swapped, reason = "layout, game moved") }
             return
         }
-        commitRoleSwap(swapped)
+        commitRoleSwap(swapped, reason = "layout")
         if (swapped) refocusMain()
     }
 
@@ -1956,6 +1985,8 @@ class DualScreenManager(
             displayAffinityHelper.hasSecondaryDisplay
         ) {
             onScreenAdded(displayId)
+        } else {
+            applyStoredScreenLayout(onlyIfScreensChanged = true)
         }
     }
 
@@ -2234,6 +2265,7 @@ class DualScreenManager(
         companionLaunchAttempts = 0
         _isCompanionActive.value = true
         if (!_isDualScreenDevice.value) _isDualScreenDevice.value = true
+        applyStoredScreenLayout(onlyIfScreensChanged = true)
         resyncCompanionState()
     }
 
@@ -2483,7 +2515,7 @@ class DualScreenManager(
             Log.i(TAG, "Role swap refused: display $nextPrimary is off in the screen layout")
             return
         }
-        commitRoleSwap(swapped)
+        commitRoleSwap(swapped, reason = "player")
         activityIndependentScope.launch {
             withContext(Dispatchers.IO) { persistPrimaryRole(swapped) }
         }
@@ -2502,7 +2534,8 @@ class DualScreenManager(
         displayPreferencesRepository.setScreenLayouts(resolved.stored.with(resolved.setKey, next))
     }
 
-    private fun commitRoleSwap(newSwapped: Boolean) {
+    private fun commitRoleSwap(newSwapped: Boolean, reason: String) {
+        Log.i(TAG, "Screen roles set: swapped=$newSwapped, reason=$reason, companionActive=${_isCompanionActive.value}")
         dockReorder.value?.let { cancelDockReorder(it.token) }
         _isRolesSwapped.value = newSwapped
         sessionStateStore.setRolesSwapped(newSwapped)

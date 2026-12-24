@@ -2,11 +2,12 @@ package com.nendo.argosy.data.sync.platform
 
 import android.content.Context
 import com.nendo.argosy.data.emulator.ArchiveRomNaming
-import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.ResolvedSaveUnit
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,7 @@ class UnitSaveHandler @Inject constructor(
     private val fal: FileAccessLayer,
     private val saveArchiver: SaveArchiver,
     private val saveUnitResolver: SaveUnitResolver,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val retroArchSaveHandler: RetroArchSaveHandler,
     private val defaultSaveHandler: DefaultSaveHandler
 ) : PlatformSaveHandler {
@@ -40,15 +41,15 @@ class UnitSaveHandler @Inject constructor(
 
     private suspend fun contentNameOf(context: SaveContext): String? {
         val rom = context.romPath?.let(::File) ?: return null
-        val isMultiDisc = gameDao.getById(context.gameId)?.isMultiDisc == true
-        return ArchiveRomNaming.contentName(rom, context.platformSlug, context.emulatorId, isMultiDisc)
+        return ArchiveRomNaming.contentName(rom, context.platformSlug, context.emulatorId, gameOf(context)?.isMultiDisc == true)
     }
+
+    private suspend fun gameOf(context: SaveContext): GameEntity? = versionFiles.resolve(context.version)?.game
 
     private suspend fun resolveUnit(localPath: String, context: SaveContext): ResolvedSaveUnit? {
         val layout = context.coreName ?: return null
         val contentName = contentNameOf(context) ?: return null
-        val game = gameDao.getById(context.gameId)
-        return saveUnitResolver.resolveForMember(localPath, layout, context.platformSlug, contentName, game, hash = false)
+        return saveUnitResolver.resolveForMember(localPath, layout, context.platformSlug, contentName, gameOf(context), hash = false)
     }
 
     override suspend fun prepareForUpload(localPath: String, context: SaveContext): PreparedSave? =
@@ -86,7 +87,7 @@ class UnitSaveHandler @Inject constructor(
             }
             val primaryPath = destinations.values.first()
             context.coreName?.let { layout ->
-                saveUnitResolver.clearSuperseded(destinations.values, primaryPath, layout, gameDao.getById(context.gameId))
+                saveUnitResolver.clearSuperseded(destinations.values, primaryPath, layout, gameOf(context))
             }
             Logger.debug(TAG, "extractBundle: placed ${destinations.size} members | primary=$primaryPath")
             ExtractResult(true, primaryPath)
@@ -103,7 +104,7 @@ class UnitSaveHandler @Inject constructor(
             ?: return null
         return saveUnitResolver.placeBundle(
             saveArchiver.listFileEntries(tempFile), anchor, layout, context.platformSlug, contentName,
-            gameDao.getById(context.gameId)
+            gameOf(context)
         )
     }
 }

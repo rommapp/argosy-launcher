@@ -14,6 +14,7 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMState
 import kotlinx.coroutines.flow.first
@@ -122,7 +123,7 @@ class PreLaunchStateSyncUseCase @Inject constructor(
         Log.d(TAG, "Found ${serverStates.size} server states for ${game.title}")
 
         val version = SaveVersionKeys.mainOf(gameId)
-        stateCacheManager.detachForeignSerialStates(version, stateSerialResolver.serialsFor(gameId, emulatorId))
+        stateCacheManager.detachForeignSerialStates(version, stateSerialResolver.serialsFor(VersionFile.ofMain(game), emulatorId))
         val tombstoned = stateCacheManager.getStateTombstones(gameId)
 
         val localStates = stateCacheManager.getByGameAndEmulator(version, emulatorId)

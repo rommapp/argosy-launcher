@@ -16,9 +16,13 @@ import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.dao.StateCacheDao
 import com.nendo.argosy.data.local.dao.StateTombstoneDao
 import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
+import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import com.nendo.argosy.data.sync.SyncPayloadCodec
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.libretro.LibretroStateSlots
 import io.mockk.coEvery
 import io.mockk.every
@@ -98,12 +102,33 @@ class StateCacheManagerDiscoveryTest {
 
     private suspend fun discoverBuiltin(rom: File, platform: String) =
         manager.discoverStatesForGame(
-            gameId = 1L,
+            version = mainFile(platform, rom.absolutePath),
             emulatorId = EmulatorRegistry.BUILTIN_ID,
-            romPath = rom.absolutePath,
-            platformId = platform,
             serials = emptySet()
         )
+
+    private fun mainFile(platform: String, romPath: String) = VersionFile.ofMain(
+        GameEntity(
+            id = 1L, platformId = 1L, platformSlug = platform, title = "Game", sortTitle = "game", localPath = romPath,
+            rommId = 1L, igdbId = null, source = GameSource.ROMM_SYNCED
+        )
+    )
+
+    @Test
+    fun `each version's built-in states come from its own folder only`() = runTest {
+        val main = temp.newFile("Game (USA).gba").apply { writeBytes(byteArrayOf(1)) }
+        val french = File(temp.newFolder("fr"), "Game (USA).gba").apply { writeBytes(byteArrayOf(2)) }
+        val frenchFile = mainFile("gba", french.absolutePath).copy(version = SaveVersion(1L, 62L), variantFileId = 40L)
+        stateFile("Game (USA)", 1)
+        File(statesDir, "variants/40").mkdirs()
+        val frenchState = File(statesDir, "variants/40/${LibretroStateSlots.fileName("Game (USA)", 2)}").apply { writeBytes(byteArrayOf(8)) }
+
+        val ofMain = manager.discoverStatesForGame(mainFile("gba", main.absolutePath), EmulatorRegistry.BUILTIN_ID, emptySet())
+        val ofFrench = manager.discoverStatesForGame(frenchFile, EmulatorRegistry.BUILTIN_ID, emptySet())
+
+        assertEquals(listOf(1), ofMain.map { it.slotNumber })
+        assertEquals(listOf(frenchState), ofFrench.map { it.file })
+    }
 
     private suspend fun discoverIn(emulatorId: String, platform: String, serials: Set<String>): List<String> {
         coEvery { emulatorSaveConfigDao.getByEmulator(emulatorId) } returns EmulatorSaveConfigEntity(
@@ -114,10 +139,8 @@ class StateCacheManagerDiscoveryTest {
             isUserStateOverride = true
         )
         return manager.discoverStatesForGame(
-            gameId = 1L,
+            version = mainFile(platform, "/roms/$platform/Game.chd"),
             emulatorId = emulatorId,
-            romPath = "/roms/$platform/Game.chd",
-            platformId = platform,
             serials = serials
         ).map { "${it.file.name}=${it.slotNumber}" }.sorted()
     }

@@ -12,6 +12,8 @@ import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.fixtures.isRootWithoutUnclaimedSaves
+import com.nendo.argosy.data.sync.fixtures.lacksEmulatorUser
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -93,7 +95,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         coEvery { activeSaveRepository.getActiveRow(gameId) } returns active
         coEvery { saveCacheDao.getMostRecent(gameId, 0L, owner) } returns active
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found(savePath)
         coEvery { saveCacheManager.calculateLocalSaveHash(savePath, gameId, emulatorId) } returns "disk"
         coEvery { saveCacheManager.probeLocalSave(savePath, gameId, emulatorId) } returns
@@ -190,10 +192,10 @@ class SaveSyncOrchestratorDiskCheckTest {
     @Test
     fun `no save on disk for this emulator places the active version at the constructed save file`() = runTest {
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
         val constructed = "/storage/emulated/0/RetroArch/saves/mGBA/game.srm"
-        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns constructed
+        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any()) } returns constructed
 
         assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, check(secureSaves = false))
         coVerify(exactly = 1) { saveCacheManager.restoreSave(active.id, constructed, emulatorId) }
@@ -203,9 +205,9 @@ class SaveSyncOrchestratorDiskCheckTest {
     @Test
     fun `no save on disk and no emulator user places nothing and says why`() = runTest {
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
-        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any()) } returns
             "/storage/emulated/0/Android/data/dev.eden.eden_emulator/files"
         coEvery { sigil.lacksEmulatorUser(gameId, emulatorId) } returns true
 
@@ -217,9 +219,9 @@ class SaveSyncOrchestratorDiskCheckTest {
     fun `an active version from another emulator is left to the cross-emulator migrator`() = runTest {
         coEvery { activeSaveRepository.getActiveRow(gameId) } returns active.copy(emulatorId = "duckstation")
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
-        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any()) } returns
             "/storage/emulated/0/RetroArch/saves/game.srm"
 
         assertEquals(SaveSyncOrchestrator.DiskCheck.Untouched, check(secureSaves = false))
@@ -257,10 +259,10 @@ class SaveSyncOrchestratorDiskCheckTest {
     @Test
     fun `a save from an unrouted emulator is placed into an empty target`() = runTest {
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
         val constructed = "/storage/emulated/0/RetroArch/saves/Snes9x/game.srm"
-        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns constructed
+        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any()) } returns constructed
 
         assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, placeFromOtherEmulator(secureSaves = true))
         assertEquals(SaveSyncOrchestrator.DiskCheck.Restored, placeFromOtherEmulator(secureSaves = false))
@@ -289,9 +291,9 @@ class SaveSyncOrchestratorDiskCheckTest {
     fun `a save path of another shape than the cached file is never written`() = runTest {
         assertEquals(SaveSyncOrchestrator.DiskCheck.Failed, placeFromOtherEmulator(secureSaves = true, expectedExtension = "sav"))
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
-        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns "/saves/game.srm"
+        coEvery { savePathResolver.constructSavePath(any(), any(), any(), any(), any()) } returns "/saves/game.srm"
         assertEquals(SaveSyncOrchestrator.DiskCheck.Failed, placeFromOtherEmulator(secureSaves = false, expectedExtension = "sav"))
 
         coVerify(exactly = 0) { saveCacheManager.restoreSave(any(), any(), any()) }
@@ -306,7 +308,7 @@ class SaveSyncOrchestratorDiskCheckTest {
 
     private fun foundSaveRoot(probe: SaveCacheManager.LocalSaveProbe, clean: Boolean = true) {
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found(SAVE_ROOT)
         coEvery { saveCacheManager.probeLocalSave(SAVE_ROOT, gameId, emulatorId) } returns probe
         coEvery { sigil.isRootWithoutUnclaimedSaves(gameId, emulatorId, SAVE_ROOT) } returns clean

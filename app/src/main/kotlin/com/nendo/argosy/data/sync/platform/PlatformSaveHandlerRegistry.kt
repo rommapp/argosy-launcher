@@ -13,6 +13,7 @@ import com.nendo.argosy.data.storage.FileInfo
 import com.nendo.argosy.data.sync.ArchiveRoot
 import com.nendo.argosy.data.sync.Pcsx2LegacyCards
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -105,9 +106,9 @@ class PlatformSaveHandlerRegistry @Inject constructor(
      * or GCI files (built-in PSP, 3DS, Wii, GameCube) uploads a Sigil unit, so its download and
      * restore have to read one back through Sigil too.
      */
-    suspend fun isSigilRoutedFor(gameId: Long, config: SavePathConfig?, platformSlug: String, emulatorId: String): Boolean {
+    suspend fun isSigilRoutedFor(version: SaveVersion, config: SavePathConfig?, platformSlug: String, emulatorId: String): Boolean {
         if (isSigilRouted(config, platformSlug, emulatorId)) return true
-        val route = sigilSaveHandler.route(gameId, config?.emulatorId ?: emulatorId) ?: return false
+        val route = sigilSaveHandler.route(version, config?.emulatorId ?: emulatorId) ?: return false
         return !route.libretro || config?.usesFolderBasedSaves == true || config?.usesGciFormat == true
     }
 
@@ -115,12 +116,12 @@ class PlatformSaveHandlerRegistry @Inject constructor(
      * [getHandler] for one game: the Sigil handler wherever [isSigilRoutedFor] routes the game.
      */
     suspend fun getHandlerFor(
-        gameId: Long,
+        version: SaveVersion,
         config: SavePathConfig?,
         platformSlug: String,
         emulatorId: String
     ): PlatformSaveHandler =
-        if (isSigilRoutedFor(gameId, config, platformSlug, emulatorId)) {
+        if (isSigilRoutedFor(version, config, platformSlug, emulatorId)) {
             sigilSaveHandler
         } else {
             getHandler(config, platformSlug, emulatorId)

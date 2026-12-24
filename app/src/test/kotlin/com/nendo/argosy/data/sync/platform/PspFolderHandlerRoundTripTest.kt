@@ -100,7 +100,7 @@ class PspFolderHandlerRoundTripTest {
         romPath = null,
         saveId = discId,
         emulatorPackage = "org.ppsspp.ppsspp",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Test",
         platformSlug = "psp",
         emulatorId = "ppsspp",

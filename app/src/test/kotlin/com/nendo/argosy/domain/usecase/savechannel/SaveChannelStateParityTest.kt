@@ -8,10 +8,14 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.domain.usecase.save.RestoreCachedSaveUseCase
 import com.nendo.argosy.domain.usecase.state.RestoreCachedStatesUseCase
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncPayloadCodec
+import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.squareup.moshi.Moshi
 import io.mockk.Runs
 import io.mockk.coEvery
@@ -43,6 +47,16 @@ class SaveChannelStateParityTest {
         coEvery { serialsFor(any(), any()) } returns emptySet()
     }
 
+    private val mainFile = VersionFile.ofMain(
+        GameEntity(
+            id = GAME_ID, platformId = 1L, platformSlug = "snes", title = "Game", sortTitle = "game",
+            localPath = "/roms/game.sfc", rommId = 1L, igdbId = null, source = GameSource.ROMM_SYNCED
+        )
+    )
+    private val versionFiles: VersionFileResolver = mockk {
+        coEvery { resolve(SaveVersionKeys.mainOf(GAME_ID)) } returns mainFile
+    }
+
     private fun context(supportsStates: Boolean = true) = SaveChannelContext(
         gameId = GAME_ID,
         emulatorId = EMULATOR_ID,
@@ -68,7 +82,7 @@ class SaveChannelStateParityTest {
 
         coVerify { activeSaveRepository.activateChannel(GAME_ID, "speedrun") }
         coVerify {
-            restoreCachedStates(GAME_ID, "speedrun", EMULATOR_PACKAGE, CORE_ID)
+            restoreCachedStates(SaveVersionKeys.mainOf(GAME_ID), "speedrun", EMULATOR_PACKAGE, CORE_ID)
         }
     }
 
@@ -95,7 +109,7 @@ class SaveChannelStateParityTest {
         useCase(GAME_ID, "fresh")
 
         coVerify { activeSaveRepository.createChannel(GAME_ID, "fresh") }
-        coVerify { restoreCachedStates(GAME_ID, "fresh", EMULATOR_PACKAGE, CORE_ID) }
+        coVerify { restoreCachedStates(SaveVersionKeys.mainOf(GAME_ID), "fresh", EMULATOR_PACKAGE, CORE_ID) }
     }
 
     @Test
@@ -273,17 +287,17 @@ class SaveChannelStateParityTest {
     fun `restoring an older point drops the auto-resume state`() = runTest {
         stubContext()
         val useCase = RestoreSaveChannelPointUseCase(
-            restoreCachedStates, stateCacheManager, contextResolver, serialResolver
+            restoreCachedStates, stateCacheManager, contextResolver, serialResolver, versionFiles
         )
 
         useCase(GAME_ID, "primary", isLatest = false)
 
         coVerify {
-            restoreCachedStates(GAME_ID, "primary", EMULATOR_PACKAGE, CORE_ID, true)
+            restoreCachedStates(SaveVersionKeys.mainOf(GAME_ID), "primary", EMULATOR_PACKAGE, CORE_ID, true)
         }
         coVerify {
             stateCacheManager.deleteAutoResumeStatesFromDisk(
-                EMULATOR_ID, "/roms/game.sfc", "snes", EMULATOR_PACKAGE, CORE_ID, emptySet(), GAME_ID
+                mainFile, EMULATOR_ID, EMULATOR_PACKAGE, CORE_ID, emptySet()
             )
         }
     }
@@ -292,17 +306,17 @@ class SaveChannelStateParityTest {
     fun `restoring the latest point keeps the auto-resume state`() = runTest {
         stubContext()
         val useCase = RestoreSaveChannelPointUseCase(
-            restoreCachedStates, stateCacheManager, contextResolver, serialResolver
+            restoreCachedStates, stateCacheManager, contextResolver, serialResolver, versionFiles
         )
 
         useCase(GAME_ID, "primary", isLatest = true)
 
         coVerify {
-            restoreCachedStates(GAME_ID, "primary", EMULATOR_PACKAGE, CORE_ID, false)
+            restoreCachedStates(SaveVersionKeys.mainOf(GAME_ID), "primary", EMULATOR_PACKAGE, CORE_ID, false)
         }
         coVerify(exactly = 0) {
             stateCacheManager.deleteAutoResumeStatesFromDisk(
-                any(), any(), any(), any(), any(), any(), any()
+                any(), any(), any(), any(), any()
             )
         }
     }

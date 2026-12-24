@@ -2,6 +2,7 @@ package com.nendo.argosy.data.remote.romm
 
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LibretroSavePathResolver
+import com.nendo.argosy.data.emulator.VersionFolders
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameFileEntity
@@ -48,7 +49,7 @@ class VariantSaveCarryOver @Inject constructor(
 
         var copied = 0
         for (base in sourceBases) {
-            val variantDir = File(base, "variants/${file.id}")
+            val variantDir = VersionFolders.of(base, file.id)
             if (!variantDir.isDirectory) continue
             variantDir.walkTopDown().filter { it.isFile }.forEach { source ->
                 val target = File(destination, source.relativeTo(variantDir).path)

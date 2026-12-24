@@ -6,6 +6,8 @@ import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.libretro.LibretroStateFormat
 import java.io.File
 import javax.inject.Inject
@@ -28,7 +30,8 @@ sealed class RestoreStateFailureReason {
 
 class RestoreStateUseCase @Inject constructor(
     private val stateCacheManager: StateCacheManager,
-    private val stateSerialResolver: StateSerialResolver
+    private val stateSerialResolver: StateSerialResolver,
+    private val versionFiles: VersionFileResolver
 ) {
     /**
      * Writes a cached state back to where the emulator will look for it.
@@ -41,8 +44,6 @@ class RestoreStateUseCase @Inject constructor(
     suspend operator fun invoke(
         cacheId: Long,
         emulatorId: String,
-        platformId: String,
-        romPath: String,
         currentCoreId: String? = null,
         emulatorPackage: String? = null
     ): RestoreStateResult {
@@ -62,25 +63,22 @@ class RestoreStateUseCase @Inject constructor(
             return RestoreStateResult.OtherCoreFormat(headerWriter)
         }
 
-        val romFile = File(romPath)
+        val file = versionFiles.resolve(SaveVersionKeys.ofRecord(cache.gameId, cache.romFileId))
+        val romFile = file?.romPath?.let(::File)
+            ?: return RestoreStateResult.Error(RestoreStateFailureReason.TargetPathUnresolved)
         val romBaseName = if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
-            ArchiveRomNaming.liveBaseName(romFile, platformId, stateCacheManager.isMultiDisc(cache.gameId))
+            ArchiveRomNaming.liveBaseName(romFile, file.game.platformSlug, file.game.isMultiDisc)
         } else {
             romFile.nameWithoutExtension
         }
-        val nameKey = StateNameKey(romBaseName, stateSerialResolver.serialsFor(cache.gameId, emulatorId))
         val targetPath = stateCacheManager.buildStateTargetPath(
+            version = file,
             config = config,
-            platformId = platformId,
-            key = nameKey,
-            slotNumber = cache.slotNumber,
-            cachedFileName = File(cache.cachePath).name,
-            cachedFile = File(cache.cachePath),
+            key = StateNameKey(romBaseName, stateSerialResolver.serialsFor(file, emulatorId)),
+            cache = cache,
             emulatorId = emulatorId,
             coreName = currentCoreId ?: cache.coreId,
-            romPath = romPath,
-            gameId = cache.gameId,
-            emulatorPackage = emulatorPackage,
+            emulatorPackage = emulatorPackage
         ) ?: return RestoreStateResult.Error(RestoreStateFailureReason.TargetPathUnresolved)
 
         val success = stateCacheManager.restoreState(cacheId, targetPath)

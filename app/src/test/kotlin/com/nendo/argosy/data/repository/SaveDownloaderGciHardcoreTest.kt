@@ -110,7 +110,7 @@ class SaveDownloaderGciHardcoreTest {
 
     @Test
     fun `a casual GameCube server save over a local hardcore save asks the player instead of overwriting`() = runTest {
-        coEvery { savePathResolver.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns "/GC/USA/Card A/01-GZLE-DATA.gci"
+        coEvery { savePathResolver.discoverSavePath(any(), any(), any(), any()) } returns "/GC/USA/Card A/01-GZLE-DATA.gci"
 
         val result = downloader.downloadSave(gameId, "dolphin")
 

@@ -359,13 +359,14 @@ class AccountSwitchArtifactService @Inject constructor(
         val config = emulatorPackage?.let { SavePathRegistry.getConfigForPlatformByPackage(it, game.platformSlug) }
             ?: SavePathRegistry.getConfigForPlatform(row.emulatorId, game.platformSlug)
             ?: return listOf(row.savePath)
-        val handler = saveHandlerRegistry.getHandlerFor(game.id, config, game.platformSlug, row.emulatorId)
+        val version = SaveVersionKeys.mainOf(game.id)
+        val handler = saveHandlerRegistry.getHandlerFor(version, config, game.platformSlug, row.emulatorId)
         val context = SaveContext(
             config = config,
             romPath = game.localPath,
             saveId = game.saveId ?: game.titleId,
             emulatorPackage = emulatorPackage,
-            gameId = game.id,
+            version = version,
             gameTitle = game.title,
             platformSlug = game.platformSlug,
             emulatorId = row.emulatorId,
@@ -380,25 +381,9 @@ class AccountSwitchArtifactService @Inject constructor(
     private suspend fun resolveTargetPath(game: GameEntity, emulatorId: String): String? {
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
         val coreName = saveSyncRepository.resolveCoreForGame(game.id)
-        return saveSyncRepository.discoverSavePath(
-            emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = game.saveId ?: game.titleId,
-            coreName = coreName,
-            emulatorPackage = emulatorPackage,
-            gameId = game.id
-        ) ?: saveSyncRepository.constructSavePath(
-            emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            coreName = coreName,
-            cachedSaveId = game.saveId ?: game.titleId,
-            gameId = game.id,
-            emulatorPackage = emulatorPackage
-        )
+        val file = VersionFile.ofMain(game)
+        return saveSyncRepository.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
+            ?: saveSyncRepository.constructSavePath(file, emulatorId, coreName, emulatorPackage = emulatorPackage)
     }
 
     /**

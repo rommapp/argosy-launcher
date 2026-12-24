@@ -446,7 +446,8 @@ class AccountSwitchStateService @Inject constructor(
     private suspend fun resolveTargetPath(game: GameEntity, cache: StateCacheEntity): String? {
         val romPath = game.localPath ?: return null
         val config = StatePathRegistry.getConfig(cache.emulatorId) ?: return null
-        val serials = stateSerialResolver.serialsFor(game.id, cache.emulatorId)
+        val file = VersionFile.ofMain(game)
+        val serials = stateSerialResolver.serialsFor(file, cache.emulatorId)
         val emulatorPackage = emulatorResolver.packageForEmulator(
             game.id,
             game.platformId,
@@ -454,16 +455,12 @@ class AccountSwitchStateService @Inject constructor(
             cache.emulatorId
         )
         return stateCacheManager.buildStateTargetPath(
+            version = file,
             config = config,
-            platformId = game.platformSlug,
             key = StateNameKey(File(romPath).nameWithoutExtension, serials),
-            slotNumber = cache.slotNumber,
-            cachedFileName = File(cache.cachePath).name,
-            cachedFile = File(cache.cachePath),
+            cache = cache,
             emulatorId = cache.emulatorId,
             coreName = cache.coreId,
-            romPath = romPath,
-            gameId = game.id,
             emulatorPackage = emulatorPackage
         )
     }

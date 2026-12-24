@@ -142,7 +142,7 @@ class WiiFolderHandlerTest {
         romPath = null,
         saveId = splitId,
         emulatorPackage = "org.dolphinemu.dolphinemu",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Super Mario Galaxy",
         platformSlug = "wii",
         emulatorId = "dolphin_wii",

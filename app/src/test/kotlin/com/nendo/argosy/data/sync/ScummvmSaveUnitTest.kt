@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.storage.FileInfo
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.UnitSaveHandler
@@ -53,7 +54,7 @@ class ScummvmSaveUnitTest {
         resolver = SaveUnitResolver(fal, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), emulatorConfigDao, archiver)
         val context = mockk<Context>(relaxed = true)
         every { context.cacheDir } returns temp.newFolder("cache")
-        handler = UnitSaveHandler(context, fal, archiver, resolver, gameDao, mockk(relaxed = true), mockk(relaxed = true))
+        handler = UnitSaveHandler(context, fal, archiver, resolver, mainVersionFiles(gameDao), mockk(relaxed = true), mockk(relaxed = true))
         game = mockk(relaxed = true) {
             every { id } returns 1L
             every { localPath } returns rom.absolutePath
@@ -73,7 +74,7 @@ class ScummvmSaveUnitTest {
         romPath = rom.absolutePath,
         saveId = null,
         emulatorPackage = null,
-        gameId = 1L,
+        version = SaveVersionKeys.mainOf(1L),
         gameTitle = "Day of the Tentacle",
         platformSlug = "scummvm",
         emulatorId = "retroarch_64",

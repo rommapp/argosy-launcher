@@ -14,6 +14,9 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.fixtures.hasOtherCores
+import com.nendo.argosy.data.sync.fixtures.live
+import com.nendo.argosy.data.sync.fixtures.swapToRunningCore
 import com.nendo.argosy.libretro.LibretroStateSlots
 import io.mockk.coEvery
 import io.mockk.every
@@ -128,7 +131,7 @@ class SnapshotStatesTest {
         madeBy("snes9x", live("Zelda.state.auto", "old auto"))
         live("Zelda.state2", "unknown core")
 
-        assertEquals(mapOf("2" to "unknown core"), states.live(game, BUILTIN, null)!!.slots)
+        assertEquals(mapOf("2" to "unknown core"), states.live(game, BUILTIN)!!.slots)
     }
 
     @Test
@@ -142,7 +145,7 @@ class SnapshotStatesTest {
         states.swapToRunningCore(game, BUILTIN, null, held(snapshot("bsnes" to "1", "bsnes" to "3")))
 
         assertEquals(mapOf("Zelda.state1" to "theirs", "Zelda.state3" to "bsnes states/3"), contents())
-        assertFalse("1" in states.live(game, BUILTIN, null)!!.slots)
+        assertFalse("1" in states.live(game, BUILTIN)!!.slots)
     }
 
     @Test

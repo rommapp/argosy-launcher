@@ -28,6 +28,8 @@ import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
@@ -151,7 +153,7 @@ class SaveCacheManager @Inject constructor(
         val ownerUserId = historyOwner(serverBacked)
         @Suppress("NAME_SHADOWING")
         val needsRemoteSync = needsRemoteSync && serverBacked
-        val sigil = when (val collected = sigilSaveHandler.collect(gameId, emulatorId, claimNewSaves)) {
+        val sigil = when (val collected = sigilSaveHandler.collect(SaveVersionKeys.mainOf(gameId), emulatorId, claimNewSaves)) {
             SigilCollect.NotRouted -> null
             is SigilCollect.Found -> collected
             SigilCollect.Absent -> {
@@ -655,7 +657,7 @@ class SaveCacheManager @Inject constructor(
      */
     suspend fun protectBeforeOverwrite(gameId: Long, emulatorId: String, savePath: String): Boolean = withContext(Dispatchers.IO) {
         if (!fal.prepareSaveAccess(savePath)) return@withContext false
-        when (sigilSaveHandler.collectHashes(gameId, emulatorId)) {
+        when (sigilSaveHandler.collectHashes(SaveVersionKeys.mainOf(gameId), emulatorId)) {
             SigilCollect.NotRouted -> {
                 val live = if (fal.isProvenAbsent(savePath)) unitMemberPaths(gameId, emulatorId, savePath).first() else savePath
                 fal.isProvenAbsent(live) || when (holdsSaveForGame(gameId, live)) {
@@ -688,7 +690,7 @@ class SaveCacheManager @Inject constructor(
         savePath: String
     ): CacheResult = withContext(Dispatchers.IO) {
         if (!fal.prepareSaveAccess(savePath)) return@withContext CacheResult.Failed
-        val sigil = when (val collected = sigilSaveHandler.collect(gameId, emulatorId)) {
+        val sigil = when (val collected = sigilSaveHandler.collect(SaveVersionKeys.mainOf(gameId), emulatorId)) {
             SigilCollect.NotRouted -> null
             is SigilCollect.Found -> collected
             SigilCollect.Absent, is SigilCollect.Unreadable -> return@withContext CacheResult.Failed
@@ -779,17 +781,18 @@ class SaveCacheManager @Inject constructor(
 
     private suspend fun restoreUnlessNative(entity: SaveCacheEntity, cacheFile: File, emulatorId: String?): SigilRestore {
         if (entity.saveFormat == SaveCacheEntity.FORMAT_NATIVE) return SigilRestore.NotRouted
+        val version = SaveVersionKeys.ofRecord(entity.gameId, entity.romFileId)
         if (entity.saveFormat != SaveCacheEntity.FORMAT_NEUTRAL) {
-            return sigilSaveHandler.restore(entity.gameId, cacheFile, emulatorId, cacheFile.name)
+            return sigilSaveHandler.restore(version, cacheFile, emulatorId, cacheFile.name)
         }
         val unrouted = SigilRestore.Refused("cache ${entity.id} holds a Sigil unit and no Sigil layout covers this emulator now")
-        val route = sigilSaveHandler.localRoute(entity.gameId, emulatorId) ?: return unrouted
-        val restored = sigilSaveHandler.restoreInto(route, entity.gameId, SaveBytes.Stored(cacheFile), cacheFile.name)
+        val route = sigilSaveHandler.localRoute(version, emulatorId) ?: return unrouted
+        val restored = sigilSaveHandler.restoreInto(route, version, SaveBytes.Stored(cacheFile), cacheFile.name)
         return if (restored == SigilRestore.NotRouted) unrouted else restored
     }
 
-    private suspend fun isSigilRouteRoot(gameId: Long, emulatorId: String, path: String): Boolean =
-        sigilSaveHandler.localRoute(gameId, emulatorId)?.root?.trimEnd('/') == path.trimEnd('/')
+    private suspend fun isSigilRouteRoot(version: SaveVersion, emulatorId: String, path: String): Boolean =
+        sigilSaveHandler.localRoute(version, emulatorId)?.root?.trimEnd('/') == path.trimEnd('/')
 
     suspend fun findCachedByHash(gameId: Long, contentHash: String): com.nendo.argosy.data.local.entity.SaveCacheEntity? =
         withContext(Dispatchers.IO) { saveCacheDao.getByGameAndHash(gameId, MAIN_FILE, syncPreferencesRepository.getRommUserId(), contentHash) }
@@ -819,15 +822,16 @@ class SaveCacheManager @Inject constructor(
         }
         var placedGciMembers: List<String>? = null
         try {
+            val version = SaveVersionKeys.ofRecord(entity.gameId, entity.romFileId)
             val sigilRestore = restoreUnlessNative(entity, cacheFile, targetEmulatorId).let { routed ->
-                if (routed == SigilRestore.NotRouted && isSigilRouteRoot(entity.gameId, targetEmulatorId, targetPath)) {
-                    sigilSaveHandler.restore(entity.gameId, cacheFile, targetEmulatorId, cacheFile.name)
+                if (routed == SigilRestore.NotRouted && isSigilRouteRoot(version, targetEmulatorId, targetPath)) {
+                    sigilSaveHandler.restore(version, cacheFile, targetEmulatorId, cacheFile.name)
                 } else {
                     routed
                 }
             }
             when (sigilRestore) {
-                SigilRestore.NotRouted -> if (isSigilRouteRoot(entity.gameId, targetEmulatorId, targetPath)) {
+                SigilRestore.NotRouted -> if (isSigilRouteRoot(version, targetEmulatorId, targetPath)) {
                     Logger.warn(TAG, "Restore of cache $cacheId refused: $targetPath is the Sigil save root of $targetEmulatorId and no Sigil layout takes the cached files")
                     return@withContext false
                 }
@@ -1593,7 +1597,7 @@ class SaveCacheManager @Inject constructor(
     suspend fun calculateLocalSaveIdentity(savePath: String, gameId: Long, emulatorId: String): String? =
         withContext(Dispatchers.IO) {
             if (!fal.exists(savePath)) return@withContext null
-            (sigilSaveHandler.collectHashes(gameId, emulatorId) as? SigilCollect.Found)?.identityHash
+            (sigilSaveHandler.collectHashes(SaveVersionKeys.mainOf(gameId), emulatorId) as? SigilCollect.Found)?.identityHash
         }
 
     /**
@@ -1621,7 +1625,7 @@ class SaveCacheManager @Inject constructor(
         val owner = if (gameId == null || emulatorId == null) saveOwnershipDao.getLatestByPath(savePath) else null
         val ownerGameId = gameId ?: owner?.gameId
         if (ownerGameId != null) {
-            when (val collected = sigilSaveHandler.collectHashes(ownerGameId, emulatorId ?: owner?.emulatorId)) {
+            when (val collected = sigilSaveHandler.collectHashes(SaveVersionKeys.mainOf(ownerGameId), emulatorId ?: owner?.emulatorId)) {
                 SigilCollect.NotRouted -> Unit
                 is SigilCollect.Found -> return@withContext LocalSaveProbe.Present(collected.contentHash)
                 SigilCollect.Absent -> return@withContext LocalSaveProbe.Absent
@@ -1703,7 +1707,7 @@ class SaveCacheManager @Inject constructor(
         val existing = saveSyncDao.getByGameEmulatorAndChannel(gameId, MAIN_FILE, emulatorId, key, ownerUserId)
         if (existing == null && !createMissing) return
         val rommId = if (existing == null) gameDao.getById(gameId)?.rommId ?: return else existing.rommId
-        val within = sigilSaveHandler.saveWithin(gameId, emulatorId, savePath)
+        val within = sigilSaveHandler.saveWithin(SaveVersionKeys.mainOf(gameId), emulatorId, savePath)
         val newest = within?.let(savePathResolver::newestWriteTime) ?: when {
             fal.isDirectory(savePath) -> newestUnitWriteTime(gameId, savePath)
             else -> fal.lastModified(savePath)

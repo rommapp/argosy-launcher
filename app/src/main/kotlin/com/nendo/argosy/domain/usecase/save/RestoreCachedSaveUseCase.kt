@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import javax.inject.Inject
 
@@ -53,17 +54,11 @@ class RestoreCachedSaveUseCase @Inject constructor(
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(gameId, game.platformId, game.platformSlug)
         val coreName = saveSyncRepository.resolveCoreForGame(gameId)
 
+        val file = VersionFile.ofMain(game)
         val targetPath = saveSyncRepository.discoverSavePath(
-            emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = game.saveId ?: game.titleId,
-            coreName = coreName,
-            emulatorPackage = emulatorPackage,
-            gameId = gameId
+            file, emulatorId, coreName, emulatorPackage
         ) ?: saveSyncRepository.constructSavePath(
-            emulatorId, game.title, game.platformSlug, game.localPath, coreName, game.saveId ?: game.titleId, gameId,
+            file, emulatorId, coreName,
             folderShaped = entry.serverFileName?.endsWith(".zip", ignoreCase = true),
             emulatorPackage = emulatorPackage
         ) ?: return Result.Error(RestoreCachedSaveFailureReason.SaveLocationUnresolved)
@@ -139,14 +134,7 @@ class RestoreCachedSaveUseCase @Inject constructor(
         )
         val coreName = saveSyncRepository.resolveCoreForGame(gameId)
         val targetPath = saveSyncRepository.discoverSavePath(
-            emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = game.saveId ?: game.titleId,
-            coreName = coreName,
-            emulatorPackage = emulatorPackage,
-            gameId = gameId
+            VersionFile.ofMain(game), emulatorId, coreName, emulatorPackage
         ) ?: return true
         return saveSyncRepository.clearSavesForTitle(targetPath, game.platformSlug, game.saveId ?: game.titleId, gameId, emulatorId)
     }

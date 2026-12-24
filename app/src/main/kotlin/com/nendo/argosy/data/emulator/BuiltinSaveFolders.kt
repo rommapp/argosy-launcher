@@ -57,8 +57,6 @@ class BuiltinSaveFolders @Inject constructor(
         folder
     }
 
-    suspend fun platformIdOf(platformSlug: String): Long? = platformDao.getBySlug(platformSlug)?.id
-
     /**
      * Moves every platform's saves into [destination], which has no platform folders. When two
      * platforms have a save with the same name, the newest goes and the other stays where it is.
@@ -100,7 +98,7 @@ class BuiltinSaveFolders @Inject constructor(
             loose.forEach { entry ->
                 when {
                     entry.name.endsWith(SET_ASIDE) -> copy(entry, File(folder, entry.name.removeSuffix(SET_ASIDE)))
-                    entry.name == VARIANTS_FOLDER -> settleVariants(platform, entry, File(folder, VARIANTS_FOLDER))
+                    entry.name == VersionFolders.FOLDER -> settleVariants(platform, entry, folder)
                     entry.isDirectory && entry.name in CORE_FOLDERS -> settleCoreFolder(platform, entry, File(folder, entry.name))
                     else -> settleNamed(platform, entry, File(folder, entry.name), names)
                 }
@@ -134,10 +132,11 @@ class BuiltinSaveFolders @Inject constructor(
         }
     }
 
-    private suspend fun settleVariants(platform: PlatformEntity, variants: File, target: File) {
+    private suspend fun settleVariants(platform: PlatformEntity, variants: File, folder: File) {
         variants.listFiles().orEmpty().filter { it.isDirectory }.forEach { variant ->
-            val game = variant.name.toLongOrNull()?.let { gameFileDao.getById(it) }?.let { gameDao.getById(it.gameId) }
-            if (game?.platformId == platform.id) move(variant, File(target, variant.name), replace = false)
+            val file = variant.name.toLongOrNull()?.let { gameFileDao.getById(it) } ?: return@forEach
+            val game = gameDao.getById(file.gameId)
+            if (game?.platformId == platform.id) move(variant, VersionFolders.of(folder, file.id), replace = false)
         }
     }
 
@@ -219,7 +218,6 @@ class BuiltinSaveFolders @Inject constructor(
     private companion object {
         const val TAG = "BuiltinSaveFolders"
         const val SETTLED_FOLDER = "saves-by-platform"
-        const val VARIANTS_FOLDER = "variants"
         const val PIPELINE_CACHE = "pipeline_cache"
         const val UNFINISHED_COPY = "unfinished-copy"
         const val SET_ASIDE = ".loose"

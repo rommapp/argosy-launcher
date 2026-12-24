@@ -14,6 +14,7 @@ import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.SigilRestore
 import com.nendo.argosy.util.Logger
@@ -84,7 +85,7 @@ class SaveSyncConflictResolver @Inject constructor(
                         ?.takeIf { it.usesGciFormat }
                     var placedPath = resolution.targetPath
                     val sigilRestore = game?.let {
-                        saveHandlerRegistry.sigil.restore(it.id, tempFile, resolution.emulatorId, resolution.unitName)
+                        saveHandlerRegistry.sigil.restore(SaveVersionKeys.mainOf(it.id), tempFile, resolution.emulatorId, resolution.unitName)
                     } ?: SigilRestore.NotRouted
                     if (sigilRestore is SigilRestore.Refused) {
                         return@withContext SaveSyncResult.Error("Failed to place save: ${sigilRestore.reason}")
@@ -100,11 +101,11 @@ class SaveSyncConflictResolver @Inject constructor(
                                 romPath = game.localPath,
                                 saveId = game.saveId ?: game.titleId,
                                 emulatorPackage = emulatorPackage,
-                                gameId = game.id,
+                                version = SaveVersionKeys.mainOf(game.id),
                                 gameTitle = game.title,
                                 platformSlug = game.platformSlug,
                                 emulatorId = resolution.emulatorId,
-                                basePathOverride = savePathResolver.gciBaseOverride(gciConfig, game.id, game.platformSlug, emulatorPackage)
+                                basePathOverride = savePathResolver.gciBaseOverride(gciConfig, VersionFile.ofMain(game), emulatorPackage)
                             )
                         )
                         placedPath = placed.targetPath?.takeIf { placed.success }
@@ -213,16 +214,7 @@ class SaveSyncConflictResolver @Inject constructor(
             Logger.debug(TAG, "[SaveSync] findLocalSavePath gameId=$gameId | Cached path stale on disk, re-discovering")
         }
 
-        return savePathResolver.discoverSavePath(
-            emulatorId = resolvedEmulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = game.saveId ?: game.titleId,
-            coreName = coreName,
-            emulatorPackage = emulatorPackage,
-            gameId = gameId
-        )
+        return savePathResolver.discoverSavePath(VersionFile.ofMain(game), resolvedEmulatorId, coreName, emulatorPackage)
     }
 
 

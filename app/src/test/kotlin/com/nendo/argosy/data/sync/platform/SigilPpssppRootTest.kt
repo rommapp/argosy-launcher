@@ -11,6 +11,8 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.sync.fixtures.localRoute
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -33,7 +35,7 @@ class SigilPpssppRootTest {
 
     private val handler = SigilSaveHandler(
         context = context,
-        gameDao = gameDao,
+        versionFiles = mainVersionFiles(gameDao),
         emulatorResolver = emulatorResolver,
         emulatorSaveConfigRepository = saveConfigRepo,
         switchProfileParser = mockk(relaxed = true),

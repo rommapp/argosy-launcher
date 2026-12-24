@@ -107,6 +107,54 @@ class VersionNewGameTest {
         assertFalse(File(saves, "$ROM.srm").exists())
     }
 
+    private fun mainDiscGame(folder: File): SaveStateManager {
+        val roms = temp.newFolder("roms")
+        roms.holding("Koudelka (Disc 1).chd", "disc")
+        val playlist = roms.holding("Koudelka.m3u", "Koudelka (Disc 1).chd")
+        return SaveStateManager(
+            savesDir = folder,
+            statesDir = states,
+            romPath = playlist.absolutePath,
+            gameId = 7L,
+            activeSaveRepository = mockk(relaxed = true),
+            saveCacheManager = cache,
+            diskJudge = mockk(relaxed = true),
+            secureSaves = true,
+            ownerUserId = 3L
+        )
+    }
+
+    @Test
+    fun `a disc game finds the save it had when its first disc ran as a version`() {
+        saves.holding("Koudelka (Disc 1).srm", "old progress")
+        val folder = saves.parentFile!!.parentFile!!
+
+        mainDiscGame(folder).adoptLegacySaveIfMissing()
+
+        assertEquals("old progress", File(folder, "Koudelka.srm").readText())
+        assertEquals("old progress", File(saves, "Koudelka (Disc 1).srm").readText())
+    }
+
+    @Test
+    fun `the main version never takes another version's save, even one with its own name`() {
+        saves.holding("Koudelka.srm", "french progress")
+        saves.holding("Koudelka (France).srm", "french progress")
+        val folder = saves.parentFile!!.parentFile!!
+
+        mainDiscGame(folder).adoptLegacySaveIfMissing()
+
+        assertFalse(File(folder, "Koudelka.srm").exists())
+    }
+
+    @Test
+    fun `a version still finds its own older PlayStation card`() {
+        saves.holding("${ROM}_1.mcd", "card")
+
+        version().adoptLegacySaveIfMissing()
+
+        assertEquals("card", File(saves, "$ROM.srm").readText())
+    }
+
     @Test
     fun `a second new game leaves the first copy alone`() = runBlocking {
         saves.holding("$ROM.srm", "first")

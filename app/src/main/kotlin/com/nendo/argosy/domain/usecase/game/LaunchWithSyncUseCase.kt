@@ -15,6 +15,7 @@ import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.repository.SiblingGroupRepository
 import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.domain.usecase.state.LaunchStatesUseCase
@@ -164,17 +165,15 @@ class LaunchWithSyncUseCase @Inject constructor(
         serverTimestamp: java.time.Instant?
     ) {
         if (emulatorId != EmulatorRegistry.BUILTIN_ID || serverTimestamp == null) return
-        val romPath = game.localPath ?: return
+        if (game.localPath == null) return
         val settings = effectiveLibretroSettingsResolver.getEffectiveSettings(game.platformId, game.platformSlug)
         if (!settings.autoRestoreState || !settings.preferNewerServerSave) return
         val dropped = runCatching {
             stateCacheManager.deleteAutoResumeStatesOlderThan(
+                version = VersionFile.ofMain(game),
                 emulatorId = emulatorId,
-                romPath = romPath,
-                platformSlug = game.platformSlug,
                 coreId = null,
                 serials = emptySet(),
-                gameId = game.id,
                 cutoff = serverTimestamp
             )
         }.onFailure { Logger.warn(TAG, "Could not drop stale auto states for gameId=${game.id}: ${it.message}") }

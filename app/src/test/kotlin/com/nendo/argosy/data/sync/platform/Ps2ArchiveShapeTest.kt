@@ -81,7 +81,7 @@ class Ps2ArchiveShapeTest {
         romPath = null,
         saveId = saveId,
         emulatorPackage = "com.armsx2",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Ace Combat 04",
         platformSlug = "ps2",
         emulatorId = "armsx2",

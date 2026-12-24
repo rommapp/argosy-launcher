@@ -15,6 +15,7 @@ import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -88,7 +89,7 @@ class RestoreCachedStatesClearTest {
         }
         useCase = RestoreCachedStatesUseCase(
             stateCacheManager = manager,
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             emulatorDetector = mockk { every { getByPackage(PACKAGE) } returns EmulatorRegistry.getById(RETROARCH) },
             coreVersionExtractor = mockk(),
             liveStateFolders = LiveStateFolders(mockk { coEvery { getByEmulator(any()) } returns null }, paths, mockk()),
@@ -195,7 +196,7 @@ class RestoreCachedStatesClearTest {
         cached(slot = -1, "Tetris.state.auto", "auto")
         recordedAs(target, GAME, "auto")
 
-        useCase(GAME, null, PACKAGE, CORE, keepsRemovedAutoState = true)
+        useCase(SaveVersionKeys.mainOf(GAME), null, PACKAGE, CORE, keepsRemovedAutoState = true)
         assertFalse(target.exists())
 
         restore()
@@ -211,7 +212,7 @@ class RestoreCachedStatesClearTest {
         assertEquals(CACHED_AT.toEpochMilli(), File(live, "Tetris.state1").lastModified())
     }
 
-    private suspend fun restore() = useCase(GAME, null, PACKAGE, CORE)
+    private suspend fun restore() = useCase(SaveVersionKeys.mainOf(GAME), null, PACKAGE, CORE)
 
     private fun live(name: String, content: String): File = File(live, name).apply { writeText(content) }
 

@@ -12,6 +12,7 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.SaveAccessNotices
 import com.nendo.argosy.data.sync.SaveLookup
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.record
 import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
 import com.nendo.argosy.data.sync.toPendingConflict
@@ -81,14 +82,10 @@ class SessionSaveFinalizer @Inject constructor(
         }
 
         val lookup = saveSyncRepository.get().discoverSavePathChecked(
+            file = VersionFile.ofMain(game),
             emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = game.saveId ?: game.titleId,
             coreName = input.coreName,
-            emulatorPackage = input.emulatorPackage,
-            gameId = input.gameId
+            emulatorPackage = input.emulatorPackage
         )
         val savePath = when (lookup) {
             is SaveLookup.Unreadable -> {

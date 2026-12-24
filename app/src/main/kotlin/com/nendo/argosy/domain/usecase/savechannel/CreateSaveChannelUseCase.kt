@@ -1,6 +1,7 @@
 package com.nendo.argosy.domain.usecase.savechannel
 
 import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.usecase.save.RestoreCachedSaveUseCase
 import com.nendo.argosy.domain.usecase.state.RestoreCachedStatesUseCase
 import javax.inject.Inject
@@ -27,7 +28,7 @@ class CreateSaveChannelUseCase @Inject constructor(
 
         if (context.movesStates) {
             restoreCachedStatesUseCase(
-                gameId = gameId,
+                version = SaveVersionKeys.mainOf(gameId),
                 channelName = channelName,
                 emulatorPackage = context.emulatorPackage!!,
                 coreId = context.coreId

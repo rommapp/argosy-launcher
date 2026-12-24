@@ -11,6 +11,7 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.flow.first
 import java.time.Instant
@@ -125,18 +126,9 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         }
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Resolved emulator | emulatorId=$emulatorId, launchPackage=$emulatorPackage")
 
-        val saveIdForLookup = game.saveId ?: game.titleId
-        var savePath = saveSyncRepository.discoverSavePath(
-            emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = saveIdForLookup,
-            coreName = coreName,
-            emulatorPackage = emulatorPackage,
-            gameId = gameId
-        )
-        Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Initial path discovery | savePath=$savePath, cachedSaveId=$saveIdForLookup")
+        val file = VersionFile.ofMain(game)
+        val savePath = saveSyncRepository.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
+        Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Initial path discovery | savePath=$savePath, cachedSaveId=${file.lookupId}")
 
         if (savePath == null) {
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NO_SAVE_FOUND | No save path discovered")

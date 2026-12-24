@@ -18,6 +18,7 @@ import com.nendo.argosy.data.sync.strategy.NegotiatorSaveSyncStrategy
 import com.nendo.argosy.data.sync.strategy.ReconcileAction
 import com.nendo.argosy.data.sync.strategy.SaveSyncStrategySelector
 import com.nendo.argosy.data.sync.SyncQueueState
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.domain.model.SaveSlotClassifier
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
@@ -174,95 +175,47 @@ class SaveSyncRepository @Inject constructor(
     suspend fun clearDirtyFlags(gameId: Long) = entityManager.clearDirtyFlags(gameId)
 
     suspend fun discoverSavePathChecked(
+        file: VersionFile,
         emulatorId: String,
-        gameTitle: String,
-        platformSlug: String,
-        romPath: String? = null,
-        cachedSaveId: String? = null,
         coreName: String? = null,
-        emulatorPackage: String? = null,
-        gameId: Long? = null
-    ): com.nendo.argosy.data.sync.SaveLookup = apiClient.discoverSavePathChecked(
-        emulatorId = emulatorId,
-        gameTitle = gameTitle,
-        platformSlug = platformSlug,
-        romPath = romPath,
-        cachedSaveId = cachedSaveId,
-        coreName = coreName,
-        emulatorPackage = emulatorPackage,
-        gameId = gameId
-    )
+        emulatorPackage: String? = null
+    ): com.nendo.argosy.data.sync.SaveLookup =
+        apiClient.discoverSavePathChecked(file, emulatorId, coreName, emulatorPackage)
 
     suspend fun discoverSavePath(
+        file: VersionFile,
         emulatorId: String,
-        gameTitle: String,
-        platformSlug: String,
-        romPath: String? = null,
-        cachedSaveId: String? = null,
         coreName: String? = null,
-        emulatorPackage: String? = null,
-        gameId: Long? = null
-    ): String? = apiClient.discoverSavePath(
-        emulatorId = emulatorId,
-        gameTitle = gameTitle,
-        platformSlug = platformSlug,
-        romPath = romPath,
-        cachedSaveId = cachedSaveId,
-        coreName = coreName,
-        emulatorPackage = emulatorPackage,
-        gameId = gameId
-    )
+        emulatorPackage: String? = null
+    ): String? = apiClient.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
 
     suspend fun constructSavePath(
+        file: VersionFile,
         emulatorId: String,
-        gameTitle: String,
-        platformSlug: String,
-        romPath: String?,
         coreName: String? = null,
-        cachedSaveId: String? = null,
-        gameId: Long? = null,
         folderShaped: Boolean? = null,
         emulatorPackage: String? = null
-    ): String? = apiClient.constructSavePath(
-        emulatorId, gameTitle, platformSlug, romPath, coreName, cachedSaveId, gameId, folderShaped, emulatorPackage
-    )
+    ): String? = apiClient.constructSavePath(file, emulatorId, coreName, folderShaped, emulatorPackage)
 
     suspend fun predictFolderSavePath(
+        file: VersionFile,
         emulatorId: String,
-        platformSlug: String,
-        romPath: String?,
-        gameId: Long,
-        gameTitle: String,
-        cachedSaveId: String? = null,
         emulatorPackage: String? = null
-    ): String? = apiClient.predictFolderSavePath(
-        emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
-    )
+    ): String? = apiClient.predictFolderSavePath(file, emulatorId, emulatorPackage)
 
     suspend fun switchWatchFolders(
+        file: VersionFile,
         savePath: String?,
         emulatorId: String,
-        romPath: String?,
-        gameId: Long,
-        gameTitle: String,
-        cachedSaveId: String?,
         emulatorPackage: String?
-    ): List<String> = apiClient.switchWatchFolders(
-        savePath, emulatorId, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
-    )
+    ): List<String> = apiClient.switchWatchFolders(file, savePath, emulatorId, emulatorPackage)
 
     suspend fun folderWatchFolders(
+        file: VersionFile,
         savePath: String?,
         emulatorId: String,
-        platformSlug: String,
-        romPath: String?,
-        gameId: Long,
-        gameTitle: String,
-        cachedSaveId: String?,
         emulatorPackage: String?
-    ): List<String> = apiClient.folderWatchFolders(
-        savePath, emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
-    )
+    ): List<String> = apiClient.folderWatchFolders(file, savePath, emulatorId, emulatorPackage)
 
     suspend fun resolveCoreForGame(gameId: Long): String? =
         apiClient.resolveCoreForGame(gameId)

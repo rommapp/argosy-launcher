@@ -19,7 +19,9 @@ import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.platform.SaveContext
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
@@ -116,38 +118,21 @@ class SaveUploader @Inject constructor(
         }
         val serverEmulator = EmulatorRegistry.toServerEmulator(resolvedEmulatorId, preferredCore)
 
+        val file = VersionFile.ofMain(game)
         val cachedPath = LiveSavePath.forPackage(syncEntity, emulatorPackage)?.takeIf { path ->
             saveHandlerRegistry.isValidCachedSavePath(game.platformSlug, path) && fal.exists(path) &&
-                !savePathResolver.isOffLegacyPcsx2Cards(resolvedEmulatorId, game.platformSlug, emulatorPackage, gameId, path)
+                !savePathResolver.isOffLegacyPcsx2Cards(file, resolvedEmulatorId, emulatorPackage, path)
         }
         if (syncEntity?.localSavePath != null && cachedPath == null) {
             Logger.debug(TAG, "[SaveSync] UPLOAD gameId=$gameId | Cached path no longer valid on disk, re-discovering | stalePath=${syncEntity.localSavePath}")
         }
         var localPath = cachedPath
-            ?: savePathResolver.discoverSavePath(
-                emulatorId = resolvedEmulatorId,
-                gameTitle = game.title,
-                platformSlug = game.platformSlug,
-                romPath = game.localPath,
-                cachedSaveId = game.saveId ?: game.titleId,
-                coreName = preferredCore,
-                emulatorPackage = emulatorPackage,
-                gameId = gameId
-            )
+            ?: savePathResolver.discoverSavePath(file, resolvedEmulatorId, preferredCore, emulatorPackage)
 
         if (localPath == null && (game.titleId != null || titleDbRepository.getCachedCandidates(gameId).isNotEmpty())) {
             Logger.debug(TAG, "[SaveSync] UPLOAD gameId=$gameId | Clearing stale titleId cache and retrying")
             titleDbRepository.clearTitleIdCache(gameId)
-            localPath = savePathResolver.discoverSavePath(
-                emulatorId = resolvedEmulatorId,
-                gameTitle = game.title,
-                platformSlug = game.platformSlug,
-                romPath = game.localPath,
-                cachedSaveId = null,
-                coreName = preferredCore,
-                emulatorPackage = emulatorPackage,
-                gameId = gameId
-            )
+            localPath = savePathResolver.discoverSavePath(file.withoutIds(), resolvedEmulatorId, preferredCore, emulatorPackage)
         }
 
         if (localPath == null) {
@@ -170,7 +155,7 @@ class SaveUploader @Inject constructor(
         val isFolderBased = config?.usesFolderBasedSaves == true && isDirectory
         val isGciBundle = config?.usesGciFormat == true
 
-        val handler = saveHandlerRegistry.sigil.takeIf { it.route(gameId, resolvedEmulatorId) != null }
+        val handler = saveHandlerRegistry.sigil.takeIf { it.route(file.version, resolvedEmulatorId) != null }
             ?: client.getHandler(config, game.platformSlug, resolvedEmulatorId)
         val saveContext = SaveContext(
             config = config ?: SavePathConfig(
@@ -181,7 +166,7 @@ class SaveUploader @Inject constructor(
             romPath = game.localPath,
             saveId = game.saveId ?: game.titleId,
             emulatorPackage = emulatorPackage,
-            gameId = gameId,
+            version = file.version,
             gameTitle = game.title,
             platformSlug = game.platformSlug,
             emulatorId = resolvedEmulatorId,
@@ -519,7 +504,7 @@ class SaveUploader @Inject constructor(
 
         val config = SavePathRegistry.getConfigForPlatform(resolvedEmulatorId, game.platformSlug)
         val gciGame = config?.usesGciFormat == true &&
-            !client.isSigilRoutedFor(gameId, config, game.platformSlug, resolvedEmulatorId)
+            !client.isSigilRoutedFor(SaveVersionKeys.mainOf(gameId), config, game.platformSlug, resolvedEmulatorId)
         if (gciGame && !saveArchiver.isZipArchive(cacheFile) && GameCubeHeaderParser.parseGciHeader(cacheFile) == null) {
             Logger.warn(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId | Cache file is not a GameCube memory card file, not uploading | file=${cacheFile.name}")
             uploadedCacheId?.let { saveCacheDao.clearRemoteSyncFlag(it) }

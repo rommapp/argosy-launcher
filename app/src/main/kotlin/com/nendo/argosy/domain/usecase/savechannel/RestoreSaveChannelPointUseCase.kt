@@ -2,6 +2,8 @@ package com.nendo.argosy.domain.usecase.savechannel
 
 import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.domain.usecase.state.RestoreCachedStatesUseCase
 import javax.inject.Inject
 
@@ -16,7 +18,8 @@ class RestoreSaveChannelPointUseCase @Inject constructor(
     private val restoreCachedStatesUseCase: RestoreCachedStatesUseCase,
     private val stateCacheManager: StateCacheManager,
     private val contextResolver: SaveChannelContextResolver,
-    private val stateSerialResolver: StateSerialResolver
+    private val stateSerialResolver: StateSerialResolver,
+    private val versionFiles: VersionFileResolver
 ) {
     suspend operator fun invoke(
         gameId: Long,
@@ -27,8 +30,9 @@ class RestoreSaveChannelPointUseCase @Inject constructor(
         val context = contextResolver.resolve(gameId, coreId)
         if (!context.movesStates) return
 
+        val version = SaveVersionKeys.mainOf(gameId)
         restoreCachedStatesUseCase(
-            gameId = gameId,
+            version = version,
             channelName = channelName,
             emulatorPackage = context.emulatorPackage!!,
             coreId = context.coreId,
@@ -36,17 +40,14 @@ class RestoreSaveChannelPointUseCase @Inject constructor(
         )
 
         if (isLatest) return
-        val romPath = context.romPath ?: return
         val emulatorId = context.emulatorId ?: return
-        val platformSlug = context.platformSlug ?: return
+        val file = versionFiles.resolve(version) ?: return
         stateCacheManager.deleteAutoResumeStatesFromDisk(
+            version = file,
             emulatorId = emulatorId,
-            romPath = romPath,
-            platformSlug = platformSlug,
             emulatorPackage = context.emulatorPackage,
             coreId = context.coreId,
-            serials = stateSerialResolver.serialsFor(gameId, emulatorId),
-            gameId = gameId
+            serials = stateSerialResolver.serialsFor(file, emulatorId)
         )
     }
 }

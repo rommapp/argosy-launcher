@@ -125,8 +125,9 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             game, active, targetEmulatorId, secureSaves, ownerUserId,
             noticeShown = syncPreferencesRepository.isSaveMigrationNoticeShown(active.id)
         )
-        val source = sigilSaveHandler.localRoute(gameId, active.emulatorId)
-        val target = sigilSaveHandler.localRoute(gameId, targetEmulatorId)
+        val version = SaveVersionKeys.mainOf(gameId)
+        val source = sigilSaveHandler.localRoute(version, active.emulatorId)
+        val target = sigilSaveHandler.localRoute(version, targetEmulatorId)
         if (source == null || target == null || source.isGeneric() != target.isGeneric()) {
             Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | no Sigil conversion between ${active.emulatorId} (${source?.layout}) and $targetEmulatorId (${target?.layout}), placing it the way a launch always has")
             return@withContext withContext(NonCancellable) { placeLegacy(launch, expectedExtension = null, onFailure = Refusal.IO) }
@@ -135,7 +136,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
 
         val migration = Migration(launch, source, target)
         Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | active cache id=${active.id} from ${active.emulatorId}/${source.layout} into $targetEmulatorId/${target.layout} | root=${target.root}")
-        when (val probe = sigilSaveHandler.probe(target, gameId)) {
+        when (val probe = sigilSaveHandler.probe(target, version)) {
             is SigilProbe.Unreadable -> {
                 Logger.warn(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save root unreadable: ${probe.reason}")
                 refuse(launch, Refusal.UNREADABLE)
@@ -224,7 +225,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             }
         }
         val unitName = (prepared as? SigilCollect.Found)?.takeIf { it.bytes != null }?.artifact
-        return when (val restored = sigilSaveHandler.restoreInto(migration.target, gameId, unit, unitName)) {
+        return when (val restored = sigilSaveHandler.restoreInto(migration.target, SaveVersionKeys.mainOf(gameId), unit, unitName)) {
             is SigilRestore.Restored -> {
                 saveCacheManager.recordPlacement(active, migration.target.root, migration.targetEmulatorId, migration.launch.secureSaves)
                 Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | placed cache id=${active.id} for ${migration.targetEmulatorId}")
@@ -293,7 +294,7 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             }
         }
         val files = saveCacheManager.nativeFiles(active) ?: return SigilCollect.Absent
-        return sigilSaveHandler.convertNative(migration.source, migration.game.id, files)
+        return sigilSaveHandler.convertNative(migration.source, SaveVersionKeys.mainOf(migration.game.id), files)
     }
 
     private suspend fun refuse(launch: Launch, refusal: Refusal): Outcome {

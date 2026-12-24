@@ -7,6 +7,9 @@ import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.fixtures.getHandlerFor
+import com.nendo.argosy.data.sync.fixtures.isSigilRoutedFor
+import com.nendo.argosy.data.sync.fixtures.route
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk

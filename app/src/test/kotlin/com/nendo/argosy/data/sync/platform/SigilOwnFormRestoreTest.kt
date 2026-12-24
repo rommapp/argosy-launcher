@@ -10,6 +10,11 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.fixtures.localRoute
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.repairForm
+import com.nendo.argosy.data.sync.fixtures.restoreTarget
+import com.nendo.argosy.data.sync.fixtures.route
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -35,7 +40,7 @@ class SigilOwnFormRestoreTest {
 
     private val handler = SigilSaveHandler(
         context = mockk<Context>(relaxed = true),
-        gameDao = gameDao,
+        versionFiles = mainVersionFiles(gameDao),
         emulatorResolver = emulatorResolver,
         emulatorSaveConfigRepository = mockk(relaxed = true),
         switchProfileParser = mockk(relaxed = true),

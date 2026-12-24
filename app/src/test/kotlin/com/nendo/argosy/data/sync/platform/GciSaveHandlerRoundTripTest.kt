@@ -230,7 +230,7 @@ class GciSaveHandlerRoundTripTest {
         romPath = romFile.absolutePath,
         saveId = gameId,
         emulatorPackage = "org.dolphinemu.dolphinemu",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Zelda",
         platformSlug = "ngc",
         emulatorId = "dolphin",

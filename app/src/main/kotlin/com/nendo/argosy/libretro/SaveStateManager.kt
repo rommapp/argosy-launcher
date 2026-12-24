@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro
 import android.graphics.Bitmap
 import android.util.Log
 import com.nendo.argosy.data.emulator.M3uManager
+import com.nendo.argosy.data.emulator.VersionFolders
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -164,19 +165,8 @@ class SaveStateManager(
     }
 
     /**
-     * Carries a battery save forward when the file it lives under stops being the one we look for.
-     *
-     * A folder-based multi-disc game used to launch as a version variant of its first disc, so its
-     * save sat in `saves/variants/<fileId>` under that disc's filename. Once the discs are
-     * registered the game launches from an m3u instead, and both halves of the name change at
-     * once, leaving a real save under a path nothing reads. The upgrade is invisible to the user:
-     * the card simply comes up blank.
-     *
-     * PSX cards written before the switch to `.srm` are the same shape of problem: the bytes are
-     * identical, only the name the core looks for moved.
-     *
-     * Only ever copies, and only when nothing exists at the destination, so an existing save is
-     * never overwritten and the original stays where it was.
+     * Copies the save from the name an earlier Argosy gave it when the name the core reads has none:
+     * a disc's name, a PSX card's, or a disc's in the version folder disc games once had.
      */
     fun adoptLegacySaveIfMissing() {
         val target = getSramFile()
@@ -243,17 +233,13 @@ class SaveStateManager(
     }
 
     private fun legacySaveCandidates(): List<File> {
-        val names = buildList {
-            add(romBaseName)
-            M3uManager.parseAllDiscs(File(romPath)).forEach { add(it.nameWithoutExtension) }
-        }.distinct()
+        val discs = M3uManager.parseAllDiscs(File(romPath)).map { it.nameWithoutExtension }
+        val names = (listOf(romBaseName) + discs).distinct()
+        val discFolders = if (isVariant) emptyList()
+        else File(savesDir, VersionFolders.FOLDER).listFiles()?.filter { it.isDirectory }.orEmpty()
 
-        val variantDirs = File(savesDir, "variants").listFiles()?.filter { it.isDirectory }.orEmpty()
-        return buildList {
-            names.forEach { name -> add(File(savesDir, "$name.srm")) }
-            variantDirs.forEach { dir -> names.forEach { name -> add(File(dir, "$name.srm")) } }
-            names.forEach { name -> add(File(savesDir, "$name$LEGACY_CARD_SUFFIX")) }
-            variantDirs.forEach { dir -> names.forEach { name -> add(File(dir, "$name$LEGACY_CARD_SUFFIX")) } }
+        return listOf(".srm", LEGACY_CARD_SUFFIX).flatMap { suffix ->
+            names.map { File(savesDir, "$it$suffix") } + discFolders.flatMap { dir -> discs.map { File(dir, "$it$suffix") } }
         }.filter { it.absolutePath != getSramFile().absolutePath }
     }
 

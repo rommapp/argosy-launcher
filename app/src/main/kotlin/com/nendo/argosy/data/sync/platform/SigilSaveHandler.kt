@@ -17,13 +17,16 @@ import com.nendo.argosy.data.local.dao.SigilSyncStateDao
 import com.nendo.argosy.data.local.entity.SigilSyncStateEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.VersionFileResolver
+import com.nendo.argosy.data.emulator.forVersion
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SwitchProfileParser
 import com.nendo.argosy.data.emulator.savepath.FlycastStandaloneConfig
 import com.nendo.argosy.data.emulator.savepath.Pcsx2DataFolder
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.remote.romm.RomMConnectionManager
@@ -168,7 +171,7 @@ sealed class SigilProbe {
 @Singleton
 class SigilSaveHandler @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val emulatorResolver: EmulatorResolver,
     private val emulatorSaveConfigRepository: EmulatorSaveConfigRepository,
     private val switchProfileParser: SwitchProfileParser,
@@ -561,18 +564,23 @@ class SigilSaveHandler @Inject constructor(
      * a game whose saves sit on a container every game shares and on none of its own files, as
      * [SigilSaveLocation.onSharedContainer] reads the root now.
      */
-    suspend fun route(gameId: Long, emulatorId: String? = null): SigilRoute? = withContext(Dispatchers.IO) {
-        val resolved = resolveRoute(gameId, emulatorId, allowGeneric = false) ?: return@withContext null
-        resolved.takeIf { unitsEnabled() || savesOnSharedContainer(resolved, gameId) }
+    suspend fun route(version: SaveVersion, emulatorId: String? = null): SigilRoute? = withContext(Dispatchers.IO) {
+        val file = versionFiles.resolve(version) ?: return@withContext null
+        routeOf(file, emulatorId)
+    }
+
+    private suspend fun routeOf(file: VersionFile, emulatorId: String?): SigilRoute? {
+        val resolved = resolveRoute(file, emulatorId, allowGeneric = false) ?: return null
+        return resolved.takeIf { unitsEnabled() || savesOnSharedContainer(resolved, file) }
     }
 
     /**
-     * Whether [gameId]'s save under [emulatorId] belongs under an emulator user and the emulator
+     * Whether [version]'s save under [emulatorId] belongs under an emulator user and the emulator
      * has none yet, as Eden before its first start: a restore then has no folder to place the
      * save in.
      */
-    suspend fun lacksEmulatorUser(gameId: Long, emulatorId: String?): Boolean = withContext(Dispatchers.IO) {
-        val route = route(gameId, emulatorId) ?: return@withContext false
+    suspend fun lacksEmulatorUser(version: SaveVersion, emulatorId: String?): Boolean = withContext(Dispatchers.IO) {
+        val route = route(version, emulatorId) ?: return@withContext false
         if (route.profile != null) return@withContext false
         if (Sigil.layouts().none { it.id == route.layout && it.profiles }) return@withContext false
         when (openRoot(route)) {
@@ -586,57 +594,60 @@ class SigilSaveHandler @Inject constructor(
     }
 
     /**
-     * The save root Sigil would use for [gameId] under [emulatorId], generic libretro layout
+     * The save root Sigil would use for [version] under [emulatorId], generic libretro layout
      * included, whether or not the game routes through Sigil today.
      */
-    suspend fun saveRootFor(gameId: Long, emulatorId: String?): String? =
-        resolveRoute(gameId, emulatorId, allowGeneric = true)?.root
+    suspend fun saveRootFor(version: SaveVersion, emulatorId: String?): String? =
+        localRoute(version, emulatorId)?.root
 
-    private suspend fun savesOnSharedContainer(route: SigilRoute, gameId: Long): Boolean {
-        val location = locate(route, gameId) ?: return false
+    private suspend fun savesOnSharedContainer(route: SigilRoute, file: VersionFile): Boolean {
+        val location = locate(route, file) ?: return false
         if (location.onSharedContainer) {
-            Logger.debug(TAG, "[SaveSync] SIGIL | game $gameId keeps its saves on shared ${location.shared} under ${route.layout}, routing it as a unit")
+            Logger.debug(TAG, "[SaveSync] SIGIL | game ${file.game.id} keeps its saves on shared ${location.shared} under ${route.layout}, routing it as a unit")
         }
         return location.onSharedContainer
     }
 
-    private suspend fun locate(route: SigilRoute, gameId: Long): SigilSaveLocation? {
+    private suspend fun locate(route: SigilRoute, file: VersionFile): SigilSaveLocation? {
         openRoot(route)?.let {
-            Logger.debug(TAG, "[SaveSync] SIGIL | locate game $gameId: root ${route.root} not open: $it")
+            Logger.debug(TAG, "[SaveSync] SIGIL | locate game ${file.game.id}: root ${route.root} not open: $it")
             return null
         }
-        val game = gameDao.getById(gameId)?.let { withSaveId(route, it) } ?: return null
-        return saveLocator.locate(route, identity(game, titleIdCandidates(game)), contentName(route, game))
+        val keyed = withSaveId(route, file)
+        return saveLocator.locate(route, identity(keyed.game, titleIdCandidates(keyed)), contentName(route, keyed.game))
     }
 
     /**
-     * The save root of [gameId]'s libretro route for [emulatorId] when the game's saves sit only
-     * on containers every game shares there, on any server.
+     * The save root of [version]'s libretro route for [emulatorId] when its saves sit only on
+     * containers every game shares there, on any server.
      */
-    suspend fun sharedLibretroRoot(gameId: Long, emulatorId: String?): String? = withContext(Dispatchers.IO) {
-        val route = resolveRoute(gameId, emulatorId, allowGeneric = false)?.takeIf { it.libretro }
+    suspend fun sharedLibretroRoot(version: SaveVersion, emulatorId: String?): String? = withContext(Dispatchers.IO) {
+        val file = versionFiles.resolve(version) ?: return@withContext null
+        val route = resolveRoute(file, emulatorId, allowGeneric = false)?.takeIf { it.libretro }
             ?: return@withContext null
-        route.root.takeIf { locate(route, gameId)?.onSharedContainer == true }
+        route.root.takeIf { locate(route, file)?.onSharedContainer == true }
     }
 
     /**
-     * The files on this device that [gameId]'s saves sit in under its local route for
-     * [emulatorId]: the shared cards or volumes and the game's own files present there.
+     * The files on this device that [version]'s saves sit in under its local route for
+     * [emulatorId]: the shared cards or volumes and the version's own files present there.
      */
-    suspend fun liveSaveFiles(gameId: Long, emulatorId: String?): List<File> = withContext(Dispatchers.IO) {
-        val route = localRoute(gameId, emulatorId) ?: return@withContext emptyList()
-        val location = locate(route, gameId) ?: return@withContext emptyList()
+    suspend fun liveSaveFiles(version: SaveVersion, emulatorId: String?): List<File> = withContext(Dispatchers.IO) {
+        val file = versionFiles.resolve(version) ?: return@withContext emptyList()
+        val route = resolveRoute(file, emulatorId, allowGeneric = true) ?: return@withContext emptyList()
+        val location = locate(route, file) ?: return@withContext emptyList()
         (location.shared + location.own).map(route::fileFor)
     }
 
     /**
-     * The save [gameId] keeps under [path], when [path] is the folder its route for [emulatorId]
-     * shares with other games. Null when [path] is the save itself or cannot be listed.
+     * The save [version] keeps under [path], when [path] is the folder its route for [emulatorId]
+     * shares with other saves. Null when [path] is the save itself or cannot be listed.
      */
-    suspend fun saveWithin(gameId: Long, emulatorId: String?, path: String): SaveWithinRoot? = withContext(Dispatchers.IO) {
-        val route = route(gameId, emulatorId)?.takeIf { it.root == path } ?: return@withContext null
-        val location = locate(route, gameId) ?: return@withContext null
-        val game = gameDao.getById(gameId) ?: return@withContext null
+    suspend fun saveWithin(version: SaveVersion, emulatorId: String?, path: String): SaveWithinRoot? = withContext(Dispatchers.IO) {
+        val file = versionFiles.resolve(version) ?: return@withContext null
+        val route = routeOf(file, emulatorId)?.takeIf { it.root == path } ?: return@withContext null
+        val location = locate(route, file) ?: return@withContext null
+        val game = versionFiles.resolve(version)?.game ?: return@withContext null
         SaveWithinRoot(
             key = saveKey(location, game),
             files = location.own.ifEmpty { location.shared }.map(route::fileFor)
@@ -648,15 +659,17 @@ class SigilSaveHandler @Inject constructor(
      * device. [route] is the route for what travels to RomM. Only this route falls back to
      * [GENERIC_LIBRETRO_LAYOUT] for a libretro core with no layout of its own.
      */
-    suspend fun localRoute(gameId: Long, emulatorId: String? = null): SigilRoute? =
-        resolveRoute(gameId, emulatorId, allowGeneric = true)
+    suspend fun localRoute(version: SaveVersion, emulatorId: String? = null): SigilRoute? = withContext(Dispatchers.IO) {
+        versionFiles.resolve(version)?.let { resolveRoute(it, emulatorId, allowGeneric = true) }
+    }
 
     private suspend fun resolveRoute(
-        gameId: Long,
+        file: VersionFile,
         emulatorId: String?,
         allowGeneric: Boolean
     ): SigilRoute? = withContext(Dispatchers.IO) {
-        val game = gameDao.getById(gameId) ?: return@withContext null
+        if (!file.isMain && file.romPath == null) return@withContext null
+        val game = file.game
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
         val explicitId = emulatorId?.takeIf { it.isNotBlank() && it != "default" }
         val packageId = emulatorPackage?.let { emulatorResolver.resolveEmulatorId(it) }
@@ -666,7 +679,7 @@ class SigilSaveHandler @Inject constructor(
             ?: emulatorResolver.getPreferredEmulatorId(game.platformSlug)
             ?: return@withContext null
         if (effectiveId in PlatformSaveHandlerRegistry.UNIT_EMULATOR_IDS) {
-            return@withContext libretroRoute(game, effectiveId, allowGeneric)
+            return@withContext libretroRoute(file, effectiveId, allowGeneric)
         }
         val config = SavePathRegistry.getConfigForPlatform(effectiveId, game.platformSlug)
             ?: emulatorPackage?.let { SavePathRegistry.getConfigForPlatformByPackage(it, game.platformSlug) }
@@ -700,7 +713,8 @@ class SigilSaveHandler @Inject constructor(
         )
     }
 
-    private suspend fun libretroRoute(game: GameEntity, emulatorId: String, allowGeneric: Boolean): SigilRoute? {
+    private suspend fun libretroRoute(file: VersionFile, emulatorId: String, allowGeneric: Boolean): SigilRoute? {
+        val game = file.game
         val retroArch = emulatorId in PlatformSaveHandlerRegistry.RETROARCH_EMULATOR_IDS
         val core = saveUnitResolver.layoutFor(game, emulatorId, null) ?: return null
         val specific = libretroLayoutFor(game.platformSlug, core, retroArch)
@@ -712,7 +726,7 @@ class SigilSaveHandler @Inject constructor(
         } else {
             saveUnitResolver.optionsFor(core, game.id.takeIf { game.perGameSettingsEnabled })
         }
-        val root = if (retroArch) retroArchRoot(game, emulatorId, core, layout) else builtinRoot(game, layout, options)
+        val root = if (retroArch) retroArchRoot(game, emulatorId, core, layout) else builtinRoot(file, layout, options)
         if (root == null) {
             Logger.warn(TAG, "[SaveSync] SIGIL | no root for layout=$layout emulator=$emulatorId")
             return null
@@ -728,13 +742,13 @@ class SigilSaveHandler @Inject constructor(
         )
     }
 
-    private suspend fun builtinRoot(game: GameEntity, layout: String, options: Map<String, String>): String {
+    private suspend fun builtinRoot(file: VersionFile, layout: String, options: Map<String, String>): String {
         val sharedVmus = layout == FLYCAST_LAYOUT &&
             options[FLYCAST_PER_CONTENT_VMUS]?.let { it !in FLYCAST_PER_GAME_VALUES } == true
         return when {
             sharedVmus -> File(AppPaths.libretroSystemDir(context.filesDir), FLYCAST_SHARED_DIR).absolutePath
             layout == PCSX2_LAYOUT -> pcsx2MemcardRoot(AppPaths.libretroSystemDir(context.filesDir))
-            else -> withUserDir(builtinSaveBase.forGame(game), layout)
+            else -> withUserDir(builtinSaveBase.forVersion(file), layout)
         }
     }
 
@@ -774,8 +788,11 @@ class SigilSaveHandler @Inject constructor(
         return missingRoot(fal, route.root)
     }
 
-    private suspend fun withSaveId(route: SigilRoute, game: GameEntity): GameEntity =
-        if (lacksSaveId(route, game) || hasShortSaveId(route, game)) titleIdReader.withSaveId(game) else game
+    private suspend fun withSaveId(route: SigilRoute, file: VersionFile): VersionFile {
+        if (!file.isMain) return file
+        val isIncomplete = lacksSaveId(route, file.game) || hasShortSaveId(route, file.game)
+        return if (isIncomplete) file.copy(game = titleIdReader.withSaveId(file.game)) else file
+    }
 
     private fun hasShortSaveId(route: SigilRoute, game: GameEntity): Boolean =
         keyedBySaveId(route.layout, game.platformSlug) && TitleIdReader.lacksCategory(game.platformSlug, saveIdOf(game))
@@ -798,18 +815,16 @@ class SigilSaveHandler @Inject constructor(
     }
 
     /**
-     * The game's unit as it is on disk now. [claimNewSaves] is for a caller that runs while or
-     * right after this game played: shared-volume saves no game owned that were not there at the
-     * previous collect are given to this game. On the first collect of a volume nothing is claimed.
+     * The version's unit as it is on disk now. [claimNewSaves] is for a caller that runs while or
+     * right after this version played: shared-volume saves no game owned that were not there at the
+     * previous collect are given to it. On the first collect of a volume nothing is claimed.
      */
     suspend fun collect(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String? = null,
         claimNewSaves: Boolean = false
     ): SigilCollect = withContext(Dispatchers.IO) {
-        val route = route(gameId, emulatorId) ?: return@withContext SigilCollect.NotRouted
-        val game = gameDao.getById(gameId) ?: return@withContext SigilCollect.NotRouted
-        collect(route, game, claimNewSaves, keepUnit = true)
+        collectRouted(version, emulatorId, claimNewSaves, keepUnit = true)
     }
 
     /**
@@ -817,36 +832,46 @@ class SigilSaveHandler @Inject constructor(
      * of null bytes. No save file is held whole in memory, whatever its size.
      */
     suspend fun collectHashes(
-        gameId: Long,
+        version: SaveVersion,
         emulatorId: String? = null,
         claimNewSaves: Boolean = false
     ): SigilCollect = withContext(Dispatchers.IO) {
-        val route = route(gameId, emulatorId) ?: return@withContext SigilCollect.NotRouted
-        val game = gameDao.getById(gameId) ?: return@withContext SigilCollect.NotRouted
-        collect(route, game, claimNewSaves, keepUnit = false)
+        collectRouted(version, emulatorId, claimNewSaves, keepUnit = false)
     }
 
     private class Collected(val result: SigilSyncResult, val bytes: SaveBytes?)
 
+    private suspend fun collectRouted(
+        version: SaveVersion,
+        emulatorId: String?,
+        claimNewSaves: Boolean,
+        keepUnit: Boolean
+    ): SigilCollect {
+        val route = route(version, emulatorId) ?: return SigilCollect.NotRouted
+        val file = versionFiles.resolve(version) ?: return SigilCollect.NotRouted
+        return collect(route, file, claimNewSaves, keepUnit)
+    }
+
     private suspend fun collect(
         route: SigilRoute,
-        storedGame: GameEntity,
+        stored: VersionFile,
         claimNewSaves: Boolean,
         keepUnit: Boolean
     ): SigilCollect {
         openRoot(route)?.let { return it }
-        val game = withSaveId(route, storedGame)
+        val file = withSaveId(route, stored)
+        val game = file.game
         if (lacksSaveId(route, game)) return SigilCollect.Unreadable(NO_SAVE_ID, missingSaveId = true)
-        val ids = titleIdCandidates(game)
+        val ids = titleIdCandidates(file)
         val stateKey = stateKey(route, game)
-        val stored = loadState(stateKey)
+        val anchor = loadState(stateKey)
         val sigilGame = identity(game, ids)
         var kept: SaveBytes? = null
         return try {
             fun run(claimed: List<String>): Collected =
-                collectOnce(route, sigilGame, contentName(route, game), ids, committedState(stored), claimed, keepUnit)
+                collectOnce(route, sigilGame, contentName(route, game), ids, committedState(anchor), claimed, keepUnit)
             val first = run(emptyList()).also { kept = it.bytes }
-            val fresh = if (claimNewSaves) newlyUnowned(stored?.unowned, first.result.unowned) else emptyList()
+            val fresh = if (claimNewSaves) newlyUnowned(anchor?.unowned, first.result.unowned) else emptyList()
             val chosen = if (fresh.isEmpty()) {
                 first
             } else {
@@ -862,7 +887,7 @@ class SigilSaveHandler @Inject constructor(
                 Logger.warn(TAG, "[SaveSync] SIGIL | the emulator overwrote the last restore for game ${game.id}")
             }
             val collected = row(stateKey, result.state, result.unowned)
-            sigilSyncStateDao.upsert(collectRow(stored, collected, claimed = fresh.isNotEmpty()))
+            sigilSyncStateDao.upsert(collectRow(anchor, collected, claimed = fresh.isNotEmpty()))
             val bytes = chosen.bytes
             val size = bytes?.size ?: result.unitSize
             kept = null
@@ -930,17 +955,17 @@ class SigilSaveHandler @Inject constructor(
     }
 
     suspend fun restore(
-        gameId: Long,
+        version: SaveVersion,
         unitFile: File,
         emulatorId: String? = null,
         unitName: String?
     ): SigilRestore = withContext(Dispatchers.IO) {
-        val target = restoreTarget(gameId, emulatorId) ?: return@withContext SigilRestore.NotRouted
+        val target = restoreTarget(version, emulatorId) ?: return@withContext SigilRestore.NotRouted
         val unit = SaveBytes.Stored(unitFile)
-        if (target.anchored) return@withContext restoreInto(target.route, gameId, unit, unitName)
-        when (val placed = place(target.route, gameId, unit, anchor = false, unitName = unitName)) {
+        if (target.anchored) return@withContext restoreInto(target.route, version, unit, unitName)
+        when (val placed = place(target.route, version, unit, anchor = false, unitName = unitName)) {
             is SigilRestore.Refused -> {
-                Logger.warn(TAG, "[SaveSync] SIGIL | game $gameId: ${target.route.layout} refused the save in its own form, placing it as it came | ${placed.reason}")
+                Logger.warn(TAG, "[SaveSync] SIGIL | game ${version.gameId}: ${target.route.layout} refused the save in its own form, placing it as it came | ${placed.reason}")
                 SigilRestore.NotRouted
             }
             else -> placed
@@ -948,14 +973,14 @@ class SigilSaveHandler @Inject constructor(
     }
 
     /**
-     * Where a restore of [gameId]'s save for [emulatorId] is placed: under [route], anchored, or
+     * Where a restore of [version]'s save for [emulatorId] is placed: under [route], anchored, or
      * under the game's own layout, unanchored, as [restoresInOwnForm] allows.
      */
-    suspend fun restoreTarget(gameId: Long, emulatorId: String?): SigilRestoreTarget? = withContext(Dispatchers.IO) {
-        route(gameId, emulatorId)?.let { return@withContext SigilRestoreTarget(it, anchored = true) }
-        val game = gameDao.getById(gameId) ?: return@withContext null
-        if (!restoresInOwnForm(game.platformSlug, unitsEnabled())) return@withContext null
-        resolveRoute(gameId, emulatorId, allowGeneric = false)?.let { SigilRestoreTarget(it, anchored = false) }
+    suspend fun restoreTarget(version: SaveVersion, emulatorId: String?): SigilRestoreTarget? = withContext(Dispatchers.IO) {
+        val file = versionFiles.resolve(version) ?: return@withContext null
+        routeOf(file, emulatorId)?.let { return@withContext SigilRestoreTarget(it, anchored = true) }
+        if (!restoresInOwnForm(file.game.platformSlug, unitsEnabled())) return@withContext null
+        resolveRoute(file, emulatorId, allowGeneric = false)?.let { SigilRestoreTarget(it, anchored = false) }
     }
 
     /**
@@ -963,14 +988,14 @@ class SigilSaveHandler @Inject constructor(
      * server and storing no sync state. NotRouted for a platform [needsFormRepair] never flags or a
      * [saveFile] that layout does not place.
      */
-    suspend fun repairForm(gameId: Long, emulatorId: String?, saveFile: File): SigilRestore = withContext(Dispatchers.IO) {
-        val game = gameDao.getById(gameId) ?: return@withContext SigilRestore.NotRouted
-        if (PlatformDefinitions.getCanonicalSlug(game.platformSlug) !in OWN_FORM_PLATFORMS) {
+    suspend fun repairForm(version: SaveVersion, emulatorId: String?, saveFile: File): SigilRestore = withContext(Dispatchers.IO) {
+        val file = versionFiles.resolve(version) ?: return@withContext SigilRestore.NotRouted
+        if (PlatformDefinitions.getCanonicalSlug(file.game.platformSlug) !in OWN_FORM_PLATFORMS) {
             return@withContext SigilRestore.NotRouted
         }
-        val route = resolveRoute(gameId, emulatorId, allowGeneric = false) ?: return@withContext SigilRestore.NotRouted
-        if (!placesFile(route, game, saveFile)) return@withContext SigilRestore.NotRouted
-        place(route, gameId, SaveBytes.Stored(saveFile), anchor = false, unitName = saveFile.name)
+        val route = resolveRoute(file, emulatorId, allowGeneric = false) ?: return@withContext SigilRestore.NotRouted
+        if (!placesFile(route, file.game, saveFile)) return@withContext SigilRestore.NotRouted
+        place(route, version, SaveBytes.Stored(saveFile), anchor = false, unitName = saveFile.name)
     }
 
     private fun placesFile(route: SigilRoute, game: GameEntity, file: File): Boolean =
@@ -981,18 +1006,18 @@ class SigilSaveHandler @Inject constructor(
      * Restores [unit] under [route], overwriting what is there, and stores the sync state the
      * restore produced for that root. Only this game's entries of a shared container change.
      */
-    suspend fun restoreInto(route: SigilRoute, gameId: Long, unit: SaveBytes, unitName: String?): SigilRestore =
-        place(route, gameId, unit, anchor = true, unitName = unitName)
+    suspend fun restoreInto(route: SigilRoute, version: SaveVersion, unit: SaveBytes, unitName: String?): SigilRestore =
+        place(route, version, unit, anchor = true, unitName = unitName)
 
     private suspend fun place(
         route: SigilRoute,
-        gameId: Long,
+        version: SaveVersion,
         unit: SaveBytes,
         anchor: Boolean,
         unitName: String?
     ): SigilRestore =
         withContext(Dispatchers.IO) {
-            val game = gameDao.getById(gameId)?.let { withSaveId(route, it) }
+            val file = versionFiles.resolve(version)?.let { withSaveId(route, it) }
                 ?: return@withContext SigilRestore.NotRouted
             RestoreGuard(context).blocker(route.layout, route.emulatorPackage)
                 ?.let { return@withContext SigilRestore.Refused(it) }
@@ -1000,22 +1025,23 @@ class SigilSaveHandler @Inject constructor(
                 return@withContext SigilRestore.Refused(SAVE_ACCESS_NOT_PREPARED)
             }
             try {
-                restore(route, game, unit, anchor, unitName)
+                restore(route, file, unit, anchor, unitName)
             } catch (e: SigilException) {
                 SigilRestore.Refused(describe(e), e.code)
             }
         }
 
-    suspend fun probe(route: SigilRoute, gameId: Long): SigilProbe = withContext(Dispatchers.IO) {
-        val storedGame = gameDao.getById(gameId) ?: return@withContext SigilProbe.Absent
+    suspend fun probe(route: SigilRoute, version: SaveVersion): SigilProbe = withContext(Dispatchers.IO) {
+        val stored = versionFiles.resolve(version) ?: return@withContext SigilProbe.Absent
         when (val missing = openRoot(route)) {
             SigilCollect.Absent -> return@withContext SigilProbe.Absent
             is SigilCollect.Unreadable -> return@withContext SigilProbe.Unreadable(missing.reason)
             else -> Unit
         }
-        val game = withSaveId(route, storedGame)
+        val file = withSaveId(route, stored)
+        val game = file.game
         if (lacksSaveId(route, game)) return@withContext SigilProbe.Unreadable(NO_SAVE_ID)
-        val ids = titleIdCandidates(game)
+        val ids = titleIdCandidates(file)
         val anchor = committedState(loadState(stateKey(route, game)))
         try {
             val result = collectOnce(route, identity(game, ids), contentName(route, game), ids, anchor, emptyList(), keepUnit = false).result
@@ -1048,12 +1074,13 @@ class SigilSaveHandler @Inject constructor(
      * itself or under one of the layout's subfolders, and collected there with no sync state;
      * nothing is stored and the scratch root is deleted.
      */
-    suspend fun convertNative(route: SigilRoute, gameId: Long, files: Map<String, ByteArray>): SigilCollect =
+    suspend fun convertNative(route: SigilRoute, version: SaveVersion, files: Map<String, ByteArray>): SigilCollect =
         withContext(Dispatchers.IO) {
-            val game = gameDao.getById(gameId)?.let { withSaveId(route, it) }
+            val file = versionFiles.resolve(version)?.let { withSaveId(route, it) }
                 ?: return@withContext SigilCollect.NotRouted
+            val game = file.game
             if (files.isEmpty()) return@withContext SigilCollect.Absent
-            val ids = titleIdCandidates(game)
+            val ids = titleIdCandidates(file)
             val sigilGame = identity(game, ids)
             var refusal: String? = null
             val arrangements = nativeArrangements(route.layout, Sigil.layoutSubdirs(route.layout), route.options, files)
@@ -1101,12 +1128,13 @@ class SigilSaveHandler @Inject constructor(
 
     private suspend fun restore(
         route: SigilRoute,
-        game: GameEntity,
+        file: VersionFile,
         unit: SaveBytes,
         anchor: Boolean,
         unitName: String?
     ): SigilRestore {
-        val ids = titleIdCandidates(game)
+        val game = file.game
+        val ids = titleIdCandidates(file)
         val stateKey = stateKey(route, game)
         val sigilGame = identity(game, ids)
         val state = committedState(loadState(stateKey))
@@ -1140,14 +1168,14 @@ class SigilSaveHandler @Inject constructor(
     }
 
     /**
-     * Whether [path] is the save root of [gameId] for [emulatorId], with no shared-volume save in it
-     * that the last collect could match to no game. Such a save can be this game's.
+     * Whether [path] is the save root of [version] for [emulatorId], with no shared-volume save in
+     * it that the last collect could match to no game. Such a save can be this version's.
      */
-    suspend fun isRootWithoutUnclaimedSaves(gameId: Long, emulatorId: String?, path: String): Boolean =
+    suspend fun isRootWithoutUnclaimedSaves(version: SaveVersion, emulatorId: String?, path: String): Boolean =
         withContext(Dispatchers.IO) {
-            val route = route(gameId, emulatorId) ?: return@withContext false
-            val game = gameDao.getById(gameId) ?: return@withContext false
-            holdsNoUnclaimedSaves(route, path, loadState(stateKey(route, game))?.unowned)
+            val file = versionFiles.resolve(version) ?: return@withContext false
+            val route = routeOf(file, emulatorId) ?: return@withContext false
+            holdsNoUnclaimedSaves(route, path, loadState(stateKey(route, file.game))?.unowned)
         }
 
     /**
@@ -1184,10 +1212,12 @@ class SigilSaveHandler @Inject constructor(
             updatedAt = System.currentTimeMillis()
         )
 
-    private suspend fun titleIdCandidates(game: GameEntity): List<String> =
-        if (game.titleId.isNullOrBlank() && PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch") {
-            titleDbRepository.getCachedCandidates(game.id)
-        } else emptyList()
+    private suspend fun titleIdCandidates(file: VersionFile): List<String> {
+        val game = file.game
+        val guessesTitleId = file.isMain && game.titleId.isNullOrBlank() &&
+            PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch"
+        return if (guessesTitleId) titleDbRepository.getCachedCandidates(game.id) else emptyList()
+    }
 
     private suspend fun identity(game: GameEntity, candidates: List<String>): SigilResult =
         SigilResult.persisted(
@@ -1225,7 +1255,7 @@ class SigilSaveHandler @Inject constructor(
     }
 
     override suspend fun prepareForUpload(localPath: String, context: SaveContext): PreparedSave? {
-        val collected = collect(context.gameId, context.emulatorId) as? SigilCollect.Found ?: return null
+        val collected = collect(context.version, context.emulatorId) as? SigilCollect.Found ?: return null
         val bytes = collected.bytes ?: return null
         val dir = File(this.context.cacheDir, "sigil_upload_${System.nanoTime()}").apply { mkdirs() }
         val file = File(dir, collected.artifact)
@@ -1238,19 +1268,20 @@ class SigilSaveHandler @Inject constructor(
     }
 
     /**
-     * The game's own save files under its route, never a container other games share and never
-     * the root itself. Empty when the game owns nothing there or Sigil cannot list the root.
+     * The version's own save files under its route, never a container other games share and never
+     * the root itself. Empty when it owns nothing there or Sigil cannot list the root.
      */
     override suspend fun sourcePathsFor(localPath: String, context: SaveContext): List<String> =
         withContext(Dispatchers.IO) {
-            val route = route(context.gameId, context.emulatorId) ?: return@withContext emptyList()
-            val location = locate(route, context.gameId) ?: return@withContext emptyList()
+            val file = versionFiles.resolve(context.version) ?: return@withContext emptyList()
+            val route = routeOf(file, context.emulatorId) ?: return@withContext emptyList()
+            val location = locate(route, file) ?: return@withContext emptyList()
             location.own.map { route.fileFor(it).path }
         }
 
     override suspend fun extractDownload(tempFile: File, context: SaveContext): ExtractResult =
-        when (val restored = restore(context.gameId, tempFile, context.emulatorId, context.unitName)) {
-            is SigilRestore.Restored -> ExtractResult(true, route(context.gameId, context.emulatorId)?.root)
+        when (val restored = restore(context.version, tempFile, context.emulatorId, context.unitName)) {
+            is SigilRestore.Restored -> ExtractResult(true, route(context.version, context.emulatorId)?.root)
             is SigilRestore.Refused -> ExtractResult(false, null, restored.reason)
             SigilRestore.NotRouted -> ExtractResult(false, null, "no Sigil layout for ${context.emulatorId}")
         }

@@ -4,7 +4,7 @@ import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.BuiltinCoreResolver
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LibretroStatePathResolver
-import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.emulator.liveStateDir
 import com.nendo.argosy.data.remote.romm.RomMApi
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotState
@@ -13,8 +13,10 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.LiveStateSlot
 import com.nendo.argosy.data.sync.SaveArchiver
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.libretro.LibretroStateSlots
 import com.nendo.argosy.util.Logger
@@ -61,7 +63,7 @@ class SnapshotStates @Inject constructor(
     internal class Placement(val slot: Int, val target: File, val files: List<Pair<File, File>>)
 
     internal class Folder(
-        val game: GameEntity,
+        val version: SaveVersion,
         val dir: File,
         val romBaseName: String,
         val core: String,
@@ -70,22 +72,22 @@ class SnapshotStates @Inject constructor(
     )
 
     /**
-     * The live states the running core made, or null when the game has no built-in states.
+     * The live states of [file] the running core made, or null when it has no built-in states.
      */
-    suspend fun live(game: GameEntity, emulatorId: String, current: RomMSnapshot?): Live? {
-        val folder = folderOf(game, emulatorId) ?: return null
+    suspend fun live(file: VersionFile, emulatorId: String, current: RomMSnapshot?): Live? {
+        val folder = folderOf(file, emulatorId) ?: return null
         val onServer = current?.let { slotsOf(it, folder.core) }.orEmpty().values.toSet()
         val otherCores = otherCoreSlots(folder)
-        val parts = (folder.own - otherCores).toSortedMap().mapNotNull { (slot, file) ->
+        val parts = (folder.own - otherCores).toSortedMap().mapNotNull { (slot, state) ->
             val key = bankKey(slot) ?: return@mapNotNull null
-            if (file.length() == 0L || !LibretroStateFormat.readableBy(folder.core, file)) return@mapNotNull null
-            val hash = archiver.calculateContentHash(file)
+            if (state.length() == 0L || !LibretroStateFormat.readableBy(folder.core, state)) return@mapNotNull null
+            val hash = archiver.calculateContentHash(state)
             StatePart(
                 core = folder.core,
                 slot = key,
-                file = file,
+                file = state,
                 hash = hash,
-                screenshot = screenshotOf(file).takeIf { it.isFile },
+                screenshot = screenshotOf(state).takeIf { it.isFile },
                 serverHasIt = hash in onServer
             )
         }
@@ -96,25 +98,25 @@ class SnapshotStates @Inject constructor(
         snapshot.states[core].orEmpty().mapNotNull { (slot, state) -> state.contentHash?.let { slot to it } }.toMap()
 
     /**
-     * Whether any live state of the game was made by a core other than the one it runs with now.
+     * Whether any live state of [file] was made by a core other than the one it runs with now.
      */
-    suspend fun hasOtherCores(game: GameEntity, emulatorId: String): Boolean =
-        folderOf(game, emulatorId)?.let { otherCoreSlots(it).isNotEmpty() } == true
+    suspend fun hasOtherCores(file: VersionFile, emulatorId: String): Boolean =
+        folderOf(file, emulatorId)?.let { otherCoreSlots(it).isNotEmpty() } == true
 
     /**
      * Fetches what [snapshot] holds for the running core next to the live states, which stay as
      * they are until [commit].
      */
-    suspend fun stage(api: RomMApi, game: GameEntity, snapshot: RomMSnapshot, emulatorId: String): Stage {
-        val folder = folderOf(game, emulatorId) ?: return Stage.None
+    suspend fun stage(api: RomMApi, file: VersionFile, snapshot: RomMSnapshot, emulatorId: String): Stage {
+        val folder = folderOf(file, emulatorId) ?: return Stage.None
         val bank: Map<Int, RomMSnapshotState> = if (snapshot.isHardcore) {
             emptyMap()
         } else {
             snapshot.states[folder.core].orEmpty().mapNotNull { (key, state) -> bankSlot(key)?.let { it to state } }.toMap()
         }
-        val kept = folder.own.filter { (slot, file) ->
+        val kept = folder.own.filter { (slot, state) ->
             val banked = bank[slot]?.contentHash
-            banked != null && archiver.calculateContentHash(file) == banked
+            banked != null && archiver.calculateContentHash(state) == banked
         }.keys.toMutableSet()
         val staging = File(folder.dir, "$STAGING_PREFIX${System.nanoTime()}")
         val placements = mutableListOf<Placement>()
@@ -180,14 +182,15 @@ class SnapshotStates @Inject constructor(
      * this device has cached since, unless the player chose the snapshot. Without [held] the cached
      * ones alone.
      */
-    suspend fun swapToRunningCore(game: GameEntity, emulatorId: String, channelName: String?, held: Held?) {
-        val folder = folderOf(game, emulatorId) ?: return
-        val fetched = held?.let { stage(it.api, game, it.snapshot, emulatorId) } ?: Stage.None
+    suspend fun swapToRunningCore(file: VersionFile, emulatorId: String, channelName: String?, held: Held?) {
+        val gameId = file.game.id
+        val folder = folderOf(file, emulatorId) ?: return
+        val fetched = held?.let { stage(it.api, file, it.snapshot, emulatorId) } ?: Stage.None
         val staged = fetched as? Stage.Ready
             ?: Stage.Ready(StagedBank(folder, emptySet(), File(folder.dir, STAGING_PREFIX), emptyList(), 0))
         try {
             if (!commit(staged)) {
-                Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=${game.id} | the states for ${folder.core} could not be moved into place")
+                Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId |the states for ${folder.core} could not be moved into place")
                 return
             }
         } finally {
@@ -198,24 +201,26 @@ class SnapshotStates @Inject constructor(
             fetched is Stage.Ready -> held?.snapshot?.createdAt?.let(SaveSyncApiClient::parseTimestampOrNull)
             else -> null
         } ?: Instant.MIN
-        val newer = stateCache.get().getStatesForCore(SaveVersionKeys.mainOf(game.id), emulatorId, channelName, folder.core)
+        val newer = stateCache.get().getStatesForCore(file.version, emulatorId, channelName, folder.core)
             .filter { it.writerCore != null && it.slotNumber !in folder.blocked && it.cachedAt.isAfter(since) }
         newer.forEach { stateCache.get().restoreState(it.id, statePaths.liveStateFile(folder.dir, folder.romBaseName, it.slotNumber).absolutePath) }
-        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${game.id} | states swapped to ${folder.core}: #${held?.snapshot?.id} ${staged.summary}, cached=${newer.size}")
+        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId |states swapped to ${folder.core}: #${held?.snapshot?.id} ${staged.summary}, cached=${newer.size}")
     }
 
-    private suspend fun folderOf(game: GameEntity, emulatorId: String): Folder? {
+    private suspend fun folderOf(file: VersionFile, emulatorId: String): Folder? {
         if (emulatorId != EmulatorRegistry.BUILTIN_ID) return null
+        val game = file.game
         val rom = game.localPath?.let(::File) ?: return null
         val core = coreResolver.resolveCoreId(game.id, game.platformId, game.platformSlug) ?: return null
         val romBaseName = ArchiveRomNaming.liveBaseName(rom, game.platformSlug, game.isMultiDisc)
-        val dir = statePaths.liveStateBaseDir(game.id)
-        val slots = dir.listFiles().orEmpty().filter { it.isFile }.mapNotNull { file ->
-            LibretroStateSlots.parseSlotNumber(romBaseName, file.name)?.let { it to file }
+        val dir = statePaths.liveStateDir(file)
+        val slots = dir.listFiles().orEmpty().filter { it.isFile }.mapNotNull { state ->
+            LibretroStateSlots.parseSlotNumber(romBaseName, state.name)?.let { it to state }
         }.toMap()
-        val notOwn = owners.notProvenOwn(game, emulatorId, romBaseName, dir, slots.values)
+        val notOwn = owners.notProvenOwn(file, emulatorId, romBaseName, dir, slots.values)
         val (blocked, own) = slots.entries.partition { it.value in notOwn }
-        return Folder(game, dir, romBaseName, core, own.associate { it.key to it.value }, blocked.map { it.key }.toSet())
+        val version = SaveVersion(game.id, if (file.isMain) SaveVersionKeys.ofMainFile(game) else file.version.romFileId)
+        return Folder(version, dir, romBaseName, core, own.associate { it.key to it.value }, blocked.map { it.key }.toSet())
     }
 
     private suspend fun otherCoreSlots(folder: Folder): Set<Int> = folder.own.filterValues { file ->
@@ -227,7 +232,7 @@ class SnapshotStates @Inject constructor(
         statePath = file.absolutePath,
         emulatorId = EmulatorRegistry.BUILTIN_ID,
         contentHash = null,
-        slot = LiveStateSlot(folder.game.id, SaveVersionKeys.ofMainFile(folder.game), slot, channelName = null, folder.core)
+        slot = LiveStateSlot(folder.version.gameId, folder.version.romFileId, slot, channelName = null, folder.core)
     )
 
     private fun screenshotOf(state: File): File = File(state.parentFile, "${state.name}$SCREENSHOT_EXTENSION")

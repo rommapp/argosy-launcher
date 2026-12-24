@@ -276,6 +276,7 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var speedrunRepository: com.nendo.argosy.data.speedrun.SpeedrunRepository
     @Inject lateinit var stateOwnershipTracker: com.nendo.argosy.data.sync.StateOwnershipTracker
     @Inject lateinit var saveVersionKeys: com.nendo.argosy.data.sync.SaveVersionKeys
+    @Inject lateinit var versionFiles: com.nendo.argosy.data.sync.VersionFileResolver
     @Inject lateinit var screenCatalog: com.nendo.argosy.util.ScreenCatalog
     @Inject lateinit var gameRepository: com.nendo.argosy.data.repository.GameRepository
     @Inject lateinit var romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository
@@ -1026,7 +1027,7 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun variantIsolatedDir(baseDir: File): File =
-        if (variantFileId >= 0) File(baseDir, "variants/$variantFileId") else baseDir
+        com.nendo.argosy.data.emulator.VersionFolders.of(baseDir, variantFileId.takeIf { it >= 0 })
 
     /**
      * Stamps a live state file with the signed-in account as soon as the core writes it.
@@ -1080,10 +1081,12 @@ open class LibretroActivity : ComponentActivity() {
         game: com.nendo.argosy.data.local.entity.GameEntity?,
         channelName: String?
     ) {
+        val version = saveVersionKeys.versionOfSession(gameId, variantFileId.takeIf { it >= 0 })
+        val playedGame = if (variantFileId >= 0) versionFiles.resolve(version)?.game else game
         val sramPath = File(savesDir, "${File(romPath).nameWithoutExtension}.srm").absolutePath
         val primarySavePath = coreName?.let { layout ->
             withContext(Dispatchers.IO) {
-                saveUnitResolver.expectedPrimaryPath(sramPath, layout, platformSlug, File(romPath).name, game)
+                saveUnitResolver.expectedPrimaryPath(sramPath, layout, platformSlug, File(romPath).name, playedGame)
             }
         } ?: sramPath
         saveStateManager = SaveStateManager(
@@ -1105,7 +1108,7 @@ open class LibretroActivity : ComponentActivity() {
                     com.nendo.argosy.data.sync.platform.SigilSaveHandler.needsFormRepair(platformSlug, length)
                 },
                 repair = { file ->
-                    sigilSaveHandler.repairForm(gameId, EmulatorRegistry.BUILTIN_ID, file) is
+                    sigilSaveHandler.repairForm(version, EmulatorRegistry.BUILTIN_ID, file) is
                         com.nendo.argosy.data.sync.platform.SigilRestore.Restored
                 }
             ),
@@ -1119,8 +1122,8 @@ open class LibretroActivity : ComponentActivity() {
             }
         )
         lifecycleScope.launch(Dispatchers.IO) {
-            saveStateManager.watchOwnedSaveNames(coreName?.let { layout -> saveUnitResolver.ownedNames(layout, game) })
-            saveStateManager.watchCoreSaveFiles(sigilSaveHandler.liveSaveFiles(gameId, EmulatorRegistry.BUILTIN_ID))
+            saveStateManager.watchOwnedSaveNames(coreName?.let { layout -> saveUnitResolver.ownedNames(layout, playedGame) })
+            saveStateManager.watchCoreSaveFiles(sigilSaveHandler.liveSaveFiles(version, EmulatorRegistry.BUILTIN_ID))
         }
         val restoreResult = coreGate.reserveOffMain {
             saveStateManager.adoptLegacySaveIfMissing()

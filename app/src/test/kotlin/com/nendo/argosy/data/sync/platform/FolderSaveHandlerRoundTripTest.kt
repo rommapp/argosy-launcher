@@ -71,7 +71,7 @@ class FolderSaveHandlerRoundTripTest {
         romPath = null,
         saveId = "savefolder",
         emulatorPackage = "io.github.lime3ds.android",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Test",
         platformSlug = "3ds",
         emulatorId = "azahar",

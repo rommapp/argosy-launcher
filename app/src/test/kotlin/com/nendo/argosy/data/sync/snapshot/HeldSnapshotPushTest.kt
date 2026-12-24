@@ -23,6 +23,8 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.fixtures.FakeSaveVersionDao
+import com.nendo.argosy.data.sync.fixtures.collect
+import com.nendo.argosy.data.sync.fixtures.collectHashes
 import com.nendo.argosy.data.sync.fixtures.sigilHashes
 import com.nendo.argosy.data.sync.fixtures.sigilUnit
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler

@@ -33,9 +33,6 @@ class LibretroSavePathResolver @Inject constructor(
         }
     }
 
-    suspend fun liveSaveBaseDir(platformSlug: String): File =
-        liveSaveBaseDir(saveFolders.platformIdOf(platformSlug))
-
     fun isDefaultBase(dir: File): Boolean =
         AppPaths.libretroSavesDir(context.filesDir).let { it == dir.absoluteFile || it == dir.absoluteFile.parentFile }
 }

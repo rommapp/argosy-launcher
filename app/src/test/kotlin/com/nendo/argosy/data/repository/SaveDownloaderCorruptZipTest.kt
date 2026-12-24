@@ -102,7 +102,7 @@ class SaveDownloaderCorruptZipTest {
         coEvery { api.downloadRaw(any()) } returns Response.success(ByteArray(64) { 1 }.toResponseBody())
         coEvery { saveCacheManager.findCachedByHash(any(), any()) } returns null
         coEvery { saveCacheManager.protectBeforeOverwrite(any(), any(), any()) } returns true
-        coEvery { savePathResolver.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns savePath
+        coEvery { savePathResolver.discoverSavePath(any(), any(), any(), any()) } returns savePath
         coEvery { folderHandler.extractDownload(any(), any()) } returns
             ExtractResult(false, null, "Corrupt server zip: bad header", corruptZip = true)
         coEvery { uploader.uploadSave(any(), any(), any(), any(), any(), any()) } returns SaveSyncResult.Success()

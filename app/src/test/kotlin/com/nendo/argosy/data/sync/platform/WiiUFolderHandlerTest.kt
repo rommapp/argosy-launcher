@@ -238,7 +238,7 @@ class WiiUFolderHandlerTest {
         romPath = null,
         saveId = splitId,
         emulatorPackage = "info.cemu.cemu",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Pikmin 3",
         platformSlug = "wiiu",
         emulatorId = "cemu_dualscreen",

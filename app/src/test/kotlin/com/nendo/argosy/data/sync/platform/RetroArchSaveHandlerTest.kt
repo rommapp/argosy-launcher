@@ -41,7 +41,7 @@ class RetroArchSaveHandlerTest {
         romPath = romPath,
         saveId = null,
         emulatorPackage = null,
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = gameTitle,
         platformSlug = platformSlug,
         emulatorId = emulatorId,

@@ -15,6 +15,7 @@ import com.nendo.argosy.data.remote.romm.RomMDeviceSync
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.fixtures.restore
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -199,7 +200,7 @@ class SaveSyncConflictResolverTest {
             localSavePath = "/nonexistent.srm"
         )
         coEvery { savePathResolver.discoverSavePath(
-            any(), any(), any(), any(), any(), any(), any(), any()
+            any(), any(), any(), any()
         ) } returns null
 
         val result = resolver.checkForConflict(1L, "retroarch", null)
@@ -286,7 +287,7 @@ class SaveSyncConflictResolverTest {
         val cardBase = "/storage/emulated/0/mmjr/GC"
         coEvery { gameDao.getById(2L) } returns testGame.copy(id = 2L, platformSlug = "ngc", localPath = "/roms/zelda.iso")
         coEvery { emulatorResolver.getEmulatorPackageForGame(2L, testGame.platformId, "ngc") } returns launchPackage
-        coEvery { savePathResolver.gciBaseOverride(any(), 2L, "ngc", launchPackage) } returns cardBase
+        coEvery { savePathResolver.gciBaseOverride(any(), match { it.game.id == 2L && it.game.platformSlug == "ngc" }, launchPackage) } returns cardBase
         coEvery { mockCacheManager.protectBeforeOverwrite(any(), any(), any()) } returns true
         val context = io.mockk.slot<com.nendo.argosy.data.sync.platform.SaveContext>()
         coEvery { gciSaveHandler.extractDownload(any(), capture(context)) } returns
@@ -304,7 +305,7 @@ class SaveSyncConflictResolverTest {
         assertTrue("Expected success, got $result", result is SaveSyncResult.Success)
         assertEquals(launchPackage, context.captured.emulatorPackage)
         assertEquals(cardBase, context.captured.basePathOverride)
-        io.mockk.coVerify(exactly = 0) { savePathResolver.gciBaseOverride(any(), any(), any(), null) }
+        io.mockk.coVerify(exactly = 0) { savePathResolver.gciBaseOverride(any(), any(), null) }
     }
 
     @Test

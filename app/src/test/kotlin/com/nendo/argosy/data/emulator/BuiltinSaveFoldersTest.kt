@@ -138,7 +138,10 @@ class BuiltinSaveFoldersTest {
     fun `a variant's folder follows its game`() = runTest {
         save("variants/40/Mario.srm", "hack")
         save("variants/41/Other.srm", "other")
-        val variant = mockk<GameFileEntity> { every { gameId } returns 900L }
+        val variant = mockk<GameFileEntity> {
+            every { id } returns 40L
+            every { gameId } returns 900L
+        }
         coEvery { gameFileDao.getById(40L) } returns variant
         gameOn(900L, "snes")
 

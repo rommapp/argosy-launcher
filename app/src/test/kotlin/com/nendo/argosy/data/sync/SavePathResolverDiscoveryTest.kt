@@ -13,7 +13,12 @@ import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.storage.AndroidDataAccessor
+import com.nendo.argosy.data.sync.fixtures.collectHashes
+import com.nendo.argosy.data.sync.fixtures.isSigilRoutedFor
+import com.nendo.argosy.data.sync.fixtures.localRoute
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.argosy.data.sync.fixtures.route
+import com.nendo.argosy.data.sync.fixtures.sharedLibretroRoot
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.data.sync.platform.SwitchSaveHandler
@@ -21,6 +26,7 @@ import com.nendo.argosy.data.titledb.TitleDbRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
+import io.mockk.isMockKMock
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -47,6 +53,7 @@ class SavePathResolverDiscoveryTest {
     private val emulatorSaveConfigDao = mockk<EmulatorSaveConfigDao>(relaxed = true)
     private val emulatorConfigDao = mockk<EmulatorConfigDao>(relaxed = true)
     private val gameDao = mockk<GameDao>(relaxed = true)
+    private val gameFileDao = mockk<com.nendo.argosy.data.local.dao.GameFileDao>(relaxed = true)
     private val retroArchConfigParser = mockk<RetroArchConfigParser>(relaxed = true)
     private val retroArchPathResolver = mockk<RetroArchPathResolver>(relaxed = true)
     private val titleIdExtractor = mockk<TitleIdExtractor>(relaxed = true)
@@ -101,9 +108,7 @@ class SavePathResolverDiscoveryTest {
         val libretroSavePaths = com.nendo.argosy.data.emulator.LibretroSavePathResolver(
             context, platformLibretroSettingsDao, builtinPreferences,
             io.mockk.mockk {
-                coEvery { folderFor(any()) } returns File(tempDir, "libretro/saves")
-                coEvery { platformIdOf(any()) } returns null
-            }
+                coEvery { folderFor(any()) } returns File(tempDir, "libretro/saves")            }
         )
         resolver = SavePathResolver(
             context, realFsFal(), emulatorSaveConfigDao,
@@ -111,12 +116,156 @@ class SavePathResolverDiscoveryTest {
             emulatorConfigDao, gameDao, retroArchConfigParser,
             retroArchPathResolver, titleIdExtractor, titleDbRepository, saveArchiver,
             switchSaveHandler, gciSaveHandler, saveHandlerRegistry,
-            libretroSavePaths,
             saveUnitResolver,
             com.nendo.argosy.data.emulator.BuiltinSaveBase(libretroSavePaths, saveConfigRepository, emulatorConfigDao),
             duckStationCardFinder,
             melonDsSaveFolder,
+            VersionFileResolver(gameDao, gameFileDao, mockk())
         )
+    }
+
+    private suspend fun fileOf(gameId: Long?, title: String, platformSlug: String, romPath: String?, cachedSaveId: String?): VersionFile {
+        val id = gameId ?: 0L
+        val stored = gameDao.getById(id)?.takeUnless { isMockKMock(it) }
+        return VersionFile.ofMain(
+            (stored ?: rommGame()).copy(
+                id = id, title = title, platformSlug = platformSlug, localPath = romPath,
+                saveId = cachedSaveId, titleId = stored?.titleId.takeIf { cachedSaveId != null }
+            )
+        )
+    }
+
+    private suspend fun SavePathResolver.discoverSavePath(
+        emulatorId: String,
+        gameTitle: String,
+        platformSlug: String,
+        romPath: String? = null,
+        cachedSaveId: String? = null,
+        coreName: String? = null,
+        emulatorPackage: String? = null,
+        gameId: Long? = null
+    ): String? = discoverSavePath(fileOf(gameId, gameTitle, platformSlug, romPath, cachedSaveId), emulatorId, coreName, emulatorPackage)
+
+    private suspend fun SavePathResolver.discoverSavePathChecked(
+        emulatorId: String,
+        gameTitle: String,
+        platformSlug: String,
+        romPath: String?,
+        gameId: Long?
+    ): SaveLookup = discoverSavePathChecked(fileOf(gameId, gameTitle, platformSlug, romPath, cachedSaveId = null), emulatorId)
+
+    private suspend fun SavePathResolver.constructSavePath(
+        emulatorId: String,
+        gameTitle: String,
+        platformSlug: String,
+        romPath: String?,
+        cachedSaveId: String? = null,
+        gameId: Long? = null,
+        folderShaped: Boolean? = null,
+        emulatorPackage: String? = null
+    ): String? = constructSavePath(
+        fileOf(gameId, gameTitle, platformSlug, romPath, cachedSaveId), emulatorId,
+        folderShaped = folderShaped, emulatorPackage = emulatorPackage
+    )
+
+    private fun emerald(platformSlug: String, romPath: String?) = rommGame().copy(
+        title = "Emerald", platformSlug = platformSlug, localPath = romPath, titleId = "US-TITLE", saveId = "US-SAVE"
+    )
+
+    private fun french(platformSlug: String, romPath: String?, saveId: String? = null) = VersionFile(
+        SaveVersion(1L, 62L), emerald(platformSlug, romPath).copy(titleId = saveId, saveId = saveId, saveFeatures = 0), variantFileId = 40L
+    )
+
+    @Test
+    fun `the built-in player's versions keep and find their saves in different folders`() = runTest {
+        stubBuiltinSettings()
+        val saves = File(tempDir, "libretro/saves").apply { mkdirs() }
+        val main = VersionFile.ofMain(emerald("gba", "/roms/us/Emerald.gba"))
+        val other = french("gba", "/roms/fr/Emerald.gba")
+        File(saves, "variants/40").mkdirs()
+
+        val target = resolver.constructSavePath(other, "argosy")
+        assertEquals(File(saves, "variants/40/Emerald.srm").path, target)
+        File(target!!).apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(2)) }
+
+        assertNull("the main file must not see into variants", resolver.discoverSavePath(main, "argosy"))
+        assertEquals(target, resolver.discoverSavePath(other, "argosy"))
+
+        val mainSave = File(saves, "Emerald.srm").apply { writeBytes(byteArrayOf(1)) }
+        File(target).delete()
+        assertEquals(mainSave.absolutePath, resolver.discoverSavePath(main, "argosy"))
+        assertNull("a version must not see the main file's save", resolver.discoverSavePath(other, "argosy"))
+    }
+
+    @Test
+    fun `RetroArch versions go by their own file names and never by the title`() = runTest {
+        val saves = File(tempDir, "RetroArch/saves/mGBA").apply { mkdirs() }
+        coEvery { retroArchPathResolver.resolveSaveDirectories(any()) } returns listOf(saves.absolutePath)
+        val main = VersionFile.ofMain(emerald("gba", "/roms/gba/Emerald (USA).gba"))
+        val other = french("gba", "/roms/gba/Emerald (France).gba")
+        val titled = File(saves, "Emerald.srm").apply { writeBytes(byteArrayOf(1)) }
+
+        assertEquals(titled.absolutePath, resolver.discoverSavePath(main, "retroarch_64", "mGBA"))
+        assertNull(resolver.discoverSavePath(other, "retroarch_64", "mGBA"))
+        assertEquals("Emerald (France).srm", File(resolver.constructSavePath(other, "retroarch_64", "mGBA")!!).name)
+        assertEquals("Emerald (USA).srm", File(resolver.constructSavePath(main, "retroarch_64", "mGBA")!!).name)
+    }
+
+    @Test
+    fun `a title match never takes the save another version is named after`() = runTest {
+        val saves = File(tempDir, "RetroArch/saves/mGBA").apply { mkdirs() }
+        coEvery { retroArchPathResolver.resolveSaveDirectories(any()) } returns listOf(saves.absolutePath)
+        val main = VersionFile.ofMain(emerald("gba", "/roms/gba/Emerald (USA).gba").copy(rommFileName = "Emerald (USA).gba"))
+        File(saves, "Emerald.srm").writeBytes(byteArrayOf(1))
+        coEvery { gameFileDao.getVariantsForGame(1L) } returns listOf(
+            com.nendo.argosy.data.local.entity.GameFileEntity(
+                id = 40L, gameId = 1L, rommFileId = 62L, fileName = "Emerald.gba", filePath = "gba",
+                category = com.nendo.argosy.data.model.VariantCategory.GAME.key, fileSize = 1L, isLaunchTarget = true
+            )
+        )
+
+        assertNull(resolver.discoverSavePath(main, "retroarch_64", "mGBA"))
+    }
+
+    @Test
+    fun `another version's save is looked up by its own id and the game keeps its ids`() = runTest {
+        coEvery { gameDao.getById(1L) } returns storePspGame()
+        val handler = pspHandlerFinding("ULES00445", "/sd/PSP/SAVEDATA")
+        val rom = File(tempDir, "fr.iso").apply { writeBytes(byteArrayOf(0)) }
+        every { titleIdExtractor.extractTitleIdWithSource(any(), "psp", any()) } returns
+            TitleIdResult(titleId = "ULES00445", fromBinary = true, saveId = "ULES00445")
+
+        assertEquals("/sd/PSP/SAVEDATA", resolver.discoverSavePath(french("psp", rom.absolutePath, "ULES00445"), "ppsspp"))
+        assertEquals("/sd/PSP/SAVEDATA", resolver.discoverSavePath(french("psp", rom.absolutePath), "ppsspp"))
+
+        io.mockk.verify(exactly = 0) { handler.findSaveFolderBySaveId(any(), "NPJH50804") }
+        coVerify(exactly = 0) { gameDao.setSaveId(any(), any()) }
+        coVerify(exactly = 0) { gameDao.setTitleAndSaveIdWithLock(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { gameDao.updateTitleId(any(), any()) }
+        coVerify(exactly = 0) { titleDbRepository.resolveTitleIdCandidates(any(), any(), any()) }
+    }
+
+    @Test
+    fun `each GameCube version is placed by its own disc header`() = runTest {
+        stubBuiltinSettings()
+        fun disc(name: String, gameId: String, region: String): String {
+            val rom = File(tempDir, name).apply { writeBytes(byteArrayOf(0)) }
+            every { gciSaveHandler.parseRomHeader(rom.absolutePath) } returns
+                com.nendo.argosy.data.emulator.GameCubeGameInfo(gameId = gameId, makerCode = "01", region = region, gameName = null)
+            return rom.absolutePath
+        }
+
+        val main = resolver.constructSavePath(VersionFile.ofMain(emerald("ngc", disc("us.iso", "GZLE", "USA"))), "dolphin")
+        val other = resolver.constructSavePath(french("ngc", disc("fr.iso", "GZLP", "EUR")), "dolphin")
+
+        assertTrue("got $main", main!!.endsWith("/USA/Card A/01-GZLE.gci"))
+        assertTrue("got $other", other!!.endsWith("/EUR/Card A/01-GZLP.gci"))
+    }
+
+    @Test
+    fun `a version that isn't downloaded has no place for a save`() = runTest {
+        assertNull(resolver.constructSavePath(french("gba", null), "argosy"))
+        assertEquals(SaveLookup.Absent, resolver.discoverSavePathChecked(french("gba", null), "argosy"))
     }
 
     private fun zipContaining(archive: File, entryName: String): File {
@@ -175,7 +324,7 @@ class SavePathResolverDiscoveryTest {
     fun `a DuckStation card named after the database title is found by the serial its saves carry`() = runTest {
         stubBuiltinSettings()
         val card = File(duckStationCards(), "Crash Team Racing (USA)_1.mcd").apply { writeBytes(ByteArray(16)) }
-        coEvery { duckStationCardFinder.ownedCard(9L, any()) } returns card.absolutePath
+        coEvery { duckStationCardFinder.ownedCard(match { it.game.id == 9L }, any()) } returns card.absolutePath
 
         assertEquals(card.absolutePath, discoverWithRoot("CTR - Crash Team Racing", 9L))
     }
@@ -1169,9 +1318,8 @@ class SavePathResolverDiscoveryTest {
         val titles = retroArchWiiTitles()
 
         val target = resolver.constructFolderSavePathWithOverride(
-            emulatorId = "retroarch_64", platformSlug = "wii",
-            romPath = "/roms/wii/Rhythm Heaven Fever (USA).rvz", gameId = 1L,
-            gameTitle = "Rhythm Heaven Fever", cachedSaveId = wiiSaveId, emulatorPackage = retroArch64,
+            fileOf(1L, "Rhythm Heaven Fever", "wii", "/roms/wii/Rhythm Heaven Fever (USA).rvz", wiiSaveId),
+            emulatorId = "retroarch_64", emulatorPackage = retroArch64,
         )
 
         assertEquals(File(titles, "534f4d45").absolutePath, target)

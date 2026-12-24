@@ -16,6 +16,7 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.VersionFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -110,8 +111,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             return StateSyncResult.Error(StateSyncFailureReason.GameNotFound)
         }
 
-        val romPath = game.localPath
-        if (romPath == null) {
+        if (game.localPath == null) {
             Log.w(TAG, "Game has no local path: $gameId")
             return StateSyncResult.Error(StateSyncFailureReason.NoLocalPath)
         }
@@ -142,15 +142,14 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             null
         }
 
-        val serials = stateSerialResolver.serialsFor(gameId, emulatorId)
+        val file = VersionFile.ofMain(game)
+        val serials = stateSerialResolver.serialsFor(file, emulatorId)
         val version = SaveVersionKeys.mainOf(gameId)
         stateCacheManager.detachForeignSerialStates(version, serials)
 
         val discoveredStates = stateCacheManager.discoverStatesForGame(
-            gameId = gameId,
+            version = file,
             emulatorId = emulatorId,
-            romPath = romPath,
-            platformId = game.platformSlug,
             serials = serials,
             emulatorPackage = emulatorPackage,
             coreName = coreId

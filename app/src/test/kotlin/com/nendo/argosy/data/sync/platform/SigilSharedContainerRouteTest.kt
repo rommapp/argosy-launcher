@@ -22,6 +22,14 @@ import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.fixtures.collect
+import com.nendo.argosy.data.sync.fixtures.collectHashes
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.restore
+import com.nendo.argosy.data.sync.fixtures.restoreInto
+import com.nendo.argosy.data.sync.fixtures.route
+import com.nendo.argosy.data.sync.fixtures.saveWithin
 import com.nendo.argosy.util.AppPaths
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -80,7 +88,7 @@ class SigilSharedContainerRouteTest {
 
         handler = SigilSaveHandler(
             context = context,
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             emulatorResolver = emulatorResolver,
             emulatorSaveConfigRepository = mockk(relaxed = true),
             switchProfileParser = mockk(relaxed = true),
@@ -233,7 +241,7 @@ class SigilSharedContainerRouteTest {
             romPath = null,
             saveId = null,
             emulatorPackage = null,
-            gameId = GAME_ID,
+            version = SaveVersionKeys.mainOf(GAME_ID),
             gameTitle = GAME.title,
             platformSlug = GAME.platformSlug,
             emulatorId = BUILTIN,
@@ -298,7 +306,7 @@ class SigilSharedContainerRouteTest {
         every { registry.sigil } returns sigil
         every { registry.isValidCachedSavePath(any(), any()) } returns true
         val savePathResolver = mockk<SavePathResolver>(relaxed = true)
-        coEvery { savePathResolver.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns
+        coEvery { savePathResolver.discoverSavePath(any(), any(), any(), any()) } returns
             memcards.absolutePath
         val saveSyncDao = mockk<SaveSyncDao>(relaxed = true)
         coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null

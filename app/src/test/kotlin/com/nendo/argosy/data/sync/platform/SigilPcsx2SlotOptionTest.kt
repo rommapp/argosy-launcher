@@ -11,6 +11,8 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
+import com.nendo.argosy.data.sync.fixtures.localRoute
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.realFsFal
 import io.mockk.coEvery
 import io.mockk.every
@@ -59,7 +61,7 @@ class SigilPcsx2SlotOptionTest {
 
         handler = SigilSaveHandler(
             context = context,
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             emulatorResolver = emulatorResolver,
             emulatorSaveConfigRepository = emulatorSaveConfigRepository,
             switchProfileParser = mockk(relaxed = true),

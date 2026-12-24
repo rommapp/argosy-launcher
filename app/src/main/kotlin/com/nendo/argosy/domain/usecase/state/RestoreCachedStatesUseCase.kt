@@ -12,7 +12,6 @@ import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.emulator.StateSlotPattern
 import com.nendo.argosy.data.emulator.provenStateKey
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.repository.StateCacheManager
@@ -20,9 +19,11 @@ import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.LiveStateSlot
-import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.VersionFileResolver
 import java.io.File
 import javax.inject.Inject
 
@@ -54,7 +55,7 @@ sealed class RestoreCachedStatesFailureReason {
  */
 class RestoreCachedStatesUseCase @Inject constructor(
     private val stateCacheManager: StateCacheManager,
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val emulatorDetector: EmulatorDetector,
     private val coreVersionExtractor: CoreVersionExtractor,
     private val liveStateFolders: LiveStateFolders,
@@ -68,18 +69,20 @@ class RestoreCachedStatesUseCase @Inject constructor(
      * after it was last put there.
      */
     suspend operator fun invoke(
-        gameId: Long,
+        version: SaveVersion,
         channelName: String?,
         emulatorPackage: String,
         coreId: String? = null,
         skipAutoState: Boolean = false,
         keepsRemovedAutoState: Boolean = false
     ): RestoreCachedStatesResult {
-        val game = gameDao.getById(gameId)
-        if (game == null) {
-            Log.w(TAG, "Game not found: $gameId")
+        val gameId = version.gameId
+        val file = versionFiles.resolve(version)
+        if (file == null) {
+            Log.w(TAG, "Game not found: $version")
             return RestoreCachedStatesResult.Error(RestoreCachedStatesFailureReason.GameNotFound)
         }
+        val game = file.game
 
         val romPath = game.localPath
         if (romPath == null) {
@@ -106,14 +109,14 @@ class RestoreCachedStatesUseCase @Inject constructor(
         } else {
             romFile.nameWithoutExtension
         }
-        val serials = stateSerialResolver.serialsFor(gameId, emulatorId)
-        stateCacheManager.detachForeignSerialStates(SaveVersionKeys.mainOf(gameId), serials)
+        val serials = stateSerialResolver.serialsFor(file, emulatorId)
+        stateCacheManager.detachForeignSerialStates(file.version, serials)
 
-        val targetDir = liveStateFolders.folderFor(game, config, emulatorId, emulatorPackage, core)
+        val targetDir = liveStateFolders.folderFor(file, config, emulatorId, emulatorPackage, core)
         if (targetDir == null) {
             return RestoreCachedStatesResult.Error(RestoreCachedStatesFailureReason.StateDirectoryUnresolved)
         }
-        val run = Run(game, emulatorId, config, StateNameKey(romBaseName, serials), core, channelName, targetDir)
+        val run = Run(file, emulatorId, config, StateNameKey(romBaseName, serials), core, channelName, targetDir)
 
         return try {
             targetDir.mkdirs()
@@ -121,7 +124,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
                 ?: return RestoreCachedStatesResult.Error(RestoreCachedStatesFailureReason.StateDirectoryUnresolved)
             val wanted = placementsFor(run, skipAutoState, keepsRemovedAutoState)
             val settled = clear(run, live.filter { it.isFile }, wanted)
-            val restored = wanted.filter { it.target.name !in settled }.onEach { place(run, it) }.size
+            val restored = wanted.filter { placement -> placement.target.name !in settled }.onEach { place(run, it) }.size
             Log.d(TAG, "Restored $restored states for channel ${channelName ?: "default"} core $core, ${settled.size} left as they were")
             RestoreCachedStatesResult.Success(restored)
         } catch (e: Exception) {
@@ -131,7 +134,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
     }
 
     private class Run(
-        val game: GameEntity,
+        val file: VersionFile,
         val emulatorId: String,
         val config: StatePathConfig,
         val nameKey: StateNameKey,
@@ -139,7 +142,8 @@ class RestoreCachedStatesUseCase @Inject constructor(
         val channelName: String?,
         val targetDir: File
     ) {
-        val version = SaveVersionKeys.mainOf(game.id)
+        val game: GameEntity get() = file.game
+        val version: SaveVersion get() = file.version
     }
 
     private class Placement(val state: StateCacheEntity, val cacheFile: File, val target: File)
@@ -184,7 +188,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
         if (live.isEmpty()) return emptySet()
         fileAccessLayer.prepareFolderAccess(*live.map { it.absolutePath }.toTypedArray())
         val notProvenOwn = if (run.config.slotPattern is StateSlotPattern.RomNamed) {
-            liveStateOwners.notProvenOwn(run.game, run.emulatorId, run.nameKey.romBaseName, run.targetDir, live)
+            liveStateOwners.notProvenOwn(run.file, run.emulatorId, run.nameKey.romBaseName, run.targetDir, live)
         } else {
             emptySet()
         }

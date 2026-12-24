@@ -13,7 +13,12 @@ import com.nendo.argosy.data.remote.romm.RomMConnectionManager
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.storage.SAVE_ACCESS_NOT_PREPARED
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.fixtures.collect
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.fixtures.probe
 import com.nendo.argosy.data.sync.fixtures.realFsFal
+import com.nendo.argosy.data.sync.fixtures.restoreInto
+import com.nendo.argosy.data.sync.fixtures.route
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -66,7 +71,7 @@ class SigilCollectRootTest {
 
         handler = SigilSaveHandler(
             context = mockk<Context>(relaxed = true),
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             emulatorResolver = emulatorResolver,
             emulatorSaveConfigRepository = mockk(relaxed = true),
             switchProfileParser = mockk(relaxed = true),

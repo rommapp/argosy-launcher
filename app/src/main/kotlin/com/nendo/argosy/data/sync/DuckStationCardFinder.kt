@@ -13,11 +13,11 @@ class DuckStationCardFinder @Inject constructor(
     private val stateSerialResolver: StateSerialResolver
 ) {
     /**
-     * The slot 1 card in [folders] whose saves carry one of the game's disc serials as their
-     * product code, or null when no card or more than one card does.
+     * The slot 1 card in [folders] whose saves carry one of [file]'s disc serials as their product
+     * code, or null when no card or more than one card does.
      */
-    suspend fun ownedCard(gameId: Long, folders: List<String>): String? {
-        val serials = stateSerialResolver.serialsFor(gameId, DUCKSTATION_ID)
+    suspend fun ownedCard(file: VersionFile, folders: List<String>): String? {
+        val serials = stateSerialResolver.serialsFor(file, DUCKSTATION_ID)
         if (serials.isEmpty()) return null
         val fileAccess = FalSigilFileAccess(fal)
         val owned = folders.flatMap { folder ->
@@ -35,7 +35,7 @@ class DuckStationCardFinder @Inject constructor(
             1 -> owned.single()
             0 -> null
             else -> {
-                Logger.info(TAG, "Several cards hold saves of game $gameId ($serials): $owned; none chosen")
+                Logger.info(TAG, "Several cards hold saves of game ${file.game.id} ($serials): $owned; none chosen")
                 null
             }
         }

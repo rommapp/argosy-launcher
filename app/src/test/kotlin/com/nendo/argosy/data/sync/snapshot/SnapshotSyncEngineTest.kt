@@ -17,6 +17,9 @@ import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotChannel
 import com.nendo.argosy.data.remote.romm.RomMSnapshotSave
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.sync.fixtures.collect
+import com.nendo.argosy.data.sync.fixtures.collectHashes
+import com.nendo.argosy.data.sync.fixtures.route
 import com.nendo.argosy.data.sync.fixtures.sigilHashes
 import com.nendo.argosy.data.sync.fixtures.sigilUnit
 import com.nendo.argosy.data.sync.platform.SigilCollect
@@ -81,7 +84,7 @@ class SnapshotSyncEngineTest {
         every { apiClient.getApi() } returns api
         every { apiClient.getDeviceId() } returns DEVICE
         coEvery { apiClient.resolveCoreForGame(any(), any()) } returns null
-        coEvery { apiClient.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns null
+        coEvery { apiClient.discoverSavePath(any(), any(), any(), any()) } returns null
         coEvery { gameDao.getById(GAME_ID) } returns game
         coEvery { prefs.getRommUserId() } returns 3L
         coEvery { sigil.route(GAME_ID, EMULATOR) } returns SigilRoute("genesis_plus_gx", "/saves", null, null)
@@ -269,7 +272,7 @@ class SnapshotSyncEngineTest {
     fun `a save still as another client's server save placed it is not pushed into an empty channel`(): Unit = runBlocking {
         coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns null
         coEvery { api.listChannels(listOf(FILE_ID)) } returns Response.success(emptyList())
-        coEvery { apiClient.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns "/saves/Crystal.srm"
+        coEvery { apiClient.discoverSavePath(any(), any(), any(), any()) } returns "/saves/Crystal.srm"
         coEvery { cacheManager.isUnchangedServerPlacement(GAME_ID, EMULATOR, null, "/saves/Crystal.srm") } returns true
 
         assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
@@ -737,7 +740,7 @@ class SnapshotSyncEngineTest {
         coEvery { sigil.collect(GAME_ID, EMULATOR, any()) } returns SigilCollect.NotRouted
         coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returns SigilCollect.NotRouted
         coEvery { sigil.route(GAME_ID, EMULATOR) } returns null
-        coEvery { apiClient.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any()) } returns "/saves/Emerald.srm"
+        coEvery { apiClient.discoverSavePath(any(), any(), any(), any()) } returns "/saves/Emerald.srm"
         coEvery { apiClient.resolveCoreForGame(any<GameEntity>(), any()) } returns "mgba"
         coEvery { cacheManager.calculateLocalSaveHash("/saves/Emerald.srm", GAME_ID, EMULATOR) } returns "disk-hash"
         coEvery {

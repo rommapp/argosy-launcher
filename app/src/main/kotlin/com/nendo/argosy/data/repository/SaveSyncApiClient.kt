@@ -19,7 +19,9 @@ import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.SaveClearGuard
 import com.nendo.argosy.data.sync.SavePathResolver
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.platform.FolderSaveHandler
 import com.nendo.argosy.data.sync.platform.GciSaveHandler
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandler
@@ -89,11 +91,11 @@ class SaveSyncApiClient @Inject constructor(
     ): PlatformSaveHandler = saveHandlerRegistry.getHandler(config, platformSlug, emulatorId)
 
     internal suspend fun isSigilRoutedFor(
-        gameId: Long,
+        version: SaveVersion,
         config: SavePathConfig?,
         platformSlug: String,
         emulatorId: String
-    ): Boolean = saveHandlerRegistry.isSigilRoutedFor(gameId, config, platformSlug, emulatorId)
+    ): Boolean = saveHandlerRegistry.isSigilRoutedFor(version, config, platformSlug, emulatorId)
 
     suspend fun launchesAdHoc(game: GameEntity): Boolean =
         emulatorResolver.launchesAdHoc(game.id, game.platformId, game.platformSlug)
@@ -404,7 +406,7 @@ class SaveSyncApiClient @Inject constructor(
 
     suspend fun clearSaveAtPath(targetPath: String, gameId: Long?, emulatorId: String?): Boolean = withContext(Dispatchers.IO) {
         if (!fal.exists(targetPath)) return@withContext true
-        val sigilRoot = gameId?.let { saveHandlerRegistry.sigil.saveRootFor(it, emulatorId) }
+        val sigilRoot = gameId?.let { saveHandlerRegistry.sigil.saveRootFor(SaveVersionKeys.mainOf(it), emulatorId) }
         if (SaveClearGuard.refuses(targetPath, sigilRoot, fal::isDirectory)) {
             Logger.warn(TAG, "clearSaveAtPath: leaving $targetPath in place; it holds more than this game's save | game=$gameId, sigilRoot=$sigilRoot")
             return@withContext true
@@ -496,95 +498,47 @@ class SaveSyncApiClient @Inject constructor(
     }
 
     suspend fun discoverSavePathChecked(
+        file: VersionFile,
         emulatorId: String,
-        gameTitle: String,
-        platformSlug: String,
-        romPath: String? = null,
-        cachedSaveId: String? = null,
         coreName: String? = null,
-        emulatorPackage: String? = null,
-        gameId: Long? = null
-    ): com.nendo.argosy.data.sync.SaveLookup = savePathResolver.discoverSavePathChecked(
-        emulatorId = emulatorId,
-        gameTitle = gameTitle,
-        platformSlug = platformSlug,
-        romPath = romPath,
-        cachedSaveId = cachedSaveId,
-        coreName = coreName,
-        emulatorPackage = emulatorPackage,
-        gameId = gameId
-    )
+        emulatorPackage: String? = null
+    ): com.nendo.argosy.data.sync.SaveLookup =
+        savePathResolver.discoverSavePathChecked(file, emulatorId, coreName, emulatorPackage)
 
     suspend fun discoverSavePath(
+        file: VersionFile,
         emulatorId: String,
-        gameTitle: String,
-        platformSlug: String,
-        romPath: String? = null,
-        cachedSaveId: String? = null,
         coreName: String? = null,
-        emulatorPackage: String? = null,
-        gameId: Long? = null
-    ): String? = savePathResolver.discoverSavePath(
-        emulatorId = emulatorId,
-        gameTitle = gameTitle,
-        platformSlug = platformSlug,
-        romPath = romPath,
-        cachedSaveId = cachedSaveId,
-        coreName = coreName,
-        emulatorPackage = emulatorPackage,
-        gameId = gameId
-    )
+        emulatorPackage: String? = null
+    ): String? = savePathResolver.discoverSavePath(file, emulatorId, coreName, emulatorPackage)
 
     suspend fun constructSavePath(
+        file: VersionFile,
         emulatorId: String,
-        gameTitle: String,
-        platformSlug: String,
-        romPath: String?,
         coreName: String? = null,
-        cachedSaveId: String? = null,
-        gameId: Long? = null,
         folderShaped: Boolean? = null,
         emulatorPackage: String? = null
-    ): String? = savePathResolver.constructSavePath(
-        emulatorId, gameTitle, platformSlug, romPath, coreName, cachedSaveId, gameId, folderShaped, emulatorPackage
-    )
+    ): String? = savePathResolver.constructSavePath(file, emulatorId, coreName, folderShaped, emulatorPackage)
 
     suspend fun predictFolderSavePath(
+        file: VersionFile,
         emulatorId: String,
-        platformSlug: String,
-        romPath: String?,
-        gameId: Long,
-        gameTitle: String,
-        cachedSaveId: String? = null,
         emulatorPackage: String? = null
-    ): String? = savePathResolver.constructFolderSavePathWithOverride(
-        emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
-    )
+    ): String? = savePathResolver.constructFolderSavePathWithOverride(file, emulatorId, emulatorPackage)
 
     suspend fun switchWatchFolders(
+        file: VersionFile,
         savePath: String?,
         emulatorId: String,
-        romPath: String?,
-        gameId: Long,
-        gameTitle: String,
-        cachedSaveId: String?,
         emulatorPackage: String?
-    ): List<String> = savePathResolver.switchWatchFolders(
-        savePath, emulatorId, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
-    )
+    ): List<String> = savePathResolver.switchWatchFolders(file, savePath, emulatorId, emulatorPackage)
 
     suspend fun folderWatchFolders(
+        file: VersionFile,
         savePath: String?,
         emulatorId: String,
-        platformSlug: String,
-        romPath: String?,
-        gameId: Long,
-        gameTitle: String,
-        cachedSaveId: String?,
         emulatorPackage: String?
-    ): List<String> = savePathResolver.folderWatchFolders(
-        savePath, emulatorId, platformSlug, romPath, gameId, gameTitle, cachedSaveId, emulatorPackage
-    )
+    ): List<String> = savePathResolver.folderWatchFolders(file, savePath, emulatorId, emulatorPackage)
 
     internal suspend fun <T> withRetry(
         maxAttempts: Int = 3,

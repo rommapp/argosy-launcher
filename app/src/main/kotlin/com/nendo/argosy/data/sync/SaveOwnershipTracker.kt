@@ -98,11 +98,11 @@ class SaveOwnershipTracker @Inject constructor(
      * For a folder many games save into, only a game that writes the same save as [gameId] counts.
      */
     suspend fun otherGameAt(savePath: String, emulatorId: String, gameId: Long): Long? {
-        val other = saveOwnershipDao.get(savePath, emulatorId)?.gameId
-            ?.takeIf { it != gameId && gameDao.getById(it) != null }
-            ?: return null
-        val own = sigilSaveHandler.get().saveWithin(gameId, emulatorId, savePath) ?: return other
-        return other.takeIf { sigilSaveHandler.get().saveWithin(it, emulatorId, savePath)?.key == own.key }
+        val record = saveOwnershipDao.get(savePath, emulatorId) ?: return null
+        val other = record.gameId?.takeIf { it != gameId && gameDao.getById(it) != null } ?: return null
+        val own = sigilSaveHandler.get().saveWithin(SaveVersionKeys.mainOf(gameId), emulatorId, savePath) ?: return other
+        val otherVersion = SaveVersionKeys.ofRecord(other, record.romFileId)
+        return other.takeIf { sigilSaveHandler.get().saveWithin(otherVersion, emulatorId, savePath)?.key == own.key }
     }
 
     suspend fun recordedHash(savePath: String, emulatorId: String): String? =

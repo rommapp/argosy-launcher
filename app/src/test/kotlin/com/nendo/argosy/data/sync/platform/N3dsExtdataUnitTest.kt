@@ -101,7 +101,7 @@ class N3dsExtdataUnitTest {
         romPath = null,
         saveId = saveId,
         emulatorPackage = "io.github.lime3ds.android",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Fantasy Life",
         platformSlug = "3ds",
         emulatorId = "azahar",

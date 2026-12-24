@@ -21,6 +21,8 @@ import com.nendo.argosy.data.sync.SaveLookup
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.fixtures.saveWithin
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -95,7 +97,7 @@ class SaveSyncOrchestratorTest {
         activeSaveRepository = mockk(relaxed = true)
         coEvery { activeSaveRepository.getActiveRow(any()) } returns null
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
 
         val prefs = SyncPreferences(saveSyncEnabled = true)
@@ -147,7 +149,7 @@ class SaveSyncOrchestratorTest {
             deleteOnExit()
         }
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found(saveFile.path)
         coEvery { saveOwnershipTracker.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { saveCacheDao.getMostRecent(any(), any(), any()) } returns null
@@ -177,7 +179,7 @@ class SaveSyncOrchestratorTest {
         val games = listOf(testGame, testGame.copy(id = 2L, title = "Heart and Soul"))
         val saves = games.zip(listOf(firstKey, secondKey))
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found(folder.path)
         saves.forEach { (game, key) ->
             val save = com.nendo.argosy.data.sync.platform.SaveWithinRoot(key, listOf(File(folder, key)))
@@ -246,7 +248,7 @@ class SaveSyncOrchestratorTest {
     @Test
     fun `a manual sync queues a shared folder save with no file time only when it is a new version`() = runTest {
         val game = gamesSharingFolder("violet.sav", "heart and soul.sav").first()
-        val folder = (savePathResolver.discoverSavePathChecked("", "", "", null, null, null, null, null) as SaveLookup.Found).path
+        val folder = (savePathResolver.discoverSavePathChecked(VersionFile.ofMain(game), "", null, null) as SaveLookup.Found).path
         val row = mockk<com.nendo.argosy.data.local.entity.SaveSyncEntity>(relaxed = true)
         every { row.lastSyncedAt } returns java.time.Instant.ofEpochMilli(1_000L)
         every { row.localContentHash } returns "synced"
@@ -258,7 +260,7 @@ class SaveSyncOrchestratorTest {
         coEvery { mockApiClient.resolveEmulatorForGame(any()) } returns "pokedaisy"
         coEvery { activeSaveRepository.getActiveChannel(any()) } returns null
         coEvery {
-            savePathResolver.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePath(any(), any(), any(), any())
         } returns folder
         every { savePathResolver.newestWriteTime(any()) } returns null
         every { savePathResolver.findNewestFileTime(any()) } returns 9_000L
@@ -561,7 +563,7 @@ class SaveSyncOrchestratorTest {
         val untracked = makeSyncEntity(id = 1L, gameId = 1L)
         coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(untracked)
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found("/saves/card.ps2")
         coEvery { saveCacheManager.probeLocalSave("/saves/card.ps2", 1L, "yuzu") } returns
             SaveCacheManager.LocalSaveProbe.Present("newer-local-progress")
@@ -577,7 +579,7 @@ class SaveSyncOrchestratorTest {
     fun `an unreadable save location with no sync record is left as a conflict`() = runTest {
         coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(makeSyncEntity(id = 1L, gameId = 1L))
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/saves")
 
         assertEquals(0, orchestrator.downloadPendingServerSaves())
@@ -588,7 +590,7 @@ class SaveSyncOrchestratorTest {
     fun `a found save location holding nothing for this game is downloaded into`() = runTest {
         coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(makeSyncEntity(id = 1L, gameId = 1L))
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found("/saves/card.ps2")
         coEvery { saveCacheManager.probeLocalSave("/saves/card.ps2", 1L, "yuzu") } returns
             SaveCacheManager.LocalSaveProbe.Absent
@@ -602,7 +604,7 @@ class SaveSyncOrchestratorTest {
         val synced = makeSyncEntity(id = 1L, gameId = 1L).copy(localContentHash = "local-form")
         coEvery { saveSyncDao.getPendingDownloads(any()) } returns listOf(synced)
         coEvery {
-            savePathResolver.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            savePathResolver.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found("/saves/card.ps2")
         coEvery { saveCacheManager.probeLocalSave(any(), any(), any()) } returns
             SaveCacheManager.LocalSaveProbe.Present("local-form")

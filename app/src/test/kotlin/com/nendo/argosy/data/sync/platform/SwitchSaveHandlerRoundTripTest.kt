@@ -223,7 +223,7 @@ class SwitchSaveHandlerRoundTripTest {
         romPath = null,
         saveId = titleId,
         emulatorPackage = "dev.eden.eden_emulator",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "BOTW",
         platformSlug = "switch",
         emulatorId = "eden",

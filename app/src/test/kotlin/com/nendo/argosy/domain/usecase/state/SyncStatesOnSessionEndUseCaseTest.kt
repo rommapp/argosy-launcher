@@ -20,6 +20,7 @@ import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.VersionFile
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -60,6 +61,14 @@ class SyncStatesOnSessionEndUseCaseTest {
     private val fileAccessLayer = mockk<com.nendo.argosy.data.storage.FileAccessLayer>(relaxed = true)
     private val preferences = MutableStateFlow(SyncPreferences(secureSaves = false))
 
+    private val game = mockk<GameEntity> {
+        every { id } returns GAME_ID
+        every { platformId } returns PLATFORM_ID
+        every { localPath } returns "/roms/game.sfc"
+        every { platformSlug } returns "snes"
+        every { rommId } returns null
+    }
+    private val mainFile = VersionFile(MAIN, game, variantFileId = null)
     private val file = File("slot1.state1")
     private val existing = StateCacheEntity(
         id = 11L,
@@ -76,13 +85,6 @@ class SyncStatesOnSessionEndUseCaseTest {
 
     @Before
     fun setUp() {
-        val game = mockk<GameEntity> {
-            every { id } returns GAME_ID
-            every { platformId } returns PLATFORM_ID
-            every { localPath } returns "/roms/game.sfc"
-            every { platformSlug } returns "snes"
-            every { rommId } returns null
-        }
         coEvery { gameDao.getById(GAME_ID) } returns game
         every { preferencesRepository.preferences } returns preferences
         coEvery { emulatorConfigDao.getByGameId(any()) } returns null
@@ -94,7 +96,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         coEvery { stateCacheManager.calculateLiveStateHash(any()) } returns LIVE_HASH
         coEvery { accountSwitchMarkerStore.isSwitching() } returns false
         coEvery {
-            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any(), any(), any())
+            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any())
         } returns listOf(DiscoveredState(file, slotNumber = 1, lastModified = Instant.ofEpochSecond(2_000)))
         coEvery { serialResolver.serialsFor(any(), any()) } returns emptySet()
         coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns existing
@@ -136,7 +138,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         useCase(GAME_ID, retroarch.packageName, queueUploads = false)
 
         coVerify {
-            stateCacheManager.discoverStatesForGame(GAME_ID, "retroarch", any(), "snes", any(), retroarch.packageName, any())
+            stateCacheManager.discoverStatesForGame(mainFile, "retroarch", any(), retroarch.packageName, any())
         }
     }
 
@@ -147,7 +149,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         useCase(GAME_ID, forkPackage, queueUploads = false)
 
         coVerify {
-            stateCacheManager.discoverStatesForGame(GAME_ID, "retroarch", any(), "snes", any(), forkPackage, any())
+            stateCacheManager.discoverStatesForGame(mainFile, "retroarch", any(), forkPackage, any())
         }
     }
 
@@ -161,7 +163,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         useCase(GAME_ID, "", queueUploads = false)
 
         coVerify {
-            stateCacheManager.discoverStatesForGame(GAME_ID, "retroarch", any(), "snes", any(), retroarch.packageName, any())
+            stateCacheManager.discoverStatesForGame(mainFile, "retroarch", any(), retroarch.packageName, any())
         }
     }
 
@@ -215,7 +217,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     @Test
     fun `a slot no newer than its cache is not hashed`() = runTest {
         coEvery {
-            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any(), any(), any())
+            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any())
         } returns listOf(DiscoveredState(file, slotNumber = 1, lastModified = Instant.ofEpochSecond(500)))
 
         useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
@@ -231,7 +233,7 @@ class SyncStatesOnSessionEndUseCaseTest {
 
         assertEquals(StateSyncResult.NotConfigured, result)
         coVerify(exactly = 0) {
-            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any(), any(), any())
+            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any())
         }
     }
 
@@ -311,13 +313,13 @@ class SyncStatesOnSessionEndUseCaseTest {
 
     @Test
     fun `the game's trusted serials reach the repair and the discovery`() = runTest {
-        coEvery { serialResolver.serialsFor(GAME_ID, any()) } returns setOf("SLUS-00001")
+        coEvery { serialResolver.serialsFor(mainFile, any()) } returns setOf("SLUS-00001")
 
         useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
 
         coVerify { stateCacheManager.detachForeignSerialStates(MAIN, setOf("SLUS-00001")) }
         coVerify {
-            stateCacheManager.discoverStatesForGame(GAME_ID, any(), any(), any(), setOf("SLUS-00001"), any(), any())
+            stateCacheManager.discoverStatesForGame(mainFile, any(), setOf("SLUS-00001"), any(), any())
         }
     }
 

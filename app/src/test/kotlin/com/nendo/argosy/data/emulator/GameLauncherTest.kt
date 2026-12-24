@@ -185,6 +185,7 @@ class GameLauncherTest {
             platformFolderResolver = platformFolderResolver,
             volumeHealth = mockk(relaxed = true),
             dreamcastVmuMigrator = mockk(relaxed = true),
+            versionFileIds = mockk(relaxed = true),
             launchProgressTracker = launchProgressTracker,
             steamInstallReports = steamInstallReports,
             appsRepository = appsRepository,

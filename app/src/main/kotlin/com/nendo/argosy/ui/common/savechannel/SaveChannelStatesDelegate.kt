@@ -134,8 +134,6 @@ class SaveChannelStatesDelegate @Inject constructor(
             val result = restoreStateUseCase(
                 cacheId = cacheId,
                 emulatorId = emulatorId,
-                platformId = game.platformSlug,
-                romPath = romPath,
                 currentCoreId = state.currentCoreId,
                 emulatorPackage = emulatorPackage
             )

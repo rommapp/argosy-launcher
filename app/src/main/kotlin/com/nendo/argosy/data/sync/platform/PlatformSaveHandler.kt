@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.sync.platform
 
 import com.nendo.argosy.data.emulator.SavePathConfig
+import com.nendo.argosy.data.sync.SaveVersion
 import java.io.File
 
 /**
@@ -84,7 +85,7 @@ data class SaveContext(
     val romPath: String?,
     val saveId: String?,
     val emulatorPackage: String?,
-    val gameId: Long,
+    val version: SaveVersion,
     val gameTitle: String,
     val platformSlug: String,
     val emulatorId: String,

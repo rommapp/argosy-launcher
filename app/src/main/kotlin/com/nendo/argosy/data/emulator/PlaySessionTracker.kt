@@ -26,6 +26,7 @@ import com.nendo.argosy.data.streaming.StreamClaim
 import com.nendo.argosy.data.streaming.StreamClaimReleaser
 import com.nendo.argosy.data.streaming.StreamSessionManager
 import com.nendo.argosy.data.sync.SaveLookup
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
 import com.nendo.argosy.domain.usecase.state.StateSyncResult
 import com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase
@@ -818,7 +819,7 @@ class PlaySessionTracker @Inject constructor(
     }
 
     private suspend fun saveWatchFor(game: com.nendo.argosy.data.local.entity.GameEntity, emulatorPackage: String, coreName: String?): SaveWatch {
-        val gameId = game.id
+        val mainFile = VersionFile.ofMain(game)
         val emulatorId = emulatorResolver.resolveEmulatorId(emulatorPackage)
         val isVariant = _activeSession.value?.variantFileId != null
 
@@ -831,21 +832,13 @@ class PlaySessionTracker @Inject constructor(
                 )
             )?.let { Logger.info(TAG, "[GameSession] Save folder settled | emulatorId=$emulatorId, path=$it") }
             saveSyncRepository.get().discoverSavePath(
+                file = mainFile,
                 emulatorId = emulatorId,
-                gameTitle = game.title,
-                platformSlug = game.platformSlug,
-                romPath = game.localPath,
-                cachedSaveId = game.saveId ?: game.titleId,
                 coreName = coreName,
-                emulatorPackage = emulatorPackage,
-                gameId = gameId
+                emulatorPackage = emulatorPackage
             ) ?: saveSyncRepository.get().predictFolderSavePath(
+                file = mainFile,
                 emulatorId = emulatorId,
-                platformSlug = game.platformSlug,
-                romPath = game.localPath,
-                gameId = gameId,
-                gameTitle = game.title,
-                cachedSaveId = game.saveId ?: game.titleId,
                 emulatorPackage = emulatorPackage
             )?.also {
                 Logger.debug(TAG, "[GameSession] No existing save; watching predicted first-save path | path=$it")
@@ -855,13 +848,9 @@ class PlaySessionTracker @Inject constructor(
         val isSwitch = com.nendo.argosy.data.platform.PlatformDefinitions.getCanonicalSlug(game.platformSlug) == "switch"
         val folderWatch = if (!isSwitch && emulatorId != null && !isVariant) {
             saveSyncRepository.get().folderWatchFolders(
+                file = mainFile,
                 savePath = savePath,
                 emulatorId = emulatorId,
-                platformSlug = game.platformSlug,
-                romPath = game.localPath,
-                gameId = gameId,
-                gameTitle = game.title,
-                cachedSaveId = game.saveId ?: game.titleId,
                 emulatorPackage = emulatorPackage
             ).map { fileAccessLayer.getLiveFile(it).absolutePath }
         } else emptyList()
@@ -869,12 +858,9 @@ class PlaySessionTracker @Inject constructor(
             folderWatch
         } else if (isSwitch && emulatorId != null && !isVariant) {
             saveSyncRepository.get().switchWatchFolders(
+                file = mainFile,
                 savePath = savePath,
                 emulatorId = emulatorId,
-                romPath = game.localPath,
-                gameId = gameId,
-                gameTitle = game.title,
-                cachedSaveId = game.saveId ?: game.titleId,
                 emulatorPackage = emulatorPackage
             ).map { fileAccessLayer.getLiveFile(it).absolutePath }
         } else if (savePath != null) {
@@ -1288,14 +1274,10 @@ class PlaySessionTracker @Inject constructor(
             game.id, game.platformId, game.platformSlug, session.emulatorPackage
         )?.emulatorId ?: return null
         val savePath = saveSyncRepository.get().discoverSavePath(
+            file = VersionFile.ofMain(game),
             emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = game.saveId ?: game.titleId,
             coreName = session.coreName,
-            emulatorPackage = session.emulatorPackage,
-            gameId = session.gameId
+            emulatorPackage = session.emulatorPackage
         ) ?: return null
         val activeChannel = snapshotRouter.get().sessionChannel(session.gameId, session.isHardcore, session.channelName)
         return try {

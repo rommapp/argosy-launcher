@@ -1,6 +1,7 @@
 package com.nendo.argosy.domain.usecase.state
 
 import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import com.nendo.argosy.domain.usecase.savechannel.SaveChannelContextResolver
 import com.nendo.argosy.util.Logger
@@ -72,7 +73,7 @@ class LaunchStatesUseCase @Inject constructor(
                     snapshotRouter.get().swapStatesToRunningCore(states.gameId, states.emulatorId, states.channelName)
                 } else {
                     val placed = restoreCachedStates(
-                        gameId = states.gameId,
+                        version = SaveVersionKeys.mainOf(states.gameId),
                         channelName = states.channelName,
                         emulatorPackage = states.emulatorPackage,
                         coreId = states.coreId,

@@ -88,7 +88,7 @@ class SessionSaveFinalizerTest {
         coEvery { emulatorResolver.resolveSessionEmulator(any(), any(), any(), any()) } returns
             SessionEmulator("com.retroarch", "retroarch")
         coEvery {
-            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Found(savePath)
         coEvery {
             saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
@@ -129,7 +129,7 @@ class SessionSaveFinalizerTest {
     @Test
     fun `an unreadable save still sends the session's states`() = runTest {
         coEvery {
-            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
         coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 2
         coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
@@ -173,7 +173,7 @@ class SessionSaveFinalizerTest {
     @Test
     fun `a session with no save on disk still sends its states`() = runTest {
         coEvery {
-            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
         coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
 
@@ -204,7 +204,7 @@ class SessionSaveFinalizerTest {
         val upload = com.nendo.argosy.data.repository.SaveSyncResult.Conflict(gameId, Instant.EPOCH, Instant.EPOCH)
         val conflict = SyncSaveOnSessionEndUseCase.Result.Conflict(gameId, "argosy", "autosave", upload)
         coEvery {
-            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Absent
         coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns conflict
         coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any(), any()) } returns null
@@ -324,7 +324,7 @@ class SessionSaveFinalizerTest {
     @Test
     fun `an unreadable save with a version on this device keeps the session for recovery`() = runTest {
         coEvery {
-            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
         coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 2
 
@@ -337,7 +337,7 @@ class SessionSaveFinalizerTest {
     @Test
     fun `an unreadable save with no version anywhere settles the session`() = runTest {
         coEvery {
-            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
         coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 0
         coEvery { saveSyncDao.getByGame(gameId, 0L, any()) } returns emptyList()

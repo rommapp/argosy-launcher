@@ -30,6 +30,7 @@ import com.nendo.argosy.data.sync.platform.SigilCollect
 import com.nendo.argosy.data.sync.SyncOperation
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.SyncStatus
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.data.remote.romm.RomMSave
 import kotlinx.coroutines.CancellationException
@@ -170,22 +171,14 @@ class SaveSyncOrchestrator @Inject constructor(
             val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
             val coreName = client.resolveCoreForGame(game, emulatorId)
 
-            val savePath = savePathResolver.discoverSavePath(
-                emulatorId = emulatorId,
-                gameTitle = game.title,
-                platformSlug = game.platformSlug,
-                romPath = game.localPath,
-                cachedSaveId = game.saveId ?: game.titleId,
-                coreName = coreName,
-                emulatorPackage = emulatorPackage,
-                gameId = game.id
-            ) ?: continue
+            val savePath = savePathResolver.discoverSavePath(VersionFile.ofMain(game), emulatorId, coreName, emulatorPackage)
+                ?: continue
 
             val localFile = File(savePath)
             if (!localFile.exists()) continue
             if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, game.id) != null) continue
 
-            val within = saveHandlerRegistry.sigil.saveWithin(game.id, emulatorId, savePath)
+            val within = saveHandlerRegistry.sigil.saveWithin(SaveVersionKeys.mainOf(game.id), emulatorId, savePath)
             val localModified = when {
                 within != null -> savePathResolver.newestWriteTime(within)
                 localFile.isDirectory -> savePathResolver.findNewestFileTime(savePath)
@@ -263,7 +256,7 @@ class SaveSyncOrchestrator @Inject constructor(
         val localFile = File(savePath)
         if (!localFile.exists()) return@withContext RefreshOutcome.Unchanged
 
-        val within = saveHandlerRegistry.sigil.saveWithin(game.id, emulatorId, savePath)
+        val within = saveHandlerRegistry.sigil.saveWithin(SaveVersionKeys.mainOf(game.id), emulatorId, savePath)
         val scan = when {
             within != null -> SystemSaveScan(newestMillis = savePathResolver.newestWriteTime(within), wholePath = true)
             localFile.isDirectory -> scanFolderSave(game, savePath) ?: return@withContext RefreshOutcome.Unchanged
@@ -320,14 +313,10 @@ class SaveSyncOrchestrator @Inject constructor(
      */
     suspend fun lookupSystemSave(game: GameEntity, emulatorId: String, coreName: String? = null): SaveLookup =
         savePathResolver.discoverSavePathChecked(
+            file = VersionFile.ofMain(game),
             emulatorId = emulatorId,
-            gameTitle = game.title,
-            platformSlug = game.platformSlug,
-            romPath = game.localPath,
-            cachedSaveId = game.saveId ?: game.titleId,
             coreName = coreName ?: apiClient.get().resolveCoreForGame(game, emulatorId),
-            emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug),
-            gameId = game.id
+            emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
         )
 
     private suspend fun isKnownVersion(
@@ -337,7 +326,7 @@ class SaveSyncOrchestrator @Inject constructor(
         ownerUserId: Long?,
         syncRow: SaveSyncEntity?
     ): Boolean {
-        val disk = saveHandlerRegistry.sigil.collectHashes(gameId, emulatorId) as? SigilCollect.Found ?: return true
+        val disk = saveHandlerRegistry.sigil.collectHashes(SaveVersionKeys.mainOf(gameId), emulatorId) as? SigilCollect.Found ?: return true
         return syncRow?.localContentHash == disk.contentHash ||
             saveCacheDao.getAllByGameChannelAndHash(gameId, MAIN_FILE, ownerUserId, channel, disk.contentHash).isNotEmpty() ||
             saveCacheDao.getLatestByGameChannelAndIdentity(gameId, MAIN_FILE, ownerUserId, channel, disk.identityHash) != null
@@ -440,13 +429,9 @@ class SaveSyncOrchestrator @Inject constructor(
             SaveLookup.Absent -> {
                 if (active == null) return@withContext DiskCheck.Untouched
                 val target = savePathResolver.constructSavePath(
+                    file = VersionFile.ofMain(game),
                     emulatorId = emulatorId,
-                    gameTitle = game.title,
-                    platformSlug = game.platformSlug,
-                    romPath = game.localPath,
                     coreName = coreName,
-                    cachedSaveId = game.saveId ?: game.titleId,
-                    gameId = game.id,
                     emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug)
                 ) ?: return@withContext DiskCheck.Untouched
                 return@withContext placeOnEmptyDisk(game, emulatorId, active, target, expectedExtension)
@@ -462,7 +447,7 @@ class SaveSyncOrchestrator @Inject constructor(
             SaveCacheManager.LocalSaveProbe.Unreadable -> return@withContext DiskCheck.Untouched
             SaveCacheManager.LocalSaveProbe.Absent -> {
                 if (active == null) return@withContext DiskCheck.Untouched
-                if (!saveHandlerRegistry.sigil.isRootWithoutUnclaimedSaves(game.id, emulatorId, savePath)) {
+                if (!saveHandlerRegistry.sigil.isRootWithoutUnclaimedSaves(SaveVersionKeys.mainOf(game.id), emulatorId, savePath)) {
                     Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | no save found for this game, but other saves there may be its own, writing nothing | path=$savePath")
                     return@withContext DiskCheck.Untouched
                 }
@@ -531,7 +516,7 @@ class SaveSyncOrchestrator @Inject constructor(
         expectedExtension: String?
     ): DiskCheck {
         if (!hasExtension(target, expectedExtension)) return DiskCheck.Failed
-        if (saveHandlerRegistry.sigil.lacksEmulatorUser(game.id, emulatorId)) return DiskCheck.NoEmulatorUser
+        if (saveHandlerRegistry.sigil.lacksEmulatorUser(SaveVersionKeys.mainOf(game.id), emulatorId)) return DiskCheck.NoEmulatorUser
         Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | no save on disk for emulator=$emulatorId, placing active cache id=${active.id} | path=$target")
         return if (saveCacheManager.get().restoreSave(active.id, target, emulatorId)) DiskCheck.Restored else DiskCheck.Failed
     }

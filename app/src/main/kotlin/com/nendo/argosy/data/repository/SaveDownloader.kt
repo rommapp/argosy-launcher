@@ -20,7 +20,9 @@ import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.SaveArchiver
 import com.nendo.argosy.data.sync.SavePathResolver
 import com.nendo.argosy.data.sync.SaveUnitResolver
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SaveVersionKeys.Companion.MAIN_FILE
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.sync.platform.ExtractResult
 import com.nendo.argosy.data.sync.platform.FolderSaveHandler
@@ -99,7 +101,7 @@ class SaveDownloader @Inject constructor(
             romPath = game.localPath,
             saveId = game.saveId ?: game.titleId,
             emulatorPackage = emulatorPackage,
-            gameId = game.id,
+            version = SaveVersionKeys.mainOf(game.id),
             gameTitle = game.title,
             platformSlug = game.platformSlug,
             emulatorId = emulatorId,
@@ -231,8 +233,9 @@ class SaveDownloader @Inject constructor(
         }
 
         val config = SavePathRegistry.getConfigForPlatform(resolvedEmulatorId, game.platformSlug)
-        val sigilRouted = client.isSigilRoutedFor(gameId, config, game.platformSlug, resolvedEmulatorId)
-        val sigilRoot = if (sigilRouted) sigilSaveHandler.route(gameId, resolvedEmulatorId)?.root else null
+        val file = VersionFile.ofMain(game)
+        val sigilRouted = client.isSigilRoutedFor(file.version, config, game.platformSlug, resolvedEmulatorId)
+        val sigilRoot = if (sigilRouted) sigilSaveHandler.route(file.version, resolvedEmulatorId)?.root else null
         if (sigilRouted && sigilRoot == null) {
             Logger.warn(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | No save root for $resolvedEmulatorId")
             return@withContext SaveSyncResult.NoSaveFound
@@ -265,25 +268,16 @@ class SaveDownloader @Inject constructor(
                     ?.takeIf { fal.exists(it) }
                     ?.takeIf { folderSaveId == null || folderHandler.isCanonicalFolderPath(it, folderSaveId) }
                     ?.takeUnless {
-                        savePathResolver.isOffLegacyPcsx2Cards(resolvedEmulatorId, game.platformSlug, emulatorPackage, gameId, it)
+                        savePathResolver.isOffLegacyPcsx2Cards(file, resolvedEmulatorId, emulatorPackage, it)
                     }
                 if (syncEntity.localSavePath != null && cached == null) {
                     Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Cached folder path stale or non-canonical, re-discovering | stalePath=${syncEntity.localSavePath}")
                 }
                 val discovered = if (cached == null) {
-                    savePathResolver.discoverSavePath(
-                        emulatorId = resolvedEmulatorId,
-                        gameTitle = game.title,
-                        platformSlug = game.platformSlug,
-                        romPath = game.localPath,
-                        cachedSaveId = game.saveId ?: game.titleId,
-                        coreName = preferredCore,
-                        emulatorPackage = emulatorPackage,
-                        gameId = gameId
-                    )
+                    savePathResolver.discoverSavePath(file, resolvedEmulatorId, preferredCore, emulatorPackage)
                 } else null
                 val constructed = if (cached == null && discovered == null) {
-                    savePathResolver.constructFolderSavePathWithOverride(resolvedEmulatorId, game.platformSlug, game.localPath, gameId, game.title, game.saveId ?: game.titleId, emulatorPackage)
+                    savePathResolver.constructFolderSavePathWithOverride(file, resolvedEmulatorId, emulatorPackage)
                 } else null
                 (cached ?: discovered ?: constructed).also {
                     Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Folder save path | cached=${cached != null}, discovered=${discovered != null}, constructed=${constructed != null}, path=$it")
@@ -306,33 +300,15 @@ class SaveDownloader @Inject constructor(
                 Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Cached file path no longer exists on disk, re-discovering | stalePath=${syncEntity.localSavePath}")
             }
             val discovered = cachedFilePath
-                ?: savePathResolver.discoverSavePath(
-                    emulatorId = resolvedEmulatorId,
-                    gameTitle = game.title,
-                    platformSlug = game.platformSlug,
-                    romPath = game.localPath,
-                    cachedSaveId = game.saveId ?: game.titleId,
-                    coreName = preferredCore,
-                    emulatorPackage = emulatorPackage,
-                    gameId = gameId
-                )
+                ?: savePathResolver.discoverSavePath(file, resolvedEmulatorId, preferredCore, emulatorPackage)
 
             val retried = if (discovered == null && (game.titleId != null || titleDbRepository.getCachedCandidates(gameId).isNotEmpty())) {
                 Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Clearing stale titleId cache and retrying")
                 titleDbRepository.clearTitleIdCache(gameId)
-                savePathResolver.discoverSavePath(
-                    emulatorId = resolvedEmulatorId,
-                    gameTitle = game.title,
-                    platformSlug = game.platformSlug,
-                    romPath = game.localPath,
-                    cachedSaveId = null,
-                    coreName = preferredCore,
-                    emulatorPackage = emulatorPackage,
-                    gameId = gameId
-                )
+                savePathResolver.discoverSavePath(file.withoutIds(), resolvedEmulatorId, preferredCore, emulatorPackage)
             } else discovered
 
-            (retried ?: savePathResolver.constructSavePath(resolvedEmulatorId, game.title, game.platformSlug, game.localPath, preferredCore, game.saveId ?: game.titleId, gameId, folderShaped = false, emulatorPackage = emulatorPackage)).also {
+            (retried ?: savePathResolver.constructSavePath(file, resolvedEmulatorId, preferredCore, folderShaped = false, emulatorPackage = emulatorPackage)).also {
                 Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | File save path | cached=${syncEntity.localSavePath != null}, discovered=${retried != null}, path=$it")
             }
         }
@@ -482,7 +458,7 @@ class SaveDownloader @Inject constructor(
                 targetPath = if (isSwitchEmulator && config != null) {
                     val resolved = preDownloadTargetPath
                         ?: savePathResolver.resolveSwitchSaveTargetPath(tempZipFile, config, emulatorPackage)
-                        ?: savePathResolver.constructFolderSavePathWithOverride(resolvedEmulatorId, game.platformSlug, game.localPath, gameId, game.title, game.saveId ?: game.titleId, emulatorPackage)
+                        ?: savePathResolver.constructFolderSavePathWithOverride(file, resolvedEmulatorId, emulatorPackage)
                     if (resolved == null) {
                         Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Cannot determine Switch save path from ZIP or ROM | emulator=$resolvedEmulatorId, package=$emulatorPackage, romPath=${game.localPath}")
                         return@withContext SaveSyncResult.NoSaveFound
@@ -540,7 +516,7 @@ class SaveDownloader @Inject constructor(
                     romPath = game.localPath,
                     saveId = resolvedSaveId,
                     emulatorPackage = emulatorPackage,
-                    gameId = gameId,
+                    version = file.version,
                     gameTitle = game.title,
                     platformSlug = game.platformSlug,
                     emulatorId = resolvedEmulatorId,
@@ -622,31 +598,19 @@ class SaveDownloader @Inject constructor(
                         romPath = game.localPath,
                         saveId = game.saveId ?: game.titleId,
                         emulatorPackage = emulatorPackage,
-                        gameId = gameId,
+                        version = file.version,
                         gameTitle = game.title,
                         platformSlug = game.platformSlug,
                         emulatorId = resolvedEmulatorId,
                         coreName = preferredCore,
-                        basePathOverride = savePathResolver.gciBaseOverride(config, gameId, game.platformSlug, emulatorPackage)
+                        basePathOverride = savePathResolver.gciBaseOverride(config, file, emulatorPackage)
                     )
                     val existingMember = cachedLocalPath
                         ?.takeIf { it.endsWith(".gci", ignoreCase = true) && fal.exists(it) }
-                        ?: savePathResolver.discoverSavePath(
-                            emulatorId = resolvedEmulatorId,
-                            gameTitle = game.title,
-                            platformSlug = game.platformSlug,
-                            romPath = game.localPath,
-                            cachedSaveId = game.saveId ?: game.titleId,
-                            coreName = preferredCore,
-                            emulatorPackage = emulatorPackage,
-                            gameId = gameId
-                        )
+                        ?: savePathResolver.discoverSavePath(file, resolvedEmulatorId, preferredCore, emulatorPackage)
                     val hasLocalHardcore = !fromSnapshot && saveCacheManager.get().hasHardcoreSave(gameId)
                     val resolutionTarget = if (hasLocalHardcore && !saveArchiver.hasHardcoreTrailer(tempGciFile)) {
-                        existingMember ?: savePathResolver.constructSavePath(
-                            resolvedEmulatorId, game.title, game.platformSlug, game.localPath, preferredCore,
-                            game.saveId ?: game.titleId, gameId
-                        )
+                        existingMember ?: savePathResolver.constructSavePath(file, resolvedEmulatorId, preferredCore)
                     } else {
                         null
                     }
@@ -731,7 +695,7 @@ class SaveDownloader @Inject constructor(
                         return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
                     }
 
-                    val sigilRestore = sigilSaveHandler.restore(gameId, tempSaveFile!!, resolvedEmulatorId, serverSave.fileName)
+                    val sigilRestore = sigilSaveHandler.restore(file.version, tempSaveFile!!, resolvedEmulatorId, serverSave.fileName)
                     val sigilPlaced = sigilRestore is SigilRestore.Restored || sigilRestore is SigilRestore.Refused
                     val bundleResult = if (sigilPlaced) {
                         null
@@ -957,7 +921,7 @@ class SaveDownloader @Inject constructor(
             ?: return false
         val config = SavePathRegistry.getConfigForPlatform(resolvedEmulatorId, game.platformSlug)
         if (config?.usesGciFormat != true) return false
-        if (apiClient.get().isSigilRoutedFor(gameId, config, game.platformSlug, resolvedEmulatorId)) return false
+        if (apiClient.get().isSigilRoutedFor(SaveVersionKeys.mainOf(gameId), config, game.platformSlug, resolvedEmulatorId)) return false
         if (GciSaveHandler.isGciServerFileName(fileName)) return false
         Logger.info(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Skipped: server save is not a GameCube memory card file | fileName=$fileName")
         return true

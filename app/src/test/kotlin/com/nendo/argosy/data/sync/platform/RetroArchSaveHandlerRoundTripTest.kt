@@ -64,7 +64,7 @@ class RetroArchSaveHandlerRoundTripTest {
         romPath = null,
         saveId = null,
         emulatorPackage = "com.retroarch",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Test",
         platformSlug = "snes",
         emulatorId = "retroarch",

@@ -134,7 +134,7 @@ class GciSaveHandler @Inject constructor(
 
             if (isZipBundle(tempFile)) {
                 val paths = extractBundle(
-                    tempFile, context.config, romPath, context.gameId, context.basePathOverride
+                    tempFile, context.config, romPath, context.version.gameId, context.basePathOverride
                 )
                 if (paths.isEmpty()) {
                     return@withContext ExtractResult(false, null, "GCI bundle extraction failed")

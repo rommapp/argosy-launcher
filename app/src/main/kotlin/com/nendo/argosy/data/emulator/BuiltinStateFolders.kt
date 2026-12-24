@@ -109,11 +109,10 @@ class BuiltinStateFolders @Inject constructor(
     }
 
     private suspend fun moveVariantStates(game: GameEntity, folder: File) {
-        val variants = File(root, VARIANTS_FOLDER)
-        if (!variants.isDirectory) return
+        if (!File(root, VersionFolders.FOLDER).isDirectory) return
         gameFileDao.getFilesForGame(game.id).forEach { variant ->
-            val source = File(variants, variant.id.toString())
-            if (source.isDirectory) place(source, File(folder, "$VARIANTS_FOLDER/${variant.id}"), replace = false)
+            val source = VersionFolders.of(root, variant.id)
+            if (source.isDirectory) place(source, VersionFolders.of(folder, variant.id), replace = false)
         }
     }
 
@@ -153,9 +152,8 @@ class BuiltinStateFolders @Inject constructor(
 
     private companion object {
         const val TAG = "BuiltinStateFolders"
-        const val VARIANTS_FOLDER = "variants"
         const val LEGACY_CHANNEL_FOLDER = "default"
-        val SHARED_FOLDERS = setOf("", VARIANTS_FOLDER, LEGACY_CHANNEL_FOLDER)
+        val SHARED_FOLDERS = setOf("", VersionFolders.FOLDER, LEGACY_CHANNEL_FOLDER)
         val SIDE_FILE_EXTENSIONS = listOf(".png", ".sram")
         val STATE_NAME = Regex("""^(.+)\.state(?:\d+|\.auto|\.resume|\.q\d+)?$""", RegexOption.IGNORE_CASE)
     }

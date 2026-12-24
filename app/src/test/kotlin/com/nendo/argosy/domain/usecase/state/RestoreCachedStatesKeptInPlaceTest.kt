@@ -16,6 +16,7 @@ import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -79,7 +80,7 @@ class RestoreCachedStatesKeptInPlaceTest {
 
         val useCase = RestoreCachedStatesUseCase(
             stateCacheManager = stateCacheManager,
-            gameDao = gameDao,
+            versionFiles = mainVersionFiles(gameDao),
             emulatorDetector = detector,
             coreVersionExtractor = mockk(relaxed = true),
             liveStateFolders = LiveStateFolders(mockk { coEvery { getByEmulator(any()) } returns null }, mockk(), pathResolver),
@@ -89,7 +90,7 @@ class RestoreCachedStatesKeptInPlaceTest {
             fileAccessLayer = mockk(relaxed = true)
         )
 
-        useCase(gameId = 1L, channelName = null, emulatorPackage = EmulatorRegistry.BUILTIN_PACKAGE, coreId = "snes9x")
+        useCase(version = SaveVersionKeys.mainOf(1L), channelName = null, emulatorPackage = EmulatorRegistry.BUILTIN_PACKAGE, coreId = "snes9x")
 
         assertEquals("live progress", live.readText())
     }
@@ -129,7 +130,7 @@ class RestoreCachedStatesKeptInPlaceTest {
 
         val useCase = RestoreCachedStatesUseCase(
             stateCacheManager = stateCacheManager,
-            gameDao = mockk { coEvery { getById(1L) } returns game },
+            versionFiles = mainVersionFiles(mockk { coEvery { getById(1L) } returns game }),
             emulatorDetector = mockk { every { getByPackage(duckstation.packageName) } returns duckstation },
             coreVersionExtractor = mockk { coEvery { getCoreIdForEmulator("duckstation", game) } returns "duckstation" },
             liveStateFolders = LiveStateFolders(saveConfigDao, mockk(), mockk()),
@@ -138,11 +139,11 @@ class RestoreCachedStatesKeptInPlaceTest {
                 coEvery { recordOf(any(), any()) } returns null
             },
             liveStateOwners = mockk(),
-            stateSerialResolver = mockk { coEvery { serialsFor(1L, "duckstation") } returns setOf("SLUS-00001") },
+            stateSerialResolver = mockk { coEvery { serialsFor(match { it.isMain }, "duckstation") } returns setOf("SLUS-00001") },
             fileAccessLayer = mockk(relaxed = true)
         )
 
-        useCase(gameId = 1L, channelName = null, emulatorPackage = duckstation.packageName)
+        useCase(version = SaveVersionKeys.mainOf(1L), channelName = null, emulatorPackage = duckstation.packageName)
 
         io.mockk.verify(exactly = 1) { stateCacheManager.displaceLiveState(ownLive, "duckstation") }
         io.mockk.verify(exactly = 0) { stateCacheManager.displaceLiveState(foreignLive, any()) }

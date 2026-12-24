@@ -19,6 +19,7 @@ import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.sync.VersionFile
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -99,7 +100,7 @@ class SyncSaveOnSessionEndUseCaseTest {
             listOf(installed(duckstation), installed(retroarch))
         )
         coEvery {
-            saveSyncRepository.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePath(any(), any(), any(), any())
         } returns null
         coEvery { saveSyncRepository.uploadStates(any(), any(), any(), any()) } returns null
     }
@@ -116,18 +117,14 @@ class SyncSaveOnSessionEndUseCaseTest {
         assertEquals(SyncSaveOnSessionEndUseCase.Result.NoSaveFound, result)
         coVerify(exactly = 1) {
             saveSyncRepository.discoverSavePath(
+                file = VersionFile.ofMain(game),
                 emulatorId = "retroarch",
-                gameTitle = any(),
-                platformSlug = any(),
-                romPath = any(),
-                cachedSaveId = any(),
                 coreName = any(),
-                emulatorPackage = retroarch.packageName,
-                gameId = GAME_ID
+                emulatorPackage = retroarch.packageName
             )
         }
         coVerify(exactly = 0) {
-            saveSyncRepository.discoverSavePath("duckstation", any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePath(any(), "duckstation", any(), any())
         }
     }
 
@@ -136,7 +133,7 @@ class SyncSaveOnSessionEndUseCaseTest {
         useCase(GAME_ID, "")
 
         coVerify(exactly = 1) {
-            saveSyncRepository.discoverSavePath("duckstation", any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePath(any(), "duckstation", any(), any())
         }
     }
 
@@ -144,7 +141,7 @@ class SyncSaveOnSessionEndUseCaseTest {
     fun `a save only the file access layer can reach is still uploaded`() = runTest {
         val restricted = "/storage/emulated/0/Android/data/com.github.stenzek.duckstation/files/memcards/ape.mcd"
         coEvery {
-            saveSyncRepository.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePath(any(), any(), any(), any())
         } returns restricted
         every { fileAccessLayer.exists(restricted) } returns true
         every { fileAccessLayer.isDirectory(restricted) } returns false
@@ -272,7 +269,7 @@ class SyncSaveOnSessionEndUseCaseTest {
     private fun givenReadableSave(): String {
         val save = "/saves/duckstation/memcards/test-game.mcd"
         coEvery {
-            saveSyncRepository.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePath(any(), any(), any(), any())
         } returns save
         every { fileAccessLayer.exists(save) } returns true
         every { fileAccessLayer.isDirectory(save) } returns false

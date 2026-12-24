@@ -154,6 +154,7 @@ class GameLauncher @Inject constructor(
     private val baseRomFileResolver: BaseRomFileResolver,
     private val platformFolderResolver: PlatformFolderResolver,
     private val dreamcastVmuMigrator: DreamcastVmuMigrator,
+    private val versionFileIds: VersionFileIds,
     private val volumeHealth: StorageVolumeHealth,
     private val launchProgressTracker: LaunchProgressTracker,
     private val steamInstallReports: SteamInstallReports,
@@ -835,9 +836,9 @@ class GameLauncher @Inject constructor(
         dreamcastVmuMigrator.seedLegacyCard(
             platformSlug = game.platformSlug,
             romFile = romFile,
-            saveDir = liveSaveDir(effectiveSavePath, variantFileId),
+            saveDir = VersionFolders.of(File(effectiveSavePath), variantFileId),
             systemDir = systemDir,
-            saveId = game.saveId ?: game.titleId,
+            saveId = if (variantFileId == null) game.saveId ?: game.titleId else versionFileIds.of(game, romFile).saveId,
             perContentVmus = coreVariables
                 .firstOrNull { it.key == DreamcastVmuMigrator.PER_CONTENT_VMUS_KEY }?.value
         )
@@ -863,18 +864,6 @@ class GameLauncher @Inject constructor(
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
-
-    /**
-     * Where the built-in core will really write its saves. LibretroActivity isolates a version
-     * variant into its own subdirectory, so anything that seeds a file for the core to read has to
-     * land in the same place rather than in the base directory.
-     */
-    private fun liveSaveDir(basePath: String, variantFileId: Long?): File =
-        if (variantFileId != null && variantFileId >= 0) {
-            File(basePath, "variants/$variantFileId")
-        } else {
-            File(basePath)
-        }
 
     private suspend fun launchStoreGame(game: GameEntity, owner: StoreLauncher): LaunchResult {
         val ownerId = game.steamAppId

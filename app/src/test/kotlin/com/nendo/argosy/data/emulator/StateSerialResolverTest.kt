@@ -6,6 +6,8 @@ import com.nendo.argosy.data.local.dao.GameDiscDao
 import com.nendo.argosy.data.local.entity.GameDiscEntity
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFile
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -68,7 +70,7 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(titleId = "ULJS00445", locked = true)
         sigil(rom, "SLUS-00001", fromBinary = true)
 
-        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(mainFile(), "duckstation"))
         coVerify { gameDao.setTitleAndSaveIdWithLock(GAME_ID, "SLUS-00001", any(), true) }
     }
 
@@ -77,7 +79,7 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(titleId = "SLUS-00001", locked = true)
         sigil(rom, "SLUS-00001", fromBinary = false)
 
-        assertEquals(emptySet<String>(), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(emptySet<String>(), resolver.serialsFor(mainFile(), "duckstation"))
     }
 
     @Test
@@ -85,7 +87,7 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(titleId = "SLUS-00001", locked = true)
         sigil(rom, "SLUS-00001", fromBinary = true)
 
-        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(mainFile(), "duckstation"))
         coVerify(exactly = 0) { gameDao.setTitleAndSaveIdWithLock(any(), any(), any(), any()) }
     }
 
@@ -94,7 +96,7 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(titleId = "SCUS-99999", locked = false)
         sigil(rom, "SLUS-00001", fromBinary = true)
 
-        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(mainFile(), "duckstation"))
         coVerify { gameDao.setTitleAndSaveIdWithLock(GAME_ID, "SLUS-00001", "SLUS-00001", true) }
     }
 
@@ -103,7 +105,7 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(saveId = "BASLUS-00001")
         sigil(rom, "SLUS-00001", fromBinary = true)
 
-        resolver.serialsFor(GAME_ID, "duckstation")
+        resolver.serialsFor(mainFile(), "duckstation")
 
         coVerify { gameDao.setTitleAndSaveIdWithLock(GAME_ID, "SLUS-00001", "BASLUS-00001", true) }
     }
@@ -113,7 +115,7 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(titleId = "SCUS-99999")
         sigil(rom, "SLUS-00001", fromBinary = false)
 
-        assertEquals(emptySet<String>(), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(emptySet<String>(), resolver.serialsFor(mainFile(), "duckstation"))
         coVerify(exactly = 0) { gameDao.setTitleAndSaveIdWithLock(any(), any(), any(), any()) }
     }
 
@@ -122,10 +124,10 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game()
         every { extractor.extractTitleIdWithSource(rom, "psx", any()) } returns null
 
-        assertEquals(emptySet<String>(), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(emptySet<String>(), resolver.serialsFor(mainFile(), "duckstation"))
 
         rom.delete()
-        assertEquals(emptySet<String>(), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(emptySet<String>(), resolver.serialsFor(mainFile(), "duckstation"))
     }
 
     @Test
@@ -141,7 +143,7 @@ class StateSerialResolverTest {
         sigil(disc2, "SLUS-00908", fromBinary = true)
         sigil(disc3, "SLUS-00909", fromBinary = false)
 
-        assertEquals(setOf("SLUS-00892", "SLUS-00908"), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(setOf("SLUS-00892", "SLUS-00908"), resolver.serialsFor(mainFile(), "duckstation"))
     }
 
     @Test
@@ -149,7 +151,7 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game(titleId = "SLUS-00001", locked = true)
         sigil(rom, "SLUS-00001", fromBinary = true)
 
-        repeat(3) { assertEquals(setOf("SLUS-00001"), resolver.serialsFor(GAME_ID, "duckstation")) }
+        repeat(3) { assertEquals(setOf("SLUS-00001"), resolver.serialsFor(mainFile(), "duckstation")) }
 
         verify(exactly = 1) { extractor.extractTitleIdWithSource(rom, "psx", any()) }
     }
@@ -158,12 +160,12 @@ class StateSerialResolverTest {
     fun `a replaced disc file is read again`() = runTest {
         coEvery { gameDao.getById(GAME_ID) } returns game()
         sigil(rom, "SLUS-00001", fromBinary = true)
-        resolver.serialsFor(GAME_ID, "duckstation")
+        resolver.serialsFor(mainFile(), "duckstation")
 
         rom.writeBytes(byteArrayOf(1, 2, 3))
         sigil(rom, "SLUS-00002", fromBinary = true)
 
-        assertEquals(setOf("SLUS-00002"), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(setOf("SLUS-00002"), resolver.serialsFor(mainFile(), "duckstation"))
         verify(exactly = 2) { extractor.extractTitleIdWithSource(rom, "psx", any()) }
     }
 
@@ -173,8 +175,8 @@ class StateSerialResolverTest {
         every { extractor.extractTitleIdWithSource(rom, "psx", any()) } returns null andThen
             TitleIdResult(titleId = "SLUS-00001", fromBinary = true)
 
-        assertEquals(emptySet<String>(), resolver.serialsFor(GAME_ID, "duckstation"))
-        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(GAME_ID, "duckstation"))
+        assertEquals(emptySet<String>(), resolver.serialsFor(mainFile(), "duckstation"))
+        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(mainFile(), "duckstation"))
         verify(exactly = 2) { extractor.extractTitleIdWithSource(rom, "psx", any()) }
     }
 
@@ -183,16 +185,45 @@ class StateSerialResolverTest {
         coEvery { gameDao.getById(GAME_ID) } returns game()
         sigil(rom, "SLUS-00001", fromBinary = false)
 
-        repeat(2) { resolver.serialsFor(GAME_ID, "duckstation") }
+        repeat(2) { resolver.serialsFor(mainFile(), "duckstation") }
 
         verify(exactly = 2) { extractor.extractTitleIdWithSource(rom, "psx", any()) }
     }
 
     @Test
     fun `a rom-named emulator needs no serial and reads nothing`() = runTest {
-        assertEquals(emptySet<String>(), resolver.serialsFor(GAME_ID, "retroarch"))
-        assertEquals(emptySet<String>(), resolver.serialsFor(GAME_ID, EmulatorRegistry.BUILTIN_ID))
+        assertEquals(emptySet<String>(), resolver.serialsFor(mainFile(), "retroarch"))
+        assertEquals(emptySet<String>(), resolver.serialsFor(mainFile(), EmulatorRegistry.BUILTIN_ID))
         coVerify(exactly = 0) { gameDao.getById(any()) }
+    }
+
+    private fun mainFile() = VersionFile.ofMain(game())
+
+    private fun otherFile(path: String) = VersionFile(SaveVersion(GAME_ID, 62L), game().copy(localPath = path), variantFileId = 40L)
+
+    @Test
+    fun `another version's serial is read from its own file and stored nowhere`() = runTest {
+        val french = temp.newFile("Game (France).chd").apply { writeBytes(byteArrayOf(2)) }
+        coEvery { gameDao.getById(GAME_ID) } returns game(titleId = "SLUS-00001", locked = true)
+        coEvery { gameDiscDao.getDiscsForGame(GAME_ID) } returns listOf(disc(1, rom))
+        sigil(rom, "SLUS-00001", fromBinary = true)
+        sigil(french, "SLES-00002", fromBinary = true)
+
+        assertEquals(setOf("SLES-00002"), resolver.serialsFor(otherFile(french.absolutePath), "duckstation"))
+        assertEquals(setOf("SLUS-00001"), resolver.serialsFor(mainFile(), "duckstation"))
+        coVerify(exactly = 0) { gameDao.setTitleAndSaveIdWithLock(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `another version's playlist gives the serial of each of its discs`() = runTest {
+        val folder = temp.newFolder("fr")
+        val disc1 = File(folder, "Disc 1.chd").apply { writeBytes(byteArrayOf(1)) }
+        val disc2 = File(folder, "Disc 2.chd").apply { writeBytes(byteArrayOf(2)) }
+        val playlist = File(folder, "Game (France).m3u").apply { writeText("Disc 1.chd\nDisc 2.chd\n") }
+        sigil(disc1, "SLES-00892", fromBinary = true)
+        sigil(disc2, "SLES-10892", fromBinary = true)
+
+        assertEquals(setOf("SLES-00892", "SLES-10892"), resolver.serialsFor(otherFile(playlist.absolutePath), "duckstation"))
     }
 
     private fun disc(number: Int, file: File?) = GameDiscEntity(

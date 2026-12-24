@@ -26,6 +26,8 @@ import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.sync.LiveStateSlot
 import com.nendo.argosy.data.sync.SaveStatePayload
 import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.emulator.liveStateDir
 import com.nendo.argosy.data.sync.targetsRomOf
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMApi
@@ -127,14 +129,15 @@ class StateCacheManager @Inject constructor(
     }
 
     suspend fun discoverStatesForGame(
-        gameId: Long,
+        version: VersionFile,
         emulatorId: String,
-        romPath: String,
-        platformId: String,
         serials: Set<String>,
         emulatorPackage: String? = null,
         coreName: String? = null
     ): List<DiscoveredState> = withContext(Dispatchers.IO) {
+        val gameId = version.game.id
+        val platformId = version.game.platformSlug
+        val romPath = version.romPath ?: return@withContext emptyList()
         Log.d(TAG, "discoverStatesForGame: gameId=$gameId, emulatorId=$emulatorId, platformId=$platformId")
         Log.d(TAG, "romPath=$romPath")
 
@@ -146,7 +149,7 @@ class StateCacheManager @Inject constructor(
 
         val romFile = File(romPath)
         val romBaseNames = if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
-            com.nendo.argosy.data.emulator.ArchiveRomNaming.candidateBaseNames(romFile, platformId, isMultiDisc(gameId))
+            com.nendo.argosy.data.emulator.ArchiveRomNaming.candidateBaseNames(romFile, platformId, version.game.isMultiDisc)
         } else {
             listOf(romFile.nameWithoutExtension)
         }
@@ -165,7 +168,7 @@ class StateCacheManager @Inject constructor(
                 )
                 retroArchPathResolver.resolveStateDirectories(req)
             }
-            emulatorId == EmulatorRegistry.BUILTIN_ID -> listOf(libretroStatePathResolver.liveStateBaseDir(gameId).absolutePath)
+            emulatorId == EmulatorRegistry.BUILTIN_ID -> listOf(libretroStatePathResolver.liveStateDir(version).absolutePath)
             userStateOverride != null -> listOf(userStateOverride)
             else -> StatePathRegistry.resolvePath(config, platformId, emulatorPackage, emulatorId)
         }
@@ -714,53 +717,42 @@ class StateCacheManager @Inject constructor(
     }
 
     /**
-     * Where a cached state for [slotNumber] goes live, or null when no location or no name can be
-     * proven to belong to the game. [cachedFileName] is the name the state was cached under.
+     * Where [cache] goes live for [version] under the emulator that made it, or null when no
+     * location or no name can be proven to belong to it.
      */
     suspend fun buildStateTargetPath(
+        version: VersionFile,
         config: StatePathConfig,
-        platformId: String,
         key: StateNameKey,
-        slotNumber: Int,
-        cachedFileName: String?,
-        emulatorId: String? = null,
-        coreName: String? = null,
-        romPath: String? = null,
-        gameId: Long? = null,
-        cachedFile: File? = null,
-        emulatorPackage: String? = null,
+        cache: StateCacheEntity,
+        emulatorId: String,
+        coreName: String?,
+        emulatorPackage: String?
     ): String? {
-        if (emulatorId == EmulatorRegistry.BUILTIN_ID && gameId != null) {
-            val baseDir = libretroStatePathResolver.liveStateBaseDir(gameId)
-            return libretroStatePathResolver.liveStateFile(baseDir, key.romBaseName, slotNumber).absolutePath
+        if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
+            val baseDir = libretroStatePathResolver.liveStateDir(version)
+            return libretroStatePathResolver.liveStateFile(baseDir, key.romBaseName, cache.slotNumber).absolutePath
         }
-        val placedKey = if (cachedFile != null) {
-            withContext(Dispatchers.IO) {
-                provenStateKey(config.slotPattern, key, cachedFile)
-            }
-        } else {
-            key
-        }
+        val cachedFile = File(cache.cachePath)
+        val placedKey = withContext(Dispatchers.IO) { provenStateKey(config.slotPattern, key, cachedFile) }
         if (placedKey == null) {
-            Log.w(TAG, "State ${cachedFile?.name} carries no serial of this game in its header; not placed")
+            Log.w(TAG, "State ${cachedFile.name} carries no serial of this game in its header; not placed")
             return null
         }
-        val fileName = config.slotPattern.targetFileName(placedKey, slotNumber, cachedFileName)
+        val fileName = config.slotPattern.targetFileName(placedKey, cache.slotNumber, cachedFile.name)
         if (fileName == null) {
-            Log.w(TAG, "No state name belongs to this game for slot $slotNumber (cached as $cachedFileName)")
+            Log.w(TAG, "No state name belongs to this game for slot ${cache.slotNumber} (cached as ${cachedFile.name})")
             return null
         }
-        val paths = if (emulatorId != null &&
-            com.nendo.argosy.data.emulator.RetroArchPathResolver.isRetroArch(emulatorId)
-        ) {
+        val paths = if (com.nendo.argosy.data.emulator.RetroArchPathResolver.isRetroArch(emulatorId)) {
             val req = com.nendo.argosy.data.emulator.RetroArchPathResolver.Request(
                 emulatorId = emulatorId,
                 coreName = coreName,
-                romPath = romPath,
+                romPath = version.romPath,
             )
             retroArchPathResolver.resolveStateDirectories(req)
         } else {
-            StatePathRegistry.resolvePath(config, platformId, emulatorPackage, emulatorId)
+            StatePathRegistry.resolvePath(config, version.game.platformSlug, emulatorPackage, emulatorId)
         }
         val baseDir = paths.firstOrNull { File(it).exists() } ?: paths.firstOrNull() ?: return null
         return "$baseDir/$fileName"
@@ -834,33 +826,31 @@ class StateCacheManager @Inject constructor(
             .associateBy { it.slotNumber }.values.toList()
 
     suspend fun deleteAutoResumeStatesFromDisk(
+        version: VersionFile,
         emulatorId: String,
-        romPath: String,
-        platformSlug: String,
         emulatorPackage: String?,
         coreId: String?,
-        serials: Set<String>,
-        gameId: Long? = null,
+        serials: Set<String>
     ): Boolean = withContext(Dispatchers.IO) {
-        val files = autoResumeStateFiles(emulatorId, romPath, platformSlug, coreId, serials, gameId, emulatorPackage)
+        val romPath = version.romPath ?: return@withContext false
+        val files = autoResumeStateFiles(version, romPath, emulatorId, coreId, serials, emulatorPackage)
             ?: return@withContext false
         deleteLiveStates(files, romPath, emulatorId)
     }
 
     /**
-     * Deletes the auto-resume states of [romPath] last written before [cutoff], leaving any
+     * Deletes the auto-resume states of [version] last written before [cutoff], leaving any
      * written at or after it. True when one was deleted.
      */
     suspend fun deleteAutoResumeStatesOlderThan(
+        version: VersionFile,
         emulatorId: String,
-        romPath: String,
-        platformSlug: String,
         coreId: String?,
         serials: Set<String>,
-        gameId: Long?,
-        cutoff: java.time.Instant,
+        cutoff: java.time.Instant
     ): Boolean = withContext(Dispatchers.IO) {
-        val files = autoResumeStateFiles(emulatorId, romPath, platformSlug, coreId, serials, gameId)
+        val romPath = version.romPath ?: return@withContext false
+        val files = autoResumeStateFiles(version, romPath, emulatorId, coreId, serials, emulatorPackage = null)
             ?: return@withContext false
         deleteLiveStates(files.filter { it.lastModified() < cutoff.toEpochMilli() }, romPath, emulatorId)
     }
@@ -913,14 +903,14 @@ class StateCacheManager @Inject constructor(
     }
 
     private suspend fun autoResumeStateFiles(
-        emulatorId: String,
+        version: VersionFile,
         romPath: String,
-        platformSlug: String,
+        emulatorId: String,
         coreId: String?,
         serials: Set<String>,
-        gameId: Long?,
-        emulatorPackage: String? = null,
+        emulatorPackage: String?
     ): List<File>? {
+        val platformSlug = version.game.platformSlug
         val config = StatePathRegistry.getConfig(emulatorId)
         if (config == null) {
             Log.d(TAG, "autoResumeStateFiles: No state config for emulator: $emulatorId")
@@ -930,7 +920,7 @@ class StateCacheManager @Inject constructor(
         val romFile = File(romPath)
         val romBaseNames = if (emulatorId == EmulatorRegistry.BUILTIN_ID) {
             com.nendo.argosy.data.emulator.ArchiveRomNaming.candidateBaseNames(
-                romFile, platformSlug, gameId != null && isMultiDisc(gameId)
+                romFile, platformSlug, version.game.isMultiDisc
             )
         } else {
             listOf(romFile.nameWithoutExtension)
@@ -950,8 +940,8 @@ class StateCacheManager @Inject constructor(
                 retroArchPathResolver.resolveStateDirectories(req)
             }
             userStateOverride != null -> listOf(userStateOverride)
-            emulatorId == EmulatorRegistry.BUILTIN_ID && gameId != null ->
-                listOf(libretroStatePathResolver.liveStateBaseDir(gameId).absolutePath)
+            emulatorId == EmulatorRegistry.BUILTIN_ID ->
+                listOf(libretroStatePathResolver.liveStateDir(version).absolutePath)
             else -> StatePathRegistry.resolvePath(config, platformSlug, emulatorPackage, emulatorId)
         }
 
@@ -1453,8 +1443,6 @@ class StateCacheManager @Inject constructor(
     }
 
     private suspend fun isServerBacked(gameId: Long): Boolean = gameDao.isServerBacked(gameId)
-
-    suspend fun isMultiDisc(gameId: Long): Boolean = gameDao.getById(gameId)?.isMultiDisc == true
 
     private suspend fun historyOwner(gameId: Long): Long? =
         if (isServerBacked(gameId)) syncPreferencesRepository.getRommUserId() else null

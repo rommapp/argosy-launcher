@@ -77,7 +77,7 @@ class RestoreCachedSaveServerCachingTest {
 
         coEvery { gameDao.getById(gameId) } returns game
         coEvery {
-            saveSyncRepository.discoverSavePath(any(), any(), any(), any(), any(), any(), any(), any())
+            saveSyncRepository.discoverSavePath(any(), any(), any(), any())
         } returns targetPath
         coEvery { saveSyncRepository.clearSavesBeforeRestore(any(), any(), any(), any(), any(), any()) } returns true
         coEvery { saveSyncRepository.downloadToCache(serverSaveId, gameId, null) } returns downloadedCacheId

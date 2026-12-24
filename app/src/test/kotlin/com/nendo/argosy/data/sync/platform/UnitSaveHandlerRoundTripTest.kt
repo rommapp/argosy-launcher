@@ -42,7 +42,7 @@ class UnitSaveHandlerRoundTripTest {
         every { context.cacheDir } returns File(tempDir, "cache").apply { mkdirs() }
         val fal = realFsFal()
         archiver = SaveArchiver(mockk<AndroidDataAccessor>(relaxed = true), fal)
-        handler = UnitSaveHandler(context, fal, archiver, resolver, gameDao, retroArchHandler, defaultHandler)
+        handler = UnitSaveHandler(context, fal, archiver, resolver, com.nendo.argosy.data.sync.fixtures.mainVersionFiles(gameDao), retroArchHandler, defaultHandler)
     }
 
     @After
@@ -150,7 +150,7 @@ class UnitSaveHandlerRoundTripTest {
         romPath = "/roms/$rom",
         saveId = null,
         emulatorPackage = "com.retroarch",
-        gameId = 1L,
+        version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L),
         gameTitle = "Test",
         platformSlug = platform,
         emulatorId = "retroarch",

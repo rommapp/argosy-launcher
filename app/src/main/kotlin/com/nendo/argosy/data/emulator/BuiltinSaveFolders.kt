@@ -123,7 +123,9 @@ class BuiltinSaveFolders @Inject constructor(
     }
 
     private suspend fun settleNamed(platform: PlatformEntity, entry: File, target: File, names: Map<String, Set<Long>>) {
-        val named = platformsNaming(entry, names)
+        val named = platformsNaming(entry, names).ifEmpty {
+            if (entry.isFile) gameDao.getPlatformsWithRomNamed(entry.nameWithoutExtension).toSet() else emptySet()
+        }
         val recorded = saveOwnershipDao.getLatestByPath(entry.absolutePath)?.gameId?.let { gameDao.getById(it)?.platformId }
         val owners = if (recorded != null && (named.isEmpty() || recorded in named)) setOf(recorded) else named
         when {

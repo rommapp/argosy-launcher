@@ -405,6 +405,9 @@ interface GameDao {
     @Query("SELECT id, platformId, platformSlug, source, fileOrigin, localPath FROM games WHERE localPath IS NOT NULL")
     suspend fun getGamesWithLocalPathInfo(): List<GameLocalPathInfo>
 
+    @Query("SELECT DISTINCT platformId FROM games WHERE rommFileName = :stem OR SUBSTR(rommFileName, 1, LENGTH(:stem) + 1) = :stem || '.'")
+    suspend fun getPlatformsWithRomNamed(stem: String): List<Long>
+
     @Query("SELECT id FROM games WHERE localPath IS NOT NULL AND fileOrigin = 'ROMM_DOWNLOAD' AND source != 'LOCAL_ONLY' ORDER BY id")
     suspend fun getRommDownloadedGameIds(): List<Long>
 

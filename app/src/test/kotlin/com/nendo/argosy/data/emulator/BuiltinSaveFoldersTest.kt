@@ -52,6 +52,7 @@ class BuiltinSaveFoldersTest {
         coEvery { ownershipDao.getLatestByPath(any()) } returns null
         coEvery { gameFileDao.getById(any()) } returns null
         coEvery { gameDao.getById(any()) } returns null
+        coEvery { gameDao.getPlatformsWithRomNamed(any()) } returns emptyList()
         library("gb" to "Tetris.gb", "nes" to "Tetris.nes", "gb" to "Zelda.gb", "nes" to "Zelda II.nes", "psp-minis" to "Lumines.iso", "gc" to "Melee.iso", "wii" to "Sports.wbfs", "dreamcast" to "Sonic.gdi", "snes" to "Mario.sfc")
         folders = BuiltinSaveFolders(context, platformDao, gameDao, gameFileDao, ownershipDao, rows)
     }
@@ -89,6 +90,16 @@ class BuiltinSaveFoldersTest {
         assertFalse(File(folder("gb"), "Tetris.srm").exists())
         assertEquals("nes wrote this", File(folder("nes"), "Tetris.srm").readText())
         assertFalse(shared.exists())
+    }
+
+    @Test
+    fun `a save of a game that isn't downloaded goes to the platform RomM lists it under`() = runTest {
+        val save = save("Final Fantasy VII (USA).srm", "ff7")
+        coEvery { gameDao.getPlatformsWithRomNamed("Final Fantasy VII (USA)") } returns listOf(platforms.first { it.slug == "snes" }.id)
+
+        assertFalse(File(folder("gb"), save.name).exists())
+        assertEquals("ff7", File(folder("snes"), save.name).readText())
+        assertFalse(save.exists())
     }
 
     @Test

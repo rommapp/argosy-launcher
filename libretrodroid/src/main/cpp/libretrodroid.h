@@ -122,6 +122,7 @@ public:
     void loadGameFromVirtualFiles(std::vector<VFSFile> virtualFiles);
 
     void onKeyEvent(unsigned int port, int action, int keyCode);
+    void onButtonPosition(unsigned int port, int keyCode, float position);
     void onMotionEvent(unsigned int port, unsigned int source, float xAxis, float yAxis);
     void onTouchEvent(float xAxis, float yAxis);
     void setInputPortState(unsigned int port, uint32_t bitmask);

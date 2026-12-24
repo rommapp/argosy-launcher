@@ -479,6 +479,16 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_onKeyEvent
     LibretroDroid::getInstance().onKeyEvent(port, action, keyCode);
 }
 
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_onButtonPosition(
+    JNIEnv* env,
+    jclass obj,
+    jint port,
+    jint keyCode,
+    jfloat position
+) {
+    LibretroDroid::getInstance().onButtonPosition(port, keyCode, position);
+}
+
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_create(
     JNIEnv* env,
     jclass obj,

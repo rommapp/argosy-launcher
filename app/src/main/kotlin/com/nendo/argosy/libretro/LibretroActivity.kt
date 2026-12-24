@@ -339,6 +339,11 @@ open class LibretroActivity : ComponentActivity() {
     private var resumeOverlayOpen by mutableStateOf(false)
     private lateinit var hotkeyDispatcher: LibretroHotkeyDispatcher
     private lateinit var motionProcessor: MotionEventProcessor
+    private val triggerPositions by lazy {
+        TriggerPositions(inputMapper, portResolver::getPort, ::triggerHold) { keyCode, position, port ->
+            retroView.sendButtonPosition(keyCode, position, port)
+        }
+    }
     private var vibrator: Vibrator? = null
     private var rewindSetupJob: Job? = null
     private var rollingSaveJob: Job? = null
@@ -556,6 +561,7 @@ open class LibretroActivity : ComponentActivity() {
         scope = lifecycleScope,
         comboInFlight = { keyCode -> hotkeyDispatcher.isComboInFlight(keyCode) },
         forwardDown = { keyCode, down ->
+            triggerPositions.refresh()
             if (!shouldFilterShoulderButton(keyCode, down.device) && retroView.onKeyDown(keyCode, down)) {
                 coreHeldKeys[keyCode] = down
             }
@@ -4204,7 +4210,9 @@ open class LibretroActivity : ComponentActivity() {
             return super.onGenericMotionEvent(event)
         }
 
-        if (motionProcessor.processGamepadMotion(event)) return true
+        val sticksHandled = motionProcessor.processGamepadMotion(event)
+        triggerPositions.onMotion(event)
+        if (sticksHandled) return true
 
         return retroView.onGenericMotionEvent(event) || super.onGenericMotionEvent(event)
     }
@@ -4886,12 +4894,19 @@ open class LibretroActivity : ComponentActivity() {
         if (::hotkeyDispatcher.isInitialized) hotkeyDispatcher.releaseHeldInput()
         keyPressGate.clear()
         deferredCoreKeys.clear()
-        if (coreHeldKeys.isEmpty()) return
         val held = coreHeldKeys.toMap()
         coreHeldKeys.clear()
         held.forEach { (keyCode, down) ->
             retroView.onKeyUp(keyCode, KeyEvent.changeAction(down, KeyEvent.ACTION_UP))
         }
+        triggerPositions.releaseAll()
+    }
+
+    private fun triggerHold(device: InputDevice, triggerKeyCode: Int): TriggerPositions.Hold = when {
+        keyPressGate.isHeldByHotkey(triggerKeyCode) -> TriggerPositions.Hold.UNTIL_RELEASED
+        shouldFilterShoulderButton(triggerKeyCode, device) -> TriggerPositions.Hold.UNTIL_RELEASED
+        deferredCoreKeys.isHolding(triggerKeyCode) -> TriggerPositions.Hold.WHILE_WAITING
+        else -> TriggerPositions.Hold.NONE
     }
 
     /**

@@ -385,6 +385,14 @@ class GLRetroView(
         LibretroDroid.onMotionEvent(port, source, xAxis, yAxis)
     }
 
+    /**
+     * Sets how far the button on [keyCode] is pressed, from 0 to 1. A core reads it only when it asks
+     * for a button's position, and a pressed button at 0 reads as fully pressed.
+     */
+    fun sendButtonPosition(keyCode: Int, position: Float, port: Int = 0) {
+        LibretroDroid.onButtonPosition(port, keyCode, position)
+    }
+
     override fun onTouchEvent(event: MotionEvent?): Boolean {
         val position = when (event?.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {

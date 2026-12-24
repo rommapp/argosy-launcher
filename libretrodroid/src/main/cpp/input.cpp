@@ -18,6 +18,7 @@
 #include "input.h"
 #include "log.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <android/input.h>
@@ -66,7 +67,7 @@ int16_t Input::getInputState(unsigned port, unsigned device, unsigned index, uns
                             return 0;
                     }
                 case RETRO_DEVICE_INDEX_ANALOG_BUTTON:
-                    return getButtonState(port, id) ? MAX_RANGE_MOTION : 0;
+                    return getButtonPosition(port, id);
                 default:
                     return 0;
             }
@@ -161,11 +162,28 @@ void Input::onKeyEvent(unsigned int port, int action, int keyCode) {
     }
 }
 
+void Input::onButtonPosition(unsigned int port, int keyCode, float position) {
+    if (port >= 4) return;
+    int id = convertAndroidToLibretroKey(keyCode);
+
+    std::lock_guard<std::mutex> lock(inputMutex);
+    auto& pad = pads[port];
+    if (netplayActive || id < 0 || id >= (int) pad.buttonPositions.size()) return;
+
+    bool letGo = position <= 0.0f;
+    pad.pendingPositionReleases[id] = letGo && pad.pressedKeys.count(id) > 0;
+    if (!pad.pendingPositionReleases[id]) {
+        pad.buttonPositions[id] = letGo ? 0.0f : std::min(position, 1.0f);
+    }
+}
+
 void Input::setNetplayActive(bool active) {
     std::lock_guard<std::mutex> lock(inputMutex);
     netplayActive = active;
     if (active) {
         for (unsigned p = 0; p < 4; p++) {
+            pads[p].buttonPositions.fill(0.0f);
+            pads[p].pendingPositionReleases.fill(false);
             captured[p].pressedKeys = pads[p].pressedKeys;
             captured[p].pendingReleases.clear();
         }
@@ -230,6 +248,11 @@ void Input::flushPendingReleases() {
         }
         pads[p].pendingReleases.clear();
 
+        for (size_t id = 0; id < pads[p].buttonPositions.size(); id++) {
+            if (pads[p].pendingPositionReleases[id]) pads[p].buttonPositions[id] = 0.0f;
+        }
+        pads[p].pendingPositionReleases.fill(false);
+
         if (pads[p].dpadReleasePending) {
             pads[p].dpadXAxis = pads[p].pendingDpadX;
             pads[p].dpadYAxis = pads[p].pendingDpadY;
@@ -267,6 +290,14 @@ bool Input::getButtonState(unsigned port, unsigned id) const {
         default:
             return anyPressed(port, id);
     }
+}
+
+int16_t Input::getButtonPosition(unsigned port, unsigned id) const {
+    const auto& positions = pads[port].buttonPositions;
+    if (id < positions.size() && positions[id] > 0.0f) {
+        return (int16_t) std::max(1.0f, positions[id] * MAX_RANGE_MOTION);
+    }
+    return getButtonState(port, id) ? MAX_RANGE_MOTION : 0;
 }
 
 void Input::onMotionEvent(int port, int motionSource, float xAxis, float yAxis) {

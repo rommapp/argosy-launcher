@@ -38,6 +38,8 @@ private:
         bool dpadReleasePending = false;
         int pendingDpadX = 0;
         int pendingDpadY = 0;
+        std::array<float, 16> buttonPositions {};
+        std::array<bool, 16> pendingPositionReleases {};
         float joypadLeftXAxis = 0;
         float joypadLeftYAxis = 0;
         float joypadRightXAxis = 0;
@@ -63,6 +65,7 @@ public:
     void flushPendingReleases();
 
     void onKeyEvent(unsigned int port, int action, int keyCode);
+    void onButtonPosition(unsigned int port, int keyCode, float position);
     void onMotionEvent(int port, int motionSource, float xAxis, float yAxis);
 
     void setInputPortState(unsigned int port, uint32_t bitmask);
@@ -73,6 +76,7 @@ private:
     const int UNKNOWN_KEY = -1;
 
     bool getButtonState(unsigned port, unsigned id) const;
+    int16_t getButtonPosition(unsigned port, unsigned id) const;
     template<typename ...T>
     bool anyPressed(unsigned int port, unsigned int id, T&... args) const;
     bool anyPressed(unsigned int port, unsigned int id) const;

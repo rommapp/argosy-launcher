@@ -105,6 +105,15 @@ class ControllerInputMapper : KeyMapper {
     }
 
     /**
+     * The keycode a game receives from the trigger on [axis], or [KeyEvent.KEYCODE_UNKNOWN] when the
+     * player left it unbound. [triggerKeyCode] is the button that trigger presses.
+     */
+    fun keyForTriggerAxis(device: InputDevice, axis: Int, triggerKeyCode: Int): Int =
+        mappingFor(device)?.get(InputSource.AnalogDirection(axis, positive = true))
+            ?.let(::retroButtonToAndroidKeyCode)
+            ?: mapKey(device, triggerKeyCode)
+
+    /**
      * The retro button this device's resolved mapping sends [keyCode] to, or null when no mapping
      * was resolved or the key is unbound within it.
      */

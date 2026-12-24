@@ -463,6 +463,12 @@ void LibretroDroid::onKeyEvent(unsigned int port, int action, int keyCode) {
     }
 }
 
+void LibretroDroid::onButtonPosition(unsigned int port, int keyCode, float position) {
+    if (input) {
+        input->onButtonPosition(port, keyCode, position);
+    }
+}
+
 void LibretroDroid::setInputPortState(unsigned int port, uint32_t bitmask) {
     if (input) {
         input->setInputPortState(port, bitmask);

@@ -76,6 +76,8 @@ class KeyPressGate {
     fun isWithheld(deviceId: Int, keyCode: Int): Boolean =
         presses[deviceId to keyCode]?.withheld == true
 
+    fun isHeldByHotkey(keyCode: Int): Boolean = keyCode in hotkeyOwners
+
     /**
      * Whether an analog-mapped axis edge may reach the core. A trigger axis crossing into its press
      * while a hotkey holds that trigger's keycode is refused, and so is its matching release.

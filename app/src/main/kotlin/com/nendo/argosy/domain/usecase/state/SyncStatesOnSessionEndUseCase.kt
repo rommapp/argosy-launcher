@@ -184,7 +184,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
                 continue
             }
             if (skipKnownContent && isAsRecorded && record?.contentHash != null) continue
-            val stateCore = record?.coreId?.takeIf { skipKnownContent && isAsRecorded && it != emulatorId } ?: coreId
+            val stateCore = record?.coreId?.takeIf { isAsRecorded && it != emulatorId } ?: coreId
 
             val existingCache = stateCacheManager.getStateBySlot(
                 gameId = gameId,

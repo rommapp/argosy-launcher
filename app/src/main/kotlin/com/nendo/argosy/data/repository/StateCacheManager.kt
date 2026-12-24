@@ -885,6 +885,16 @@ class StateCacheManager @Inject constructor(
      * store, where it stays for [DISPLACED_RETENTION_DAYS] days. False when nothing was moved.
      */
     fun displaceLiveState(file: File, emulatorId: String): Boolean {
+        if (!copyLiveStateAside(file, emulatorId)) return false
+        StatePathRegistry.screenshotFileFor(emulatorId, file).delete()
+        return file.delete()
+    }
+
+    /**
+     * Copies a live state and its screenshot into the displaced-state store and leaves them in
+     * place. False when there was nothing to copy or the copy failed.
+     */
+    fun copyLiveStateAside(file: File, emulatorId: String): Boolean {
         if (!file.exists()) return false
         val displacedDir = File(cacheBaseDir, "$DISPLACED_DIR/${System.currentTimeMillis()}")
         return try {
@@ -892,13 +902,11 @@ class StateCacheManager @Inject constructor(
             val screenshot = StatePathRegistry.screenshotFileFor(emulatorId, file)
             file.copyTo(File(displacedDir, file.name), overwrite = true)
             if (screenshot.exists()) screenshot.copyTo(File(displacedDir, screenshot.name), overwrite = true)
-            file.delete()
-            screenshot.delete()
-            Log.d(TAG, "Displaced live state ${file.absolutePath} to ${displacedDir.absolutePath}")
+            Log.d(TAG, "Copied live state ${file.absolutePath} aside to ${displacedDir.absolutePath}")
             pruneDisplacedStates()
             true
         } catch (e: Exception) {
-            Log.w(TAG, "Could not displace ${file.absolutePath}, leaving it in place", e)
+            Log.w(TAG, "Could not copy ${file.absolutePath} aside, leaving it in place", e)
             false
         }
     }

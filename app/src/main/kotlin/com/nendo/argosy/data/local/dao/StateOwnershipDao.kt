@@ -28,6 +28,12 @@ interface StateOwnershipDao {
     @Query("SELECT * FROM state_ownership WHERE needsSync = 1")
     fun observeNeedingSync(): Flow<List<StateOwnershipEntity>>
 
+    @Query("SELECT DISTINCT gameId FROM state_ownership WHERE emulatorId = :emulatorId AND coreId = emulatorId AND gameId IS NOT NULL")
+    suspend fun getGameIdsWithoutCore(emulatorId: String): List<Long>
+
+    @Query("UPDATE state_ownership SET coreId = :coreId WHERE gameId = :gameId AND emulatorId = :emulatorId AND coreId = emulatorId")
+    suspend fun nameCore(gameId: Long, emulatorId: String, coreId: String)
+
     @Upsert
     suspend fun upsert(entity: StateOwnershipEntity)
 

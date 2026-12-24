@@ -54,9 +54,9 @@ interface StateCacheDao {
         SELECT * FROM state_cache
         WHERE gameId = :gameId AND emulatorId = :emulatorId AND slotNumber = :slotNumber
         AND $SAME_CHANNEL_SQL
-        AND $LOADS_IN_CORE_SQL
+        AND coreId IS :coreId
         AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-        ORDER BY (ownerUserId IS NULL) ASC, (coreId IS :coreId) DESC, (channelName IS :channelName) DESC, id DESC
+        ORDER BY (ownerUserId IS NULL) ASC, (channelName IS :channelName) DESC, id DESC
         LIMIT 1
     """)
     suspend fun getBySlotAndCore(
@@ -282,6 +282,12 @@ interface StateCacheDao {
 
     @Query("UPDATE state_cache SET ownerUserId = :ownerUserId WHERE ownerUserId IS NULL AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
     suspend fun adoptUnowned(ownerUserId: Long)
+
+    @Query("SELECT DISTINCT gameId FROM state_cache WHERE emulatorId = :emulatorId AND coreId = emulatorId")
+    suspend fun getGameIdsWithoutCore(emulatorId: String): List<Long>
+
+    @Query("UPDATE OR IGNORE state_cache SET coreId = :coreId WHERE gameId = :gameId AND emulatorId = :emulatorId AND coreId = emulatorId")
+    suspend fun nameCore(gameId: Long, emulatorId: String, coreId: String)
 
     @Query("SELECT * FROM state_cache WHERE channelName IS NOT NULL")
     suspend fun getRowsWithChannel(): List<StateCacheEntity>

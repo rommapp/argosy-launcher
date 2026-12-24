@@ -40,6 +40,9 @@ class SnapshotSyncRouter @Inject constructor(
     suspend fun placesStates(gameId: Long, emulatorId: String?): Boolean =
         emulatorId == EmulatorRegistry.BUILTIN_ID && engine.isEligible(gameId)
 
+    suspend fun swapStatesToRunningCore(gameId: Long, emulatorId: String, channelName: String?) =
+        engine.swapStatesToRunningCore(gameId, emulatorId, channelName)
+
     /**
      * The channel a play session's saves belong to. Older servers keep hardcore saves outside any
      * channel; on a snapshot server hardcore is a property of the snapshot, so the channel stays.

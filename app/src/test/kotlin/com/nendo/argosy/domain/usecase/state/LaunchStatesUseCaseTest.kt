@@ -37,7 +37,7 @@ class LaunchStatesUseCaseTest {
 
         useCase.place(states)
 
-        assertEquals(LaunchStates(GAME, PACKAGE, "bsnes", "speedrun"), states)
+        assertEquals(LaunchStates(GAME, EmulatorRegistry.BUILTIN_ID, PACKAGE, "bsnes", "speedrun", fromSnapshot = false), states)
         coVerify { restore(GAME, "speedrun", PACKAGE, "bsnes", false, true) }
     }
 
@@ -52,12 +52,17 @@ class LaunchStatesUseCaseTest {
     }
 
     @Test
-    fun `a game whose states come from its snapshot is left to it, once its live states are cached`() = runTest {
+    fun `a game whose states come from its snapshot downloads none and only swaps cores`() = runTest {
         coEvery { router.placesStates(GAME, any()) } returns true
+        coEvery { router.swapStatesToRunningCore(any(), any(), any()) } returns Unit
 
-        assertNull(useCase.prepare(GAME, null))
+        val states = useCase.prepare(GAME, null)!!
+        useCase.download(states)
+        useCase.place(states)
 
         coVerify(exactly = 1) { syncStates.adoptOffSessionStates(GAME, PACKAGE, queueUploads = false) }
+        coVerify(exactly = 1) { router.swapStatesToRunningCore(GAME, EmulatorRegistry.BUILTIN_ID, "speedrun") }
+        coVerify(exactly = 0) { restore(any(), any(), any(), any(), any(), any()) }
     }
 
     @Test

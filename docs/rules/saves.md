@@ -58,6 +58,9 @@ accept it and check it before the release.
     the save code. One link is on purpose: when a game resumes by itself, a state that doesn't match the save on the
     device is skipped, and the game starts from the save.
 18. Find a state's core with `CoreVersionExtractor.getCoreIdForEmulator`. With no core, don't write.
+    Every launch clears the game's states and puts in the ones its channel or snapshot holds for that
+    core. Never compare core versions. Clear only files `LiveStateOwners` says are this game's, and
+    keep a copy of each one first.
 19. Only the built-in player's state sync is officially supported. There's code for other emulators, but
     it hasn't been fully tested, so don't promise it to players yet.
 

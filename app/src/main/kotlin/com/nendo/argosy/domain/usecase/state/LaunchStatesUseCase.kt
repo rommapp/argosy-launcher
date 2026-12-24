@@ -11,11 +11,17 @@ import javax.inject.Inject
 
 private const val TAG = "LaunchStates"
 
+/**
+ * [fromSnapshot] marks a game whose states the snapshot sync places, all but those of a core that
+ * was just switched to.
+ */
 data class LaunchStates(
     val gameId: Long,
+    val emulatorId: String,
     val emulatorPackage: String,
     val coreId: String?,
-    val channelName: String?
+    val channelName: String?,
+    val fromSnapshot: Boolean
 )
 
 /**
@@ -31,35 +37,50 @@ class LaunchStatesUseCase @Inject constructor(
     private val snapshotRouter: dagger.Lazy<SnapshotSyncRouter>
 ) {
     /**
-     * Caches the live states that aren't cached yet. Null when the live states have to stay as they
-     * are: caching them failed, or they come from the game's snapshot.
+     * Caches the live states that aren't cached yet. Null when that failed or the game has none,
+     * and the live states stay as they are.
      */
     suspend fun prepare(gameId: Long, channelName: String?): LaunchStates? = runCatchingCancellable {
         val context = contextResolver.resolve(gameId)
+        val emulatorId = context.emulatorId ?: return@runCatchingCancellable null
         val emulatorPackage = context.emulatorPackage.takeIf { context.movesStates } ?: return@runCatchingCancellable null
         val kept = syncStates.adoptOffSessionStates(gameId, emulatorPackage, queueUploads = false)
         val isSafe = kept is StateSyncResult.Cached || kept is StateSyncResult.NoStatesFound
-        if (!isSafe || snapshotRouter.get().placesStates(gameId, context.emulatorId)) return@runCatchingCancellable null
-        LaunchStates(gameId, emulatorPackage, context.coreId, channelName ?: activeSaveRepository.getActiveChannel(gameId))
+        if (!isSafe) return@runCatchingCancellable null
+        LaunchStates(
+            gameId = gameId,
+            emulatorId = emulatorId,
+            emulatorPackage = emulatorPackage,
+            coreId = context.coreId,
+            channelName = channelName ?: activeSaveRepository.getActiveChannel(gameId),
+            fromSnapshot = snapshotRouter.get().placesStates(gameId, emulatorId)
+        )
     }.onFailure {
         Logger.error(TAG, "Could not cache the live states of gameId=$gameId, they stay as they are", it)
     }.getOrNull()
 
     suspend fun download(states: LaunchStates) {
+        if (states.fromSnapshot) return
         runCatchingCancellable { downloadStates(states.gameId, states.emulatorPackage, states.channelName) }
             .onFailure { Logger.error(TAG, "Pre-launch state sync failed for gameId=${states.gameId}", it) }
     }
 
     suspend fun place(states: LaunchStates) {
-        val placed = withContext(NonCancellable) {
-            restoreCachedStates(
-                gameId = states.gameId,
-                channelName = states.channelName,
-                emulatorPackage = states.emulatorPackage,
-                coreId = states.coreId,
-                keepsRemovedAutoState = true
-            )
+        withContext(NonCancellable) {
+            runCatching {
+                if (states.fromSnapshot) {
+                    snapshotRouter.get().swapStatesToRunningCore(states.gameId, states.emulatorId, states.channelName)
+                } else {
+                    val placed = restoreCachedStates(
+                        gameId = states.gameId,
+                        channelName = states.channelName,
+                        emulatorPackage = states.emulatorPackage,
+                        coreId = states.coreId,
+                        keepsRemovedAutoState = true
+                    )
+                    Logger.info(TAG, "[SaveSync] PRE_LAUNCH gameId=${states.gameId} channel=${states.channelName} core=${states.coreId} | states placed: $placed")
+                }
+            }.onFailure { Logger.error(TAG, "Could not place the states of gameId=${states.gameId}", it) }
         }
-        Logger.info(TAG, "[SaveSync] PRE_LAUNCH gameId=${states.gameId} channel=${states.channelName} core=${states.coreId} | states placed: $placed")
     }
 }

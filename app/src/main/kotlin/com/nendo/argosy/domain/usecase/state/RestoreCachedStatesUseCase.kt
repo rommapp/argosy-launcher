@@ -5,22 +5,20 @@ import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.emulator.CoreVersionExtractor
 import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
-import com.nendo.argosy.data.emulator.LibretroStatePathResolver
-import com.nendo.argosy.data.emulator.RetroArchPathResolver
+import com.nendo.argosy.data.emulator.LiveStateFolders
 import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathConfig
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
 import com.nendo.argosy.data.emulator.StateSlotPattern
 import com.nendo.argosy.data.emulator.provenStateKey
-import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
-import com.nendo.argosy.data.local.entity.othersNamed
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.libretro.LibretroStateFormat
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import java.io.File
@@ -55,12 +53,11 @@ sealed class RestoreCachedStatesFailureReason {
 class RestoreCachedStatesUseCase @Inject constructor(
     private val stateCacheManager: StateCacheManager,
     private val gameDao: GameDao,
-    private val emulatorSaveConfigDao: EmulatorSaveConfigDao,
     private val emulatorDetector: EmulatorDetector,
     private val coreVersionExtractor: CoreVersionExtractor,
-    private val retroArchPathResolver: RetroArchPathResolver,
-    private val libretroStatePathResolver: LibretroStatePathResolver,
+    private val liveStateFolders: LiveStateFolders,
     private val stateOwnershipTracker: StateOwnershipTracker,
+    private val liveStateOwners: LiveStateOwners,
     private val stateSerialResolver: StateSerialResolver,
     private val fileAccessLayer: FileAccessLayer,
 ) {
@@ -110,7 +107,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
         val serials = stateSerialResolver.serialsFor(gameId, emulatorId)
         stateCacheManager.detachForeignSerialStates(gameId, serials)
 
-        val targetDir = stateDirectory(game, romPath, emulatorId, emulatorPackage, config, core)
+        val targetDir = liveStateFolders.folderFor(game, config, emulatorId, emulatorPackage, core)
         if (targetDir == null) {
             return RestoreCachedStatesResult.Error(RestoreCachedStatesFailureReason.StateDirectoryUnresolved)
         }
@@ -142,29 +139,6 @@ class RestoreCachedStatesUseCase @Inject constructor(
     )
 
     private class Placement(val state: StateCacheEntity, val cacheFile: File, val target: File)
-
-    private suspend fun stateDirectory(
-        game: GameEntity,
-        romPath: String,
-        emulatorId: String,
-        emulatorPackage: String,
-        config: StatePathConfig,
-        core: String
-    ): File? {
-        val userStateOverride = emulatorSaveConfigDao.getByEmulator(emulatorId)
-            ?.takeIf { it.isUserStateOverride }
-            ?.statePathPattern
-        val paths = when {
-            RetroArchPathResolver.isRetroArch(emulatorId) -> retroArchPathResolver.resolveStateDirectories(
-                RetroArchPathResolver.Request(emulatorId = emulatorId, coreName = core, romPath = romPath)
-            )
-            userStateOverride != null -> listOf(userStateOverride)
-            emulatorId == EmulatorRegistry.BUILTIN_ID ->
-                listOf(libretroStatePathResolver.liveStateBaseDir(game.id).absolutePath)
-            else -> StatePathRegistry.resolvePath(config, game.platformSlug, emulatorPackage, emulatorId)
-        }.map(::File)
-        return paths.firstOrNull { it.isDirectory } ?: paths.firstOrNull()
-    }
 
     private suspend fun placementsFor(
         run: Run,
@@ -205,15 +179,18 @@ class RestoreCachedStatesUseCase @Inject constructor(
         val live = files.filter { run.config.slotPattern.parseSlotNumber(it.name, run.nameKey) != null }
         if (live.isEmpty()) return emptySet()
         fileAccessLayer.prepareFolderAccess(*live.map { it.absolutePath }.toTypedArray())
-        val isNameShared = run.config.slotPattern is StateSlotPattern.RomNamed &&
-            gameDao.getAllRomPathOwners().othersNamed(run.game.id, run.nameKey.romBaseName).isNotEmpty()
+        val notProvenOwn = if (run.config.slotPattern is StateSlotPattern.RomNamed) {
+            liveStateOwners.notProvenOwn(run.game, run.emulatorId, run.nameKey.romBaseName, run.targetDir, live)
+        } else {
+            emptySet()
+        }
 
         val settled = mutableSetOf<String>()
         for (file in live) {
             val otherAccount = stateOwnershipTracker.claim(file.absolutePath, run.emulatorId) as? StateClaim.Foreign
             val sameSlot = wanted.firstOrNull { it.target.name == file.name && otherAccount == null }?.state
             val isDone = when {
-                mayBeAnotherGames(run, file, isNameShared) -> {
+                file in notProvenOwn -> {
                     Log.w(TAG, "Leaving ${file.name} in place: it may be another game's")
                     true
                 }
@@ -231,13 +208,6 @@ class RestoreCachedStatesUseCase @Inject constructor(
             if (isDone) settled += file.name else stateOwnershipTracker.clear(file.absolutePath, run.emulatorId)
         }
         return settled
-    }
-
-    private suspend fun mayBeAnotherGames(run: Run, file: File, isNameShared: Boolean): Boolean {
-        val record = stateOwnershipTracker.recordOf(file.absolutePath, run.emulatorId)
-        val recordedGame = record?.gameId ?: return isNameShared
-        if (recordedGame == run.game.id) return false
-        return record.describes(stateCacheManager.calculateLiveStateHash(file.absolutePath)) || isNameShared
     }
 
     private suspend fun archivedFor(ownerUserId: Long, run: Run, file: File): Boolean {

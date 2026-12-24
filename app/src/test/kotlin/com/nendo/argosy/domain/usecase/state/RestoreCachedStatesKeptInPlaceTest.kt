@@ -5,12 +5,14 @@ import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
 import com.nendo.argosy.data.emulator.EmulatorDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LibretroStatePathResolver
+import com.nendo.argosy.data.emulator.LiveStateFolders
 import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.libretro.LibretroStateSlots
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import io.mockk.coEvery
@@ -77,12 +79,11 @@ class RestoreCachedStatesKeptInPlaceTest {
         val useCase = RestoreCachedStatesUseCase(
             stateCacheManager = stateCacheManager,
             gameDao = gameDao,
-            emulatorSaveConfigDao = mockk(relaxed = true),
             emulatorDetector = detector,
             coreVersionExtractor = mockk(relaxed = true),
-            retroArchPathResolver = mockk(relaxed = true),
-            libretroStatePathResolver = pathResolver,
+            liveStateFolders = LiveStateFolders(mockk { coEvery { getByEmulator(any()) } returns null }, mockk(), pathResolver),
             stateOwnershipTracker = tracker,
+            liveStateOwners = LiveStateOwners(gameDao, tracker) { stateCacheManager },
             stateSerialResolver = mockk { coEvery { serialsFor(any(), any()) } returns emptySet() },
             fileAccessLayer = mockk(relaxed = true)
         )
@@ -128,15 +129,14 @@ class RestoreCachedStatesKeptInPlaceTest {
         val useCase = RestoreCachedStatesUseCase(
             stateCacheManager = stateCacheManager,
             gameDao = mockk { coEvery { getById(1L) } returns game },
-            emulatorSaveConfigDao = saveConfigDao,
             emulatorDetector = mockk { every { getByPackage(duckstation.packageName) } returns duckstation },
             coreVersionExtractor = mockk { coEvery { getCoreIdForEmulator("duckstation", game) } returns "duckstation" },
-            retroArchPathResolver = mockk(relaxed = true),
-            libretroStatePathResolver = mockk(relaxed = true),
+            liveStateFolders = LiveStateFolders(saveConfigDao, mockk(), mockk()),
             stateOwnershipTracker = mockk(relaxed = true) {
                 coEvery { claim(any(), any()) } returns StateClaim.Mine
                 coEvery { recordOf(any(), any()) } returns null
             },
+            liveStateOwners = mockk(),
             stateSerialResolver = mockk { coEvery { serialsFor(1L, "duckstation") } returns setOf("SLUS-00001") },
             fileAccessLayer = mockk(relaxed = true)
         )

@@ -114,13 +114,18 @@ class SnapshotSyncEngineTest {
             pusher = SnapshotPusher(moshi),
             fileResolver = SnapshotFileResolver(),
             saveScreenshots = screenshots,
-            builtinCoreResolver = coreResolver,
-            statePaths = statePaths,
+            snapshotStates = SnapshotStates(
+                coreResolver, statePaths, archiver, tracker,
+                com.nendo.argosy.data.sync.LiveStateOwners(gameDao, tracker) { stateCache }
+            ) { stateCache },
             emulatorStamper = stamper,
             activeSaveRepository = activeSaves,
             notificationManager = notifications,
             noticeCopy = noticeCopy
         )
+        coEvery { gameDao.getAllRomPathOwners() } returns emptyList()
+        coEvery { tracker.recordOf(any(), any()) } returns null
+        every { stateCache.copyLiveStateAside(any(), any()) } returns true
         coEvery { prefs.tooLargeSaveHash(GAME_ID) } answers { tooLargeHash }
         coEvery { prefs.setTooLargeSaveHash(GAME_ID, any()) } answers { tooLargeHash = secondArg() }
         coEvery { stamper.stampFor(any(), any()) } returns SnapshotEmulatorStamp("libretro", null, "genesis_plus_gx", "2026-09-30")
@@ -139,6 +144,8 @@ class SnapshotSyncEngineTest {
     private val coreResolver = mockk<com.nendo.argosy.data.emulator.BuiltinCoreResolver>()
     private val statePaths = mockk<com.nendo.argosy.data.emulator.LibretroStatePathResolver>()
     private val stamper = mockk<SnapshotEmulatorStamper>()
+    private val tracker = mockk<com.nendo.argosy.data.sync.StateOwnershipTracker>(relaxed = true)
+    private val stateCache = mockk<com.nendo.argosy.data.repository.StateCacheManager>(relaxed = true)
 
     @Test
     fun `a push reports the emulator, core and core build that wrote the save`() = runBlocking {
@@ -1067,6 +1074,19 @@ class SnapshotSyncEngineTest {
         assertTrue(!live.stray.exists() && !live.strayShot.exists())
         assertEquals(listOf("Lunar (USA).state.auto", "Lunar (USA).state.auto.png"), live.dir.list()!!.sorted())
         assertEquals(42L, stored.captured.heldSnapshotId)
+        verify { stateCache.copyLiveStateAside(live.auto, EMULATOR) }
+        verify { stateCache.copyLiveStateAside(live.stray, EMULATOR) }
+    }
+
+    @Test
+    fun `live states that can't be copied aside are not replaced`() = runBlocking {
+        val live = stubBankedApply()
+        coEvery { api.downloadRaw("api/states/7/content") } returns Response.success(byteArrayOf(5, 5, 5).toResponseBody())
+        every { stateCache.copyLiveStateAside(live.stray, any()) } returns false
+
+        assertTrue(engine.sync(GAME_ID, EMULATOR, null) is SnapshotSyncResult.Failed)
+        assertTrue(byteArrayOf(1).contentEquals(live.auto.readBytes()))
+        assertTrue(live.stray.exists() && live.strayShot.exists())
     }
 
     @Test

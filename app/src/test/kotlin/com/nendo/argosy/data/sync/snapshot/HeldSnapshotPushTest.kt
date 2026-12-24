@@ -116,8 +116,11 @@ class HeldSnapshotPushTest {
             pusher = SnapshotPusher(moshi),
             fileResolver = SnapshotFileResolver(),
             saveScreenshots = screenshots,
-            builtinCoreResolver = coreResolver,
-            statePaths = statePaths,
+            snapshotStates = SnapshotStates(
+                coreResolver, statePaths, archiver,
+                mockk { coEvery { recordOf(any(), any()) } returns null },
+                mockk { coEvery { notProvenOwn(any(), any(), any(), any(), any()) } returns emptySet() }
+            ) { mockk() },
             emulatorStamper = stamper,
             activeSaveRepository = activeSaves,
             notificationManager = mockk(relaxed = true),

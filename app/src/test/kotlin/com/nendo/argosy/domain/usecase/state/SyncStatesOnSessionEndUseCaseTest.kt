@@ -266,6 +266,17 @@ class SyncStatesOnSessionEndUseCaseTest {
     }
 
     @Test
+    fun `a core changed in settings while the game was open does not relabel its states`() = runTest {
+        recorded(contentHash = null, coreId = "bsnes")
+
+        useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
+
+        coVerify {
+            stateCacheManager.cacheState(any(), any(), any(), any(), any(), "bsnes", any(), any(), any(), any())
+        }
+    }
+
+    @Test
     fun `bytes Argosy already cached are not adopted again, even when their cached copy was deleted`() = runTest {
         recorded(contentHash = LIVE_HASH, coreId = "snes9x")
         coEvery { stateCacheManager.getStateBySlot(GAME_ID, any(), 1, any(), any()) } returns null

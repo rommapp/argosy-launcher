@@ -1,6 +1,7 @@
 package com.nendo.argosy.domain.usecase.state
 
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.emulator.LiveStateFolders
 import com.nendo.argosy.data.emulator.RetroArchPathResolver
 import com.nendo.argosy.data.emulator.definitions.BundledDefinitionsRule
 import com.nendo.argosy.data.local.dao.GameDao
@@ -10,6 +11,7 @@ import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.local.entity.StateOwnershipEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.LiveStateOwners
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import io.mockk.coEvery
@@ -86,12 +88,11 @@ class RestoreCachedStatesClearTest {
         useCase = RestoreCachedStatesUseCase(
             stateCacheManager = manager,
             gameDao = gameDao,
-            emulatorSaveConfigDao = mockk { coEvery { getByEmulator(any()) } returns null },
             emulatorDetector = mockk { every { getByPackage(PACKAGE) } returns EmulatorRegistry.getById(RETROARCH) },
             coreVersionExtractor = mockk(),
-            retroArchPathResolver = paths,
-            libretroStatePathResolver = mockk(),
+            liveStateFolders = LiveStateFolders(mockk { coEvery { getByEmulator(any()) } returns null }, paths, mockk()),
             stateOwnershipTracker = tracker,
+            liveStateOwners = LiveStateOwners(gameDao, tracker) { manager },
             stateSerialResolver = mockk { coEvery { serialsFor(any(), any()) } returns emptySet() },
             fileAccessLayer = mockk(relaxed = true)
         )

@@ -45,7 +45,7 @@ class LaunchWithSyncUseCaseTest {
     private val romMRepository = mockk<RomMRepository>(relaxed = true)
     private val saveSyncRepository = mockk<SaveSyncRepository>(relaxed = true)
     private val titleIdDownloadObserver = mockk<TitleIdDownloadObserver>(relaxed = true)
-    private val states = LaunchStates(1L, "com.retroarch", "mgba", null)
+    private val states = LaunchStates(1L, "retroarch", "com.retroarch", "mgba", null, fromSnapshot = false)
     private val launchStates = mockk<LaunchStatesUseCase>(relaxed = true) {
         coEvery { prepare(1L, null) } returns states
     }

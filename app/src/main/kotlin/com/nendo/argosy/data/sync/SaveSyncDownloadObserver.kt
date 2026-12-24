@@ -22,12 +22,14 @@ class SaveSyncDownloadObserver @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val heldSnapshots: HeldSnapshots,
     private val saveNameRepair: SaveNameRepair,
+    private val stateCoreNaming: BuiltinStateCoreNaming,
     private val accountSwitchMarkerStore: com.nendo.argosy.data.preferences.AccountSwitchMarkerStore
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, "SaveSyncDownloadObserver")
 
     fun start() {
         heldSnapshots.removeExpired()
+        scope.launch { stateCoreNaming.run() }
         scope.launch { saveNameRepair.repairOnce() }
         scope.launch {
             downloadManager.completionEvents.collect { event ->

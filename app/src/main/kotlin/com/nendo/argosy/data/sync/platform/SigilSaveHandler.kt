@@ -160,6 +160,7 @@ sealed class SigilRestore {
 sealed class SigilProbe {
     data object Absent : SigilProbe()
     data class Unreadable(val reason: String) : SigilProbe()
+    data class Unsupported(val reason: String) : SigilProbe()
     data class Found(val unit: SigilCollect.Found, val anchored: Boolean, val changed: Boolean) : SigilProbe()
 }
 
@@ -1062,6 +1063,7 @@ class SigilSaveHandler @Inject constructor(
             when {
                 e.code == SigilException.OOM -> SigilProbe.Unreadable(tooLarge(game).reason)
                 e.code == SigilException.NOT_FOUND -> SigilProbe.Absent
+                e.code == SigilException.UNSUPPORTED_FORMAT -> SigilProbe.Unsupported(describe(e))
                 else -> SigilProbe.Unreadable(describe(e))
             }
         }

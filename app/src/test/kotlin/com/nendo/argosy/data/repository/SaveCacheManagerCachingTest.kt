@@ -72,6 +72,7 @@ class SaveCacheManagerCachingTest {
 
         coEvery { syncPreferencesRepository.isSecureSaves() } returns true
         coEvery { ownershipTracker.otherGameAt(any(), any(), any()) } returns null
+        coEvery { ownershipTracker.otherVersionAt(any(), any(), any()) } returns null
 
         manager = managerOn(legacyServer())
     }
@@ -1028,6 +1029,23 @@ class SaveCacheManagerCachingTest {
 
         assertEquals(2L, captured.captured.gameId)
         assertEquals(null, captured.captured.ownerUserId)
+        assertTrue(captured.captured.isRollback)
+    }
+
+    @Test
+    fun `a rollback of a save another version last had is filed under that version`() = runTest {
+        libraryGame(1L, rommId = 40L)
+        val french = com.nendo.argosy.data.sync.SaveVersion(1L, 62L)
+        val save = File(tempDir, "both.srm").apply { writeBytes(ByteArray(64) { 5 }) }
+        coEvery {
+            ownershipTracker.otherVersionAt(save.absolutePath, "retroarch", com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(1L))
+        } returns french
+        val captured = slot<SaveCacheEntity>()
+        coEvery { saveCacheDao.insert(capture(captured)) } returns 1L
+
+        manager.cacheAsRollback(gameId = 1L, emulatorId = "retroarch", savePath = save.absolutePath)
+
+        assertEquals(french.romFileId, captured.captured.romFileId)
         assertTrue(captured.captured.isRollback)
     }
 

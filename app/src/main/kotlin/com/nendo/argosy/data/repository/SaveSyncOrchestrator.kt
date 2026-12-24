@@ -190,8 +190,7 @@ class SaveSyncOrchestrator @Inject constructor(
 
             val localFile = File(savePath)
             if (!localFile.exists()) continue
-            if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, version) != null) continue
-            if (sharedSaves.otherVersionAt(savePath, emulatorId, version) != null) continue
+            if (isLastOfAnother(savePath, emulatorId, version)) continue
 
             val within = saveHandlerRegistry.sigil.saveWithin(version, emulatorId, savePath)
             val localModified = when {
@@ -491,7 +490,7 @@ class SaveSyncOrchestrator @Inject constructor(
 
         if (active == null) {
             if (saveOwnershipTracker.claim(savePath, emulatorId) is SaveClaim.Foreign) return@withContext DiskCheck.Untouched
-            if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, version) != null) return@withContext DiskCheck.Untouched
+            if (isLastOfAnother(savePath, emulatorId, version)) return@withContext DiskCheck.Untouched
             Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | no active version, adopting the disk save | path=$savePath")
             return@withContext if (cacheSystemSave(version, emulatorId, savePath, channelName)) DiskCheck.Adopted else DiskCheck.Untouched
         }
@@ -554,6 +553,9 @@ class SaveSyncOrchestrator @Inject constructor(
         Logger.info(TAG, "[SaveSync] DISK gameId=${version.gameId} | no save on disk for emulator=$emulatorId, placing active cache id=${active.id} | path=$target")
         return if (saveCacheManager.get().restoreSave(active.id, target, emulatorId)) DiskCheck.Restored else DiskCheck.Failed
     }
+
+    private suspend fun isLastOfAnother(savePath: String, emulatorId: String, version: SaveVersion): Boolean =
+        saveOwnershipTracker.otherGameAt(savePath, emulatorId, version) != null || sharedSaves.otherVersionAt(savePath, emulatorId, version) != null
 
     private fun hasExtension(path: String, expectedExtension: String?): Boolean {
         if (expectedExtension == null) return true

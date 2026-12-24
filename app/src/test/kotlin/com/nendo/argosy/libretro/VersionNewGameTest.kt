@@ -1,6 +1,12 @@
 package com.nendo.argosy.libretro
 
+import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.local.entity.SaveCacheEntity
+import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.platform.SigilRestore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -14,6 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.Instant
 
 class VersionNewGameTest {
 
@@ -21,6 +28,7 @@ class VersionNewGameTest {
     val temp = TemporaryFolder()
 
     private val cache = mockk<SaveCacheManager>(relaxed = true)
+    private val activeSaves = mockk<ActiveSaveRepository>()
     private val removed = mutableListOf<Int>()
     private lateinit var saves: File
     private lateinit var states: File
@@ -30,19 +38,32 @@ class VersionNewGameTest {
         saves = temp.newFolder("saves", "variants", "40")
         states = temp.newFolder("states", "variants", "40")
         coEvery { cache.unitMemberPaths(any(), any(), any()) } answers { listOf(thirdArg<String>()) }
+        coEvery { cache.restoreThroughSigil(any()) } returns SigilRestore.NotRouted
+        coEvery { cache.cachedFileTarget(any(), any()) } answers { secondArg() }
+        coEvery { cache.getMostRecentSave(any()) } returns null
+        coEvery { cache.getLatestHardcoreSave(any()) } returns null
+        coEvery { activeSaves.getActiveRow(any()) } returns null
+        rollbackAnswers(SaveCacheManager.CacheResult.Created(0L, 12L))
+    }
+
+    private fun rollbackAnswers(result: SaveCacheManager.CacheResult) {
+        coEvery { cache.cacheAsRollback(any(), any(), any()) } returns result
+    }
+
+    private fun rolledBackFor(version: SaveVersion, times: Int) = coVerify(exactly = times) {
+        cache.cacheAsRollback(version, EmulatorRegistry.BUILTIN_ID, File(saves, "$ROM.srm").absolutePath)
     }
 
     private fun version(rom: String = ROM) = SaveStateManager(
         savesDir = saves,
         statesDir = states,
         romPath = File(temp.root, "$rom.gbc").absolutePath,
-        gameId = 7L,
-        activeSaveRepository = mockk(relaxed = true),
+        version = FRENCH,
+        activeSaveRepository = activeSaves,
         saveCacheManager = cache,
         diskJudge = mockk(relaxed = true),
         secureSaves = true,
         ownerUserId = 3L,
-        isVariant = true,
         onLiveStateRemoved = { slot, _ -> removed += slot }
     )
 
@@ -54,7 +75,7 @@ class VersionNewGameTest {
         .map { it.readText() }
 
     @Test
-    fun `a new game keeps a copy of the version's save and side files, outside the main version's history`() = runBlocking {
+    fun `a new game keeps the version's save in its own history and its side files beside it`() = runBlocking {
         saves.holding("$ROM.srm", "progress")
         saves.holding("$ROM.rtc", "clock")
         saves.holding("hi/$ROM.hi", "scores")
@@ -65,10 +86,10 @@ class VersionNewGameTest {
         assertNull(result.sramData)
         assertNull("the old clock must not reach the new game", result.rtcData)
         assertFalse(File(saves, "$ROM.srm").exists())
-        assertEquals(listOf("progress"), saves.copiesOf("$ROM.srm"))
         assertEquals(listOf("clock"), saves.copiesOf("$ROM.rtc"))
         assertEquals(listOf("scores"), File(saves, "hi").copiesOf("$ROM.hi"))
-        coVerify(exactly = 0) { cache.cacheAsRollback(any(), any(), any()) }
+        rolledBackFor(FRENCH, times = 1)
+        rolledBackFor(SaveVersionKeys.mainOf(GAME), times = 0)
     }
 
     @Test
@@ -96,6 +117,7 @@ class VersionNewGameTest {
 
     @Test
     fun `the kept copy is never adopted by a later launch`() = runBlocking {
+        rollbackAnswers(SaveCacheManager.CacheResult.Failed)
         saves.holding("$ROM.srm", "progress")
         saves.holding("${ROM}_1.mcd", "card")
         version().restoreSaveForLaunchMode(LaunchMode.NEW_CASUAL)
@@ -105,6 +127,7 @@ class VersionNewGameTest {
 
         assertNull(later.restoreSaveForLaunchMode(LaunchMode.RESUME).sramData)
         assertFalse(File(saves, "$ROM.srm").exists())
+        assertEquals(listOf("progress"), saves.copiesOf("$ROM.srm"))
     }
 
     private fun mainDiscGame(folder: File): SaveStateManager {
@@ -115,7 +138,7 @@ class VersionNewGameTest {
             savesDir = folder,
             statesDir = states,
             romPath = playlist.absolutePath,
-            gameId = 7L,
+            version = SaveVersionKeys.mainOf(GAME),
             activeSaveRepository = mockk(relaxed = true),
             saveCacheManager = cache,
             diskJudge = mockk(relaxed = true),
@@ -156,7 +179,8 @@ class VersionNewGameTest {
     }
 
     @Test
-    fun `a second new game leaves the first copy alone`() = runBlocking {
+    fun `a second new game without room in the history leaves the first copy alone`() = runBlocking {
+        rollbackAnswers(SaveCacheManager.CacheResult.Failed)
         saves.holding("$ROM.srm", "first")
         version().restoreSaveForLaunchMode(LaunchMode.NEW_CASUAL)
         saves.holding("$ROM.srm", "second")
@@ -166,7 +190,8 @@ class VersionNewGameTest {
     }
 
     @Test
-    fun `a save that cannot be set aside stays in place and loads`() = runBlocking {
+    fun `a save with no copy in the history that cannot be set aside stays in place and loads`() = runBlocking {
+        rollbackAnswers(SaveCacheManager.CacheResult.Failed)
         val longName = "x".repeat(240)
         saves.holding("$longName.srm", "progress")
         states.holding("$longName.state1", "state")
@@ -192,40 +217,76 @@ class VersionNewGameTest {
     }
 
     @Test
-    fun `resuming a version touches nothing`() = runBlocking {
+    fun `resuming a version that has no history yet loads its save and touches nothing`() = runBlocking {
         saves.holding("$ROM.srm", "progress")
 
         val result = version().restoreSaveForLaunchMode(LaunchMode.RESUME)
 
         assertEquals("progress", result.sramData?.decodeToString())
+        assertEquals("progress", File(saves, "$ROM.srm").readText())
         assertTrue(saves.copiesOf("$ROM.srm").isEmpty())
+        rolledBackFor(FRENCH, times = 0)
     }
 
     @Test
-    fun `a new game never moves the main version's files`() = runBlocking {
-        val main = temp.newFolder("saves", "main").holding("Emerald (USA).srm", "main progress")
-        saves.holding("$ROM.srm", "progress")
-        coEvery { cache.unitMemberPaths(any(), any(), any()) } returns listOf(main.absolutePath)
+    fun `resuming a version places its own active save, never the main one's`() = runBlocking {
+        val own = row(id = 5L, romFileId = FRENCH.romFileId, isHardcore = false)
+        coEvery { activeSaves.getActiveRow(FRENCH) } returns own
+        coEvery { activeSaves.getActiveRow(SaveVersionKeys.mainOf(GAME)) } returns row(id = 6L, romFileId = 0L, isHardcore = true)
+        coEvery { cache.getSaveBytesFromEntity(own) } returns "french".toByteArray()
+        coEvery { cache.probeLocalSave(any(), FRENCH, any()) } returns SaveCacheManager.LocalSaveProbe.Absent
 
-        version().restoreSaveForLaunchMode(LaunchMode.NEW_CASUAL)
+        val result = version().restoreSaveForLaunchMode(LaunchMode.RESUME)
 
-        assertEquals("main progress", main.readText())
-        assertEquals(listOf("progress"), saves.copiesOf("$ROM.srm"))
+        assertEquals("french", result.sramData?.decodeToString())
+        assertFalse("the main version's hardcore save says nothing about this one", result.switchToHardcore)
+        assertEquals("french", File(saves, "$ROM.srm").readText())
     }
 
     @Test
-    fun `a save the core refused is copied beside the version, once, and not into the main version's history`() = runBlocking {
+    fun `a version resumes hardcore from its own hardcore save, and says so when it only has a casual one`() = runBlocking {
+        val hardcore = row(id = 7L, romFileId = FRENCH.romFileId, isHardcore = true)
+        coEvery { activeSaves.getActiveRow(FRENCH) } returns hardcore
+        coEvery { cache.isValidHardcoreSave(hardcore) } returns true
+        coEvery { cache.getSaveBytesFromEntity(hardcore) } returns "hardcore".toByteArray()
+        coEvery { cache.probeLocalSave(any(), FRENCH, any()) } returns SaveCacheManager.LocalSaveProbe.Absent
+        assertTrue(version().restoreSaveForLaunchMode(LaunchMode.RESUME).switchToHardcore)
+
+        coEvery { activeSaves.getActiveRow(FRENCH) } returns null
+        saves.holding("$ROM.srm", "casual")
+        val casual = version().restoreSaveForLaunchMode(LaunchMode.RESUME_HARDCORE)
+        assertEquals("casual", casual.sramData?.decodeToString())
+        assertTrue(casual.casualSaveInHardcore)
+    }
+
+    private fun row(id: Long, romFileId: Long, isHardcore: Boolean) = SaveCacheEntity(
+        id = id,
+        gameId = GAME,
+        romFileId = romFileId,
+        emulatorId = EmulatorRegistry.BUILTIN_ID,
+        cachedAt = Instant.ofEpochMilli(1000),
+        saveSize = 3,
+        cachePath = "cache/$id.srm",
+        isHardcore = isHardcore
+    )
+
+    @Test
+    fun `a save the core refused is kept in the version's own history before anything is written`() = runBlocking {
         saves.holding("$ROM.srm", "refused")
+        rollbackAnswers(SaveCacheManager.CacheResult.Failed)
+        assertFalse(version().preserveUnloadedSave())
 
-        assertTrue(version().preserveUnloadedSave())
+        rollbackAnswers(SaveCacheManager.CacheResult.Created(0L, 13L))
         assertTrue(version().preserveUnloadedSave())
 
         assertEquals("refused", File(saves, "$ROM.srm").readText())
-        assertEquals(listOf("refused"), saves.copiesOf("$ROM.srm"))
-        coVerify(exactly = 0) { cache.cacheAsRollback(any(), any(), any()) }
+        rolledBackFor(FRENCH, times = 2)
+        rolledBackFor(SaveVersionKeys.mainOf(GAME), times = 0)
     }
 
     private companion object {
         const val ROM = "Emerald (France)"
+        const val GAME = 7L
+        val FRENCH = SaveVersion(GAME, 62L)
     }
 }

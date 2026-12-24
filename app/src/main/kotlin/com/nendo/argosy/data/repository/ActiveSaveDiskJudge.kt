@@ -62,9 +62,9 @@ class ActiveSaveDiskJudge @Inject constructor(
             .firstOrNull { (it.needsRemoteSync || !serverBacked) && !it.cachedAt.isBefore(target.cachedAt) }
         if (newerUnsynced != null) return DiskJudgement(DiskVerdict.Progress(newerUnsynced.id), syncRow)
 
-        if (saveOwnershipTracker.otherGameAt(savePath, emulatorId, target.version) != null) {
-            return DiskJudgement(DiskVerdict.ProtectThenRestore, syncRow)
-        }
+        val lastWasAnother = saveOwnershipTracker.otherGameAt(savePath, emulatorId, target.version) != null ||
+            saveOwnershipTracker.otherVersionAt(savePath, emulatorId, target.version) != null
+        if (lastWasAnother) return DiskJudgement(DiskVerdict.ProtectThenRestore, syncRow)
         if (!secureSaves) {
             val verdict = if (saveOwnershipTracker.claim(savePath, emulatorId) is SaveClaim.Foreign) DiskVerdict.Foreign else DiskVerdict.Adopt
             return DiskJudgement(verdict, syncRow)

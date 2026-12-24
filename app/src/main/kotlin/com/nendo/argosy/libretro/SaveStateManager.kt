@@ -14,6 +14,7 @@ import com.nendo.argosy.data.repository.ActiveSaveDiskJudge
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.DiskVerdict
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.platform.SigilRestore
 import com.swordfish.libretrodroid.GLRetroView
@@ -27,7 +28,7 @@ class SaveStateManager(
     private val savesDir: File,
     private val statesDir: File,
     private val romPath: String,
-    private val gameId: Long,
+    private val version: SaveVersion,
     private val activeSaveRepository: ActiveSaveRepository,
     private val saveCacheManager: SaveCacheManager,
     private val diskJudge: ActiveSaveDiskJudge,
@@ -35,13 +36,13 @@ class SaveStateManager(
     private val ownerUserId: Long?,
     private val usesExternalMemcard: Boolean = false,
     private val channelName: String? = null,
-    private val isVariant: Boolean = false,
     primarySavePath: String? = null,
     private val formRepair: FormRepair? = null,
     private val onLiveStateWritten: ((Int, File) -> Unit)? = null,
     private val onLiveStateRemoved: ((Int, File) -> Unit)? = null
 ) {
-    private val mainVersion = SaveVersionKeys.mainOf(gameId)
+    private val gameId: Long = version.gameId
+    private val isMainFile: Boolean = version.romFileId == SaveVersionKeys.MAIN_FILE
     private var lastSramHash: String? = null
     var hasQuickSave by mutableStateOf(false)
         private set
@@ -237,7 +238,7 @@ class SaveStateManager(
     private fun legacySaveCandidates(): List<File> {
         val discs = M3uManager.parseAllDiscs(File(romPath)).map { it.nameWithoutExtension }
         val names = (listOf(romBaseName) + discs).distinct()
-        val discFolders = if (isVariant) emptyList()
+        val discFolders = if (!isMainFile) emptyList()
         else File(savesDir, VersionFolders.FOLDER).listFiles()?.filter { it.isDirectory }.orEmpty()
 
         return listOf(".srm", LEGACY_CARD_SUFFIX).flatMap { suffix ->
@@ -288,10 +289,10 @@ class SaveStateManager(
     private suspend fun inCoreForm(result: RestoreResult): RestoreResult {
         val repair = formRepair ?: return result
         val bytes = result.sramData ?: return result
-        if (isVariant || gameId < 0 || !repair.needed(bytes.size.toLong())) return result
+        if (gameId < 0 || !repair.needed(bytes.size.toLong())) return result
         if (diskBytes()?.contentEquals(bytes) != true) return result
         val kept = withContext(NonCancellable) {
-            saveCacheManager.cacheAsRollback(mainVersion, EmulatorRegistry.BUILTIN_ID, primarySaveFile.absolutePath)
+            saveCacheManager.cacheAsRollback(version, EmulatorRegistry.BUILTIN_ID, primarySaveFile.absolutePath)
         }
         if (kept !is SaveCacheManager.CacheResult.Created && kept !is SaveCacheManager.CacheResult.Duplicate) {
             Log.w(TAG, "[SRAM] ${bytes.size}-byte save is in another emulator's form but no rollback copy could be kept, loading it as it is")
@@ -311,10 +312,6 @@ class SaveStateManager(
             Log.d(TAG, "External memcard - skipping flat .srm restore")
             return RestoreResult(null)
         }
-        if (isVariant) {
-            if (launchMode.isNewGame && setVersionAside()) return RestoreResult(null)
-            return RestoreResult(coreBytes(diskBytes()))
-        }
         if (gameId < 0) {
             Log.w(TAG, "No valid gameId, using existing save")
             val bytes = primarySaveFile.takeIf { it.exists() }?.readBytes()
@@ -322,7 +319,7 @@ class SaveStateManager(
         }
 
         val activeSave = if (launchMode == LaunchMode.RESUME || launchMode == LaunchMode.RESUME_HARDCORE) {
-            activeSaveRepository.getActiveRow(mainVersion)
+            activeSaveRepository.getActiveRow(version)
         } else {
             null
         }
@@ -338,13 +335,13 @@ class SaveStateManager(
         return when (launchMode) {
             LaunchMode.NEW_HARDCORE, LaunchMode.NEW_CASUAL -> {
                 Log.d(TAG, "New game mode - starting fresh (no save)")
-                clearSaveForFreshStart()
-                deleteAllStates()
+                if (!clearSaveForFreshStart()) return RestoreResult(coreBytes(diskBytes()))
+                if (isMainFile) deleteAllStates() else setLeftoversAside()
                 RestoreResult(null)
             }
             LaunchMode.RESUME_HARDCORE -> {
                 Log.d(TAG, "Resuming hardcore - restoring hardcore save")
-                val hardcoreSave = saveCacheManager.getLatestHardcoreSave(mainVersion)
+                val hardcoreSave = saveCacheManager.getLatestHardcoreSave(version)
                 if (hardcoreSave != null) {
                     val isValid = saveCacheManager.isValidHardcoreSave(hardcoreSave)
                     if (!isValid) {
@@ -372,7 +369,7 @@ class SaveStateManager(
 
     private suspend fun placeCachedSave(entity: SaveCacheEntity): Placement {
         val primaryPath = primarySaveFile.absolutePath
-        val diskHash = when (val disk = saveCacheManager.probeLocalSave(primaryPath, mainVersion, EmulatorRegistry.BUILTIN_ID)) {
+        val diskHash = when (val disk = saveCacheManager.probeLocalSave(primaryPath, version, EmulatorRegistry.BUILTIN_ID)) {
             SaveCacheManager.LocalSaveProbe.Absent -> return Placement(writeCachedSave(entity), targetInPlay = true)
             SaveCacheManager.LocalSaveProbe.Unreadable -> {
                 Log.w(TAG, "[SRAM] save on disk could not be read, writing nothing over it | cache=${entity.id} file=$primaryPath")
@@ -387,13 +384,13 @@ class SaveStateManager(
             DiskVerdict.Matches -> Placement(diskBytes(), targetInPlay = true)
             is DiskVerdict.Progress -> {
                 Log.i(TAG, "[SRAM] disk matches unsynced cache=${verdict.cacheId}, keeping it as the active version")
-                activeSaveRepository.activateCache(mainVersion, verdict.cacheId)
+                activeSaveRepository.activateCache(version, verdict.cacheId)
                 keepDisk()
             }
             DiskVerdict.Adopt -> {
                 val adopted = withContext(NonCancellable) {
                     saveCacheManager.cacheCurrentSave(
-                        version = mainVersion,
+                        version = version,
                         emulatorId = EmulatorRegistry.BUILTIN_ID,
                         savePath = primaryPath,
                         channelName = channelName,
@@ -413,7 +410,7 @@ class SaveStateManager(
 
     private suspend fun protectThenWrite(entity: SaveCacheEntity, primaryPath: String): Placement =
         withContext(NonCancellable) {
-            when (saveCacheManager.cacheAsRollback(mainVersion, EmulatorRegistry.BUILTIN_ID, primaryPath)) {
+            when (saveCacheManager.cacheAsRollback(version, EmulatorRegistry.BUILTIN_ID, primaryPath)) {
                 is SaveCacheManager.CacheResult.Created, is SaveCacheManager.CacheResult.Duplicate -> {
                     Log.i(TAG, "[SRAM] disk differs from cache=${entity.id}, kept as rollback, restoring (Secure Saves on)")
                     Placement(writeCachedSave(entity), targetInPlay = true)
@@ -473,50 +470,41 @@ class SaveStateManager(
 
     suspend fun preserveUnloadedSave(): Boolean {
         val sramFile = primarySaveFile
-        val kept = !sramFile.exists() || if (isVariant) SetAsideFiles.keepCopy(sramFile)
-            else when (saveCacheManager.cacheAsRollback(mainVersion, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath)) {
-                is SaveCacheManager.CacheResult.Created, is SaveCacheManager.CacheResult.Duplicate -> true
-                is SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent -> false
-            }
+        val kept = !sramFile.exists() || when (saveCacheManager.cacheAsRollback(version, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath)) {
+            is SaveCacheManager.CacheResult.Created, is SaveCacheManager.CacheResult.Duplicate -> true
+            is SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent -> false
+        }
         if (kept) sramWritesHeld = false
         else Log.e(TAG, "[SRAM] refused save could not be copied; save memory writes stay held this session")
         return kept
     }
 
-    private suspend fun clearSaveForFreshStart() {
+    private suspend fun clearSaveForFreshStart(): Boolean {
         val sramFile = primarySaveFile
-        val members = saveCacheManager.unitMemberPaths(mainVersion, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath)
-        if (sramFile.exists()) {
-            val result = saveCacheManager.cacheAsRollback(
-                mainVersion,
-                EmulatorRegistry.BUILTIN_ID,
-                sramFile.absolutePath
-            )
-            if (result is SaveCacheManager.CacheResult.Failed) {
-                Log.w(TAG, "Fresh start: rollback backup failed, moving the save aside instead of deleting it")
-                (listOf(sramFile.absolutePath) + members).distinct().map(::File).filter { it.exists() }.forEach(SetAsideFiles::move)
-                return
-            }
-            sramFile.delete()
-            Log.d(TAG, "Deleted existing save file for fresh start")
+        val members = saveCacheManager.unitMemberPaths(version, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath)
+        val isKept = sramFile.exists() &&
+            saveCacheManager.cacheAsRollback(version, EmulatorRegistry.BUILTIN_ID, sramFile.absolutePath) !is SaveCacheManager.CacheResult.Failed
+        if (!isKept) {
+            Log.w(TAG, "Fresh start: no rollback of ${sramFile.name}, moving the save's files aside instead of deleting them")
+            return SetAsideFiles.moveAll((listOf(sramFile.absolutePath) + members).map(::File))
         }
+        sramFile.delete()
+        Log.d(TAG, "Deleted existing save file for fresh start")
         members.filter { it != sramFile.absolutePath }.forEach { path ->
             val removed = File(path).delete()
             Log.d(TAG, "Fresh start removed unit member | path=$path removed=$removed")
         }
+        return true
     }
 
-    private suspend fun setVersionAside(): Boolean {
-        val members = saveCacheManager.unitMemberPaths(mainVersion, EmulatorRegistry.BUILTIN_ID, primarySaveFile.absolutePath)
-            .map(::File).filter { it.startsWith(savesDir) }
-        val saves = SetAsideFiles.namedAfter(romBaseName, savesDir) + legacySaveCandidates() + members + primarySaveFile
+    private fun setLeftoversAside() {
+        val sideFiles = SetAsideFiles.namedAfter(romBaseName, savesDir) + legacySaveCandidates()
         val slots = LibretroStateSlots.ALL_SLOTS
         val liveSlots = slots.filter { getSlotFile(it).exists() }
         val states = slots.flatMap { listOf(getSlotFile(it), getSlotScreenshotFile(it), saveMemoryRecordFile(it)) }
-        if (!SetAsideFiles.moveAll(saves + states)) return false
+        if (!SetAsideFiles.moveAll(sideFiles + states)) return
         liveSlots.forEach { onLiveStateRemoved?.invoke(it, getSlotFile(it)) }
         hasQuickSave = false
-        return true
     }
 
     private suspend fun restoreResumeSave(activeSave: SaveCacheEntity?): RestoreResult {
@@ -525,17 +513,16 @@ class SaveStateManager(
             Log.d(TAG, "RESUME: Using active save cacheId=${activeSave.id} channel='${activeSave.channelName}'")
             activeSave
         } else if (chosenChannel != null) {
-            val latestInChannel = saveCacheManager.getMostRecentInChannel(mainVersion, chosenChannel)
+            val latestInChannel = saveCacheManager.getMostRecentInChannel(version, chosenChannel)
             if (latestInChannel == null) {
                 Log.d(TAG, "RESUME: Active slot '$chosenChannel' has no saves - starting it blank")
-                clearSaveForFreshStart()
-                return RestoreResult(null)
+                return RestoreResult(if (clearSaveForFreshStart()) null else coreBytes(diskBytes()))
             }
             Log.d(TAG, "RESUME: No active row, using latest in slot '$chosenChannel' cacheId=${latestInChannel.id}")
             latestInChannel
         } else {
             Log.d(TAG, "RESUME: No active save, looking for most recent save overall")
-            saveCacheManager.getMostRecentSave(mainVersion)
+            saveCacheManager.getMostRecentSave(version)
         }
 
         if (targetSave != null && !isBuiltinSave(targetSave)) {
@@ -596,7 +583,7 @@ class SaveStateManager(
         Log.i(
             TAG,
             "[SRAM] saveSram ENTER | gameId=$gameId rom=$romBaseName external=$usesExternalMemcard " +
-                "variant=$isVariant channel=$channelName file=${target.absolutePath} " +
+                "version=$version channel=$channelName file=${target.absolutePath} " +
                 "exists=${target.exists()} sizeBefore=$beforeSize lastHash=$lastSramHash"
         )
         if (usesExternalMemcard) {

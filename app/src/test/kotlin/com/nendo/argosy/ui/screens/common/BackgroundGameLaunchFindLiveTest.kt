@@ -22,7 +22,8 @@ class BackgroundGameLaunchFindLiveTest {
         launchProgressTracker = mockk(relaxed = true),
         gameRepository = mockk(relaxed = true),
         taskSnapshots = mockk(relaxed = true),
-        saveCacheManager = mockk(relaxed = true)
+        saveCacheManager = mockk(relaxed = true),
+        saveVersionKeys = mockk(relaxed = true)
     )
 
     private val liveGameNative = RunningApp(

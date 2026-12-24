@@ -1759,9 +1759,9 @@ class SaveCacheManager @Inject constructor(
     private suspend fun isServerBacked(gameId: Long): Boolean = gameDao.isServerBacked(gameId)
 
     private suspend fun rollbackVersionFor(version: SaveVersion, emulatorId: String, savePath: String): SaveVersion {
+        saveOwnershipTracker.otherVersionAt(savePath, emulatorId, version)?.let { return it }
         val otherGame = saveOwnershipTracker.otherGameAt(savePath, emulatorId, version) ?: return version
-        return saveOwnershipTracker.lastVersionAt(savePath, emulatorId)?.takeIf { it.gameId == otherGame }
-            ?: SaveVersionKeys.mainOf(otherGame)
+        return saveOwnershipTracker.lastVersionAt(savePath, emulatorId)?.takeIf { it.gameId == otherGame } ?: SaveVersionKeys.mainOf(otherGame)
     }
 
     private suspend fun historyOwner(serverBacked: Boolean): Long? =

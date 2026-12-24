@@ -11,7 +11,7 @@ import java.time.Instant
 class SyncQueueManagerTest {
 
     private fun info(gameId: Long) = ConflictInfo(
-        gameId = gameId,
+        version = SaveVersionKeys.mainOf(gameId),
         gameName = "Test",
         channelName = null,
         localTimestamp = Instant.parse("2026-05-16T12:00:00Z"),

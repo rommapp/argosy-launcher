@@ -9,8 +9,8 @@ import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.permissions.PermissionWatch
 import com.nendo.argosy.data.repository.LibraryPointerRepair
-import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
 import com.nendo.argosy.data.sync.SaveNameRepair
+import com.nendo.argosy.data.sync.VersionSaveHandover
 import com.nendo.argosy.data.wallpaper.LockScreenArtManager
 import com.nendo.argosy.domain.model.LaunchStep
 import io.mockk.coVerifyOrder
@@ -34,9 +34,9 @@ class LaunchGameUseCaseTest {
     private lateinit var libraryPointerRepair: LibraryPointerRepair
     private lateinit var lockScreenArtManager: LockScreenArtManager
     private lateinit var tracker: LaunchProgressTracker
-    private lateinit var migrator: CrossEmulatorSaveMigrator
     private lateinit var permissionWatch: PermissionWatch
     private val saveNameRepair = mockk<SaveNameRepair>(relaxed = true)
+    private val handover = mockk<VersionSaveHandover>()
     private lateinit var useCase: LaunchGameUseCase
 
     @Before
@@ -45,8 +45,6 @@ class LaunchGameUseCaseTest {
         playSessionTracker = mockk(relaxed = true)
         libraryPointerRepair = mockk(relaxed = true)
         lockScreenArtManager = mockk(relaxed = true)
-        migrator = mockk(relaxed = true)
-        coEvery { migrator.migrateMainFileBeforeLaunch(any()) } returns CrossEmulatorSaveMigrator.Outcome.Untouched
         permissionWatch = mockk(relaxed = true)
         coEvery { permissionWatch.clearForLaunch() } returns true
         tracker = LaunchProgressTracker(CoroutineScope(UnconfinedTestDispatcher()))
@@ -57,10 +55,11 @@ class LaunchGameUseCaseTest {
             lockScreenArtManager,
             tracker,
             mockk(relaxed = true),
-            migrator,
             permissionWatch,
-            saveNameRepair
+            saveNameRepair,
+            handover
         )
+        coEvery { handover.beforeSession(any(), any()) } returns VersionSaveHandover.Outcome.NOT_NEEDED
     }
 
     @Test
@@ -84,8 +83,21 @@ class LaunchGameUseCaseTest {
         useCase(123L, variantFileId = 50L)
 
         coVerify(exactly = 0) { saveNameRepair.repair(any()) }
-        coVerify(exactly = 0) { migrator.migrateMainFileBeforeLaunch(any()) }
-        coVerify(exactly = 1) { gameLauncher.launch(123L, any(), any(), any(), 50L, any(), any(), any()) }
+        coVerify(exactly = 0) { handover.beforeSession(123L, null) }
+        coVerifyOrder {
+            handover.beforeSession(123L, 50L)
+            gameLauncher.launch(123L, any(), any(), any(), 50L, any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `a shared save is handed over once, by the caller that prepared the saves or here`() = runTest {
+        coEvery { gameLauncher.launch(any(), any(), any(), any(), any(), any(), any(), any()) } returns LaunchResult.NoEmulator("gba")
+
+        useCase(123L, variantFileId = 50L, savesPrepared = true)
+        useCase(123L, variantFileId = 50L, forResume = true)
+
+        coVerify(exactly = 0) { handover.beforeSession(any(), any()) }
     }
 
     @Test
@@ -95,7 +107,7 @@ class LaunchGameUseCaseTest {
         val result = useCase(123L)
 
         assertEquals(LaunchResult.Cancelled, result)
-        coVerify(exactly = 0) { migrator.migrateMainFileBeforeLaunch(any()) }
+        coVerify(exactly = 0) { handover.beforeSession(any(), any()) }
         coVerify(exactly = 0) { gameLauncher.launch(any(), any(), any(), any(), any(), any(), any(), any()) }
     }
 
@@ -109,13 +121,13 @@ class LaunchGameUseCaseTest {
     }
 
     @Test
-    fun `a fresh launch carries the save across emulators before resolving the launch`() = runTest {
+    fun `a fresh launch prepares the save before resolving the launch`() = runTest {
         coEvery { gameLauncher.launch(123L, null, any(), any(), any(), any(), any(), any()) } returns LaunchResult.NoEmulator("nes")
 
         useCase(123L)
 
         coVerifyOrder {
-            migrator.migrateMainFileBeforeLaunch(123L)
+            handover.beforeSession(123L, null)
             gameLauncher.launch(123L, null, any(), any(), any(), any(), any(), any())
         }
     }
@@ -127,7 +139,7 @@ class LaunchGameUseCaseTest {
         useCase(123L, forResume = true)
         useCase(123L, savesPrepared = true)
 
-        coVerify(exactly = 0) { migrator.migrateMainFileBeforeLaunch(any()) }
+        coVerify(exactly = 0) { handover.beforeSession(any(), any()) }
     }
 
     @Test

@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.subtitleRes
@@ -39,7 +40,7 @@ import java.time.Duration
 import java.time.Instant
 
 data class SaveConflictInfo(
-    val gameId: Long,
+    val version: SaveVersion,
     val gameName: String,
     val emulatorId: String,
     val channelName: String?,

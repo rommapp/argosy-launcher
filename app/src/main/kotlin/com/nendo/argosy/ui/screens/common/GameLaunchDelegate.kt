@@ -16,6 +16,7 @@ import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.HardcoreResolutionChoice
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.domain.model.LaunchPromptOption
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
@@ -150,8 +151,7 @@ class GameLaunchDelegate @Inject constructor(
      * coordinates would fall through to the newest save across all owners. Feeds the launch-mode
      * [LaunchMode.RESUME_HARDCORE] decision.
      */
-    private suspend fun isActiveSaveHardcore(gameId: Long): Boolean {
-        val version = com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId)
+    private suspend fun isActiveSaveHardcore(version: SaveVersion): Boolean {
         val activeRow = activeSaveRepository.getActiveRow(version) ?: return false
         return getUnifiedSavesUseCase.resolveActive(
             version = version,
@@ -190,7 +190,6 @@ class GameLaunchDelegate @Inject constructor(
 
     private val _variantPickerState = MutableStateFlow<VariantPickerState?>(null)
     val variantPickerState: StateFlow<VariantPickerState?> = _variantPickerState.asStateFlow()
-
 
     private val _memcardPickerState = MutableStateFlow<MemcardPickerState?>(null)
     val memcardPickerState: StateFlow<MemcardPickerState?> = _memcardPickerState.asStateFlow()
@@ -499,7 +498,8 @@ class GameLaunchDelegate @Inject constructor(
                     return@launch
                 }
                 val prefs = syncPreferencesRepository.preferences.first()
-                val canSync = resolvedVariantId == null && game.isServerBacked && emulatorId != null &&
+                val saveVersion = launchVersions.saveVersionOf(gameId, resolvedVariantId)
+                val canSync = !saveVersion.isUnknownToRomM && game.isServerBacked && emulatorId != null &&
                     SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)
                 android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
 
@@ -518,7 +518,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
 
                 val answers = mutableListOf<LaunchSaveAnswer>()
-                if (resolvedVariantId == null) launchWithSyncUseCase.invokeWithProgress(gameId, request.channelName, skipPreLaunchSync).collect { progress ->
+                launchWithSyncUseCase.invokeWithProgress(saveVersion, request.channelName, skipPreLaunchSync).collect { progress ->
                     if (canSync && progress != SyncProgress.Skipped && progress != SyncProgress.Idle) {
                         when (progress) {
                             is SyncProgress.HardcoreConflict -> askHardcore(ticket, progress)?.let(answers::add)
@@ -534,7 +534,7 @@ class GameLaunchDelegate @Inject constructor(
 
                 answers.forEach { answer ->
                     android.util.Log.d("GameLaunchDelegate", "Save conflict answered: $answer")
-                    resolveLaunchSaveConflict(com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId), emulatorId, answer)
+                    resolveLaunchSaveConflict(saveVersion, emulatorId, answer)
                 }
 
                 if (ticket.isCancelled) {
@@ -549,7 +549,7 @@ class GameLaunchDelegate @Inject constructor(
                     !prefs.secureSaves -> request.launchMode?.takeUnless { it.isHardcore }
                     keepsHardcoreSave -> LaunchMode.RESUME_HARDCORE
                     request.launchMode != null -> request.launchMode
-                    resolvedVariantId == null && isActiveSaveHardcore(gameId) -> LaunchMode.RESUME_HARDCORE
+                    isActiveSaveHardcore(saveVersion) -> LaunchMode.RESUME_HARDCORE
                     shouldDefaultToHardcore(emulatorPackage, game) -> LaunchMode.RESUME_HARDCORE
                     else -> null
                 }
@@ -856,6 +856,7 @@ class GameLaunchDelegate @Inject constructor(
                     onLaunchFailed()
                     return@launch
                 }
+                if (variantFileId != null) activeSaveRepository.clearActive(launchVersions.saveVersionOf(gameId, variantFileId))
                 val result = launchGameUseCase(
                     gameId = gameId,
                     variantFileId = variantFileId,

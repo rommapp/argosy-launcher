@@ -2,6 +2,7 @@ package com.nendo.argosy.domain.usecase.state
 
 import android.util.Log
 import com.nendo.argosy.data.emulator.CoreVersionExtractor
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
@@ -17,7 +18,9 @@ import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
+import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.VersionFileResolver
+import com.nendo.argosy.data.sync.version
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -63,6 +66,8 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
      * Adopts states written outside an Argosy session. A slot matching the cached state for the
      * active channel is left alone, and a file older than the server's copy is backed up as a state
      * of its own. With Secure Saves on, only a slot Argosy has never held a state for is adopted.
+     * Another version's states are kept in its own history. A launch, which passes [queueUploads]
+     * false, also takes them over when [version] has none.
      */
     suspend fun adoptOffSessionStates(
         version: SaveVersion,
@@ -167,6 +172,8 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
 
         var cachedCount = 0
         val channelName = activeSaveRepository.getActiveChannel(version)
+        val mainFilesStates = if (skipKnownContent) statesOfMainFileToo(file, emulatorId, emulatorPackage, coreId) else emptySet()
+        val startsFromDevice = skipKnownContent && !queueUploads && !stateCacheManager.hasStatesForGame(version)
 
         for (state in discoveredStates) {
             val claim = stateOwnershipTracker.claim(state.file.absolutePath, emulatorId)
@@ -186,8 +193,20 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
                 Log.i(TAG, "Slot ${state.slotNumber} on disk is game ${record.gameId}'s, not adopting | path=${state.file.absolutePath}")
                 continue
             }
-            if (skipKnownContent && isAsRecorded && record?.contentHash != null) continue
+            val previous = record?.version?.takeIf { it.gameId == gameId && !versionFiles.areSame(it, version) }
+                ?: SaveVersionKeys.mainOf(gameId).takeIf { record == null && state.file.absolutePath in mainFilesStates }
+            val isKnown = isAsRecorded && record?.contentHash != null
             val stateCore = record?.coreId?.takeIf { isAsRecorded && it != emulatorId } ?: coreId
+            if (previous != null) {
+                if (!skipKnownContent && isKnown) continue
+                if (skipKnownContent && !isKnown && !keepFor(previous, state, game.platformSlug, emulatorId, stateCore)) {
+                    Log.e(TAG, "Slot ${state.slotNumber} is $previous's and could not be kept, leaving every state as it is | path=${state.file.absolutePath}")
+                    return StateSyncResult.NotConfigured
+                }
+                if (skipKnownContent && !startsFromDevice) continue
+            } else if (skipKnownContent && isKnown) {
+                continue
+            }
 
             val existingCache = stateCacheManager.getStateBySlot(
                 version = version,
@@ -196,7 +215,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
                 channelName = channelName,
                 coreId = stateCore
             )
-            val isPlayersOwn = isAsRecorded || (record == null && existingCache == null)
+            val isPlayersOwn = isAsRecorded || (record == null && existingCache == null) || previous != null
             if (skipKnownContent && prefs.secureSaves && !isPlayersOwn) continue
 
             val screenshotFile = config.slotPattern.screenshotFile(state.file)
@@ -247,6 +266,47 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
         }
 
         return StateSyncResult.Cached(cachedCount, queuedCount)
+    }
+
+    private suspend fun statesOfMainFileToo(
+        file: VersionFile,
+        emulatorId: String,
+        emulatorPackage: String?,
+        coreId: String?
+    ): Set<String> {
+        if (file.isMain || emulatorId == EmulatorRegistry.BUILTIN_ID) return emptySet()
+        val main = versionFiles.resolve(SaveVersionKeys.mainOf(file.version.gameId))?.takeIf { it.romPath != null } ?: return emptySet()
+        return stateCacheManager.discoverStatesForGame(
+            version = main,
+            emulatorId = emulatorId,
+            serials = stateSerialResolver.serialsFor(main, emulatorId),
+            emulatorPackage = emulatorPackage,
+            coreName = coreId
+        ).map { it.file.absolutePath }.toSet()
+    }
+
+    private suspend fun keepFor(
+        previous: SaveVersion,
+        state: DiscoveredState,
+        platformSlug: String,
+        emulatorId: String,
+        coreId: String?
+    ): Boolean {
+        val channelName = activeSaveRepository.getActiveChannel(previous)
+        val held = stateCacheManager.getStateBySlot(previous, emulatorId, state.slotNumber, channelName, coreId)
+        if (held != null && syncPreferencesRepository.preferences.first().secureSaves) {
+            return stateCacheManager.copyLiveStateAside(state.file, emulatorId)
+        }
+        return stateCacheManager.cacheState(
+            version = previous,
+            platformSlug = platformSlug,
+            emulatorId = emulatorId,
+            slotNumber = state.slotNumber,
+            statePath = state.file.absolutePath,
+            coreId = coreId,
+            channelName = channelName,
+            isLocked = channelName != null
+        )?.also { stateCacheManager.markForUpload(it) } != null
     }
 
     private fun staleOnServer(existing: StateCacheEntity, discovered: DiscoveredState): Boolean {

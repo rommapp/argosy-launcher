@@ -17,6 +17,7 @@ import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.DiscoveredState
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
@@ -70,6 +71,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         every { localPath } returns "/roms/game.sfc"
         every { platformSlug } returns "snes"
         every { rommId } returns null
+        every { mainRomFileId } returns 0L
     }
     private val mainFile = VersionFile(MAIN, game, variantFileId = null)
     private val file = File("slot1.state1")
@@ -302,7 +304,69 @@ class SyncStatesOnSessionEndUseCaseTest {
         assertEquals(StateSyncResult.Cached(0, 0), result)
     }
 
-    private fun recorded(contentHash: String?, coreId: String, gameId: Long = GAME_ID) {
+    private suspend fun launchMain() = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
+
+    private fun cachedFor(version: SaveVersion, times: Int) = coVerify(exactly = times) {
+        stateCacheManager.cacheState(version, any(), any(), any(), any(), any(), any(), any(), any(), any())
+    }
+
+    @Test
+    fun `another version's known state stays that version's when the launching one has its own`() = runTest {
+        recorded(contentHash = LIVE_HASH, coreId = "snes9x", romFileId = FRENCH.romFileId)
+        coEvery { stateCacheManager.hasStatesForGame(MAIN) } returns true
+
+        assertEquals(StateSyncResult.Cached(0, 0), launchMain())
+        cachedFor(MAIN, times = 0)
+        cachedFor(FRENCH, times = 0)
+    }
+
+    @Test
+    fun `another version's changed state is kept in its own history first`() = runTest {
+        recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
+        coEvery { stateCacheManager.hasStatesForGame(MAIN) } returns true
+
+        assertEquals(StateSyncResult.Cached(0, 0), launchMain())
+        cachedFor(FRENCH, times = 1)
+        cachedFor(MAIN, times = 0)
+    }
+
+    @Test
+    fun `a version with no states takes over the ones on the device, after the other version's copy`() = runTest {
+        recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
+        coEvery { stateCacheManager.hasStatesForGame(MAIN) } returns false
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns null
+
+        assertEquals(StateSyncResult.Cached(1, 0), launchMain())
+        io.mockk.coVerifyOrder {
+            stateCacheManager.cacheState(FRENCH, any(), any(), any(), any(), any(), any(), any(), any(), any())
+            stateCacheManager.cacheState(MAIN, any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+    }
+
+    @Test
+    fun `another version's state that cannot be kept stops the launch from clearing any`() = runTest {
+        recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
+        coEvery {
+            stateCacheManager.cacheState(FRENCH, any(), any(), any(), any(), any(), any(), any(), any(), any())
+        } returns null
+
+        assertEquals(StateSyncResult.NotConfigured, launchMain())
+        cachedFor(MAIN, times = 0)
+    }
+
+    @Test
+    fun `a session end takes a shared state only once the session wrote it`() = runTest {
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns null
+        recorded(contentHash = LIVE_HASH, coreId = "snes9x", romFileId = FRENCH.romFileId)
+        assertEquals(StateSyncResult.Cached(0, 0), useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false))
+
+        recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
+        assertEquals(StateSyncResult.Cached(1, 0), useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false))
+        cachedFor(MAIN, times = 1)
+        cachedFor(FRENCH, times = 0)
+    }
+
+    private fun recorded(contentHash: String?, coreId: String, gameId: Long = GAME_ID, romFileId: Long = 0L) {
         coEvery { ownershipTracker.recordOf(any(), any()) } returns StateOwnershipEntity(
             statePath = file.absolutePath,
             emulatorId = EmulatorRegistry.BUILTIN_ID,
@@ -311,7 +375,8 @@ class SyncStatesOnSessionEndUseCaseTest {
             updatedAt = Instant.EPOCH,
             gameId = gameId,
             slotNumber = 1,
-            coreId = coreId
+            coreId = coreId,
+            romFileId = romFileId
         )
     }
 
@@ -362,6 +427,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     private companion object {
         const val GAME_ID = 5L
         val MAIN = SaveVersionKeys.mainOf(GAME_ID)
+        val FRENCH = SaveVersion(GAME_ID, 62L)
         const val PLATFORM_ID = 9L
         const val LIVE_HASH = "live"
     }

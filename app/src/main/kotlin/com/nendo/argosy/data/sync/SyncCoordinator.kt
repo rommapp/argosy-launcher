@@ -970,7 +970,7 @@ class SyncCoordinator @Inject constructor(
                             cache, game.title, result, cache.ownerUserId ?: PendingConflictEntity.UNATTRIBUTED
                         )
                         syncQueueManager.addConflict(ConflictInfo(
-                            gameId = cache.gameId,
+                            version = cache.version,
                             gameName = game.title,
                             channelName = cache.channelName,
                             localTimestamp = cache.cachedAt,

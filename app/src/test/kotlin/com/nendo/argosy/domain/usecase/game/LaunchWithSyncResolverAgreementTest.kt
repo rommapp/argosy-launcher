@@ -17,6 +17,8 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.fixtures.invokeWithProgress
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.preLaunchSyncForGame
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -96,13 +98,12 @@ class LaunchWithSyncResolverAgreementTest {
         )
         useCase = LaunchWithSyncUseCase(
             gameDao,
-            mockk(relaxed = true),
-            mockk(relaxed = true),
+            mainVersionFiles(gameDao),
+            mockk { coEvery { this@mockk.invoke(any(), any(), any()) } returns true },
             resolver,
             preferencesRepository,
             romMRepository,
             saveSyncRepository,
-            mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),

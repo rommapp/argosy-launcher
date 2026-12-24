@@ -15,8 +15,11 @@ import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.repository.SiblingGroupRepository
 import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionSaveHandover
 import com.nendo.argosy.data.sync.fixtures.checkDiskBeforeLaunch
 import com.nendo.argosy.data.sync.fixtures.downloadSave
+import com.nendo.argosy.data.sync.fixtures.invokeWithProgress
+import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.preLaunchSyncForGame
 import com.nendo.argosy.data.sync.fixtures.prepare
 import com.nendo.argosy.domain.model.LaunchFailure
@@ -85,16 +88,20 @@ class LaunchWithSyncUseCaseTest {
 
         useCase = LaunchWithSyncUseCase(
             gameDao,
-            mockk<com.nendo.argosy.data.repository.ActiveSaveRepository>(relaxed = true),
-            mockk<com.nendo.argosy.domain.usecase.savechannel.ActivateSaveChannelUseCase>(relaxed = true),
+            mainVersionFiles(gameDao),
+            PrepareLaunchSavesUseCase(
+                mockk { coEvery { beforeLaunch(any(), any()) } returns VersionSaveHandover.Outcome.NOT_NEEDED },
+                mockk(relaxed = true),
+                mockk(relaxed = true),
+                migrator
+            ),
             emulatorResolver,
             preferencesRepository, romMRepository, saveSyncRepository,
             titleIdDownloadObserver, launchStates,
             mockk<com.nendo.argosy.data.sync.N3dsSaveCaseRepair>(relaxed = true),
             siblingGroupRepository,
             stateCacheManager,
-            effectiveLibretroSettingsResolver,
-            migrator
+            effectiveLibretroSettingsResolver
         )
 
         every { preferencesRepository.preferences } returns MutableStateFlow(SyncPreferences(saveSyncEnabled = true))
@@ -522,7 +529,7 @@ class LaunchWithSyncUseCaseTest {
         useCase.invokeWithProgress(gameId).toList()
 
         io.mockk.coVerifyOrder {
-            migrator.migrateMainFileBeforeLaunch(gameId)
+            migrator.migrateBeforeLaunch(SaveVersionKeys.mainOf(gameId))
             saveSyncRepository.preLaunchSyncForGame(gameId, rommId, emulatorId, null, true)
         }
     }
@@ -539,7 +546,7 @@ class LaunchWithSyncUseCaseTest {
         useCase.invokeWithProgress(gameId).toList()
         useCase.invokeWithProgress(gameId, skipPreLaunchSync = true).toList()
 
-        io.mockk.coVerify(exactly = 4) { migrator.migrateMainFileBeforeLaunch(gameId) }
+        io.mockk.coVerify(exactly = 4) { migrator.migrateBeforeLaunch(SaveVersionKeys.mainOf(gameId)) }
         io.mockk.coVerify(exactly = 0) { saveSyncRepository.preLaunchSyncForGame(any(), any(), any(), any(), any()) }
     }
 }

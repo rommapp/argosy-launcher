@@ -19,7 +19,9 @@ import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.model.UnifiedStateEntry
+import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.usecase.game.LaunchSaveAnswer
+import com.nendo.argosy.domain.usecase.game.LaunchWithSyncUseCase
 import com.nendo.argosy.domain.usecase.game.ResolveLaunchSaveConflictUseCase
 import com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase
 import com.nendo.argosy.domain.usecase.save.RestoreCachedSaveUseCase
@@ -39,6 +41,7 @@ import com.nendo.argosy.domain.usecase.state.LaunchStatesUseCase
 import com.nendo.argosy.domain.usecase.state.PreLaunchStateSyncUseCase
 import com.nendo.argosy.domain.usecase.state.StateSyncResult
 import com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase
+import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 suspend fun SnapshotSyncEngine.isEligible(gameId: Long): Boolean = isEligible(mainOf(gameId))
@@ -274,6 +277,12 @@ suspend operator fun GetUnifiedStatesUseCase.invoke(
     channelName: String? = null,
     currentCoreId: String? = null
 ): List<UnifiedStateEntry> = invoke(mainOf(gameId), emulatorId, channelName, currentCoreId)
+
+fun LaunchWithSyncUseCase.invokeWithProgress(
+    gameId: Long,
+    channelName: String? = null,
+    skipPreLaunchSync: Boolean = false
+): Flow<SyncProgress> = invokeWithProgress(mainOf(gameId), channelName, skipPreLaunchSync)
 
 suspend fun LaunchStatesUseCase.prepare(gameId: Long, channelName: String?): LaunchStates? = prepare(mainOf(gameId), channelName)
 

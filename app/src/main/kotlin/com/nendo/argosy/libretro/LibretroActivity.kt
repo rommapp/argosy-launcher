@@ -707,7 +707,7 @@ open class LibretroActivity : ComponentActivity() {
                 hardcore = live.hardcore
             )
         }
-        activeSaveChannel = activeSaveRepository.getActiveChannel(com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId))
+        activeSaveChannel = activeSaveRepository.getActiveChannel(saveVersionKeys.versionOfSession(gameId, variantFileId.takeIf { it >= 0 }))
         perGameSettingsEnabled = game?.perGameSettingsEnabled == true
         perGameControlsEnabled = game?.perGameControlsEnabled == true
         val globalSettings = builtinPreferencesRepository.getBuiltinEmulatorSettings().first()
@@ -1093,7 +1093,7 @@ open class LibretroActivity : ComponentActivity() {
             savesDir = savesDir,
             statesDir = statesDir,
             romPath = romPath,
-            gameId = gameId,
+            version = version,
             activeSaveRepository = activeSaveRepository,
             saveCacheManager = saveCacheManager,
             diskJudge = activeSaveDiskJudge,
@@ -1101,7 +1101,6 @@ open class LibretroActivity : ComponentActivity() {
             ownerUserId = launchPreferences.sync.rommUserId,
             usesExternalMemcard = SaveStateManager.usesExternalMemcard(platformSlug),
             channelName = channelName,
-            isVariant = variantFileId >= 0,
             primarySavePath = primarySavePath,
             formRepair = if (isGuestJoinedSession) null else SaveStateManager.FormRepair(
                 needed = { length ->

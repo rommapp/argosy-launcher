@@ -5,6 +5,8 @@ import com.nendo.argosy.data.emulator.VariantResolver
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import javax.inject.Inject
 
 /**
@@ -19,8 +21,14 @@ sealed interface LaunchVersion {
 class LaunchVersions @Inject constructor(
     private val variantResolver: VariantResolver,
     private val gameLauncher: GameLauncher,
-    private val gameRepository: GameRepository
+    private val gameRepository: GameRepository,
+    private val saveVersionKeys: SaveVersionKeys
 ) {
+    /**
+     * The version whose saves a launch of [variantFileId] works with.
+     */
+    suspend fun saveVersionOf(gameId: Long, variantFileId: Long?): SaveVersion = saveVersionKeys.versionOfSession(gameId, variantFileId)
+
     /**
      * The `game_files` row [version] stands for, null for the main file.
      */

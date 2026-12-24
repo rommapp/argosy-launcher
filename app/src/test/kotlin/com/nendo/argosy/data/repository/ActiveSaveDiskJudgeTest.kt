@@ -8,6 +8,8 @@ import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.fixtures.otherGameAt
 import io.mockk.coEvery
 import io.mockk.every
@@ -48,6 +50,7 @@ class ActiveSaveDiskJudgeTest {
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
+        coEvery { ownership.otherVersionAt(any(), any(), any()) } returns null
         coEvery { gameDao.getById(GAME_ID) } returns game(rommId = 100L)
     }
 
@@ -122,6 +125,14 @@ class ActiveSaveDiskJudgeTest {
     @Test
     fun `a differing disk another game last wrote is never adopted and is protected then restored`() = runTest {
         coEvery { ownership.otherGameAt(PATH, EMULATOR, GAME_ID) } returns 2L
+
+        assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = false))
+        assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = true))
+    }
+
+    @Test
+    fun `a differing disk another version last had is never adopted and is protected then restored`() = runTest {
+        coEvery { ownership.otherVersionAt(PATH, EMULATOR, SaveVersionKeys.mainOf(GAME_ID)) } returns SaveVersion(GAME_ID, 62L)
 
         assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = false))
         assertEquals(DiskVerdict.ProtectThenRestore, verdict("disk", secureSaves = true))

@@ -81,7 +81,7 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         val gameId = version.gameId
         if (!syncPreferencesRepository.preferences.first().saveSyncEnabled) return Result.NotConfigured
         val game = gameDao.getById(gameId) ?: return Result.Error("Game not found")
-        if (game.rommId == null) return Result.NotConfigured
+        if (game.rommId == null || version.isUnknownToRomM) return Result.NotConfigured
         val emulatorId = resolveSessionEmulatorId(game, emulatorPackage) ?: return Result.NotConfigured
         if (!romMRepository.isConnected()) romMRepository.checkConnection()
         val channel = channelName ?: activeSaveRepository.getActiveChannel(version)
@@ -153,6 +153,12 @@ class SyncSaveOnSessionEndUseCase @Inject constructor(
         val activeChannel = channelName ?: activeSaveRepository.getActiveChannel(version)
             ?: if (isHardcore) null else com.nendo.argosy.data.repository.SaveSyncApiClient.AUTOSAVE_SLOT_NAME
         Logger.debug(TAG, "[SaveSync] SESSION gameId=$gameId | Save ready for upload | path=$savePath, size=${saveSize}bytes, modified=$localModified, channel=$activeChannel")
+
+        if (version.isUnknownToRomM) {
+            val kept = saveSyncRepository.uploadSave(version, emulatorId, activeChannel, isHardcore = isHardcore)
+            Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NOT_CONFIGURED | RomM has no file for $version, its save stays here | kept=${kept::class.simpleName}")
+            return Result.NotConfigured
+        }
 
         if (saveCacheManager.isUnchangedServerPlacement(version, emulatorId, activeChannel, savePath)) {
             Logger.info(TAG, "[SaveSync] SESSION gameId=$gameId | Result=NO_CHANGE | Save is unchanged since it last matched the server")

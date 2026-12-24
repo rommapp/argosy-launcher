@@ -118,6 +118,7 @@ class SaveSyncOrchestratorDiskCheckTest {
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
+        coEvery { ownership.otherVersionAt(any(), any(), any()) } returns null
     }
 
     private suspend fun check(secureSaves: Boolean) =

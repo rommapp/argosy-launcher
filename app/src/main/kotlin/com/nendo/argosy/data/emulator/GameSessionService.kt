@@ -56,6 +56,23 @@ import kotlinx.coroutines.sync.withLock
 import java.io.File
 import javax.inject.Inject
 
+/**
+ * What [GameSessionService] needs to know about the play session it watches. A null [variantFileId]
+ * is the game's main file.
+ */
+data class WatchedSession(
+    val watchPaths: List<String>,
+    val savePath: String?,
+    val gameId: Long,
+    val variantFileId: Long?,
+    val emulatorId: String?,
+    val gameTitle: String,
+    val channelName: String?,
+    val isHardcore: Boolean,
+    val sessionStartTime: Long,
+    val emulatorPackage: String?
+)
+
 @AndroidEntryPoint
 class GameSessionService : Service() {
 
@@ -92,6 +109,7 @@ class GameSessionService : Service() {
     private var presenceJob: Job? = null
     private var mirrorRefreshJob: Job? = null
     private var currentGameId: Long = -1
+    private var currentVariantFileId: Long? = null
     private var currentEmulatorId: String? = null
     private var currentEmulatorPackage: String? = null
     private var currentSavePath: String? = null
@@ -188,6 +206,7 @@ class GameSessionService : Service() {
 
                 currentGameTitle = gameTitle
                 currentGameId = gameId
+                currentVariantFileId = intent?.takeIf { it.hasExtra(EXTRA_VARIANT_FILE_ID) }?.getLongExtra(EXTRA_VARIANT_FILE_ID, 0L)
                 currentEmulatorId = emulatorId
                 currentEmulatorPackage = emulatorPackage
                 currentSavePath = savePath
@@ -494,11 +513,9 @@ class GameSessionService : Service() {
         handler.postDelayed(cacheRunnable, quietMs)
     }
 
-    private suspend fun captureEmulatorWindow(gameId: Long, emulatorPackage: String): Boolean {
+    private suspend fun captureEmulatorWindow(gameId: Long, variantFileId: Long?, emulatorPackage: String): Boolean {
         val displayId = DualScreenManagerHolder.instance?.emulatorDisplayId ?: android.view.Display.DEFAULT_DISPLAY
-        return saveScreenshotCapture.capture(
-            saveVersionKeys.pictureVersionOf(gameId, variantFileId = null), emulatorPackage, displayId
-        )
+        return saveScreenshotCapture.capture(saveVersionKeys.pictureVersionOf(gameId, variantFileId), emulatorPackage, displayId)
     }
 
     private fun performCacheAndNotify() {
@@ -522,10 +539,11 @@ class GameSessionService : Service() {
         val writtenFolders = sessionWrittenFolders.toSet()
         val channelName = currentChannelName
         val isHardcore = currentIsHardcore
-        val version = SaveVersionKeys.mainOf(gameId)
+        val variantFileId = currentVariantFileId
 
         serviceScope.launch {
-            val picture = externalPackage?.let { async { captureEmulatorWindow(gameId, it) } }
+            val version = saveVersionKeys.versionOfSession(gameId, variantFileId)
+            val picture = externalPackage?.let { async { captureEmulatorWindow(gameId, variantFileId, it) } }
             midGameCacheMutex.withLock {
                 try {
                     val previousCacheId = lastMidGameCacheId
@@ -545,7 +563,7 @@ class GameSessionService : Service() {
 
                     val first = cache()
                     val result = if (
-                        !first.success && isBuiltin &&
+                        !first.success && isBuiltin && variantFileId == null &&
                         pspSavePrefixLearner.adopt(gameId, writtenFolders) != null
                     ) cache() else first
 
@@ -558,7 +576,7 @@ class GameSessionService : Service() {
                             Logger.info(TAG, "Live cache created for gameId=$gameId (cacheId=${result.cacheId}), pointing active save at it")
                             activeSaveRepository.activateCache(version, result.cacheId)
                             if (picture?.await() == false) {
-                                saveScreenshotCapture.discard(saveVersionKeys.pictureVersionOf(gameId, variantFileId = null))
+                                saveScreenshotCapture.discard(saveVersionKeys.pictureVersionOf(gameId, variantFileId))
                             }
                         }
                         is SaveCacheManager.CacheResult.Duplicate -> {
@@ -846,6 +864,7 @@ class GameSessionService : Service() {
         private const val EXTRA_WATCH_PATHS = "watch_paths"
         private const val EXTRA_GAME_TITLE = "game_title"
         private const val EXTRA_GAME_ID = "game_id"
+        private const val EXTRA_VARIANT_FILE_ID = "variant_file_id"
         private const val EXTRA_EMULATOR_ID = "emulator_id"
         private const val EXTRA_SAVE_PATH = "save_path"
         private const val EXTRA_CHANNEL_NAME = "channel_name"
@@ -878,29 +897,19 @@ class GameSessionService : Service() {
             "logs",
         )
 
-        fun start(
-            context: Context,
-            watchPaths: List<String>,
-            savePath: String?,
-            gameId: Long,
-            emulatorId: String?,
-            gameTitle: String,
-            channelName: String?,
-            isHardcore: Boolean,
-            sessionStartTime: Long,
-            emulatorPackage: String? = null
-        ) {
-            Logger.debug(TAG, "Starting service for: $gameTitle (gameId=$gameId, sessionStart=$sessionStartTime)")
+        fun start(context: Context, session: WatchedSession) {
+            Logger.debug(TAG, "Starting service for: ${session.gameTitle} (gameId=${session.gameId}, sessionStart=${session.sessionStartTime})")
             val intent = Intent(context, GameSessionService::class.java).apply {
-                putExtra(EXTRA_WATCH_PATHS, watchPaths.toTypedArray())
-                putExtra(EXTRA_SAVE_PATH, savePath)
-                putExtra(EXTRA_GAME_ID, gameId)
-                putExtra(EXTRA_EMULATOR_ID, emulatorId)
-                putExtra(EXTRA_GAME_TITLE, gameTitle)
-                putExtra(EXTRA_CHANNEL_NAME, channelName)
-                putExtra(EXTRA_IS_HARDCORE, isHardcore)
-                putExtra(EXTRA_SESSION_START_TIME, sessionStartTime)
-                putExtra(EXTRA_EMULATOR_PACKAGE, emulatorPackage)
+                putExtra(EXTRA_WATCH_PATHS, session.watchPaths.toTypedArray())
+                putExtra(EXTRA_SAVE_PATH, session.savePath)
+                putExtra(EXTRA_GAME_ID, session.gameId)
+                session.variantFileId?.let { putExtra(EXTRA_VARIANT_FILE_ID, it) }
+                putExtra(EXTRA_EMULATOR_ID, session.emulatorId)
+                putExtra(EXTRA_GAME_TITLE, session.gameTitle)
+                putExtra(EXTRA_CHANNEL_NAME, session.channelName)
+                putExtra(EXTRA_IS_HARDCORE, session.isHardcore)
+                putExtra(EXTRA_SESSION_START_TIME, session.sessionStartTime)
+                putExtra(EXTRA_EMULATOR_PACKAGE, session.emulatorPackage)
             }
             awaitingForeground.set(true)
             if (!context.startForegroundServiceSafely(intent)) awaitingForeground.set(false)

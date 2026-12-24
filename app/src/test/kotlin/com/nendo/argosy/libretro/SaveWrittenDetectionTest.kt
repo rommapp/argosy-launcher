@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro
 
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import io.mockk.mockk
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,7 +26,7 @@ class SaveWrittenDetectionTest {
         savesDir = saves,
         statesDir = tempFolder.newFolder("states"),
         romPath = File(tempFolder.root, "roms/Crash.cue").absolutePath,
-        gameId = 1L,
+        version = SaveVersionKeys.mainOf(1L),
         activeSaveRepository = mockk(relaxed = true),
         saveCacheManager = mockk(relaxed = true),
         diskJudge = mockk(relaxed = true),

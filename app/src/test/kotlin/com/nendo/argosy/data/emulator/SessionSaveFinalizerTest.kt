@@ -1,11 +1,13 @@
 package com.nendo.argosy.data.emulator
 
 import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.PendingConflictDao
 import com.nendo.argosy.data.local.dao.PendingSyncQueueDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.local.entity.PendingConflictEntity
 import com.nendo.argosy.data.local.entity.SyncType
 import com.nendo.argosy.data.model.GameSource
@@ -14,6 +16,10 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveLookup
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.data.sync.VersionFileResolver
+import com.nendo.argosy.data.sync.VersionSaveHandover
 import com.nendo.argosy.data.sync.fixtures.activateCache
 import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
 import com.nendo.argosy.data.sync.fixtures.probeLocalSave
@@ -49,9 +55,27 @@ class SessionSaveFinalizerTest {
     private val saveCacheManager: SaveCacheManager = mockk(relaxed = true)
     private val saveSyncRepository: SaveSyncRepository = mockk(relaxed = true)
     private val useCase: SyncSaveOnSessionEndUseCase = mockk(relaxed = true)
+    private val french = SaveVersion(gameId, 62L)
+    private val frenchRow = GameFileEntity(
+        id = 40L, gameId = gameId, rommFileId = french.romFileId, fileName = "test (France).sfc", filePath = "roms",
+        category = "game", fileSize = 1L, localPath = "/roms/test (France).sfc", isLaunchTarget = true
+    )
+    private val gameFileDao: GameFileDao = mockk {
+        coEvery { getById(any()) } returns null
+        coEvery { getById(frenchRow.id) } returns frenchRow
+        coEvery { getByRommFileId(french.romFileId) } returns frenchRow
+    }
 
+    private val versionSaveHandover = mockk<VersionSaveHandover> {
+        coEvery { isStillAnothers(any(), any(), any()) } returns false
+    }
     private val finalizer = SessionSaveFinalizer(
-        gameDao = gameDao,
+        sessionVersions = SessionVersions(
+            SaveVersionKeys(mockk(relaxed = true), gameFileDao),
+            VersionFileResolver(gameDao, gameFileDao, mockk { coEvery { of(any(), any()) } returns VersionFileIds.NONE }),
+            activeSaveRepository,
+            com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter()
+        ),
         saveCacheDao = saveCacheDao,
         saveSyncDao = saveSyncDao,
         pendingSyncQueueDao = pendingSyncQueueDao,
@@ -59,6 +83,7 @@ class SessionSaveFinalizerTest {
         activeSaveRepository = activeSaveRepository,
         emulatorResolver = emulatorResolver,
         saveAccessNotices = mockk(relaxed = true),
+        versionSaveHandover = { versionSaveHandover },
         saveCacheManager = { saveCacheManager },
         saveSyncRepository = { saveSyncRepository },
         syncSaveOnSessionEnd = { useCase },
@@ -198,9 +223,94 @@ class SessionSaveFinalizerTest {
     }
 
     @Test
-    fun `a short session on a version file sends nothing`() = runTest {
-        assertEquals(SessionSaveOutcome.Exempt, finalizer.finalizeStates(input.copy(variantFileId = 5L)))
-        coVerify(exactly = 0) { useCase.syncStatesOnly(any(), any(), any(), any()) }
+    fun `a short session on another version sends that version's states`() = runTest {
+        coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
+
+        assertEquals(SessionSaveOutcome.NothingToSave, finalizer.finalizeStates(frenchInput))
+        coVerify(exactly = 1) { useCase.syncStatesOnly(french, "com.retroarch", false, "autosave") }
+    }
+
+    private val frenchInput = input.copy(variantFileId = 40L)
+
+    @Test
+    fun `another version's session caches, activates and links its own save and never the main one's`() = runTest {
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.Uploaded(rommSaveId = 9L, serverTimestamp = Instant.EPOCH))
+
+        assertTrue(finalizer.finalize(frenchInput).isSettled)
+
+        coVerify(exactly = 1) {
+            saveSyncRepository.discoverSavePathChecked(match { it.version == french && it.romPath == frenchRow.localPath }, any(), any(), any())
+        }
+        coVerify(exactly = 1) {
+            saveCacheManager.cacheCurrentSave(french, "retroarch", savePath, any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        coVerify(exactly = 1) { useCase(french, any(), any(), any(), any(), any()) }
+        coVerify { activeSaveRepository.activateCache(french, cacheId) }
+        coVerify { saveCacheDao.clearDirtyFlagForChannel(gameId, french.romFileId, owner, "autosave", -1) }
+        coVerify { pendingSyncQueueDao.deleteActiveByGameAndType(gameId, french.romFileId, SyncType.SAVE_FILE, owner) }
+        coVerify(exactly = 0) { activeSaveRepository.activateCache(SaveVersionKeys.mainOf(gameId), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearDirtyFlagForChannel(gameId, 0L, any(), any(), any()) }
+    }
+
+    @Test
+    fun `a save that is still another version's is neither cached nor uploaded`() = runTest {
+        coEvery { versionSaveHandover.isStillAnothers(french, "retroarch", savePath) } returns true
+        coEvery { saveSyncRepository.discoverSavePath(any(), any(), any(), any()) } returns savePath
+
+        finalizer.finalize(frenchInput)
+        finalizer.cacheForQuit(frenchInput)
+
+        coVerify(exactly = 0) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+        coVerify(exactly = 0) { useCase(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { activeSaveRepository.activateCache(any(), any()) }
+    }
+
+    @Test
+    fun `another version's conflict is stored for that version`() = runTest {
+        val upload = SaveSyncResult.Conflict(gameId, Instant.EPOCH, Instant.EPOCH)
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.Conflict(gameId, "retroarch", "autosave", upload))
+        coEvery { pendingConflictDao.findByGameSaveAndOwner(any(), any(), any(), any(), any()) } returns null
+        val stored = slot<PendingConflictEntity>()
+        coEvery { pendingConflictDao.upsert(capture(stored)) } returns 12L
+
+        finalizer.finalize(frenchInput)
+
+        assertEquals(french.romFileId, stored.captured.romFileId)
+        coVerify { saveCacheDao.clearAllDirtyFlags(gameId, french.romFileId, owner) }
+    }
+
+    @Test
+    fun `a version RomM has no file for keeps its save on the device and settles`() = runTest {
+        val localRow = frenchRow.copy(id = 41L, rommFileId = null)
+        coEvery { gameFileDao.getById(localRow.id) } returns localRow
+        syncReturns(SyncSaveOnSessionEndUseCase.Result.NotConfigured)
+
+        val outcome = finalizer.finalize(input.copy(variantFileId = localRow.id))
+
+        assertTrue(outcome.isSettled)
+        coVerify(exactly = 1) {
+            saveCacheManager.cacheCurrentSave(
+                SaveVersion(gameId, -localRow.id), any(), savePath, any(), any(), any(), any(), any(), any(),
+                needsRemoteSync = true, precomputedContentHash = any(), coreName = any(), claimNewSaves = true
+            )
+        }
+        coVerify(exactly = 0) { saveCacheDao.clearAllDirtyFlags(any(), any(), any()) }
+    }
+
+    @Test
+    fun `quitting another version caches its save, waiting to upload`() = runTest {
+        coEvery { saveSyncRepository.discoverSavePath(any(), any(), any(), any()) } returns savePath
+
+        assertTrue(finalizer.cacheForQuit(frenchInput)?.success == true)
+
+        coVerify(exactly = 1) {
+            saveCacheManager.cacheCurrentSave(
+                french, "retroarch", savePath, any(), any(), any(), any(), any(), any(),
+                needsRemoteSync = true, precomputedContentHash = any(), coreName = any(), claimNewSaves = true
+            )
+        }
     }
 
     @Test
@@ -397,9 +507,9 @@ class SessionSaveFinalizerTest {
     }
 
     @Test
-    fun `netplay guest and variant sessions are exempt`() = runTest {
+    fun `netplay guest sessions are exempt, whichever version they run`() = runTest {
         assertEquals(SessionSaveOutcome.Exempt, finalizer.finalize(input.copy(isNetplayGuest = true)))
-        assertEquals(SessionSaveOutcome.Exempt, finalizer.finalize(input.copy(variantFileId = 3L)))
+        assertEquals(SessionSaveOutcome.Exempt, finalizer.finalize(frenchInput.copy(isNetplayGuest = true)))
         coVerify(exactly = 0) {
             saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
         }

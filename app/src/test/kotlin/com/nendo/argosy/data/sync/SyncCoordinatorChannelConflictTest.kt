@@ -99,7 +99,7 @@ class SyncCoordinatorChannelConflictTest {
         every { mockCacheManager.getCacheFile(dirtyCache) } returns cacheFile
 
         val conflictInfo = ConflictInfo(
-            gameId = 1L,
+            version = SaveVersionKeys.mainOf(1L),
             gameName = "Test Game",
             channelName = "slot1",
             localTimestamp = Instant.parse("2025-01-14T12:00:00Z"),
@@ -443,7 +443,7 @@ class SyncCoordinatorChannelConflictTest {
             deleteOnExit()
         }
         coEvery { mockSyncRepo.checkForConflict(1L, "retroarch", "slot1") } returns ConflictInfo(
-            gameId = 1L,
+            version = SaveVersionKeys.mainOf(1L),
             gameName = "Test Game",
             channelName = "slot1",
             localTimestamp = first.cachedAt,
@@ -498,7 +498,7 @@ class SyncCoordinatorChannelConflictTest {
         coEvery { saveCacheDao.getNeedingRemoteSync() } returns listOf(dirtyCache)
         every { mockCacheManager.getCacheFile(dirtyCache) } returns cacheFile
         coEvery { mockSyncRepo.checkForConflict(any(), any(), any()) } returns ConflictInfo(
-            gameId = 1L,
+            version = SaveVersionKeys.mainOf(1L),
             gameName = "Test Game",
             channelName = "autosave",
             localTimestamp = Instant.parse("2025-01-14T12:00:00Z"),

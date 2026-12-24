@@ -7,6 +7,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.InstalledEmulator
 import com.nendo.argosy.data.emulator.SavePathRegistry
+import com.nendo.argosy.data.emulator.SessionEmulator
 import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
@@ -19,6 +20,7 @@ import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.fixtures.createOrUpdateSyncEntity
 import com.nendo.argosy.data.sync.fixtures.invoke
@@ -174,6 +176,60 @@ class SyncSaveOnSessionEndUseCaseTest {
         assertEquals(SyncSaveOnSessionEndUseCase.Result.NoChange, result)
         coVerify(exactly = 0) { saveSyncRepository.uploadSave(any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { saveSyncRepository.queueUpload(any(), any(), any(), any()) }
+    }
+
+    private val french = SaveVersion(GAME_ID, 62L)
+
+    private fun useCaseWith(version: SaveVersion) = SyncSaveOnSessionEndUseCase(
+        saveSyncRepository = saveSyncRepository,
+        gameDao = gameDao,
+        activeSaveRepository = mockk(relaxed = true),
+        emulatorResolver = mockk { coEvery { resolveSessionEmulator(any(), any(), any(), any()) } returns SessionEmulator("com.retroarch", "retroarch") },
+        syncPreferencesRepository = preferencesRepository,
+        romMRepository = romMRepository,
+        fileAccessLayer = fileAccessLayer,
+        saveCacheManager = saveCacheManager,
+        versionFiles = mockk {
+            coEvery { resolve(version) } returns VersionFile(version, game.copy(localPath = "/roms/psx/ape (France).chd"), variantFileId = 40L)
+        }
+    )
+
+    @Test
+    fun `another version's save uploads for that version`() = runTest {
+        givenReadableSave()
+        coEvery { saveCacheManager.isUnchangedServerPlacement(any(), any(), any(), any()) } returns false
+        coEvery { saveSyncRepository.uploadSave(french, any(), any(), any(), any(), any()) } returns SaveSyncResult.Success(rommSaveId = 6L)
+
+        val result = useCaseWith(french)(french, "com.retroarch", channelName = "autosave")
+
+        assertEquals(SyncSaveOnSessionEndUseCase.Result.Uploaded(rommSaveId = 6L), result)
+        coVerify(exactly = 1) { saveSyncRepository.markUploadPending(french, "retroarch", "autosave") }
+        coVerify(exactly = 0) { saveSyncRepository.uploadSave(GAME_ID, any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a version an older server has no place for ends quietly`() = runTest {
+        givenReadableSave()
+        coEvery { saveCacheManager.isUnchangedServerPlacement(any(), any(), any(), any()) } returns false
+        coEvery { saveSyncRepository.uploadSave(french, any(), any(), any(), any(), any()) } returns SaveSyncResult.KeptOnDevice
+
+        assertEquals(SyncSaveOnSessionEndUseCase.Result.NotConfigured, useCaseWith(french)(french, "com.retroarch"))
+        coVerify(exactly = 0) { saveSyncRepository.queueUpload(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a version RomM has no file for keeps its save here and queues nothing, offline too`() = runTest {
+        val localOnly = SaveVersion(GAME_ID, -40L)
+        givenReadableSave()
+        coEvery { romMRepository.isConnected() } returns false
+        coEvery { saveSyncRepository.uploadSave(localOnly, any(), any(), any(), any(), any()) } returns SaveSyncResult.KeptOnDevice
+
+        assertEquals(SyncSaveOnSessionEndUseCase.Result.NotConfigured, useCaseWith(localOnly)(localOnly, "com.retroarch"))
+
+        coVerify(exactly = 1) { saveSyncRepository.uploadSave(localOnly, "retroarch", any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.queueUpload(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveSyncRepository.createOrUpdateSyncEntity(any(), any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { romMRepository.checkConnection() }
     }
 
     @Test

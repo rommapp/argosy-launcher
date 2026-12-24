@@ -14,7 +14,7 @@ enum class SyncStatus { PENDING, IN_PROGRESS, COMPLETED, FAILED, CONFLICT_PENDIN
 enum class ConflictResolution { KEEP_LOCAL, KEEP_SERVER, SKIP }
 
 data class ConflictInfo(
-    val gameId: Long,
+    val version: SaveVersion,
     val gameName: String,
     val channelName: String?,
     val localTimestamp: Instant,
@@ -23,7 +23,9 @@ data class ConflictInfo(
     val serverDeviceName: String? = null,
     val serverSaveId: Long? = null,
     val conflictId: Long? = null
-)
+) {
+    val gameId: Long get() = version.gameId
+}
 
 data class SyncOperation(
     val gameId: Long,

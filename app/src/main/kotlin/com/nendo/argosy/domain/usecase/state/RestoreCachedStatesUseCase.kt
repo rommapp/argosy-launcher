@@ -198,7 +198,7 @@ class RestoreCachedStatesUseCase @Inject constructor(
             val otherAccount = stateOwnershipTracker.claim(file.absolutePath, run.emulatorId) as? StateClaim.Foreign
             val sameSlot = wanted.firstOrNull { it.target.name == file.name && otherAccount == null }?.state
             val isDone = when {
-                file in notProvenOwn -> {
+                file in notProvenOwn && !isOtherVersions(run, file) -> {
                     Log.w(TAG, "Leaving ${file.name} in place: it may be another game's")
                     true
                 }
@@ -217,6 +217,10 @@ class RestoreCachedStatesUseCase @Inject constructor(
         }
         return settled
     }
+
+    private suspend fun isOtherVersions(run: Run, file: File): Boolean =
+        run.emulatorId != EmulatorRegistry.BUILTIN_ID &&
+            stateOwnershipTracker.recordOf(file.absolutePath, run.emulatorId)?.gameId == run.game.id
 
     private suspend fun archivedFor(ownerUserId: Long, run: Run, file: File): Boolean {
         val slotNumber = run.config.slotPattern.parseSlotNumber(file.name, run.nameKey) ?: return false

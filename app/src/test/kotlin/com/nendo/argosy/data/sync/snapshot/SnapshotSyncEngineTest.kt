@@ -1562,6 +1562,44 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
+    fun `a version's first save starts its empty channel`(): Unit = runBlocking {
+        val pushes = stubJapan()
+        coEvery { channelDao.get(3L, GAME_ID, JAPAN.romFileId, "default") } returns null
+        coEvery { api.listChannels(listOf(JAPAN.romFileId)) } returns Response.success(emptyList())
+
+        assertEquals(SnapshotSyncResult.Pushed(52), engine.sync(JAPAN, EMULATOR, null, pushesStates = false))
+
+        val manifest = manifestOf(pushes.single())
+        assertEquals(JAPAN.romFileId, manifest.getLong("rom_file_id"))
+        assertEquals("default", manifest.getString("label"))
+        assertTrue(manifest.isNull("expected_current_id"))
+    }
+
+    @Test
+    fun `a version's save that never met the server's asks which to keep`(): Unit = runBlocking {
+        val pushes = stubJapan()
+        coEvery { channelDao.get(3L, GAME_ID, JAPAN.romFileId, "default") } returns null
+        coEvery { api.listChannels(listOf(JAPAN.romFileId)) } returns Response.success(
+            listOf(RomMChannel(JAPAN_CHANNEL, "default", currentSnapshotId = 51, romFileId = JAPAN.romFileId, current = snapshot(51, "older-jp")))
+        )
+
+        val result = engine.sync(JAPAN, EMULATOR, null, pushesStates = false)
+
+        assertEquals(51L, (result as SnapshotSyncResult.Conflict).currentId)
+        assertTrue(pushes.isEmpty())
+    }
+
+    @Test
+    fun `a version whose file left RomM syncs nowhere instead of reading as no connection`(): Unit = runBlocking {
+        stubJapan()
+        val rom = mockk<RomMRom>()
+        every { rom.files } returns listOf(RomMRomFile(FILE_ID, ROMM_ID, "Lunar (USA).cue", "p", 1L, "p/Lunar (USA).cue"))
+        coEvery { api.getRom(ROMM_ID) } returns Response.success(rom)
+
+        assertEquals(SnapshotSyncResult.NotEligible, engine.sync(JAPAN, EMULATOR, null, pushesStates = false))
+    }
+
+    @Test
     fun `a version RomM doesn't have asks the server for nothing`(): Unit = runBlocking {
         val unlisted = com.nendo.argosy.data.sync.SaveVersion(GAME_ID, -12L)
 

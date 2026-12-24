@@ -105,6 +105,7 @@ class SaveSyncOrchestratorTest {
         saveCacheManager = mockk(relaxed = true)
         saveOwnershipTracker = mockk(relaxed = true)
         coEvery { saveOwnershipTracker.otherGameAt(any(), any(), any()) } returns null
+        coEvery { saveOwnershipTracker.otherVersionAt(any(), any(), any()) } returns null
         activeSaveRepository = mockk(relaxed = true)
         coEvery { activeSaveRepository.getActiveRow(any()) } returns null
         coEvery {

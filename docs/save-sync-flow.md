@@ -243,11 +243,11 @@ stored `localContentHash`, and restore verification.
 ### Launch paths that skip sync
 
 `launchFresh` (new casual and new hardcore), core-crash relaunch and netplay joins never run
-pre-launch sync. The version of a game is settled before any save work, and only the main version runs
-it: another version skips the sync, the migration below and a requested channel. A disc picked in
+pre-launch sync. The version of a game is settled before any save work, and that version's saves are
+the ones synced, migrated (below) and switched to a requested channel. A disc picked in
 answer to a launch continues that launch, whose sync already ran. A PS2 memory card picked in the
 picker is set after pre-launch sync already resolved the old card. A deep link's `channel` parameter
-is dropped before launch. Every launch of the main version runs the cross-emulator migration (below), which needs no
+is dropped before launch. Every fresh launch runs the cross-emulator migration (below), which needs no
 server.
 
 ### Dead code
@@ -419,8 +419,10 @@ trigger, launch mode, variant id, netplay role, slot.
   The upload, download, conflict or no-op answer is then applied through the same writer and
   queue as every other path. The ledger exists to hold what negotiate needs and what the
   pairing endpoints record; it is not a second decision engine.
-- Exemptions: new-game modes skip restore; a variant uses its own unit; a netplay guest's disk is
-  restored afterward and never adopted.
+- Exemptions: new-game modes skip restore; a netplay guest's disk is restored afterward and never
+  adopted. Another version of the game runs the same steps on its own history. When two versions
+  keep one save in the same place, the version that last had it gets a copy in its history before
+  the launching version's save is placed.
 - A push sends overwrite only after re-fetching the head inside the lock and proving server equals
   ledger. Queue drains re-run this decision at drain time and never force.
 
@@ -452,7 +454,7 @@ trigger, launch mode, variant id, netplay role, slot.
 | Trigger | Allowed actions |
 |---|---|
 | Pre-launch: every launch, including picker, crash relaunch and deep link (with its slot) | restore active, adopt (Secure Saves off), pull, push, conflict |
-| Session end, orphan recovery (both skip netplay guests and variants) | cache disk as version, push, conflict |
+| Session end, orphan recovery (both skip netplay guests) | cache disk as version, push, conflict |
 | Passive scan (Secure Saves off) | cache disk as version, push, conflict (pulls to cache only) |
 | User restore or activate | apply chosen version, pin |
 | Account switch | archive, re-hash, tear down; never adopt another owner's bytes (ownership check) |
@@ -577,8 +579,10 @@ against live data (`GET /api/saves`, negotiate no-op twice) before the next phas
 
 ## Cross-emulator save migration
 
-`CrossEmulatorSaveMigrator.migrateBeforeLaunch` is the one owner of putting a game's active save
-into an emulator other than the one that wrote it. `LaunchWithSyncUseCase.invokeWithProgress`
+`CrossEmulatorSaveMigrator.migrateBeforeLaunch` is the one owner of putting a version's active save
+into an emulator other than the one that wrote it. When another version's save is in that place,
+`VersionSaveHandover` keeps that one in its history and clears the place first. A refused migration
+then leaves the place empty. `LaunchWithSyncUseCase.invokeWithProgress`
 runs it before the sync preamble, outside the pre-launch budget and whether or not RomM is
 reachable, the game has a `rommId` or sync is on. `LaunchGameUseCase` runs it for every other
 fresh launch (`launchFresh`, netplay joins, the social screen); `GameLaunchDelegate.launchGame` and
@@ -599,6 +603,8 @@ the launch a disc or memory-card answer continues pass `savesPrepared` so it run
   placed the way a launch placed it before Sigil (`SaveSyncOrchestrator.reconcileDisk`): an empty
   target gets the active save at the constructed path; a target already holding it is kept; a
   differing target is adopted with Secure Saves off and backed up then overwritten with it on.
+- Two generic routes on a system Sigil has no reader for, such as SNES or NES, are placed that same
+  way. Both keep one plain file.
 - The target is read with `SigilSaveHandler.probe` (a collect against the stored sync state that
   stores nothing). A target that already holds the active save, or is unchanged since Argosy
   recorded the active save's hash for it, is left as it is.

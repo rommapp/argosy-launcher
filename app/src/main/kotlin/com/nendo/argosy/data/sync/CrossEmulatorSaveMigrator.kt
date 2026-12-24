@@ -6,7 +6,6 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.emulator.EmulatorResolver
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
@@ -32,12 +31,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Carries the save of a game's main file over when it launches with another emulator. Other
- * versions are never touched.
+ * Carries a version's save over when it launches with another emulator.
  */
 @Singleton
 class CrossEmulatorSaveMigrator @Inject constructor(
-    private val gameDao: GameDao,
+    private val versionFiles: VersionFileResolver,
     private val activeSaveRepository: ActiveSaveRepository,
     private val saveCacheDao: SaveCacheDao,
     private val emulatorResolver: EmulatorResolver,
@@ -92,12 +90,12 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         val targetEmulatorId: String get() = launch.targetEmulatorId
     }
 
-    suspend fun migrateMainFileBeforeLaunch(gameId: Long): Outcome = try {
-        migrate(gameId)
+    suspend fun migrateBeforeLaunch(version: SaveVersion): Outcome = try {
+        migrate(version)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Logger.error(TAG, "[SaveSync] MIGRATE gameId=$gameId | failed, launching with the saves as they are", e)
+        Logger.error(TAG, "[SaveSync] MIGRATE $version | failed, launching with the saves as they are", e)
         Outcome.Untouched
     }
 
@@ -111,11 +109,12 @@ class CrossEmulatorSaveMigrator @Inject constructor(
         }
     }
 
-    private suspend fun migrate(gameId: Long): Outcome = withContext(Dispatchers.IO) {
-        val game = gameDao.getById(gameId) ?: return@withContext Outcome.Untouched
+    private suspend fun migrate(requested: SaveVersion): Outcome = withContext(Dispatchers.IO) {
+        val file = versionFiles.resolve(requested) ?: return@withContext Outcome.Untouched
+        val game = file.game
+        val gameId = game.id
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         val secureSaves = syncPreferencesRepository.isSecureSaves()
-        val file = VersionFile.ofMain(game)
         val version = file.version
         val active = sourceSave(version, ownerUserId) ?: return@withContext Outcome.Untouched
         if (SaveSyncOrchestrator.isStateChannel(active.channelName ?: SaveSyncApiClient.AUTOSAVE_SLOT_NAME)) {
@@ -148,6 +147,11 @@ class CrossEmulatorSaveMigrator @Inject constructor(
             is SigilProbe.Unreadable -> {
                 Logger.warn(TAG, "[SaveSync] MIGRATE gameId=$gameId | target save root unreadable: ${probe.reason}")
                 refuse(launch, Refusal.UNREADABLE)
+            }
+            is SigilProbe.Unsupported -> {
+                Logger.info(TAG, "[SaveSync] MIGRATE gameId=$gameId | Sigil can't read ${target.layout} here: ${probe.reason}")
+                if (!target.isGeneric()) return@withContext refuse(launch, Refusal.UNREADABLE)
+                withContext(NonCancellable) { placeLegacy(launch, expectedExtension = null, onFailure = Refusal.UNSUPPORTED_FORMAT) }
             }
             SigilProbe.Absent -> withContext(NonCancellable) { place(migration) }
             is SigilProbe.Found -> decide(migration, probe)

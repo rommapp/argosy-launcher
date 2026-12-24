@@ -4,6 +4,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.fixtures.cacheAsRollback
 import com.nendo.argosy.data.sync.fixtures.getActiveRow
 import io.mockk.coEvery
@@ -42,8 +43,8 @@ class SaveFormRepairLaunchTest {
             savesDir = saves,
             statesDir = tempFolder.newFolder("states"),
             romPath = File(saves, "$ROM_STEM.gba").absolutePath,
-            gameId = GAME_ID,
-            activeSaveRepository = activeSaveRepository,
+            version = SaveVersionKeys.mainOf(GAME_ID),
+            activeSaveRepository =activeSaveRepository,
             saveCacheManager = cache,
             diskJudge = mockk(relaxed = true),
             secureSaves = true,

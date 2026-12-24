@@ -12,8 +12,8 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.permissions.PermissionWatch
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.LibraryPointerRepair
-import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
 import com.nendo.argosy.data.sync.SaveNameRepair
+import com.nendo.argosy.data.sync.VersionSaveHandover
 import com.nendo.argosy.data.wallpaper.LockScreenArtManager
 import com.nendo.argosy.domain.model.LaunchStep
 import javax.inject.Inject
@@ -22,8 +22,7 @@ import javax.inject.Inject
  * Builds the launch intent, joining the caller's [LaunchProgressTracker] launch or opening one.
  * With sessionAtWindow a fresh external launch returns its play session as
  * [LaunchResult.Success.session] for the caller to start; without it the session starts here.
- * A fresh launch of the main version runs [CrossEmulatorSaveMigrator] first unless savesPrepared is
- * passed.
+ * A fresh launch runs [VersionSaveHandover] first, unless savesPrepared is passed.
  */
 class LaunchGameUseCase @Inject constructor(
     private val gameLauncher: GameLauncher,
@@ -32,9 +31,9 @@ class LaunchGameUseCase @Inject constructor(
     private val lockScreenArtManager: LockScreenArtManager,
     private val launchProgressTracker: LaunchProgressTracker,
     private val gameRepository: GameRepository,
-    private val crossEmulatorSaveMigrator: CrossEmulatorSaveMigrator,
     private val permissionWatch: PermissionWatch,
-    private val saveNameRepair: SaveNameRepair
+    private val saveNameRepair: SaveNameRepair,
+    private val versionSaveHandover: VersionSaveHandover
 ) {
     suspend operator fun invoke(
         gameId: Long,
@@ -78,10 +77,9 @@ class LaunchGameUseCase @Inject constructor(
         sessionAtWindow: Boolean
     ): LaunchResult {
         libraryPointerRepair.await()
-        val startsMainVersion = !forResume && variantFileId == null
-        if (startsMainVersion) saveNameRepair.repair(gameId)
+        if (!forResume && variantFileId == null) saveNameRepair.repair(gameId)
         if (!forResume && !permissionWatch.clearForLaunch()) return LaunchResult.Cancelled
-        if (startsMainVersion && !savesPrepared) crossEmulatorSaveMigrator.migrateMainFileBeforeLaunch(gameId)
+        if (!forResume && !savesPrepared) versionSaveHandover.beforeSession(gameId, variantFileId)
         val result = gameLauncher.launch(gameId, discId, forResume, selectedDiscPath, variantFileId, skipVariantPrompt, allowVariantPrompt, prefetchedGame)
         if (ticket.isCancelled) return LaunchResult.Cancelled
         if (result is LaunchResult.Success && !forResume) {

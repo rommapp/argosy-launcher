@@ -38,7 +38,8 @@ class BackgroundGameLaunch @Inject constructor(
     private val launchProgressTracker: LaunchProgressTracker,
     private val gameRepository: GameRepository,
     private val taskSnapshots: TaskSnapshots,
-    private val saveCacheManager: SaveCacheManager
+    private val saveCacheManager: SaveCacheManager,
+    private val saveVersionKeys: SaveVersionKeys
 ) {
     enum class Resume { RESUMED, FRESH_LAUNCH, CANCELLED }
 
@@ -151,6 +152,7 @@ class BackgroundGameLaunch @Inject constructor(
         val candidates = open.mapNotNull { app ->
             val game = app.game ?: return@mapNotNull null
             val snapshot = snapshots[app.taskId]
+            val newestSave = saveCacheManager.getMostRecentSave(saveVersionKeys.versionOfSession(game.gameId, game.variantFileId))
             MakeRoomCandidate(
                 taskId = app.taskId,
                 slotIndex = app.slotIndex ?: return@mapNotNull null,
@@ -158,7 +160,7 @@ class BackgroundGameLaunch @Inject constructor(
                 title = gameRepository.getById(game.gameId)?.title,
                 snapshotPath = snapshot?.path,
                 snapshotTakenAtMillis = snapshot?.takenAtMillis ?: 0L,
-                lastSavedAtMillis = saveCacheManager.getMostRecentSave(SaveVersionKeys.mainOf(game.gameId))?.cachedAt?.toEpochMilli()
+                lastSavedAtMillis = newestSave?.cachedAt?.toEpochMilli()
             )
         }
         val oldestTaskId = open.minByOrNull { it.runStartedAtMillis ?: Long.MAX_VALUE }?.taskId

@@ -155,6 +155,17 @@ class RestoreCachedStatesClearTest {
     }
 
     @Test
+    fun `a state recorded as another version's makes room for this one's, and is moved aside first`() = runTest {
+        recordedAs(live("Tetris.state1", "french"), GAME, "french", romFileId = 62L)
+        cached(slot = 1, "Tetris.state1", "mine")
+
+        restore()
+
+        assertEquals(mapOf("Tetris.state1" to "mine"), contents(live))
+        assertEquals(mapOf("Tetris.state1" to "french"), contents(aside))
+    }
+
+    @Test
     fun `an unrecorded state stays when another game has the same file name`() = runTest {
         library(RomPathOwnerRow(NES_GAME, "/roms/nes/Tetris.nes"))
         live("Tetris.state1", "whose")
@@ -236,14 +247,15 @@ class RestoreCachedStatesClearTest {
         coEvery { gameDao.getAllRomPathOwners() } returns listOf(RomPathOwnerRow(GAME, "/roms/gb/Tetris.gb")) + others
     }
 
-    private fun recordedAs(file: File, gameId: Long, content: String) {
+    private fun recordedAs(file: File, gameId: Long, content: String, romFileId: Long = 0L) {
         coEvery { tracker.recordOf(file.absolutePath, RETROARCH) } returns StateOwnershipEntity(
             statePath = file.absolutePath,
             emulatorId = RETROARCH,
             ownerUserId = 1L,
             contentHash = content,
             updatedAt = Instant.EPOCH,
-            gameId = gameId
+            gameId = gameId,
+            romFileId = romFileId
         )
     }
 

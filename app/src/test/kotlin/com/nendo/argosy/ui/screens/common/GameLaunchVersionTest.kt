@@ -19,7 +19,8 @@ import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
-import com.nendo.argosy.data.sync.fixtures.getActiveRow
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import com.nendo.argosy.domain.usecase.game.LaunchWithSyncUseCase
@@ -80,7 +81,14 @@ class GameLaunchVersionTest {
         coEvery { closeSlotHolding(any(), any()) } returns true
     }
     private val recap: PreLaunchRecapStep = mockk { coEvery { run(any(), any(), any()) } returns true }
-    private val activeSaves: ActiveSaveRepository = mockk { coEvery { getActiveRow(GAME) } returns null }
+    private val activeSaves: ActiveSaveRepository = mockk {
+        coEvery { getActiveRow(any()) } returns null
+        coEvery { clearActive(any()) } returns Unit
+    }
+    private val saveVersionKeys = SaveVersionKeys(
+        mockk(),
+        mockk { coEvery { getById(FRENCH) } returns mockk<GameFileEntity> { every { rommFileId } returns FRENCH_VERSION.romFileId } }
+    )
     private val unifiedSaves: GetUnifiedSavesUseCase = mockk()
     private val builtinPreferences: BuiltinEmulatorPreferencesRepository = mockk {
         every { getBuiltinEmulatorSettings() } returns flowOf(BuiltinEmulatorSettings())
@@ -140,7 +148,7 @@ class GameLaunchVersionTest {
         notificationManager = mockk(relaxed = true),
         sessionEndCoordinator = sessionEndCoordinator,
         activeSaveRepository = activeSaves,
-        launchVersions = LaunchVersions(variantResolver, gameLauncher, gameRepository),
+        launchVersions = LaunchVersions(variantResolver, gameLauncher, gameRepository, saveVersionKeys),
         emulatorSaveConfigRepository = mockk(relaxed = true),
         retroAchievementsRepository = achievements,
         getUnifiedSavesUseCase = unifiedSaves,
@@ -211,7 +219,7 @@ class GameLaunchVersionTest {
         assertNull(delegate.variantPickerState.value)
         coVerifyOrder {
             background.closeSlotHolding(GAME, null)
-            launchWithSync.invokeWithProgress(GAME, null, false)
+            launchWithSync.invokeWithProgress(SaveVersionKeys.mainOf(GAME), null, false)
             launchGameUseCase(GAME, any(), any(), any(), null, true, false, any(), any(), any(), any())
         }
         syncedTimes(1)
@@ -219,20 +227,34 @@ class GameLaunchVersionTest {
     }
 
     @Test
-    fun `picking another version clears its emulator and syncs nothing`() = runTest {
+    fun `picking another version clears its emulator and syncs that version`() = runTest {
         val delegate = delegate(tracker())
         launch(delegate)
 
         delegate.selectVariant(this, FRENCH)
         runCurrent()
 
-        syncedTimes(0)
+        syncedTimes(1)
         launchedTimes(1, FRENCH, picked = true)
         coVerifyOrder {
             background.findLive(GAME, FRENCH, EmulatorRegistry.BUILTIN_PACKAGE)
             background.closeSlotHolding(GAME, FRENCH)
             background.makeRoomForBuiltIn(any(), any())
+            launchWithSync.invokeWithProgress(FRENCH_VERSION, null, false)
         }
+    }
+
+    @Test
+    fun `a new game on another version forgets that version's active save and not the main one's`() = runTest {
+        delegate(tracker()).launchFresh(
+            this, LaunchRequest(GameStart(GAME), launchMode = LaunchMode.NEW_CASUAL, version = LaunchVersion.Picked(FRENCH))
+        )
+        runCurrent()
+
+        coVerify(exactly = 1) { activeSaves.clearActive(FRENCH_VERSION) }
+        coVerify(exactly = 0) { activeSaves.clearActive(SaveVersionKeys.mainOf(GAME)) }
+        syncedTimes(0)
+        launchedTimes(1, FRENCH, picked = false)
     }
 
     @Test
@@ -297,14 +319,15 @@ class GameLaunchVersionTest {
     }
 
     @Test
-    fun `a remembered version starts without the main version's channel, sync or question`() = runTest {
+    fun `a remembered version starts without a question, and the channel asked for is its own`() = runTest {
         remembered(FRENCH)
         val delegate = delegate(tracker())
 
         launch(delegate, LaunchRequest(GameStart(GAME), channelName = "Slot 2"))
 
         assertNull(delegate.variantPickerState.value)
-        syncedTimes(0)
+        syncedTimes(1)
+        verify(exactly = 1) { launchWithSync.invokeWithProgress(FRENCH_VERSION, "Slot 2", false) }
         launchedTimes(1, FRENCH, picked = false)
     }
 
@@ -321,14 +344,14 @@ class GameLaunchVersionTest {
         launchedTimes(1, FRENCH, picked = false)
     }
 
-    private fun mainSaveIsHardcore() {
+    private fun activeSaveIsHardcore(version: SaveVersion) {
         val row = mockk<SaveCacheEntity> {
             every { channelName } returns null
             every { cachedAt } returns Instant.EPOCH
         }
         val save = mockk<UnifiedSaveEntry> { every { isHardcore } returns true }
-        coEvery { activeSaves.getActiveRow(GAME) } returns row
-        coEvery { unifiedSaves.resolveActive(any(), any(), any(), any()) } returns save
+        coEvery { activeSaves.getActiveRow(version) } returns row
+        coEvery { unifiedSaves.resolveActive(version, any(), any(), any()) } returns save
     }
 
     private fun openedHardcore(times: Int) =
@@ -336,18 +359,29 @@ class GameLaunchVersionTest {
 
     @Test
     fun `the main version's hardcore save makes only the main version hardcore`() = runTest {
-        mainSaveIsHardcore()
+        activeSaveIsHardcore(SaveVersionKeys.mainOf(GAME))
         remembered(FRENCH)
 
         launch(delegate(tracker()), allowVariantPrompt = false)
 
         launchedTimes(1, FRENCH, picked = false)
         openedHardcore(0)
-        coVerify(exactly = 0) { activeSaves.getActiveRow(any()) }
 
         remembered(null)
         launch(delegate(tracker()), allowVariantPrompt = false)
 
+        openedHardcore(1)
+    }
+
+    @Test
+    fun `another version's own hardcore save makes it resume hardcore`() = runTest {
+        activeSaveIsHardcore(FRENCH_VERSION)
+        remembered(null)
+        launch(delegate(tracker()), allowVariantPrompt = false)
+        openedHardcore(0)
+
+        remembered(FRENCH)
+        launch(delegate(tracker()), allowVariantPrompt = false)
         openedHardcore(1)
     }
 
@@ -368,5 +402,6 @@ class GameLaunchVersionTest {
     private companion object {
         const val GAME = 7L
         const val FRENCH = 40L
+        val FRENCH_VERSION = SaveVersion(GAME, 62L)
     }
 }

@@ -221,16 +221,17 @@ which can run in place of the rom:
   variant picker, and are off by default in the download file picker but can still be selected.
 - A nested file with no category never launches.
 - `translation/`, `demo/`, `prototype/` and `patch/` files are version choices: the user can run
-  one instead of the base file. A session running one skips save and state sync, because RomM
-  saves have no per-file target. Built-in isolates their saves under `saves/variants/<fileId>`.
-  Other emulators write wherever they normally write. One that keys saves by serial or title id
-  writes into the base game's save folder.
+  one instead of the base file. Its saves and states have their own history and their own snapshot
+  channels. A RomM without snapshots has no place for them, so they stay on the device. Built-in
+  keeps its files under `saves/variants/<fileId>`. Other emulators write wherever they normally
+  write. When one keeps two versions' saves in the same place, launching a version backs up what
+  the other one left there and puts its own save in.
 - `update/` and `dlc/` stay non-launch.
 
 `VariantFileCleanup` runs once per device (`variant_file_cleanup_done`). It clears the launch flag
 on rows whose category never launches, clears `activeVariantFileId` and `lastPlayedFileId` where
-they point at a file that cannot launch as a variant (so the next launch is the base rom with sync
-on), and removes every legacy `versionGroup` tag. It waits for `SiblingSplitRepair` to finish
+they point at a file that cannot launch as a variant (so the next launch is the base rom), and
+removes every legacy `versionGroup` tag. It waits for `SiblingSplitRepair` to finish
 while version-grouped rows remain, because the repair's variant save copy reads those tags. It
 never touches files or saves on disk. Downloaded hack files and existing `saves/variants/<fileId>`
 directories stay where they are and are not copied into the base.

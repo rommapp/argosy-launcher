@@ -12,6 +12,7 @@ import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.sync.SaveClaim
 import com.nendo.argosy.data.sync.SaveOwnershipTracker
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.fixtures.activateCache
 import com.nendo.argosy.data.sync.fixtures.cacheAsRollback
 import com.nendo.argosy.data.sync.fixtures.cacheCurrentSave
@@ -60,6 +61,7 @@ class SaveStateManagerTest {
         coEvery { saveCacheDao.getAllByGameChannelAndHash(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { ownership.claim(any(), any()) } returns SaveClaim.Unowned
         coEvery { ownership.otherGameAt(any(), any(), any()) } returns null
+        coEvery { ownership.otherVersionAt(any(), any(), any()) } returns null
         coEvery { gameDao.getById(any()) } returns mockk<GameEntity> { every { isServerBacked } returns true }
     }
 
@@ -76,7 +78,7 @@ class SaveStateManagerTest {
             savesDir = saves,
             statesDir = states,
             romPath = File(saves, "Sonic Advance.gba").absolutePath,
-            gameId = GAME_ID,
+            version = SaveVersionKeys.mainOf(GAME_ID),
             activeSaveRepository = activeSaveRepository,
             saveCacheManager = cache,
             diskJudge = judge,
@@ -156,7 +158,7 @@ class SaveStateManagerTest {
             savesDir = saves,
             statesDir = states,
             romPath = File(saves, "Sonic Advance.gba").absolutePath,
-            gameId = GAME_ID,
+            version = SaveVersionKeys.mainOf(GAME_ID),
             activeSaveRepository = activeSaveRepository,
             saveCacheManager = cache,
             diskJudge = judge,
@@ -189,7 +191,7 @@ class SaveStateManagerTest {
             savesDir = saves,
             statesDir = states,
             romPath = File(saves, "Sonic Advance.gba").absolutePath,
-            gameId = GAME_ID,
+            version = SaveVersionKeys.mainOf(GAME_ID),
             activeSaveRepository = activeSaveRepository,
             saveCacheManager = cache,
             diskJudge = judge,
@@ -598,7 +600,7 @@ class SaveStateManagerTest {
             savesDir = saves,
             statesDir = tempFolder.newFolder("mame-states"),
             romPath = File(saves, "mrdo.zip").absolutePath,
-            gameId = GAME_ID,
+            version = SaveVersionKeys.mainOf(GAME_ID),
             activeSaveRepository = activeSaveRepository,
             saveCacheManager = cache,
             diskJudge = judge,
@@ -651,7 +653,7 @@ class SaveStateManagerTest {
             savesDir = saves,
             statesDir = states,
             romPath = File(saves, "Sonic Advance.gba").absolutePath,
-            gameId = GAME_ID,
+            version = SaveVersionKeys.mainOf(GAME_ID),
             activeSaveRepository = mockk(relaxed = true),
             saveCacheManager = mockk(relaxed = true),
             diskJudge = judge,
@@ -674,7 +676,7 @@ class SaveStateManagerTest {
             savesDir = saves,
             statesDir = states,
             romPath = File(saves, "Sonic Advance.gba").absolutePath,
-            gameId = GAME_ID,
+            version = SaveVersionKeys.mainOf(GAME_ID),
             activeSaveRepository = mockk(relaxed = true),
             saveCacheManager = mockk(relaxed = true),
             diskJudge = judge,

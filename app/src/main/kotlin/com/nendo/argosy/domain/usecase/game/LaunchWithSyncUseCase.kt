@@ -14,9 +14,9 @@ import com.nendo.argosy.data.repository.PreLaunchSyncResult
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.repository.SiblingGroupRepository
-import com.nendo.argosy.data.sync.CrossEmulatorSaveMigrator
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
-import com.nendo.argosy.data.sync.VersionFile
+import com.nendo.argosy.data.sync.VersionFileResolver
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.domain.usecase.state.LaunchStatesUseCase
@@ -38,9 +38,8 @@ private const val PRE_LAUNCH_SYNC_BUDGET_MS = 5_000L
 
 class LaunchWithSyncUseCase @Inject constructor(
     private val gameDao: GameDao,
-    private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
-    private val activateSaveChannelUseCase:
-        com.nendo.argosy.domain.usecase.savechannel.ActivateSaveChannelUseCase,
+    private val versionFiles: VersionFileResolver,
+    private val prepareLaunchSaves: PrepareLaunchSavesUseCase,
     private val emulatorResolver: EmulatorResolver,
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val romMRepository: RomMRepository,
@@ -50,8 +49,7 @@ class LaunchWithSyncUseCase @Inject constructor(
     private val n3dsSaveCaseRepair: com.nendo.argosy.data.sync.N3dsSaveCaseRepair,
     private val siblingGroupRepository: SiblingGroupRepository,
     private val stateCacheManager: StateCacheManager,
-    private val effectiveLibretroSettingsResolver: EffectiveLibretroSettingsResolver,
-    private val crossEmulatorSaveMigrator: CrossEmulatorSaveMigrator
+    private val effectiveLibretroSettingsResolver: EffectiveLibretroSettingsResolver
 ) {
     private val backgroundScope = SafeCoroutineScope(Dispatchers.IO, TAG)
 
@@ -147,11 +145,24 @@ class LaunchWithSyncUseCase @Inject constructor(
         }
     }
 
-    private suspend fun checkDiskLocally(game: GameEntity, channelName: String?, secureSaves: Boolean) {
+    private suspend fun fetchOwnSave(version: SaveVersion, emulatorId: String, channelName: String?): Boolean {
+        val platformSlug = gameDao.getById(version.gameId)?.platformSlug ?: return false
+        val isSyncOn = syncPreferencesRepository.preferences.first().saveSyncEnabled
+        val hasOwnPlace = !version.isUnknownToRomM && saveSyncRepository.getCapabilities().supportsSnapshots
+        if (!hasOwnPlace || !SavePathRegistry.canSyncWithSettings(emulatorId, isSyncOn, platformSlug)) return false
+        if (!romMRepository.isReachable()) return false
+        val fetched = withinConnectionBudget(version.gameId) { saveSyncRepository.downloadSave(version, emulatorId, channelName) }
+        return fetched is SaveSyncResult.Success && !fetched.noOp
+    }
+
+    private suspend fun hasPlaceOnServer(version: SaveVersion): Boolean =
+        saveSyncRepository.getCapabilities().supportsSnapshots || versionFiles.olderEndpointsCarry(version)
+
+    private suspend fun checkDiskLocally(version: SaveVersion, game: GameEntity, channelName: String?, secureSaves: Boolean) {
         val emulatorPackage = emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug) ?: return
         val emulatorId = emulatorResolver.resolveEmulatorId(emulatorPackage) ?: return
         try {
-            val disk = saveSyncRepository.checkDiskBeforeLaunch(SaveVersionKeys.mainOf(game.id), emulatorId, channelName, secureSaves)
+            val disk = saveSyncRepository.checkDiskBeforeLaunch(version, emulatorId, channelName, secureSaves)
             Logger.debug(TAG, "[SaveSync] PRE_LAUNCH gameId=${game.id} | local disk check=${disk::class.simpleName}")
         } catch (e: CancellationException) {
             throw e
@@ -161,17 +172,18 @@ class LaunchWithSyncUseCase @Inject constructor(
     }
 
     private suspend fun dropAutoStatesOlderThanSave(
-        game: GameEntity,
+        version: SaveVersion,
         emulatorId: String,
         serverTimestamp: java.time.Instant?
     ) {
         if (emulatorId != EmulatorRegistry.BUILTIN_ID || serverTimestamp == null) return
-        if (game.localPath == null) return
+        val file = versionFiles.resolve(version)?.takeIf { it.romPath != null } ?: return
+        val game = file.game
         val settings = effectiveLibretroSettingsResolver.getEffectiveSettings(game.platformId, game.platformSlug)
         if (!settings.autoRestoreState || !settings.preferNewerServerSave) return
         val dropped = runCatching {
             stateCacheManager.deleteAutoResumeStatesOlderThan(
-                version = VersionFile.ofMain(game),
+                version = file,
                 emulatorId = emulatorId,
                 coreId = null,
                 serials = emptySet(),
@@ -192,19 +204,14 @@ class LaunchWithSyncUseCase @Inject constructor(
     }
 
     fun invokeWithProgress(
-        gameId: Long,
+        version: SaveVersion,
         channelName: String? = null,
         skipPreLaunchSync: Boolean = false
     ): Flow<SyncProgress> = flow {
-        val version = SaveVersionKeys.mainOf(gameId)
-        if (channelName != null) {
-            val currentChannel = activeSaveRepository.getActiveChannel(version)
-            if (currentChannel != channelName) {
-                activateSaveChannelUseCase(version, channelName)
-            }
+        val gameId = version.gameId
+        val isSavePlaceOwn = prepareLaunchSaves(version, channelName) { emulatorId, activeChannel ->
+            !skipPreLaunchSync && fetchOwnSave(version, emulatorId, channelName ?: activeChannel)
         }
-
-        crossEmulatorSaveMigrator.migrateMainFileBeforeLaunch(gameId)
 
         if (skipPreLaunchSync) {
             emit(SyncProgress.Skipped)
@@ -213,11 +220,12 @@ class LaunchWithSyncUseCase @Inject constructor(
 
         val prefs = syncPreferencesRepository.preferences.first()
         val game = gameDao.getById(gameId)
-        if (game != null) checkDiskLocally(game, channelName, prefs.secureSaves)
+        if (game != null && isSavePlaceOwn) checkDiskLocally(version, game, channelName, prefs.secureSaves)
 
         val states = game?.let { launchStates.prepare(version, channelName) }
 
-        if (!prefs.saveSyncEnabled || game?.isServerBacked == false) {
+        val staysOnDevice = !isSavePlaceOwn || version.isUnknownToRomM || game?.isServerBacked == false
+        if (!prefs.saveSyncEnabled || staysOnDevice) {
             states?.let { launchStates.place(it) }
             emit(SyncProgress.Skipped)
             return@flow
@@ -258,9 +266,11 @@ class LaunchWithSyncUseCase @Inject constructor(
         emit(SyncProgress.PreLaunch.CheckingSave(channelName, found = true))
         emit(SyncProgress.PreLaunch.Connecting(channelName))
 
-        if (!romMRepository.awaitReachable(PRE_LAUNCH_SYNC_BUDGET_MS)) {
+        val isReachable = romMRepository.awaitReachable(PRE_LAUNCH_SYNC_BUDGET_MS)
+        val hasPlaceOnServer = hasPlaceOnServer(version)
+        if (!isReachable || !hasPlaceOnServer) {
             states?.let { launchStates.place(it) }
-            emit(SyncProgress.PreLaunch.Connecting(channelName, success = false))
+            if (hasPlaceOnServer) emit(SyncProgress.PreLaunch.Connecting(channelName, success = false))
             emit(SyncProgress.Skipped)
             return@flow
         }
@@ -269,14 +279,15 @@ class LaunchWithSyncUseCase @Inject constructor(
 
         refreshMainSiblingInBackground(gameId)
 
-        titleIdDownloadObserver.extractTitleIdForGame(gameId)
-
-        n3dsSaveCaseRepair.repairIfNeeded(gameId, emulatorId, emulatorPackage)
+        if (versionFiles.isMain(version)) {
+            titleIdDownloadObserver.extractTitleIdForGame(gameId)
+            n3dsSaveCaseRepair.repairIfNeeded(gameId, emulatorId, emulatorPackage)
+        }
 
         val syncResult = withinConnectionBudget(gameId) {
             coroutineScope {
                 val stateSync = async { states?.let { launchStates.download(it) } }
-                val saveSync = saveSyncRepository.preLaunchSyncForGame(SaveVersionKeys.mainOf(gameId), game.rommId, emulatorId, channelName, secureSaves = prefs.secureSaves)
+                val saveSync = saveSyncRepository.preLaunchSyncForGame(version, game.rommId, emulatorId, channelName, secureSaves = prefs.secureSaves)
                 stateSync.await()
                 saveSync
             }
@@ -313,14 +324,14 @@ class LaunchWithSyncUseCase @Inject constructor(
             is PreLaunchSyncResult.ServerIsNewer -> {
                 emit(SyncProgress.PreLaunch.Downloading(channelName))
                 val downloadResult = saveSyncRepository.downloadSave(
-                    SaveVersionKeys.mainOf(gameId), emulatorId, syncResult.channelName,
+                    version, emulatorId, syncResult.channelName,
                     knownServerSaveId = syncResult.serverSaveId,
                     placeOutsideChannel = true
                 )
                 when (downloadResult) {
                     is SaveSyncResult.Success -> {
                         if (!downloadResult.noOp) {
-                            dropAutoStatesOlderThanSave(game, emulatorId, downloadResult.serverTimestamp)
+                            dropAutoStatesOlderThanSave(version, emulatorId, downloadResult.serverTimestamp)
                         }
                         emit(SyncProgress.PreLaunch.Downloading(channelName, success = true))
                         emit(SyncProgress.PreLaunch.Writing(channelName))

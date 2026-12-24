@@ -13,6 +13,7 @@ import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.SaveConflictEvent
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.domain.model.LaunchStep
 import com.nendo.argosy.domain.model.SyncProgress
@@ -140,7 +141,7 @@ class GameLaunchDelegateTest {
         notificationManager = mockk(relaxed = true),
         sessionEndCoordinator = sessionEndCoordinator,
         activeSaveRepository = mockk(relaxed = true),
-        launchVersions = LaunchVersions(variants, gameLauncher, gameRepository),
+        launchVersions = LaunchVersions(variants, gameLauncher, gameRepository, SaveVersionKeys(mockk(), mockk { coEvery { getById(any()) } returns null })),
         emulatorSaveConfigRepository = mockk(relaxed = true),
         retroAchievementsRepository = mockk(relaxed = true),
         getUnifiedSavesUseCase = mockk(relaxed = true),
@@ -516,7 +517,7 @@ class GameLaunchDelegateTest {
 
     private val sessionEndWaitStep = LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave(null))
 
-    private val conflict = SaveConflictEvent(gameId, "mgba", null, Instant.EPOCH, Instant.EPOCH)
+    private val conflict = SaveConflictEvent(SaveVersionKeys.mainOf(gameId), "mgba", null, Instant.EPOCH, Instant.EPOCH)
 
     @Test
     fun `a launch pressed while a session end runs shows the save step and continues when it ends`() = runTest {

@@ -325,7 +325,7 @@ class SaveSyncConflictResolver @Inject constructor(
         when {
             isConflict -> SyncAnalysis.Conflict(
                 ConflictInfo(
-                    gameId = gameId,
+                    version = version,
                     gameName = game.title,
                     channelName = channelName,
                     localTimestamp = localModified,

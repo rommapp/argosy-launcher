@@ -8,7 +8,11 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveRecoveryGate
+import com.nendo.argosy.data.sync.SaveVersion
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.domain.usecase.save.SyncSaveOnSessionEndUseCase
+import com.nendo.argosy.domain.usecase.state.StateSyncResult
+import com.nendo.argosy.domain.usecase.state.SyncStatesOnSessionEndUseCase
 import com.nendo.argosy.util.PermissionHelper
 import com.nendo.argosy.util.ProcessUptime
 import io.mockk.coEvery
@@ -51,6 +55,14 @@ class PlaySessionTrackerNoticesTest {
     private val screenshotScanner: SessionScreenshotScanner = mockk(relaxed = true)
     private val processUptime: ProcessUptime = mockk()
     private val recapFacts: SessionRecapFactsRecorder = mockk(relaxed = true)
+    private val stateSync: SyncStatesOnSessionEndUseCase = mockk {
+        coEvery { this@mockk.invoke(any(), any(), any()) } returns StateSyncResult.NoStatesFound
+    }
+    private val french = SaveVersion(gameId, 62L)
+    private val sessionVersions: SessionVersions = mockk(relaxed = true) {
+        coEvery { versionOf(gameId, null) } returns SaveVersionKeys.mainOf(gameId)
+        coEvery { versionOf(gameId, FRENCH_ROW) } returns french
+    }
 
     private val persisted = PersistedSession(
         gameId = gameId,
@@ -77,10 +89,9 @@ class PlaySessionTrackerNoticesTest {
         application = mockk(relaxed = true),
         gameDao = gameDao,
         overlayWriter = mockk(relaxed = true),
-        activeSaveRepository = mockk(relaxed = true),
+        sessionVersions = sessionVersions,
         playSessionDao = mockk(relaxed = true),
-        syncStatesOnSessionEndUseCase = lazyMock(),
-        saveCacheManager = lazyMock(),
+        syncStatesOnSessionEndUseCase = dagger.Lazy { stateSync },
         saveSyncRepository = lazyMock(),
         romMRepository = lazyMock(),
         sessionPreferences = sessionPreferences,
@@ -95,7 +106,6 @@ class PlaySessionTrackerNoticesTest {
         savePathAuthority = mockk(relaxed = true),
         sessionSaveFinalizer = sessionSaveFinalizer,
         sessionEndNotices = notices,
-        snapshotRouter = lazyMock(),
         sessionRecapFactsRecorder = recapFacts,
         sessionScreenshotScanner = screenshotScanner,
         streamClaimReleaser = lazyMock(),
@@ -407,5 +417,53 @@ class PlaySessionTrackerNoticesTest {
 
         coVerify(exactly = 0) { notices.orphanSaveRecovered(any(), any()) }
         coVerify(exactly = 0) { notices.sessionSaveNotKept(any()) }
+    }
+
+    @Test
+    fun `a version's session ends like the main one's, with its own save, states and conflict`() = runTest {
+        val conflict = SyncSaveOnSessionEndUseCase.Result.Conflict(
+            gameId, "test-emulator", null, SaveSyncResult.Conflict(gameId, Instant.EPOCH, Instant.EPOCH)
+        )
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns
+            SessionSaveOutcome.Synced(SaveCacheManager.CacheResult.Created(timestamp = 1L), conflict, conflictId = 4L)
+        coEvery { sessionPreferences.getPersistedSession() } returns persisted.copy(variantFileId = FRENCH_ROW)
+        every { permissionHelper.isPackageOnScreenOrRecent(any(), any(), any()) } returns true
+        val tracker = tracker().apply { checkOrphanedSession() }
+
+        tracker.endSession(stopService = false)
+
+        coVerify(exactly = 1) { sessionSaveFinalizer.finalize(match { it.variantFileId == FRENCH_ROW }) }
+        coVerify(exactly = 1) { stateSync.invoke(french, emulatorPackage, any()) }
+        assertEquals(french, tracker.pendingSessionConflict.value?.version)
+    }
+
+    @Test
+    fun `a version's session left behind by a crash is recovered for that version`() = runTest {
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.NothingToSave
+        coEvery { sessionPreferences.getPersistedSession() } returns persisted.copy(variantFileId = FRENCH_ROW)
+        every { permissionHelper.isPackageOnScreenOrRecent(any(), any(), any()) } returns false
+
+        tracker().checkOrphanedSession()
+
+        coVerify(exactly = 1) { sessionSaveFinalizer.finalize(match { it.variantFileId == FRENCH_ROW }) }
+        coVerify(exactly = 1) { stateSync.invoke(french, emulatorPackage, any()) }
+    }
+
+    @Test
+    fun `quitting a version caches its save and states before the core goes`() = runTest {
+        coEvery { sessionSaveFinalizer.cacheForQuit(any()) } returns SaveCacheManager.CacheResult.Created(timestamp = 1L)
+        coEvery { sessionPreferences.getPersistedSession() } returns persisted.copy(variantFileId = FRENCH_ROW)
+        every { permissionHelper.isPackageOnScreenOrRecent(any(), any(), any()) } returns true
+        val tracker = tracker().apply { checkOrphanedSession() }
+
+        assertTrue(tracker.cacheCurrentSessionForQuit()?.success == true)
+        tracker.cacheCurrentSessionStatesForQuit()
+
+        coVerify(exactly = 1) { sessionSaveFinalizer.cacheForQuit(match { it.variantFileId == FRENCH_ROW }) }
+        coVerify(exactly = 1) { stateSync.invoke(french, emulatorPackage, false) }
+    }
+
+    private companion object {
+        const val FRENCH_ROW = 40L
     }
 }

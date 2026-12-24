@@ -22,7 +22,8 @@ import javax.inject.Inject
  * Builds the launch intent, joining the caller's [LaunchProgressTracker] launch or opening one.
  * With sessionAtWindow a fresh external launch returns its play session as
  * [LaunchResult.Success.session] for the caller to start; without it the session starts here.
- * A fresh launch runs [CrossEmulatorSaveMigrator] first unless savesPrepared is passed.
+ * A fresh launch of the main version runs [CrossEmulatorSaveMigrator] first unless savesPrepared is
+ * passed.
  */
 class LaunchGameUseCase @Inject constructor(
     private val gameLauncher: GameLauncher,
@@ -77,9 +78,10 @@ class LaunchGameUseCase @Inject constructor(
         sessionAtWindow: Boolean
     ): LaunchResult {
         libraryPointerRepair.await()
-        if (!forResume) saveNameRepair.repair(gameId)
+        val startsMainVersion = !forResume && variantFileId == null
+        if (startsMainVersion) saveNameRepair.repair(gameId)
         if (!forResume && !permissionWatch.clearForLaunch()) return LaunchResult.Cancelled
-        if (!forResume && !savesPrepared) crossEmulatorSaveMigrator.migrateBeforeLaunch(gameId)
+        if (startsMainVersion && !savesPrepared) crossEmulatorSaveMigrator.migrateBeforeLaunch(gameId)
         val result = gameLauncher.launch(gameId, discId, forResume, selectedDiscPath, variantFileId, skipVariantPrompt, allowVariantPrompt, prefetchedGame)
         if (ticket.isCancelled) return LaunchResult.Cancelled
         if (result is LaunchResult.Success && !forResume) {

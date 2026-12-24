@@ -658,8 +658,8 @@ class GameRepository @Inject constructor(
         gameFileDao.getVariantsForGame(gameId)
     }
 
-    suspend fun setActiveVariant(gameId: Long, fileId: Long?) = withContext(Dispatchers.IO) {
-        gameDao.updateActiveVariantFileId(gameId, fileId)
+    suspend fun setLastPlayedVersion(gameId: Long, fileId: Long?) = withContext(Dispatchers.IO) {
+        gameDao.updateLastPlayedFileId(gameId, fileId)
     }
 
     suspend fun updateLocalPath(gameId: Long, newPath: String) = withContext(Dispatchers.IO) {

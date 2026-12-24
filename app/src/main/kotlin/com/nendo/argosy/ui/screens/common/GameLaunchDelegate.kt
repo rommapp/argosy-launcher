@@ -100,7 +100,7 @@ class GameLaunchDelegate @Inject constructor(
     private val notificationManager: NotificationManager,
     private val sessionEndCoordinator: SessionEndCoordinator,
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
-    private val variantResolver: com.nendo.argosy.data.emulator.VariantResolver,
+    private val launchVersions: LaunchVersions,
     private val emulatorSaveConfigRepository: com.nendo.argosy.data.repository.EmulatorSaveConfigRepository,
     private val retroAchievementsRepository: com.nendo.argosy.data.repository.RetroAchievementsRepository,
     private val getUnifiedSavesUseCase: com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase,
@@ -419,7 +419,7 @@ class GameLaunchDelegate @Inject constructor(
                     emuId?.let { EmulatorRegistry.getById(it) }?.launchConfig?.requiresEmulatorKill == true
                 } ?: false
 
-                val resolvedVariantId = variantResolver.resolveVariant(game)?.id
+                val resolvedVariantId = launchVersions.variantFileIdFor(game, request.version)
 
                 val canResume = !sessionRequiresKill &&
                     playSessionTracker.canResumeSession(gameId, resolvedVariantId)
@@ -431,9 +431,15 @@ class GameLaunchDelegate @Inject constructor(
                 else backgroundGameLaunch.findLive(gameId, resolvedVariantId, emulatorPackage)
                     ?.takeUnless { request.launchMode == LaunchMode.RESUME_HARDCORE && !it.hardcore }
 
-                if (!canResume && !evictsOwnSessionAlive && liveInBackground == null &&
-                    !preLaunchRecapStep.run(ticket, gameId, game.title)
-                ) {
+                val startsFresh = !canResume && !evictsOwnSessionAlive && liveInBackground == null
+                if (startsFresh && allowVariantPrompt) {
+                    val question = launchVersions.questionFor(game, request, resolvedVariantId)
+                    if (question != null && !ticket.isCancelled) {
+                        _variantPickerState.value = question
+                        return@launch
+                    }
+                }
+                if (startsFresh && (ticket.isCancelled || !preLaunchRecapStep.run(ticket, gameId, game.title))) {
                     onLaunchFailed()
                     return@launch
                 }
@@ -455,6 +461,7 @@ class GameLaunchDelegate @Inject constructor(
 
                 if (canResume) {
                     playSessionTracker.onGameReturned()
+                    launchVersions.remember(gameId, request.version)
                     val result = launchGameUseCase(gameId, request.discId, forResume = true, variantFileId = resolvedVariantId, allowVariantPrompt = false, prefetchedGame = game, sessionAtWindow = true)
                     dispatchLaunchResult(result, ticket, request, callbacks)
                     return@launch
@@ -462,7 +469,7 @@ class GameLaunchDelegate @Inject constructor(
 
                 if (liveInBackground != null) {
                     when (backgroundGameLaunch.resume(ticket, game, liveInBackground, request.origin)) {
-                        BackgroundGameLaunch.Resume.RESUMED -> return@launch
+                        BackgroundGameLaunch.Resume.RESUMED -> return@launch launchVersions.remember(gameId, request.version)
                         BackgroundGameLaunch.Resume.CANCELLED -> {
                             onLaunchFailed()
                             return@launch
@@ -510,7 +517,7 @@ class GameLaunchDelegate @Inject constructor(
                 }
 
                 val answers = mutableListOf<LaunchSaveAnswer>()
-                launchWithSyncUseCase.invokeWithProgress(gameId, request.channelName, skipPreLaunchSync || resolvedVariantId != null).collect { progress ->
+                if (resolvedVariantId == null) launchWithSyncUseCase.invokeWithProgress(gameId, request.channelName, skipPreLaunchSync).collect { progress ->
                     if (canSync && progress != SyncProgress.Skipped && progress != SyncProgress.Idle) {
                         when (progress) {
                             is SyncProgress.HardcoreConflict -> askHardcore(ticket, progress)?.let(answers::add)
@@ -541,12 +548,12 @@ class GameLaunchDelegate @Inject constructor(
                     !prefs.secureSaves -> request.launchMode?.takeUnless { it.isHardcore }
                     keepsHardcoreSave -> LaunchMode.RESUME_HARDCORE
                     request.launchMode != null -> request.launchMode
-                    isActiveSaveHardcore(gameId) -> LaunchMode.RESUME_HARDCORE
+                    resolvedVariantId == null && isActiveSaveHardcore(gameId) -> LaunchMode.RESUME_HARDCORE
                     shouldDefaultToHardcore(emulatorPackage, game) -> LaunchMode.RESUME_HARDCORE
                     else -> null
                 }
 
-                val result = launchGameUseCase(gameId, request.discId, variantFileId = resolvedVariantId, allowVariantPrompt = allowVariantPrompt, prefetchedGame = game, origin = request.origin, savesPrepared = true, sessionAtWindow = true)
+                val result = launchGameUseCase(gameId, request.discId, variantFileId = resolvedVariantId, skipVariantPrompt = request.version is LaunchVersion.Picked, allowVariantPrompt = false, prefetchedGame = game, origin = request.origin, savesPrepared = true, sessionAtWindow = true)
                 dispatchLaunchResult(result, ticket, request.copy(launchMode = launchMode), callbacks)
             } finally {
                 if (!ticket.isFinished) launchProgressTracker.finish(ticket, launched = false)
@@ -564,17 +571,6 @@ class GameLaunchDelegate @Inject constructor(
             is LaunchResult.Success -> handOff(ticket, result, request)
             is LaunchResult.SelectDisc -> {
                 _discPickerState.value = DiscPickerState(result.gameId, result.discs, request)
-            }
-            is LaunchResult.SelectVariant -> {
-                val launchable = result.variants
-                    .filter { it.fileId == null || it.isDownloaded }
-                    .sortedBy { com.nendo.argosy.data.model.VariantCategory.fromKey(it.category).sortOrder }
-                if (launchable.size <= 1) {
-                    val retry = launchGameUseCase(result.gameId, request.discId, allowVariantPrompt = false, origin = request.origin, savesPrepared = true, sessionAtWindow = true)
-                    dispatchLaunchResult(retry, ticket, request, callbacks)
-                } else {
-                    _variantPickerState.value = VariantPickerState(result.gameId, launchable, request)
-                }
             }
             is LaunchResult.SelectMemcard -> {
                 _memcardPickerState.value = MemcardPickerState(
@@ -672,7 +668,7 @@ class GameLaunchDelegate @Inject constructor(
                 NotificationText.Res(R.string.notif_gamelaunch_no_android_app, listOf(result.packageName))
             )
             is LaunchResult.Error -> notificationManager.showError(NotificationText.Raw(result.message))
-            else -> { /* Success/SelectDisc/SelectVariant handled elsewhere */ }
+            else -> Unit
         }
         onLaunchFailed()
     }
@@ -708,10 +704,12 @@ class GameLaunchDelegate @Inject constructor(
         _onLaunchFailed = null
 
         scope.launch {
-            continuePickedLaunch(state.gameId, onRefused = onRefused) { ticket ->
+            continuePickedLaunch(state.request, onRefused = onRefused) { ticket, variantFileId ->
                 val result = launchGameUseCase(
                     gameId = state.gameId,
                     selectedDiscPath = discPath,
+                    variantFileId = variantFileId,
+                    allowVariantPrompt = false,
                     origin = state.request.origin,
                     savesPrepared = true,
                     sessionAtWindow = true
@@ -727,16 +725,17 @@ class GameLaunchDelegate @Inject constructor(
     }
 
     private suspend fun continuePickedLaunch(
-        gameId: Long,
+        request: LaunchRequest,
         onRefused: () -> Unit,
-        block: suspend (LaunchProgressTracker.Ticket) -> Unit
+        block: suspend (LaunchProgressTracker.Ticket, Long?) -> Unit
     ) {
-        val ticket = launchProgressTracker.begin(gameId, gameRepository.getById(gameId)?.title) ?: run {
+        val game = gameRepository.getById(request.gameId)
+        val ticket = launchProgressTracker.begin(request.gameId, game?.title) ?: run {
             onRefused()
             return
         }
         try {
-            block(ticket)
+            block(ticket, game?.let { launchVersions.variantFileIdFor(it, request.version) })
         } finally {
             if (!ticket.isFinished) launchProgressTracker.finish(ticket, launched = false)
         }
@@ -751,20 +750,11 @@ class GameLaunchDelegate @Inject constructor(
     fun selectVariant(scope: CoroutineScope, variantFileId: Long?) {
         val state = _variantPickerState.value ?: return
         _variantPickerState.value = null
-        val onFailed = _onLaunchFailed ?: {}
-        _onLaunchFailed = null
-
-        scope.launch {
-            continuePickedLaunch(state.gameId, onRefused = onFailed) { ticket ->
-                val origin = state.request.origin
-                val result = if (variantFileId != null) {
-                    launchGameUseCase(gameId = state.gameId, variantFileId = variantFileId, origin = origin, savesPrepared = true, sessionAtWindow = true)
-                } else {
-                    launchGameUseCase(gameId = state.gameId, skipVariantPrompt = true, origin = origin, savesPrepared = true, sessionAtWindow = true)
-                }
-                dispatchLaunchResult(result, ticket, state.request.copy(discId = null), LaunchCallbacks(onFailed = onFailed))
-            }
-        }
+        launchGame(
+            scope = scope,
+            request = state.request.copy(version = LaunchVersion.Picked(variantFileId)),
+            callbacks = LaunchCallbacks(onFailed = _onLaunchFailed ?: {})
+        )
     }
 
     fun dismissVariantPicker() {
@@ -781,9 +771,11 @@ class GameLaunchDelegate @Inject constructor(
 
         scope.launch {
             emulatorSaveConfigRepository.setMemcardPath(state.emulatorId, cardPath)
-            continuePickedLaunch(state.gameId, onRefused = onRefused) { ticket ->
+            continuePickedLaunch(state.request, onRefused = onRefused) { ticket, variantFileId ->
                 val result = launchGameUseCase(
                     gameId = state.gameId,
+                    variantFileId = variantFileId,
+                    allowVariantPrompt = false,
                     origin = state.request.origin,
                     savesPrepared = true,
                     sessionAtWindow = true
@@ -805,14 +797,12 @@ class GameLaunchDelegate @Inject constructor(
     }
 
     /**
-     * Ends any running session and starts the game fresh without syncing its saves first: a new
-     * game in the request's launch mode, or the version picked in the menu.
+     * Ends any running session and starts a new game in the request's launch mode, without syncing
+     * its saves first.
      */
     fun launchFresh(
         scope: CoroutineScope,
         request: LaunchRequest,
-        variantFileId: Long? = null,
-        skipVariantPrompt: Boolean = false,
         callbacks: LaunchCallbacks = LaunchCallbacks()
     ) {
         val gameId = request.gameId
@@ -830,11 +820,11 @@ class GameLaunchDelegate @Inject constructor(
                     onLaunchFailed()
                     return@launch
                 }
-                val versionPicked = variantFileId != null || skipVariantPrompt
-                if (game != null && !versionPicked && !preLaunchRecapStep.run(ticket, gameId, game.title)) {
+                if (game != null && !preLaunchRecapStep.run(ticket, gameId, game.title)) {
                     onLaunchFailed()
                     return@launch
                 }
+                val variantFileId = game?.let { launchVersions.variantFileIdFor(it, request.version) }
                 val activeSession = playSessionTracker.activeSession.value
                 val stoppedPackage = activeSession?.let {
                     android.util.Log.d("GameLaunchDelegate", "launchFresh: ending session for game ${it.gameId} before fresh launch")
@@ -844,10 +834,7 @@ class GameLaunchDelegate @Inject constructor(
                     emulatorResolver.getEmulatorPackageForGame(it.id, it.platformId, it.platformSlug)
                 }
                 if (game != null && emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE &&
-                    !backgroundGameLaunch.closeSlotHolding(
-                        game.id,
-                        variantFileId ?: variantResolver.resolveVariant(game)?.id
-                    )
+                    !backgroundGameLaunch.closeSlotHolding(game.id, variantFileId)
                 ) {
                     notificationManager.showError(NotificationText.Res(R.string.notif_gamelaunch_running_copy_not_closed))
                     onLaunchFailed()
@@ -864,15 +851,13 @@ class GameLaunchDelegate @Inject constructor(
                     onLaunchFailed()
                     return@launch
                 }
-                val rememberedVariantId = if (versionPicked) null else game?.let { variantResolver.resolveVariant(it)?.id }
                 if (ticket.isCancelled) {
                     onLaunchFailed()
                     return@launch
                 }
                 val result = launchGameUseCase(
                     gameId = gameId,
-                    variantFileId = variantFileId ?: rememberedVariantId,
-                    skipVariantPrompt = skipVariantPrompt,
+                    variantFileId = variantFileId,
                     allowVariantPrompt = false,
                     prefetchedGame = game,
                     origin = request.origin,

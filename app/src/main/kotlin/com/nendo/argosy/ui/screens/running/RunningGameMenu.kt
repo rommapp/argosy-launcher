@@ -12,10 +12,13 @@ import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.data.emulator.ActiveSession
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.data.emulator.VariantResolver
 import com.nendo.argosy.data.emulator.background.RunningGames
+import com.nendo.argosy.data.emulator.background.RunningGamesSnapshot
+import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.common.CloseRunningPrompt
 import com.nendo.argosy.ui.common.RunningGameUi
-import com.nendo.argosy.ui.common.toRunningGamesUi
+import com.nendo.argosy.ui.common.runningCopies
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.util.ScreenCatalog
 import kotlinx.coroutines.CoroutineScope
@@ -77,6 +80,9 @@ fun isSessionFront(session: ActiveSession?, packageName: String, gameId: Long?, 
     return gameId == session.gameId && variantFileId == session.variantFileId
 }
 
+internal fun ActiveSession?.plays(app: RunningAppUi): Boolean =
+    this != null && gameId == app.gameId && variantFileId == app.variantFileId
+
 /**
  * The running-game rows of one screen's game menu: the Close prompt it raises, and the displays the
  * game can be moved to. Each screen holds its own instance.
@@ -85,7 +91,9 @@ class RunningGameMenu @Inject constructor(
     private val runningGames: RunningGames,
     private val screenCatalog: ScreenCatalog,
     private val playSessionTracker: PlaySessionTracker,
-    private val notificationManager: NotificationManager
+    private val notificationManager: NotificationManager,
+    private val gameRepository: GameRepository,
+    private val variantResolver: VariantResolver
 ) {
     private val pending = MutableStateFlow<CloseRunningPrompt?>(null)
 
@@ -98,7 +106,18 @@ class RunningGameMenu @Inject constructor(
         }
     }
 
-    fun markFor(gameId: Long): RunningGameUi? = runningGames.state.value.toRunningGamesUi().markFor(gameId)
+    /**
+     * The running copy of the game its Play button resumes: the active version's when several run,
+     * else the first one listed.
+     */
+    suspend fun markFor(gameId: Long, snapshot: RunningGamesSnapshot = runningGames.state.value): RunningGameUi? {
+        val copies = snapshot.runningCopies().filter { it.gameId == gameId }
+        if (copies.size < 2) return copies.firstOrNull()
+        val activeFileId = withContext(Dispatchers.IO) {
+            gameRepository.getById(gameId)?.let { variantResolver.resolveVariant(it) }?.id
+        }
+        return copies.firstOrNull { it.variantFileId == activeFileId } ?: copies.first()
+    }
 
     fun requestClose(running: RunningGameUi?, title: String?) {
         if (running == null || title == null || running.isClosing) return

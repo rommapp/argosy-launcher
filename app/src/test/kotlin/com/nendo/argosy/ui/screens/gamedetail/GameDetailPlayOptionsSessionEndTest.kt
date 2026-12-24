@@ -235,7 +235,7 @@ class GameDetailPlayOptionsSessionEndTest {
 
             coVerify(exactly = 0) { activeSaveRepository.clearActive(any()) }
             verify(exactly = 0) {
-                gameLaunchDelegate.launchFresh(any(), any(), any(), any(), any())
+                gameLaunchDelegate.launchFresh(any(), any(), any())
             }
         }
 
@@ -282,7 +282,7 @@ class GameDetailPlayOptionsSessionEndTest {
             coVerify(exactly = 1) { activeSaveRepository.clearActive(any()) }
             verify(exactly = 1) {
                 gameLaunchDelegate.launchFresh(
-                    any(), match { it.launchMode == LaunchMode.NEW_CASUAL }, any(), any(), any()
+                    any(), match { it.launchMode == LaunchMode.NEW_CASUAL }, any()
                 )
             }
         }
@@ -299,11 +299,44 @@ class GameDetailPlayOptionsSessionEndTest {
 
         coVerify(exactly = 0) { activeSaveRepository.clearActive(any()) }
         verify(exactly = 1) {
-            gameLaunchDelegate.launchFresh(any(), match { it.launchMode == LaunchMode.NEW_CASUAL }, any(), any(), any())
+            gameLaunchDelegate.launchFresh(any(), match { it.launchMode == LaunchMode.NEW_CASUAL }, any())
         }
         verify(exactly = 1) {
-            gameLaunchDelegate.launchFresh(any(), match { it.launchMode == LaunchMode.NEW_HARDCORE }, any(), any(), any())
+            gameLaunchDelegate.launchFresh(any(), match { it.launchMode == LaunchMode.NEW_HARDCORE }, any())
         }
+    }
+
+    @Test
+    fun `a version picked from the list takes the normal launch, the main one included`() = runTest(dispatcher) {
+        val selection = MutableStateFlow<com.nendo.argosy.ui.screens.gamedetail.delegates.PickerSelection?>(null)
+        every { pickerModalDelegate.selection } returns selection
+        viewModel()
+        advanceUntilIdle()
+
+        for (picked in listOf(null, 40L)) {
+            selection.value = com.nendo.argosy.ui.screens.gamedetail.delegates.PickerSelection.Variant(picked)
+            advanceUntilIdle()
+
+            val version = com.nendo.argosy.ui.screens.common.LaunchVersion.Picked(picked)
+            verify(exactly = 1) {
+                gameLaunchDelegate.launchGame(any(), match { it.version == version }, false, false, any())
+            }
+        }
+        verify(exactly = 0) { gameLaunchDelegate.launchFresh(any(), any(), any()) }
+    }
+
+    @Test
+    fun `the version list marks the version the resolver names`() = runTest(dispatcher) {
+        val french = mockk<com.nendo.argosy.data.local.entity.GameFileEntity> { every { id } returns 40L }
+        coEvery { variantResolver.resolveVariant(any()) } returns french
+        coEvery { variantResolver.getVariantOptions(any()) } returns emptyList()
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.showVariantPickerFromMenu()
+        advanceUntilIdle()
+
+        verify(exactly = 1) { pickerModalDelegate.showVariantPicker(emptyList(), 40L) }
     }
 
     private fun viewModel() = GameDetailViewModel(

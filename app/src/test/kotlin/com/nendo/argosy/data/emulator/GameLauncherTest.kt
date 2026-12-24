@@ -1599,8 +1599,8 @@ class GameLauncherTest {
     fun `steam games bypass emulator resolution`() = runTest {
         val game = createGame(source = GameSource.STEAM, platformSlug = "pc")
         coEvery { gameDao.getById(1L) } returns game
-
-        val result = launcher.launch(1L)
+        launcher.launch(1L)
+        assertEquals(null, launcher.versionOptions(game))
 
         coVerify(exactly = 0) { emulatorConfigDao.getByGameId(any()) }
     }
@@ -1736,7 +1736,7 @@ class GameLauncherTest {
         )
         coEvery { variantResolver.getVariantOptions(any()) } returns null
 
-        launcher.launch(1L)
+        launcher.versionOptions(game)
 
         coVerify {
             gameDiscDao.insertAll(match { discs -> discs.map { it.discNumber } == listOf(1, 2) })

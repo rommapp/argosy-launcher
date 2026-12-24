@@ -78,6 +78,17 @@ class LaunchGameUseCaseTest {
     }
 
     @Test
+    fun `another version starts without touching the main version's save`() = runTest {
+        coEvery { gameLauncher.launch(any(), any(), any(), any(), any(), any(), any(), any()) } returns LaunchResult.NoEmulator("gba")
+
+        useCase(123L, variantFileId = 50L)
+
+        coVerify(exactly = 0) { saveNameRepair.repair(any()) }
+        coVerify(exactly = 0) { migrator.migrateBeforeLaunch(any()) }
+        coVerify(exactly = 1) { gameLauncher.launch(123L, any(), any(), any(), 50L, any(), any(), any()) }
+    }
+
+    @Test
     fun `a fresh launch the permission sheet closes resolves nothing`() = runTest {
         coEvery { permissionWatch.clearForLaunch() } returns false
 

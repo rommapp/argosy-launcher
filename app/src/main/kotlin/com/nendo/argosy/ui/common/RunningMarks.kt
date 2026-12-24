@@ -66,8 +66,11 @@ data class RunningGamesUi(
     fun isRunning(gameId: Long): Boolean = gameId in byGame
 }
 
-fun RunningGamesSnapshot.toRunningGamesUi(): RunningGamesUi {
-    val games = apps.mapIndexedNotNull { index, app ->
+/**
+ * Every running copy in Resume order. Two versions of one game are two copies.
+ */
+fun RunningGamesSnapshot.runningCopies(): List<RunningGameUi> =
+    apps.mapIndexedNotNull { index, app ->
         if (app.packageName == StreamSessionManager.STREAM_PACKAGE) return@mapIndexedNotNull null
         val game = app.game ?: return@mapIndexedNotNull null
         RunningGameUi(
@@ -83,7 +86,10 @@ fun RunningGamesSnapshot.toRunningGamesUi(): RunningGamesUi {
             snapshotPath = snapshots[app.taskId]?.path,
             snapshotTakenAtMillis = snapshots[app.taskId]?.takenAtMillis ?: 0L
         )
-    }.distinctBy { it.gameId }
+    }
+
+fun RunningGamesSnapshot.toRunningGamesUi(): RunningGamesUi {
+    val games = runningCopies().distinctBy { it.gameId }
     val loaded = apps.filter { (it.slotIndex ?: 0) > 0 }.sortedBy { it.slotIndex }
     val usedUnits = loaded.sumOf { GameSlots.weightOf(it.platformSlug) }
     return RunningGamesUi(

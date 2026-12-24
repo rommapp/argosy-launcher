@@ -45,10 +45,18 @@ data class VariantOption(
 class VariantResolver @Inject constructor(
     private val gameFileDao: GameFileDao
 ) {
-    suspend fun resolveVariant(game: GameEntity): GameFileEntity? =
-        listOfNotNull(game.activeVariantFileId, game.lastPlayedFileId).firstNotNullOfOrNull { fileId ->
-            gameFileDao.getById(fileId)?.takeIf { it.isLaunchableVariantOf(game) && it.isOnDisk }
-        }
+    /**
+     * The active version of [game]: the last played one when its file is on the device, null for the
+     * main file. A game whose main file is not downloaded plays its first downloaded version.
+     */
+    suspend fun resolveVariant(game: GameEntity): GameFileEntity? {
+        val lastPlayed = game.lastPlayedFileId?.let { gameFileDao.getById(it) }
+        if (lastPlayed != null && lastPlayed.isLaunchableVariantOf(game) && lastPlayed.isOnDisk) return lastPlayed
+        if (game.runsOnThisDevice) return null
+        return gameFileDao.getVariantsForGame(game.id)
+            .filter { it.isLaunchableVariantOf(game) && it.isOnDisk }
+            .minByOrNull { VariantCategory.fromKey(it.category).sortOrder }
+    }
 
     suspend fun getVariantOptions(game: GameEntity): List<VariantOption>? {
         val variants = gameFileDao.getVariantsForGame(game.id).filter { it.isLaunchableVariantOf(game) }

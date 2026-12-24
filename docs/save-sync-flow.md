@@ -242,11 +242,12 @@ stored `localContentHash`, and restore verification.
 
 ### Launch paths that skip sync
 
-`launchFresh` (the version picker in the menu, new casual and new hardcore), core-crash relaunch and
-netplay joins never run pre-launch sync. A disc picked in answer to a launch continues that launch,
-whose sync already ran. A PS2 memory card picked in the picker is set after
-pre-launch sync already resolved the old card. A deep link's `channel` parameter is dropped
-before launch. Every one of them runs the cross-emulator migration (below), which needs no
+`launchFresh` (new casual and new hardcore), core-crash relaunch and netplay joins never run
+pre-launch sync. The version of a game is settled before any save work, and only the main version runs
+it: another version skips the sync, the migration below and a requested channel. A disc picked in
+answer to a launch continues that launch, whose sync already ran. A PS2 memory card picked in the
+picker is set after pre-launch sync already resolved the old card. A deep link's `channel` parameter
+is dropped before launch. Every launch of the main version runs the cross-emulator migration (below), which needs no
 server.
 
 ### Dead code
@@ -581,7 +582,7 @@ into an emulator other than the one that wrote it. `LaunchWithSyncUseCase.invoke
 runs it before the sync preamble, outside the pre-launch budget and whether or not RomM is
 reachable, the game has a `rommId` or sync is on. `LaunchGameUseCase` runs it for every other
 fresh launch (`launchFresh`, netplay joins, the social screen); `GameLaunchDelegate.launchGame` and
-the launch a disc, version or memory-card answer continues pass `savesPrepared` so it runs once.
+the launch a disc or memory-card answer continues pass `savesPrepared` so it runs once.
 
 - Trigger: the active `save_cache` row's `emulatorId` differs from the emulator
   `EmulatorResolver` resolves for the launch. Hardcore active or newest rows and `state_`

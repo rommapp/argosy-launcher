@@ -13,7 +13,8 @@ data class LaunchRequest(
     val origin: LaunchOrigin = LaunchOrigin.INTERNAL,
     val launchMode: LaunchMode? = null,
     val discId: Long? = null,
-    val channelName: String? = null
+    val channelName: String? = null,
+    val version: LaunchVersion = LaunchVersion.Active
 ) {
     val gameId: Long get() = start.gameId
 }

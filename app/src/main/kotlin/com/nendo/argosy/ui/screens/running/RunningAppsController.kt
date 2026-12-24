@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
 import com.nendo.argosy.ui.screens.common.LaunchRequest
+import com.nendo.argosy.ui.screens.common.LaunchVersion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.AttachedScreen
 import com.nendo.argosy.util.ScreenCatalog
@@ -68,6 +69,7 @@ data class RunningAppUi(
     val iconPackageName: String,
     val label: String,
     val gameId: Long?,
+    val variantFileId: Long?,
     val gameTitle: String?,
     val memoryMb: Long?,
     val screenNumber: Int?,
@@ -310,6 +312,7 @@ class RunningAppsController private constructor(
                 }
             },
             gameId = entity?.id,
+            variantFileId = game?.variantFileId,
             gameTitle = entity?.title,
             memoryMb = rssKb?.let { it / KB_PER_MB },
             screenNumber = screens?.firstOrNull { it.displayId == displayId }?.number,
@@ -323,8 +326,8 @@ class RunningAppsController private constructor(
         )
     }
 
-    private suspend fun gameDetails(game: GameEntity, app: RunningApp, playedThisRunMs: Long): RunningGameDetails {
-        return RunningGameDetails(
+    private suspend fun gameDetails(game: GameEntity, app: RunningApp, playedThisRunMs: Long) =
+        RunningGameDetails(
             platformName = platformName(game.platformId),
             playedThisRunMs = playedThisRunMs,
             raEarned = game.earnedAchievementCount,
@@ -333,7 +336,6 @@ class RunningAppsController private constructor(
             lastSavedAtMillis = deps.saveCacheManager.getMostRecentSave(game.id)?.cachedAt?.toEpochMilli(),
             friendsPlaying = friendsPlaying(game.igdbId)
         )
-    }
 
     private suspend fun platformName(platformId: Long): String? =
         platformNames[platformId]
@@ -399,18 +401,17 @@ class RunningAppsController private constructor(
     }
 
     private suspend fun dismissOnceInFront(app: RunningAppUi, dismiss: () -> Unit) {
-        val gameId = app.gameId
-        if (gameId == null) {
+        if (app.gameId == null) {
             delay(RESUME_SETTLE_MS)
         } else {
             withTimeoutOrNull(SWITCH_TIMEOUT_MS) {
                 combine(deps.playSessionTracker.activeSession, _uiState) { session, state ->
-                    session?.gameId == gameId || state.resumingTaskId != app.taskId
+                    session.plays(app) || state.resumingTaskId != app.taskId
                 }.first { it }
             }
         }
         if (_uiState.value.resumingTaskId != app.taskId) return
-        if (gameId != null && deps.playSessionTracker.activeSession.value?.gameId != gameId) {
+        if (app.gameId != null && !deps.playSessionTracker.activeSession.value.plays(app)) {
             _uiState.update { it.copy(resumingTaskId = null) }
             return
         }
@@ -423,7 +424,7 @@ class RunningAppsController private constructor(
         if (gameId != null && app.packageName != StreamSessionManager.STREAM_PACKAGE) {
             gameLaunchDelegate.launchGame(
                 scope = launchScope,
-                request = LaunchRequest(GameStart(gameId, onFailure = { showGameLaunchFailed() })),
+                request = LaunchRequest(GameStart(gameId, onFailure = { showGameLaunchFailed() }), version = LaunchVersion.Picked(app.variantFileId)),
                 allowVariantPrompt = false
             )
             return

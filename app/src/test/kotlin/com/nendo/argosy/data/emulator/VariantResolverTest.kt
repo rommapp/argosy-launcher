@@ -162,17 +162,16 @@ class VariantResolverTest {
     }
 
     @Test
-    fun `resolveVariant returns the active variant file`() = runTest {
-        val active = variant(2L, localPath = onDisk("Translation.chd"))
-        coEvery { dao.getById(2L) } returns active
+    fun `resolveVariant takes no answer from activeVariantFileId`() = runTest {
+        coEvery { dao.getById(2L) } returns variant(2L, localPath = onDisk("Translation.chd"))
+        coEvery { dao.getById(5L) } returns variant(5L, localPath = onDisk("French.chd"))
 
-        val resolved = resolver.resolveVariant(game(activeVariantFileId = 2L))
-
-        assertEquals(2L, resolved?.id)
+        assertNull(resolver.resolveVariant(game(activeVariantFileId = 2L)))
+        assertEquals(5L, resolver.resolveVariant(game(activeVariantFileId = 2L, lastPlayedFileId = 5L))?.id)
     }
 
     @Test
-    fun `resolveVariant falls back to last played file`() = runTest {
+    fun `resolveVariant returns the last played file`() = runTest {
         val last = variant(5L, category = "prototype", localPath = onDisk("Proto.chd"))
         coEvery { dao.getById(5L) } returns last
 
@@ -185,7 +184,7 @@ class VariantResolverTest {
     fun `resolveVariant ignores a variant whose file is not downloaded`() = runTest {
         coEvery { dao.getById(2L) } returns variant(2L, localPath = null)
 
-        assertNull(resolver.resolveVariant(game(activeVariantFileId = 2L)))
+        assertNull(resolver.resolveVariant(game(lastPlayedFileId = 2L)))
     }
 
     @Test
@@ -193,7 +192,8 @@ class VariantResolverTest {
         coEvery { dao.getById(2L) } returns variant(2L, category = "hack", localPath = onDisk("Hack.chd"))
         coEvery { dao.getById(3L) } returns variant(3L, category = "mod", localPath = onDisk("Mod.chd"))
 
-        assertNull(resolver.resolveVariant(game(activeVariantFileId = 2L, lastPlayedFileId = 3L)))
+        assertNull(resolver.resolveVariant(game(lastPlayedFileId = 2L)))
+        assertNull(resolver.resolveVariant(game(lastPlayedFileId = 3L)))
     }
 
     @Test
@@ -222,7 +222,20 @@ class VariantResolverTest {
     fun `resolveVariant returns null on excluded platforms even for a version-grouped file`() = runTest {
         coEvery { dao.getById(2L) } returns variant(2L, localPath = onDisk("Other.nsp"), versionGroup = "romm:200")
 
-        assertNull(resolver.resolveVariant(game(platformSlug = "3ds", activeVariantFileId = 2L)))
+        assertNull(resolver.resolveVariant(game(platformSlug = "3ds", lastPlayedFileId = 2L)))
+    }
+
+    @Test
+    fun `resolveVariant plays a downloaded version when the main file is not on the device`() = runTest {
+        coEvery { dao.getVariantsForGame(1L) } returns listOf(
+            variant(2L, category = "demo", localPath = onDisk("Demo.chd")),
+            variant(3L, category = "game", fileName = "Game (USA).chd", localPath = null),
+            variant(4L, category = "game", fileName = "Game (France).chd", localPath = onDisk("Game (France).chd"))
+        )
+
+        assertEquals(4L, resolver.resolveVariant(game(localPath = null))?.id)
+        assertNull("a downloaded main file plays", resolver.resolveVariant(game()))
+        assertNull(resolver.resolveVariant(game(localPath = null).copy(playableInPeanuts = true)))
     }
 
     @Test

@@ -202,16 +202,17 @@ class GameLauncher @Inject constructor(
         allowVariantPrompt: Boolean = true,
         prefetchedGame: GameEntity? = null
     ): LaunchResult = withContext(Dispatchers.IO) {
-        launchInternal(
-            gameId = gameId,
-            discId = discId,
-            forResume = forResume,
-            selectedDiscPath = selectedDiscPath,
-            variantFileId = variantFileId,
-            skipVariantPrompt = skipVariantPrompt,
-            allowVariantPrompt = allowVariantPrompt,
-            prefetchedGame = prefetchedGame
-        )
+        launchInternal(gameId, discId, forResume, selectedDiscPath, variantFileId, skipVariantPrompt, allowVariantPrompt, prefetchedGame)
+    }
+
+    /**
+     * The versions [game] can start with, null when it has one or its launch plays no rom file.
+     */
+    suspend fun versionOptions(game: GameEntity): List<VariantOption>? = withContext(Dispatchers.IO) {
+        val startsAnApp = game.source == GameSource.STEAM || StoreLauncher.forSource(game.source) != null ||
+            game.source == GameSource.ANDROID_APP || game.platformSlug == "android"
+        if (startsAnApp || peanutsEmulatorFor(game) != null || nativeBuildToLaunch(game) != null) null
+        else variantResolver.getVariantOptions(backfillDiscModel(game))
     }
 
     private suspend fun launchInternal(
@@ -266,22 +267,17 @@ class GameLauncher @Inject constructor(
 
         val multiDiscGame = backfillDiscModel(game)
         if (variantFileId == null && !skipVariantPrompt && allowVariantPrompt) {
-            val options = variantResolver.getVariantOptions(multiDiscGame)
-            if (options != null) {
-                return LaunchResult.SelectVariant(gameId, options)
-            }
+            variantResolver.getVariantOptions(multiDiscGame)?.let { return LaunchResult.SelectVariant(gameId, it) }
         }
 
-        if (variantFileId == null && skipVariantPrompt &&
-            (game.activeVariantFileId != null || game.lastPlayedFileId != null)) {
-            gameDao.updateActiveVariantFileId(game.id, null)
+        if (variantFileId == null && skipVariantPrompt && game.lastPlayedFileId != null) {
             gameDao.updateLastPlayedFileId(game.id, null)
         }
 
         if (variantFileId != null) {
             val variantFile = gameFileDao.getById(variantFileId)?.takeIf { it.isLaunchableVariantOf(multiDiscGame) }
             if (variantFile != null) {
-                val result = launchVariantFile(game, variantFile, forResume)
+                val result = launchVariantFile(game, variantFile, forResume, selectedDiscPath)
                 if (result is LaunchResult.Success) {
                     gameDao.updateLastPlayedFileId(game.id, variantFileId)
                 }
@@ -461,7 +457,7 @@ class GameLauncher @Inject constructor(
         )
     }
 
-    private suspend fun launchVariantFile(game: GameEntity, variant: com.nendo.argosy.data.local.entity.GameFileEntity, forResume: Boolean): LaunchResult {
+    private suspend fun launchVariantFile(game: GameEntity, variant: com.nendo.argosy.data.local.entity.GameFileEntity, forResume: Boolean, selectedDiscPath: String?): LaunchResult {
         val variantPath = variant.localPath
             ?: return LaunchResult.NoRomFile(null)
         val variantFile = File(variantPath)
@@ -488,7 +484,7 @@ class GameLauncher @Inject constructor(
             game = game,
             initialRomFile = variantFile,
             forResume = forResume,
-            selectedDiscPath = null,
+            selectedDiscPath = selectedDiscPath,
             variantFileId = variant.id,
         )
     }

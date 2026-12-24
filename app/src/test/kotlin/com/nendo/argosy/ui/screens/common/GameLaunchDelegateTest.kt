@@ -121,7 +121,7 @@ class GameLaunchDelegateTest {
         background: BackgroundGameLaunch = backgroundGameLaunch(),
         preferences: com.nendo.argosy.data.preferences.SyncPreferencesRepository = mockk(relaxed = true),
         builtinPreferences: com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository = mockk(relaxed = true),
-        variants: com.nendo.argosy.data.emulator.VariantResolver = mockk(relaxed = true),
+        variants: com.nendo.argosy.data.emulator.VariantResolver = mockk { coEvery { resolveVariant(any()) } returns null },
         fileAccess: com.nendo.argosy.data.storage.FileAccessLayer = mockk(relaxed = true),
         treeGrants: List<com.nendo.argosy.data.emulator.GrantedTree>? = null,
         platformRoots: List<java.io.File> = emptyList()
@@ -140,7 +140,7 @@ class GameLaunchDelegateTest {
         notificationManager = mockk(relaxed = true),
         sessionEndCoordinator = sessionEndCoordinator,
         activeSaveRepository = mockk(relaxed = true),
-        variantResolver = variants,
+        launchVersions = LaunchVersions(variants, gameLauncher, gameRepository),
         emulatorSaveConfigRepository = mockk(relaxed = true),
         retroAchievementsRepository = mockk(relaxed = true),
         getUnifiedSavesUseCase = mockk(relaxed = true),
@@ -302,6 +302,7 @@ class GameLaunchDelegateTest {
             launchGameUseCase(
                 gameId = gameId,
                 selectedDiscPath = "/roms/disc2.chd",
+                allowVariantPrompt = false,
                 savesPrepared = true,
                 sessionAtWindow = true
             )
@@ -764,7 +765,6 @@ class GameLaunchDelegateTest {
                 )
             )
         },
-        variants = mockk { coEvery { resolveVariant(any()) } returns null },
         fileAccess = fileAccess,
         treeGrants = treeGrants,
         platformRoots = platformRoots

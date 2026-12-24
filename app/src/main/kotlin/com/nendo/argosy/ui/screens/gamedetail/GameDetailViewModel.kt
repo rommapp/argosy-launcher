@@ -64,6 +64,7 @@ import com.nendo.argosy.ui.screens.common.GameLaunchDelegate
 import com.nendo.argosy.ui.screens.common.GameStart
 import com.nendo.argosy.ui.screens.common.LaunchCallbacks
 import com.nendo.argosy.ui.screens.common.LaunchRequest
+import com.nendo.argosy.ui.screens.common.LaunchVersion
 import com.nendo.argosy.core.event.GameUpdateBus
 import com.nendo.argosy.ui.screens.gamedetail.delegates.AchievementDelegate
 import com.nendo.argosy.ui.screens.gamedetail.delegates.ArtworkDelegate
@@ -83,7 +84,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import com.nendo.argosy.ui.common.toRunningGamesUi
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -292,7 +292,7 @@ class GameDetailViewModel @Inject constructor(
                 runningGames.state,
                 _uiState.map { it.game?.id }.distinctUntilChanged()
             ) { snapshot, gameId ->
-                gameId?.let { snapshot.toRunningGamesUi().markFor(it) }
+                gameId?.let { runningGameMenu.markFor(it, snapshot) }
             }.distinctUntilChanged().collect { mark -> applyRunningMark(mark) }
         }
 
@@ -644,11 +644,10 @@ class GameDetailViewModel @Inject constructor(
             is PickerSelection.Disc -> gameLaunchDelegate.selectDisc(viewModelScope, selection.discPath)
             is PickerSelection.Variant -> {
                 if (gameLaunchDelegate.isSessionEndBusy) return
-                gameLaunchDelegate.launchFresh(
+                gameLaunchDelegate.launchGame(
                     scope = viewModelScope,
-                    request = launchRequest(),
-                    variantFileId = selection.variantFileId,
-                    skipVariantPrompt = true,
+                    request = launchRequest().copy(version = LaunchVersion.Picked(selection.variantFileId)),
+                    allowVariantPrompt = false,
                     callbacks = launchCallbacks
                 )
             }
@@ -2266,7 +2265,7 @@ class GameDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val game = gameRepository.getById(currentGameId) ?: return@launch
             val options = variantResolver.getVariantOptions(game) ?: return@launch
-            pickerModalDelegate.showVariantPicker(options, game.activeVariantFileId)
+            pickerModalDelegate.showVariantPicker(options, variantResolver.resolveVariant(game)?.id)
         }
     }
 

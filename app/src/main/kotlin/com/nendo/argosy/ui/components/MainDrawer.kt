@@ -246,6 +246,14 @@ private fun DrawerDivider() {
     )
 }
 
+internal enum class DrawerPicture { DRAWING, ROMM, SOCIAL_INITIAL }
+
+internal fun drawerPictureOf(drawing: String?, rommAvatarUrl: String?, isInSocial: Boolean): DrawerPicture = when {
+    !drawing.isNullOrBlank() -> DrawerPicture.DRAWING
+    !rommAvatarUrl.isNullOrBlank() || !isInSocial -> DrawerPicture.ROMM
+    else -> DrawerPicture.SOCIAL_INITIAL
+}
+
 @Composable
 private fun DrawerAccountRow(
     localUser: SocialUser?,
@@ -261,16 +269,15 @@ private fun DrawerAccountRow(
         minHeight = Dimens.navDrawerAccountRowHeight,
         onClick = onOpenAccounts
     ) {
-        if (localUser != null) {
-            SocialAvatar(
-                displayName = localUser.displayName,
-                avatarColor = localUser.avatarColor,
+        when (drawerPictureOf(localAvatarDoodle, rommAvatarUrl, isInSocial = localUser != null)) {
+            DrawerPicture.DRAWING, DrawerPicture.SOCIAL_INITIAL -> SocialAvatar(
+                displayName = localUser?.displayName ?: rommUsername.orEmpty(),
+                avatarColor = localUser?.avatarColor,
                 size = Dimens.avatarXs,
                 avatarDoodle = localAvatarDoodle,
-                userId = localUser.id
+                userId = localUser?.id
             )
-        } else {
-            AccountAvatar(
+            DrawerPicture.ROMM -> AccountAvatar(
                 name = rommUsername,
                 avatarUrl = rommAvatarUrl,
                 size = Dimens.avatarXs

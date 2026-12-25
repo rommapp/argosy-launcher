@@ -445,7 +445,8 @@ class ArgosyViewModel @Inject constructor(
         DrawerState(
             serverState = serverState,
             localUser = (socialConnection as? SocialConnectionState.Connected)?.user,
-            localAvatarDoodle = userPrefs.sync.socialAvatarDoodle.takeIf { userPrefs.sync.socialAvatarUseDoodle },
+            localAvatarDoodle = userPrefs.sync.socialAvatarDoodle
+                .takeIf { userPrefs.sync.socialAvatarUseDoodle && userPrefs.sync.socialUserId != null },
             rommUsername = userPrefs.sync.rommUsername?.takeIf { it.isNotBlank() },
             rommAvatarUrl = rommAvatarUrl(userPrefs),
             downloadCount = downloadCount,

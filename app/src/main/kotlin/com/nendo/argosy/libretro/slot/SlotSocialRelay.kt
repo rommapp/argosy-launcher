@@ -49,7 +49,6 @@ class SlotSocialRelay @Inject constructor(
         }
     private var isRoom = false
     private var isHidden = false
-    private var orphan: String? = null
 
     fun start(scope: CoroutineScope, slots: Slots) {
         this.scope = scope
@@ -76,7 +75,9 @@ class SlotSocialRelay @Inject constructor(
     fun onFriendsWanted(slotIndex: Int) = friendsWanted.update { it + slotIndex }
 
     fun onSend(slotIndex: Int, text: String) {
-        when (val type = runCatching { JSONObject(text).getString("type") }.getOrNull()) {
+        val held = sessionId.takeIf { netplaySlot == slotIndex }
+        val type = runCatching { JSONObject(text).getString("type") }.getOrNull()
+        when (type) {
             MessageTypes.CREATE_FEED_EVENT -> Unit
             MessageTypes.NETPLAY_OPEN -> {
                 closeSession()
@@ -92,6 +93,7 @@ class SlotSocialRelay @Inject constructor(
         }
         if (!social.sendText(text)) {
             Logger.warn(TAG, "slot $slotIndex message not sent, no social connection")
+            if (type == MessageTypes.NETPLAY_CLOSE) held?.let { social.sendNetplayClose(it) }
             slots.onConnection(slotIndex, connected = false)
         }
     }
@@ -111,8 +113,6 @@ class SlotSocialRelay @Inject constructor(
         when (message.type) {
             MessageTypes.NETPLAY_STATUS -> {
                 val current = message.payload?.optJSONObject("room")?.optString("session_id")
-                orphan?.takeIf { it == current }?.let { social.sendNetplayClose(it) }
-                orphan = null
                 if (isRoom && current == null) sessionId = null
                 if (current != null && netplaySlot == null) closeUnlessItsGameReturns(current)
                 slots.live().forEach { slots.onMessage(it, message.text) }
@@ -139,7 +139,7 @@ class SlotSocialRelay @Inject constructor(
     }
 
     private fun closeSession() {
-        sessionId?.let { if (!social.sendNetplayClose(it)) orphan = it }
+        sessionId?.let { social.sendNetplayClose(it) }
         sessionId = null
     }
 

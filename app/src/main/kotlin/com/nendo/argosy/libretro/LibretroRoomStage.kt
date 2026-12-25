@@ -18,6 +18,7 @@ internal class LibretroRoomStage(
     override suspend fun begin(driver: NetplayDriver, isHost: Boolean) {
         running = driver
         rules.apply(NetplaySessionRules.ApplyContext(if (isHost) NetplaySessionRules.Role.Host else NetplaySessionRules.Role.Guest))
+        if (running == null) rules.release()
         if (running !== driver) return
         runCatching { LibretroDroid.setNetplayActive(true) }
         retroView.netplayTick = driver::tick

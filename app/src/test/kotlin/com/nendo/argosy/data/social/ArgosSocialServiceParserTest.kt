@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +19,28 @@ class ArgosSocialServiceParserTest {
     }
 
     private val refusal = """{"type":"error","error":"authentication_failed"}"""
+
+    @Test
+    fun aRoomClosedWhileOfflineIsClosedOnceTheServerListsItAgain() {
+        val service = newService()
+        val sent = mutableListOf<String>()
+        service.carryThrough { sent += it }
+        fun status(room: String) = """{"type":"netplay_status","payload":{"protocol_version":2,"room":$room}}"""
+
+        service.onCarrierConnected(false)
+        assertFalse(service.sendNetplayClose("r1"))
+        service.onCarrierConnected(true)
+        service.onCarried(status("""{"session_id":"r1"}"""))
+        service.onCarried(status("""{"session_id":"r1"}"""))
+        assertEquals(1, sent.count { "netplay_close" in it && "r1" in it })
+
+        service.onCarrierConnected(false)
+        service.sendNetplayClose("r2")
+        service.onCarrierConnected(true)
+        service.onCarried(status("""{"session_id":"r3"}"""))
+        service.onCarried(status("""{"session_id":"r2"}"""))
+        assertEquals(1, sent.count { "netplay_close" in it })
+    }
 
     @Test
     fun oneAuthRefusalKeepsTheSession() = runBlocking {

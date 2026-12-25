@@ -199,18 +199,20 @@ class SlotSocialRelayTest {
     }
 
     @Test
-    fun `a room whose game died during a drop is closed once the server is back`() {
+    fun `a room whose game died or closed it during a drop is handed to the connection to close`() {
         relay.onSend(1, open)
         arrive("netplay_room_state", """{"session_id":"r1"}""")
-        every { social.sendNetplayClose(any()) } returns false
         connection.value = ConnectionState.Reconnecting
         relay.onSlotGone(1)
-        every { social.sendNetplayClose(any()) } returns true
-        connection.value = ConnectionState.Connected
-        arrive("netplay_status", """{"protocol_version":2,"room":{"session_id":"r1"}}""")
-        arrive("netplay_status", """{"protocol_version":2,"room":null}""")
+        verify(exactly = 1) { social.sendNetplayClose("r1") }
 
-        verify(exactly = 2) { social.sendNetplayClose("r1") }
+        connection.value = ConnectionState.Connected
+        relay.onSend(2, open)
+        arrive("netplay_room_state", """{"session_id":"r2"}""")
+        connection.value = ConnectionState.Reconnecting
+        sends = false
+        relay.onSend(2, """{"type":"netplay_close","payload":{"session_id":"r2"}}""")
+        verify(exactly = 1) { social.sendNetplayClose("r2") }
     }
 
     @Test

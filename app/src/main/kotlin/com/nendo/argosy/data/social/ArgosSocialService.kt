@@ -369,6 +369,8 @@ class ArgosSocialService @Inject constructor(
         return true
     }
 
+    @Volatile private var unclosedSession: String? = null
+
     private fun handleMessage(text: String) {
         try {
             val json = JSONObject(text)
@@ -376,6 +378,7 @@ class ArgosSocialService @Inject constructor(
             val payload = json.optJSONObject("payload")
             if (type == MessageTypes.NETPLAY_STATUS && payload != null) {
                 netplayStatusText = text
+                closeUnclosedSession(payload)
                 _netplayStatus.value = NetplayRoomJson.status(payload)
             }
             if (type in SESSION_MESSAGE_TYPES) {
@@ -2022,8 +2025,20 @@ class ArgosSocialService @Inject constructor(
         })
     }
 
+    /**
+     * Closes a session. When that can't be sent, it is sent as soon as the server lists the session
+     * again.
+     */
     fun sendNetplayClose(sessionId: String): Boolean {
-        return send(MessageTypes.NETPLAY_CLOSE, mapOf("session_id" to sessionId))
+        val sent = send(MessageTypes.NETPLAY_CLOSE, mapOf("session_id" to sessionId))
+        if (!sent) unclosedSession = sessionId
+        return sent
+    }
+
+    private fun closeUnclosedSession(status: JSONObject) {
+        val unclosed = unclosedSession ?: return
+        unclosedSession = null
+        if (status.optJSONObject("room")?.optString("session_id") == unclosed) sendNetplayClose(unclosed)
     }
 
     fun sendNetplayJoinRequest(payload: NetplayJoinRequestPayload): Boolean {

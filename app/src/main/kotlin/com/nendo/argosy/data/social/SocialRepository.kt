@@ -789,6 +789,10 @@ class SocialRepository @Inject constructor(
         socialService.reconnectIfNeeded()
     }
 
+    fun pauseConnection() = socialService.pause()
+
+    fun resumeConnection() = socialService.resume()
+
     fun requestUserProfile(userId: String? = null): Boolean {
         if (!socialService.isConnected()) return false
         _isLoadingProfile.update { true }
@@ -1538,7 +1542,8 @@ class SocialRepository @Inject constructor(
         val shownOnline = _friends.value.firstOrNull { it.id == update.userId }
             ?.presence
             ?.let { it != PresenceStatus.OFFLINE } == true
-        if (newPresence == PresenceStatus.OFFLINE && shownOnline) {
+        val droppedOut = newPresence == PresenceStatus.OFFLINE && update.deviceName == null
+        if (droppedOut && shownOnline) {
             pendingOffline[update.userId] = scope.launch {
                 delay(OFFLINE_GRACE_MS)
                 pendingOffline.remove(update.userId)

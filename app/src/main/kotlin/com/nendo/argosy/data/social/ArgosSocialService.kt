@@ -96,6 +96,7 @@ class ArgosSocialService @Inject constructor(
     private var reconnectAttempts = 0
     private var consecutiveAuthRefusals = 0
     private var shouldReconnect = false
+    @Volatile private var paused = false
     private var reconnectJob: kotlinx.coroutines.Job? = null
     private var heartbeatJob: kotlinx.coroutines.Job? = null
     private var lastPongReceivedAt: Long = 0L
@@ -231,6 +232,7 @@ class ArgosSocialService @Inject constructor(
 
     private fun connectInternal() {
         val token = sessionToken ?: return
+        if (paused) return
 
         stopHeartbeat()
         val oldSocket = webSocket
@@ -1547,7 +1549,7 @@ class ArgosSocialService @Inject constructor(
     }
 
     private fun scheduleReconnect() {
-        if (!shouldReconnect) return
+        if (!shouldReconnect || paused) return
 
         reconnectJob?.cancel()
         reconnectJob = scope.launch {
@@ -1566,8 +1568,30 @@ class ArgosSocialService @Inject constructor(
         return delay
     }
 
+    /**
+     * Closes the connection and keeps it closed until [resume]. The sign-in is kept.
+     */
+    fun pause() {
+        if (paused) return
+        paused = true
+        Log.d(TAG, "Connection paused")
+        reconnectJob?.cancel()
+        stopHeartbeat()
+        val socket = webSocket
+        webSocket = null
+        if (isConnected()) socket?.close(1000, "Paused") else socket?.cancel()
+        _connectionState.update { ConnectionState.Disconnected }
+    }
+
+    fun resume() {
+        if (!paused) return
+        paused = false
+        Log.d(TAG, "Connection resumed")
+        reconnectIfNeeded()
+    }
+
     fun reconnectIfNeeded() {
-        if (sessionToken == null) return
+        if (sessionToken == null || paused) return
         val state = _connectionState.value
         if (state == ConnectionState.Connected || state == ConnectionState.Connecting || state == ConnectionState.Reconnecting) return
         Log.d(TAG, "Proactive reconnect triggered (state=$state)")

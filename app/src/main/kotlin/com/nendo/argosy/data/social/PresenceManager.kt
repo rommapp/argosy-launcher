@@ -1,10 +1,5 @@
 package com.nendo.argosy.data.social
 
-import android.app.Application
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -23,7 +18,6 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -32,7 +26,7 @@ import javax.inject.Singleton
 
 @Singleton
 class PresenceManager @Inject constructor(
-    private val application: Application,
+    private val playerPresence: PlayerPresence,
     private val socialRepository: SocialRepository,
     private val playSessionTracker: PlaySessionTracker,
     private val mediaPlaybackTracker: MediaPlaybackTracker,
@@ -52,46 +46,21 @@ class PresenceManager @Inject constructor(
     private var lastSentSocialUserId: String? = null
     private var lastReconnectAttempt = 0L
 
-    private val _screenOn = MutableStateFlow(true)
-
-    private val screenReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                Intent.ACTION_SCREEN_OFF -> {
-                    Log.d(TAG, "Screen off")
-                    _screenOn.value = false
-                }
-                Intent.ACTION_SCREEN_ON -> {
-                    Log.d(TAG, "Screen on")
-                    _screenOn.value = true
-                    socialRepository.reconnectIfNeeded()
-                }
-            }
-        }
-    }
-
     init {
         if (!com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) startMainProcessWork()
     }
 
     private fun startMainProcessWork() {
-        registerScreenReceiver()
+        playerPresence.start()
         registerProcessLifecycle()
         observePresenceChanges()
-    }
-
-    private fun registerScreenReceiver() {
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_SCREEN_ON)
-        }
-        application.registerReceiver(screenReceiver, filter)
     }
 
     private fun registerProcessLifecycle() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 Log.d(TAG, "App foregrounded, triggering reconnect check")
+                playerPresence.refresh()
                 socialRepository.reconnectIfNeeded()
             }
         })
@@ -125,8 +94,8 @@ class PresenceManager @Inject constructor(
                 activity,
                 flags,
                 socialRepository.serviceConnectionState,
-                _screenOn
-            ) { current, presenceFlags, serviceState, screenOn ->
+                playerPresence.present
+            ) { current, presenceFlags, serviceState, present ->
                 PresenceContext(
                     playSession = current.playSession,
                     mediaPlayback = current.mediaPlayback,
@@ -138,17 +107,19 @@ class PresenceManager @Inject constructor(
                     socialUserId = presenceFlags.socialUserId,
                     mediaOwnerId = presenceFlags.mediaOwnerId,
                     isConnected = serviceState is ArgosSocialService.ConnectionState.Connected,
-                    isScreenOn = screenOn
+                    isPresent = present
                 )
             }
             .collect { context ->
+                if (context.isPresent) socialRepository.resumeConnection()
                 updatePresence(context)
+                if (!context.isPresent) socialRepository.pauseConnection()
             }
         }
     }
 
     private suspend fun updatePresence(context: PresenceContext) {
-        Log.d(TAG, "updatePresence: linked=${context.isSocialLinked} connected=${context.isConnected} screenOn=${context.isScreenOn} session=${context.playSession?.gameId} media=${context.mediaPlayback?.itemId} onlineEnabled=${context.onlineStatusEnabled} nowPlaying=${context.showNowPlaying} mediaPresence=${context.shareMediaPresence}")
+        Log.d(TAG, "updatePresence: linked=${context.isSocialLinked} connected=${context.isConnected} present=${context.isPresent} session=${context.playSession?.gameId} media=${context.mediaPlayback?.itemId} onlineEnabled=${context.onlineStatusEnabled} nowPlaying=${context.showNowPlaying} mediaPresence=${context.shareMediaPresence}")
         if (!context.isSocialLinked) return
 
         if (!context.isConnected) {
@@ -158,7 +129,7 @@ class PresenceManager @Inject constructor(
             lastSentMedia = null
             lastSentExternalNetplay = null
             lastSentSocialUserId = null
-            if (context.isScreenOn && context.onlineStatusEnabled) {
+            if (context.isPresent && context.onlineStatusEnabled) {
                 val now = System.currentTimeMillis()
                 if (now - lastReconnectAttempt >= RECONNECT_COOLDOWN_MS) {
                     lastReconnectAttempt = now
@@ -225,7 +196,7 @@ class PresenceManager @Inject constructor(
      * every transport press would put a wire message behind the pause button.
      */
     private suspend fun calculatePresence(context: PresenceContext): PresenceInfo {
-        if (!context.onlineStatusEnabled || !context.isScreenOn) {
+        if (!context.onlineStatusEnabled || !context.isPresent) {
             return PresenceInfo(PresenceStatus.OFFLINE, null, null)
         }
 
@@ -331,7 +302,7 @@ class PresenceManager @Inject constructor(
         val socialUserId: String?,
         val mediaOwnerId: String?,
         val isConnected: Boolean,
-        val isScreenOn: Boolean
+        val isPresent: Boolean
     )
 
     companion object {

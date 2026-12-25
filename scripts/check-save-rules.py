@@ -132,7 +132,7 @@ def cross_problems(emulators, rules):
                     yield f"{where}: the emulator does not support this platform"
         for problem in path_problems(emulator_id, entry):
             yield f"save-rules.jsonc: {problem}"
-    known = {"none"} | set(rules["layouts"]) | {"flycast_standalone", "mgba_standalone"}
+    known = {"none"} | set(rules["layouts"]) | {"flycast_standalone", "mgba_standalone", "pizzaboysc_standalone"}
     for emulator_id, entry in rules["emulators"].items():
         for block in [entry.get("saves", {}), *entry.get("platformSaves", {}).values()]:
             layout = block.get("layout")

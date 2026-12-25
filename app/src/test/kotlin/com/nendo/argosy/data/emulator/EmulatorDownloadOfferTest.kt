@@ -25,7 +25,7 @@ class EmulatorDownloadOfferTest {
         val hidden = listOf(
             "drastic", "pizza_boy_gb_pro", "pizza_boy_gba_pro", "ppsspp_gold", "mupen64plus_fz_pro",
             "md_emu", "saturn_emu", "ax360e", "magic_dosbox", "dolphin_mmjr", "citra_mmj", "fbalpha",
-            "m64pro_fzx_plus", "dosbox_turbo"
+            "m64pro_fzx_plus", "dosbox_turbo", "pizza_boy_sc", "pizza_boy_sc_pro"
         )
         assertEquals(emptyList<String>(), hidden.filter(::offered))
     }

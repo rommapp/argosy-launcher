@@ -48,6 +48,8 @@ config pizza_boy_gb = SavePathConfig(emulatorId=pizza_boy_gb, defaultPaths=[{ext
 config pizza_boy_gb_pro = SavePathConfig(emulatorId=pizza_boy_gb_pro, defaultPaths=[{extStorage}/PizzaBoy/saves, {extStorage}/Android/data/it.dbtecno.pizzaboypro/files/saves], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
 config pizza_boy_gba = SavePathConfig(emulatorId=pizza_boy_gba, defaultPaths=[{extStorage}/PizzaBoyGBA/saves, {extStorage}/Android/data/it.dbtecno.pizzaboygba/files/saves], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
 config pizza_boy_gba_pro = SavePathConfig(emulatorId=pizza_boy_gba_pro, defaultPaths=[{extStorage}/PizzaBoyGBA/saves, {extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/saves], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+config pizza_boy_sc_genesis = SavePathConfig(emulatorId=pizza_boy_sc, defaultPaths=[{extStorage}/Android/data/it.dbtecno.pizzaboyscbasic/files/save], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+config pizza_boy_sc_pro_genesis = SavePathConfig(emulatorId=pizza_boy_sc_pro, defaultPaths=[{extStorage}/Android/data/it.dbtecno.pizzaboyscpro/files/save], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
 config pokedaisy = SavePathConfig(emulatorId=pokedaisy, defaultPaths=[{extStorage}/Android/data/com.pokedaisy.app/files/saves], saveExtensions=[sav, srm], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
 config pokedaisy_3ds = SavePathConfig(emulatorId=pokedaisy, defaultPaths=[{extStorage}/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=N3DS_SDMC)
 config pokedaisy_gba = SavePathConfig(emulatorId=pokedaisy, defaultPaths=[{extStorage}/Android/data/com.pokedaisy.app/files/saves], saveExtensions=[sav, srm], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
@@ -2252,6 +2254,88 @@ paths pizza_boy_gba_pro@gba = [/ext/PizzaBoyGBA/saves, /ext/Android/data/it.dbte
 handler pizza_boy_gba_pro@gba = default
 states pizza_boy_gba_pro@gba = [/ext/PizzaBoyGBA/states, /ext/Android/data/it.dbtecno.pizzaboygbapro/files/states] NameAndSlot(separator=_, extension=state) max=10
 folderHandler pizza_boy_gba_pro = null
+handler pizza_boy_sc@game-gear = default
+handler pizza_boy_sc@game_gear = default
+handler pizza_boy_sc@gamegear = default
+paths pizza_boy_sc@genesis = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@genesis = default
+layout pizza_boy_sc@genesis = pizzaboysc_standalone
+paths pizza_boy_sc@genesis-slash-megadrive = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@genesis-slash-megadrive = default
+layout pizza_boy_sc@genesis-slash-megadrive = pizzaboysc_standalone
+handler pizza_boy_sc@gg = default
+handler pizza_boy_sc@master-system = default
+handler pizza_boy_sc@master_system = default
+handler pizza_boy_sc@mastersystem = default
+paths pizza_boy_sc@md = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@md = default
+layout pizza_boy_sc@md = pizzaboysc_standalone
+paths pizza_boy_sc@mega-drive = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@mega-drive = default
+layout pizza_boy_sc@mega-drive = pizzaboysc_standalone
+paths pizza_boy_sc@mega_drive = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@mega_drive = default
+layout pizza_boy_sc@mega_drive = pizzaboysc_standalone
+paths pizza_boy_sc@megadrive = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@megadrive = default
+layout pizza_boy_sc@megadrive = pizzaboysc_standalone
+handler pizza_boy_sc@sega-game-gear = default
+paths pizza_boy_sc@sega-genesis = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@sega-genesis = default
+layout pizza_boy_sc@sega-genesis = pizzaboysc_standalone
+handler pizza_boy_sc@sega-master-system = default
+paths pizza_boy_sc@sega-mega-drive-genesis = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@sega-mega-drive-genesis = default
+layout pizza_boy_sc@sega-mega-drive-genesis = pizzaboysc_standalone
+handler pizza_boy_sc@sega_game_gear = default
+paths pizza_boy_sc@sega_genesis = [/ext/Android/data/it.dbtecno.pizzaboyscbasic/files/save]
+handler pizza_boy_sc@sega_genesis = default
+layout pizza_boy_sc@sega_genesis = pizzaboysc_standalone
+handler pizza_boy_sc@sega_master_system = default
+handler pizza_boy_sc@sgg = default
+handler pizza_boy_sc@sms = default
+folderHandler pizza_boy_sc = null
+handler pizza_boy_sc_pro@game-gear = default
+handler pizza_boy_sc_pro@game_gear = default
+handler pizza_boy_sc_pro@gamegear = default
+paths pizza_boy_sc_pro@genesis = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@genesis = default
+layout pizza_boy_sc_pro@genesis = pizzaboysc_standalone
+paths pizza_boy_sc_pro@genesis-slash-megadrive = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@genesis-slash-megadrive = default
+layout pizza_boy_sc_pro@genesis-slash-megadrive = pizzaboysc_standalone
+handler pizza_boy_sc_pro@gg = default
+handler pizza_boy_sc_pro@master-system = default
+handler pizza_boy_sc_pro@master_system = default
+handler pizza_boy_sc_pro@mastersystem = default
+paths pizza_boy_sc_pro@md = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@md = default
+layout pizza_boy_sc_pro@md = pizzaboysc_standalone
+paths pizza_boy_sc_pro@mega-drive = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@mega-drive = default
+layout pizza_boy_sc_pro@mega-drive = pizzaboysc_standalone
+paths pizza_boy_sc_pro@mega_drive = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@mega_drive = default
+layout pizza_boy_sc_pro@mega_drive = pizzaboysc_standalone
+paths pizza_boy_sc_pro@megadrive = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@megadrive = default
+layout pizza_boy_sc_pro@megadrive = pizzaboysc_standalone
+handler pizza_boy_sc_pro@sega-game-gear = default
+paths pizza_boy_sc_pro@sega-genesis = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@sega-genesis = default
+layout pizza_boy_sc_pro@sega-genesis = pizzaboysc_standalone
+handler pizza_boy_sc_pro@sega-master-system = default
+paths pizza_boy_sc_pro@sega-mega-drive-genesis = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@sega-mega-drive-genesis = default
+layout pizza_boy_sc_pro@sega-mega-drive-genesis = pizzaboysc_standalone
+handler pizza_boy_sc_pro@sega_game_gear = default
+paths pizza_boy_sc_pro@sega_genesis = [/ext/Android/data/it.dbtecno.pizzaboyscpro/files/save]
+handler pizza_boy_sc_pro@sega_genesis = default
+layout pizza_boy_sc_pro@sega_genesis = pizzaboysc_standalone
+handler pizza_boy_sc_pro@sega_master_system = default
+handler pizza_boy_sc_pro@sgg = default
+handler pizza_boy_sc_pro@sms = default
+folderHandler pizza_boy_sc_pro = null
 paths pokedaisy@3ds = [/ext/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS]
 handler pokedaisy@3ds = N3dsFolderHandler
 layout pokedaisy@3ds = citra

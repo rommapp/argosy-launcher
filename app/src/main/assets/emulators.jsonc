@@ -420,6 +420,36 @@
       "offerDownload": false,
       "preferredFor": []
     },
+    {
+      "id": "pizza_boy_sc_pro",
+      "displayName": "Pizza Boy SC Pro",
+      "platforms": ["genesis", "sms", "gg"],
+      "packageName": "it.dbtecno.pizzaboyscpro",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboyscpro",
+      "offerDownload": false,
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "it.dbtecno.pizzaboyscpro.MainActivity",
+        "extraRomKey": "rom_uri",
+        "extraRomAsString": true
+      },
+      "preferredFor": []
+    },
+    {
+      "id": "pizza_boy_sc",
+      "displayName": "Pizza Boy SC Basic",
+      "platforms": ["genesis", "sms", "gg"],
+      "packageName": "it.dbtecno.pizzaboyscbasic",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboyscbasic",
+      "offerDownload": false,
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "it.dbtecno.pizzaboyscbasic.MainActivity",
+        "extraRomKey": "rom_uri",
+        "extraRomAsString": true
+      },
+      "preferredFor": []
+    },
     // ---- Saturn ----
     {
       "id": "yabasanshiro",

@@ -539,6 +539,29 @@
         "defaultPaths": ["{extStorage}/Android/data/com.explusalpha.MdEmu/files"]
       }
     },
+    // Packed Genesis saves. The layout covers carts with 8-bit save RAM on odd addresses.
+    "pizza_boy_sc_pro": {
+      "platformSaves": {
+        "genesis": {
+          "handler": "sram_file",
+          "extensions": ["sav"],
+          "defaultPaths": ["{extStorage}/Android/data/it.dbtecno.pizzaboyscpro/files/save"],
+          "layout": "pizzaboysc_standalone",
+          "settingsKey": "pizza_boy_sc_pro"
+        }
+      }
+    },
+    "pizza_boy_sc": {
+      "platformSaves": {
+        "genesis": {
+          "handler": "sram_file",
+          "extensions": ["sav"],
+          "defaultPaths": ["{extStorage}/Android/data/it.dbtecno.pizzaboyscbasic/files/save"],
+          "layout": "pizzaboysc_standalone",
+          "settingsKey": "pizza_boy_sc"
+        }
+      }
+    },
 
     // ---- Saturn ----
     "yabasanshiro": {

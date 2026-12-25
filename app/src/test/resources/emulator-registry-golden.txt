@@ -875,6 +875,34 @@ def pizza_boy_gba_pro = EmulatorDef(id=pizza_boy_gba_pro, packageName=it.dbtecno
   state pizza_boy_gba_pro = StatePathConfig(emulatorId=pizza_boy_gba_pro, defaultPaths=[{extStorage}/PizzaBoyGBA/states, {extStorage}/Android/data/it.dbtecno.pizzaboygbapro/files/states], slotPattern=NameAndSlot(separator=_, extension=state), usesCore=false, maxSlots=10, supported=true)
   bios pizza_boy_gba_pro = BiosPathConfig(emulatorId=pizza_boy_gba_pro, defaultPaths=[/storage/emulated/0/PizzaBoyGBA, /storage/emulated/0/Android/data/it.dbtecno.pizzaboygbapro/files], supportedPlatforms=[gba], acceptsAnyPlatform=false, fileNameOverrides={})
   configId pizza_boy_gba_pro = pizza_boy_gba_pro
+def pizza_boy_sc = EmulatorDef(id=pizza_boy_sc, packageName=it.dbtecno.pizzaboyscbasic, displayName=Pizza Boy SC Basic, supportedPlatforms=[genesis, sms, gg], launchAction=android.intent.action.MAIN, launchConfig=Custom(activityClass=it.dbtecno.pizzaboyscbasic.MainActivity, intentExtras={rom_uri=FileUriString}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboyscbasic, releaseSource=null, packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
+  save pizza_boy_sc = null
+  save pizza_boy_sc@genesis = SavePathConfig(emulatorId=pizza_boy_sc, defaultPaths=[{extStorage}/Android/data/it.dbtecno.pizzaboyscbasic/files/save], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+  layout pizza_boy_sc@genesis = pizzaboysc_standalone
+  layout pizza_boy_sc_genesis@genesis = null
+  save pizza_boy_sc@gg = null
+  layout pizza_boy_sc@gg = null
+  layout pizza_boy_sc_gg@gg = null
+  save pizza_boy_sc@sms = null
+  layout pizza_boy_sc@sms = null
+  layout pizza_boy_sc_sms@sms = null
+  state pizza_boy_sc = null
+  bios pizza_boy_sc = null
+  configId pizza_boy_sc = pizza_boy_sc
+def pizza_boy_sc_pro = EmulatorDef(id=pizza_boy_sc_pro, packageName=it.dbtecno.pizzaboyscpro, displayName=Pizza Boy SC Pro, supportedPlatforms=[genesis, sms, gg], launchAction=android.intent.action.MAIN, launchConfig=Custom(activityClass=it.dbtecno.pizzaboyscpro.MainActivity, intentExtras={rom_uri=FileUriString}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=https://play.google.com/store/apps/details?id=it.dbtecno.pizzaboyscpro, releaseSource=null, packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
+  save pizza_boy_sc_pro = null
+  save pizza_boy_sc_pro@genesis = SavePathConfig(emulatorId=pizza_boy_sc_pro, defaultPaths=[{extStorage}/Android/data/it.dbtecno.pizzaboyscpro/files/save], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+  layout pizza_boy_sc_pro@genesis = pizzaboysc_standalone
+  layout pizza_boy_sc_pro_genesis@genesis = null
+  save pizza_boy_sc_pro@gg = null
+  layout pizza_boy_sc_pro@gg = null
+  layout pizza_boy_sc_pro_gg@gg = null
+  save pizza_boy_sc_pro@sms = null
+  layout pizza_boy_sc_pro@sms = null
+  layout pizza_boy_sc_pro_sms@sms = null
+  state pizza_boy_sc_pro = null
+  bios pizza_boy_sc_pro = null
+  configId pizza_boy_sc_pro = pizza_boy_sc_pro
 def pokedaisy = EmulatorDef(id=pokedaisy, packageName=com.pokedaisy.app, displayName=PokeDaisy, supportedPlatforms=[gb, gbc, gba, nds, 3ds], launchAction=android.intent.action.MAIN, launchConfig=Custom(activityClass=com.pokedaisy.app.LaunchActivity, intentExtras={rom=FilePath}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=https://pokedaisy.com/releases/, releaseSource=ReleaseFeed(latestUrl=https://pokedaisy.com/api/releases/v1/latest.json), packagePatterns=[], drawsBothScreens=true, matchActivity=null, matchVersion=null, rootId=null)
   save pokedaisy = SavePathConfig(emulatorId=pokedaisy, defaultPaths=[{extStorage}/Android/data/com.pokedaisy.app/files/saves], saveExtensions=[sav, srm], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
   save pokedaisy@3ds = SavePathConfig(emulatorId=pokedaisy, defaultPaths=[{extStorage}/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=N3DS_SDMC)
@@ -1879,6 +1907,8 @@ package it.dbtecno.pizzaboy = pizza_boy_gb
 package it.dbtecno.pizzaboygba = pizza_boy_gba
 package it.dbtecno.pizzaboygbapro = pizza_boy_gba_pro
 package it.dbtecno.pizzaboypro = pizza_boy_gb_pro
+package it.dbtecno.pizzaboyscbasic = pizza_boy_sc
+package it.dbtecno.pizzaboyscpro = pizza_boy_sc_pro
 package me.magnum.melonds = melonds
 package me.magnum.melondualds = melondualds
 package net.pcsx2.emulator = pcsx2
@@ -1939,8 +1969,8 @@ recommend gb = [argosy, pizza_boy_gb_pro, pizza_boy_gb, linkboy, retroarch, retr
 recommend gba = [argosy, pizza_boy_gba_pro, pizza_boy_gba, linkboy, retroarch, retroarch_64, retroarch_32, pokedaisy]
 recommend gbc = [argosy, pizza_boy_gb_pro, pizza_boy_gb, linkboy, retroarch, retroarch_64, retroarch_32, pokedaisy]
 recommend gc = [argosy, dolphin, dolphin_handheld, dolphin_cs, dolphin_mmjr, retroarch, retroarch_64, retroarch_32]
-recommend genesis = [argosy, md_emu, retroarch, retroarch_64, retroarch_32]
-recommend gg = [argosy, md_emu, retroarch, retroarch_64, retroarch_32]
+recommend genesis = [argosy, md_emu, pizza_boy_sc_pro, pizza_boy_sc, retroarch, retroarch_64, retroarch_32]
+recommend gg = [argosy, md_emu, pizza_boy_sc_pro, pizza_boy_sc, retroarch, retroarch_64, retroarch_32]
 recommend jaguar = [argosy, retroarch, retroarch_64, retroarch_32]
 recommend lynx = [argosy, retroarch, retroarch_64, retroarch_32]
 recommend mame = [argosy, mame4droid, retroarch, retroarch_64, retroarch_32]
@@ -1966,7 +1996,7 @@ recommend saturn = [argosy, yabasanshiro, yabasanshiro_pro, saturn_emu, retroarc
 recommend scd = [argosy, md_emu, retroarch, retroarch_64, retroarch_32]
 recommend scummvm = [argosy, scummvm, retroarch, retroarch_64, retroarch_32]
 recommend sg1000 = [argosy, retroarch, retroarch_64, retroarch_32]
-recommend sms = [argosy, md_emu, retroarch, retroarch_64, retroarch_32]
+recommend sms = [argosy, md_emu, pizza_boy_sc_pro, pizza_boy_sc, retroarch, retroarch_64, retroarch_32]
 recommend snes = [argosy, retroarch, retroarch_64, retroarch_32, super_zsnes]
 recommend steam = [gamehub, gamehub_lite, gamenative]
 recommend switch = [eden, eden_duo, peanuts, lemon, citron, sudachi, ryujinx, yuzu, strato, skyline]

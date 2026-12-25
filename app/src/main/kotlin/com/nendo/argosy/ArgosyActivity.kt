@@ -388,6 +388,10 @@ class ArgosyActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (!::dualScreenManager.isInitialized) {
+            deepLinkOf(intent)?.let { DualScreenManagerHolder.instance?.publishDeepLink(it) }
+            return
+        }
         if (!handleDeepLink(intent)) {
             handleHomeIntent(intent)
         }

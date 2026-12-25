@@ -69,7 +69,8 @@ private fun SettingsSearchColumn(uiState: SettingsUiState, viewModel: SettingsVi
 private fun DeviceFactsColumn() {
     val context = LocalContext.current.applicationContext
     val facts by produceState<DeviceFacts?>(null, context) {
-        value = withContext(Dispatchers.IO) { readDeviceFacts(context) }
+        val read = withContext(Dispatchers.IO) { readDeviceFacts(context) }
+        value = read
     }
     val shown = facts ?: return
     Column(

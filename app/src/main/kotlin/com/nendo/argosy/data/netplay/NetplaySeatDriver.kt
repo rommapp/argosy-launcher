@@ -273,6 +273,7 @@ class NetplaySeatDriver(
                 is SessionControl.Seat -> handleSeat(packet)
                 is SessionControl.Goodbye -> onSessionEnd(NetplayPeerDriver.REASON_PEER_GOODBYE)
                 is SessionControl.Kick -> onSessionEnd("peer_kick")
+                is RoomPacket,
                 is SessionControl.SpectateOffer,
                 is NetplayPacket.InputBundle,
                 is NetplayPacket.GuestInput -> Unit

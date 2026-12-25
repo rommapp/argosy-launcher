@@ -194,6 +194,8 @@
     <string name="ingame_netplay_error_start">No se pudo iniciar el netplay.</string>
     <string name="ingame_netplay_error_server">Hubo un problema en el servidor. Inténtalo de nuevo pronto.</string>
     <string name="ingame_netplay_error_declined">El anfitrión rechazó tu solicitud.</string>
+    <string name="ingame_netplay_error_removed">El anfitrión te sacó de la sesión.</string>
+    <string name="ingame_netplay_error_people">Tu cuenta no puede unirse a esta sesión.</string>
     <string name="ingame_netplay_error_not_invited">Necesitas una invitación para unirte a esta sesión.</string>
     <string name="ingame_netplay_error_lost">Perdiste la conexión con la sesión.</string>
     <string name="ingame_netplay_error_unknown">Algo salió mal. Inténtalo de nuevo.</string>

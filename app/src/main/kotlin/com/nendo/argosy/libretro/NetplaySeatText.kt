@@ -3,6 +3,9 @@ package com.nendo.argosy.libretro
 import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.netplay.NetplaySeat
+import com.nendo.argosy.data.social.NetplayParticipant
+import com.nendo.argosy.data.social.NetplayPlaceState
+import com.nendo.argosy.data.social.NetplayRole
 import com.nendo.argosy.libretro.ui.NetplayHudPerson
 import com.nendo.argosy.libretro.ui.NetplayMenuRole
 import com.nendo.argosy.ui.notification.InGameNotice
@@ -33,6 +36,13 @@ internal fun netplaySeatNotice(
 internal class NetplayHudPeople(val players: List<NetplayHudPerson>, val spectators: List<NetplayHudPerson>)
 
 internal fun LibretroNetplayCoordinator.hudPeople(): NetplayHudPeople {
+    room?.let { current ->
+        val (players, spectators) = current.participants
+            .filter { it.state != NetplayPlaceState.CONNECTING }
+            .partition { it.role == NetplayRole.PLAYER }
+        fun List<NetplayParticipant>.shown() = map { NetplayHudPerson(it.person.name, it.person.avatarColor, it.isHost) }
+        return NetplayHudPeople(players.shown(), spectators.shown())
+    }
     val isHost = role == NetplayMenuRole.Host
     val local = NetplayHudPerson(hudHostUsername, hudHostAvatarColor, isHost)
     val peer = NetplayHudPerson(peerDisplayName, hudGuestAvatarColor, !isHost)

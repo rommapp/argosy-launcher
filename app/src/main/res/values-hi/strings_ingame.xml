@@ -191,6 +191,8 @@
     <string name="ingame_netplay_error_start">नेटप्ले शुरू नहीं हो सका।</string>
     <string name="ingame_netplay_error_server">सर्वर में समस्या आई। थोड़ी देर बाद फिर कोशिश करें।</string>
     <string name="ingame_netplay_error_declined">होस्ट ने आपका अनुरोध अस्वीकार कर दिया।</string>
+    <string name="ingame_netplay_error_removed">होस्ट ने आपको सेशन से हटा दिया।</string>
+    <string name="ingame_netplay_error_people">आपका खाता इस सेशन में शामिल नहीं हो सकता।</string>
     <string name="ingame_netplay_error_not_invited">इस सेशन में शामिल होने के लिए आमंत्रण चाहिए।</string>
     <string name="ingame_netplay_error_lost">सेशन से आपका कनेक्शन टूट गया।</string>
     <string name="ingame_netplay_error_unknown">कुछ गड़बड़ हो गई। फिर कोशिश करें।</string>

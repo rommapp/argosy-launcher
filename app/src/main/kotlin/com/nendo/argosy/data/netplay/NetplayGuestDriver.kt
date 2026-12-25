@@ -305,6 +305,7 @@ class NetplayGuestDriver(
                     onSessionEnd("peer_kick")
                     return
                 }
+                is RoomPacket,
                 is NetplayPacket.GuestInput,
                 is NetplayPacket.SnapshotRequest,
                 is NetplayPacket.SessionControl.SnapshotAck,

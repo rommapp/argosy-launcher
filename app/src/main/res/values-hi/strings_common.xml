@@ -522,6 +522,10 @@
     <string name="ui_netplay_join_error_not_downloadable">यह गेम डाउनलोड नहीं किया जा सकता।</string>
     <string name="ui_netplay_join_error_game_download">गेम डाउनलोड नहीं हो सका।</string>
     <string name="ui_netplay_join_error_launch">गेम शुरू नहीं हो सका।</string>
+    <string name="ui_netplay_join_people_title">इस सेशन में शामिल हों?</string>
+    <string name="ui_netplay_join_people_message">हो सकता है कि यहाँ हर कोई आपका दोस्त न हो। वे आपका IP पता देख सकेंगे।</string>
+    <string name="ui_netplay_join_people_confirm">शामिल हों</string>
+    <string name="ui_netplay_join_people_always">हमेशा अनुमति दें</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

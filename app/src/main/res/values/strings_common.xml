@@ -1083,6 +1083,13 @@
     <string name="ui_netplay_join_error_not_downloadable">This game can\'t be downloaded.</string>
     <string name="ui_netplay_join_error_game_download">The game couldn\'t be downloaded.</string>
     <string name="ui_netplay_join_error_launch">The game couldn\'t start.</string>
+    <!-- Popup before joining a netplay session that can hold people who aren't your friends. The
+         title is a question, the message says why it is asked. -->
+    <string name="ui_netplay_join_people_title">Join this session?</string>
+    <string name="ui_netplay_join_people_message">Not everyone here may be your friend. They\'ll be able to see your IP address.</string>
+    <!-- Buttons of that popup. "Always allow" joins and never asks again. -->
+    <string name="ui_netplay_join_people_confirm">Join</string>
+    <string name="ui_netplay_join_people_always">Always allow</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

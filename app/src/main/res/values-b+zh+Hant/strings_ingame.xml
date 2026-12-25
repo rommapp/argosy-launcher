@@ -188,6 +188,8 @@
     <string name="ingame_netplay_error_start">無法啟動連線對戰。</string>
     <string name="ingame_netplay_error_server">伺服器發生問題，請稍後再試。</string>
     <string name="ingame_netplay_error_declined">主機拒絕了您的請求。</string>
+    <string name="ingame_netplay_error_removed">主機已將您移出工作階段。</string>
+    <string name="ingame_netplay_error_people">您的帳號無法加入此工作階段。</string>
     <string name="ingame_netplay_error_not_invited">需要邀請才能加入此工作階段。</string>
     <string name="ingame_netplay_error_lost">您與工作階段的連線已中斷。</string>
     <string name="ingame_netplay_error_unknown">發生問題，請再試一次。</string>

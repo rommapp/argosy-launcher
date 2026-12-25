@@ -104,7 +104,8 @@ android {
             applicationIdSuffix = ".debug"
             isDebuggable = true
             isPseudoLocalesEnabled = true
-            buildConfigField("String", "SOCIAL_API_URL", "\"https://api.argosy.dev/\"")
+            val socialApiUrl = project.findProperty("socialApiUrl") ?: "https://api.argosy.dev/"
+            buildConfigField("String", "SOCIAL_API_URL", "\"$socialApiUrl\"")
         }
     }
 

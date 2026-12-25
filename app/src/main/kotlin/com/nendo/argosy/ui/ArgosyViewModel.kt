@@ -656,7 +656,8 @@ class ArgosyViewModel @Inject constructor(
         viewModelScope.launch {
             socialRepository.netplayInvites.collect { payload ->
                 val host = socialRepository.friends.value.firstOrNull { it.id == payload.hostUserId }
-                _netplayInvitePrompt.value = payload.copy(hostUsername = host?.displayName ?: payload.hostUsername)
+                val sender = payload.room?.from?.name ?: host?.displayName ?: payload.hostUsername
+                _netplayInvitePrompt.value = payload.copy(hostUsername = sender)
                 _netplayInviteFocusIndex.value = NETPLAY_INVITE_JOIN_INDEX
             }
         }
@@ -679,6 +680,7 @@ class ArgosyViewModel @Inject constructor(
     fun acceptNetplayInvite() {
         val invite = _netplayInvitePrompt.value ?: return
         _netplayInvitePrompt.value = null
+        invite.room?.let { return netplayJoinService.start(it.toInvitedSession(), it.host.toFriend()) }
         viewModelScope.launch {
             val session = NetplaySession(
                 sessionId = invite.sessionId,

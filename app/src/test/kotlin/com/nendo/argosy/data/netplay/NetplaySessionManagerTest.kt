@@ -395,6 +395,29 @@ class NetplaySessionManagerTest {
     }
 
     @Test
+    fun anOlderSessionsEndLeavesTheCurrentOneAlone() = runTest(StandardTestDispatcher()) {
+        val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val manager = NetplaySessionManager(
+            socialService = fakeService(incoming),
+            handshake = fakeHandshake(),
+            retroView = mockk(relaxed = true),
+            scope = scope
+        )
+        openAndWait(manager, incoming, this, sessionId = "sess-2")
+
+        incoming.emit(
+            ArgosSocialService.IncomingMessage.NetplaySessionEnded(
+                NetplaySessionEndedPayload(sessionId = "sess-1", reason = "host_reopened")
+            )
+        )
+        advanceUntilIdle()
+
+        assertTrue(manager.sessionState.value is NetplaySessionState.Waiting)
+        manager.shutdown()
+    }
+
+    @Test
     fun handshakeFailedMessageSetsErrorState() = runTest(StandardTestDispatcher()) {
         val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())

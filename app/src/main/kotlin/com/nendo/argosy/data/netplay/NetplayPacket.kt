@@ -254,6 +254,7 @@ sealed class NetplayPacket {
         const val TYPE_SESSION_CONTROL: Byte = 0x07
         const val TYPE_FRAME_INPUT: Byte = 0x08
         const val TYPE_DESYNC_CHECK: Byte = 0x09
+        const val TYPE_ROOM: Byte = 0x0A
 
         const val SESSION_CONTROL_GOODBYE: Byte = 0x00
         const val SESSION_CONTROL_KICK: Byte = 0x01
@@ -279,6 +280,7 @@ sealed class NetplayPacket {
                     TYPE_SESSION_CONTROL -> readSessionControl(buf)
                     TYPE_FRAME_INPUT -> readFrameInput(buf)
                     TYPE_DESYNC_CHECK -> readDesyncCheck(buf)
+                    TYPE_ROOM -> RoomPacket.read(buf)
                     else -> {
                         @Suppress("UNUSED_VARIABLE")
                         val ignored = type

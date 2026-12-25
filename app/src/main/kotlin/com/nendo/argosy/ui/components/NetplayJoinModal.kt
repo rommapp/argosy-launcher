@@ -39,6 +39,7 @@ import com.nendo.argosy.data.netplay.JoinVariant
 import com.nendo.argosy.data.netplay.NetplayJoinFailure
 import com.nendo.argosy.data.netplay.NetplayJoinState
 import com.nendo.argosy.data.netplay.VerifySubState
+import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -46,9 +47,21 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 @Composable
 fun NetplayJoinModal(
     state: NetplayJoinState,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onConfirmPeople: (always: Boolean) -> Unit
 ) {
+    ArgosyConfirmModalHost(
+        visible = state is NetplayJoinState.AskingAboutPeople,
+        title = stringResource(R.string.ui_netplay_join_people_title),
+        message = stringResource(R.string.ui_netplay_join_people_message),
+        confirmLabel = stringResource(R.string.ui_netplay_join_people_confirm),
+        onConfirm = { onConfirmPeople(false) },
+        onDismiss = onDismiss,
+        neutralLabel = stringResource(R.string.ui_netplay_join_people_always),
+        onNeutral = { onConfirmPeople(true) }
+    )
     if (state is NetplayJoinState.Idle ||
+        state is NetplayJoinState.AskingAboutPeople ||
         state is NetplayJoinState.Cancelled ||
         state is NetplayJoinState.LaunchReady
     ) return

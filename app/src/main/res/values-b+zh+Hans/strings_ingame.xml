@@ -188,6 +188,8 @@
     <string name="ingame_netplay_error_start">无法启动联机。</string>
     <string name="ingame_netplay_error_server">服务器出现问题，请稍后重试。</string>
     <string name="ingame_netplay_error_declined">主机拒绝了你的请求。</string>
+    <string name="ingame_netplay_error_removed">主机将你移出了会话。</string>
+    <string name="ingame_netplay_error_people">你的账号无法加入此会话。</string>
     <string name="ingame_netplay_error_not_invited">需要邀请才能加入此会话。</string>
     <string name="ingame_netplay_error_lost">你与会话的连接已断开。</string>
     <string name="ingame_netplay_error_unknown">出了点问题，请重试。</string>

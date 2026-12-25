@@ -368,6 +368,11 @@ object MessageTypes {
     const val NETPLAY_LEAVE = "netplay_leave"
     const val NETPLAY_KICK = "netplay_kick"
     const val NETPLAY_RESERVE = "netplay_reserve"
+    const val NETPLAY_SET_ROLE = "netplay_set_role"
+    const val NETPLAY_SET_ACCESS = "netplay_set_access"
+    const val NETPLAY_INVITE_SEND = "netplay_invite_send"
+    const val GET_NETPLAY_ROOM = "get_netplay_room"
+    const val GET_NETPLAY_ROOM_INVITES = "get_netplay_room_invites"
 
     // Netplay (server -> client)
     const val NETPLAY_READY = "netplay_ready"
@@ -380,6 +385,11 @@ object MessageTypes {
     const val NETPLAY_SESSION_ENDED = "netplay_session_ended"
     const val NETPLAY_GUEST_LEFT = "netplay_guest_left"
     const val NETPLAY_INVITE = "netplay_invite"
+    const val NETPLAY_STATUS = "netplay_status"
+    const val NETPLAY_ROOM_STATE = "netplay_room_state"
+    const val NETPLAY_JOIN_REQUEST_DATA = "netplay_join_request_data"
+    const val NETPLAY_ROOM_INVITE = "netplay_room_invite"
+    const val NETPLAY_ROOM_INVITES_DATA = "netplay_room_invites_data"
 }
 
 @JsonClass(generateAdapter = true)

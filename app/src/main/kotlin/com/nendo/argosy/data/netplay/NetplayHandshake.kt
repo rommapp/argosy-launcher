@@ -20,6 +20,7 @@ import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import kotlin.math.sqrt
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -38,8 +39,34 @@ class NetplayHandshake(
         val localSocket: DatagramSocket,
         val peerCandidatesChannel: Channel<IncomingMessage.NetplayPeerCandidates>,
         val punchStartChannel: Channel<IncomingMessage.NetplayPunchStart>,
-        val scope: CoroutineScope
+        val scope: CoroutineScope,
+        val signals: Signals? = null,
+        val policy: Policy = Policy()
     )
+
+    /**
+     * Where the handshake sends its candidates and its result.
+     */
+    interface Signals {
+        fun sendCandidates(candidates: List<NetplayCandidate>)
+        fun report(result: NetplayHandshakeResultPayload)
+    }
+
+    data class Policy(
+        val peerTimeout: Duration = PEER_CANDIDATES_TIMEOUT,
+        val punches: Int = 1,
+        val takesAnyQuality: Boolean = false
+    )
+
+    private inner class SessionSignals(private val sessionId: String) : Signals {
+        override fun sendCandidates(candidates: List<NetplayCandidate>) {
+            socialService.sendNetplayCandidates(NetplayCandidatesPayload(sessionId = sessionId, candidates = candidates))
+        }
+
+        override fun report(result: NetplayHandshakeResultPayload) {
+            socialService.sendNetplayHandshakeResult(result)
+        }
+    }
 
     sealed class HandshakeResult {
         data class Success(
@@ -67,6 +94,9 @@ class NetplayHandshake(
         onRttBurstStarted: (() -> Unit)? = null
     ): HandshakeResult {
         Log.d(TAG, "handshake: starting as ${args.role} for session ${args.sessionId}")
+        val signals = args.signals ?: SessionSignals(args.sessionId)
+        fun reportFailure(sessionId: String, reason: String) =
+            signals.report(NetplayHandshakeResultPayload(sessionId = sessionId, success = false, reason = reason))
         val localCandidates = try {
             candidateGatherer.gatherCandidates(args.localSocket)
         } catch (_: Throwable) {
@@ -79,11 +109,9 @@ class NetplayHandshake(
             return HandshakeResult.Failure("no_candidates")
         }
 
-        socialService.sendNetplayCandidates(
-            NetplayCandidatesPayload(sessionId = args.sessionId, candidates = localCandidates)
-        )
+        signals.sendCandidates(localCandidates)
 
-        val peerMessage = withTimeoutOrNull(PEER_CANDIDATES_TIMEOUT) {
+        val peerMessage = withTimeoutOrNull(args.policy.peerTimeout) {
             args.peerCandidatesChannel.receive()
         } ?: run {
             reportFailure(args.sessionId, "peer_candidates_timeout")
@@ -125,7 +153,7 @@ class NetplayHandshake(
             scope = args.scope
         )
 
-        val latched = simultaneousPunch(transport, peerCandidates)
+        val latched = (1..args.policy.punches).firstNotNullOfOrNull { simultaneousPunch(transport, peerCandidates) }
         if (latched == null) {
             transport.close()
             reportFailure(args.sessionId, "candidate_pair_failed")
@@ -147,9 +175,10 @@ class NetplayHandshake(
 
         val (medianRttMs, jitterMs) = burst
         Log.d(TAG, "handshake: RTT burst complete, median=${medianRttMs}ms jitter=${jitterMs}ms")
-        if (medianRttMs > QUALITY_MAX_RTT_MS || jitterMs > QUALITY_MAX_JITTER_MS) {
+        val isTooSlow = medianRttMs > QUALITY_MAX_RTT_MS || jitterMs > QUALITY_MAX_JITTER_MS
+        if (isTooSlow && !args.policy.takesAnyQuality) {
             transport.close()
-            socialService.sendNetplayHandshakeResult(
+            signals.report(
                 NetplayHandshakeResultPayload(
                     sessionId = args.sessionId,
                     success = false,
@@ -180,7 +209,7 @@ class NetplayHandshake(
             }
             args.scope.launch { delay(RTT_BURST_TIMEOUT); warnPingResponder.cancel() }
 
-            socialService.sendNetplayHandshakeResult(
+            signals.report(
                 NetplayHandshakeResultPayload(
                     sessionId = args.sessionId,
                     success = true,
@@ -219,7 +248,7 @@ class NetplayHandshake(
             pingResponderJob.cancel()
         }
 
-        socialService.sendNetplayHandshakeResult(
+        signals.report(
             NetplayHandshakeResultPayload(
                 sessionId = args.sessionId,
                 success = true,
@@ -382,16 +411,6 @@ class NetplayHandshake(
         val variance = sorted.sumOf { (it - mean) * (it - mean) } / sorted.size
         val stdev = sqrt(variance)
         median.toInt() to stdev.toInt()
-    }
-
-    private fun reportFailure(sessionId: String, reason: String) {
-        socialService.sendNetplayHandshakeResult(
-            NetplayHandshakeResultPayload(
-                sessionId = sessionId,
-                success = false,
-                reason = reason
-            )
-        )
     }
 
     companion object {

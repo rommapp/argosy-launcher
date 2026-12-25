@@ -7,6 +7,14 @@ import com.nendo.argosy.data.social.NetplaySession
 sealed class NetplayJoinState {
     data object Idle : NetplayJoinState()
 
+    /**
+     * Somebody here may not be the player's friend, so they are asked before joining.
+     */
+    data class AskingAboutPeople(
+        val session: NetplaySession,
+        val friend: Friend
+    ) : NetplayJoinState()
+
     data class MatchingCore(
         val session: NetplaySession,
         val friend: Friend,

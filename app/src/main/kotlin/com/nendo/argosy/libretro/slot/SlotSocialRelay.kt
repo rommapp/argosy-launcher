@@ -41,6 +41,9 @@ class SlotSocialRelay @Inject constructor(
     private var netplaySlot: Int? = null
     private var opening = Opening.NONE
     private var sessionId: String? = null
+    private var isRoom = false
+    private var orphan: String? = null
+    private var lastStatus: String? = null
 
     fun start(scope: CoroutineScope, slots: Slots) {
         this.slots = slots
@@ -57,7 +60,11 @@ class SlotSocialRelay @Inject constructor(
         }
     }
 
-    fun onRegistered(slotIndex: Int) = slots.onConnection(slotIndex, isConnected(social.connectionState.value))
+    fun onRegistered(slotIndex: Int) {
+        val connected = isConnected(social.connectionState.value)
+        slots.onConnection(slotIndex, connected)
+        lastStatus?.takeIf { connected }?.let { slots.onMessage(slotIndex, it) }
+    }
 
     fun onFriendsWanted(slotIndex: Int) = friendsWanted.update { it + slotIndex }
 
@@ -95,13 +102,19 @@ class SlotSocialRelay @Inject constructor(
 
     private fun onSessionMessage(message: ArgosSocialService.SessionMessage) {
         when (message.type) {
-            MessageTypes.NETPLAY_READY -> {
+            MessageTypes.NETPLAY_STATUS -> {
+                lastStatus = message.text
+                val current = message.payload?.optJSONObject("room")?.optString("session_id")
+                orphan?.takeIf { it == current }?.let { social.sendNetplayClose(it) }
+                orphan = null
+                if (isRoom && current == null) sessionId = null
+                slots.live().forEach { slots.onMessage(it, message.text) }
+                return
+            }
+            MessageTypes.NETPLAY_READY, MessageTypes.NETPLAY_ROOM_STATE -> if (opening != Opening.NONE) {
                 val opened = message.payload?.optString("session_id")?.takeIf { it.isNotEmpty() }
-                when (opening) {
-                    Opening.ASKED -> sessionId = opened
-                    Opening.ABANDONED -> opened?.let { social.sendNetplayClose(it) }
-                    Opening.NONE -> Unit
-                }
+                if (opening == Opening.ASKED) sessionId = opened else opened?.let { social.sendNetplayClose(it) }
+                isRoom = message.type == MessageTypes.NETPLAY_ROOM_STATE
                 opening = Opening.NONE
             }
             MessageTypes.ERROR -> if (opening != Opening.NONE) opening = Opening.NONE
@@ -111,12 +124,13 @@ class SlotSocialRelay @Inject constructor(
     }
 
     private fun closeSession() {
-        sessionId?.let { social.sendNetplayClose(it) }
+        sessionId?.let { if (!social.sendNetplayClose(it)) orphan = it }
         sessionId = null
     }
 
     private fun forgetSession() {
-        sessionId = null
+        lastStatus = null
+        if (!isRoom) sessionId = null
         opening = Opening.NONE
     }
 
@@ -134,7 +148,11 @@ class SlotSocialRelay @Inject constructor(
             MessageTypes.NETPLAY_HANDSHAKE_TELEMETRY,
             MessageTypes.NETPLAY_LEAVE,
             MessageTypes.NETPLAY_KICK,
-            MessageTypes.NETPLAY_RESERVE
+            MessageTypes.NETPLAY_RESERVE,
+            MessageTypes.NETPLAY_SET_ROLE,
+            MessageTypes.NETPLAY_SET_ACCESS,
+            MessageTypes.NETPLAY_INVITE_SEND,
+            MessageTypes.GET_NETPLAY_ROOM
         )
     }
 }

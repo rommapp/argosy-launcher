@@ -41,27 +41,27 @@ class NetplaySessionManager(
     private val retroView: GLRetroView,
     private val sessionRules: NetplaySessionRules? = null,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-) {
+) : NetplaySessions {
 
     private val _sessionState = MutableStateFlow<NetplaySessionState>(NetplaySessionState.Idle)
-    val sessionState: StateFlow<NetplaySessionState> = _sessionState.asStateFlow()
+    override val sessionState: StateFlow<NetplaySessionState> = _sessionState.asStateFlow()
 
     private val _joinRequestQueue = MutableStateFlow<List<JoinRequest>>(emptyList())
-    val joinRequestQueue: StateFlow<List<JoinRequest>> = _joinRequestQueue.asStateFlow()
+    override val joinRequestQueue: StateFlow<List<JoinRequest>> = _joinRequestQueue.asStateFlow()
 
-    var sessionMode: NetplaySessionMode = NetplaySessionMode.OPEN
+    override var sessionMode: NetplaySessionMode = NetplaySessionMode.OPEN
 
     @Volatile private var reservedForUserId: String? = null
 
     private val _guestLeftEvents = MutableSharedFlow<GuestLeftEvent>(extraBufferCapacity = 8)
-    val guestLeftEvents: SharedFlow<GuestLeftEvent> = _guestLeftEvents.asSharedFlow()
+    override val guestLeftEvents: SharedFlow<GuestLeftEvent> = _guestLeftEvents.asSharedFlow()
 
     enum class ProgressHint { WaitingForHost, Measuring, LoadingState }
 
     private val _progressHint = MutableStateFlow<ProgressHint?>(null)
-    val progressHint: StateFlow<ProgressHint?> = _progressHint.asStateFlow()
+    override val progressHint: StateFlow<ProgressHint?> = _progressHint.asStateFlow()
 
-    @Volatile var initialRttMs: Int? = null
+    @Volatile override var initialRttMs: Int? = null
         private set
 
     data class GuestLeftEvent(val sessionId: String, val guestUserId: String, val reason: String?)
@@ -76,19 +76,16 @@ class NetplaySessionManager(
     )
 
     private val _qualityWarningPending = MutableStateFlow<PendingQualityWarning?>(null)
-    val qualityWarningPending: StateFlow<PendingQualityWarning?> = _qualityWarningPending.asStateFlow()
+    override val qualityWarningPending: StateFlow<PendingQualityWarning?> = _qualityWarningPending.asStateFlow()
 
     private val _seat = MutableStateFlow<NetplaySeat?>(null)
-
-    /**
-     * This device's part in a game with one controller, or null in any other session.
-     */
-    val seat: StateFlow<NetplaySeat?> = _seat.asStateFlow()
+    override val seat: StateFlow<NetplaySeat?> = _seat.asStateFlow()
 
     @Volatile private var openSeats: Int = MAX_NETPLAY_SEATS
     @Volatile private var activeDriver: NetplayDriver? = null
     @Volatile private var role: NetplayHandshake.Role? = null
     @Volatile private var activeSessionId: String? = null
+    @Volatile private var askedSessionId: String? = null
     @Volatile private var activePeerUserId: String? = null
     @Volatile private var pendingReadyPayload: PendingReady? = null
     @Volatile private var lastOpenPayload: NetplayOpenPayload? = null
@@ -133,9 +130,9 @@ class NetplaySessionManager(
         }
     }
 
-    fun currentDriver(): NetplayDriver? = activeDriver
+    override fun currentDriver(): NetplayDriver? = activeDriver
 
-    suspend fun openServer(payload: NetplayOpenPayload, seats: Int = MAX_NETPLAY_SEATS): Result<String> {
+    override suspend fun openServer(payload: NetplayOpenPayload, seats: Int): Result<String> {
         if (_sessionState.value !is NetplaySessionState.Idle) {
             return Result.failure(IllegalStateException("session not idle"))
         }
@@ -178,7 +175,7 @@ class NetplaySessionManager(
         return Result.success(ready.payload.sessionId)
     }
 
-    suspend fun acceptJoin(guestUserId: String) {
+    override suspend fun acceptJoin(guestUserId: String) {
         val state = _sessionState.value
         if (state !is NetplaySessionState.Waiting) {
             Log.w(TAG, "acceptJoin ignored in state $state")
@@ -206,7 +203,7 @@ class NetplaySessionManager(
         runHandshakeAsHost(sessionId = sessionId, sessionKey = ready.sessionKey, guestUserId = guestUserId)
     }
 
-    fun declineJoin(guestUserId: String, reason: String? = null) {
+    override fun declineJoin(guestUserId: String, reason: String?) {
         val sessionId = activeSessionId ?: return
         socialService.sendNetplayJoinResponse(
             NetplayJoinResponsePayload(sessionId = sessionId, guestId = guestUserId, accept = false, reason = reason)
@@ -227,12 +224,13 @@ class NetplaySessionManager(
         _joinRequestQueue.value = emptyList()
     }
 
-    suspend fun joinSession(sessionId: String, hostUserId: String) {
+    override suspend fun joinSession(sessionId: String, hostUserId: String) {
         if (_sessionState.value !is NetplaySessionState.Idle) {
             Log.w(TAG, "joinSession ignored in state ${_sessionState.value}")
             return
         }
         drainPendingChannels()
+        askedSessionId = sessionId
         _sessionState.value = NetplaySessionState.Opening("")
         if (!socialService.sendNetplayJoinRequest(NetplayJoinRequestPayload(sessionId = sessionId))) {
             _sessionState.value = NetplaySessionState.Error("send_failed")
@@ -265,7 +263,7 @@ class NetplaySessionManager(
         runHandshakeAsGuest(sessionId = ready.payload.sessionId, sessionKey = sessionKey, hostUserId = hostUserId)
     }
 
-    suspend fun closeServer() {
+    override suspend fun closeServer() {
         clearJoinQueue()
         val sessionId = activeSessionId
         tearDownDriver("host_close")
@@ -278,7 +276,7 @@ class NetplaySessionManager(
         role = null
     }
 
-    suspend fun leaveSession() {
+    override suspend fun leaveSession() {
         val sessionId = activeSessionId
         tearDownDriver("guest_leave")
         if (sessionId != null) {
@@ -295,7 +293,7 @@ class NetplaySessionManager(
         return reserved == guestUserId
     }
 
-    suspend fun reserveSession(reservedForUserId: String?): Boolean {
+    override suspend fun reserveSession(reservedForUserId: String?): Boolean {
         val sessionId = activeSessionId ?: return false
         val state = _sessionState.value
         if (state is NetplaySessionState.Idle || state is NetplaySessionState.Ending) {
@@ -315,7 +313,7 @@ class NetplaySessionManager(
         return sent
     }
 
-    suspend fun onHostKeepSession() {
+    override suspend fun onHostKeepSession() {
         val state = _sessionState.value
         if (state is NetplaySessionState.PeerDisconnected) {
             socialService.sendNetplayKick(state.sessionId, state.peerUserId, "connection_lost")
@@ -323,11 +321,11 @@ class NetplaySessionManager(
         }
     }
 
-    suspend fun onHostCloseAfterDisconnect() {
+    override suspend fun onHostCloseAfterDisconnect() {
         closeServer()
     }
 
-    fun acceptQualityWarning() {
+    override fun acceptQualityWarning() {
         val pending = _qualityWarningPending.value ?: return
         _qualityWarningPending.value = null
         val result = pending.handshakeResult
@@ -345,7 +343,7 @@ class NetplaySessionManager(
         )
     }
 
-    fun declineQualityWarning() {
+    override fun declineQualityWarning() {
         val pending = _qualityWarningPending.value ?: return
         _qualityWarningPending.value = null
         pending.handshakeResult.transport.close()
@@ -356,7 +354,7 @@ class NetplaySessionManager(
         )
     }
 
-    fun shutdown() {
+    override fun shutdown() {
         inboundJob.cancel()
         connectionWatchJob.cancel()
         scope.launch { tearDownDriver("shutdown") }
@@ -521,11 +519,11 @@ class NetplaySessionManager(
         }
     }
 
-    fun passController() {
+    override fun passController() {
         (activeDriver as? NetplaySeatDriver)?.passSeat()
     }
 
-    fun takeController() {
+    override fun takeController() {
         (activeDriver as? NetplaySeatDriver)?.takeSeat()
     }
 
@@ -667,8 +665,10 @@ class NetplaySessionManager(
         Log.d(TAG, "handleSessionEnd($reason): state=${_sessionState.value}")
         clearJoinQueue()
         tearDownDriver(reason)
+        if (_sessionState.value is NetplaySessionState.PeerDisconnected) runCatching { retroView.resumeEmulation() }
         _sessionState.value = NetplaySessionState.Idle
         activeSessionId = null
+        askedSessionId = null
         pendingReadyPayload = null
         initialRttMs = null
         role = null
@@ -806,7 +806,8 @@ class NetplaySessionManager(
                 if (message.payload.sessionId == activeSessionId) scope.launch { handleSessionEnd("kicked") }
             }
             is IncomingMessage.NetplaySessionEnded -> {
-                scope.launch { handleSessionEnd("session_ended") }
+                val ended = message.payload.sessionId
+                if (ended == activeSessionId || ended == askedSessionId) scope.launch { handleSessionEnd("session_ended") }
             }
             is IncomingMessage.NetplayGuestLeft -> {
                 scope.launch { handleGuestLeft(message.payload) }

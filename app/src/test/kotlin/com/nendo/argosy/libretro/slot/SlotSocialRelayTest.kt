@@ -142,6 +142,49 @@ class SlotSocialRelayTest {
     }
 
     @Test
+    fun `every game learns what the server supports, also one that starts later`() {
+        arrive("netplay_status", """{"protocol_version":2,"room":null}""")
+        assertEquals(listOf(1, 2), slots.received.map { it.first })
+
+        relay.onRegistered(3)
+        assertEquals(3, slots.received.last().first)
+        assertTrue("netplay_status" in slots.received.last().second)
+
+        connection.value = ConnectionState.Reconnecting
+        connection.value = ConnectionState.Connected
+        slots.received.clear()
+        relay.onRegistered(3)
+        assertTrue(slots.received.isEmpty())
+    }
+
+    @Test
+    fun `a room survives a drop, and is closed if its game died`() {
+        relay.onSend(1, open)
+        arrive("netplay_room_state", """{"session_id":"r1"}""")
+        connection.value = ConnectionState.Reconnecting
+        connection.value = ConnectionState.Connected
+        arrive("netplay_status", """{"protocol_version":2,"room":{"session_id":"r1"}}""")
+        relay.onSlotGone(1)
+
+        verify(exactly = 1) { social.sendNetplayClose("r1") }
+    }
+
+    @Test
+    fun `a room whose game died during a drop is closed once the server is back`() {
+        relay.onSend(1, open)
+        arrive("netplay_room_state", """{"session_id":"r1"}""")
+        every { social.sendNetplayClose(any()) } returns false
+        connection.value = ConnectionState.Reconnecting
+        relay.onSlotGone(1)
+        every { social.sendNetplayClose(any()) } returns true
+        connection.value = ConnectionState.Connected
+        arrive("netplay_status", """{"protocol_version":2,"room":{"session_id":"r1"}}""")
+        arrive("netplay_status", """{"protocol_version":2,"room":null}""")
+
+        verify(exactly = 2) { social.sendNetplayClose("r1") }
+    }
+
+    @Test
     fun `friends go only to a game that asked, and again when they change`() {
         val ana = Friend(
             id = "a", username = "ana", displayName = "Ana", avatarColor = "#fff", status = "accepted",

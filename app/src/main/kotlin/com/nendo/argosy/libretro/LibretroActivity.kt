@@ -1011,9 +1011,7 @@ open class LibretroActivity : ComponentActivity() {
         }
         hardcoreMode = launchMode.isHardcore
 
-        val joinSessionId = intent.getStringExtra(EXTRA_NETPLAY_JOIN_SESSION_ID)
-        val joinHostUserId = intent.getStringExtra(EXTRA_NETPLAY_JOIN_HOST_USER_ID)
-        if (netplay.parseJoinIntent(joinSessionId, joinHostUserId)) {
+        if (netplay.parseJoinIntent(intent)) {
             launchMode = LaunchMode.NEW_CASUAL
             hardcoreMode = false
         }
@@ -4990,6 +4988,9 @@ open class LibretroActivity : ComponentActivity() {
         const val EXTRA_STATES_DIR = "states_dir"
         const val EXTRA_NETPLAY_JOIN_SESSION_ID = "netplay_join_session_id"
         const val EXTRA_NETPLAY_JOIN_HOST_USER_ID = "netplay_join_host_user_id"
+        const val EXTRA_NETPLAY_JOIN_ROOM = "netplay_join_room"
+        const val EXTRA_NETPLAY_JOIN_SPECTATE = "netplay_join_spectate"
+        const val EXTRA_NETPLAY_JOIN_CONFIRMED = "netplay_join_confirmed"
         const val EXTRA_LAUNCH_CONTROLLER_ID = "launch_controller_id"
         const val EXTRA_LAUNCH_BACKDROP = "launch_backdrop"
         const val ACTION_SHOW_MENU = "com.nendo.argosy.action.SHOW_MENU"

@@ -12,7 +12,19 @@ data class NetplaySession(
     @Json(name = "rom_hash_prefix") val romHashPrefix: String,
     @Json(name = "core_hash") val coreHash: String,
     val joinable: Boolean = false,
-    @Json(name = "protocol_version") val protocolVersion: Int
+    @Json(name = "protocol_version") val protocolVersion: Int,
+    @Transient val entry: NetplayRoomEntry? = null
+)
+
+/**
+ * How somebody would get into a version 2 room. [prefersSpectating] and [hasConfirmed] are their
+ * own choices.
+ */
+data class NetplayRoomEntry(
+    val joinAs: NetplayRole?,
+    val needsConfirmation: Boolean,
+    val prefersSpectating: Boolean = false,
+    val hasConfirmed: Boolean = false
 )
 
 @JsonClass(generateAdapter = true)
@@ -136,7 +148,8 @@ data class NetplayInvitePayload(
     @Json(name = "core_id") val coreId: String,
     @Json(name = "rom_hash_prefix") val romHashPrefix: String,
     @Json(name = "core_hash") val coreHash: String,
-    @Json(name = "protocol_version") val protocolVersion: Int
+    @Json(name = "protocol_version") val protocolVersion: Int,
+    @Transient val room: NetplayRoomInvite? = null
 )
 
 @JsonClass(generateAdapter = true)

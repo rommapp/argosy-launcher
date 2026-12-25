@@ -385,6 +385,7 @@ class NetplayPeerDriver(
                 is NetplayPacket.SessionControl.SpectateOffer -> {
                     if (awaitsSnapshot && !ready) onSpectateOffer()
                 }
+                is RoomPacket,
                 is NetplayPacket.SessionControl.Seat,
                 is NetplayPacket.InputBundle,
                 is NetplayPacket.GuestInput -> { }

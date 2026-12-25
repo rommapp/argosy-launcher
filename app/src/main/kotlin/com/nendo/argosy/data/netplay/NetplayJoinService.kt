@@ -10,6 +10,7 @@ import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.dao.resolvedFor
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.NetplaySession
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
@@ -42,7 +43,8 @@ class NetplayJoinService @Inject constructor(
     private val coreManager: LibretroCoreManager,
     private val downloadManager: DownloadManager,
     private val launchGameUseCase: LaunchGameUseCase,
-    private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao
+    private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
+    private val socialService: ArgosSocialService
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var flowJob: Job? = null
@@ -52,7 +54,17 @@ class NetplayJoinService @Inject constructor(
 
     fun start(session: NetplaySession, friend: Friend) {
         flowJob?.cancel()
+        if (session.entry?.needsConfirmation == true && !session.entry.hasConfirmed) {
+            _state.value = NetplayJoinState.AskingAboutPeople(session, friend)
+            return
+        }
         flowJob = scope.launch { runFlow(session, friend) }
+    }
+
+    fun confirmPeople(always: Boolean) {
+        val asking = _state.value as? NetplayJoinState.AskingAboutPeople ?: return
+        if (always) socialService.allowFriendsOfFriends()
+        start(asking.session.copy(entry = asking.session.entry?.copy(hasConfirmed = true)), asking.friend)
     }
 
     fun selectCandidate(gameId: Long) {
@@ -387,6 +399,11 @@ class NetplayJoinService @Inject constructor(
         val intent = Intent(launch.intent).apply {
             putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_SESSION_ID, session.sessionId)
             putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_HOST_USER_ID, friend.id)
+            session.entry?.let { entry ->
+                putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_ROOM, true)
+                putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_SPECTATE, entry.prefersSpectating)
+                putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_CONFIRMED, entry.hasConfirmed)
+            }
             if (!corePath.isNullOrEmpty()) {
                 putExtra(LibretroActivity.EXTRA_CORE_PATH, corePath)
             }

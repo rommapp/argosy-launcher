@@ -311,6 +311,14 @@ class ArgosSocialService @Inject constructor(
 
     data class SessionMessage(val type: String, val payload: JSONObject?, val text: String)
 
+    private val _netplayStatus = MutableStateFlow<NetplayRoomStatus?>(null)
+
+    /**
+     * What the server said about netplay rooms after the last sign-in, null until it has on this
+     * connection. A server without rooms never says it.
+     */
+    val netplayStatus: StateFlow<NetplayRoomStatus?> = _netplayStatus.asStateFlow()
+
     private var carrier: ((String) -> Unit)? = null
 
     /**
@@ -322,6 +330,7 @@ class ArgosSocialService @Inject constructor(
     }
 
     fun onCarrierConnected(connected: Boolean) {
+        if (!connected) _netplayStatus.value = null
         _connectionState.value = if (connected) ConnectionState.Connected else ConnectionState.Disconnected
     }
 
@@ -339,13 +348,18 @@ class ArgosSocialService @Inject constructor(
             val json = JSONObject(text)
             val type = json.getString("type")
             val payload = json.optJSONObject("payload")
-            if (type in SESSION_MESSAGE_TYPES) _sessionMessages.tryEmit(SessionMessage(type, payload, text))
+            if (type == MessageTypes.NETPLAY_STATUS && payload != null) _netplayStatus.value = NetplayRoomJson.status(payload)
+            if (type in SESSION_MESSAGE_TYPES) {
+                _sessionMessages.tryEmit(SessionMessage(type, payload, text))
+                if (payload != null && ROOM_ONLY_FIELDS.any(payload::has)) return
+            }
 
             val message = when (type) {
                 MessageTypes.AUTH_SUCCESS -> {
                     Log.d(TAG, "Auth successful")
                     reconnectAttempts = 0
                     consecutiveAuthRefusals = 0
+                    _netplayStatus.value = null
                     _connectionState.value = ConnectionState.Connected
                     startHeartbeat()
                     sendDeviceRegistration()
@@ -356,7 +370,7 @@ class ArgosSocialService @Inject constructor(
                     if (payload != null) {
                         val netplayJson = payload.optJSONObject("netplay_session")
                         Log.d(TAG, "PRESENCE_UPDATE: user=${payload.optString("user_id")} hasNetplay=${netplayJson != null} keys=${payload.names()}")
-                        val netplay = parseNetplaySession(netplayJson)
+                        val netplay = parseNetplaySession(netplayJson) ?: parseNetplayRoom(payload.optJSONObject("netplay_room"))
                         val externalNetplay = parseExternalNetplay(payload.optJSONObject("external_netplay"))
                         val igdbId = parseGameIgdbId(payload)
                         val gameFromPayload = payload.optJSONObject("game")?.let { gameJson ->
@@ -980,6 +994,9 @@ class ArgosSocialService @Inject constructor(
                     } else null
                 }
 
+                MessageTypes.NETPLAY_ROOM_INVITE ->
+                    payload?.let { IncomingMessage.NetplayInvite(NetplayRoomJson.invite(it).toPayload()) }
+
                 MessageTypes.NETPLAY_INVITE -> {
                     if (payload != null) {
                         val igdb = if (payload.has("game_igdb_id") && !payload.isNull("game_igdb_id")) {
@@ -1450,6 +1467,9 @@ class ArgosSocialService @Inject constructor(
         return send(MessageTypes.UPDATE_USER_SETTINGS, payload)
     }
 
+    fun allowFriendsOfFriends(): Boolean =
+        send(MessageTypes.UPDATE_USER_SETTINGS, mapOf("netplay_friends_of_friends" to true))
+
     fun updateEventVisibility(eventId: String, public: Boolean): Boolean =
         send(MessageTypes.UPDATE_EVENT_VISIBILITY, mapOf(
             "event_id" to eventId,
@@ -1615,7 +1635,7 @@ class ArgosSocialService @Inject constructor(
                     ?.takeIf { it.isNotEmpty() }
                 val netplay = presenceObj?.optJSONObject("netplay_session")?.let {
                     parseNetplaySession(it)
-                }
+                } ?: parseNetplayRoom(presenceObj?.optJSONObject("netplay_room"))
                 val gameInfo = if (gameTitle != null || netplay != null) {
                     PresenceGameInfo(
                         title = gameTitle ?: netplay?.gameTitle ?: "",
@@ -1905,6 +1925,12 @@ class ArgosSocialService @Inject constructor(
         )
     }
 
+    private fun parseNetplayRoom(room: JSONObject?): NetplaySession? = room?.let {
+        runCatching { NetplayRoomJson.summary(it).toSession() }
+            .onFailure { Log.w(TAG, "Failed to parse netplay_room", it) }
+            .getOrNull()
+    }
+
     private fun parseNetplaySession(obj: JSONObject?): NetplaySession? {
         if (obj == null) return null
         return try {
@@ -2063,8 +2089,12 @@ class ArgosSocialService @Inject constructor(
             MessageTypes.NETPLAY_HANDSHAKE_FAILED,
             MessageTypes.NETPLAY_KICKED,
             MessageTypes.NETPLAY_SESSION_ENDED,
-            MessageTypes.NETPLAY_GUEST_LEFT
+            MessageTypes.NETPLAY_GUEST_LEFT,
+            MessageTypes.NETPLAY_STATUS,
+            MessageTypes.NETPLAY_ROOM_STATE,
+            MessageTypes.NETPLAY_JOIN_REQUEST_DATA
         )
+        private val ROOM_ONLY_FIELDS = listOf("revision", "connection_id")
         private const val AUTH_REFUSED = "authentication_failed"
         internal const val AUTH_REFUSALS_BEFORE_LOGOUT = 3
     }

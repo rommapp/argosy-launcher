@@ -191,6 +191,8 @@
     <string name="ingame_netplay_error_start">Netplay konnte nicht gestartet werden.</string>
     <string name="ingame_netplay_error_server">Auf dem Server ist ein Problem aufgetreten. Versuchen Sie es später erneut.</string>
     <string name="ingame_netplay_error_declined">Der Host hat Ihre Anfrage abgelehnt.</string>
+    <string name="ingame_netplay_error_removed">Der Host hat Sie aus der Sitzung entfernt.</string>
+    <string name="ingame_netplay_error_people">Ihr Konto kann dieser Sitzung nicht beitreten.</string>
     <string name="ingame_netplay_error_not_invited">Sie brauchen eine Einladung für diese Sitzung.</string>
     <string name="ingame_netplay_error_lost">Sie haben die Verbindung zur Sitzung verloren.</string>
     <string name="ingame_netplay_error_unknown">Etwas ist schiefgelaufen. Versuchen Sie es erneut.</string>

@@ -507,6 +507,10 @@
     <string name="ui_netplay_join_error_not_downloadable">此遊戲無法下載。</string>
     <string name="ui_netplay_join_error_game_download">無法下載遊戲。</string>
     <string name="ui_netplay_join_error_launch">無法啟動遊戲。</string>
+    <string name="ui_netplay_join_people_title">加入此工作階段？</string>
+    <string name="ui_netplay_join_people_message">這裡可能有人不是您的好友。他們將能看到您的 IP 位址。</string>
+    <string name="ui_netplay_join_people_confirm">加入</string>
+    <string name="ui_netplay_join_people_always">一律允許</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

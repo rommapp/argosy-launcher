@@ -197,6 +197,8 @@
     <string name="ingame_netplay_error_start">Не удалось запустить сетевую игру.</string>
     <string name="ingame_netplay_error_server">На сервере возникла проблема. Повторите попытку позже.</string>
     <string name="ingame_netplay_error_declined">Хост отклонил ваш запрос.</string>
+    <string name="ingame_netplay_error_removed">Хост удалил вас из сессии.</string>
+    <string name="ingame_netplay_error_people">Ваш аккаунт не может присоединиться к этой сессии.</string>
     <string name="ingame_netplay_error_not_invited">Чтобы присоединиться к этой сессии, нужно приглашение.</string>
     <string name="ingame_netplay_error_lost">Соединение с сессией потеряно.</string>
     <string name="ingame_netplay_error_unknown">Что-то пошло не так. Повторите попытку.</string>

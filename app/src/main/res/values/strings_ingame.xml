@@ -393,6 +393,8 @@
     <string name="ingame_netplay_error_start">Netplay couldn\'t start.</string>
     <string name="ingame_netplay_error_server">The server had a problem. Try again soon.</string>
     <string name="ingame_netplay_error_declined">The host declined your request.</string>
+    <string name="ingame_netplay_error_removed">The host removed you from the session.</string>
+    <string name="ingame_netplay_error_people">Your account can\'t join this session.</string>
     <string name="ingame_netplay_error_not_invited">You need an invite to join this session.</string>
     <string name="ingame_netplay_error_lost">You lost connection to the session.</string>
     <string name="ingame_netplay_error_unknown">Something went wrong. Try again.</string>

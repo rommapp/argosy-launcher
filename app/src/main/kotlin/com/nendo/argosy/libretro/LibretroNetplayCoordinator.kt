@@ -1,6 +1,7 @@
 package com.nendo.argosy.libretro
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.util.Log
 import androidx.annotation.StringRes
@@ -12,10 +13,14 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.netplay.CandidateGatherer
 import com.nendo.argosy.data.netplay.CoreHashCache
+import com.nendo.argosy.data.netplay.HandshakeRoomConnector
 import com.nendo.argosy.data.netplay.NetplayHandshake
+import com.nendo.argosy.data.netplay.NetplayRoomLink
+import com.nendo.argosy.data.netplay.NetplayRoomSession
 import com.nendo.argosy.data.netplay.NetplaySeat
 import com.nendo.argosy.data.netplay.NetplaySessionManager
 import com.nendo.argosy.data.netplay.NetplaySessionRules
+import com.nendo.argosy.data.netplay.NetplaySessions
 import com.nendo.argosy.data.netplay.RomHashComputer
 import com.nendo.argosy.data.netplay.netplaySeats
 import com.nendo.argosy.data.preferences.SyncPreferences
@@ -23,7 +28,10 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.FriendshipStatus
+import com.nendo.argosy.data.social.NETPLAY_ROOM_VERSION
 import com.nendo.argosy.data.social.NetplayOpenPayload
+import com.nendo.argosy.data.social.NetplayRoomEntry
+import com.nendo.argosy.data.social.NetplayRoomState
 import com.nendo.argosy.data.social.NetplaySessionMode
 import com.nendo.argosy.data.social.NetplaySessionState
 import com.nendo.argosy.data.social.PresenceStatus
@@ -38,8 +46,15 @@ import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.swordfish.libretrodroid.GLRetroView
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -53,6 +68,7 @@ import java.io.File
  * [LibretroActivity]'s in-game overlay; mutating actions are exposed as
  * methods routed from menu callbacks.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class LibretroNetplayCoordinator(
     private val activity: Activity,
     private val gameDao: GameDao,
@@ -72,9 +88,12 @@ class LibretroNetplayCoordinator(
     private val getGameName: () -> String,
     private val getRaSessionManager: () -> RetroAchievementsSessionManager?
 ) {
-    private data class PendingNetplayJoin(val sessionId: String, val hostUserId: String)
+    private data class PendingNetplayJoin(val sessionId: String, val hostUserId: String, val room: NetplayRoomEntry?)
 
-    private var sessionManager: NetplaySessionManager? = null
+    private var pairs: NetplaySessionManager? = null
+    private var rooms: NetplayRoomSession? = null
+    private val active = MutableStateFlow<NetplaySessions?>(null)
+    private val sessionManager: NetplaySessions? get() = active.value
     private var sessionRules: NetplaySessionRules? = null
     private var pendingJoin: PendingNetplayJoin? = null
     private var savedOrientation: Int = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -86,6 +105,7 @@ class LibretroNetplayCoordinator(
     private var rttRingIndex = 0
     private var rttRingCount = 0
     private var scratchDir: File? = null
+    private val names = HashMap<String, String>()
 
     var isGuestJoinedSession: Boolean = false
         private set
@@ -145,14 +165,29 @@ class LibretroNetplayCoordinator(
     val isSpectating: Boolean
         get() = seat == NetplaySeat.SPECTATING
 
+    var room by mutableStateOf<NetplayRoomState?>(null)
+        private set
+
     val isAnyDialogVisible: Boolean
         get() = progressState != null || disconnectPromptVisible || friendPickerVisible ||
             qualityWarningVisible || modePickerVisible || joinRequestVisible
 
-    fun parseJoinIntent(joinSessionId: String?, joinHostUserId: String?): Boolean {
+    fun parseJoinIntent(intent: Intent): Boolean {
+        val joinSessionId = intent.getStringExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_SESSION_ID)
+        val joinHostUserId = intent.getStringExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_HOST_USER_ID)
         if (joinSessionId.isNullOrEmpty() || joinHostUserId.isNullOrEmpty()) return false
         Log.d(TAG, "parseJoinIntent: guest join detected | sessionId=$joinSessionId, hostUserId=$joinHostUserId")
-        pendingJoin = PendingNetplayJoin(joinSessionId, joinHostUserId)
+        val entry = NetplayRoomEntry(
+            joinAs = null,
+            needsConfirmation = false,
+            prefersSpectating = intent.getBooleanExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_SPECTATE, false),
+            hasConfirmed = intent.getBooleanExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_CONFIRMED, false)
+        )
+        pendingJoin = PendingNetplayJoin(
+            joinSessionId,
+            joinHostUserId,
+            entry.takeIf { intent.getBooleanExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_ROOM, false) }
+        )
         isGuestJoinedSession = true
         return true
     }
@@ -170,7 +205,7 @@ class LibretroNetplayCoordinator(
     }
 
     fun start() {
-        if (sessionManager != null) return
+        if (pairs != null) return
         val handshake = NetplayHandshake(
             candidateGatherer = CandidateGatherer(),
             socialService = argosSocialService
@@ -188,23 +223,52 @@ class LibretroNetplayCoordinator(
             retroView = rv,
             sessionRules = rules
         )
-        sessionManager = manager
+        pairs = manager
+        rooms = newRoomSession(handshake, LibretroRoomStage(rv, rules))
+        active.value = manager
         preferencesRepository.latest?.sync?.let(::applyHudHost)
         scope.launch { applyHudHost(syncPreferencesRepository.preferences.first()) }
-        observeSessionState(manager)
-        observeRttQuality(manager)
-        observeGuestLeftEvents(manager)
-        observeJoinRequestQueue(manager)
-        observeQualityWarnings(manager)
-        observeProgressHints(manager)
-        observeSeat(manager)
+        observeSessionState()
+        observeRttQuality()
+        observeGuestLeftEvents()
+        observeJoinRequestQueue()
+        observeQualityWarnings()
+        observeProgressHints()
+        observeSeat()
     }
 
-    private fun observeSeat(manager: NetplaySessionManager) {
+    private fun newRoomSession(handshake: NetplayHandshake, stage: LibretroRoomStage): NetplayRoomSession {
+        val messages = NetplayRoomLink(argosSocialService)
+        val session = NetplayRoomSession(
+            messages = messages,
+            connector = HandshakeRoomConnector(handshake, messages, CoroutineScope(SupervisorJob() + Dispatchers.Default)),
+            stage = stage,
+            selfId = { syncPreferencesRepository.preferences.first().socialUserId }
+        )
         scope.launch {
-            manager.seat.collect { current ->
+            session.room.collect { current ->
+                current?.participants?.forEach { names[it.person.userId] = it.person.name }
+                room = current
+            }
+        }
+        return session
+    }
+
+    private fun use(isRoom: Boolean): NetplaySessions? {
+        active.value = if (isRoom) rooms else pairs
+        return active.value
+    }
+
+    private fun serverOpensRooms(): Boolean =
+        (argosSocialService.netplayStatus.value?.version ?: 0) >= NETPLAY_ROOM_VERSION
+
+    private fun <T> observe(flow: (NetplaySessions) -> Flow<T>): Flow<T> = active.filterNotNull().flatMapLatest(flow)
+
+    private fun observeSeat() {
+        scope.launch {
+            observe { it.seat }.collect { current ->
                 netplaySeatNotice(previous = seat, current = current) {
-                    peerNameText((manager.sessionState.value as? NetplaySessionState.Connected)?.peerUserId.orEmpty())
+                    peerNameText((sessionManager?.sessionState?.value as? NetplaySessionState.Connected)?.peerUserId.orEmpty())
                 }?.let(showNotice)
                 seat = current
             }
@@ -224,9 +288,9 @@ class LibretroNetplayCoordinator(
         hudHostAvatarColor = prefs.socialAvatarColor
     }
 
-    private fun observeSessionState(manager: NetplaySessionManager) {
+    private fun observeSessionState() {
         scope.launch {
-            manager.sessionState.collect { state ->
+            observe { it.sessionState }.collect { state ->
                 when (state) {
                     is NetplaySessionState.Connected -> {
                         if (isGuestJoinedSession) guestSessionEverStarted = true
@@ -242,7 +306,7 @@ class LibretroNetplayCoordinator(
                         peerDisplayName = peerName
                         peerConnected = true
                         hudGuestAvatarColor = resolveFriendAvatarColor(state.peerUserId)
-                        val initRtt = manager.initialRttMs
+                        val initRtt = sessionManager?.initialRttMs
                         if (role == NetplayMenuRole.Host &&
                             !wasReconnecting &&
                             lastJoinedToastPeerId != state.peerUserId
@@ -380,13 +444,13 @@ class LibretroNetplayCoordinator(
         }
     }
 
-    private fun observeRttQuality(manager: NetplaySessionManager) {
+    private fun observeRttQuality() {
         scope.launch {
             var candidateTier: NetplayQualityLabel? = null
             var candidateStartMs = 0L
             while (true) {
                 delay(500)
-                val driver = manager.currentDriver()
+                val driver = sessionManager?.currentDriver()
                 val rtt = driver?.lastRttNanos ?: 0L
                 val rttMs = if (rtt > 0L) (rtt / 1_000_000L).toInt() else null
                 lastRttMs = rttMs
@@ -425,9 +489,9 @@ class LibretroNetplayCoordinator(
         }
     }
 
-    private fun observeGuestLeftEvents(manager: NetplaySessionManager) {
+    private fun observeGuestLeftEvents() {
         scope.launch {
-            manager.guestLeftEvents.collect { event ->
+            observe { it.guestLeftEvents }.collect { event ->
                 showNotice(
                     InGameNotice(
                         severity = NotificationSeverity.INFO,
@@ -435,6 +499,7 @@ class LibretroNetplayCoordinator(
                         body = peerNameText(event.guestUserId)
                     )
                 )
+                if (room != null) return@collect
                 peerDisplayName = "Friend"
                 peerConnected = false
                 hudGuestAvatarColor = null
@@ -443,15 +508,15 @@ class LibretroNetplayCoordinator(
         }
     }
 
-    private fun observeJoinRequestQueue(manager: NetplaySessionManager) {
+    private fun observeJoinRequestQueue() {
         scope.launch {
-            manager.joinRequestQueue.collect { updateJoinRequestModal(manager) }
+            observe { it.joinRequestQueue }.collect { sessionManager?.let(::updateJoinRequestModal) }
         }
     }
 
-    private fun observeQualityWarnings(manager: NetplaySessionManager) {
+    private fun observeQualityWarnings() {
         scope.launch {
-            manager.qualityWarningPending.collect { warning ->
+            observe { it.qualityWarningPending }.collect { warning ->
                 if (warning != null) {
                     qualityWarningRttMs = warning.measuredRttMs
                     qualityWarningJitterMs = warning.measuredJitterMs
@@ -465,9 +530,9 @@ class LibretroNetplayCoordinator(
         }
     }
 
-    private fun observeProgressHints(manager: NetplaySessionManager) {
+    private fun observeProgressHints() {
         scope.launch {
-            manager.progressHint.collect { hint ->
+            observe { it.progressHint }.collect { hint ->
                 val stage = when (hint) {
                     NetplaySessionManager.ProgressHint.WaitingForHost -> NetplayProgressStage.WaitingForHost
                     NetplaySessionManager.ProgressHint.Measuring -> NetplayProgressStage.Measuring
@@ -483,8 +548,12 @@ class LibretroNetplayCoordinator(
 
     fun triggerPendingNetplayJoin() {
         val pending = pendingJoin ?: return
-        val manager = sessionManager ?: return
+        val manager = use(isRoom = pending.room != null) ?: return
         pendingJoin = null
+        pending.room?.let {
+            rooms?.prefersSpectating = it.prefersSpectating
+            rooms?.hasConfirmed = it.hasConfirmed
+        }
         role = NetplayMenuRole.Guest
         Log.d(TAG, "auto-join: triggered after first frame, hostUserId=${pending.hostUserId}")
         scope.launch {
@@ -492,8 +561,11 @@ class LibretroNetplayCoordinator(
                 .first { it is ArgosSocialService.ConnectionState.Connected }
             val currentSessionId = socialRepository.friends.value
                 .firstOrNull { it.id == pending.hostUserId }
-                ?.currentGame?.netplaySession?.sessionId
+                ?.currentGame?.netplaySession?.sessionId?.takeIf { it.isNotEmpty() }
                 ?: pending.sessionId
+            if (pending.room != null) {
+                withTimeoutOrNull(NETPLAY_STATUS_TIMEOUT_MS) { argosSocialService.netplayStatus.first { it != null } }
+            }
             Log.d(TAG, "auto-join: calling joinSession (intent=${pending.sessionId}, current=$currentSessionId)")
             runCatching {
                 manager.joinSession(currentSessionId, pending.hostUserId)
@@ -504,12 +576,16 @@ class LibretroNetplayCoordinator(
         }
     }
 
-    private fun resolveFriendDisplayName(userId: String): String {
-        return socialRepository.friends.value.firstOrNull { it.id == userId }?.displayName ?: "Friend"
+    private fun knownName(userId: String): String? {
+        val inRoom = room?.participant(userId)?.person?.name
+        return (inRoom ?: socialRepository.friends.value.firstOrNull { it.id == userId }?.displayName)?.also { names[userId] = it }
+            ?: names[userId]
     }
 
+    private fun resolveFriendDisplayName(userId: String): String = knownName(userId) ?: "Friend"
+
     private fun peerNameText(userId: String): NotificationText =
-        socialRepository.friends.value.firstOrNull { it.id == userId }?.displayName
+        knownName(userId)
             ?.let { NotificationText.Raw(it) }
             ?: NotificationText.Res(R.string.ingame_netplay_notice_peer_fallback)
 
@@ -530,7 +606,8 @@ class LibretroNetplayCoordinator(
     }
 
     private fun resolveFriendAvatarColor(userId: String): String? {
-        return socialRepository.friends.value.firstOrNull { it.id == userId }?.avatarColor
+        return room?.participant(userId)?.person?.avatarColor
+            ?: socialRepository.friends.value.firstOrNull { it.id == userId }?.avatarColor
     }
 
     fun isCoreSupported(): Boolean {
@@ -560,7 +637,7 @@ class LibretroNetplayCoordinator(
     }
 
     fun handleOpenWithMode(mode: NetplaySessionMode) {
-        val manager = sessionManager ?: run {
+        val manager = use(isRoom = serverOpensRooms()) ?: run {
             notify(
                 NotificationSeverity.ERROR,
                 R.string.ingame_netplay_notice_open_unavailable_title,
@@ -637,13 +714,16 @@ class LibretroNetplayCoordinator(
 
     fun onFriendPicked(friend: NetplayFriendPickerEntry) {
         friendPickerVisible = false
-        val manager = sessionManager ?: return
-        val state = manager.sessionState.value
+        val current = sessionManager ?: return
+        val state = current.sessionState.value
+        val isOpen = state is NetplaySessionState.Waiting || state is NetplaySessionState.Connected
+        val manager = if (isOpen) current else use(isRoom = serverOpensRooms()) ?: return
         scope.launch {
-            if (state is NetplaySessionState.Waiting || state is NetplaySessionState.Connected) {
-                manager.sessionMode = NetplaySessionMode.INVITE_ONLY
+            if (isOpen) {
+                val isRoom = manager === rooms
+                if (!isRoom) manager.sessionMode = NetplaySessionMode.INVITE_ONLY
                 val ok = manager.reserveSession(friend.userId)
-                if (ok) sessionIsReserved = true
+                if (ok && !isRoom) sessionIsReserved = true
                 if (ok) {
                     notify(
                         NotificationSeverity.SUCCESS,
@@ -739,12 +819,12 @@ class LibretroNetplayCoordinator(
         updateJoinRequestModal(manager)
     }
 
-    private fun updateJoinRequestModal(manager: NetplaySessionManager) {
+    private fun updateJoinRequestModal(manager: NetplaySessions) {
         val queue = manager.joinRequestQueue.value
         val head = queue.firstOrNull()
-        if (head != null && manager.sessionMode == NetplaySessionMode.PRIVATE &&
-            manager.sessionState.value is NetplaySessionState.Waiting
-        ) {
+        val canAnswer = manager === rooms ||
+            manager.sessionMode == NetplaySessionMode.PRIVATE && manager.sessionState.value is NetplaySessionState.Waiting
+        if (head != null && canAnswer) {
             joinRequestUserId = head.fromUserId
             joinRequestName = socialRepository.friends.value
                 .firstOrNull { it.id == head.fromUserId }?.displayName ?: head.fromUsername
@@ -785,7 +865,8 @@ class LibretroNetplayCoordinator(
         val currentRole = role
         scope.launch {
             val state = manager.sessionState.value
-            if (state is NetplaySessionState.Waiting ||
+            if (manager === rooms ||
+                state is NetplaySessionState.Waiting ||
                 state is NetplaySessionState.Connected ||
                 state is NetplaySessionState.Handshaking
             ) {
@@ -806,8 +887,11 @@ class LibretroNetplayCoordinator(
     }
 
     fun shutdown() {
-        sessionManager?.shutdown()
-        sessionManager = null
+        pairs?.shutdown()
+        rooms?.shutdown()
+        pairs = null
+        rooms = null
+        active.value = null
         scratchDir?.takeIf { it.exists() }?.deleteRecursively()
         scratchDir = null
     }
@@ -815,6 +899,7 @@ class LibretroNetplayCoordinator(
     companion object {
         private const val TAG = "NetplayCoordinator"
         private const val NETPLAY_CLOSE_TIMEOUT_MS = 500L
+        private const val NETPLAY_STATUS_TIMEOUT_MS = 10_000L
         private const val TIER_CHANGE_DEBOUNCE_MS = 2000L
         private const val RTT_RING_BUFFER_SIZE = 6
         private const val QUALITY_NOTICE_KEY = "netplay-quality"

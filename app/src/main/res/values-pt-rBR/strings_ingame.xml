@@ -180,6 +180,8 @@
     <string name="ingame_netplay_error_start">Não foi possível iniciar o netplay.</string>
     <string name="ingame_netplay_error_server">O servidor teve um problema. Tente novamente em breve.</string>
     <string name="ingame_netplay_error_declined">O anfitrião recusou seu pedido.</string>
+    <string name="ingame_netplay_error_removed">O anfitrião removeu você da sessão.</string>
+    <string name="ingame_netplay_error_people">Sua conta não pode entrar nesta sessão.</string>
     <string name="ingame_netplay_error_not_invited">Você precisa de um convite para entrar nesta sessão.</string>
     <string name="ingame_netplay_error_lost">Você perdeu a conexão com a sessão.</string>
     <string name="ingame_netplay_error_unknown">Algo deu errado. Tente novamente.</string>

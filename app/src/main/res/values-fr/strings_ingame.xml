@@ -194,6 +194,8 @@
     <string name="ingame_netplay_error_start">Le netplay n\'a pas pu démarrer.</string>
     <string name="ingame_netplay_error_server">Le serveur a rencontré un problème. Réessayez bientôt.</string>
     <string name="ingame_netplay_error_declined">L\'hôte a refusé votre demande.</string>
+    <string name="ingame_netplay_error_removed">L\'hôte vous a retiré de la session.</string>
+    <string name="ingame_netplay_error_people">Votre compte ne peut pas rejoindre cette session.</string>
     <string name="ingame_netplay_error_not_invited">Il vous faut une invitation pour rejoindre cette session.</string>
     <string name="ingame_netplay_error_lost">Vous avez perdu la connexion à la session.</string>
     <string name="ingame_netplay_error_unknown">Un problème est survenu. Réessayez.</string>

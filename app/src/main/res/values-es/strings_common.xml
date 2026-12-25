@@ -537,6 +537,10 @@
     <string name="ui_netplay_join_error_not_downloadable">Este juego no se puede descargar.</string>
     <string name="ui_netplay_join_error_game_download">No se pudo descargar el juego.</string>
     <string name="ui_netplay_join_error_launch">No se pudo iniciar el juego.</string>
+    <string name="ui_netplay_join_people_title">¿Unirte a esta sesión?</string>
+    <string name="ui_netplay_join_people_message">Puede que no todos aquí sean tus amigos. Podrán ver tu dirección IP.</string>
+    <string name="ui_netplay_join_people_confirm">Unirse</string>
+    <string name="ui_netplay_join_people_always">Permitir siempre</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

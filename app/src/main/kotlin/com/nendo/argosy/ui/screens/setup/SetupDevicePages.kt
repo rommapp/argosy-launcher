@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.setup
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -73,6 +75,7 @@ import com.nendo.argosy.ui.screens.setup.components.ButtonCheckKeyCapture
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckPanel
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckRows
 import com.nendo.argosy.ui.screens.setup.components.ControllerDiagram
+import com.nendo.argosy.ui.screens.setup.components.LocalSetupStepFrame
 import com.nendo.argosy.ui.screens.setup.components.ControllerDiagramSize
 import com.nendo.argosy.ui.screens.setup.components.LibraryLookPreview
 import com.nendo.argosy.ui.screens.setup.components.PadReading
@@ -83,6 +86,7 @@ import com.nendo.argosy.ui.screens.setup.components.SetupCompanionState
 import com.nendo.argosy.ui.screens.setup.components.SetupScreenBlock
 import com.nendo.argosy.ui.screens.setup.components.SetupStepBody
 import com.nendo.argosy.ui.screens.setup.components.screenRoleDetailRes
+import com.nendo.argosy.ui.screens.setup.components.scrolledToWhen
 import com.nendo.argosy.ui.screens.setup.components.setupLabelStyle
 import com.nendo.argosy.ui.screens.setup.components.setupRowTitleStyle
 import com.nendo.argosy.ui.theme.AccentHue
@@ -93,6 +97,7 @@ import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.ThemeState
 import com.nendo.argosy.ui.theme.argosyThemeTokens
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.rememberArgosyPalette
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -183,7 +188,7 @@ fun companionFor(state: SetupUiState, glyphs: ButtonGlyphs): SetupCompanionState
 @Composable
 internal fun DefaultHomePage(state: SetupUiState, viewModel: SetupViewModel) {
     val theme = LocalArgosyTheme.current
-    SetupPageBody(state = state, viewModel = viewModel) {
+    SetupPageBody(state = state, viewModel = viewModel, scrolls = true) {
         Text(
             text = stringResource(if (state.facts.defaultHome) R.string.setup_home_body_set else R.string.setup_home_body),
             style = LocalArgosyType.current.body,
@@ -271,7 +276,7 @@ private fun ColumnScope.ScreenSketch(screens: List<ScreenAssignment>, focus: Set
 internal fun ControllerPage(state: SetupUiState, viewModel: SetupViewModel) {
     val focus = focusedTarget(state)
     val reduced = reducedMotion()
-    SetupPageBody(state = state, viewModel = viewModel) {
+    SetupPageBody(state = state, viewModel = viewModel, scrolls = true) {
         Crossfade(
             targetState = state.gamepadConnected,
             animationSpec = if (reduced) snap() else tween(Motion.durationContent),
@@ -289,15 +294,18 @@ internal fun ControllerPage(state: SetupUiState, viewModel: SetupViewModel) {
                                 selected = state.controllerNintendo == nintendo,
                                 focused = focus == SetupTarget.ControllerLayoutChoice(nintendo),
                                 onClick = { viewModel.tap(SetupTarget.ControllerLayoutChoice(nintendo)) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f)
+                                    .scrolledToWhen(focus == SetupTarget.ControllerLayoutChoice(nintendo)),
                             )
                         }
                     }
-                    ButtonIconsChoice(
-                        selected = state.buttonIcons,
-                        focused = focus == SetupTarget.ButtonIcons,
-                        onSelect = viewModel::setButtonIcons,
-                    )
+                    Column(modifier = Modifier.scrolledToWhen(focus == SetupTarget.ButtonIcons)) {
+                        ButtonIconsChoice(
+                            selected = state.buttonIcons,
+                            focused = focus == SetupTarget.ButtonIcons,
+                            onSelect = viewModel::setButtonIcons,
+                        )
+                    }
                 }
             } else {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -399,7 +407,8 @@ private fun LayoutChoiceCard(
 internal fun ButtonCheckPage(state: SetupUiState, viewModel: SetupViewModel) {
     val check = state.buttonCheck
     if (!setupShownOnCompanion()) {
-        SetupPageBody(state = state, viewModel = viewModel) {
+        val stackLead = LocalConfiguration.current.screenWidthDp < ComponentDefaults.Setup.checkSideLeadMinWidthDp
+        SetupPageBody(state = state, viewModel = viewModel, stackLead = stackLead) {
             ButtonCheckPanel(
                 state = check,
                 controller = viewModel.buttonCheck,
@@ -430,6 +439,7 @@ internal fun ButtonCheckPage(state: SetupUiState, viewModel: SetupViewModel) {
             val exit = if (check.actions.getOrNull(index) == ButtonCheckFocus.BACK) ButtonCheckExit.BACK else ButtonCheckExit.CONTINUE
             viewModel.exitButtonCheck(exit)
         },
+        scroll = rememberScrollState(),
     ) {
         ButtonCheckRows(state = check, controller = viewModel.buttonCheck)
     }
@@ -437,12 +447,11 @@ internal fun ButtonCheckPage(state: SetupUiState, viewModel: SetupViewModel) {
 
 @Composable
 internal fun ControlsPage(state: SetupUiState, viewModel: SetupViewModel) {
-    SetupPageBody(state = state, viewModel = viewModel, stackLead = true) {
+    SetupPageBody(state = state, viewModel = viewModel, stackLead = true, scrolls = true) {
         ControlsGuideView(
             state = state.controls,
             gamepadConnected = state.gamepadConnected,
             showArt = !setupShownOnCompanion(),
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
         )
     }
 }
@@ -451,7 +460,7 @@ internal fun ControlsPage(state: SetupUiState, viewModel: SetupViewModel) {
 private fun ColumnScope.LookPreview(content: @Composable () -> Unit) {
     if (setupShownOnCompanion()) return
     val maxHeight = DimensionTokens.Layout.setupPreviewMaxHeight.dp
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .weight(1f)
             .fillMaxWidth()
@@ -460,7 +469,7 @@ private fun ColumnScope.LookPreview(content: @Composable () -> Unit) {
             .clipToBounds(),
         contentAlignment = Alignment.Center,
     ) {
-        content()
+        if (this.maxHeight >= DimensionTokens.Layout.setupPreviewMinHeight.dp) content()
     }
 }
 
@@ -474,13 +483,21 @@ private fun ThemedLookPreview(themeMode: ThemeMode, primaryColor: Int?, content:
 }
 
 @Composable
-private fun LookLabel(text: String) {
-    Text(
-        text = text,
-        style = setupLabelStyle(),
-        color = LocalArgosyTheme.current.textSecondary,
-        modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs),
-    )
+private fun LookOptions(content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), content = content)
+}
+
+@Composable
+private fun LookOption(@StringRes label: Int, focused: Boolean, control: @Composable () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().scrolledToWhen(focused)) {
+        Text(
+            text = stringResource(label),
+            style = setupLabelStyle(),
+            color = LocalArgosyTheme.current.textSecondary,
+            modifier = Modifier.padding(top = Dimens.spacingSm, bottom = Dimens.spacingXs),
+        )
+        control()
+    }
 }
 
 private fun buttonIconsLabelRes(icons: String): Int = when (icons) {
@@ -523,28 +540,33 @@ internal fun ThemePage(state: SetupUiState, viewModel: SetupViewModel) {
                 HomeLayoutPreview(settings = look.homeLayout, animate = false)
             }
         }
-        LookLabel(stringResource(R.string.setup_look_theme_mode_label))
-        SegmentedControl(
-            options = ThemeMode.entries.map { stringResource(themeModeLabelRes(it)) },
-            selectedIndex = ThemeMode.entries.indexOf(look.themeMode),
-            onSelect = { viewModel.setThemeMode(ThemeMode.entries[it]) },
-            focused = focus == SetupTarget.ThemeMode,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        LookLabel(stringResource(R.string.setup_look_accent_label))
-        AccentSwatches(
-            selected = look.primaryColor,
-            focused = focus == SetupTarget.Accent,
-            onSelect = viewModel::setAccent,
-        )
-        LookLabel(stringResource(R.string.setup_look_backdrop_label))
-        SegmentedControl(
-            options = SETUP_BACKDROPS.map { stringResource(backdropLabelRes(it)) },
-            selectedIndex = SETUP_BACKDROPS.indexOf(look.backdropChoice),
-            onSelect = { viewModel.setBackdrop(SETUP_BACKDROPS[it]) },
-            focused = focus == SetupTarget.Backdrop,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        LookOptions {
+            LookOption(label = R.string.setup_look_theme_mode_label, focused = focus == SetupTarget.ThemeMode) {
+                SegmentedControl(
+                    options = ThemeMode.entries.map { stringResource(themeModeLabelRes(it)) },
+                    selectedIndex = ThemeMode.entries.indexOf(look.themeMode),
+                    onSelect = { viewModel.setThemeMode(ThemeMode.entries[it]) },
+                    focused = focus == SetupTarget.ThemeMode,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            LookOption(label = R.string.setup_look_accent_label, focused = focus == SetupTarget.Accent) {
+                AccentSwatches(
+                    selected = look.primaryColor,
+                    focused = focus == SetupTarget.Accent,
+                    onSelect = viewModel::setAccent,
+                )
+            }
+            LookOption(label = R.string.setup_look_backdrop_label, focused = focus == SetupTarget.Backdrop) {
+                SegmentedControl(
+                    options = SETUP_BACKDROPS.map { stringResource(backdropLabelRes(it)) },
+                    selectedIndex = SETUP_BACKDROPS.indexOf(look.backdropChoice),
+                    onSelect = { viewModel.setBackdrop(SETUP_BACKDROPS[it]) },
+                    focused = focus == SetupTarget.Backdrop,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }
 
@@ -558,7 +580,9 @@ private fun AccentSwatches(selected: Int?, focused: Boolean, onSelect: (Int?) ->
             .clip(rowShape)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = rowShape)
             .padding(Dimens.spacingSm),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+        horizontalArrangement = Arrangement.spacedBy(
+            if (LocalSetupStepFrame.current.compact) Dimens.spacingSm else Dimens.spacingMd
+        ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AccentHue.SWATCHES.forEach { color ->
@@ -608,27 +632,31 @@ internal fun LibraryLookPage(state: SetupUiState, viewModel: SetupViewModel) {
     val look = state.look
     SetupPageBody(state = state, viewModel = viewModel) {
         LookPreview { LibraryLookPreview(layout = look.libraryLayout, shape = look.boxArtShape, modifier = Modifier.fillMaxWidth()) }
-        LookLabel(stringResource(R.string.setup_look_library_layout_label))
-        SegmentedControl(
-            options = LibraryLayout.entries.map { stringResource(libraryLayoutLabelRes(it)) },
-            selectedIndex = LibraryLayout.entries.indexOf(look.libraryLayout),
-            onSelect = { viewModel.setLibraryLayout(LibraryLayout.entries[it]) },
-            focused = focus == SetupTarget.LibraryLayout,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        LookLabel(stringResource(R.string.setup_look_shape_label))
-        SegmentedControl(
-            options = SETUP_BOX_ART_SHAPES.map { stringResource(boxArtShapeLabelRes(it)) },
-            selectedIndex = SETUP_BOX_ART_SHAPES.indexOf(look.boxArtShape).coerceAtLeast(0),
-            onSelect = { viewModel.setBoxArtShape(SETUP_BOX_ART_SHAPES[it]) },
-            focused = focus == SetupTarget.BoxArtShape,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(
-            text = stringResource(R.string.setup_look_more_in_settings),
-            style = LocalArgosyType.current.caption,
-            color = LocalArgosyTheme.current.textSecondary,
-            modifier = Modifier.padding(top = Dimens.spacingMd),
-        )
+        LookOptions {
+            LookOption(label = R.string.setup_look_library_layout_label, focused = focus == SetupTarget.LibraryLayout) {
+                SegmentedControl(
+                    options = LibraryLayout.entries.map { stringResource(libraryLayoutLabelRes(it)) },
+                    selectedIndex = LibraryLayout.entries.indexOf(look.libraryLayout),
+                    onSelect = { viewModel.setLibraryLayout(LibraryLayout.entries[it]) },
+                    focused = focus == SetupTarget.LibraryLayout,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            LookOption(label = R.string.setup_look_shape_label, focused = focus == SetupTarget.BoxArtShape) {
+                SegmentedControl(
+                    options = SETUP_BOX_ART_SHAPES.map { stringResource(boxArtShapeLabelRes(it)) },
+                    selectedIndex = SETUP_BOX_ART_SHAPES.indexOf(look.boxArtShape).coerceAtLeast(0),
+                    onSelect = { viewModel.setBoxArtShape(SETUP_BOX_ART_SHAPES[it]) },
+                    focused = focus == SetupTarget.BoxArtShape,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Text(
+                text = stringResource(R.string.setup_look_more_in_settings),
+                style = LocalArgosyType.current.caption,
+                color = LocalArgosyTheme.current.textSecondary,
+                modifier = Modifier.padding(top = Dimens.spacingMd),
+            )
+        }
     }
 }

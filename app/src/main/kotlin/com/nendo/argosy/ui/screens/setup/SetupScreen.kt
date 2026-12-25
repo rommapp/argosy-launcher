@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Login
@@ -59,6 +60,7 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.screens.common.ClientCertPasswordModal
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.screens.setup.components.ScrollBySteps
 import com.nendo.argosy.ui.screens.setup.components.SetupAction
 import com.nendo.argosy.ui.screens.setup.components.SetupStepBody
 import com.nendo.argosy.ui.screens.setup.components.SetupStepScaffold
@@ -244,8 +246,11 @@ internal fun SetupPageBody(
     context: (@Composable () -> Unit)? = null,
     leadTrailing: (@Composable () -> Unit)? = null,
     stackLead: Boolean = false,
+    scrolls: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val scroll = rememberScrollState()
+    if (scrolls) ScrollBySteps(scroll = scroll, steps = viewModel.scrollSteps)
     val contextOnCompanion = setupShownOnCompanion()
     val focus = focusedTarget(state)
     val specs = actionsFor(state)
@@ -267,6 +272,7 @@ internal fun SetupPageBody(
         context = context,
         leadTrailing = leadTrailing,
         stackLead = stackLead,
+        scroll = scroll.takeIf { scrolls },
         content = content,
     )
 }

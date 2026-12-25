@@ -5,10 +5,16 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -22,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.ui.components.ActionPreference
@@ -160,33 +168,38 @@ fun ButtonCheckRows(state: ButtonCheckState, controller: ButtonCheckController, 
             .alpha(if (state.testing) ComponentDefaults.Setup.checkTestingRowAlpha else 1f),
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
     ) {
-        ActionPreference(
-            title = stringResource(R.string.setup_check_test_row),
-            subtitle = null,
-            isFocused = state.focus == ButtonCheckFocus.TEST,
-            icon = Icons.Default.SportsEsports,
-            onClick = {
-                controller.focus(ButtonCheckFocus.TEST)
-                controller.startTest()
-            },
-        )
-        state.toggles.forEach { toggle ->
-            SwitchPreference(
-                title = stringResource(toggle.toggleTitleRes()),
-                isEnabled = state.isOn(toggle),
-                isFocused = state.focus == toggle,
-                onToggle = { on ->
-                    controller.focus(toggle)
-                    controller.setToggle(toggle, on)
+        Box(modifier = Modifier.scrolledToWhen(state.focus == ButtonCheckFocus.TEST)) {
+            ActionPreference(
+                title = stringResource(R.string.setup_check_test_row),
+                subtitle = null,
+                isFocused = state.focus == ButtonCheckFocus.TEST,
+                icon = Icons.Default.SportsEsports,
+                onClick = {
+                    controller.focus(ButtonCheckFocus.TEST)
+                    controller.startTest()
                 },
             )
+        }
+        state.toggles.forEach { toggle ->
+            Box(modifier = Modifier.scrolledToWhen(state.focus == toggle)) {
+                SwitchPreference(
+                    title = stringResource(toggle.toggleTitleRes()),
+                    isEnabled = state.isOn(toggle),
+                    isFocused = state.focus == toggle,
+                    onToggle = { on ->
+                        controller.focus(toggle)
+                        controller.setToggle(toggle, on)
+                    },
+                )
+            }
         }
     }
 }
 
 /**
  * The button check with its drawing: diagram and status on the left, the test row, swap toggles
- * and exit buttons on the right. [backLabel] null leaves the Back button out.
+ * and exit buttons on the right. A small space gets a small diagram, and exit buttons below both.
+ * [backLabel] null leaves the Back button out.
  */
 @Composable
 fun ButtonCheckPanel(
@@ -197,49 +210,83 @@ fun ButtonCheckPanel(
     onExit: (ButtonCheckExit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val theme = LocalArgosyTheme.current
     ButtonCheckKeyCapture(state = state, controller = controller)
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-        ) {
-            ControllerDiagram(reading = state.reading, swapped = state.swappedButtons)
-            ButtonCheckLastPress(lastPress = state.reading.lastPress, testing = state.testing)
-            if (state.testing) {
-                Text(
-                    text = stringResource(R.string.setup_check_testing_hint),
-                    style = LocalArgosyType.current.caption,
-                    color = theme.accentInk,
-                )
-            }
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val mini = maxWidth < ComponentDefaults.Setup.checkFullArtMinWidthDp.dp ||
+            maxHeight < ComponentDefaults.Setup.checkFullArtMinHeightDp.dp
+        val exits: @Composable () -> Unit = {
+            ButtonCheckExits(state = state, continueLabel = continueLabel, backLabel = backLabel, onExit = onExit)
         }
-        Column(modifier = Modifier.weight(1f)) {
-            ButtonCheckRows(state = state, controller = controller)
+        Column {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingMd),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.End),
+                modifier = Modifier.weight(1f, fill = false),
+                horizontalArrangement = Arrangement.spacedBy(if (mini) Dimens.spacingMd else Dimens.spacingXl),
+                verticalAlignment = Alignment.Top,
             ) {
-                if (backLabel != null && state.showsBack) {
-                    ActionButton(
-                        label = stringResource(backLabel),
-                        icon = Icons.AutoMirrored.Filled.ArrowBack,
-                        focused = state.focus == ButtonCheckFocus.BACK,
-                        onClick = { onExit(ButtonCheckExit.BACK) },
+                ButtonCheckArt(state = state, mini = mini)
+                Column(modifier = Modifier.weight(1f)) {
+                    ButtonCheckRows(
+                        state = state,
+                        controller = controller,
+                        modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     )
+                    if (!mini) exits()
                 }
-                ActionButton(
-                    label = stringResource(continueLabel),
-                    icon = Icons.AutoMirrored.Filled.ArrowForward,
-                    focused = state.focus == ButtonCheckFocus.CONTINUE,
-                    primary = true,
-                    onClick = { onExit(ButtonCheckExit.CONTINUE) },
-                )
             }
+            if (mini) exits()
         }
+    }
+}
+
+@Composable
+private fun ButtonCheckArt(state: ButtonCheckState, mini: Boolean) {
+    Column(
+        modifier = Modifier.width(IntrinsicSize.Min),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+    ) {
+        ControllerDiagram(
+            reading = state.reading,
+            swapped = state.swappedButtons,
+            variant = if (mini) ControllerDiagramSize.MINI else ControllerDiagramSize.FULL,
+        )
+        ButtonCheckLastPress(lastPress = state.reading.lastPress, testing = state.testing)
+        if (state.testing) {
+            Text(
+                text = stringResource(R.string.setup_check_testing_hint),
+                style = LocalArgosyType.current.caption,
+                color = LocalArgosyTheme.current.accentInk,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ButtonCheckExits(
+    state: ButtonCheckState,
+    @StringRes continueLabel: Int,
+    @StringRes backLabel: Int?,
+    onExit: (ButtonCheckExit) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingMd),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.End),
+    ) {
+        if (backLabel != null && state.showsBack) {
+            ActionButton(
+                label = stringResource(backLabel),
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                focused = state.focus == ButtonCheckFocus.BACK,
+                onClick = { onExit(ButtonCheckExit.BACK) },
+            )
+        }
+        ActionButton(
+            label = stringResource(continueLabel),
+            icon = Icons.AutoMirrored.Filled.ArrowForward,
+            focused = state.focus == ButtonCheckFocus.CONTINUE,
+            primary = true,
+            onClick = { onExit(ButtonCheckExit.CONTINUE) },
+        )
     }
 }

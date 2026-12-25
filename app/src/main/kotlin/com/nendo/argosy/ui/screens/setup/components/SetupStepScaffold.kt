@@ -37,6 +37,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,12 +54,14 @@ import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.MotionTier
 import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
  * What a page body renders against: the rail as it stood for this page, whether the controller
- * keyboard is docked and how tall it is, the layout arrangement, and the TV cap flag.
+ * keyboard is docked and how tall it is, the layout arrangement, and the TV cap flag. [compact] is
+ * a screen too short for the full heading, and [titleInHeader] one that shows it beside the rail.
  */
 data class SetupStepFrame(
     val rail: SetupRailState,
@@ -66,7 +69,10 @@ data class SetupStepFrame(
     val dockedHeight: Dp,
     val layout: SetupLayout,
     val isTv: Boolean,
-)
+    val compact: Boolean = false,
+) {
+    val titleInHeader: Boolean get() = compact && layout != SetupLayout.WIDE
+}
 
 val LocalSetupStepFrame = staticCompositionLocalOf {
     SetupStepFrame(
@@ -99,12 +105,21 @@ fun <P : Any> SetupStepScaffold(
     val drift = if (tier == MotionTier.Snappy) Dimens.spacingMd else Dimens.spacingLg
     val driftPx = with(density) { drift.roundToPx() }
     val layout = setupLayoutFor(LocalUiScale.current.aspectRatioClass)
+    val step = SetupStepFrame(
+        rail = rail,
+        docked = docked,
+        dockedHeight = dockedHeight,
+        layout = layout,
+        isTv = isTv,
+        compact = LocalConfiguration.current.screenHeightDp < ComponentDefaults.Setup.compactScreenHeightDp,
+    )
     Column(modifier = modifier.fillMaxSize()) {
         SetupHeaderBand(
             rail = rail,
             onBack = onBack,
             pageTitle = pageTitle,
             showTitle = docked,
+            compact = step.titleInHeader && onBack != null,
         )
         AnimatedContent(
             targetState = SetupPageFrame(page, rail),
@@ -115,15 +130,7 @@ fun <P : Any> SetupStepScaffold(
             contentKey = { it.page },
             label = "setup-page",
         ) { frame ->
-            CompositionLocalProvider(
-                LocalSetupStepFrame provides SetupStepFrame(
-                    rail = frame.rail,
-                    docked = docked,
-                    dockedHeight = dockedHeight,
-                    layout = layout,
-                    isTv = isTv,
-                ),
-            ) {
+            CompositionLocalProvider(LocalSetupStepFrame provides step.copy(rail = frame.rail)) {
                 renderPage(frame.page)
             }
         }
@@ -136,6 +143,7 @@ private fun SetupHeaderBand(
     onBack: (() -> Unit)?,
     @StringRes pageTitle: Int,
     showTitle: Boolean,
+    compact: Boolean,
 ) {
     val theme = LocalArgosyTheme.current
     val reduced = reducedMotion()
@@ -162,6 +170,23 @@ private fun SetupHeaderBand(
                     modifier = Modifier.size(Dimens.iconMd),
                 )
             }
+        }
+        if (compact) {
+            Text(
+                text = stringResource(pageTitle),
+                style = LocalArgosyType.current.row,
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.setup_lead_eyebrow, rail.stepNumber, rail.stepCount),
+                style = LocalArgosyType.current.caption,
+                color = theme.textSecondary,
+                maxLines = 1,
+            )
+            return@Row
         }
         AnimatedVisibility(
             visible = showTitle,

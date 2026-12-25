@@ -121,10 +121,10 @@ private fun JobRow(job: ControlJob) {
         Text(
             text = stringResource(job.label),
             style = LocalArgosyType.current.body,
-            color = LocalArgosyTheme.current.textPrimary,
-            modifier = Modifier.weight(1f)
+            color = LocalArgosyTheme.current.textPrimary
         )
         FlowRow(
+            modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.End),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
         ) {

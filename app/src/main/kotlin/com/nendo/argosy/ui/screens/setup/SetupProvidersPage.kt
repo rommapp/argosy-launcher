@@ -12,6 +12,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ArgosyIndeterminateProgressBar
 import com.nendo.argosy.ui.screens.setup.components.SetupErrorLine
 import com.nendo.argosy.ui.screens.setup.components.SetupFieldRow
+import com.nendo.argosy.ui.screens.setup.components.scrolledToWhen
 import com.nendo.argosy.ui.theme.Dimens
 
 private const val MASK_CHAR = "•"
@@ -44,6 +45,7 @@ internal fun MetadataProvidersPage(state: SetupUiState, viewModel: SetupViewMode
         state = state,
         viewModel = viewModel,
         context = { ProvidersContext() },
+        scrolls = true,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -57,6 +59,7 @@ internal fun MetadataProvidersPage(state: SetupUiState, viewModel: SetupViewMode
                     placeholder = stringResource(R.string.setup_metadata_field_placeholder),
                     focused = focus == SetupTarget.Provider(field),
                     onOpen = { viewModel.tap(SetupTarget.Provider(field)) },
+                    modifier = Modifier.scrolledToWhen(focus == SetupTarget.Provider(field)),
                 )
             }
             providers.error?.let { SetupErrorLine(stringResource(it.textRes())) }

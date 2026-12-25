@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
@@ -57,10 +59,16 @@ fun SetupStepBody(
     modifier: Modifier = Modifier,
     contextOnCompanion: Boolean = false,
     stackLead: Boolean = false,
+    scroll: ScrollState? = null,
     context: (@Composable () -> Unit)? = null,
     leadTrailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val pageContent: @Composable ColumnScope.() -> Unit = if (scroll == null) {
+        content
+    } else {
+        { Column(modifier = Modifier.fillMaxWidth().verticalScroll(scroll), content = content) }
+    }
     val frame = LocalSetupStepFrame.current
     val reduced = reducedMotion()
     val keyboardPadding by animateDpAsState(
@@ -85,7 +93,7 @@ fun SetupStepBody(
             context = shownContext,
             leadTrailing = leadTrailing,
             modifier = modifier,
-            content = content,
+            content = pageContent,
         )
     } else {
         StackedBody(
@@ -96,10 +104,10 @@ fun SetupStepBody(
             actions = shownActions,
             onAction = onAction,
             contextOnCompanion = companionHoldsContext,
-            context = shownContext,
+            context = shownContext.takeUnless { frame.compact },
             leadTrailing = leadTrailing,
             modifier = modifier,
-            content = content,
+            content = pageContent,
         )
     }
 }
@@ -182,8 +190,12 @@ private fun StackedBody(
             .padding(bottom = Dimens.spacingLg + keyboardPadding),
     ) {
         AnimatedVisibility(visible = !frame.docked, enter = enter, exit = exit) {
-            Column(modifier = Modifier.padding(bottom = Dimens.spacingMd)) {
-                LeadBlock(lead = lead, rail = frame.rail, trailing = leadTrailing)
+            Column(modifier = Modifier.padding(bottom = if (frame.compact) Dimens.spacingSm else Dimens.spacingMd)) {
+                if (frame.compact) {
+                    CompactLead(lead = lead, showTitle = !frame.titleInHeader, trailing = leadTrailing)
+                } else {
+                    LeadBlock(lead = lead, rail = frame.rail, trailing = leadTrailing)
+                }
                 if (contextOnCompanion) CompanionContextNote()
             }
         }
@@ -208,6 +220,19 @@ private fun StackedBody(
 private fun LeadBlock(lead: SetupStepLead, rail: SetupRailState, trailing: (@Composable () -> Unit)?) {
     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         LeadText(lead = lead, rail = rail, modifier = Modifier.weight(1f))
+        trailing?.invoke()
+    }
+}
+
+@Composable
+private fun CompactLead(lead: SetupStepLead, showTitle: Boolean, trailing: (@Composable () -> Unit)?) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+            if (showTitle) Text(text = stringResource(lead.title), style = type.row, color = theme.textPrimary)
+            lead.purpose?.let { Text(text = stringResource(it), style = type.caption, color = theme.textSecondary) }
+        }
         trailing?.invoke()
     }
 }

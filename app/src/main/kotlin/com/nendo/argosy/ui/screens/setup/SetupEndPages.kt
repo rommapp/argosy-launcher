@@ -71,7 +71,7 @@ internal fun WelcomePage(state: SetupUiState, onStart: () -> Unit) {
 @Composable
 internal fun DonePage(state: SetupUiState, viewModel: SetupViewModel) {
     val theme = LocalArgosyTheme.current
-    SetupPageBody(state = state, viewModel = viewModel) {
+    SetupPageBody(state = state, viewModel = viewModel, scrolls = true) {
         Text(
             text = stringResource(
                 if (offersHomeRole(state)) R.string.setup_done_body_home else R.string.setup_done_body_ready

@@ -1827,6 +1827,10 @@ object ComponentDefaults {
         const val qrSizeDp = 180
         const val checkExitHoldMs = 1500
         const val checkTestingRowAlpha = 0.38f
+        const val checkSideLeadMinWidthDp = 960
+        const val checkFullArtMinWidthDp = 500
+        const val checkFullArtMinHeightDp = 280
+        const val compactScreenHeightDp = 480
         const val padArtWidthDp = 576
         const val padTaughtFillRatio = 0.3f
         const val padTaughtEdgeAlpha = 0.55f

@@ -25,6 +25,7 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.PermissionRow
 import com.nendo.argosy.ui.components.PermissionTierHeader
 import com.nendo.argosy.ui.screens.setup.components.SetupStepCard
+import com.nendo.argosy.ui.screens.setup.components.scrolledToWhen
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -130,6 +131,7 @@ internal fun AccessibilityPage(state: SetupUiState, viewModel: SetupViewModel) {
         state = state,
         viewModel = viewModel,
         context = if (access.variant == AccessibilityVariant.ROOTED) null else ({ AccessibilityContext(access.variant) }),
+        scrolls = true,
     ) {
         AccessibilitySteps(access = access, focus = focus, onTap = viewModel::tap)
     }
@@ -199,6 +201,7 @@ private fun RestrictedStep(
         chipPositive = done,
         focused = focus == target,
         onClick = onTap?.let { tap -> { tap(target) } },
+        modifier = Modifier.scrolledToWhen(focus == target),
     )
 }
 
@@ -213,6 +216,7 @@ private fun ServiceStep(access: SetupAccessState, number: Int?, focus: SetupTarg
         chipPositive = access.accessibilityOn,
         focused = focus == target,
         onClick = onTap?.let { tap -> { tap(target) } },
+        modifier = Modifier.scrolledToWhen(focus == target),
     )
 }
 

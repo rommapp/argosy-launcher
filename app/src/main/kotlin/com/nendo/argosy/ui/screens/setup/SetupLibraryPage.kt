@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.screens.settings.components.pairingCodeFilter
 import com.nendo.argosy.ui.screens.setup.components.SetupChoiceRow
 import com.nendo.argosy.ui.screens.setup.components.SetupErrorLine
 import com.nendo.argosy.ui.screens.setup.components.SetupFieldRow
+import com.nendo.argosy.ui.screens.setup.components.scrolledToWhen
 import com.nendo.argosy.ui.screens.setup.components.setupLabelStyle
 import com.nendo.argosy.ui.screens.setup.components.setupValueStyle
 import com.nendo.argosy.ui.theme.Dimens
@@ -62,6 +63,7 @@ internal fun LibraryPage(state: SetupUiState, viewModel: SetupViewModel) {
         state = state,
         viewModel = viewModel,
         context = if (view == LibraryView.CHOICE && state.libraryChoice == LibraryChoice.ROMM) ({ RommContext() }) else null,
+        scrolls = true,
     ) {
         val reduced = reducedMotion()
         val ms = if (reduced) MotionTokens.Tween.fastMs else Motion.durationContent
@@ -102,6 +104,7 @@ private fun ChoiceView(state: SetupUiState, viewModel: SetupViewModel) {
             selected = state.libraryChoice == LibraryChoice.ROMM,
             focused = focus == SetupTarget.RommSource,
             onClick = { viewModel.tap(SetupTarget.RommSource) },
+            modifier = Modifier.scrolledToWhen(focus == SetupTarget.RommSource),
         )
         SetupChoiceRow(
             icon = Icons.Default.PhoneAndroid,
@@ -110,6 +113,7 @@ private fun ChoiceView(state: SetupUiState, viewModel: SetupViewModel) {
             selected = state.libraryChoice == LibraryChoice.LOCAL,
             focused = focus == SetupTarget.LocalSource,
             onClick = { viewModel.tap(SetupTarget.LocalSource) },
+            modifier = Modifier.scrolledToWhen(focus == SetupTarget.LocalSource),
         )
     }
 }

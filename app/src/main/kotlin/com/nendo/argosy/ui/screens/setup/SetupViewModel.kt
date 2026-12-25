@@ -117,6 +117,9 @@ class SetupViewModel @Inject constructor(
     private val _effects = MutableSharedFlow<SetupEffect>(extraBufferCapacity = 4)
     val effects: SharedFlow<SetupEffect> = _effects.asSharedFlow()
 
+    private val _scrollSteps = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+    val scrollSteps: SharedFlow<Int> = _scrollSteps.asSharedFlow()
+
     private var platformsRequested = false
 
     init {
@@ -339,6 +342,7 @@ class SetupViewModel @Inject constructor(
         if (state.page == SetupPage.PLATFORMS) platformMove(state, move)?.let { return it }
         if (state.page == SetupPage.BUTTON_CHECK) return buttonCheck.move(move.dx, move.dy)
         personalMove(state, move)?.let { return it }
+        if (move.dy != 0 && contentTargetsFor(state).isEmpty()) _scrollSteps.tryEmit(move.dy)
         val next = moveFocus(state, move) ?: return BOUNDARY
         _core.update { it.copy(focused = next) }
         return InputResult.HANDLED

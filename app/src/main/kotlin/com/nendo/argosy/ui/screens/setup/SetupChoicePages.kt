@@ -31,6 +31,7 @@ import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.setup.components.SetupChoiceRow
+import com.nendo.argosy.ui.screens.setup.components.scrolledToWhen
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -188,6 +189,7 @@ internal fun SaveSyncPage(state: SetupUiState, viewModel: SetupViewModel) {
         state = state,
         viewModel = viewModel,
         context = { SaveSyncContext(server) },
+        scrolls = true,
     ) {
         if (server.isNotBlank()) {
             Text(
@@ -205,6 +207,7 @@ internal fun SaveSyncPage(state: SetupUiState, viewModel: SetupViewModel) {
                 selected = state.saveSyncOn,
                 focused = focus == SetupTarget.SaveSyncChoice(true),
                 onClick = { viewModel.tap(SetupTarget.SaveSyncChoice(true)) },
+                modifier = Modifier.scrolledToWhen(focus == SetupTarget.SaveSyncChoice(true)),
             )
             SetupChoiceRow(
                 icon = Icons.Default.PhoneAndroid,
@@ -213,6 +216,7 @@ internal fun SaveSyncPage(state: SetupUiState, viewModel: SetupViewModel) {
                 selected = !state.saveSyncOn,
                 focused = focus == SetupTarget.SaveSyncChoice(false),
                 onClick = { viewModel.tap(SetupTarget.SaveSyncChoice(false)) },
+                modifier = Modifier.scrolledToWhen(focus == SetupTarget.SaveSyncChoice(false)),
             )
         }
     }

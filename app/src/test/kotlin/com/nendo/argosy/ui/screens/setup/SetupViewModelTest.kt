@@ -46,6 +46,7 @@ import com.nendo.argosy.domain.model.ScreenLayouts
 import com.nendo.argosy.domain.model.ScreenRole
 import com.nendo.argosy.domain.model.SetupFacts
 import com.nendo.argosy.ui.screens.common.ClientCertDelegate
+import com.nendo.argosy.ui.screens.setup.components.ButtonCheckExit
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckFocus
 import com.nendo.argosy.ui.screens.setup.components.SetupDirection
 import com.nendo.argosy.util.AttachedScreen
@@ -58,6 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -666,6 +668,30 @@ class SetupViewModelTest {
         vm.tap(SetupTarget.Action(SetupActionId.PRIMARY))
         advanceUntilIdle()
         assertEquals(SetupPage.THEME, vm.currentState().page)
+    }
+
+    @Test
+    fun `up and down scroll a page with nothing to select, and only move focus on the others`() = runTest(dispatcher) {
+        pads.value = listOf(mockk(relaxed = true))
+        val vm = viewModel(requiredMet.copy(saveSyncAnswered = true))
+        val steps = mutableListOf<Int>()
+        val collector = launch { vm.scrollSteps.collect { steps += it } }
+        advanceUntilIdle()
+        vm.move(SetupMove.DOWN)
+        vm.tap(SetupTarget.Action(SetupActionId.PRIMARY))
+        advanceUntilIdle()
+        vm.exitButtonCheck(ButtonCheckExit.CONTINUE)
+        advanceUntilIdle()
+        assertEquals(SetupPage.CONTROLS, vm.currentState().page)
+        assertEquals(emptyList<Int>(), steps)
+
+        vm.move(SetupMove.DOWN)
+        vm.move(SetupMove.LEFT)
+        vm.move(SetupMove.UP)
+        advanceUntilIdle()
+
+        assertEquals(listOf(1, -1), steps)
+        collector.cancel()
     }
 
     @Test

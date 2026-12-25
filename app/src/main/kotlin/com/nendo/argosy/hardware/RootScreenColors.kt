@@ -9,6 +9,7 @@ import android.system.OsConstants
 import android.system.StructPollfd
 import android.view.Display
 import com.nendo.argosy.DualScreenManagerHolder
+import com.nendo.argosy.libretro.slot.GameSlots
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -54,7 +55,7 @@ class RootScreenColors @Inject constructor(
 
     init {
         scope.launch {
-            pipes.deleteRecursively()
+            if (!GameSlots.isSlotProcess) pipes.deleteRecursively()
             displayToRead().collectLatest { displayId -> if (displayId != null) keepReading(displayId) }
         }
     }

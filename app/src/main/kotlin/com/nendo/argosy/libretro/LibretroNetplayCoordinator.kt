@@ -50,6 +50,7 @@ import com.nendo.argosy.libretro.ui.NetplayQualityInfo
 import com.nendo.argosy.libretro.ui.NetplayQualityLabel
 import com.nendo.argosy.libretro.ui.NetplaySizeChoice
 import com.nendo.argosy.libretro.ui.NetplayVisibility
+import com.nendo.argosy.libretro.ui.netplayVisibility
 import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.swordfish.libretrodroid.GLRetroView
@@ -682,16 +683,12 @@ class LibretroNetplayCoordinator(
         }
     }
 
-    private suspend fun roomVisibility(): NetplayVisibility {
-        val prefs = syncPreferencesRepository.preferences.first()
-        val igdbId = gameDao.getById(getGameId())?.igdbId?.toInt()
-        val isPrivate = igdbId != null && igdbId in syncPreferencesRepository.hiddenGameIds().first()
-        return when {
-            prefs.socialShowNowPlaying && prefs.socialOnlineStatusEnabled && !isPrivate -> NetplayVisibility.SHOWN
-            argosSocialService.netplayStatus.value?.canHideRooms == true -> NetplayVisibility.HIDDEN
-            else -> NetplayVisibility.REVEALED
-        }
-    }
+    private suspend fun roomVisibility(): NetplayVisibility = netplayVisibility(
+        prefs = syncPreferencesRepository.preferences.first(),
+        igdbId = gameDao.getById(getGameId())?.igdbId?.toInt(),
+        privateIds = syncPreferencesRepository.hiddenGameIds().first(),
+        canHideRooms = argosSocialService.netplayStatus.value?.canHideRooms == true
+    )
 
     private fun useChosenSize() {
         val choice = sizeChoice ?: return

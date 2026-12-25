@@ -178,13 +178,13 @@ class NetplayRoomDriver(
     private fun runFrame() {
         press()
         val inputs = inputsFor(currentFrame)
-        if (currentFrame >= timeline.completeUntil) game.save()?.let { guesses[currentFrame] = Guess(it, inputs) }
+        if (currentFrame >= timeline.completeUntil) game.save(currentFrame)?.let { guesses[currentFrame] = Guess(it, inputs) }
         step(currentFrame, inputs)
         currentFrame++
     }
 
     private fun step(frame: Long, inputs: IntArray) {
-        if (frame <= timeline.completeUntil && isChecked(frame)) game.save()?.let { noteHash(frame, it) }
+        if (frame <= timeline.completeUntil && isChecked(frame)) game.save(frame)?.let { noteHash(frame, it) }
         game.step(inputs)
     }
 
@@ -200,7 +200,7 @@ class NetplayRoomDriver(
         val held = port ?: return
         val delay = if (currentFrame + INPUT_DELAY in sole) 0 else INPUT_DELAY
         val buttons = game.buttons()
-        pressedUntil = maxOf(pressedUntil, portFrom)
+        pressedUntil = maxOf(pressedUntil, portFrom, timeline.completeUntil - GUESSED_FRAMES)
         while (pressedUntil <= currentFrame + delay && pressedUntil < portUntil) {
             pressed[pressedUntil] = buttons
             if (self.isHost) decide(pressedUntil, held, buttons) else if (pressedUntil in sole) decideAlone(pressedUntil, held, buttons)
@@ -231,10 +231,13 @@ class NetplayRoomDriver(
     }
 
     private fun replayFrom(wrong: Long) {
-        if (!game.load(guesses.getValue(wrong).state)) return
+        if (!game.load(guesses.getValue(wrong).state, wrong)) {
+            needsState = !self.isHost
+            return
+        }
         for (frame in wrong until currentFrame) {
             val inputs = inputsFor(frame)
-            if (frame >= timeline.completeUntil) game.save()?.let { guesses[frame] = Guess(it, inputs) }
+            if (frame >= timeline.completeUntil) game.save(frame)?.let { guesses[frame] = Guess(it, inputs) }
             step(frame, inputs)
         }
     }
@@ -409,7 +412,7 @@ class NetplayRoomDriver(
     private fun sendStates() {
         if (!hasLoaded || needsState || receivers.values.none { it.wantsState }) return
         val frame = minOf(currentFrame, timeline.completeUntil)
-        val state = (if (frame == currentFrame) game.save() else guesses[frame]?.state) ?: return
+        val state = (if (frame == currentFrame) game.save(frame) else guesses[frame]?.state) ?: return
         receivers.values.filter { it.wantsState }.forEach { it.sendState(state, frame) }
     }
 
@@ -471,7 +474,7 @@ class NetplayRoomDriver(
 
     private fun loadState(id: Int, state: ByteArray, frame: Long): Boolean {
         if (hasLoaded && !needsState && !isResuming) return true
-        if (!game.load(state)) return false
+        if (!game.load(state, frame)) return false
         Log.d(TAG, "loaded state $id at frame $frame")
         if (isResuming) forgetOldGame()
         timeline.restart(frame)

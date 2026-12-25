@@ -111,6 +111,7 @@ internal class SnapshotReceiver(
     fun onChunk(nowNanos: Long, chunk: NetplayPacket.SnapshotChunk) {
         if (chunk.chunkTotal !in 1..NetplaySecurityBounds.MAX_CHUNKS_PER_SNAPSHOT) return
         if (chunk.chunkIndex !in 0 until chunk.chunkTotal) return
+        if (chunk.frameIndex !in 0L..NetplaySecurityBounds.MAX_SNAPSHOT_FRAME) return
         buffers.entries.removeAll { (_, buffer) ->
             nowNanos - buffer.createdNanos > NetplaySecurityBounds.REASSEMBLY_TTL_NANOS
         }

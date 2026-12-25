@@ -25,9 +25,15 @@ class NetplayRoomDriverTest {
         val states = HashMap<Long, Long>()
         val inputs = HashMap<Long, List<Int>>()
 
-        override fun save(): ByteArray = ByteBuffer.allocate(16).putLong(state).putLong(steps).array()
+        var failingLoads = 0
 
-        override fun load(state: ByteArray): Boolean {
+        override fun save(frame: Long): ByteArray = ByteBuffer.allocate(16).putLong(state).putLong(steps).array()
+
+        override fun load(state: ByteArray, frame: Long): Boolean {
+            if (failingLoads > 0) {
+                failingLoads--
+                return false
+            }
             val saved = ByteBuffer.wrap(state)
             this.state = saved.long
             steps = saved.long
@@ -149,6 +155,44 @@ class NetplayRoomDriverTest {
                 body("seed $seed")
                 stop()
             }
+        }
+    }
+
+    private class Guest(scope: CoroutineScope) {
+        val core = ToyGame(seed = 1, button = 1)
+        val sent = mutableListOf<NetplayPacket>()
+        private val packets = MutableSharedFlow<NetplayPacket>(extraBufferCapacity = 8)
+        val driver = NetplayRoomDriver(
+            game = core,
+            scope = scope,
+            self = NetplayRoomDriver.Self("ana", isHost = false, ports = PORTS),
+            listener = mockk(relaxed = true),
+            framePeriodNanos = 0L
+        )
+
+        init {
+            driver.follow(object : RoomLink {
+                override val userId = "host"
+                override val incoming = packets
+                override suspend fun send(packet: NetplayPacket) { sent += packet }
+                override fun close() = Unit
+            })
+            driver.tick()
+        }
+
+        suspend fun receive(vararg received: NetplayPacket) {
+            received.forEach { packets.emit(it) }
+            driver.tick()
+        }
+
+        fun state(id: Int, frame: Long) =
+            NetplayPacket.SnapshotChunk(id, 0, 1, ByteBuffer.allocate(16).putLong(1L).putLong(frame).array(), frame)
+    }
+
+    private fun guest(body: suspend Guest.() -> Unit) = runTest(UnconfinedTestDispatcher()) {
+        Guest(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())).apply {
+            body()
+            driver.stop()
         }
     }
 
@@ -330,30 +374,63 @@ class NetplayRoomDriverTest {
     }
 
     @Test
-    fun `state checks are kept only for frames near the one being played`() = runTest(UnconfinedTestDispatcher()) {
-        val packets = MutableSharedFlow<NetplayPacket>(extraBufferCapacity = 8)
-        val link = object : RoomLink {
-            override val userId = "host"
-            override val incoming = packets
-            override suspend fun send(packet: NetplayPacket) = Unit
-            override fun close() = Unit
-        }
-        val driver = NetplayRoomDriver(
-            game = ToyGame(seed = 1, button = 1),
-            scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()),
-            self = NetplayRoomDriver.Self("ana", isHost = false, ports = PORTS),
-            listener = mockk(relaxed = true),
-            framePeriodNanos = 0L
-        )
-        driver.follow(link)
-        driver.tick()
-
+    fun `state checks are kept only for frames near the one being played`() = guest {
         val furthest = RoomTimeline.KEPT_FRAMES
-        listOf(60L, furthest, furthest + 60, Long.MAX_VALUE).forEach { packets.emit(NetplayPacket.DesyncCheck(it, 1L)) }
-        driver.tick()
+        receive(*listOf(60L, furthest, furthest + 60, Long.MAX_VALUE).map { NetplayPacket.DesyncCheck(it, 1L) }.toTypedArray())
 
         assertEquals(setOf(60L, furthest), driver.storedChecksForTest())
-        driver.stop()
+    }
+
+    @Test
+    fun `a guest whose rollback fails asks for the state and goes on from it`() = guest {
+        receive(state(id = 0, frame = 0), RoomPacket.Seat(1, port = 1, from = 0, sole = LongRange.EMPTY))
+        repeat(3) { driver.tick() }
+        sent.clear()
+        core.failingLoads = Int.MAX_VALUE
+        val decided = RoomFrame().apply { for (port in 0 until PORTS) this[port] = 5 }
+        receive(RoomPacket.Inputs(from = 0, ack = 0, live = 4, frames = listOf(decided)))
+        repeat(6) { driver.tick() }
+        assertTrue(sent.toString(), RoomPacket.Ready(null) in sent)
+
+        core.failingLoads = 0
+        receive(state(id = 1, frame = 40))
+        assertEquals(41L, driver.currentFrame)
+        sent.clear()
+        repeat(12) { driver.tick() }
+        assertTrue(sent.toString(), sent.none { it is RoomPacket.Ready })
+    }
+
+    @Test
+    fun `a host whose rollback fails still gives its game to the others`() = rooms { label ->
+        val (host, ana) = pair()
+        host.core.failingLoads = 1
+        run(500)
+        assertEquals(label, 0, host.core.failingLoads)
+        listOf(host, ana).forEach { it.core.states.clear() }
+        run(400)
+
+        assertSameGame(label, host, ana)
+    }
+
+    @Test(timeout = 30_000)
+    fun `a controller held since the start is taken up far into a match`() = guest {
+        val far = 1L shl 31
+        receive(state(id = 0, frame = far), RoomPacket.Seat(1, port = 1, from = 0, sole = LongRange.EMPTY))
+
+        assertEquals(1, driver.heldPort)
+        assertEquals(far + 1, driver.currentFrame)
+    }
+
+    @Test
+    fun `a state from a frame no match reaches is refused`() = guest {
+        val last = NetplaySecurityBounds.MAX_SNAPSHOT_FRAME
+        listOf(-1L, last + 1, Long.MAX_VALUE).forEachIndexed { id, frame ->
+            receive(state(id, frame))
+            assertEquals("frame $frame", 0L, driver.currentFrame)
+        }
+
+        receive(state(id = 3, frame = last))
+        assertEquals(last, driver.currentFrame)
     }
 
     @Test

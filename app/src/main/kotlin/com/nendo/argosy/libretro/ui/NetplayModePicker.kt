@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.social.NetplaySessionMode
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
@@ -39,6 +40,20 @@ import com.nendo.argosy.ui.theme.gripReserveBottomInset
  */
 enum class NetplayVisibility { SHOWN, REVEALED, HIDDEN }
 
+internal fun netplayVisibility(
+    prefs: SyncPreferences,
+    igdbId: Int?,
+    privateIds: Set<Int>,
+    canHideRooms: Boolean
+): NetplayVisibility {
+    val isPrivate = igdbId != null && igdbId in privateIds
+    return when {
+        prefs.socialShowNowPlaying && prefs.socialOnlineStatusEnabled && !isPrivate -> NetplayVisibility.SHOWN
+        canHideRooms -> NetplayVisibility.HIDDEN
+        else -> NetplayVisibility.REVEALED
+    }
+}
+
 /**
  * How many people fit in a session about to be opened, the host included, and who sees it.
  */
@@ -60,7 +75,7 @@ data class NetplaySizeChoice(
     }
 }
 
-private enum class ModeRow(
+internal enum class ModeRow(
     @StringRes val label: Int,
     @StringRes val description: Int,
     val mode: NetplaySessionMode? = null
@@ -80,7 +95,7 @@ private enum class ModeRow(
     SPECTATORS(R.string.ingame_netplay_size_spectators_label, R.string.ingame_netplay_size_spectators_description)
 }
 
-private fun rowsFor(size: NetplaySizeChoice?): List<ModeRow> = ModeRow.entries.filter { row ->
+internal fun rowsFor(size: NetplaySizeChoice?): List<ModeRow> = ModeRow.entries.filter { row ->
     when (row) {
         ModeRow.PLAYERS -> size?.canChangePlayers == true
         ModeRow.SPECTATORS -> size != null
@@ -101,7 +116,7 @@ fun NetplayModePickerDialog(
     onSelect: (NetplaySessionMode) -> Unit,
     onDismiss: () -> Unit
 ): InputHandler {
-    val rows = rowsFor(size)
+    val rows = remember(size) { rowsFor(size) }
     val edit = remember { ValueEditState() }
     val currentRows = rememberUpdatedState(rows)
     val currentSize = rememberUpdatedState(size)

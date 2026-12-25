@@ -63,6 +63,7 @@ class NetplaySeatDriver(
     private var needsState = false
     private val expectedHashes = HashMap<Long, Long>()
 
+    private val states = NetplayStates(retroView, TAG)
     private var nextSnapshotId = 0
     private var stateSentAtTick = 0L
     private val snapshotSender = SnapshotSender(::send)
@@ -235,7 +236,7 @@ class NetplaySeatDriver(
     }
 
     private fun sendState() {
-        val state = runCatching { retroView.serializeState() }.getOrNull() ?: return
+        val state = states.save(currentFrame) ?: return
         peerNeeds = currentFrame
         stateSentAtTick = ticks
         snapshotSender.send(nextSnapshotId++, state, currentFrame)
@@ -245,7 +246,7 @@ class NetplaySeatDriver(
 
     private fun loadSnapshot(snapshotId: Int, state: ByteArray, frame: Long): Boolean {
         if (holdsSeat || frame < currentFrame && !needsState) return true
-        if (!runCatching { retroView.unserializeState(state) }.getOrDefault(false)) return false
+        if (!states.load(state, frame)) return false
         Log.d(TAG, "loaded state $snapshotId at frame $frame")
         currentFrame = frame
         completeUntil = frame
@@ -335,8 +336,7 @@ class NetplaySeatDriver(
         while (completeUntil in inputs) completeUntil++
     }
 
-    private fun stateHash(): Long? =
-        runCatching { CRC32().apply { update(retroView.serializeState()) }.value }.getOrNull()
+    private fun stateHash(): Long? = states.save(currentFrame)?.let { CRC32().apply { update(it) }.value }
 
     private fun send(packet: NetplayPacket) {
         scope.launch { runCatching { transport.send(peerAddress, packet) } }

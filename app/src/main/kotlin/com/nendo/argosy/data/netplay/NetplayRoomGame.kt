@@ -6,11 +6,12 @@ import kotlinx.coroutines.flow.map
 import java.net.InetSocketAddress
 
 /**
- * The running game, as [NetplayRoomDriver] drives it.
+ * The running game, as [NetplayRoomDriver] drives it. A state belongs to the frame it is saved or
+ * loaded with.
  */
 interface RoomGame {
-    fun save(): ByteArray?
-    fun load(state: ByteArray): Boolean
+    fun save(frame: Long): ByteArray?
+    fun load(state: ByteArray, frame: Long): Boolean
     fun buttons(): Int
     fun step(inputs: IntArray)
     fun redraw()
@@ -20,9 +21,11 @@ class LibretroRoomGame(
     private val retroView: GLRetroView,
     private val ops: LibretroNetplayOps = RealLibretroNetplayOps
 ) : RoomGame {
-    override fun save(): ByteArray? = runCatching { retroView.serializeState() }.getOrNull()
+    private val states = NetplayStates(retroView, tag = "NetplayRoomGame")
 
-    override fun load(state: ByteArray): Boolean = runCatching { retroView.unserializeState(state) }.getOrDefault(false)
+    override fun save(frame: Long): ByteArray? = states.save(frame)
+
+    override fun load(state: ByteArray, frame: Long): Boolean = states.load(state, frame)
 
     override fun buttons(): Int = ops.getInputPortBitmask(0)
 

@@ -1,9 +1,12 @@
 package com.nendo.argosy.data.netplay
 
+import com.nendo.argosy.util.Logger
 import com.swordfish.libretrodroid.GLRetroView
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -226,6 +229,23 @@ class NetplaySeatDriverTest {
         run(400)
         val latest = guest.driver.currentFrame - 1
         assertEquals("seed $seed", host.core.history[latest], guest.core.history[latest])
+    }
+
+    @Test
+    fun `a state the core can't save is logged and never sent`() = match(seeds = 1) {
+        val logged = mutableListOf<String>()
+        mockkObject(Logger)
+        every { Logger.warn("NetplaySeatDriver", any(), any()) } answers { logged += secondArg<String>() }
+        try {
+            every { host.core.view.serializeState() } returns ByteArray(0)
+            run(50)
+        } finally {
+            unmockkObject(Logger)
+        }
+
+        assertEquals(1, logged.size)
+        assertTrue(logged.single(), logged.single().startsWith("couldn't save the state at frame "))
+        verify(exactly = 0) { guest.core.view.unserializeState(any()) }
     }
 
     @Test

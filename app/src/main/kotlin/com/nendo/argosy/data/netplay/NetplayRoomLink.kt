@@ -122,8 +122,6 @@ class NetplayRoomLink(private val social: ArgosSocialService) {
 
     fun close(sessionId: String): Boolean = send(MessageTypes.NETPLAY_CLOSE, sessionId)
 
-    fun refresh(sessionId: String): Boolean = send(MessageTypes.GET_NETPLAY_ROOM, sessionId)
-
     private fun eventOf(type: String, payload: JSONObject): NetplayRoomEvent? = when (type) {
         MessageTypes.NETPLAY_STATUS -> NetplayRoomEvent.Status(NetplayRoomJson.status(payload))
         MessageTypes.NETPLAY_ROOM_STATE -> NetplayRoomEvent.State(NetplayRoomJson.state(payload))

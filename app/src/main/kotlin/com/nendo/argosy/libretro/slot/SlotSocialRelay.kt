@@ -166,14 +166,13 @@ class SlotSocialRelay @Inject constructor(
             MessageTypes.NETPLAY_RESERVE,
             MessageTypes.NETPLAY_SET_ROLE,
             MessageTypes.NETPLAY_SET_ACCESS,
-            MessageTypes.NETPLAY_INVITE_SEND,
-            MessageTypes.GET_NETPLAY_ROOM
+            MessageTypes.NETPLAY_INVITE_SEND
         )
     }
 }
 
 /**
- * The game's end of [SlotSocialRelay]: its social service sends through [link] and shows what the
+ * The game's end of [SlotSocialRelay]: its social service sends through [send] and shows what the
  * main process passes on.
  */
 class SlotSocialClient(

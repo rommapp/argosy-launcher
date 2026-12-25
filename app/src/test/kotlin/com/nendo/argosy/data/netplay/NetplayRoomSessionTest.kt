@@ -27,8 +27,8 @@ class NetplayRoomSessionTest {
     private class CountingGame(private val button: Int) : RoomGame {
         var state = 0L
         val pressed = ArrayDeque<List<Int>>()
-        override fun save(): ByteArray = state.toString().toByteArray()
-        override fun load(state: ByteArray): Boolean {
+        override fun save(frame: Long): ByteArray = state.toString().toByteArray()
+        override fun load(state: ByteArray, frame: Long): Boolean {
             this.state = String(state).toLong()
             return true
         }
@@ -282,6 +282,19 @@ class NetplayRoomSessionTest {
         assertNull(ana.driver)
         assertEquals(NetplaySessionState.Waiting("room-1", "Game"), host.state)
         assertNull(host.driver)
+    }
+
+    @Test
+    fun `the server is told to hide a room only when it is hidden`() = world {
+        for (isHidden in listOf(true, false)) {
+            val host = player("host-$isHidden")
+            host.session.isHidden = isHidden
+            assertTrue(host.session.openServer(GAME, 2).isSuccess)
+
+            val opened = server.sent.last { (_, message) -> message.getString("type") == "netplay_open" }.second
+            assertEquals(isHidden, opened.getJSONObject("payload").optBoolean("hidden"))
+            host.session.closeServer()
+        }
     }
 
     @Test

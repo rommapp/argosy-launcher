@@ -72,6 +72,7 @@ class NetplayPeerDriver(
     private val receiveJob: Job = scope.launch {
         transport.incomingPackets.collect { incoming ->
             peerAddress = incoming.source
+            lastIncomingNanos = System.nanoTime()
             incomingRing.trySend(incoming)
         }
     }
@@ -366,7 +367,6 @@ class NetplayPeerDriver(
     private fun drainIncoming() {
         while (true) {
             val incoming = incomingRing.tryReceive().getOrNull() ?: break
-            lastIncomingNanos = System.nanoTime()
             when (val packet = incoming.packet) {
                 is NetplayPacket.FrameInput -> handleFrameInput(packet)
                 is NetplayPacket.DesyncCheck -> handleDesyncCheck(packet)

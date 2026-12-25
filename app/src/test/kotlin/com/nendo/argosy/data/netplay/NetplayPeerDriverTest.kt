@@ -674,6 +674,18 @@ class NetplayPeerDriverTest {
     }
 
     @Test
+    fun `a packet counts as heard even while the game is paused`() = runTest(UnconfinedTestDispatcher()) {
+        val driver = buildDriver(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()))
+        val before = driver.lastIncomingNanos
+
+        emitRemoteFrameInput(senderFrame = 0)
+        testScheduler.runCurrent()
+
+        assertTrue(driver.lastIncomingNanos > before)
+        driver.stop()
+    }
+
+    @Test
     fun `storeConfirmedRemoteInput accepts frame within window`() = runTest(UnconfinedTestDispatcher()) {
         val driver = buildDriver(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()))
         val before = driver.confirmedRemoteInputSizeForTest()

@@ -330,6 +330,48 @@ class NetplaySessionManagerTest {
     }
 
     @Test
+    fun keepingTheSessionOpenFreesTheLostGuestsPlace() = runTest(StandardTestDispatcher()) {
+        val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val svc = fakeService(incoming)
+        val manager = NetplaySessionManager(
+            socialService = svc,
+            handshake = fakeHandshake(),
+            retroView = mockk(relaxed = true),
+            scope = scope
+        )
+        openAndWait(manager, incoming, this)
+        manager.handlePeerLost("sess-1", "guest-1", NetplaySessionState.PeerRole.Host)
+
+        manager.onHostKeepSession()
+
+        verify { svc.sendNetplayKick("sess-1", "guest-1", any()) }
+        assertTrue(manager.sessionState.value is NetplaySessionState.Waiting)
+        manager.shutdown()
+    }
+
+    @Test
+    fun kickFromAnotherSessionIsIgnored() = runTest(StandardTestDispatcher()) {
+        val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val manager = NetplaySessionManager(
+            socialService = fakeService(incoming),
+            handshake = fakeHandshake(),
+            retroView = mockk(relaxed = true),
+            scope = scope
+        )
+        openAndWait(manager, incoming, this)
+
+        incoming.emit(
+            ArgosSocialService.IncomingMessage.NetplayKicked(NetplayKickedPayload("sess-old", "kicked_by_host"))
+        )
+        advanceUntilIdle()
+
+        assertTrue(manager.sessionState.value is NetplaySessionState.Waiting)
+        manager.shutdown()
+    }
+
+    @Test
     fun sessionEndedMessageReturnsIdle() = runTest(StandardTestDispatcher()) {
         val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())

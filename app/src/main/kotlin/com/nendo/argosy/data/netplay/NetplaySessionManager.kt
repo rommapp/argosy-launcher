@@ -106,7 +106,7 @@ class NetplaySessionManager(
                 is ArgosSocialService.ConnectionState.Reconnecting -> {
                     val current = _sessionState.value
                     if (current !is NetplaySessionState.Idle) {
-                        sessionIdBeforeDisconnect = activeSessionId
+                        sessionIdBeforeDisconnect = activeSessionId.takeIf { role == NetplayHandshake.Role.Host }
                         Log.w(TAG, "WS disconnected during active session ($current), resetting to Idle")
                         handleSessionEnd("ws_disconnected")
                     }
@@ -308,6 +308,7 @@ class NetplaySessionManager(
     suspend fun onHostKeepSession() {
         val state = _sessionState.value
         if (state is NetplaySessionState.PeerDisconnected) {
+            socialService.sendNetplayKick(state.sessionId, state.peerUserId, "connection_lost")
             returnToWaiting(state.sessionId, "p2p_disconnect_keep_open")
         }
     }
@@ -446,6 +447,15 @@ class NetplaySessionManager(
         }
     }
 
+    internal fun handlePeerLost(sessionId: String, peerUserId: String, role: NetplaySessionState.PeerRole) {
+        runCatching { retroView.pauseEmulation() }
+        _sessionState.value = NetplaySessionState.PeerDisconnected(
+            sessionId = sessionId,
+            peerUserId = peerUserId,
+            role = role
+        )
+    }
+
     private fun startSilenceMonitor(role: NetplaySessionState.PeerRole) {
         silenceMonitorJob?.cancel()
         silenceMonitorJob = scope.launch {
@@ -464,17 +474,11 @@ class NetplaySessionManager(
                     silenceMs >= TIER3_TIMEOUT_MS -> {
                         val sessionId = activeSessionId ?: return@launch
                         val peer = activePeerUserId ?: return@launch
-                        runCatching { retroView.pauseEmulation() }
-                        _sessionState.value = NetplaySessionState.PeerDisconnected(
-                            sessionId = sessionId,
-                            peerUserId = peer,
-                            role = role
-                        )
+                        handlePeerLost(sessionId, peer, role)
                         return@launch
                     }
                     silenceMs >= TIER2_TIMEOUT_MS -> {
                         if (state is NetplaySessionState.Connected) {
-                            runCatching { retroView.pauseEmulation() }
                             _sessionState.value = NetplaySessionState.Reconnecting(
                                 sessionId = state.sessionId,
                                 peerUserId = state.peerUserId
@@ -483,7 +487,6 @@ class NetplaySessionManager(
                     }
                     else -> {
                         if (state is NetplaySessionState.Reconnecting) {
-                            runCatching { retroView.resumeEmulation() }
                             _sessionState.value = NetplaySessionState.Connected(
                                 sessionId = state.sessionId,
                                 peerUserId = state.peerUserId
@@ -700,7 +703,7 @@ class NetplaySessionManager(
                 }
             }
             is IncomingMessage.NetplayKicked -> {
-                scope.launch { handleSessionEnd("kicked") }
+                if (message.payload.sessionId == activeSessionId) scope.launch { handleSessionEnd("kicked") }
             }
             is IncomingMessage.NetplaySessionEnded -> {
                 scope.launch { handleSessionEnd("session_ended") }
@@ -729,7 +732,7 @@ class NetplaySessionManager(
         private const val GUEST_PORT = 1
         private const val SILENCE_TICK_MS = 100L
         private const val TIER2_TIMEOUT_MS = 500L
-        private const val TIER3_TIMEOUT_MS = 2000L
+        private const val TIER3_TIMEOUT_MS = 10_000L
         const val NETPLAY_PROTOCOL_VERSION = 1
     }
 }

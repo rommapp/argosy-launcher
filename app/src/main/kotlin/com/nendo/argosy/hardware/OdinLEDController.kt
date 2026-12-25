@@ -19,7 +19,7 @@ class OdinLEDController @Inject constructor() : LEDController {
     override fun setColor(left: Color, right: Color): Boolean {
         val leftHex = left.toHexArgb()
         val rightHex = right.toHexArgb()
-        val ok = PServerExecutor.setSystemSetting(KEY_COLOR, "$leftHex,$rightHex")
+        val ok = put(KEY_COLOR, "$leftHex,$rightHex")
         logWriteTransition(KEY_COLOR, "$leftHex,$rightHex", ok)
         if (ok) logReadbackIfPending()
         return ok
@@ -27,7 +27,7 @@ class OdinLEDController @Inject constructor() : LEDController {
 
     override fun setBrightness(percent: Float): Boolean {
         val clamped = percent.coerceIn(0f, 1f)
-        val ok = PServerExecutor.setSystemSettingFloat(KEY_BRIGHTNESS, clamped)
+        val ok = put(KEY_BRIGHTNESS, clamped.toString())
         logWriteTransition(KEY_BRIGHTNESS, clamped.toString(), ok)
         return ok
     }
@@ -35,11 +35,14 @@ class OdinLEDController @Inject constructor() : LEDController {
     override fun setEnabled(left: Boolean, right: Boolean): Boolean {
         val leftVal = if (left) "1" else "0"
         val rightVal = if (right) "1" else "0"
-        val ok = PServerExecutor.setSystemSetting(KEY_ENABLED, "$leftVal,$rightVal")
+        val ok = put(KEY_ENABLED, "$leftVal,$rightVal")
         Logger.info(TAG, "setEnabled $leftVal,$rightVal -> ${if (ok) "ok" else "FAILED"} (pserver=${PServerExecutor.isAvailable})")
         if (ok && (left || right)) readbackPending = true
         return ok
     }
+
+    private fun put(key: String, value: String): Boolean =
+        LedSettingPipe.put(key, value) || PServerExecutor.setSystemSetting(key, value)
 
     private fun logWriteTransition(key: String, value: String, ok: Boolean) {
         if (lastWriteOkByKey.put(key, ok) == ok) return

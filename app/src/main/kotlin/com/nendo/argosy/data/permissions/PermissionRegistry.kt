@@ -99,7 +99,7 @@ class PermissionRegistry @Inject constructor(
     fun isRelevant(permission: ArgosyPermission, lockScreenArt: Boolean = true): Boolean = when (permission) {
         ArgosyPermission.WRITE_SETTINGS ->
             fanController.isAvailable() || systemSettings.brightnessUsesWriteSettings
-        ArgosyPermission.SCREEN_CAPTURE -> ledController.isAvailable
+        ArgosyPermission.SCREEN_CAPTURE -> ledController.isAvailable && !screenCaptureManager.usesRoot
         ArgosyPermission.LIVE_WALLPAPER -> LockScreenScenes.canOffer(context, lockScreenArt)
         ArgosyPermission.PRIVILEGED_ACCESS -> privilegedAccess.get().state.value.route != null
         else -> true

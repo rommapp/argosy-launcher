@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.data.preferences.AmbientLedColorMode
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.libretro.slot.GameSlots
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -136,6 +137,7 @@ class AmbientLedManager @Inject constructor(
     }
 
     fun start() {
+        if (GameSlots.isSlotProcess) return
         val controllerName = ledController.javaClass.simpleName
         val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}"
         if (!ledController.isAvailable) {
@@ -150,7 +152,7 @@ class AmbientLedManager @Inject constructor(
             startAudioCapture()
         }
 
-        updateLeds()
+        if (uiColorsInitialized) updateLeds()
     }
 
     fun stop() {
@@ -247,6 +249,7 @@ class AmbientLedManager @Inject constructor(
     }
 
     fun setInGameColors(leftColors: SideColors, rightColors: SideColors) {
+        if (leftColors == targetLeftColors && rightColors == targetRightColors) return
         targetLeftColors = leftColors
         targetRightColors = rightColors
 
@@ -265,9 +268,7 @@ class AmbientLedManager @Inject constructor(
             return
         }
 
-        if (transitionJob == null || transitionJob?.isCompleted == true) {
-            startColorTransition()
-        }
+        startColorTransition()
     }
 
     private fun startColorTransition() {
@@ -275,7 +276,8 @@ class AmbientLedManager @Inject constructor(
         val startRight = currentRightColors ?: return
         val endLeft = targetLeftColors ?: return
         val endRight = targetRightColors ?: return
-        transitionJob = launchTransition { progress ->
+        transitionJob?.cancel()
+        transitionJob = launchTransition(MIN_WRITE_INTERVAL_MS) { progress ->
             currentLeftColors = lerpSideColors(startLeft, endLeft, progress)
             currentRightColors = lerpSideColors(startRight, endRight, progress)
             _state.update {
@@ -290,7 +292,7 @@ class AmbientLedManager @Inject constructor(
         }
     }
 
-    private fun launchTransition(frameMs: Long = FRAME_MS, onProgress: (Float) -> Unit): Job = scope.launch {
+    private fun launchTransition(frameMs: Long, onProgress: (Float) -> Unit): Job = scope.launch {
         val startTime = System.currentTimeMillis()
         val duration = transitionMs
         while (isActive) {
@@ -349,15 +351,15 @@ class AmbientLedManager @Inject constructor(
             flashActive = false
             writerCacheStale = true
             if (isEnabled) {
-                updateLeds()
+                updateLeds(afterFlash = true)
             } else {
                 ledController.setEnabled(false)
             }
         }
     }
 
-    private fun updateLeds() {
-        if (flashActive) return
+    private fun updateLeds(afterFlash: Boolean = false) {
+        if (flashActive || (GameSlots.isSlotProcess && !afterFlash)) return
         val currentState = _state.value
         val (leftColor, rightColor) = when (currentState.context) {
             AmbientLedContext.ARGOSY_UI, AmbientLedContext.GAME_HOVER -> {
@@ -406,11 +408,15 @@ class AmbientLedManager @Inject constructor(
                     colorDelta(lastRight, frame.right) > COLOR_EPSILON
                 val brightnessChanged = abs(lastBrightness - frame.brightness) > BRIGHTNESS_EPSILON
                 if (!colorChanged && !brightnessChanged) continue
-                ledController.setColor(frame.left, frame.right)
-                ledController.setBrightness(frame.brightness)
-                lastLeft = frame.left
-                lastRight = frame.right
-                lastBrightness = frame.brightness
+                if (colorChanged) {
+                    ledController.setColor(frame.left, frame.right)
+                    lastLeft = frame.left
+                    lastRight = frame.right
+                }
+                if (brightnessChanged) {
+                    ledController.setBrightness(frame.brightness)
+                    lastBrightness = frame.brightness
+                }
                 delay(MIN_WRITE_INTERVAL_MS)
             }
         }
@@ -436,7 +442,7 @@ class AmbientLedManager @Inject constructor(
     }
 
     private fun startAudioCapture() {
-        if (audioJob != null) return
+        if (audioJob != null || GameSlots.isSlotProcess) return
 
         try {
             visualizer = Visualizer(0).apply {
@@ -548,7 +554,6 @@ class AmbientLedManager @Inject constructor(
 
     companion object {
         private const val TAG = "AmbientLed"
-        private const val FRAME_MS = 16L
         private const val HOVER_FRAME_MS = 83L
         private const val MIN_WRITE_INTERVAL_MS = 33L
         private const val COLOR_EPSILON = 0.012f

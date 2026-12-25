@@ -133,9 +133,10 @@ class ScreenCaptureService : Service() {
         }, null)
 
         val metrics = resources.displayMetrics
-        val captureWidth = metrics.widthPixels / 4
-        val captureHeight = metrics.heightPixels / 4
-        val densityDpi = metrics.densityDpi / 4
+        val longSide = maxOf(metrics.widthPixels, metrics.heightPixels)
+        val captureWidth = (metrics.widthPixels * ScreenColorFrames.PICTURE_SIZE / longSide).coerceAtLeast(1)
+        val captureHeight = (metrics.heightPixels * ScreenColorFrames.PICTURE_SIZE / longSide).coerceAtLeast(1)
+        val densityDpi = (metrics.densityDpi * ScreenColorFrames.PICTURE_SIZE / longSide).coerceAtLeast(1)
 
         imageReader = ImageReader.newInstance(
             captureWidth,
@@ -161,7 +162,7 @@ class ScreenCaptureService : Service() {
             delay(500)
             while (isActive) {
                 captureFrame()
-                delay(200)
+                delay(1000L / ScreenColorFrames.FRAMES_PER_SECOND)
             }
         }
     }

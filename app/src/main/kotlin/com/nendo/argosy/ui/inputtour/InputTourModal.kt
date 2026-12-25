@@ -13,6 +13,8 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -277,37 +279,47 @@ private fun IntroCard(
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val bodyStyle = type.body.copy(fontSize = type.sectionTitle.fontSize, lineHeight = type.sectionTitle.lineHeight)
-    Row(
-        modifier = Modifier.fillMaxSize(),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
-        ) {
-            TourHeader(TourCard.INTRO)
-            GlyphParagraph(
-                text = introActionsRes(state.guide.quickNavigation),
-                glyphs = INTRO_ACTION_GLYPHS,
-                style = bodyStyle,
-                color = theme.textPrimary,
-            )
-            GlyphParagraph(
-                text = R.string.input_tour_intro_buttons,
-                glyphs = emptyList(),
-                style = bodyStyle,
-                color = theme.textSecondary,
-            )
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val large = maxWidth >= ComponentDefaults.InputTour.introLargeTextMinWidthDp.dp
+        val showsPad = maxWidth >= ComponentDefaults.InputTour.introPadMinWidthDp.dp
+        val bodyStyle = if (large) {
+            type.body.copy(fontSize = type.sectionTitle.fontSize, lineHeight = type.sectionTitle.lineHeight)
+        } else {
+            type.body
         }
-        TourPadFigure(
-            window = PAD_WINDOW,
-            taught = content.taught,
-            lit = padLit,
-            onPress = onPress,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
-        )
+        Row(
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(if (large) Dimens.spacingLg else Dimens.spacingMd),
+            ) {
+                TourHeader(TourCard.INTRO)
+                GlyphParagraph(
+                    text = introActionsRes(state.guide.quickNavigation),
+                    glyphs = INTRO_ACTION_GLYPHS,
+                    style = bodyStyle,
+                    color = theme.textPrimary,
+                )
+                GlyphParagraph(
+                    text = R.string.input_tour_intro_buttons,
+                    glyphs = emptyList(),
+                    style = bodyStyle,
+                    color = theme.textSecondary,
+                )
+            }
+            if (showsPad) {
+                TourPadFigure(
+                    window = PAD_WINDOW,
+                    taught = content.taught,
+                    lit = padLit,
+                    onPress = onPress,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+        }
     }
 }
 

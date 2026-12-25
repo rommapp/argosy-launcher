@@ -1,0 +1,9 @@
+- Netplay overhaul with rooms, spectators and controller passing (experimental)
+- Play time, friends' times and a play calendar on the game page
+- Each region and version of a game gets its own saves and states
+- WatermelonU and Pizza Boy SC support
+- Search, filters and sorting for films and shows
+- Restructured Settings and redesigned Save Manager
+- Fix hosting netplay from built-in games
+- Fix newer saves missed in Android/data
+- Fix zipped and multi-disc games syncing the wrong save

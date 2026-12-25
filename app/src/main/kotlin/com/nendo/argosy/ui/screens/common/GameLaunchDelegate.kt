@@ -212,7 +212,7 @@ class GameLaunchDelegate @Inject constructor(
         val missing = emulatorSetupCheck.missing(
             emulatorId, emulatorPackage, game.localPath, game.platformId, game.platformSlug
         ) ?: return true
-        val emulatorName = emulatorId?.let { EmulatorRegistry.getById(it)?.displayName } ?: return true
+        val emulatorName = emulatorNameFor(emulatorId ?: return true, emulatorPackage) ?: return true
         val question = LaunchStep.EmulatorSetup(
             kind = missing.question,
             emulatorName = emulatorName,
@@ -222,6 +222,9 @@ class GameLaunchDelegate @Inject constructor(
         return ticket.askEmulatorSetup(question)
     }
 
+    private fun emulatorNameFor(emulatorId: String, emulatorPackage: String?): String? =
+        emulatorPackage?.let(emulatorResolver::displayNameFor) ?: EmulatorRegistry.getById(emulatorId)?.displayName
+
     private suspend fun saveFolderSettled(
         ticket: LaunchProgressTracker.Ticket,
         platformSlug: String,
@@ -230,7 +233,7 @@ class GameLaunchDelegate @Inject constructor(
     ): Boolean {
         if (emulatorId == null) return true
         val mismatch = saveFolderMismatchCheck.find(platformSlug, emulatorId, emulatorPackage) ?: return true
-        val emulatorName = EmulatorRegistry.getById(emulatorId)?.displayName ?: return true
+        val emulatorName = emulatorNameFor(emulatorId, emulatorPackage) ?: return true
         val question = LaunchStep.SaveFolderMismatch(
             emulatorName = emulatorName,
             chosenFolder = mismatch.chosenFolder,

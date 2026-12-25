@@ -372,8 +372,8 @@ def borked3ds = EmulatorDef(id=borked3ds, packageName=io.github.borked3ds.androi
   bios borked3ds = null
   configId borked3ds = borked3ds
 def cemu = EmulatorDef(id=cemu, packageName=info.cemu.cemu, displayName=Cemu, supportedPlatforms=[wiiu], launchAction=android.intent.action.VIEW, launchConfig=Custom(activityClass=info.cemu.cemu.emulation.EmulationActivity, intentExtras={}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=https://github.com/SSimco/Cemu/releases, releaseSource=GitHub(repo=SSimco/Cemu), packagePatterns=[], drawsBothScreens=true, matchActivity=null, matchVersion=null, rootId=null)
-  save cemu = SavePathConfig(emulatorId=cemu, defaultPaths=[{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
-  save cemu@wiiu = SavePathConfig(emulatorId=cemu, defaultPaths=[{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
+  save cemu = SavePathConfig(emulatorId=cemu, defaultPaths=[{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
+  save cemu@wiiu = SavePathConfig(emulatorId=cemu, defaultPaths=[{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
   layout cemu@wiiu = cemu
   layout cemu_wiiu@wiiu = null
   state cemu = null
@@ -388,13 +388,13 @@ def cemu_dualscreen = EmulatorDef(id=cemu_dualscreen, packageName=info.cemu.cemu
   bios cemu_dualscreen = null
   configId cemu_dualscreen = cemu
 def cemu_watermelonu = EmulatorDef(id=cemu_watermelonu, packageName=info.cemu.cemu.watermelonu, displayName=WatermelonU, supportedPlatforms=[wiiu], launchAction=android.intent.action.VIEW, launchConfig=Custom(activityClass=info.cemu.cemu.emulation.EmulationActivity, intentExtras={}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=https://github.com/SapphireRhodonite/Cemu/releases, releaseSource=GitHub(repo=SapphireRhodonite/Cemu), packagePatterns=[], drawsBothScreens=true, matchActivity=null, matchVersion=null, rootId=cemu)
-  save cemu_watermelonu = SavePathConfig(emulatorId=cemu_watermelonu, defaultPaths=[{extStorage}/Android/data/info.cemu.cemu.watermelonu/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
-  save cemu_watermelonu@wiiu = SavePathConfig(emulatorId=cemu_watermelonu, defaultPaths=[{extStorage}/Android/data/info.cemu.cemu.watermelonu/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
-  layout cemu_watermelonu@wiiu = cemu
+  save cemu_watermelonu = SavePathConfig(emulatorId=cemu, defaultPaths=[{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
+  save cemu_watermelonu@wiiu = SavePathConfig(emulatorId=cemu, defaultPaths=[{extStorage}/Android/data/{package}/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
+  layout cemu_watermelonu@wiiu = null
   layout cemu_watermelonu_wiiu@wiiu = null
   state cemu_watermelonu = null
   bios cemu_watermelonu = null
-  configId cemu_watermelonu = cemu_watermelonu
+  configId cemu_watermelonu = cemu
 def citra = EmulatorDef(id=citra, packageName=org.citra.citra_emu, displayName=Citra, supportedPlatforms=[3ds], launchAction=android.intent.action.VIEW, launchConfig=Custom(activityClass=org.citra.citra_emu.activities.EmulationActivity, intentExtras={SelectedGame=FilePath}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=null, releaseSource=null, packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
   save citra = SavePathConfig(emulatorId=citra, defaultPaths=[{extStorage}/Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=N3DS_SDMC)
   save citra@3ds = SavePathConfig(emulatorId=citra, defaultPaths=[{extStorage}/Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=N3DS_SDMC)
@@ -1870,7 +1870,7 @@ package dev.igawa6.edenduo = eden_duo
 package dev.lemon.lemon_emulator = lemon
 package dev.nxnative.android.peanuts = peanuts
 package info.cemu.cemu = cemu
-package info.cemu.cemu.watermelonu = cemu_watermelonu
+package info.cemu.cemu.watermelonu = cemu
 package io.github.borked3ds.android = borked3ds
 package io.github.lime3ds.android = azahar
 package io.recompiled.redream = redream

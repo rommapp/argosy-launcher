@@ -188,7 +188,7 @@ class BackgroundGameLaunch @Inject constructor(
     suspend fun remember(session: ActiveSession) = backgroundGames.remember(session)
 
     private fun emulatorName(packageName: String): String =
-        emulatorResolver.resolveEmulatorId(packageName)?.let { EmulatorRegistry.getById(it)?.displayName } ?: packageName
+        emulatorResolver.displayNameFor(packageName) ?: packageName
 
     private companion object {
         const val TAG = "BackgroundGameLaunch"

@@ -49,6 +49,14 @@ class EmulatorResolver @Inject constructor(
     }
 
     /**
+     * The name of the app with [packageName] itself, a fork's own name included, else the name
+     * of the emulator its saves are kept under.
+     */
+    fun displayNameFor(packageName: String): String? =
+        emulatorDetector.getByPackage(packageName)?.displayName
+            ?: resolveEmulatorId(packageName)?.let { EmulatorRegistry.getById(it)?.displayName }
+
+    /**
      * The id [def]'s saves and states are kept under, as [SavePathRegistry.saveIdFor] gives it.
      * An ad-hoc def keeps its own id.
      */

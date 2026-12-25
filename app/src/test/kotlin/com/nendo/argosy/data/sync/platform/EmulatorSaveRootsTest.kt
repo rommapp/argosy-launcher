@@ -3,6 +3,7 @@ package com.nendo.argosy.data.sync.platform
 import android.content.Context
 import android.os.Environment
 import com.nendo.argosy.data.emulator.CustomEmulatorOverlays
+import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PeanutsNative
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
@@ -230,8 +231,46 @@ class EmulatorSaveRootsTest {
         assertEquals(EmulatorSaveRoot(files.absolutePath), saveRoots.rootFor(config, "wiiu", layout, CEMU))
     }
 
+    @Test
+    fun `WatermelonU saves stay in its own folder beside an installed Cemu`() = runTest {
+        val cemu = File(internal, "Android/data/$CEMU/files/mlc01/usr/save/00050000").apply { mkdirs() }
+        coEvery { emulatorSaveConfigDao.getByEmulator("cemu") } returns EmulatorSaveConfigEntity(
+            emulatorId = "cemu",
+            savePathPattern = cemu.absolutePath,
+            isAutoDetected = true
+        )
+        val config = SavePathRegistry.getConfigForPlatform("cemu_watermelonu", "wiiu") ?: error("WatermelonU not registered")
+        val layout = SigilSaveHandler.layoutFor(config.emulatorId, "wiiu") ?: error("WatermelonU has no Sigil layout")
+        val own = File(internal, "Android/data/$WATERMELONU/files")
+
+        assertEquals("cemu", config.emulatorId)
+        assertEquals(EmulatorSaveRoot(own.absolutePath), saveRoots.rootFor(config, "wiiu", layout, WATERMELONU))
+        assertEquals(
+            EmulatorSaveRoot(File(internal, "Android/data/$CEMU/files").absolutePath),
+            saveRoots.rootFor(config, "wiiu", layout, CEMU)
+        )
+    }
+
+    @Test
+    fun `every fork that shares another emulator's save rule looks in its own folder first`() {
+        val dataFolder = Regex("/Android/data/([^/]+)/")
+        val wrong = EmulatorRegistry.getAll().filter { it.rootId != null }.flatMap { fork ->
+            fork.supportedPlatforms.mapNotNull { platform ->
+                val config = SavePathRegistry.getConfigForPlatform(SavePathRegistry.saveIdFor(fork), platform)
+                    ?: return@mapNotNull null
+                val first = SavePathRegistry.preferInstalledPackage(
+                    SavePathRegistry.resolvePathWithPackage(config, fork.packageName), fork.packageName
+                ).firstOrNull()
+                val owner = first?.let { dataFolder.find(it) }?.groupValues?.get(1)
+                "${fork.id} on $platform uses $owner".takeIf { owner != null && owner != fork.packageName }
+            }
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
     private companion object {
         const val CEMU = "info.cemu.cemu"
+        const val WATERMELONU = "info.cemu.cemu.watermelonu"
         const val AZAHAR_RF = "io.github.rfandango.azahar"
         const val AETHERSX2 = "xyz.aethersx2.android"
     }

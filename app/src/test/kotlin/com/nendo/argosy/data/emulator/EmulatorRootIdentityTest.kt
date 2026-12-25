@@ -53,6 +53,15 @@ class EmulatorRootIdentityTest {
     }
 
     @Test
+    fun `a fork keeps its saves under the root and its own name on screen`() {
+        val resolver = resolverWith("info.cemu.cemu.watermelonu", "WatermelonU", "2.6.097020d-0.0.1").first
+
+        assertEquals("cemu", resolver.resolveEmulatorId("info.cemu.cemu.watermelonu"))
+        assertEquals("WatermelonU", resolver.displayNameFor("info.cemu.cemu.watermelonu"))
+        assertEquals(null, resolver.displayNameFor("com.example.unknown"))
+    }
+
+    @Test
     fun `NetherSX2 keeps its saves under aethersx2 and its BIOS under its own id`() {
         val (resolver, detector) = resolverWith("xyz.aethersx2.android", "NetherSX2", "1.5")
         val nether = detector.getByPackage("xyz.aethersx2.android")!!

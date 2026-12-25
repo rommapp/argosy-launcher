@@ -644,21 +644,21 @@ class NetplayPeerDriverTest {
     }
 
     @Test
-    fun `hard stall activates at 30-frame gap ahead`() = runTest(UnconfinedTestDispatcher()) {
+    fun `game waits once it can no longer rewind to the last press it heard`() = runTest(UnconfinedTestDispatcher()) {
         val driver = buildDriver(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()))
 
         emitRemoteFrameInput(senderFrame = 0)
         testScheduler.runCurrent()
 
-        // Run enough ticks to get well ahead of remotePeerFrame (stuck at 0)
         for (i in 0 until 35) {
             driver.tick()
             testScheduler.runCurrent()
         }
 
+        val furthest = NetplayPeerDriver.DEFAULT_ROLLBACK_WINDOW + NetplayPeerDriver.DEFAULT_INPUT_DELAY + 1
         assertTrue(
-            "driver should have advanced past 30",
-            driver.currentFrame > 30
+            "driver stopped at ${driver.currentFrame}",
+            driver.currentFrame in NetplayPeerDriver.DEFAULT_ROLLBACK_WINDOW..furthest
         )
 
         fakeOps.stepCount = 0
@@ -666,7 +666,7 @@ class NetplayPeerDriverTest {
         testScheduler.runCurrent()
 
         assertEquals(
-            "hard stall: no frame execution when 30+ frames ahead",
+            "no frame runs while waiting",
             0, fakeOps.stepCount
         )
 
@@ -697,13 +697,12 @@ class NetplayPeerDriverTest {
     fun `storeConfirmedRemoteInput rejects frame beyond MAX_FRAME_LOOKBACK_EXTRA`() = runTest(UnconfinedTestDispatcher()) {
         val driver = buildDriver(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()))
         driver.setCurrentFrameForTest(1000L)
-        // minAcceptable = 1000 - 12 - 3 - 60 = 925
-        val tooFarBehind = 924L
+        val oldestAccepted = 1000L - NetplayPeerDriver.DEFAULT_ROLLBACK_WINDOW -
+            NetplayPeerDriver.REDUNDANT_INPUT_COUNT - NetplaySecurityBounds.MAX_FRAME_LOOKBACK_EXTRA
         val before = driver.confirmedRemoteInputSizeForTest()
-        driver.storeConfirmedRemoteInput(tooFarBehind, 0xAB)
+        driver.storeConfirmedRemoteInput(oldestAccepted - 1, 0xAB)
         assertEquals(before, driver.confirmedRemoteInputSizeForTest())
-        // Sanity: frame at minAcceptable boundary is accepted
-        driver.storeConfirmedRemoteInput(925L, 0xAB)
+        driver.storeConfirmedRemoteInput(oldestAccepted, 0xAB)
         assertEquals(before + 1, driver.confirmedRemoteInputSizeForTest())
         driver.stop()
     }

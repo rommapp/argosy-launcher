@@ -47,6 +47,7 @@ class NetplayPeerDriver(
     private val confirmedRemoteInputs = HashMap<Long, Int>(256)
     private var lastConfirmedRemoteInput: Int = 0
     private var lastConfirmedRemoteFrame: Long = -1L
+    private var completeRemoteFrame: Long = inputDelay - 1L
     @Volatile var remotePeerFrame: Long = -1L
         private set
 
@@ -132,6 +133,7 @@ class NetplayPeerDriver(
             var extraFrames = 0
             while (extraFrames < MAX_CATCHUP_FRAMES_PER_TICK) {
                 drainIncoming()
+                if (awaitsRemoteInput()) break
                 val gap = remotePeerFrame - currentFrame
                 if (gap < CATCHUP_EXIT_THRESHOLD) {
                     exitCatchup()
@@ -142,8 +144,9 @@ class NetplayPeerDriver(
             }
         }
 
-        if (remotePeerFrame >= 0 && currentFrame > remotePeerFrame + HARD_STALL_FRAMES) {
+        if (awaitsRemoteInput()) {
             libretroOps.renderFrameOnly()
+            resendLatestInput()
             heartbeat()
             return
         }
@@ -152,11 +155,20 @@ class NetplayPeerDriver(
         heartbeat()
     }
 
+    private fun awaitsRemoteInput(): Boolean = currentFrame - completeRemoteFrame > rollbackWindow
+
+    private fun resendLatestInput() {
+        val latest = currentFrame - 1 + inputDelay
+        sendFrameInput(latest, localInputHistory[latest] ?: return)
+    }
+
     fun setStartFrame(frame: Long) {
         currentFrame = frame
     }
 
     private fun executeFrame() {
+        checkRollback()
+
         val sampledInput = libretroOps.getInputPortBitmask(0)
         val delayedFrame = currentFrame + inputDelay
         localInputHistory[delayedFrame] = sampledInput
@@ -172,8 +184,6 @@ class NetplayPeerDriver(
         libretroOps.stepForNetplay(retroView)
 
         currentFrame++
-
-        checkRollback()
 
         if (desyncCheckInterval > 0 && currentFrame - lastDesyncCheckFrame >= desyncCheckInterval) {
             sendDesyncCheck()
@@ -223,6 +233,7 @@ class NetplayPeerDriver(
         confirmedRemoteInputs.clear()
         lastConfirmedRemoteInput = 0
         lastConfirmedRemoteFrame = -1L
+        completeRemoteFrame = inputDelay - 1L
         remotePeerFrame = -1L
         for (i in stateRing.indices) stateRing[i] = null
         catchupActive = false
@@ -262,6 +273,7 @@ class NetplayPeerDriver(
     }
 
     private fun resolveRemoteInput(frame: Long): Int {
+        if (frame < inputDelay) return 0
         val confirmed = confirmedRemoteInputs[frame]
         if (confirmed != null) return confirmed
         return lastConfirmedRemoteInput
@@ -395,6 +407,16 @@ class NetplayPeerDriver(
         for ((frame, bitmask) in packet.redundant) {
             storeConfirmedRemoteInput(frame, bitmask)
         }
+        if (awaitsRemoteInput()) skipUnrecoverableInputs(packet)
+    }
+
+    private fun skipUnrecoverableInputs(packet: NetplayPacket.FrameInput) {
+        val oldestOffered = packet.redundant.minOfOrNull { it.first } ?: packet.frameIndex
+        if (oldestOffered <= completeRemoteFrame + 1) return
+        Log.w(TAG, "peer no longer repeats frames ${completeRemoteFrame + 1}..${oldestOffered - 1}, keeping the guess")
+        for (frame in completeRemoteFrame + 1 until oldestOffered) {
+            storeConfirmedRemoteInput(frame, findStateEntry(frame)?.predictedRemoteInput ?: lastConfirmedRemoteInput)
+        }
     }
 
     internal fun storeConfirmedRemoteInput(frame: Long, bitmask: Int) {
@@ -405,6 +427,7 @@ class NetplayPeerDriver(
         if (confirmedRemoteInputs.size >= NetplaySecurityBounds.MAX_INPUT_MAP_ENTRIES) return
         if (confirmedRemoteInputs.containsKey(frame)) return
         confirmedRemoteInputs[frame] = bitmask
+        while (confirmedRemoteInputs.containsKey(completeRemoteFrame + 1)) completeRemoteFrame++
         if (frame > lastConfirmedRemoteFrame) {
             lastConfirmedRemoteFrame = frame
             lastConfirmedRemoteInput = bitmask
@@ -513,6 +536,7 @@ class NetplayPeerDriver(
         confirmedRemoteInputs.clear()
         lastConfirmedRemoteInput = 0
         lastConfirmedRemoteFrame = -1L
+        completeRemoteFrame = inputDelay - 1L
         for (i in stateRing.indices) stateRing[i] = null
         nextTickTargetNanos = System.nanoTime()
         val wasReady = ready
@@ -686,7 +710,7 @@ class NetplayPeerDriver(
         const val DEFAULT_INPUT_DELAY = 2
         const val DEFAULT_ROLLBACK_WINDOW = 12
         const val DEFAULT_DESYNC_CHECK_INTERVAL = 60
-        private const val REDUNDANT_INPUT_COUNT = 3
+        internal const val REDUNDANT_INPUT_COUNT = 2 * (DEFAULT_ROLLBACK_WINDOW + DEFAULT_INPUT_DELAY)
         private const val HEARTBEAT_INTERVAL_NANOS = 250_000_000L
         private const val SNAPSHOT_CHUNK_BYTES = 1280
         private const val SNAPSHOT_RETRANSMIT_INTERVAL_MS = 100L
@@ -697,7 +721,6 @@ class NetplayPeerDriver(
         internal const val REASON_INITIAL = 2
         internal const val SNAPSHOT_REQUEST_INTERVAL_NANOS = 1_000_000_000L
         private const val FRAME_PERIOD_NANOS = 16_666_667L
-        private const val HARD_STALL_FRAMES = 30L
         private const val CATCHUP_THRESHOLD = 3L
         private const val CATCHUP_EXIT_THRESHOLD = 1L
         private const val CATCHUP_OBSERVATION_NANOS = 500_000_000L

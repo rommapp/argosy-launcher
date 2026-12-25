@@ -1091,12 +1091,6 @@
     <string name="ui_netplay_join_people_confirm">Join</string>
     <string name="ui_netplay_join_people_always">Always allow</string>
 
-    <!-- Headings over the third and fourth player in the netplay display beside a running game
-         (libretro/ui/NetplayOverlays.kt). Short for "Player 3" and "Player 4". Match
-         ingame_netplay_hud_player1_header. -->
-    <string name="ui_netplay_hud_player3_header">P3</string>
-    <string name="ui_netplay_hud_player4_header">P4</string>
-
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
     <!-- Sort order for the platform list: the order Argosy ships. Noun. -->
@@ -2912,8 +2906,11 @@
     <string name="common_notice_removed_from_library">Removed from library</string>
     <!-- Brief message when removing a game from the library did not happen. -->
     <string name="common_notice_remove_failed">Could not remove this game</string>
-    <!-- Brief message after fetching one game's details again. Past tense statement. -->
+    <!-- Brief message after fetching one game's details from the server again. Past tense statement. -->
     <string name="common_notice_game_data_refreshed">Game data refreshed</string>
+    <!-- Brief message after fetching an installed Android game's details from the app store again.
+         Past tense statement. -->
+    <string name="common_notice_android_data_refreshed">Game data refreshed</string>
     <!-- Brief message when the app store had nothing to say about an installed Android app. -->
     <string name="common_notice_app_data_failed">Could not fetch app data</string>
     <!-- Dialog title. Noun: the password protecting a .p12/.pfx certificate file. -->

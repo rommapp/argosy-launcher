@@ -962,6 +962,12 @@
     <string name="gamedetail_play_bars_month">Por mês</string>
     <string name="gamedetail_play_bars_year">Por ano</string>
     <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <plurals name="gamedetail_play_time_section_days">
+        <item quantity="one">%1$d dia jogado</item>
+        <item quantity="many">%1$d dias jogados</item>
+        <item quantity="other">%1$d dias jogados</item>
+    </plurals>
+    <string name="gamedetail_play_time_section_weekday_hour">%1$s, %2$s</string>
     <string name="gamedetail_play_tab_calendar">Calendário</string>
     <string name="gamedetail_play_tab_hours">Horas</string>
     <plurals name="gamedetail_play_day_more">

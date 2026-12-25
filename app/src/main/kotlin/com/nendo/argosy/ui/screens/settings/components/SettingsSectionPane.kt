@@ -41,6 +41,7 @@ internal fun SettingsSectionPane(
     val context = LocalContext.current
     val layout = section.layout
     val items = remember(section, uiState) { layout.visibleItems(uiState) }
+    val focusIndices = remember(layout, items) { layout.focusIndices(items) }
     val groups = remember(section, items, context) { layout.buildSections(uiState, context) }
     val valueState = remember(uiState) { uiState.copy(focusedIndex = 0) }
 
@@ -75,7 +76,7 @@ internal fun SettingsSectionPane(
                 uiState = uiState,
                 valueState = valueState,
                 viewModel = viewModel,
-                focusIndex = layout.focusIndexOf(item, uiState),
+                focusIndex = focusIndices.getValue(item),
                 section = section
             )
         }

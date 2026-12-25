@@ -21,7 +21,7 @@
         <item quantity="other">%1$d 个存档</item>
     </plurals>
     <string name="save_versions_past_saves_active_save">使用中的存档</string>
-    <string name="save_versions_past_saves_forked_from">派生自%1$s</string>
+    <string name="save_versions_past_saves_forked_from">从%1$s开始</string>
 
     <string name="save_versions_panel_latest">最新，%1$s</string>
     <string name="save_versions_panel_latest_active">最新，%1$s · 使用中的存档</string>
@@ -30,7 +30,7 @@
         <item quantity="other">此存档，比最新存档早 %1$d 个存档</item>
     </plurals>
     <string name="save_versions_panel_continues_from">接续自 %1$s</string>
-    <string name="save_versions_panel_forked_from">派生自%1$s，%2$s</string>
+    <string name="save_versions_panel_forked_from">从%1$s开始，%2$s</string>
     <plurals name="save_versions_panel_states">
         <item quantity="other">附带 %1$d 个即时存档</item>
     </plurals>

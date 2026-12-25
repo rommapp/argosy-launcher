@@ -149,19 +149,17 @@ class LauncherSectionListInputTest {
     }
 
     @Test
-    fun `the drift direction opens its ring on A and turns with Left and Right directly`() {
+    fun `the drift direction opens its ring on A and Left and Right never turn it`() {
         backdrop("backdropDriftAngle").confirms(openListResult) {
             verify(exactly = 1) { vm.requestEnumPicker("backdropDriftAngle") }
         }
         val right = backdrop("backdropDriftAngle")
         val left = backdrop("backdropDriftAngle")
 
-        assertEquals(InputResult.HANDLED, right.handler.onRight())
+        assertEquals(InputResult.UNHANDLED, right.handler.onRight())
         assertEquals(InputResult.HANDLED, left.handler.onLeft())
 
-        verify(exactly = 1) { right.delegate.adjustBackdropDriftAngle(scope, 15f) }
-        verify(exactly = 1) { left.delegate.adjustBackdropDriftAngle(scope, -15f) }
-        assertEquals(SettingsSection.THEME_BACKDROP, left.state.value.currentSection)
+        confirmVerified(right.delegate, left.delegate)
     }
 
     @Test

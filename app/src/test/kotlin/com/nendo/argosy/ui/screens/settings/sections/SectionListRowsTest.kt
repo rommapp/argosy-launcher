@@ -180,6 +180,23 @@ class SectionListRowsTest {
     }
 
     @Test
+    fun `each row's focus index follows rows that appear and disappear above it`() {
+        val layout = homeScreenSettings.layout
+        fun indexOfVideoRow(background: HomeBackground): Int {
+            val state = SettingsUiState(display = display(HomeLayoutKind.CAROUSEL).copy(homeBackground = background))
+            val indices = layout.focusIndices(layout.visibleItems(state))
+
+            assertEquals(layout.focusableItems(state).associateWith { layout.focusIndexOf(it, state) }, indices)
+            return indices.entries.first { it.key.key == "videoWallpaper" }.value
+        }
+
+        assertEquals(
+            indexOfVideoRow(HomeBackground.BACKDROP) + listOf("blur", "saturation", "opacity").size,
+            indexOfVideoRow(HomeBackground.GAME_ART)
+        )
+    }
+
+    @Test
     fun `every focusable item is a row and no key repeats`() {
         listOf(themeSettings, homeScreenSettings).forEach { section ->
             val items = section.layout.allItems

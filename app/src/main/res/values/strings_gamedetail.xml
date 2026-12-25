@@ -1389,8 +1389,17 @@
     <string name="gamedetail_play_bars_month">By month</string>
     <!-- Under a bar chart of play time: each bar is one year. -->
     <string name="gamedetail_play_bars_year">By year</string>
-    <!-- A day and a time of day. %1$s is a date or a weekday, %2$s the time, e.g. "Jun 11, 10:00 AM". -->
+    <!-- Under a bar chart of play time by the hour: when it starts. %1$s is a date, %2$s the time, e.g. "Jun 11, 10:00 AM". -->
     <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <!-- Under the total play time at the top of the Play Time section: on how many different days
+         the game was played. -->
+    <plurals name="gamedetail_play_time_section_days">
+        <item quantity="one">%1$d day played</item>
+        <item quantity="other">%1$d days played</item>
+    </plurals>
+    <!-- Over the time played in one hour of the week, in the Play Time section. %1$s is a weekday,
+         %2$s the hour, e.g. "Monday, 10 AM". -->
+    <string name="gamedetail_play_time_section_weekday_hour">%1$s, %2$s</string>
     <!-- Tab of the Play Time section: a calendar of the days the game was played. -->
     <string name="gamedetail_play_tab_calendar">Calendar</string>
     <!-- Tab of the Play Time section: which hours of the day the game was played. Noun, plural. -->

@@ -128,7 +128,7 @@ class AmbientLedSectionListTest {
 
     @Test
     fun `brightness and hue step in edit mode and A alone changes nothing`() {
-        row("brightness").adjusts(1, InputResult.HANDLED) {
+        row("brightness", everything.copy(ambientLedBrightness = 50)).adjusts(1, InputResult.HANDLED) {
             verify(exactly = 1) { delegate.stepAmbientLedBrightness(scope, 1) }
         }
         row("customColorHue").adjusts(-1, InputResult.HANDLED) {
@@ -136,6 +136,18 @@ class AmbientLedSectionListTest {
         }
         listOf("brightness", "customColorHue").forEach { key ->
             row(key).confirms(InputResult.HANDLED) { confirmVerified(delegate) }
+        }
+    }
+
+    @Test
+    fun `brightness and hue stop at both ends with the boundary sound`() {
+        val lowest = everything.copy(ambientLedBrightness = 0, ambientLedCustomColorHue = 0)
+        val highest = everything.copy(ambientLedBrightness = 100, ambientLedCustomColorHue = 360)
+        listOf("brightness", "customColorHue").forEach { key ->
+            row(key, lowest).adjusts(-1, boundaryResult) { confirmVerified(delegate) }
+            row(key, highest).adjusts(1, boundaryResult) { confirmVerified(delegate) }
+            row(key, lowest).adjusts(1, InputResult.HANDLED) {}
+            row(key, highest).adjusts(-1, InputResult.HANDLED) {}
         }
     }
 

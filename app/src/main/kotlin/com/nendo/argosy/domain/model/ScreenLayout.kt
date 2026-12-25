@@ -166,10 +166,9 @@ data class ScreenLayout(
 
         /**
          * The layout a screen set holds before anyone assigns a role. The internal panel closest to
-         * square is taken as the lower one and gets PRIMARY, the smaller one when their shapes
-         * match. Remaining internals then externals take [FILL_ORDER] in turn, and
+         * square gets PRIMARY, the smaller one when their shapes match. The remaining internals and
+         * then the externals, in the order they arrive, take [FILL_ORDER] in turn.
          * [invertInternalOrder] reverses the internal ordering for a model that needs it.
-         * Externals keep the order they arrive in.
          */
         fun defaultFor(
             screens: List<ScreenSpec>,

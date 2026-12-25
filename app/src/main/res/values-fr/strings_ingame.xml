@@ -554,6 +554,8 @@
 
     <string name="ingame_netplay_hud_player1_header">J1</string>
     <string name="ingame_netplay_hud_player2_header">J2</string>
+    <string name="ingame_netplay_hud_player3_header">J3</string>
+    <string name="ingame_netplay_hud_player4_header">J4</string>
 
     <string name="ingame_touch_editor_dpad_widget_label">CROIX</string>
     <string name="ingame_touch_editor_left_stick_widget_label">G</string>

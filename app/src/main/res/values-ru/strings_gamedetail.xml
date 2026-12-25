@@ -624,6 +624,13 @@
     <string name="gamedetail_play_bars_month">По месяцам</string>
     <string name="gamedetail_play_bars_year">По годам</string>
     <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <plurals name="gamedetail_play_time_section_days">
+        <item quantity="one">%1$d день с игрой</item>
+        <item quantity="few">%1$d дня с игрой</item>
+        <item quantity="many">%1$d дней с игрой</item>
+        <item quantity="other">%1$d дня с игрой</item>
+    </plurals>
+    <string name="gamedetail_play_time_section_weekday_hour">%1$s, %2$s</string>
     <string name="gamedetail_play_tab_calendar">Календарь</string>
     <string name="gamedetail_play_tab_hours">Часы</string>
     <plurals name="gamedetail_play_day_more">

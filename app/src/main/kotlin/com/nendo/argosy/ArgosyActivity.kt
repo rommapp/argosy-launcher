@@ -93,6 +93,9 @@ internal fun newIntentRoute(hasLink: Boolean, launcherStarted: Boolean): NewInte
     else -> NewIntentRoute.IGNORE
 }
 
+internal fun isLiveWallpaperOfferDue(isLiveActive: Boolean, wasOffered: Boolean, needsSetup: Boolean): Boolean =
+    !isLiveActive && !wasOffered && !needsSetup
+
 @AndroidEntryPoint
 class ArgosyActivity : ComponentActivity() {
 
@@ -826,9 +829,11 @@ class ArgosyActivity : ComponentActivity() {
 
     private suspend fun shouldOfferLiveWallpaper(prefs: UserPreferences): Boolean =
         LockScreenScenes.canOffer(this, prefs.display.lockScreen.showsArt) &&
-            !LockScreenScenes.isLiveActive(this) &&
-            !displayPreferencesRepository.isLiveWallpaperOffered() &&
-            !setupStateRepository.needsSetup.first()
+            isLiveWallpaperOfferDue(
+                isLiveActive = LockScreenScenes.isLiveActive(this),
+                wasOffered = displayPreferencesRepository.isLiveWallpaperOffered(),
+                needsSetup = setupStateRepository.needsSetup.first()
+            )
 
     private fun handleDeepLink(intent: Intent): Boolean {
         val resolved = deepLinkOf(intent) ?: return false

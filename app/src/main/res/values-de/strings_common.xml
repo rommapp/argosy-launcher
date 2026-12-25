@@ -526,8 +526,6 @@
     <string name="ui_netplay_join_people_message">Hier sind vielleicht nicht nur Freunde. Alle hier können Ihre IP-Adresse sehen.</string>
     <string name="ui_netplay_join_people_confirm">Beitreten</string>
     <string name="ui_netplay_join_people_always">Immer erlauben</string>
-    <string name="ui_netplay_hud_player3_header">P3</string>
-    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
@@ -1355,6 +1353,7 @@
     <string name="common_notice_removed_from_library">Aus Bibliothek entfernt</string>
     <string name="common_notice_remove_failed">Spiel konnte nicht entfernt werden</string>
     <string name="common_notice_game_data_refreshed">Spieldaten aktualisiert</string>
+    <string name="common_notice_android_data_refreshed">Spieldaten aktualisiert</string>
     <string name="common_notice_app_data_failed">App-Daten konnten nicht abgerufen werden</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s läuft</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s führt %2$s noch im Hintergrund aus.</string>

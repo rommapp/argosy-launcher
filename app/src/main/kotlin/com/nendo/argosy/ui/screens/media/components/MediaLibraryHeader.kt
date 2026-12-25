@@ -61,7 +61,10 @@ private fun HeaderRow(content: @Composable RowScope.() -> Unit) {
 @Composable
 fun MediaLibraryHeader(state: MediaLibraryUiState, onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val tabs = state.tabs
+    val tabs = remember(state.shelves, state.libraries) { state.tabs }
+    val selectedTabIndex = remember(tabs, state.selectedTabKey) { state.selectedTabIndex }
+    val headerButtons = remember(tabs, state.selectedTabKey) { state.headerButtons }
+    val focusedStop = state.headerIndex.takeIf { state.zone == MediaLibraryZone.HEADER }
     val pageTabs = remember(tabs, context) {
         tabs.map { tab ->
             PageTab(
@@ -82,11 +85,11 @@ fun MediaLibraryHeader(state: MediaLibraryUiState, onStop: (Int) -> Unit, modifi
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
-            state.headerButtons.forEachIndexed { index, button ->
+            headerButtons.forEachIndexed { index, button ->
                 ActionButton(
                     label = headerButtonLabel(button, state.filters.activeCount),
                     onClick = { onStop(tabs.size + index) },
-                    focused = state.focusedHeaderButton == button,
+                    focused = focusedStop == tabs.size + index,
                     icon = when (button) {
                         MediaHeaderButton.FILTER -> Icons.Default.FilterList
                         MediaHeaderButton.SEARCH -> Icons.Default.Search
@@ -98,8 +101,8 @@ fun MediaLibraryHeader(state: MediaLibraryUiState, onStop: (Int) -> Unit, modifi
         if (tabs.isNotEmpty()) {
             PageTabStrip(
                 tabs = pageTabs,
-                selectedIndex = state.selectedTabIndex,
-                focused = state.zone == MediaLibraryZone.HEADER && state.headerIndex == state.selectedTabIndex,
+                selectedIndex = selectedTabIndex,
+                focused = focusedStop == selectedTabIndex,
                 onSelect = onStop
             )
         }

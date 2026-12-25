@@ -212,7 +212,8 @@
 
     <!-- ============================ Notices ============================ -->
 
-    <string name="save_channels_notice_forked">Forked</string>
+    <!-- After New channel on a save: a channel was started from that save. -->
+    <string name="save_channels_notice_forked">Channel created</string>
     <string name="save_channels_notice_copied">Copied</string>
     <string name="save_channels_notice_made_snapshot">Snapshot made</string>
     <string name="save_channels_notice_created">Channel created</string>
@@ -220,8 +221,9 @@
     <string name="save_channels_notice_shared">Shared</string>
     <string name="save_channels_notice_unshared">Unshared</string>
     <string name="save_channels_notice_deleted">Deleted</string>
-    <!-- %1$s is the channel name now synced on this device. -->
-    <string name="save_channels_notice_used_on_device">Activated %1$s</string>
+    <!-- After Use this channel or Apply save. %1$s is the channel this device now plays from. Use the
+         verb of save_channels_menu_action_use_on_device. -->
+    <string name="save_channels_notice_used_on_device">Now using %1$s</string>
     <!-- Another device moved the channel first; the view reloaded. -->
     <string name="save_channels_notice_stale">Changed elsewhere, refreshed</string>
     <!-- A channel action could not reach the server. -->

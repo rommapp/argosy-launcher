@@ -42,6 +42,9 @@ class SettingsLayout<Item, State>(
     fun focusIndexOf(item: Item, state: State): Int =
         focusableItems(state).indexOf(item)
 
+    fun focusIndices(visible: List<Item>): Map<Item, Int> =
+        visible.filter { isFocusable(it) }.withIndex().associate { (index, item) -> item to index }
+
     fun itemAtFocusIndex(index: Int, state: State): Item? =
         focusableItems(state).getOrNull(index)
 

@@ -526,8 +526,6 @@
     <string name="ui_netplay_join_people_message">हो सकता है कि यहाँ हर कोई आपका दोस्त न हो। वे आपका IP पता देख सकेंगे।</string>
     <string name="ui_netplay_join_people_confirm">शामिल हों</string>
     <string name="ui_netplay_join_people_always">हमेशा अनुमति दें</string>
-    <string name="ui_netplay_hud_player3_header">P3</string>
-    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
@@ -1355,6 +1353,7 @@
     <string name="common_notice_removed_from_library">लाइब्रेरी से हटाया गया</string>
     <string name="common_notice_remove_failed">यह गेम हटाया नहीं जा सका</string>
     <string name="common_notice_game_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
+    <string name="common_notice_android_data_refreshed">गेम डेटा रीफ्रेश हुआ</string>
     <string name="common_notice_app_data_failed">ऐप डेटा प्राप्त नहीं हो सका</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s चल रहा है</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s अभी भी बैकग्राउंड में %2$s चला रहा है।</string>

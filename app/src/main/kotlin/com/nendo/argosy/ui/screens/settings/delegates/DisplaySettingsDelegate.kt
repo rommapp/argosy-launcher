@@ -319,9 +319,6 @@ class DisplaySettingsDelegate @Inject constructor(
         updateBackdrop(scope, { displayPreferences.setBackdropDriftAngle(wrapped) }) { it.copy(driftAngle = wrapped) }
     }
 
-    fun adjustBackdropDriftAngle(scope: CoroutineScope, deltaDegrees: Float) =
-        setBackdropDriftAngle(scope, _state.value.surfaceBackdrop.driftAngle + deltaDegrees)
-
     fun reshuffleBackdropSeed(scope: CoroutineScope) {
         val seed = SecureRandom().nextLong()
         updateBackdrop(scope, { displayPreferences.setBackdropSeed(seed) }) { it.copy(seed = seed) }
@@ -902,6 +899,8 @@ class DisplaySettingsDelegate @Inject constructor(
         const val CELL_SIZE_MIN = ComponentDefaults.SurfaceBackdrop.cellSizeMinDp
         const val CELL_SIZE_MAX = ComponentDefaults.SurfaceBackdrop.cellSizeMaxDp
         const val CELL_SIZE_STEP = ComponentDefaults.SurfaceBackdrop.cellSizeStepDp
+        const val LED_HUE_MIN = 0
+        const val LED_HUE_MAX = 360
     }
 
     fun setVideoWallpaperMuted(scope: CoroutineScope, muted: Boolean) {
@@ -989,7 +988,7 @@ class DisplaySettingsDelegate @Inject constructor(
 
     fun setAmbientLedCustomColorHue(scope: CoroutineScope, hue: Int) {
         scope.launch {
-            val clamped = hue.coerceIn(0, 360)
+            val clamped = hue.coerceIn(LED_HUE_MIN, LED_HUE_MAX)
             displayPreferences.setAmbientLedCustomColorHue(clamped)
             _state.update { it.copy(ambientLedCustomColorHue = clamped) }
         }

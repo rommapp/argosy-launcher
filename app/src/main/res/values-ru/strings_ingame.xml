@@ -565,6 +565,8 @@
 
     <string name="ingame_netplay_hud_player1_header">И1</string>
     <string name="ingame_netplay_hud_player2_header">И2</string>
+    <string name="ingame_netplay_hud_player3_header">И3</string>
+    <string name="ingame_netplay_hud_player4_header">И4</string>
 
     <string name="ingame_touch_editor_dpad_widget_label">КРЕСТ</string>
     <string name="ingame_touch_editor_left_stick_widget_label">Л</string>

@@ -541,8 +541,6 @@
     <string name="ui_netplay_join_people_message">Puede que no todos aquí sean tus amigos. Podrán ver tu dirección IP.</string>
     <string name="ui_netplay_join_people_confirm">Unirse</string>
     <string name="ui_netplay_join_people_always">Permitir siempre</string>
-    <string name="ui_netplay_hud_player3_header">J3</string>
-    <string name="ui_netplay_hud_player4_header">J4</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
@@ -1398,6 +1396,7 @@
     <string name="common_notice_removed_from_library">Quitado de la biblioteca</string>
     <string name="common_notice_remove_failed">No se pudo quitar este juego</string>
     <string name="common_notice_game_data_refreshed">Datos del juego actualizados</string>
+    <string name="common_notice_android_data_refreshed">Datos del juego actualizados</string>
     <string name="common_notice_app_data_failed">No se pudieron obtener los datos de la app</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s está en ejecución</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s sigue ejecutando %2$s en segundo plano.</string>

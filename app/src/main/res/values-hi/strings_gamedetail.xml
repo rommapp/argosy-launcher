@@ -641,6 +641,11 @@
     <string name="gamedetail_play_bars_month">प्रति माह</string>
     <string name="gamedetail_play_bars_year">प्रति वर्ष</string>
     <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <plurals name="gamedetail_play_time_section_days">
+        <item quantity="one">%1$d दिन खेला</item>
+        <item quantity="other">%1$d दिन खेला</item>
+    </plurals>
+    <string name="gamedetail_play_time_section_weekday_hour">%1$s, %2$s</string>
     <string name="gamedetail_play_tab_calendar">कैलेंडर</string>
     <string name="gamedetail_play_tab_hours">घंटे</string>
     <plurals name="gamedetail_play_day_more">

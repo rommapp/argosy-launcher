@@ -10,6 +10,7 @@ import com.nendo.argosy.BuildConfig
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.nendo.argosy.data.preferences.AccountScopedPreferenceKeys.socialTestServerName
 import com.nendo.argosy.data.sync.SaveVersion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -86,13 +87,10 @@ class SyncPreferencesRepository @Inject constructor(
         const val TOO_LARGE_SAVES_KEPT = 200
 
         fun perServer(key: Preferences.Key<String>): Preferences.Key<String> =
-            if (BuildConfig.SOCIAL_IS_TEST_SERVER) stringPreferencesKey(testName(key.name)) else key
+            if (BuildConfig.SOCIAL_IS_TEST_SERVER) stringPreferencesKey(socialTestServerName(key.name)) else key
 
         fun perServerFlag(key: Preferences.Key<Boolean>): Preferences.Key<Boolean> =
-            if (BuildConfig.SOCIAL_IS_TEST_SERVER) booleanPreferencesKey(testName(key.name)) else key
-
-        private fun testName(name: String): String =
-            if (name.startsWith("social_")) name.replaceFirst("social_", "social_test_") else "test_$name"
+            if (BuildConfig.SOCIAL_IS_TEST_SERVER) booleanPreferencesKey(socialTestServerName(key.name)) else key
     }
 
     private object Keys {

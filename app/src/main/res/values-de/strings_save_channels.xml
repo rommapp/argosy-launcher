@@ -96,7 +96,7 @@
     <string name="save_channels_timeline_footer_channel">Kanal</string>
     <string name="save_channels_timeline_notice_history_failed">Ältere Spielstände konnten nicht geladen werden</string>
 
-    <string name="save_channels_notice_forked">Abgezweigt</string>
+    <string name="save_channels_notice_forked">Kanal erstellt</string>
     <string name="save_channels_notice_copied">Kopiert</string>
     <string name="save_channels_notice_made_snapshot">Snapshot erstellt</string>
     <string name="save_channels_notice_created">Kanal erstellt</string>
@@ -104,7 +104,7 @@
     <string name="save_channels_notice_shared">Geteilt</string>
     <string name="save_channels_notice_unshared">Nicht mehr geteilt</string>
     <string name="save_channels_notice_deleted">Gelöscht</string>
-    <string name="save_channels_notice_used_on_device">%1$s aktiviert</string>
+    <string name="save_channels_notice_used_on_device">%1$s wird jetzt verwendet</string>
     <string name="save_channels_notice_stale">Anderswo geändert, aktualisiert</string>
     <string name="save_channels_notice_failed_offline">Server nicht erreichbar</string>
     <string name="save_channels_notice_failed_refused">Server hat die Änderung abgelehnt</string>

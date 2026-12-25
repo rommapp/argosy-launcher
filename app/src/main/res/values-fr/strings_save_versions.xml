@@ -25,7 +25,7 @@
         <item quantity="other">%1$d sauvegardes</item>
     </plurals>
     <string name="save_versions_past_saves_active_save">Sauvegarde active</string>
-    <string name="save_versions_past_saves_forked_from">Dérivé de %1$s</string>
+    <string name="save_versions_past_saves_forked_from">Créé à partir de %1$s</string>
 
     <string name="save_versions_panel_latest">La plus récente, %1$s</string>
     <string name="save_versions_panel_latest_active">La plus récente, %1$s · sauvegarde active</string>
@@ -36,7 +36,7 @@
         <item quantity="other">Cette sauvegarde, %1$d sauvegardes derrière la plus récente</item>
     </plurals>
     <string name="save_versions_panel_continues_from">Suite de %1$s</string>
-    <string name="save_versions_panel_forked_from">Dérivé de %1$s, %2$s</string>
+    <string name="save_versions_panel_forked_from">Créé à partir de %1$s, %2$s</string>
     <plurals name="save_versions_panel_states">
         <item quantity="one">Avec %1$d état</item>
         <item quantity="many">Avec %1$d états</item>

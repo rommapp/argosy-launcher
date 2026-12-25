@@ -75,7 +75,7 @@ class GameActionsDelegate @Inject constructor(
     private suspend fun refreshAndroidData(gameId: Long, packageName: String?): Boolean {
         val refreshed = packageName != null && androidAppMetadata.fetch(gameId, packageName)
         if (refreshed) {
-            showSuccess(R.string.common_notice_game_data_refreshed)
+            showSuccess(R.string.common_notice_android_data_refreshed)
         } else {
             notificationManager.showError(NotificationText.Res(R.string.common_notice_app_data_failed))
         }

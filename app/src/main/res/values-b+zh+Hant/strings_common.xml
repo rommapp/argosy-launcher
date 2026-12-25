@@ -511,8 +511,6 @@
     <string name="ui_netplay_join_people_message">這裡可能有人不是您的好友。他們將能看到您的 IP 位址。</string>
     <string name="ui_netplay_join_people_confirm">加入</string>
     <string name="ui_netplay_join_people_always">一律允許</string>
-    <string name="ui_netplay_hud_player3_header">P3</string>
-    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
@@ -1312,6 +1310,7 @@
     <string name="common_notice_removed_from_library">已從遊戲庫移除</string>
     <string name="common_notice_remove_failed">無法移除此遊戲</string>
     <string name="common_notice_game_data_refreshed">遊戲資料已重新整理</string>
+    <string name="common_notice_android_data_refreshed">遊戲資料已重新整理</string>
     <string name="common_notice_app_data_failed">無法取得應用程式資料</string>
     <string name="ui_launch_overlay_running_busy_title">%1$s正在執行</string>
     <string name="ui_launch_overlay_running_busy_message_game">%1$s仍在背景執行%2$s。</string>

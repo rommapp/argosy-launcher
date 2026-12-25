@@ -527,8 +527,6 @@
     <string name="ui_netplay_join_people_message">Talvez nem todos aqui sejam seus amigos. Eles poderão ver seu endereço IP.</string>
     <string name="ui_netplay_join_people_confirm">Entrar</string>
     <string name="ui_netplay_join_people_always">Sempre permitir</string>
-    <string name="ui_netplay_hud_player3_header">P3</string>
-    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <string name="ui_platform_filter_sort_default">Padrão</string>
     <string name="ui_platform_filter_sort_name_asc">Nome (A-Z)</string>
@@ -1368,6 +1366,7 @@
     <string name="common_notice_removed_from_library">Removido da biblioteca</string>
     <string name="common_notice_remove_failed">Não foi possível remover este jogo</string>
     <string name="common_notice_game_data_refreshed">Dados do jogo atualizados</string>
+    <string name="common_notice_android_data_refreshed">Dados do jogo atualizados</string>
     <string name="common_notice_app_data_failed">Não foi possível buscar dados do app</string>
     <string name="ui_quick_settings_stats_fan">Ventilador</string>
     <string name="ui_quick_settings_stats_battery">Bateria</string>

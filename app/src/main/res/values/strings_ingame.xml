@@ -1094,9 +1094,11 @@
     <string name="ingame_settings_controller_type_default_fallback">Default</string>
 
     <!-- Compact per-player section headers in the netplay border HUD (libretro/ui/NetplayOverlays.kt),
-         sitting beside the already-localized Host/Observers tags. -->
+         sitting beside the already-localized Host/Observers tags. Short for "Player 1" to "Player 4". -->
     <string name="ingame_netplay_hud_player1_header">P1</string>
     <string name="ingame_netplay_hud_player2_header">P2</string>
+    <string name="ingame_netplay_hud_player3_header">P3</string>
+    <string name="ingame_netplay_hud_player4_header">P4</string>
 
     <!-- Touch layout editor (libretro/touch/TouchLayoutEditor.kt): drag-handle caption on the
          D-pad placement widget. -->

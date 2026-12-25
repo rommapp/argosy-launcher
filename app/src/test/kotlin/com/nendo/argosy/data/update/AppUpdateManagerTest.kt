@@ -5,6 +5,10 @@ import com.nendo.argosy.data.model.AppUpdateDownload
 import com.nendo.argosy.data.model.AppUpdateRelease
 import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.data.remote.github.UpdateRepository
+import com.nendo.argosy.data.remote.github.UpdateState
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -23,6 +27,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +47,7 @@ class AppUpdateManagerTest {
     private val bytes = ByteArray(64 * 1024) { it.toByte() }
 
     private lateinit var filesDir: File
+    private lateinit var context: Context
     private lateinit var manager: AppUpdateManager
     private lateinit var release: AppUpdateRelease
 
@@ -50,7 +56,7 @@ class AppUpdateManagerTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         server.start()
         filesDir = folder.newFolder("files")
-        val context: Context = mockk(relaxed = true) {
+        context = mockk(relaxed = true) {
             every { filesDir } returns this@AppUpdateManagerTest.filesDir
             every { cacheDir } returns folder.newFolder("cache")
             every { applicationContext } returns this
@@ -83,6 +89,28 @@ class AppUpdateManagerTest {
 
     private fun awaitDownload(predicate: (AppUpdateDownload) -> Boolean) = runBlocking {
         withTimeout(TIMEOUT_MS) { manager.download.first(predicate) }
+    }
+
+    private fun automaticCheck(isSwitchOn: Boolean, updates: UpdateRepository): UpdateState? {
+        val prefs: AppPreferencesRepository = mockk {
+            every { preferences } returns flowOf(
+                AppPreferences(autoUpdateCheckEnabled = isSwitchOn, debugUpdateChecksEnabled = true)
+            )
+        }
+        return runBlocking { AppUpdateManager(context, updates, prefs, installer).autoCheck() }
+    }
+
+    @Test
+    fun `an automatic check asks for updates only while its switch is on`() {
+        val updates: UpdateRepository = mockk(relaxed = true) {
+            coEvery { checkForUpdates(any(), any()) } returns UpdateState.UpToDate
+        }
+
+        assertNull(automaticCheck(isSwitchOn = false, updates))
+        coVerify(exactly = 0) { updates.checkForUpdates(any(), any()) }
+
+        assertEquals(UpdateState.UpToDate, automaticCheck(isSwitchOn = true, updates))
+        coVerify(exactly = 1) { updates.checkForUpdates(any(), any()) }
     }
 
     @Test

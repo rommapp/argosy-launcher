@@ -100,7 +100,7 @@
     <string name="save_channels_timeline_footer_channel">Канал</string>
     <string name="save_channels_timeline_notice_history_failed">Не удалось загрузить старые сохранения</string>
 
-    <string name="save_channels_notice_forked">Ответвлено</string>
+    <string name="save_channels_notice_forked">Канал создан</string>
     <string name="save_channels_notice_copied">Скопировано</string>
     <string name="save_channels_notice_made_snapshot">Снимок создан</string>
     <string name="save_channels_notice_created">Канал создан</string>
@@ -108,7 +108,7 @@
     <string name="save_channels_notice_shared">Доступ открыт</string>
     <string name="save_channels_notice_unshared">Доступ закрыт</string>
     <string name="save_channels_notice_deleted">Удалено</string>
-    <string name="save_channels_notice_used_on_device">Активирован канал %1$s</string>
+    <string name="save_channels_notice_used_on_device">Теперь используется канал %1$s</string>
     <string name="save_channels_notice_stale">Изменено на другом устройстве, обновлено</string>
     <string name="save_channels_notice_failed_offline">Сервер недоступен</string>
     <string name="save_channels_notice_failed_refused">Сервер отклонил изменение</string>

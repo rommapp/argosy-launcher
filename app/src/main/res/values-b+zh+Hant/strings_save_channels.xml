@@ -94,7 +94,7 @@
     <string name="save_channels_timeline_footer_channel">存檔槽</string>
     <string name="save_channels_timeline_notice_history_failed">無法載入較舊的存檔</string>
 
-    <string name="save_channels_notice_forked">已建立分支</string>
+    <string name="save_channels_notice_forked">已建立存檔槽</string>
     <string name="save_channels_notice_copied">已複製</string>
     <string name="save_channels_notice_made_snapshot">已建立快照</string>
     <string name="save_channels_notice_created">已建立存檔槽</string>
@@ -102,7 +102,7 @@
     <string name="save_channels_notice_shared">已分享</string>
     <string name="save_channels_notice_unshared">已取消分享</string>
     <string name="save_channels_notice_deleted">已刪除</string>
-    <string name="save_channels_notice_used_on_device">已啟用「%1$s」</string>
+    <string name="save_channels_notice_used_on_device">現在使用「%1$s」</string>
     <string name="save_channels_notice_stale">已在其他裝置變更，已重新整理</string>
     <string name="save_channels_notice_failed_offline">無法連線至伺服器</string>
     <string name="save_channels_notice_failed_refused">伺服器拒絕了此變更</string>

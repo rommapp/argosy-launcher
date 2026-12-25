@@ -98,7 +98,7 @@
     <string name="save_channels_timeline_footer_channel">Canal</string>
     <string name="save_channels_timeline_notice_history_failed">Não foi possível carregar saves antigos</string>
 
-    <string name="save_channels_notice_forked">Bifurcado</string>
+    <string name="save_channels_notice_forked">Canal criado</string>
     <string name="save_channels_notice_copied">Copiado</string>
     <string name="save_channels_notice_made_snapshot">Snapshot criado</string>
     <string name="save_channels_notice_created">Canal criado</string>
@@ -106,7 +106,7 @@
     <string name="save_channels_notice_shared">Compartilhado</string>
     <string name="save_channels_notice_unshared">Descompartilhado</string>
     <string name="save_channels_notice_deleted">Excluído</string>
-    <string name="save_channels_notice_used_on_device">Ativado %1$s</string>
+    <string name="save_channels_notice_used_on_device">Agora usando %1$s</string>
     <string name="save_channels_notice_stale">Alterado em outro lugar, atualizado</string>
     <string name="save_channels_notice_failed_offline">Servidor inacessível</string>
     <string name="save_channels_notice_failed_refused">O servidor recusou a alteração</string>

@@ -98,7 +98,7 @@
     <string name="save_channels_timeline_footer_channel">Canal</string>
     <string name="save_channels_timeline_notice_history_failed">No se pudieron cargar las partidas guardadas anteriores</string>
 
-    <string name="save_channels_notice_forked">Bifurcada</string>
+    <string name="save_channels_notice_forked">Canal creado</string>
     <string name="save_channels_notice_copied">Copiada</string>
     <string name="save_channels_notice_made_snapshot">Instantánea creada</string>
     <string name="save_channels_notice_created">Canal creado</string>
@@ -106,7 +106,7 @@
     <string name="save_channels_notice_shared">Compartido</string>
     <string name="save_channels_notice_unshared">Ya no se comparte</string>
     <string name="save_channels_notice_deleted">Eliminado</string>
-    <string name="save_channels_notice_used_on_device">%1$s activado</string>
+    <string name="save_channels_notice_used_on_device">Ahora se usa %1$s</string>
     <string name="save_channels_notice_stale">Cambiado en otro lugar, actualizado</string>
     <string name="save_channels_notice_failed_offline">Servidor inaccesible</string>
     <string name="save_channels_notice_failed_refused">El servidor rechazó el cambio</string>

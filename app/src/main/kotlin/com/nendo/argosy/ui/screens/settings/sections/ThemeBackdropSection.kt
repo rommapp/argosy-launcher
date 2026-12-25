@@ -20,7 +20,6 @@ import com.nendo.argosy.data.preferences.BackdropMotion
 import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.BackdropVertexIcon
 import com.nendo.argosy.ui.components.ActionPreference
-import com.nendo.argosy.ui.components.DIRECTION_STEP_FINE_DEGREES
 import com.nendo.argosy.ui.components.DirectionRingModal
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
@@ -177,10 +176,7 @@ private fun driftAngleRow() = SettingsRow.Custom(
         vm.requestEnumPicker(DRIFT_ANGLE_KEY)
         InputResult.handled(SoundType.OPEN_MODAL)
     },
-    onAdjust = { vm, _, direction ->
-        vm.displayDelegate.adjustBackdropDriftAngle(vm.viewModelScope, direction * DIRECTION_STEP_FINE_DEGREES)
-        InputResult.HANDLED
-    },
+    onAdjust = { _, _, _ -> InputResult.UNHANDLED },
     content = { uiState, viewModel, isFocused, _ ->
         DriftAnglePreference(
             title = stringResource(R.string.settings_backdrop_direction_title),

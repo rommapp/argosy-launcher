@@ -543,6 +543,8 @@
 
     <string name="ingame_netplay_hud_player1_header">P1</string>
     <string name="ingame_netplay_hud_player2_header">P2</string>
+    <string name="ingame_netplay_hud_player3_header">P3</string>
+    <string name="ingame_netplay_hud_player4_header">P4</string>
 
     <string name="ingame_touch_editor_dpad_widget_label">D-PAD</string>
     <string name="ingame_touch_editor_left_stick_widget_label">L</string>

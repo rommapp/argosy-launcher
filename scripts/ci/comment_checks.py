@@ -167,7 +167,7 @@ def kdoc_findings(lines, touched=None):
             ))
             continue
 
-        if len(content_lines) > 5:
+        if len(content_lines) > 4:
             out.append(finding("kdoc-too-long", prose[:110], start))
             continue
 

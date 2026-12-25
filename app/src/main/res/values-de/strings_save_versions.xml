@@ -23,7 +23,7 @@
         <item quantity="other">%1$d Spielstände</item>
     </plurals>
     <string name="save_versions_past_saves_active_save">Aktiver Spielstand</string>
-    <string name="save_versions_past_saves_forked_from">Abgezweigt von %1$s</string>
+    <string name="save_versions_past_saves_forked_from">Ausgehend von %1$s</string>
 
     <string name="save_versions_panel_latest">Neuester, %1$s</string>
     <string name="save_versions_panel_latest_active">Neuester, %1$s · aktiver Spielstand</string>
@@ -33,7 +33,7 @@
         <item quantity="other">Dieser Spielstand, %1$d Spielstände hinter dem neuesten</item>
     </plurals>
     <string name="save_versions_panel_continues_from">Setzt fort: %1$s</string>
-    <string name="save_versions_panel_forked_from">Abgezweigt von %1$s, %2$s</string>
+    <string name="save_versions_panel_forked_from">Ausgehend von %1$s, %2$s</string>
     <plurals name="save_versions_panel_states">
         <item quantity="one">Mit %1$d Savestate</item>
         <item quantity="other">Mit %1$d Savestates</item>

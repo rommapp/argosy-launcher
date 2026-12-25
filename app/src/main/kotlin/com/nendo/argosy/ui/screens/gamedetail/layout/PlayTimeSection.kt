@@ -106,7 +106,11 @@ internal fun PlayTimeSection(
                     maxLines = 1
                 )
                 Text(
-                    text = pluralStringResource(R.plurals.gamedetail_play_days, history.days.size, history.days.size),
+                    text = pluralStringResource(
+                        R.plurals.gamedetail_play_time_section_days,
+                        history.days.size,
+                        history.days.size
+                    ),
                     style = type.fact,
                     color = theme.textSecondary,
                     maxLines = 1
@@ -305,7 +309,7 @@ private fun HoursView(history: GamePlayHistory, shownCell: Int, isSelecting: Boo
     ChartWithPanel(
         minChartWidth = Tokens.playFigureWidthNarrowDp.dp,
         label = stringResource(
-            R.string.gamedetail_play_moment,
+            R.string.gamedetail_play_time_section_weekday_hour,
             DayOfWeek.entries[weekday].getDisplayName(TextStyle.FULL, locale),
             playHourLabel(context, hour)
         ),

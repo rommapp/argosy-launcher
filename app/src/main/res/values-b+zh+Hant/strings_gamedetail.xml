@@ -581,6 +581,10 @@
     <string name="gamedetail_play_bars_month">按月</string>
     <string name="gamedetail_play_bars_year">按年</string>
     <string name="gamedetail_play_moment">%1$s %2$s</string>
+    <plurals name="gamedetail_play_time_section_days">
+        <item quantity="other">玩了 %1$d 天</item>
+    </plurals>
+    <string name="gamedetail_play_time_section_weekday_hour">%1$s %2$s</string>
     <string name="gamedetail_play_tab_calendar">行事曆</string>
     <string name="gamedetail_play_tab_hours">時段</string>
     <plurals name="gamedetail_play_day_more">

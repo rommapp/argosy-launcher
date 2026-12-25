@@ -28,16 +28,17 @@ fun MediaFilterDrawer(filter: MediaFilterDelegate) {
     val state by filter.state.collectAsState()
     val panel = state.panel
     val context = LocalContext.current
-    val categories = remember(panel.filters, panel.genres, context) {
-        panel.categories.map { category ->
+    val categories = remember(panel.genres) { panel.categories }
+    val categoryRows = remember(categories, panel.filters, context) {
+        categories.map { category ->
             FilterDrawerCategory(
                 label = context.getString(category.labelRes),
                 value = mediaFilterValue(context, panel.filters, category)
             )
         }
     }
-    val summary = remember(panel.filters, panel.genres, context) {
-        panel.categories.filter(panel.filters::isActive)
+    val summary = remember(categories, panel.filters, context) {
+        categories.filter(panel.filters::isActive)
             .joinToString(SUMMARY_SEPARATOR) { mediaFilterValue(context, panel.filters, it) }
             .takeIf { it.isNotEmpty() }
     }
@@ -45,8 +46,8 @@ fun MediaFilterDrawer(filter: MediaFilterDelegate) {
         visible = state.isOpen,
         ui = FilterDrawerUi(
             summary = summary,
-            categories = categories,
-            currentIndex = panel.categories.indexOf(panel.category),
+            categories = categoryRows,
+            currentIndex = categories.indexOf(panel.category),
             inOptions = panel.inOptions,
             showsClearAll = panel.showsClearAll,
             isClearAllFocused = panel.isClearAllFocused,
@@ -54,7 +55,7 @@ fun MediaFilterDrawer(filter: MediaFilterDelegate) {
         ),
         actions = FilterDrawerActions(
             onDismiss = filter::close,
-            onCategorySelect = { index -> panel.categories.getOrNull(index)?.let(filter::selectCategory) },
+            onCategorySelect = { index -> categories.getOrNull(index)?.let(filter::selectCategory) },
             onReset = filter::resetCategory,
             onClearAll = filter::clearAll
         )

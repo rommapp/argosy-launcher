@@ -138,7 +138,13 @@ class GameActionsDelegateTest {
         coEvery { romM.refreshGameData(GAME_ID) } returns RomMResult.Success(Unit)
 
         assertTrue(delegate.refreshData(GAME_ID))
-        assertEquals(List(2) { success(R.string.common_notice_game_data_refreshed) }, notices)
+        assertEquals(
+            listOf(
+                success(R.string.common_notice_android_data_refreshed),
+                success(R.string.common_notice_game_data_refreshed)
+            ),
+            notices
+        )
     }
 
     @Test

@@ -6,7 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.AmbientLedColorMode
+import com.nendo.argosy.hardware.LedBrightnessSteps
 import com.nendo.argosy.ui.components.HueSliderPreference
 import com.nendo.argosy.ui.components.TrackSliderPreference
 import com.nendo.argosy.ui.input.InputResult
@@ -153,9 +155,14 @@ private fun brightnessRow() = SettingsRow.Custom(
     labelRes = R.string.settings_led_brightness_title,
     visibleWhen = { it.display.ambientLedEnabled },
     onConfirm = { _, _ -> InputResult.HANDLED },
-    onAdjust = { vm, _, direction ->
-        vm.displayDelegate.stepAmbientLedBrightness(vm.viewModelScope, direction)
-        InputResult.HANDLED
+    onAdjust = { vm, state, direction ->
+        val level = state.display.ambientLedBrightness
+        if (LedBrightnessSteps.step(level, direction) == level) {
+            InputResult.handled(SoundType.BOUNDARY)
+        } else {
+            vm.displayDelegate.stepAmbientLedBrightness(vm.viewModelScope, direction)
+            InputResult.HANDLED
+        }
     },
     content = { uiState, viewModel, isFocused, _ ->
         TrackSliderPreference(
@@ -175,12 +182,17 @@ private fun customColorHueRow() = SettingsRow.Custom(
     labelRes = R.string.settings_led_custom_color_hue_title,
     visibleWhen = { it.display.ambientLedEnabled && it.display.ambientLedCustomColor },
     onConfirm = { _, _ -> InputResult.HANDLED },
-    onAdjust = { vm, _, direction ->
-        vm.displayDelegate.adjustAmbientLedCustomColorHue(
-            vm.viewModelScope,
-            (direction * SettingsInputHandler.HUE_STEP).toInt()
-        )
-        InputResult.HANDLED
+    onAdjust = { vm, state, direction ->
+        val end = if (direction < 0) DisplaySettingsDelegate.LED_HUE_MIN else DisplaySettingsDelegate.LED_HUE_MAX
+        if (state.display.ambientLedCustomColorHue == end) {
+            InputResult.handled(SoundType.BOUNDARY)
+        } else {
+            vm.displayDelegate.adjustAmbientLedCustomColorHue(
+                vm.viewModelScope,
+                (direction * SettingsInputHandler.HUE_STEP).toInt()
+            )
+            InputResult.HANDLED
+        }
     },
     content = { uiState, viewModel, isFocused, _ ->
         HueSliderPreference(

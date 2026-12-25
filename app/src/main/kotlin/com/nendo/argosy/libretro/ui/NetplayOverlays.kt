@@ -579,8 +579,8 @@ fun NetplayBorderHud(
 internal val PLAYER_HEADERS = listOf(
     R.string.ingame_netplay_hud_player1_header,
     R.string.ingame_netplay_hud_player2_header,
-    R.string.ui_netplay_hud_player3_header,
-    R.string.ui_netplay_hud_player4_header
+    R.string.ingame_netplay_hud_player3_header,
+    R.string.ingame_netplay_hud_player4_header
 )
 
 @Composable

@@ -175,7 +175,13 @@ object AccountScopedPreferenceKeys {
 
     val PER_ACCOUNT: Set<String> =
         RETROACHIEVEMENTS + SYNC_WATERMARKS_AND_FILTERS + REGION_PRIORITY + PLAY_CHOICES + DOWNLOAD_CATEGORIES + BIOS +
-            SOCIAL + QUAYPASS + INTERFACE + RECAPS + NOTIFICATIONS
+            SOCIAL + QUAYPASS + (SOCIAL + QUAYPASS).map(::socialTestServerName) + INTERFACE + RECAPS + NOTIFICATIONS
+
+    /**
+     * The name a social or QuayPass key is stored under in a build that talks to a test social server.
+     */
+    fun socialTestServerName(name: String): String =
+        if (name.startsWith("social_")) name.replaceFirst("social_", "social_test_") else "test_$name"
 
     fun isPerAccount(key: Preferences.Key<*>): Boolean = key.name in PER_ACCOUNT
 }

@@ -385,11 +385,10 @@ class DualScreenManager(
     }
 
     /**
-     * Sets the live arrangement from the stored layout of the attached screen set, the only source
-     * of the swapped flag outside an explicit swap or Control Screen choice. Built-in screens off
-     * beside an external display always resolve unswapped, session or not. Any other arrangement
-     * waits while a session is active; every session end calls this again. A two-panel device
-     * missing one of its own panels keeps the arrangement it has.
+     * Sets the live arrangement from the stored layout of the attached screen set. Built-in screens
+     * off beside an external display always resolve unswapped, session or not. Any other
+     * arrangement waits while a session is active, and session end calls this again. A two-panel
+     * device missing one of its own panels keeps the arrangement it has.
      */
     fun rederiveRolesFromLayout() {
         if (displayAffinityHelper.isDesktopMode) return

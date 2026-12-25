@@ -45,7 +45,7 @@
     <!-- Tag in that list on the save in play on this device. -->
     <string name="save_versions_past_saves_active_save">Active save</string>
     <!-- Last row of that list: the save this channel was started from. %1$s is the other channel\'s name. -->
-    <string name="save_versions_past_saves_forked_from">Forked from %1$s</string>
+    <string name="save_versions_past_saves_forked_from">Started from %1$s</string>
 
     <!-- Small timeline beside a save: the channel\'s latest save. %1$s is when it was saved. -->
     <string name="save_versions_panel_latest">Latest, %1$s</string>
@@ -61,7 +61,7 @@
     <!-- Small timeline: the save before the one shown. %1$s is when it was saved. -->
     <string name="save_versions_panel_continues_from">Continues from %1$s</string>
     <!-- Small timeline: the save in another channel this channel was started from. %1$s is that channel, %2$s when it was saved. -->
-    <string name="save_versions_panel_forked_from">Forked from %1$s, %2$s</string>
+    <string name="save_versions_panel_forked_from">Started from %1$s, %2$s</string>
     <!-- Over the pictures of the save states kept with a save. "States" means save states. -->
     <plurals name="save_versions_panel_states">
         <item quantity="one">Comes with %1$d state</item>

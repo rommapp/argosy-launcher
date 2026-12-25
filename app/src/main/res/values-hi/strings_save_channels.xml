@@ -96,7 +96,7 @@
     <string name="save_channels_timeline_footer_channel">चैनल</string>
     <string name="save_channels_timeline_notice_history_failed">पुरानी सेव लोड नहीं हो सकीं</string>
 
-    <string name="save_channels_notice_forked">फ़ोर्क किया गया</string>
+    <string name="save_channels_notice_forked">चैनल बनाया गया</string>
     <string name="save_channels_notice_copied">कॉपी किया गया</string>
     <string name="save_channels_notice_made_snapshot">स्नैपशॉट बनाया गया</string>
     <string name="save_channels_notice_created">चैनल बनाया गया</string>
@@ -104,7 +104,7 @@
     <string name="save_channels_notice_shared">शेयर किया गया</string>
     <string name="save_channels_notice_unshared">शेयर बंद किया गया</string>
     <string name="save_channels_notice_deleted">हटाया गया</string>
-    <string name="save_channels_notice_used_on_device">%1$s सक्रिय किया गया</string>
+    <string name="save_channels_notice_used_on_device">अब %1$s इस्तेमाल हो रहा है</string>
     <string name="save_channels_notice_stale">कहीं और बदला गया, रीफ़्रेश किया गया</string>
     <string name="save_channels_notice_failed_offline">सर्वर से संपर्क नहीं हो सका</string>
     <string name="save_channels_notice_failed_refused">सर्वर ने बदलाव अस्वीकार किया</string>

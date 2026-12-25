@@ -7,7 +7,7 @@
 
 **A game launcher for Android handhelds and TVs, made for controllers and built around [RomM](https://github.com/rommapp/romm).**
 
-Browse your RomM library, download games when you want them, and carry on with the same save on another device. Play in the built-in emulator or in the emulator apps you already have.
+Browse your RomM library, download what you want to play, and pick up where you left off on another device. Play in the built-in emulator or in the emulator apps you already have.
 
 **[Read the Wiki](https://github.com/rommapp/argosy-launcher/wiki)** for setup guides, emulator help and troubleshooting.
 
@@ -23,7 +23,7 @@ Argosy syncs your games from your own RomM server, with covers, descriptions and
 
 ### Game pages
 
-Each game has its play time, achievements, screenshots, manuals and reviews on one page. A calendar shows when you played, next to how long your friends did.
+Everything about a game is on one page: play time, achievements, screenshots, manuals and reviews. You can see which days you played, and how your time compares with your friends'.
 
 | Overview | Play Time |
 |---|---|
@@ -31,13 +31,15 @@ Each game has its play time, achievements, screenshots, manuals and reviews on o
 
 ### Save sync
 
-Saves and states go to your RomM server when you stop playing, and the newest one is there when you start on another device. The Save Manager lists your saves for each game, so you can go back to an older one. How well this works depends on the emulator. See [Save Sync](https://github.com/rommapp/argosy-launcher/wiki/Save-Sync).
+When you stop playing, your save goes to your RomM server. Start the game on another device and it's already there. The Save Manager lists your saves for each game, so you can go back to an older one. How well this works depends on the emulator. See [Save Sync](https://github.com/rommapp/argosy-launcher/wiki/Save-Sync).
 
 ![Save Manager for Super Mario World](https://raw.githubusercontent.com/wiki/rommapp/argosy-launcher/images/saves.jpg)
 
 ### Built-in emulator
 
-Many systems play without installing anything else. Argosy downloads the emulator core a game needs the first time you start it. It has save states, rewind, cheats, shaders, a speedrun timer and RetroAchievements. More than 70 other emulator apps work too, RetroArch, Dolphin, DuckStation and Eden among them.
+You can play most retro systems without installing another emulator. The first time you start a game, Argosy downloads what it needs. It has save states, rewind, cheats, shaders, a speedrun timer and RetroAchievements.
+
+Prefer your own emulators? Argosy works with more than 70, including RetroArch, Dolphin, DuckStation and Eden.
 
 ![In-game menu over Super Mario World](https://raw.githubusercontent.com/wiki/rommapp/argosy-launcher/images/ingame.jpg)
 
@@ -49,11 +51,11 @@ Open a room from a game in the built-in emulator and let friends join. Up to 4 p
 
 ### Make it yours
 
-Pick a home screen layout, or arrange your own grid. Change colors, fonts, icons, box art and what each button does.
+Pick a home screen layout or build your own. You can change the colors, fonts, icons and box art, and decide what each button does.
 
 ![Theme settings](https://raw.githubusercontent.com/wiki/rommapp/argosy-launcher/images/settings.jpg)
 
-### Also in there
+### And more
 
 - Two-screen handhelds show game details on the second screen, and a dashboard while you play
 - Films and shows from [Jellyfin](https://github.com/rommapp/argosy-launcher/wiki/Media), next to your games

@@ -1,0 +1,116 @@
+package com.nendo.argosy.data.social
+
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.nendo.argosy.data.emulator.ActiveSession
+import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.media.ActiveMediaPlayback
+import com.nendo.argosy.data.media.MediaPlaybackTracker
+import com.nendo.argosy.data.netplay.external.ExternalNetplay
+import com.nendo.argosy.data.netplay.external.ExternalNetplayDetector
+import com.nendo.argosy.data.preferences.JellyfinPreferences
+import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
+import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.libretro.slot.GameSlots
+import io.mockk.coEvery
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import java.time.Instant
+
+class PresenceManagerTest {
+
+    private val social = mockk<SocialRepository>(relaxed = true)
+
+    @Before
+    fun setUp() {
+        mockkObject(ProcessLifecycleOwner.Companion, GameSlots)
+        every { ProcessLifecycleOwner.get() } returns mockk<LifecycleOwner>(relaxed = true)
+        every { GameSlots.isSlotProcess } returns false
+    }
+
+    @After
+    fun tearDown() {
+        unmockkObject(ProcessLifecycleOwner.Companion, GameSlots)
+    }
+
+    private fun play(isPrivate: Boolean, hostsVisibleRoom: Boolean) {
+        every { social.hiddenGameIds } returns MutableStateFlow(if (isPrivate) setOf(IGDB_ID) else emptySet())
+        every { social.hostsVisibleRoom } returns MutableStateFlow(hostsVisibleRoom)
+        every { social.serviceConnectionState } returns
+            MutableStateFlow<ArgosSocialService.ConnectionState>(ArgosSocialService.ConnectionState.Connected)
+        every { social.sendPresence(any(), any(), any(), any(), any()) } returns true
+        val session = ActiveSession(gameId = GAME_ID, startTime = Instant.EPOCH, emulatorPackage = "emulator")
+        val game = mockk<GameEntity> {
+            every { igdbId } returns IGDB_ID.toLong()
+            every { title } returns TITLE
+        }
+        PresenceManager(
+            playerPresence = mockk(relaxed = true) { every { present } returns MutableStateFlow(true) },
+            socialRepository = social,
+            playSessionTracker = mockk<PlaySessionTracker> {
+                every { activeSession } returns MutableStateFlow<ActiveSession?>(session)
+            },
+            mediaPlaybackTracker = mockk<MediaPlaybackTracker> {
+                every { activePlayback } returns MutableStateFlow<ActiveMediaPlayback?>(null)
+            },
+            syncPreferencesRepository = mockk<SyncPreferencesRepository> {
+                every { preferences } returns
+                    MutableStateFlow(SyncPreferences(socialSessionToken = "token", socialUserId = "me"))
+            },
+            jellyfinPreferencesRepository = mockk<JellyfinPreferencesRepository> {
+                every { preferences } returns MutableStateFlow(JellyfinPreferences())
+            },
+            gameDao = mockk<GameDao> { coEvery { getById(GAME_ID) } returns game },
+            mediaItemDao = mockk(),
+            externalNetplayDetector = mockk<ExternalNetplayDetector> {
+                every { current } returns MutableStateFlow<ExternalNetplay?>(null)
+            }
+        )
+    }
+
+    private fun verifyGameShown() {
+        verify(timeout = TIMEOUT_MS) { social.sendPresence(PresenceStatus.IN_GAME, IGDB_ID, TITLE, null, null) }
+    }
+
+    @Test
+    fun `friends see a normal game by name`() {
+        play(isPrivate = false, hostsVisibleRoom = false)
+        verifyGameShown()
+    }
+
+    @Test
+    fun `friends see only that somebody playing a Private game is online`() {
+        play(isPrivate = true, hostsVisibleRoom = false)
+        verify(timeout = TIMEOUT_MS) { social.sendPresence(PresenceStatus.ONLINE, null, null, null, null) }
+        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a Private game is shown while its room is open to friends`() {
+        play(isPrivate = true, hostsVisibleRoom = true)
+        verifyGameShown()
+    }
+
+    @Test
+    fun `a normal game with a room open to friends is shown`() {
+        play(isPrivate = false, hostsVisibleRoom = true)
+        verifyGameShown()
+    }
+
+    private companion object {
+        const val GAME_ID = 7L
+        const val IGDB_ID = 1070
+        const val TITLE = "Super Mario World"
+        const val TIMEOUT_MS = 5_000L
+    }
+}

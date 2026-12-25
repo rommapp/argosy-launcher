@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.GripReserveMode
@@ -63,6 +64,8 @@ fun GripSettingsModal(
     var focusedIndex by remember { mutableIntStateOf(0) }
     var showControllers by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    val modeLabels = remember(context) { GripReserveMode.entries.map { context.getString(it.modalLabelRes) } }
     val rows = rowsFor(mode)
     val gamepadInputHandler = LocalGamepadInputHandler.current
     val currentRows = rememberUpdatedState(rows)
@@ -152,7 +155,7 @@ fun GripSettingsModal(
                         },
                         isFocused = rowFocused,
                         onClick = { onCycleMode(1) },
-                        options = GripReserveMode.entries.map { stringResource(it.modalLabelRes) },
+                        options = modeLabels,
                         onSelect = { onCycleMode(it - mode.ordinal) },
                         selectedIndex = mode.ordinal
                     )

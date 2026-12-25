@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.model.AppUpdateRelease
 import com.nendo.argosy.data.model.RootScript
@@ -13,6 +14,8 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.UpdateCheckState
 import com.nendo.argosy.ui.screens.settings.delegates.AboutToolsDelegate
+import com.nendo.argosy.ui.screens.settings.routeAutoCheckForUpdates
+import com.nendo.argosy.ui.screens.settings.routeCheckForUpdates
 import com.nendo.argosy.ui.screens.settings.routeExportSettings
 import com.nendo.argosy.ui.screens.settings.routeMoveUpdateActionFocus
 import com.nendo.argosy.ui.screens.settings.routeNavigateToSection
@@ -27,11 +30,14 @@ import com.nendo.argosy.ui.screens.settings.routeToggleFileLogging
 import com.nendo.argosy.ui.screens.settings.routeUpdateAction
 import com.nendo.argosy.util.LogLevel
 import com.nendo.argosy.util.SystemAppStatus
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -127,6 +133,35 @@ class AboutSectionListTest {
             row("checkUpdates", busy).confirms(InputResult.handled(SoundType.BOUNDARY)) {
                 verify(exactly = 0) { routeUpdateAction(any(), any()) }
             }
+        }
+    }
+
+    @Test
+    fun `opening About checks for updates only while automatic checks are on`() {
+        withStaticMock(ABOUT_ROUTER_KT) {
+            every { routeCheckForUpdates(any()) } returns Unit
+            listOf(true to 1, false to 0).forEach { (allowed, checks) ->
+                val vm = row("licenses").vm
+                every { vm.viewModelScope } returns CoroutineScope(Dispatchers.Unconfined)
+                coEvery { vm.appUpdateManager.allowsAutoCheck() } returns allowed
+
+                routeAutoCheckForUpdates(vm)
+
+                verify(exactly = checks) { routeCheckForUpdates(vm) }
+            }
+        }
+    }
+
+    @Test
+    fun `the update button checks even while automatic checks are off`() {
+        withStaticMock(ABOUT_ROUTER_KT) {
+            every { routeCheckForUpdates(any()) } returns Unit
+            val vm = row("licenses", SettingsUiState(autoUpdateCheckEnabled = false)).vm
+            coEvery { vm.appUpdateManager.allowsAutoCheck() } returns false
+
+            routeUpdateAction(vm, AboutUpdateAction.PRIMARY)
+
+            verify(exactly = 1) { routeCheckForUpdates(vm) }
         }
     }
 

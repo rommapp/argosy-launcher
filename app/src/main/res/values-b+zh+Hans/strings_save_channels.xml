@@ -75,7 +75,14 @@
     <string name="save_channels_hardcore_confirm_body">硬核存档会保留在历史记录中。</string>
     <string name="save_channels_hardcore_confirm_action">替换</string>
     <string name="save_channels_delete_confirm_title">要删除%1$s吗？</string>
-    <string name="save_channels_delete_confirm_body">最新存档、%1$d 个已固定存档和 %2$d 个旧版存档将转为备份，其余存档将被删除。</string>
+    <string name="save_channels_delete_confirm_latest">最新的存档会移到“备份”。</string>
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="other">%1$d 个已固定的存档也会移过去。</item>
+    </plurals>
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="other">%1$d 个来自旧版应用的存档也会移过去。</item>
+    </plurals>
+    <string name="save_channels_delete_confirm_rest">其余存档都会被删除。</string>
     <string name="save_channels_delete_confirm_hold">删除</string>
 
     <string name="save_channels_timeline_header_device">本设备：%1$s</string>

@@ -5,7 +5,6 @@ import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.StateNameKey
 import com.nendo.argosy.data.emulator.StatePathRegistry
 import com.nendo.argosy.data.emulator.StateSerialResolver
-import com.nendo.argosy.data.emulator.VariantResolver
 import com.nendo.argosy.data.emulator.packageForEmulator
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameVersionRow
@@ -14,6 +13,7 @@ import com.nendo.argosy.data.local.dao.StateOwnershipDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.StateCacheEntity
 import com.nendo.argosy.data.local.entity.StateOwnershipEntity
+import com.nendo.argosy.data.repository.ActiveVersionRepository
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +40,7 @@ class AccountSwitchStateService @Inject constructor(
     private val emulatorResolver: EmulatorResolver,
     private val stateSerialResolver: StateSerialResolver,
     private val versionFiles: VersionFileResolver,
-    private val variantResolver: VariantResolver
+    private val activeVersions: ActiveVersionRepository
 ) {
     enum class TeardownResult { RECLAIMED, ABORTED, NOTHING_TO_DO }
 
@@ -329,17 +329,11 @@ class AccountSwitchStateService @Inject constructor(
 
     private suspend fun activeFirst(rows: List<GameVersionRow>): List<SaveVersion> =
         rows.map { SaveVersionKeys.ofRecord(it.gameId, it.romFileId) }.groupBy { it.gameId }.flatMap { (gameId, versions) ->
-            val active = if (versions.size > 1) activeVersionOf(gameId) else null
+            val active = if (versions.size > 1) activeVersions.ofKnownGame(gameId) else null
             if (active == null) return@flatMap versions
             val (first, others) = versions.partition { versionFiles.areSame(it, active) }
             first + others
         }
-
-    private suspend fun activeVersionOf(gameId: Long): SaveVersion? {
-        val game = gameDao.getById(gameId) ?: return null
-        val file = variantResolver.resolveVariant(game) ?: return SaveVersionKeys.mainOf(gameId)
-        return SaveVersionKeys.ofRecord(gameId, SaveVersionKeys.ofFile(file))
-    }
 
     fun artifactFor(row: StateOwnershipEntity): StateSwitchArtifact? {
         val gameId = row.gameId ?: return null

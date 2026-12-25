@@ -38,6 +38,8 @@
     <string name="social_notconnected_body">請在設定中連結您的帳號，即可查看好友動態</string>
 
     <string name="social_error_prefix">錯誤：%1$s</string>
+    <string name="social_error_timed_out">Argosy 回應逾時，正在重試。</string>
+    <string name="social_error_unreachable">無法連線到 Argosy，請檢查網路。</string>
 
     <string name="social_emptyfeed_title">尚無活動</string>
     <string name="social_emptyfeed_body_community">追蹤遊戲社群即可在此查看貼文</string>

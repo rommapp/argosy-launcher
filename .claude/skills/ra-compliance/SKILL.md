@@ -385,6 +385,13 @@ grep -n "SyncType.ACHIEVEMENT" app/src/main/kotlin/com/nendo/argosy/data/sync/Sy
   or Azahar, so their manual solar-level options are legal in hardcore. The
   hotkeys produce the same levels as mGBA's manual `mgba_solar_sensor_level`.
   Revisit if rcheevos adds a sensor or solar rule.
+- **Analog trigger positions stay on in hardcore** (#729): built-in cores that ask for
+  `RETRO_DEVICE_INDEX_ANALOG_BUTTON` get how far L2 and R2 are pressed (`input.cpp`), with no
+  hardcore gate. It is the position the original pad reports, never a repeat, macro or slowdown.
+  Vendored `rc_libretro.c` only disallows core settings, and none of its lists names an analog or
+  trigger one (checked 2026-12-26). RA's FAQ (docs.retroachievements.org/general/faq.html, "What is
+  Hardcore mode?") bars loading states, cheats and speed changes other than fast-forward, and
+  says nothing about input. No separate page of rules for emulators was found.
 - **RA session carries the flag, not the heartbeat**:
   `RetroAchievementsSessionManager` starts the session with `requestedHardcore`
   and the verified ROM hash (`raRepository.startSession(raId, hardcore, verifiedHash)`).

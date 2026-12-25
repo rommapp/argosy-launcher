@@ -75,7 +75,20 @@
     <string name="save_channels_hardcore_confirm_body">Хардкорное сохранение останется в истории.</string>
     <string name="save_channels_hardcore_confirm_action">Заменить</string>
     <string name="save_channels_delete_confirm_title">Удалить %1$s?</string>
-    <string name="save_channels_delete_confirm_body">Последнее, закреплённые (%1$d) и устаревшие (%2$d) сохранения станут резервными копиями. Остальные будут удалены.</string>
+    <string name="save_channels_delete_confirm_latest">Последнее сохранение попадёт в резервные копии.</string>
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="one">Туда же попадёт %1$d закреплённое сохранение.</item>
+        <item quantity="few">Туда же попадут %1$d закреплённых сохранения.</item>
+        <item quantity="many">Туда же попадут %1$d закреплённых сохранений.</item>
+        <item quantity="other">Туда же попадут %1$d закреплённого сохранения.</item>
+    </plurals>
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="one">Туда же попадёт %1$d сохранение из старой версии приложения.</item>
+        <item quantity="few">Туда же попадут %1$d сохранения из старой версии приложения.</item>
+        <item quantity="many">Туда же попадут %1$d сохранений из старой версии приложения.</item>
+        <item quantity="other">Туда же попадут %1$d сохранения из старой версии приложения.</item>
+    </plurals>
+    <string name="save_channels_delete_confirm_rest">Всё остальное будет удалено.</string>
     <string name="save_channels_delete_confirm_hold">Удалить</string>
 
     <string name="save_channels_timeline_header_device">Это устройство: %1$s</string>

@@ -38,7 +38,9 @@ any handler or path change; it holds the per-platform rules. Sources: `docs/rule
   `ConflictResolution`, with no silent fall-through to `NO_OP`.
 - The Secure Saves OFF path leaves the ON path byte-identical, and `RefreshOutcome.Unreadable` stays
   distinct from `Absent`.
-- Variant launches still skip pre-launch and session-end sync.
+- Each version of a game syncs its own saves before launch and at session end (#740), never another
+  version's. A server without snapshot support only gets the main version's saves, and the other
+  versions' saves stay on the device.
 - State-shaped saves never route through the save pipeline, and saves never through the state
   pipeline. State sync never waits on a failing save.
 - A state restore or validate entry point resolves its core through

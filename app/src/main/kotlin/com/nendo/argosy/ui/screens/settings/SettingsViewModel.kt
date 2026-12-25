@@ -1979,8 +1979,6 @@ class SettingsViewModel @Inject constructor(
 
     fun setRomStoragePath(path: String) = storageDelegate.setRomStoragePath(viewModelScope, path)
 
-    fun checkForUpdates() = routeCheckForUpdates(this)
-
     fun runSetupAgain() {
         aboutTools.prepareSetupRerun()
         _navigationEvents.tryEmit(NavigationEvent(com.nendo.argosy.ui.navigation.Screen.FirstRun.route))
@@ -2426,7 +2424,8 @@ class SettingsViewModel @Inject constructor(
                 is SocialConnectionState.Failed -> {
                     _uiState.update { it.copy(social = it.social.copy(
                         authStatus = SocialAuthStatus.ERROR,
-                        errorMessage = state.reason
+                        errorMessage = state.reason,
+                        failure = state.failure
                     )) }
                 }
             }

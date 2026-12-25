@@ -220,7 +220,7 @@ private fun MediaLibraryPosters(
     }
     val edge = ComponentDefaults.MediaLibrary.edgeDp.dp
     val frame = ComponentDefaults.GamesView
-    val labels = uiState.sections.map { it.label }
+    val labels = remember(uiState.sections) { uiState.sections.map { it.label } }
     val jumpWidth = gamesViewJumpListWidth(labels)
     val start = if (uiState.showsJumpList) {
         maxOf(edge, frame.jumpListInsetStartDp.dp + jumpWidth + Dimens.spacingSm)

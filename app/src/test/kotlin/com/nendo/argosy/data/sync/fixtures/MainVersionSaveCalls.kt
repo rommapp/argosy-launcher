@@ -35,8 +35,6 @@ suspend fun ActiveSaveRepository.getActiveChannel(gameId: Long): String? = getAc
 
 suspend fun ActiveSaveRepository.getActiveTimestamp(gameId: Long): Long? = getActiveTimestamp(mainOf(gameId))
 
-suspend fun ActiveSaveRepository.isActiveSaveApplied(gameId: Long): Boolean = isActiveSaveApplied(mainOf(gameId))
-
 suspend fun ActiveSaveRepository.getPendingDeviceSyncSaveId(gameId: Long): Long? = getPendingDeviceSyncSaveId(mainOf(gameId))
 
 suspend fun ActiveSaveRepository.setPendingDeviceSyncSaveId(gameId: Long, saveId: Long?) =
@@ -114,9 +112,6 @@ suspend fun SaveCacheManager.findCachedByHash(gameId: Long, contentHash: String)
 
 suspend fun SaveCacheManager.renameChannel(gameId: Long, oldName: String, newName: String) =
     renameChannel(mainOf(gameId), oldName, newName)
-
-suspend fun SaveCacheManager.getSavesInChannel(gameId: Long, channelName: String): List<SaveCacheEntity> =
-    getSavesInChannel(mainOf(gameId), channelName)
 
 suspend fun SaveCacheManager.channelExists(gameId: Long, channelName: String): Boolean = channelExists(mainOf(gameId), channelName)
 

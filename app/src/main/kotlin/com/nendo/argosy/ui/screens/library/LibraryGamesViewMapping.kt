@@ -1,7 +1,9 @@
 package com.nendo.argosy.ui.screens.library
 
+import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.gamesview.GamesViewGame
 import com.nendo.argosy.ui.gamesview.GamesViewItem
@@ -35,11 +37,14 @@ fun List<LibraryGridItem>.toGamesViewItems(): List<GamesViewItem> = map { item -
  * The header chips for the filters in effect, the sort left out: the header's fact line names it.
  */
 @Composable
-fun ActiveFilters.headerChips(): List<String> =
-    entries.filter { it.category != FilterCategory.SORT }.map { it.valueText() }
+fun ActiveFilters.headerChips(): List<String> {
+    val context = LocalContext.current
+    return remember(this, context) {
+        entries.filter { it.category != FilterCategory.SORT }.map { it.valueText(context) }
+    }
+}
 
-@Composable
-internal fun ActiveFilterEntry.valueText(): String {
-    val first = text ?: labelRes?.let { stringResource(it) }.orEmpty()
-    return if (count > 1) stringResource(R.string.library_filter_value_more, first, count - 1) else first
+internal fun ActiveFilterEntry.valueText(context: Context): String {
+    val first = text ?: labelRes?.let { context.getString(it) }.orEmpty()
+    return if (count > 1) context.getString(R.string.library_filter_value_more, first, count - 1) else first
 }

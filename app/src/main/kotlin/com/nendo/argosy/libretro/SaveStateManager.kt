@@ -279,9 +279,9 @@ class SaveStateManager(
     /**
      * The SRAM to load for [launchMode], placed on the live .srm as [ActiveSaveDiskJudge] decides
      * against the save already there. An explicit save-management restore wins over the resume
-     * pick; RESUME_HARDCORE with no hardcore save falls back to the active save, flagged
-     * casualSaveInHardcore. A save on disk in another emulator's form is rewritten through
-     * [formRepair] first, after a rollback copy of it is kept.
+     * pick; RESUME_HARDCORE with no hardcore save falls back to the active save, and NEW_HARDCORE to
+     * a save that can't be cleared, both flagged casualSaveInHardcore. A save on disk in another
+     * emulator's form is rewritten through [formRepair] first, after a rollback copy of it is kept.
      */
     suspend fun restoreSaveForLaunchMode(launchMode: LaunchMode): RestoreResult =
         inCoreForm(placeSaveForLaunchMode(launchMode))
@@ -335,7 +335,7 @@ class SaveStateManager(
         return when (launchMode) {
             LaunchMode.NEW_HARDCORE, LaunchMode.NEW_CASUAL -> {
                 Log.d(TAG, "New game mode - starting fresh (no save)")
-                if (!clearSaveForFreshStart()) return RestoreResult(coreBytes(diskBytes()))
+                if (!clearSaveForFreshStart()) return coreBytes(diskBytes()).let { RestoreResult(it, casualSaveInHardcore = it != null && launchMode.isHardcore) }
                 if (isMainFile) deleteAllStates() else setLeftoversAside()
                 RestoreResult(null)
             }

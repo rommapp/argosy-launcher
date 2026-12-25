@@ -1,10 +1,9 @@
 package com.nendo.argosy.data.sync
 
-import com.nendo.argosy.data.emulator.VariantResolver
-import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveOwnershipDao
 import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
+import com.nendo.argosy.data.repository.ActiveVersionRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,10 +14,9 @@ import javax.inject.Singleton
 class AccountSwitchIncomingSaves @Inject constructor(
     private val saveCacheDao: SaveCacheDao,
     private val saveOwnershipDao: SaveOwnershipDao,
-    private val gameDao: GameDao,
     private val versionFiles: VersionFileResolver,
     private val sharedSaves: SharedVersionSaves,
-    private val variantResolver: VariantResolver,
+    private val activeVersions: ActiveVersionRepository,
     private val artifactService: AccountSwitchArtifactService
 ) {
     /**
@@ -50,7 +48,7 @@ class AccountSwitchIncomingSaves @Inject constructor(
 
     private suspend fun onePerPlace(gameId: Long, artifacts: List<AccountSwitchArtifact>): List<AccountSwitchArtifact> {
         if (!versionFiles.hasOtherVersions(gameId)) return artifacts
-        val active = activeVersionOf(gameId) ?: return artifacts
+        val active = activeVersions.ofKnownGame(gameId) ?: return artifacts
         val sharing = artifacts.map { it.emulatorId }.distinct().associateWith { sharedSaves.sharingWith(active, it) }
         val (ofActive, others) = artifacts.partition { versionFiles.areSame(it.version, active) }
         val (inActivePlace, elsewhere) = others.partition { artifact ->
@@ -60,11 +58,5 @@ class AccountSwitchIncomingSaves @Inject constructor(
         if (ofActive.any { it.ownershipId != null }) return ofActive + elsewhere + slots
         val slot = slots.firstOrNull() ?: return ofActive + elsewhere
         return elsewhere + slot.copy(version = active) + (slots - slot)
-    }
-
-    private suspend fun activeVersionOf(gameId: Long): SaveVersion? {
-        val game = gameDao.getById(gameId) ?: return null
-        val file = variantResolver.resolveVariant(game) ?: return SaveVersionKeys.mainOf(gameId)
-        return SaveVersionKeys.ofRecord(gameId, SaveVersionKeys.ofFile(file))
     }
 }

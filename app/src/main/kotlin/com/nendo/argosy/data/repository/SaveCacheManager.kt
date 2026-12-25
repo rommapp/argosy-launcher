@@ -1108,15 +1108,6 @@ class SaveCacheManager @Inject constructor(
         )
     }
 
-    suspend fun getSavesInChannel(version: SaveVersion, channelName: String): List<SaveCacheEntity> =
-        withContext(Dispatchers.IO) {
-            saveCacheDao.getAllInChannel(
-                gameId = version.gameId, romFileId = version.romFileId,
-                ownerUserId = syncPreferencesRepository.getRommUserId(),
-                channelName = channelName
-            )
-        }
-
     suspend fun channelExists(version: SaveVersion, channelName: String): Boolean =
         getMostRecentInChannel(version, channelName) != null
 

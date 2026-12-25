@@ -24,8 +24,13 @@ class ActiveVersionRepository @Inject constructor(
     private val variantResolver: VariantResolver,
     private val saveVersionKeys: SaveVersionKeys
 ) {
-    suspend fun of(gameId: Long): SaveVersion = withContext(Dispatchers.IO) {
-        gameDao.getById(gameId)?.let { of(it) } ?: SaveVersionKeys.mainOf(gameId)
+    suspend fun of(gameId: Long): SaveVersion = ofKnownGame(gameId) ?: SaveVersionKeys.mainOf(gameId)
+
+    /**
+     * The same answer as [of], or null when the library has no such game.
+     */
+    suspend fun ofKnownGame(gameId: Long): SaveVersion? = withContext(Dispatchers.IO) {
+        gameDao.getById(gameId)?.let { of(it) }
     }
 
     fun observe(gameId: Long): Flow<SaveVersion> =

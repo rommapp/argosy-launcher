@@ -75,7 +75,18 @@
     <string name="save_channels_hardcore_confirm_body">O save hardcore fica no histórico.</string>
     <string name="save_channels_hardcore_confirm_action">Substituir</string>
     <string name="save_channels_delete_confirm_title">Excluir %1$s?</string>
-    <string name="save_channels_delete_confirm_body">O mais recente, %1$d snapshots fixados e %2$d saves legados viram backups. O restante é excluído.</string>
+    <string name="save_channels_delete_confirm_latest">O save mais recente vai para Backups.</string>
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="one">%1$d save fixado também vai para lá.</item>
+        <item quantity="many">%1$d saves fixados também vão para lá.</item>
+        <item quantity="other">%1$d saves fixados também vão para lá.</item>
+    </plurals>
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="one">%1$d save de uma versão antiga do app também vai para lá.</item>
+        <item quantity="many">%1$d saves de uma versão antiga do app também vão para lá.</item>
+        <item quantity="other">%1$d saves de uma versão antiga do app também vão para lá.</item>
+    </plurals>
+    <string name="save_channels_delete_confirm_rest">Todo o resto é excluído.</string>
     <string name="save_channels_delete_confirm_hold">Excluir</string>
 
     <string name="save_channels_timeline_header_device">Este dispositivo: %1$s</string>

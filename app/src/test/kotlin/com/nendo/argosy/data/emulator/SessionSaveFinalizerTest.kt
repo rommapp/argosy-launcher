@@ -160,7 +160,7 @@ class SessionSaveFinalizerTest {
         coEvery {
             saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
-        coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 2
+        coEvery { saveCacheDao.countByVersion(gameId, 0L, owner) } returns 2
         coEvery { useCase.syncStatesOnly(any(), any(), any(), any()) } returns SyncSaveOnSessionEndUseCase.Result.Uploaded()
 
         val outcome = finalizer.finalize(input)
@@ -440,7 +440,7 @@ class SessionSaveFinalizerTest {
         coEvery {
             saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
-        coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 2
+        coEvery { saveCacheDao.countByVersion(gameId, 0L, owner) } returns 2
 
         val outcome = finalizer.finalize(input)
 
@@ -453,7 +453,22 @@ class SessionSaveFinalizerTest {
         coEvery {
             saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
         } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
-        coEvery { saveCacheDao.countByVersion(gameId, 0L) } returns 0
+        coEvery { saveCacheDao.countByVersion(gameId, 0L, owner) } returns 0
+        coEvery { saveSyncDao.getByGame(gameId, 0L, any()) } returns emptyList()
+
+        val outcome = finalizer.finalize(input)
+
+        assertTrue(outcome is SessionSaveOutcome.Unreadable)
+        assertTrue(outcome.isSettled)
+    }
+
+    @Test
+    fun `another account's cached save does not keep an unreadable session open`() = runTest {
+        coEvery {
+            saveSyncRepository.discoverSavePathChecked(any(), any(), any(), any())
+        } returns SaveLookup.Unreadable("/storage/emulated/0/Android/data/emu/saves")
+        coEvery { saveCacheDao.countByVersion(gameId, 0L, any()) } returns 2
+        coEvery { saveCacheDao.countByVersion(gameId, 0L, owner) } returns 0
         coEvery { saveSyncDao.getByGame(gameId, 0L, any()) } returns emptyList()
 
         val outcome = finalizer.finalize(input)

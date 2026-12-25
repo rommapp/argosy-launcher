@@ -27,12 +27,14 @@ class SecretPreferencesStore(
     }
 
     override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
-        opened(
-            stored.updateData { current ->
-                val before = opened(current)
-                sealed(current, before, transform(before))
-            }
-        )
+        withContext(Dispatchers.IO) {
+            opened(
+                stored.updateData { current ->
+                    val before = opened(current)
+                    sealed(current, before, transform(before))
+                }
+            )
+        }
 
     private fun opened(prefs: Preferences): Preferences {
         if (KEYS.none { prefs[it]?.let(vault::isSealed) == true }) return prefs

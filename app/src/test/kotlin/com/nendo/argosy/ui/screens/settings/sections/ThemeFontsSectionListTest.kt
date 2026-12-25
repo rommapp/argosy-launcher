@@ -27,11 +27,11 @@ class ThemeFontsSectionListTest {
 
     private fun keys(display: DisplayState) = themeFontsSettings.visibleKeys(SettingsUiState(display = display))
 
-    private fun row(key: String) = SectionListHarness(
+    private fun row(key: String, display: DisplayState = custom) = SectionListHarness(
         SettingsSection.THEME_FONTS,
         themeFontsSettings,
         key,
-        SettingsUiState(display = custom),
+        SettingsUiState(display = display),
         parent = SettingsSection.THEME
     )
 
@@ -100,6 +100,18 @@ class ThemeFontsSectionListTest {
             assertEquals(key, InputResult.UNHANDLED, focused.handler.onRight())
             assertEquals(key, InputResult.HANDLED, focused.handler.onLeft())
             confirmVerified(focused.delegate)
+        }
+    }
+
+    @Test
+    fun `sizes stop at both ends with the boundary sound`() {
+        listOf("displayScale", "bodyScale").forEach { key ->
+            row(key, custom.copy(displayFontScale = 50, bodyFontScale = 50)).adjusts(-1, boundaryResult) {
+                confirmVerified(delegate)
+            }
+            row(key, custom.copy(displayFontScale = 150, bodyFontScale = 150)).adjusts(1, boundaryResult) {
+                confirmVerified(delegate)
+            }
         }
     }
 

@@ -38,6 +38,8 @@
     <string name="social_notconnected_body">Привяжите аккаунт в настройках, чтобы видеть активность друзей</string>
 
     <string name="social_error_prefix">Ошибка: %1$s</string>
+    <string name="social_error_timed_out">Argosy слишком долго не отвечает. Повторяем попытку.</string>
+    <string name="social_error_unreachable">Не удаётся связаться с Argosy. Проверьте подключение.</string>
 
     <string name="social_emptyfeed_title">Пока нет активности</string>
     <string name="social_emptyfeed_body_community">Подпишитесь на сообщества игр, чтобы видеть посты здесь</string>

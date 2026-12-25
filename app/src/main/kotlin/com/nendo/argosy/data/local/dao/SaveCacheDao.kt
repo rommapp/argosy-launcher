@@ -130,8 +130,8 @@ interface SaveCacheDao : VersionedRecordDao {
     @Query("SELECT COUNT(*) FROM save_cache WHERE gameId = :gameId")
     suspend fun countByGame(gameId: Long): Int
 
-    @Query("SELECT COUNT(*) FROM save_cache WHERE $OF_VERSION_SQL")
-    suspend fun countByVersion(gameId: Long, romFileId: Long): Int
+    @Query("SELECT COUNT(*) FROM save_cache WHERE $OF_VERSION_SQL AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)")
+    suspend fun countByVersion(gameId: Long, romFileId: Long, ownerUserId: Long?): Int
 
     /**
      * Cache budget is per account and version: neither another account's history nor another
@@ -215,14 +215,6 @@ interface SaveCacheDao : VersionedRecordDao {
         ORDER BY cachedAt DESC LIMIT 1
     """)
     suspend fun getMostRecentInChannel(gameId: Long, romFileId: Long, ownerUserId: Long?, channelName: String): SaveCacheEntity?
-
-    @Query("""
-        SELECT * FROM save_cache
-        WHERE $OF_VERSION_SQL AND channelName = :channelName
-          AND (ownerUserId IS NULL OR ownerUserId = :ownerUserId)
-        ORDER BY cachedAt DESC
-    """)
-    suspend fun getAllInChannel(gameId: Long, romFileId: Long, ownerUserId: Long?, channelName: String): List<SaveCacheEntity>
 
     /**
      * Renames every save in a channel, not only the one the user had selected. A channel is one

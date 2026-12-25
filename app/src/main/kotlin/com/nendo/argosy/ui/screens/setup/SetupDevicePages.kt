@@ -531,6 +531,12 @@ private fun boxArtShapeLabelRes(shape: BoxArtShape): Int = when (shape) {
 }
 
 @Composable
+private fun <T> rememberLabels(options: List<T>, labelRes: (T) -> Int): List<String> {
+    val context = LocalContext.current
+    return remember(options, context) { options.map { context.getString(labelRes(it)) } }
+}
+
+@Composable
 internal fun ThemePage(state: SetupUiState, viewModel: SetupViewModel) {
     val focus = focusedTarget(state)
     val look = state.look
@@ -543,7 +549,7 @@ internal fun ThemePage(state: SetupUiState, viewModel: SetupViewModel) {
         LookOptions {
             LookOption(label = R.string.setup_look_theme_mode_label, focused = focus == SetupTarget.ThemeMode) {
                 SegmentedControl(
-                    options = ThemeMode.entries.map { stringResource(themeModeLabelRes(it)) },
+                    options = rememberLabels(ThemeMode.entries, ::themeModeLabelRes),
                     selectedIndex = ThemeMode.entries.indexOf(look.themeMode),
                     onSelect = { viewModel.setThemeMode(ThemeMode.entries[it]) },
                     focused = focus == SetupTarget.ThemeMode,
@@ -559,7 +565,7 @@ internal fun ThemePage(state: SetupUiState, viewModel: SetupViewModel) {
             }
             LookOption(label = R.string.setup_look_backdrop_label, focused = focus == SetupTarget.Backdrop) {
                 SegmentedControl(
-                    options = SETUP_BACKDROPS.map { stringResource(backdropLabelRes(it)) },
+                    options = rememberLabels(SETUP_BACKDROPS, ::backdropLabelRes),
                     selectedIndex = SETUP_BACKDROPS.indexOf(look.backdropChoice),
                     onSelect = { viewModel.setBackdrop(SETUP_BACKDROPS[it]) },
                     focused = focus == SetupTarget.Backdrop,
@@ -635,7 +641,7 @@ internal fun LibraryLookPage(state: SetupUiState, viewModel: SetupViewModel) {
         LookOptions {
             LookOption(label = R.string.setup_look_library_layout_label, focused = focus == SetupTarget.LibraryLayout) {
                 SegmentedControl(
-                    options = LibraryLayout.entries.map { stringResource(libraryLayoutLabelRes(it)) },
+                    options = rememberLabels(LibraryLayout.entries, ::libraryLayoutLabelRes),
                     selectedIndex = LibraryLayout.entries.indexOf(look.libraryLayout),
                     onSelect = { viewModel.setLibraryLayout(LibraryLayout.entries[it]) },
                     focused = focus == SetupTarget.LibraryLayout,
@@ -644,7 +650,7 @@ internal fun LibraryLookPage(state: SetupUiState, viewModel: SetupViewModel) {
             }
             LookOption(label = R.string.setup_look_shape_label, focused = focus == SetupTarget.BoxArtShape) {
                 SegmentedControl(
-                    options = SETUP_BOX_ART_SHAPES.map { stringResource(boxArtShapeLabelRes(it)) },
+                    options = rememberLabels(SETUP_BOX_ART_SHAPES, ::boxArtShapeLabelRes),
                     selectedIndex = SETUP_BOX_ART_SHAPES.indexOf(look.boxArtShape).coerceAtLeast(0),
                     onSelect = { viewModel.setBoxArtShape(SETUP_BOX_ART_SHAPES[it]) },
                     focused = focus == SetupTarget.BoxArtShape,

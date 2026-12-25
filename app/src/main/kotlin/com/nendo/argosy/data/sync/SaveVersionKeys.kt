@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.sync
 
+import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.SaveVersionDao
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -97,3 +98,11 @@ class SaveVersionKeys @Inject constructor(
         fun ofRecord(gameId: Long, romFileId: Long): SaveVersion = SaveVersion(gameId, romFileId)
     }
 }
+
+/**
+ * The `romFileId` a new record of [version] is stored under: for the main file, its RomM ID once
+ * that is known.
+ */
+suspend fun GameDao.recordFileIdOf(version: SaveVersion): Long =
+    if (version.romFileId != SaveVersionKeys.MAIN_FILE) version.romFileId
+    else SaveVersionKeys.ofMainFile(getById(version.gameId))

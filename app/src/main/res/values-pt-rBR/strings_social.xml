@@ -31,6 +31,8 @@
     <string name="social_notconnected_title">Não conectado</string>
     <string name="social_notconnected_body">Conecte sua conta nas Configurações para ver as atividades dos amigos</string>
     <string name="social_error_prefix">Erro: %1$s</string>
+    <string name="social_error_timed_out">O Argosy demorou demais para responder. Tentando novamente.</string>
+    <string name="social_error_unreachable">Não foi possível acessar o Argosy. Verifique sua conexão.</string>
     <string name="social_emptyfeed_title">Nenhuma atividade ainda</string>
     <string name="social_emptyfeed_body_community">Siga comunidades de jogos para ver publicações aqui</string>
     <string name="social_emptyfeed_body_friends">As atividades de jogos dos seus amigos aparecerão aqui</string>

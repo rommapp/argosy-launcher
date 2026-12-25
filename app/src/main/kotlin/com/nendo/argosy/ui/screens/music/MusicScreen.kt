@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -331,8 +332,9 @@ private fun MusicHeader(uiState: MusicUiState, onOpenSearch: () -> Unit, onOpenL
 
 @Composable
 private fun MusicGroupingTabs(selected: MusicGrouping, focused: Boolean, onSelect: (MusicGrouping) -> Unit) {
+    val context = LocalContext.current
     PageTabStrip(
-        tabs = MusicGrouping.entries.map { PageTab(it.name, stringResource(it.labelRes)) },
+        tabs = remember(context) { MusicGrouping.entries.map { PageTab(it.name, context.getString(it.labelRes)) } },
         selectedIndex = selected.ordinal,
         focused = focused,
         onSelect = { index -> onSelect(MusicGrouping.entries[index]) }

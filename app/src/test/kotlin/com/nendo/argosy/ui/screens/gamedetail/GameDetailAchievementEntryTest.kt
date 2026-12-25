@@ -192,7 +192,7 @@ class GameDetailAchievementEntryTest {
 internal class GameDetailViewModelHarness(private val achievements: MutableStateFlow<List<AchievementUi>>) {
     val gameRepository = mockk<com.nendo.argosy.data.repository.GameRepository>(relaxed = true)
     val emulatorResolver = mockk<com.nendo.argosy.data.emulator.EmulatorResolver>(relaxed = true)
-    private val gameLaunchDelegate =
+    val gameLaunchDelegate =
         mockk<com.nendo.argosy.ui.screens.common.GameLaunchDelegate>(relaxed = true)
     private val playOptionsDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PlayOptionsDelegate>(relaxed = true)
@@ -218,7 +218,7 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
     private val playSessionTracker = mockk<com.nendo.argosy.data.emulator.PlaySessionTracker>(relaxed = true)
     val collectionModalDelegate =
         mockk<com.nendo.argosy.ui.screens.common.CollectionModalDelegate>(relaxed = true)
-    private val pickerModalDelegate =
+    val pickerModalDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.PickerModalDelegate>(relaxed = true)
     val downloadDelegate =
         mockk<com.nendo.argosy.ui.screens.gamedetail.delegates.DownloadDelegate>(relaxed = true)

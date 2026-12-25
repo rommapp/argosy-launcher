@@ -75,7 +75,16 @@
     <string name="save_channels_hardcore_confirm_body">Der Hardcore-Spielstand bleibt im Verlauf erhalten.</string>
     <string name="save_channels_hardcore_confirm_action">Ersetzen</string>
     <string name="save_channels_delete_confirm_title">%1$s löschen?</string>
-    <string name="save_channels_delete_confirm_body">Der neueste, %1$d angeheftete und %2$d alte Spielstände werden zu Sicherungen. Der Rest wird gelöscht.</string>
+    <string name="save_channels_delete_confirm_latest">Der neueste Spielstand kommt zu den Sicherungen.</string>
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="one">%1$d angehefteter Spielstand kommt auch dorthin.</item>
+        <item quantity="other">%1$d angeheftete Spielstände kommen auch dorthin.</item>
+    </plurals>
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="one">%1$d Spielstand aus einer älteren App-Version kommt auch dorthin.</item>
+        <item quantity="other">%1$d Spielstände aus einer älteren App-Version kommen auch dorthin.</item>
+    </plurals>
+    <string name="save_channels_delete_confirm_rest">Alles andere wird gelöscht.</string>
     <string name="save_channels_delete_confirm_hold">Löschen</string>
 
     <string name="save_channels_timeline_header_device">Dieses Gerät: %1$s</string>

@@ -30,6 +30,7 @@ import com.nendo.argosy.ui.screens.settings.dialogs.LicensesDialog
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.routeAutoCheckForUpdates
 import com.nendo.argosy.ui.screens.settings.routeExportSettings
 import com.nendo.argosy.ui.screens.settings.routeRequestImportSettings
 import com.nendo.argosy.ui.screens.settings.routeSetAutoUpdateCheckEnabled
@@ -193,7 +194,7 @@ fun AboutSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
 
     LaunchedEffect(Unit) {
         if (!updateCheck.isChecking && !updateCheck.isDownloading) {
-            viewModel.checkForUpdates()
+            routeAutoCheckForUpdates(viewModel)
         }
     }
 

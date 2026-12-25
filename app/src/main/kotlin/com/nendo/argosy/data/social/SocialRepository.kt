@@ -331,7 +331,7 @@ class SocialRepository @Inject constructor(
                     }
                     is ArgosSocialService.ConnectionState.Failed -> {
                         abandonInFlightRequests()
-                        _connectionState.update { SocialConnectionState.Failed(state.reason) }
+                        _connectionState.update { SocialConnectionState.Failed(state.reason, state.failure) }
                     }
                     is ArgosSocialService.ConnectionState.Disconnected -> {
                         abandonInFlightRequests()

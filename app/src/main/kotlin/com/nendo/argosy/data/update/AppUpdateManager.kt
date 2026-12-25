@@ -104,10 +104,12 @@ class AppUpdateManager @Inject constructor(
      * [check] when Argosy may check by itself, else null.
      */
     suspend fun autoCheck(): UpdateState? {
-        if (autoChecksAllowed(appPreferences.preferences.first())) return check()
+        if (allowsAutoCheck()) return check()
         Logger.debug(TAG, "Automatic update check skipped: turned off")
         return null
     }
+
+    suspend fun allowsAutoCheck(): Boolean = autoChecksAllowed(appPreferences.preferences.first())
 
     private fun autoChecksAllowed(prefs: AppPreferences): Boolean =
         UpdatePromptRules.autoChecksAllowed(BuildConfig.DEBUG, prefs.debugUpdateChecksEnabled, prefs.autoUpdateCheckEnabled)

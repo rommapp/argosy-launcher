@@ -131,7 +131,6 @@ private fun touchPercentRow(
         stepSize = TOUCH_PERCENT_STEP,
         change = { vm, delta -> write(vm, (percent(vm.uiState.value) + delta).coerceIn(range) / 100f) },
         valueLabel = { context, state -> percentLabel(context, percent(state)) },
-        boundarySound = true,
         visibleWhen = ::isTouchOn
     )
 }

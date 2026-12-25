@@ -211,7 +211,7 @@ private fun FinishTimeRows(times: List<FinishTime>, playedMinutes: Int) {
     val type = LocalArgosyType.current
     val valueStyle = type.body.copy(fontWeight = FontWeight.SemiBold)
     val measurer = rememberTextMeasurer()
-    val values = times.map { formatTimeToBeat(context, it.seconds).orEmpty() }
+    val values = remember(times, context) { times.map { formatTimeToBeat(context, it.seconds).orEmpty() } }
     val longest = times.maxOf { it.seconds }.toFloat()
     val valueWidth = with(LocalDensity.current) {
         remember(values, valueStyle) { values.maxOf { measurer.measure(it, valueStyle).size.width } }.toDp()

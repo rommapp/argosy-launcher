@@ -3,6 +3,8 @@ package com.nendo.argosy.ui.screens.settings.sections
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Gamepad
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
@@ -79,10 +81,13 @@ internal fun virtualControllerRows(): List<SettingsRow> = listOf(
 
 @Composable
 private fun VirtualControllersStatusRow(vpad: VirtualControllersUi, isFocused: Boolean) {
-    val seats = vpad.seats.map { stringResource(R.string.settings_vpad_status_seat, it.player, it.name) }
+    val context = LocalContext.current
+    val seats = remember(vpad.seats, context) {
+        vpad.seats.joinToString("\n") { context.getString(R.string.settings_vpad_status_seat, it.player, it.name) }
+    }
     val seatLines = when {
         vpad.otherPackage != null -> vpad.otherPackage
-        seats.isNotEmpty() -> seats.joinToString("\n")
+        vpad.seats.isNotEmpty() -> seats
         vpad.state == VpadState.RUNNING && vpad.gatekeeper -> stringResource(R.string.settings_vpad_status_no_seats)
         else -> null
     }

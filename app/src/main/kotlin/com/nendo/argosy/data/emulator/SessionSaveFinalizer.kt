@@ -245,9 +245,11 @@ class SessionSaveFinalizer @Inject constructor(
         Logger.warn(TAG, "[SaveSync] SESSION gameId=$gameId | save still changing after ${SETTLE_MAX_READS * SETTLE_INTERVAL_MS} ms, caching it as it is")
     }
 
-    private suspend fun hasSaveOf(version: SaveVersion): Boolean =
-        saveCacheDao.countByVersion(version.gameId, version.romFileId) > 0 ||
-            saveSyncDao.getByGame(version.gameId, version.romFileId, activeSaveRepository.activeOwnerId()).any { it.rommSaveId != null }
+    private suspend fun hasSaveOf(version: SaveVersion): Boolean {
+        val ownerUserId = activeSaveRepository.activeOwnerId()
+        return saveCacheDao.countByVersion(version.gameId, version.romFileId, ownerUserId) > 0 ||
+            saveSyncDao.getByGame(version.gameId, version.romFileId, ownerUserId).any { it.rommSaveId != null }
+    }
 
     private suspend fun recordConflict(
         sync: SyncSaveOnSessionEndUseCase.Result.Conflict,

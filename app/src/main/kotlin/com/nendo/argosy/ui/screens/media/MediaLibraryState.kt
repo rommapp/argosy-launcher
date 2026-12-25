@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.media
 
-import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.data.repository.MediaTransferProgress
 import com.nendo.argosy.ui.gamesview.GAMES_VIEW_MIN_JUMP_LABELS
@@ -93,7 +92,6 @@ data class MediaLibraryUiState(
     val isSignedIn: Boolean = true,
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
-    @StringRes val refreshLabel: Int? = null,
     val errorMessage: String? = null
 ) {
     val tabs: List<MediaLibraryTab>

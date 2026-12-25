@@ -206,6 +206,12 @@ internal fun routeObserveAppUpdate(vm: SettingsViewModel) {
     }
 }
 
+internal fun routeAutoCheckForUpdates(vm: SettingsViewModel) {
+    vm.viewModelScope.launch {
+        if (vm.appUpdateManager.allowsAutoCheck()) routeCheckForUpdates(vm)
+    }
+}
+
 internal fun routeCheckForUpdates(vm: SettingsViewModel) {
     if (com.nendo.argosy.BuildConfig.DEBUG || !com.nendo.argosy.data.update.BuildChannel.selfUpdates) return
     if (vm._uiState.value.updateCheck.isChecking) return

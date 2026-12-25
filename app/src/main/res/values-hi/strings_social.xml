@@ -40,6 +40,8 @@
     <string name="social_notconnected_body">फ्रेंड की गतिविधि देखने के लिए सेटिंग्स में अपना खाता लिंक करें</string>
 
     <string name="social_error_prefix">त्रुटि: %1$s</string>
+    <string name="social_error_timed_out">Argosy ने जवाब देने में बहुत समय लिया। फिर से कोशिश हो रही है।</string>
+    <string name="social_error_unreachable">Argosy तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।</string>
 
     <string name="social_emptyfeed_title">अभी तक कोई गतिविधि नहीं</string>
     <string name="social_emptyfeed_body_community">यहां पोस्ट देखने के लिए गेम कम्युनिटी को फॉलो करें</string>

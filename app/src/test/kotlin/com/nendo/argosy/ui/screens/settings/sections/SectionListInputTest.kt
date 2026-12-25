@@ -106,6 +106,28 @@ class SectionListInputTest {
     }
 
     @Test
+    fun `theme bleed and strength stop at both ends with the boundary sound`() {
+        val lowest = DisplayState(surfaceTintBleed = 0, surfaceMaterialStrength = 10)
+        val highest = DisplayState(surfaceTintBleed = 100, surfaceMaterialStrength = 100)
+        listOf("tintBleed", "surfaceMaterialStrength").forEach { key ->
+            theme(key, lowest).adjusts(-1, boundary) { confirmVerified(delegate) }
+            theme(key, highest).adjusts(1, boundary) { confirmVerified(delegate) }
+        }
+    }
+
+    @Test
+    fun `a slider whose setter vibrates at its end gives only the boundary sound`() {
+        home("blur", videoHome.copy(homeArtBlur = 100)).adjusts(1, boundary) {
+            verify(exactly = 0) { vm.hapticManager }
+            confirmVerified(delegate)
+        }
+        home("opacity", videoHome.copy(backgroundOpacity = 0)).adjusts(-1, boundary) {
+            verify(exactly = 0) { vm.hapticManager }
+            confirmVerified(delegate)
+        }
+    }
+
+    @Test
     fun `an A press that reaches a value row changes nothing except the accent reset`() {
         listOf("theme", "tintBleed", "surfaceMaterial", "surfaceMaterialStrength").forEach { key ->
             theme(key).confirms(silent) { confirmVerified(delegate) }

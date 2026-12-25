@@ -304,6 +304,20 @@ class SaveVersionDaoSqlTest {
     }
 
     @Test
+    fun a_version_s_saves_are_counted_for_one_account_and_no_account() = runBlocking {
+        val saves = db.saveCacheDao()
+        val mine = saves.getById(cacheSave(GAME, romFileId = 61L))!!
+        cacheSave(GAME, romFileId = 62L)
+        saves.insert(mine.copy(id = 0, ownerUserId = null))
+        saves.insert(mine.copy(id = 0, ownerUserId = OWNER + 1))
+        saves.insert(mine.copy(id = 0, ownerUserId = OWNER + 1))
+
+        assertEquals(2, saves.countByVersion(GAME, 61L, OWNER))
+        assertEquals(3, saves.countByVersion(GAME, 61L, OWNER + 1))
+        assertEquals(1, saves.countByVersion(GAME, 61L, null))
+    }
+
+    @Test
     fun versions_keep_their_own_sync_records() = runBlocking {
         val records = db.saveSyncDao()
         records.upsert(sync(61L, hash = "us"))

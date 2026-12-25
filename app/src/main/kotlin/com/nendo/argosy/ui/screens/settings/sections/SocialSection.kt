@@ -44,6 +44,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.components.friends.messageRes
 import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -108,7 +109,8 @@ fun SocialSection(
                 SocialAuthStatus.ERROR -> {
                     item {
                         ErrorContent(
-                            message = social.errorMessage
+                            message = social.failure?.let { stringResource(it.messageRes) }
+                                ?: social.errorMessage
                                 ?: stringResource(R.string.settings_social_error_generic),
                             isFocused = uiState.focusedIndex == 0,
                             onRetry = { viewModel.startSocialAuth() }

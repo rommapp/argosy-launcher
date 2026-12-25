@@ -188,14 +188,6 @@ interface StateCacheDao : VersionedRecordDao {
     suspend fun getPendingUploads(ownerUserId: Long?): List<StateCacheEntity>
 
     @Query("""
-        SELECT * FROM state_cache
-        WHERE $OF_VERSION_SQL AND syncStatus IN ('PENDING_UPLOAD', 'LOCAL_NEWER')
-        AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-        ORDER BY slotNumber ASC
-    """)
-    suspend fun getPendingUploadsByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): List<StateCacheEntity>
-
-    @Query("""
         UPDATE state_cache
         SET rommSaveId = :rommSaveId,
             syncStatus = :syncStatus,

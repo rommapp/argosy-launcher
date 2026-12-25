@@ -6,6 +6,7 @@ import com.nendo.argosy.data.emulator.M3uManager
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.repository.StateCacheManager
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.holdSameBytes
 import com.nendo.argosy.data.storage.isProvenAbsent
 import com.nendo.argosy.util.Logger
 import dagger.Lazy
@@ -35,7 +36,7 @@ class PlaylistSaveMove @Inject constructor(
         val target = playlist.nameWithoutExtension
         val saves = renamed(savePathsIn(saveRoot), "$disc.", "$target.")
         val states = renamed(statePathsIn(statePaths.liveStateBaseDir(game.id)), "$disc.state", "$target.state")
-        val replaced = saves.filter { (from, to) -> !fal.isProvenAbsent(to) && !holdSameBytes(from, to) }.values
+        val replaced = saves.filter { (from, to) -> !fal.isProvenAbsent(to) && !fal.holdSameBytes(from, to) }.values
         replaced.forEach { path -> check(playedSaveKeeper.protect(game, path)) { "could not back up $path" } }
         if (replaced.isNotEmpty()) playedSaveKeeper.forgetSynced(game)
 
@@ -74,11 +75,6 @@ class PlaylistSaveMove @Inject constructor(
 
     private fun setAside(state: File) =
         check(stateCacheManager.get().displaceLiveState(state, EmulatorRegistry.BUILTIN_ID)) { "could not move ${state.name} aside" }
-
-    private fun holdSameBytes(first: String, second: String): Boolean {
-        val bytes = fal.readBytes(first) ?: return false
-        return fal.readBytes(second)?.contentEquals(bytes) == true
-    }
 
     private companion object {
         const val TAG = "PlaylistSaveMove"

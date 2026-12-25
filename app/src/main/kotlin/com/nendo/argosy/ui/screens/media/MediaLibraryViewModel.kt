@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.DualScreenManagerHolder
-import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.MediaItemEntity
 import com.nendo.argosy.data.media.MediaAvailabilityVerifier
 import com.nendo.argosy.data.remote.jellyfin.JellyfinResult
@@ -455,19 +454,13 @@ class MediaLibraryViewModel @Inject constructor(
         if (_uiState.value.isRefreshing) return
         availabilityVerifier.verifyOnOpen()
         viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isRefreshing = true,
-                    refreshLabel = R.string.media_library_viewmodel_refresh_label,
-                    errorMessage = null
-                )
-            }
+            _uiState.update { it.copy(isRefreshing = true, errorMessage = null) }
             when (val result = mediaRepository.refreshLibraries()) {
                 is JellyfinResult.Success -> _uiState.update {
-                    it.copy(isRefreshing = false, refreshLabel = null, isLoading = false)
+                    it.copy(isRefreshing = false, isLoading = false)
                 }
                 is JellyfinResult.Error -> _uiState.update {
-                    it.copy(isRefreshing = false, refreshLabel = null, isLoading = false, errorMessage = result.message)
+                    it.copy(isRefreshing = false, isLoading = false, errorMessage = result.message)
                 }
             }
         }

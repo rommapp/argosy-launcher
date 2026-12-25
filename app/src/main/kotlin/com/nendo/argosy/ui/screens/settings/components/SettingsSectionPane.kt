@@ -42,6 +42,7 @@ internal fun SettingsSectionPane(
     val layout = section.layout
     val items = remember(section, uiState) { layout.visibleItems(uiState) }
     val groups = remember(section, items, context) { layout.buildSections(uiState, context) }
+    val valueState = remember(uiState) { uiState.copy(focusedIndex = 0) }
 
     SectionPaneLayout(
         items = items,
@@ -72,6 +73,7 @@ internal fun SettingsSectionPane(
             is SettingsRow -> SettingsRowPreference(
                 row = item,
                 uiState = uiState,
+                valueState = valueState,
                 viewModel = viewModel,
                 focusIndex = layout.focusIndexOf(item, uiState),
                 section = section
@@ -84,6 +86,7 @@ internal fun SettingsSectionPane(
 private fun SettingsRowPreference(
     row: SettingsRow,
     uiState: SettingsUiState,
+    valueState: SettingsUiState,
     viewModel: SettingsViewModel,
     focusIndex: Int,
     section: SettingsSectionList
@@ -104,8 +107,9 @@ private fun SettingsRowPreference(
         )
         is SettingsRow.Choice<*> ->
             ChoiceRow(row, title, uiState, viewModel, isFocused, section.stackedChoices, onTouchChange)
-        is SettingsRow.ListChoice<*> -> ListChoiceRow(row, title, uiState, viewModel, isFocused, focusIndex)
-        is SettingsRow.CheckList<*> -> CheckListRow(row, title, uiState, viewModel, isFocused)
+        is SettingsRow.ListChoice<*> ->
+            ListChoiceRow(row, title, uiState, valueState, viewModel, isFocused, focusIndex)
+        is SettingsRow.CheckList<*> -> CheckListRow(row, title, uiState, valueState, viewModel, isFocused)
         is SettingsRow.Slider -> SliderPreference(
             title = title,
             subtitle = row.subtitle?.invoke(uiState),
@@ -191,10 +195,11 @@ private fun <T> ChoiceRow(
     alwaysStacked: Boolean,
     onTouchChange: () -> Unit
 ) {
+    val context = LocalContext.current
     SegmentedPreference(
         title = title,
         subtitle = row.subtitle?.invoke(uiState),
-        options = row.options.map { stringResource(row.optionLabelRes(it)) },
+        options = remember(row, context) { row.options.map { context.getString(row.optionLabelRes(it)) } },
         selectedIndex = row.options.indexOf(row.current(uiState)),
         isFocused = isFocused,
         alwaysStacked = alwaysStacked,
@@ -210,17 +215,18 @@ private fun <T> CheckListRow(
     row: SettingsRow.CheckList<T>,
     title: String,
     uiState: SettingsUiState,
+    valueState: SettingsUiState,
     viewModel: SettingsViewModel,
     isFocused: Boolean
 ) {
     val context = LocalContext.current
-    val options = row.options(uiState)
+    val options = remember(row, valueState) { row.options(valueState) }
     MultiSelectPreference(
         title = title,
-        value = row.valueText(context, uiState),
+        value = remember(row, valueState, context) { row.valueText(context, valueState) },
         isFocused = isFocused,
         options = remember(row, options, context) { options.map { row.optionLabel(context, it) } },
-        selected = remember(row, uiState) { row.checkedIndices(uiState) },
+        selected = remember(row, valueState) { row.checkedIndices(valueState) },
         onToggle = { index -> row.toggleAt(viewModel, uiState, index) },
         emptyText = row.emptyTextRes?.let { stringResource(it) }.orEmpty(),
         pickerRequestToken = uiState.pickerTokenFor(row.key)
@@ -232,12 +238,15 @@ private fun <T> ListChoiceRow(
     row: SettingsRow.ListChoice<T>,
     title: String,
     uiState: SettingsUiState,
+    valueState: SettingsUiState,
     viewModel: SettingsViewModel,
     isFocused: Boolean,
     focusIndex: Int
 ) {
     val context = LocalContext.current
-    val options = row.options(uiState)
+    val options = remember(row, valueState) { row.options(valueState) }
+    val current = remember(row, valueState) { row.current(valueState) }
+    val offersList = remember(row, valueState) { row.offersList(valueState) }
     val labels = remember(row, options, context) { options.map { row.optionLabel(context, it) } }
     val tapWithoutOptions = row.tapWithoutOptions
     val onClick: (() -> Unit)? = if (tapWithoutOptions == null) {
@@ -257,11 +266,11 @@ private fun <T> ListChoiceRow(
     CyclePreference(
         title = title,
         subtitle = row.subtitle?.invoke(uiState),
-        value = row.optionLabel(context, row.current(uiState)),
+        value = row.optionLabel(context, current),
         isFocused = isFocused,
         onClick = onClick,
-        options = labels.takeIf { row.offersList(uiState) },
-        selectedIndex = options.indexOf(row.current(uiState)).takeIf { it >= 0 },
+        options = labels.takeIf { offersList },
+        selectedIndex = options.indexOf(current).takeIf { it >= 0 },
         onSelect = { index -> row.selectAt(viewModel, uiState, index) },
         pickerRequestToken = uiState.pickerTokenFor(row.key),
         onPickerVisibilityChange = row.onListVisible,

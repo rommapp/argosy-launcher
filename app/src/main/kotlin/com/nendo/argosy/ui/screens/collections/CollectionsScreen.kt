@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -174,6 +175,10 @@ fun CollectionsScreen(
             }
         }
     }
+    val context = LocalContext.current
+    val pageTabs = remember(uiState.collections, uiState.genres, uiState.gameModes, uiState.series, context) {
+        uiState.tabs.map { PageTab(it.name, context.getString(it.labelRes), uiState.countOf(it)) }
+    }
     val jumpStarts = remember(uiState.genres, uiState.gameModes, uiState.series, tab) { uiState.jumpStarts }
     val gameHooks = remember(onGameSelect, onGamePlay) { GameSetGameHooks(onGameSelect, onGamePlay) }
     val actions = remember(viewModel, onCollectionClick, onVirtualCategoryClick, gameHooks) {
@@ -229,7 +234,7 @@ fun CollectionsScreen(
                 )
             }
             PageTabStrip(
-                tabs = uiState.tabs.map { PageTab(it.name, stringResource(it.labelRes), uiState.countOf(it)) },
+                tabs = pageTabs,
                 selectedIndex = uiState.tabs.indexOf(tab),
                 focused = showsFocus && uiState.focus.onStrip && !uiState.focus.onViewButton,
                 onSelect = { index -> uiState.tabs.getOrNull(index)?.let(viewModel::selectTab) },

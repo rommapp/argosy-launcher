@@ -93,7 +93,6 @@ internal val presentationSettings = SettingsSectionList(
                     },
                     suffix = "%",
                     confirmResult = InputResult.HANDLED,
-                    boundarySound = true,
                     visibleWhen = { it.style.scrim != PresentationScrim.NONE }
                 ),
                 SettingsRow.Slider(

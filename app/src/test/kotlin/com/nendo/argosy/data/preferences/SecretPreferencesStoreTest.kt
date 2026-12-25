@@ -53,6 +53,23 @@ class SecretPreferencesStoreTest {
     }
 
     @Test
+    fun `logins are opened and sealed off the caller's thread`() {
+        val used = mutableSetOf<Thread>()
+        val watched = object : com.nendo.argosy.data.security.SecretCipher by cipher {
+            override fun encrypt(plain: String): String? = cipher.encrypt(plain).also { used += Thread.currentThread() }
+            override fun decrypt(encrypted: String): String = cipher.decrypt(encrypted).also { used += Thread.currentThread() }
+        }
+        val disk = disk(token to SecretVault(cipher).seal("abc123"))
+
+        kotlinx.coroutines.runBlocking {
+            SecretPreferencesStore(disk, SecretVault(watched)).edit { it[password] = it[token] + "2" }
+        }
+
+        assertTrue(used.isNotEmpty())
+        assertFalse(Thread.currentThread() in used)
+    }
+
+    @Test
     fun `an upgrade keeps the login and seals it`() = runTest {
         val disk = disk(token to "abc123", password to "pw")
         val store = disk.opened()

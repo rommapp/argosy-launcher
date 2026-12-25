@@ -123,6 +123,18 @@ class LauncherSectionListInputTest {
     }
 
     @Test
+    fun `backdrop sliders stop at both ends with the boundary sound`() {
+        val lowest = drift.copy(cellSize = 16, scatter = 0, scaleJitter = 0, strength = 10, motionSpeed = 25)
+        val highest = drift.copy(cellSize = 120, scatter = 200, scaleJitter = 200, strength = 100, motionSpeed = 200)
+        listOf(
+            "backdropDensity", "backdropScatter", "backdropScaleJitter", "backdropStrength", "backdropMotionSpeed"
+        ).forEach { key ->
+            backdrop(key, lowest).adjusts(-1, boundaryResult) { confirmVerified(delegate) }
+            backdrop(key, highest).adjusts(1, boundaryResult) { confirmVerified(delegate) }
+        }
+    }
+
+    @Test
     fun `backdrop choices step in edit mode and stop at the ends`() {
         backdrop("backdropCornerIcons").adjusts(1, InputResult.HANDLED) {
             verify(exactly = 1) { delegate.setBackdropVertexIcons(scope, BackdropVertexIcon.DOTS) }

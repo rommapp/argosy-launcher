@@ -38,6 +38,8 @@
     <string name="social_notconnected_body">在设置中关联你的账号以查看好友动态</string>
 
     <string name="social_error_prefix">错误：%1$s</string>
+    <string name="social_error_timed_out">Argosy 响应超时，正在重试。</string>
+    <string name="social_error_unreachable">无法连接到 Argosy，请检查网络。</string>
 
     <string name="social_emptyfeed_title">还没有动态</string>
     <string name="social_emptyfeed_body_community">关注游戏社区以在这里查看帖子</string>

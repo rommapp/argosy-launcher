@@ -122,6 +122,8 @@ import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
+import com.nendo.argosy.ui.theme.motionEnter
+import com.nendo.argosy.ui.theme.motionExit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -1641,8 +1643,8 @@ fun ArgosyApp(
             val keyboardOpen by com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.active.collectAsState()
             AnimatedVisibility(
                 visible = !navRingState.footerYieldsToBar && keyboardOpen == null,
-                enter = slideInVertically(tween(Motion.durationSlide)) { it },
-                exit = slideOutVertically(tween(Motion.durationSlide)) { it },
+                enter = motionEnter(slideInVertically(tween(Motion.durationSlide)) { it }),
+                exit = motionExit(slideOutVertically(tween(Motion.durationSlide)) { it }),
                 modifier = Modifier.align(Alignment.BottomCenter)
             ) {
                 FooterHost(controller = footerHostController)

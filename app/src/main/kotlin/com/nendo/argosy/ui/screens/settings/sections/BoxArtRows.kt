@@ -303,13 +303,14 @@ private fun iconPositionRow(): SettingsRow = SettingsRow.Custom(
         InputResult.HANDLED
     },
     content = { uiState, viewModel, isFocused, _ ->
+        val context = LocalContext.current
         val position = uiState.display.systemIconPosition
         val corners = SystemIconPosition.CORNERS
         CyclePreference(
             title = stringResource(iconPositionTitleRes(uiState.display.platformIndicatorStyle)),
             value = stringResource(position.optionRes),
             isFocused = isFocused,
-            options = corners.map { stringResource(it.optionRes) },
+            options = remember(context) { corners.map { context.getString(it.optionRes) } },
             onSelect = { index ->
                 val places = index - corners.indexOf(position).coerceAtLeast(0)
                 viewModel.displayDelegate.cycleSystemIconPosition(viewModel.viewModelScope, places)

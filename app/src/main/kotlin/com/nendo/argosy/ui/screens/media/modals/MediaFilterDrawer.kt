@@ -1,9 +1,11 @@
 package com.nendo.argosy.ui.screens.media.modals
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.filter.FilterDrawer
@@ -16,6 +18,7 @@ import com.nendo.argosy.ui.components.filter.FilterPickHeader
 import com.nendo.argosy.ui.screens.media.MEDIA_SORTS
 import com.nendo.argosy.ui.screens.media.MediaFilterCategory
 import com.nendo.argosy.ui.screens.media.MediaFilterPanel
+import com.nendo.argosy.ui.screens.media.MediaFilters
 import com.nendo.argosy.ui.screens.media.delegates.MediaFilterDelegate
 
 private const val SUMMARY_SEPARATOR = " · "
@@ -24,17 +27,25 @@ private const val SUMMARY_SEPARATOR = " · "
 fun MediaFilterDrawer(filter: MediaFilterDelegate) {
     val state by filter.state.collectAsState()
     val panel = state.panel
-    val values = panel.categories.map { mediaFilterValue(panel, it) }
+    val context = LocalContext.current
+    val categories = remember(panel.filters, panel.genres, context) {
+        panel.categories.map { category ->
+            FilterDrawerCategory(
+                label = context.getString(category.labelRes),
+                value = mediaFilterValue(context, panel.filters, category)
+            )
+        }
+    }
+    val summary = remember(panel.filters, panel.genres, context) {
+        panel.categories.filter(panel.filters::isActive)
+            .joinToString(SUMMARY_SEPARATOR) { mediaFilterValue(context, panel.filters, it) }
+            .takeIf { it.isNotEmpty() }
+    }
     FilterDrawer(
         visible = state.isOpen,
         ui = FilterDrawerUi(
-            summary = panel.categories.indices
-                .filter { panel.filters.isActive(panel.categories[it]) }
-                .joinToString(SUMMARY_SEPARATOR) { values[it] }
-                .takeIf { it.isNotEmpty() },
-            categories = panel.categories.mapIndexed { index, category ->
-                FilterDrawerCategory(label = stringResource(category.labelRes), value = values[index])
-            },
+            summary = summary,
+            categories = categories,
             currentIndex = panel.categories.indexOf(panel.category),
             inOptions = panel.inOptions,
             showsClearAll = panel.showsClearAll,
@@ -49,7 +60,9 @@ fun MediaFilterDrawer(filter: MediaFilterDelegate) {
         )
     ) { modifier ->
         FilterOptionList(
-            options = mediaFilterOptions(panel),
+            options = remember(panel.category, panel.filters, panel.genres, panel.isSeriesLibrary, context) {
+                mediaFilterOptions(context, panel)
+            },
             focusedIndex = if (panel.inOptions) panel.optionIndex else -1,
             onSelect = filter::selectOption,
             modifier = modifier
@@ -59,28 +72,27 @@ fun MediaFilterDrawer(filter: MediaFilterDelegate) {
     }
 }
 
-@Composable
-private fun mediaFilterValue(panel: MediaFilterPanel, category: MediaFilterCategory): String = when (category) {
-    MediaFilterCategory.SORT -> stringResource(panel.filters.sort.option.labelRes)
-    MediaFilterCategory.SHOW -> stringResource(panel.filters.show.labelRes)
-    MediaFilterCategory.GENRE -> {
-        val genres = panel.filters.genres
-        when (genres.size) {
-            0 -> stringResource(R.string.library_filter_value_any)
-            1 -> genres.first()
-            else -> stringResource(R.string.library_filter_value_more, genres.first(), genres.size - 1)
+private fun mediaFilterValue(context: Context, filters: MediaFilters, category: MediaFilterCategory): String =
+    when (category) {
+        MediaFilterCategory.SORT -> context.getString(filters.sort.option.labelRes)
+        MediaFilterCategory.SHOW -> context.getString(filters.show.labelRes)
+        MediaFilterCategory.GENRE -> {
+            val genres = filters.genres
+            when (genres.size) {
+                0 -> context.getString(R.string.library_filter_value_any)
+                1 -> genres.first()
+                else -> context.getString(R.string.library_filter_value_more, genres.first(), genres.size - 1)
+            }
         }
     }
-}
 
-@Composable
-private fun mediaFilterOptions(panel: MediaFilterPanel): List<FilterDrawerOption> = when (panel.category) {
+private fun mediaFilterOptions(context: Context, panel: MediaFilterPanel): List<FilterDrawerOption> = when (panel.category) {
     MediaFilterCategory.SORT -> MEDIA_SORTS.mapIndexed { index, option ->
         val isSelected = panel.isSelected(index)
         FilterDrawerOption(
-            label = stringResource(option.labelRes),
+            label = context.getString(option.labelRes),
             isSelected = isSelected,
-            subtext = stringResource(
+            subtext = context.getString(
                 if (panel.filters.sort.descending) {
                     R.string.library_filter_sort_descending
                 } else {
@@ -90,7 +102,7 @@ private fun mediaFilterOptions(panel: MediaFilterPanel): List<FilterDrawerOption
         )
     }
     MediaFilterCategory.SHOW -> panel.shows.mapIndexed { index, show ->
-        FilterDrawerOption(label = stringResource(show.labelRes), isSelected = panel.isSelected(index))
+        FilterDrawerOption(label = context.getString(show.labelRes), isSelected = panel.isSelected(index))
     }
     MediaFilterCategory.GENRE -> panel.genres.mapIndexed { index, genre ->
         FilterDrawerOption(label = genre, isSelected = panel.isSelected(index))

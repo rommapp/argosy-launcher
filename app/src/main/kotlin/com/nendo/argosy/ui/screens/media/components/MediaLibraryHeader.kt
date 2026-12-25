@@ -13,8 +13,10 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
@@ -58,7 +60,19 @@ private fun HeaderRow(content: @Composable RowScope.() -> Unit) {
  */
 @Composable
 fun MediaLibraryHeader(state: MediaLibraryUiState, onStop: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
     val tabs = state.tabs
+    val pageTabs = remember(tabs, context) {
+        tabs.map { tab ->
+            PageTab(
+                key = tab.key,
+                label = when (tab) {
+                    MediaLibraryTab.UpNext -> context.getString(R.string.media_library_tab_up_next)
+                    is MediaLibraryTab.Library -> tab.library.name
+                }
+            )
+        }
+    }
     Column(modifier = modifier.fillMaxWidth()) {
         HeaderRow {
             Text(
@@ -83,15 +97,7 @@ fun MediaLibraryHeader(state: MediaLibraryUiState, onStop: (Int) -> Unit, modifi
         }
         if (tabs.isNotEmpty()) {
             PageTabStrip(
-                tabs = tabs.map { tab ->
-                    PageTab(
-                        key = tab.key,
-                        label = when (tab) {
-                            MediaLibraryTab.UpNext -> stringResource(R.string.media_library_tab_up_next)
-                            is MediaLibraryTab.Library -> tab.library.name
-                        }
-                    )
-                },
+                tabs = pageTabs,
                 selectedIndex = state.selectedTabIndex,
                 focused = state.zone == MediaLibraryZone.HEADER && state.headerIndex == state.selectedTabIndex,
                 onSelect = onStop

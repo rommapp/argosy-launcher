@@ -6,9 +6,9 @@ import com.nendo.argosy.data.local.dao.SaveSyncDao
 import com.nendo.argosy.data.local.entity.SaveSyncEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.SaveVersion
-import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.SyncQueueState
+import com.nendo.argosy.data.sync.recordFileIdOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -53,10 +53,6 @@ class SaveSyncEntityManager @Inject constructor(
             version.gameId, version.romFileId, emulatorId, SaveSyncApiClient.syncKeyOf(channelName), ownerUserId
         )
 
-    private suspend fun newRowFileId(version: SaveVersion): Long =
-        if (version.romFileId != SaveVersionKeys.MAIN_FILE) version.romFileId
-        else SaveVersionKeys.ofMainFile(gameDao.getById(version.gameId))
-
     suspend fun getSyncStatus(version: SaveVersion, emulatorId: String): SaveSyncEntity? =
         syncRow(version, emulatorId, null, syncPreferencesRepository.getRommUserId())
 
@@ -95,7 +91,7 @@ class SaveSyncEntityManager @Inject constructor(
             SaveSyncEntity(
                 id = existing?.id ?: 0,
                 gameId = version.gameId,
-                romFileId = existing?.romFileId ?: newRowFileId(version),
+                romFileId = existing?.romFileId ?: gameDao.recordFileIdOf(version),
                 rommId = rommId,
                 emulatorId = emulatorId,
                 channelName = SaveSyncApiClient.syncKeyOf(channelName),
@@ -139,7 +135,7 @@ class SaveSyncEntityManager @Inject constructor(
         val entity = SaveSyncEntity(
             id = existing?.id ?: 0,
             gameId = version.gameId,
-            romFileId = existing?.romFileId ?: newRowFileId(version),
+            romFileId = existing?.romFileId ?: gameDao.recordFileIdOf(version),
             rommId = rommId,
             emulatorId = emulatorId,
             channelName = SaveSyncApiClient.syncKeyOf(channelName),

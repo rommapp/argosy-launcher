@@ -85,6 +85,14 @@ internal fun nonDefaultDisplayLaunch(
     else -> NonDefaultDisplayLaunch.HAND_TO_COMPANION
 }
 
+internal enum class NewIntentRoute { LINK_HERE, LINK_TO_RUNNING_LAUNCHER, HOME, IGNORE }
+
+internal fun newIntentRoute(hasLink: Boolean, launcherStarted: Boolean): NewIntentRoute = when {
+    launcherStarted -> if (hasLink) NewIntentRoute.LINK_HERE else NewIntentRoute.HOME
+    hasLink -> NewIntentRoute.LINK_TO_RUNNING_LAUNCHER
+    else -> NewIntentRoute.IGNORE
+}
+
 @AndroidEntryPoint
 class ArgosyActivity : ComponentActivity() {
 
@@ -388,12 +396,13 @@ class ArgosyActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (!::dualScreenManager.isInitialized) {
-            deepLinkOf(intent)?.let { DualScreenManagerHolder.instance?.publishDeepLink(it) }
-            return
-        }
-        if (!handleDeepLink(intent)) {
-            handleHomeIntent(intent)
+        val link = deepLinkOf(intent)
+        when (newIntentRoute(hasLink = link != null, launcherStarted = ::dualScreenManager.isInitialized)) {
+            NewIntentRoute.LINK_HERE -> handleDeepLink(intent)
+            NewIntentRoute.LINK_TO_RUNNING_LAUNCHER ->
+                link?.let { DualScreenManagerHolder.instance?.publishDeepLink(it) }
+            NewIntentRoute.HOME -> handleHomeIntent(intent)
+            NewIntentRoute.IGNORE -> Unit
         }
     }
 

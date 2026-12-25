@@ -40,7 +40,6 @@ class SaveCacheOwnerScopeTest {
         val EVERY_ACCOUNT = setOf(
             "getByGameForEveryOwner",
             "countByGame",
-            "countByVersion",
             "deleteByGame",
             "countNeedingRemoteSyncForGame"
         )

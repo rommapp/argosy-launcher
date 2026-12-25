@@ -75,7 +75,16 @@
     <string name="save_channels_hardcore_confirm_body">हार्डकोर सेव इतिहास में बनी रहेगी।</string>
     <string name="save_channels_hardcore_confirm_action">बदलें</string>
     <string name="save_channels_delete_confirm_title">%1$s हटाएं?</string>
-    <string name="save_channels_delete_confirm_body">सबसे नई सेव, %1$d पिन की गई और %2$d लीगेसी सेव बैकअप बन जाएंगी। बाकी हटा दी जाएंगी।</string>
+    <string name="save_channels_delete_confirm_latest">सबसे नई सेव बैकअप में चली जाएगी।</string>
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="one">पिन की गई %1$d सेव भी वहीं जाएगी।</item>
+        <item quantity="other">पिन की गई %1$d सेव भी वहीं जाएंगी।</item>
+    </plurals>
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="one">ऐप के पुराने वर्शन की %1$d सेव भी वहीं जाएगी।</item>
+        <item quantity="other">ऐप के पुराने वर्शन की %1$d सेव भी वहीं जाएंगी।</item>
+    </plurals>
+    <string name="save_channels_delete_confirm_rest">बाकी सब हटा दिया जाएगा।</string>
     <string name="save_channels_delete_confirm_hold">हटाएं</string>
 
     <string name="save_channels_timeline_header_device">यह डिवाइस: %1$s</string>

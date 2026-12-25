@@ -56,6 +56,12 @@
 
     <!-- Generic connection error prefix. %1$s is the raw error detail. -->
     <string name="social_error_prefix">Error: %1$s</string>
+    <!-- Shown instead of the Social screen when Argosy's server didn't answer in time. Argosy is
+         already trying again by itself. -->
+    <string name="social_error_timed_out">Argosy took too long to answer. Trying again.</string>
+    <!-- Shown instead of the Social screen when Argosy's server can't be reached or the connection
+         dropped. -->
+    <string name="social_error_unreachable">Can\'t reach Argosy. Check your connection.</string>
 
     <string name="social_emptyfeed_title">No Activity Yet</string>
     <!-- Follow: verb, action of subscribing to a game community feed -->

@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -81,7 +82,9 @@ private fun DeviceFactsColumn() {
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
     ) {
         GameTitle(
-            title = listOf(shown.maker, shown.model).filter { it.isNotEmpty() }.joinToString(": "),
+            title = remember(shown) {
+                listOf(shown.maker, shown.model).filter { it.isNotEmpty() }.joinToString(": ")
+            },
             titleStyle = LocalArgosyType.current.screenTitle,
             titleColor = LocalArgosyTheme.current.textPrimary
         )

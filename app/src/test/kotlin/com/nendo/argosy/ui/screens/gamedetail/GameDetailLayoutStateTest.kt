@@ -1,9 +1,11 @@
 package com.nendo.argosy.ui.screens.gamedetail
 
 import com.nendo.argosy.R
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GamePlayDay
 import com.nendo.argosy.data.model.GamePlayHistory
 import com.nendo.argosy.data.model.GamePlaySession
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.ui.common.RunningGameUi
 import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.gameoptions.GameOptionGroup
@@ -65,6 +67,37 @@ class GameDetailLayoutStateTest {
         assertTrue(OverviewStop.PLAY_FIGURE in state.detailLayout.overviewStops)
         assertFalse(OverviewStop.PLAY_FIGURE in framed.detailLayout.overviewStops)
         assertTrue(DetailSection.PLAY_TIME in framed.detailLayout.sections)
+    }
+
+    @Test
+    fun `finish times without play time are a stop only where the page scrolls to them`() {
+        val game = GameEntity(
+            id = 42,
+            platformId = 1,
+            platformSlug = "snes",
+            title = "Test game",
+            sortTitle = "Test game",
+            localPath = null,
+            rommId = 42,
+            igdbId = null,
+            source = GameSource.ROMM_REMOTE
+        ).toGameDetailUi(art = null, screenshotRows = emptyList(), platformName = "SNES", emulatorName = null)
+        val stacked = GameDetailUiState(
+            game = game.copy(timeToBeatExtraSec = 3600),
+            overviewStacking = OverviewStacking(body = true)
+        )
+
+        assertTrue(OverviewStop.PLAY_FIGURE in stacked.detailLayout.overviewStops)
+        assertFalse(
+            OverviewStop.PLAY_FIGURE in
+                stacked.copy(overviewStacking = OverviewStacking()).detailLayout.overviewStops
+        )
+        listOf(null, 0).forEach { seconds ->
+            assertFalse(
+                OverviewStop.PLAY_FIGURE in
+                    stacked.copy(game = game.copy(timeToBeatExtraSec = seconds)).detailLayout.overviewStops
+            )
+        }
     }
 
     @Test

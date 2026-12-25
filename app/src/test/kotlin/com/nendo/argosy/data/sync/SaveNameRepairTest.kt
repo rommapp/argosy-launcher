@@ -29,10 +29,16 @@ import io.mockk.coVerify
 import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +53,7 @@ class SaveNameRepairTest {
 
     private val gameDao = mockk<GameDao>()
     private val emulators = mockk<EmulatorResolver>()
+    private val base = mockk<BuiltinSaveBase>()
     private val units = mockk<SaveUnitResolver>()
     private val cache = mockk<SaveCacheManager>()
     private val active = mockk<ActiveSaveRepository>(relaxed = true)
@@ -76,7 +83,6 @@ class SaveNameRepairTest {
         coEvery { gameDao.getById(GAME) } returns game
         coEvery { gameDao.getAllRomPathOwners() } returns listOf(RomPathOwnerRow(GAME, rom.absolutePath))
         coEvery { emulators.getEmulatorIdForGame(GAME, any(), any()) } returns EmulatorRegistry.BUILTIN_ID
-        val base = mockk<BuiltinSaveBase>()
         coEvery { base.forGame(any(), any()) } returns saves.absolutePath
         every { units.contentNameOf(any(), any()) } answers {
             val asked = firstArg<GameEntity>()
@@ -319,6 +325,45 @@ class SaveNameRepairTest {
         io.mockk.verify(exactly = 0) { fal.copyFile(any(), match { "variants" in it }) }
     }
 
+    private class Hold(val game: GameEntity) {
+        val reached = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+    }
+
+    private fun holdAt(id: Long): Hold {
+        val hold = Hold(game.copy(id = id, localPath = File(temp.root, "Other $id.zip").absolutePath))
+        coEvery { base.forGame(match { it.id == id }, any()) } coAnswers {
+            hold.reached.complete(Unit)
+            hold.release.await()
+            saves.absolutePath
+        }
+        return hold
+    }
+
+    @Test
+    fun `a launch's game is settled while the library is still on another one, and only once`() = runBlocking {
+        save("Zelda.srm", 1)
+        val first = holdAt(GAME + 1)
+        val second = holdAt(GAME + 2)
+        coEvery { gameDao.getDownloadedRommGameIds() } returns listOf(first.game.id, second.game.id, GAME)
+        coEvery { gameDao.getByIds(any()) } returns listOf(first.game, second.game, game)
+
+        withTimeout(TIMEOUT_MS) {
+            val library = launch { repair.repairOnce() }
+            first.reached.await()
+            val launched = launch(Dispatchers.IO, CoroutineStart.UNDISPATCHED) { repair.repair(GAME) }
+            first.release.complete(Unit)
+            launched.join()
+
+            assertEquals(setOf(GAME), settled)
+            assertTrue("the library's repair is still running", library.isActive)
+
+            second.release.complete(Unit)
+            library.join()
+        }
+        coVerify(exactly = 1) { prefs.markSaveNameSettled(GAME) }
+    }
+
     private fun save(name: String, value: Byte) = File(saves, name).writeBytes(byteArrayOf(value))
 
     private fun unitFor(base: String): ResolvedSaveUnit {
@@ -335,5 +380,6 @@ class SaveNameRepairTest {
     private companion object {
         const val GAME = 5L
         const val CACHED = 11L
+        const val TIMEOUT_MS = 10_000L
     }
 }

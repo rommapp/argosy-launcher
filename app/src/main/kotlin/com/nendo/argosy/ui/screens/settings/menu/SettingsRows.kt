@@ -230,8 +230,7 @@ internal sealed class SettingsRow(
      * A stepped number. [value] and [range] are in display units; [change] receives a signed
      * amount in stored units, [stepSize] per press. The value is drawn with [suffix], or as
      * [valueLabel] when the row has one. [confirmResult] answers an A press that reaches the row.
-     * With [boundarySound], a Left or Right press at the end of [range] skips [change] and plays the
-     * boundary sound.
+     * A Left or Right press at the end of [range] skips [change] and plays the boundary sound.
      */
     class Slider(
         key: String,
@@ -244,7 +243,6 @@ internal sealed class SettingsRow(
         private val valueLabel: ((Context, SettingsUiState) -> String)? = null,
         val subtitle: SettingsRowText? = null,
         private val confirmResult: InputResult = InputResult.handled(SoundType.SILENT),
-        private val boundarySound: Boolean = false,
         visibleWhen: (SettingsUiState) -> Boolean = { true }
     ) : SettingsRow(key, labelRes, visibleWhen) {
         fun valueText(context: Context, state: SettingsUiState): String =
@@ -256,7 +254,7 @@ internal sealed class SettingsRow(
 
         override fun adjust(viewModel: SettingsViewModel, state: SettingsUiState, direction: Int): InputResult {
             val end = if (direction < 0) range.first else range.last
-            if (boundarySound && value(state) == end) return InputResult.handled(SoundType.BOUNDARY)
+            if (value(state) == end) return InputResult.handled(SoundType.BOUNDARY)
             step(viewModel, direction)
             return InputResult.HANDLED
         }

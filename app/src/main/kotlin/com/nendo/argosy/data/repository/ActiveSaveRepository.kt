@@ -36,9 +36,6 @@ class ActiveSaveRepository @Inject constructor(
     suspend fun getActiveTimestamp(version: SaveVersion): Long? =
         getActiveRow(version)?.cachedAt?.toEpochMilli()
 
-    suspend fun isActiveSaveApplied(version: SaveVersion): Boolean =
-        saveCacheDao.hasActiveSaveApplied(version.gameId, version.romFileId, activeOwnerId())
-
     suspend fun getPendingDeviceSyncSaveId(version: SaveVersion): Long? =
         getActiveRow(version)?.pendingDeviceSyncSaveId
 

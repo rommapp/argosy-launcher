@@ -168,3 +168,11 @@ fun FileAccessLayer.isProvenAbsent(path: String): Boolean {
         child = parent
     }
 }
+
+/**
+ * True when both files can be read and their contents are equal.
+ */
+fun FileAccessLayer.holdSameBytes(first: String, second: String): Boolean {
+    val bytes = readBytes(first) ?: return false
+    return readBytes(second)?.contentEquals(bytes) == true
+}

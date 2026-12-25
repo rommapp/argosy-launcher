@@ -2,13 +2,16 @@ package com.nendo.argosy.data.sync
 
 import com.nendo.argosy.data.emulator.VariantResolver
 import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.dao.GameVersionRow
 import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SaveOwnershipDao
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.local.entity.SaveOwnershipEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.repository.ActiveVersionRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.fixtures.noSharedSaves
@@ -30,6 +33,11 @@ class AccountSwitchVersionsTest {
     private val cacheManager = mockk<SaveCacheManager>(relaxed = true)
     private val syncRepository = mockk<SaveSyncRepository>(relaxed = true)
     private val variantResolver = mockk<VariantResolver>()
+    private val frenchRow = GameFileEntity(
+        id = 40L, gameId = GAME, rommFileId = FRENCH.romFileId, fileName = "Lunar (France).iso", filePath = "roms",
+        category = "game", fileSize = 1L, localPath = "/roms/Lunar (France).iso", isLaunchTarget = true
+    )
+    private val gameFileDao = mockk<GameFileDao> { coEvery { getById(frenchRow.id) } returns frenchRow }
     private val sharedSaves = noSharedSaves()
     private val versionFiles = versionFilesWith(gameDao, FRENCH, "/roms/Lunar (France).iso")
 
@@ -38,7 +46,8 @@ class AccountSwitchVersionsTest {
         mockk(relaxed = true), versionFiles, sharedSaves
     )
     private val incoming = AccountSwitchIncomingSaves(
-        saveCacheDao, ownershipDao, gameDao, versionFiles, sharedSaves, variantResolver, service
+        saveCacheDao, ownershipDao, versionFiles, sharedSaves,
+        ActiveVersionRepository(gameDao, variantResolver, SaveVersionKeys(mockk(), gameFileDao)), service
     )
 
     @Before
@@ -96,6 +105,14 @@ class AccountSwitchVersionsTest {
 
         coVerify(exactly = 1) { cacheManager.restoreSave(1L, "/saves/shared.sav", EMULATOR) }
         coVerify(exactly = 0) { cacheManager.restoreSave(2L, any(), any()) }
+    }
+
+    @Test
+    fun `another version that Play starts takes a shared place from the main one`() = runTest {
+        coEvery { variantResolver.resolveVariant(any()) } returns frenchRow
+        coEvery { sharedSaves.sharingWith(FRENCH, any()) } returns listOf(SaveVersionKeys.mainOf(GAME))
+
+        assertEquals(listOf(FRENCH), incoming.artifactsFor(TO).map { it.version })
     }
 
     @Test

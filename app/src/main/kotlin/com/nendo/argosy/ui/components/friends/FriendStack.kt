@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -30,7 +31,7 @@ fun FriendStack(
     showsRest: Boolean = false
 ) {
     if (friends.isEmpty()) return
-    val shown = friends.sortedByDescending { it.playingNow }.take(limit)
+    val shown = remember(friends, limit) { friends.sortedByDescending { it.playingNow }.take(limit) }
     val step = avatarSize * (1f - ComponentDefaults.GameListRow.friendOverlapRatio)
     Row(
         modifier = modifier,

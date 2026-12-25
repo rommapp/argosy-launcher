@@ -1,11 +1,13 @@
 package com.nendo.argosy.ui.screens.library
 
+import android.content.Context
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -44,17 +46,22 @@ fun LibraryFilterDrawer(
     onClearAll: () -> Unit
 ) {
     val context = LocalContext.current
-    val categories = panel.availableCategories
+    val categories = remember(panel.filterOptions) { panel.availableCategories }
+    val categoryRows = remember(categories, panel.activeFilters, context) {
+        categories.map { category ->
+            FilterDrawerCategory(
+                label = context.getString(category.labelRes),
+                value = categoryValue(context, panel.activeFilters, category).takeIf { it.isNotBlank() }
+            )
+        }
+    }
     FilterDrawer(
         visible = visible,
         ui = FilterDrawerUi(
-            summary = panel.activeFilters.takeIf { it.activeCount > 0 }?.summary(context),
-            categories = categories.map { category ->
-                FilterDrawerCategory(
-                    label = stringResource(category.labelRes),
-                    value = categoryValue(panel, category).takeIf { it.isNotBlank() }
-                )
+            summary = remember(panel.activeFilters, context) {
+                panel.activeFilters.takeIf { it.activeCount > 0 }?.summary(context)
             },
+            categories = categoryRows,
             currentIndex = categories.indexOf(panel.currentFilterCategory),
             inOptions = panel.inOptions,
             showsClearAll = panel.showsClearAll,
@@ -69,19 +76,17 @@ fun LibraryFilterDrawer(
         )
     ) { modifier ->
         val isSearch = panel.currentFilterCategory == FilterCategory.SEARCH
-        val options = panel.currentCategoryOptions(context)
+        val options = remember(
+            panel.currentFilterCategory,
+            panel.activeFilters,
+            panel.filterOptions,
+            panel.recentSearches,
+            panel.hiddenGameCount,
+            context
+        ) { drawerOptions(context, panel) }
         val leadingStops = panel.filterLeadingStops
         FilterOptionList(
-            options = options.mapIndexed { index, option ->
-                val isSelected = panel.isOptionSelected(index)
-                FilterDrawerOption(
-                    label = option,
-                    isSelected = isSelected,
-                    subtext = sortDirectionLabel(panel, index)
-                        .takeIf { panel.currentFilterCategory == FilterCategory.SORT && isSelected },
-                    icon = Icons.Default.History.takeIf { isSearch }
-                )
-            },
+            options = options,
             focusedIndex = if (panel.inOptions) panel.optionIndex - leadingStops else -1,
             onSelect = { index -> onOptionSelect(index + leadingStops) },
             modifier = modifier
@@ -134,23 +139,33 @@ private fun FilterSearchField(
     }
 }
 
-@Composable
-private fun categoryValue(panel: FilterPanelState, category: FilterCategory): String {
-    val filters = panel.activeFilters
+private fun categoryValue(context: Context, filters: ActiveFilters, category: FilterCategory): String {
     val entry = filters.entries.firstOrNull { it.category == category }
     return when {
-        entry != null -> entry.valueText()
-        category == FilterCategory.SORT -> stringResource(filters.sort.option.labelRes)
-        category == FilterCategory.SOURCE -> stringResource(filters.source.labelRes)
+        entry != null -> entry.valueText(context)
+        category == FilterCategory.SORT -> context.getString(filters.sort.option.labelRes)
+        category == FilterCategory.SOURCE -> context.getString(filters.source.labelRes)
         category == FilterCategory.SEARCH -> ""
-        else -> stringResource(R.string.library_filter_value_any)
+        else -> context.getString(R.string.library_filter_value_any)
     }
 }
 
-@Composable
-private fun sortDirectionLabel(panel: FilterPanelState, index: Int): String? {
+private fun drawerOptions(context: Context, panel: FilterPanelState): List<FilterDrawerOption> {
+    val category = panel.currentFilterCategory
+    return panel.currentCategoryOptions(context).mapIndexed { index, option ->
+        val isSelected = panel.isOptionSelected(index)
+        FilterDrawerOption(
+            label = option,
+            isSelected = isSelected,
+            subtext = if (category == FilterCategory.SORT && isSelected) sortDirectionLabel(context, panel, index) else null,
+            icon = Icons.Default.History.takeIf { category == FilterCategory.SEARCH }
+        )
+    }
+}
+
+private fun sortDirectionLabel(context: Context, panel: FilterPanelState, index: Int): String? {
     if (SortOption.entries.getOrNull(index) != panel.activeFilters.sort.option) return null
-    return stringResource(
+    return context.getString(
         if (panel.activeFilters.sort.descending) {
             R.string.library_filter_sort_descending
         } else {

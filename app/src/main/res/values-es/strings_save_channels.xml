@@ -75,7 +75,18 @@
     <string name="save_channels_hardcore_confirm_body">La partida guardada hardcore permanece en el historial.</string>
     <string name="save_channels_hardcore_confirm_action">Reemplazar</string>
     <string name="save_channels_delete_confirm_title">¿Eliminar %1$s?</string>
-    <string name="save_channels_delete_confirm_body">La partida guardada más reciente, %1$d fijadas y %2$d antiguas pasan a ser copias de seguridad. El resto se elimina.</string>
+    <string name="save_channels_delete_confirm_latest">La partida guardada más reciente pasa a Copias de seguridad.</string>
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="one">%1$d partida fijada también pasa ahí.</item>
+        <item quantity="many">%1$d partidas fijadas también pasan ahí.</item>
+        <item quantity="other">%1$d partidas fijadas también pasan ahí.</item>
+    </plurals>
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="one">%1$d partida de una versión anterior de la app también pasa ahí.</item>
+        <item quantity="many">%1$d partidas de una versión anterior de la app también pasan ahí.</item>
+        <item quantity="other">%1$d partidas de una versión anterior de la app también pasan ahí.</item>
+    </plurals>
+    <string name="save_channels_delete_confirm_rest">Todo lo demás se elimina.</string>
     <string name="save_channels_delete_confirm_hold">Eliminar</string>
 
     <string name="save_channels_timeline_header_device">Este dispositivo: %1$s</string>

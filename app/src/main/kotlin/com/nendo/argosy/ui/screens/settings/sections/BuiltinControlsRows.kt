@@ -154,7 +154,6 @@ private fun controllerRows(): List<SettingsRow> = listOf(
         stepSize = GyroAimSensitivity.STEP,
         change = ::routeAdjustBuiltinGyroAimSensitivity,
         valueLabel = { context, state -> percentLabel(context, state.builtinControls.gyroAimSensitivity) },
-        boundarySound = true,
         visibleWhen = { it.builtinControls.showMotion }
     ),
     SettingsRow.Toggle(
@@ -259,8 +258,7 @@ private fun speedrunRows(): List<SettingsRow> = listOf(
         stepSize = PANEL_WIDTH_STEP,
         change = ::routeAdjustSpeedrunPanelWidth,
         valueLabel = { context, state -> percentLabel(context, state.builtinControls.speedrunPanelWidthPercent) },
-        subtitle = { stringResource(R.string.settings_speedrun_panel_width_subtitle) },
-        boundarySound = true
+        subtitle = { stringResource(R.string.settings_speedrun_panel_width_subtitle) }
     )
 )
 

@@ -171,9 +171,23 @@
     <string name="save_channels_hardcore_confirm_action">Replace</string>
     <!-- Title of the delete confirmation. %1$s is the channel name. -->
     <string name="save_channels_delete_confirm_title">Delete %1$s?</string>
-    <!-- Delete warning. %1$d is the number of pinned snapshots, %2$d the number of older
-         client saves in the channel. Both, plus the latest save, become backups. -->
-    <string name="save_channels_delete_confirm_body">Latest, %1$d pinned and %2$d legacy saves become backups. The rest are deleted.</string>
+    <!-- First line of the delete warning. "Backups" is the section named by
+         save_channels_section_backups_title; use the same word. -->
+    <string name="save_channels_delete_confirm_latest">The latest save moves to Backups.</string>
+    <!-- Delete warning line, left out when there are none. %1$d is the number of saves the user pinned
+         in the channel. "There" is the Backups section named in the line above. -->
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="one">%1$d pinned save moves there too.</item>
+        <item quantity="other">%1$d pinned saves move there too.</item>
+    </plurals>
+    <!-- Delete warning line, left out when there are none. %1$d is the number of saves in the channel
+         that an older version of the app made. "There" is the Backups section. -->
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="one">%1$d save from an older app version moves there too.</item>
+        <item quantity="other">%1$d saves from an older app version move there too.</item>
+    </plurals>
+    <!-- Last line of the delete warning: every other save in the channel is deleted for good. -->
+    <string name="save_channels_delete_confirm_rest">Everything else is deleted.</string>
     <!-- Button the user holds down to delete the channel. Verb. -->
     <string name="save_channels_delete_confirm_hold">Delete</string>
 

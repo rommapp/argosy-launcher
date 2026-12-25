@@ -202,6 +202,23 @@ class VersionNewGameTest {
         assertEquals("progress", File(saves, "$longName.srm").readText())
         assertEquals("state", File(states, "$longName.state1").readText())
         assertTrue(removed.isEmpty())
+        assertFalse(result.casualSaveInHardcore)
+    }
+
+    @Test
+    fun `a new hardcore game that has to keep the old save says so`() = runBlocking {
+        rollbackAnswers(SaveCacheManager.CacheResult.Failed)
+        val longName = "x".repeat(240)
+        saves.holding("$longName.srm", "progress")
+
+        val kept = version(longName).restoreSaveForLaunchMode(LaunchMode.NEW_HARDCORE)
+        assertEquals("progress", kept.sramData?.decodeToString())
+        assertTrue(kept.casualSaveInHardcore)
+
+        saves.holding("$ROM.srm", "progress")
+        val cleared = version().restoreSaveForLaunchMode(LaunchMode.NEW_HARDCORE)
+        assertNull(cleared.sramData)
+        assertFalse(cleared.casualSaveInHardcore)
     }
 
     @Test

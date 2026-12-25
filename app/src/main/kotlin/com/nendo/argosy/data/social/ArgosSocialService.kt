@@ -124,7 +124,7 @@ class ArgosSocialService @Inject constructor(
         data object Disconnected : ConnectionState()
         data object Connecting : ConnectionState()
         data object Connected : ConnectionState()
-        data class Failed(val reason: String) : ConnectionState()
+        data class Failed(val failure: SocialFailure, val reason: String) : ConnectionState()
         data object Reconnecting : ConnectionState()
     }
 
@@ -275,7 +275,7 @@ class ArgosSocialService @Inject constructor(
                 stopHeartbeat()
                 val responseInfo = response?.let { "HTTP ${it.code} ${it.message}" } ?: "no response"
                 Log.e(TAG, "Social WebSocket failure: ${t.javaClass.simpleName}: ${t.message} | $responseInfo", t)
-                _connectionState.value = ConnectionState.Failed(t.message ?: "Connection failed")
+                _connectionState.value = ConnectionState.Failed(SocialFailure.UNREACHABLE, t.message ?: "Connection failed")
                 if (shouldReconnect) {
                     scheduleReconnect()
                 }
@@ -306,7 +306,7 @@ class ArgosSocialService @Inject constructor(
         Log.w(TAG, "No sign-in within ${CONNECT_TIMEOUT_MS}ms, trying again")
         webSocket = null
         socket.cancel()
-        _connectionState.value = ConnectionState.Failed("Connect timeout")
+        _connectionState.value = ConnectionState.Failed(SocialFailure.TIMED_OUT, "Connect timeout")
         if (shouldReconnect) scheduleReconnect()
     }
 
@@ -1574,7 +1574,7 @@ class ArgosSocialService @Inject constructor(
                     Log.w(TAG, "Heartbeat: pong overdue by ${elapsed}ms (missed=$missedPongs). Forcing reconnect.")
                     webSocket?.cancel()
                     webSocket = null
-                    _connectionState.value = ConnectionState.Failed("Heartbeat timeout")
+                    _connectionState.value = ConnectionState.Failed(SocialFailure.TIMED_OUT, "Heartbeat timeout")
                     if (shouldReconnect) {
                         scheduleReconnect()
                     }
@@ -1588,7 +1588,7 @@ class ArgosSocialService @Inject constructor(
                     Log.w(TAG, "Heartbeat: ping send failed, connection likely dead. Forcing reconnect.")
                     webSocket?.cancel()
                     webSocket = null
-                    _connectionState.value = ConnectionState.Failed("Heartbeat send failed")
+                    _connectionState.value = ConnectionState.Failed(SocialFailure.UNREACHABLE, "Heartbeat send failed")
                     if (shouldReconnect) {
                         scheduleReconnect()
                     }

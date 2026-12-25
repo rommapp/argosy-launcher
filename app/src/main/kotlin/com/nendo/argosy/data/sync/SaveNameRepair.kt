@@ -10,6 +10,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.othersNamed
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
+import com.nendo.argosy.data.storage.holdSameBytes
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +106,7 @@ class SaveNameRepair @Inject constructor(
                 check(copied) { "could not copy $synced" }
                 Logger.info(TAG, "[SaveSync] MIGRATE | gameId=${game.id} copied the synced save to the name the player reads | $targets")
             }
-            targets.values.toSet() == played.toSet() && targets.all { (from, to) -> holdSameBytes(from, to) } -> Unit
+            targets.values.toSet() == played.toSet() && targets.all { (from, to) -> fal.holdSameBytes(from, to) } -> Unit
             else -> {
                 Logger.info(TAG, "[SaveSync] MIGRATE | gameId=${game.id} played and synced saves differ, asking at the next sync | played=$played synced=$synced")
                 playedSaveKeeper.activate(game, played.first())
@@ -125,11 +126,6 @@ class SaveNameRepair @Inject constructor(
 
     private suspend fun isNameOfAnotherGame(rom: File, game: GameEntity): Boolean =
         gameDao.getAllRomPathOwners().othersNamed(game.id, rom.nameWithoutExtension).isNotEmpty()
-
-    private fun holdSameBytes(first: String, second: String): Boolean {
-        val bytes = fal.readBytes(first) ?: return false
-        return fal.readBytes(second)?.contentEquals(bytes) == true
-    }
 
     private companion object {
         const val TAG = "SaveNameRepair"

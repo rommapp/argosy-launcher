@@ -50,6 +50,7 @@ import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.FooterHintsWithState
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.friends.messageRes
 import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.LocalInputDispatcher
@@ -180,7 +181,10 @@ fun SocialScreen(
                     connection is SocialConnectionState.Connecting ->
                         SocialMessage(title = stringResource(R.string.social_feed_loading_connecting), busy = true)
                     connection is SocialConnectionState.Failed ->
-                        SocialMessage(title = stringResource(R.string.social_error_prefix, connection.reason))
+                        SocialMessage(
+                            title = connection.failure?.let { stringResource(it.messageRes) }
+                                ?: stringResource(R.string.social_error_prefix, connection.reason)
+                        )
                     connection !is SocialConnectionState.Connected -> SocialMessage(
                         title = stringResource(R.string.social_notconnected_title),
                         body = stringResource(R.string.social_notconnected_body)

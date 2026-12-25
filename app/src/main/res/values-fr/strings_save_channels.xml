@@ -75,7 +75,18 @@
     <string name="save_channels_hardcore_confirm_body">La sauvegarde hardcore reste dans l\'historique.</string>
     <string name="save_channels_hardcore_confirm_action">Remplacer</string>
     <string name="save_channels_delete_confirm_title">Supprimer %1$s ?</string>
-    <string name="save_channels_delete_confirm_body">La sauvegarde la plus récente, %1$d sauvegardes épinglées et %2$d anciennes deviennent des sauvegardes de secours. Le reste est supprimé.</string>
+    <string name="save_channels_delete_confirm_latest">La sauvegarde la plus récente passe dans Sauvegardes de secours.</string>
+    <plurals name="save_channels_delete_confirm_pinned">
+        <item quantity="one">%1$d sauvegarde épinglée y passe aussi.</item>
+        <item quantity="many">%1$d sauvegardes épinglées y passent aussi.</item>
+        <item quantity="other">%1$d sauvegardes épinglées y passent aussi.</item>
+    </plurals>
+    <plurals name="save_channels_delete_confirm_older">
+        <item quantity="one">%1$d sauvegarde d\'une ancienne version de l\'appli y passe aussi.</item>
+        <item quantity="many">%1$d sauvegardes d\'une ancienne version de l\'appli y passent aussi.</item>
+        <item quantity="other">%1$d sauvegardes d\'une ancienne version de l\'appli y passent aussi.</item>
+    </plurals>
+    <string name="save_channels_delete_confirm_rest">Tout le reste est supprimé.</string>
     <string name="save_channels_delete_confirm_hold">Supprimer</string>
 
     <string name="save_channels_timeline_header_device">Cet appareil : %1$s</string>

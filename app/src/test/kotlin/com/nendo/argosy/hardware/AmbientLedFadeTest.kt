@@ -9,8 +9,12 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.junit.Assert.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Test
 
 class AmbientLedFadeTest {
@@ -53,19 +57,30 @@ class AmbientLedFadeTest {
     }
 
     @Test
-    fun `a color that arrives during a fade is faded to at once`() {
+    fun `a color that arrives during a fade is faded to at once`() = runBlocking {
+        val applied = CompletableDeferred<Unit>()
         val preferences = mockk<DisplayPreferencesRepository> {
-            every { preferences } returns MutableStateFlow(DisplayPreferences(ambientLedTransitionMs = 2_000))
+            every { preferences } returns flow {
+                emit(DisplayPreferences(ambientLedTransitionMs = FADE_MS))
+                applied.complete(Unit)
+            }
         }
         val manager = AmbientLedManager(mockk(relaxed = true), mockk(relaxed = true), preferences)
-        Thread.sleep(200)
+        withTimeout(FADE_MS / 2L) { applied.await() }
 
         manager.setInGameColors(shade(Color.Black), shade(Color.Black))
         manager.setInGameColors(shade(Color.Red), shade(Color.Red))
-        Thread.sleep(200)
+        manager.awaitLeftColor { it.red > 0.02f }
         manager.setInGameColors(shade(Color.Blue), shade(Color.Blue))
-        Thread.sleep(600)
 
-        assertTrue(manager.state.value.leftSideColors!!.mid.blue > 0.05f)
+        manager.awaitLeftColor { it.blue > 0.05f }
+    }
+
+    private suspend fun AmbientLedManager.awaitLeftColor(isReached: (Color) -> Boolean) {
+        withTimeout(FADE_MS / 2L) { state.first { led -> led.leftSideColors?.mid?.let(isReached) == true } }
+    }
+
+    private companion object {
+        const val FADE_MS = 6_000
     }
 }

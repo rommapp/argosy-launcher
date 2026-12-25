@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.common.savechannel.snapshot
 
+import android.content.res.Resources
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -15,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
@@ -83,9 +85,21 @@ private fun SnapshotLabelOverlay(entry: SnapshotLabelEntryUi, isBusy: Boolean, a
     )
 }
 
+internal fun SnapshotConfirmUi.Delete.warning(resources: Resources): String = buildList {
+    add(resources.getString(R.string.save_channels_delete_confirm_latest))
+    if (pinnedCount > 0) {
+        add(resources.getQuantityString(R.plurals.save_channels_delete_confirm_pinned, pinnedCount, pinnedCount))
+    }
+    if (olderSaveCount > 0) {
+        add(resources.getQuantityString(R.plurals.save_channels_delete_confirm_older, olderSaveCount, olderSaveCount))
+    }
+    add(resources.getString(R.string.save_channels_delete_confirm_rest))
+}.joinToString("\n")
+
 @Composable
 private fun SnapshotDeleteOverlay(confirm: SnapshotConfirmUi.Delete, actions: SnapshotViewActions) {
     val theme = LocalArgosyTheme.current
+    val context = LocalContext.current
     val gamepadInputHandler = LocalGamepadInputHandler.current
     val tracker = remember { GamepadHoldTracker() }
     val currentOnConfirm by rememberUpdatedState(actions::confirmDelete)
@@ -154,7 +168,7 @@ private fun SnapshotDeleteOverlay(confirm: SnapshotConfirmUi.Delete, actions: Sn
         }
     ) {
         Text(
-            text = stringResource(R.string.save_channels_delete_confirm_body, confirm.pinnedCount, confirm.olderSaveCount),
+            text = remember(confirm, context) { confirm.warning(context.resources) },
             style = LocalArgosyType.current.body,
             color = theme.textSecondary
         )

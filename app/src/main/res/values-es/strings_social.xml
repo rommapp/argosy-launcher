@@ -38,6 +38,8 @@
     <string name="social_notconnected_body">Vincula tu cuenta en Ajustes para ver la actividad de tus amigos</string>
 
     <string name="social_error_prefix">Error: %1$s</string>
+    <string name="social_error_timed_out">Argosy tardó demasiado en responder. Reintentando.</string>
+    <string name="social_error_unreachable">No se puede contactar con Argosy. Comprueba tu conexión.</string>
 
     <string name="social_emptyfeed_title">Aún no hay actividad</string>
     <string name="social_emptyfeed_body_community">Sigue comunidades de juegos para ver publicaciones aquí</string>

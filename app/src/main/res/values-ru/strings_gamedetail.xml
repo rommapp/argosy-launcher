@@ -95,7 +95,6 @@
     <string name="gamedetail_section_related_heading">ПОХОЖИЕ ИГРЫ</string>
     <string name="gamedetail_section_reviews_heading">ОТЗЫВЫ</string>
     <string name="gamedetail_section_achievements_heading">ДОСТИЖЕНИЯ</string>
-    <string name="gamedetail_section_achievements_count">(%1$d/%2$d)</string>
 
     <string name="gamedetail_chip_players_label">Игроки</string>
     <string name="gamedetail_chip_main_story_label">Основной сюжет</string>
@@ -611,8 +610,32 @@
     <string name="gamedetail_overview_not_downloaded">Не загружено</string>
     <string name="gamedetail_overview_no_metadata">Метаданные не найдены</string>
     <string name="gamedetail_overview_match">Сопоставить</string>
-    <string name="gamedetail_overview_play_achievements">Достижения</string>
-    <string name="gamedetail_overview_not_played">Не запускалась</string>
+    <string name="gamedetail_overview_achievements">%1$d из %2$d</string>
+    <string name="gamedetail_rail_play_time">Время игры</string>
+    <plurals name="gamedetail_play_days">
+        <item quantity="one">%1$d день с игрой</item>
+        <item quantity="few">%1$d дня с игрой</item>
+        <item quantity="many">%1$d дней с игрой</item>
+        <item quantity="other">%1$d дня с игрой</item>
+    </plurals>
+    <string name="gamedetail_play_bars_hour">По часам</string>
+    <string name="gamedetail_play_bars_day">По дням</string>
+    <string name="gamedetail_play_bars_week">По неделям</string>
+    <string name="gamedetail_play_bars_month">По месяцам</string>
+    <string name="gamedetail_play_bars_year">По годам</string>
+    <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <string name="gamedetail_play_tab_calendar">Календарь</string>
+    <string name="gamedetail_play_tab_hours">Часы</string>
+    <plurals name="gamedetail_play_day_more">
+        <item quantity="one">ещё %1$d сессия</item>
+        <item quantity="few">ещё %1$d сессии</item>
+        <item quantity="many">ещё %1$d сессий</item>
+        <item quantity="other">ещё %1$d сессии</item>
+    </plurals>
+    <string name="gamedetail_play_fact_first">Первый запуск</string>
+    <string name="gamedetail_play_fact_sessions">Сессии</string>
+    <string name="gamedetail_play_fact_average">Средняя сессия</string>
+    <string name="gamedetail_play_fact_longest">Самая длинная сессия</string>
     <string name="gamedetail_achievements_filter_all">Все %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">Открытые %1$d</string>
     <string name="gamedetail_achievements_filter_locked">Закрытые %1$d</string>

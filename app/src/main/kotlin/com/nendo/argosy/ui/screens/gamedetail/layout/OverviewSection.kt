@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.gamedetail.layout
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -45,7 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,8 +63,8 @@ import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.RunningLineLabels
 import com.nendo.argosy.ui.components.RunningSubLine
+import com.nendo.argosy.ui.components.friends.FriendStack
 import com.nendo.argosy.ui.primitives.ActionButton
-import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -83,11 +85,8 @@ import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatBytes
-import com.nendo.argosy.util.formatPlayTime
-import com.nendo.argosy.util.formatTimeToBeat
 
 private const val SEPARATOR = "  •  "
-private const val MAX_FRIENDS_NAMED = 2
 private const val TITLE_WRAP_MAX_LINES = 3
 private const val HERO_ELSEWHERE_TITLE_MAX_LINES = 2
 
@@ -111,16 +110,20 @@ internal fun OverviewSection(
     onStop: (OverviewStop) -> Unit,
     onDescriptionPositioned: (top: Int, height: Int) -> Unit,
     onButtonsStacked: (Boolean) -> Unit,
+    onBodyStacked: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tokens = ComponentDefaults.GameDetail
     val focusedStop = layout.overviewStop(focus)
     val reduced = reducedMotion()
     val descriptionBounds = remember { IntArray(2) }
+    val figureTop = remember { IntArray(1) }
+    val figureLead = with(LocalDensity.current) { tokens.bodyTopDp.dp.roundToPx() }
     LaunchedEffect(focusedStop) {
         val target = when (focusedStop) {
             null -> return@LaunchedEffect
             OverviewStop.DESCRIPTION -> descriptionBounds[0]
+            OverviewStop.PLAY_FIGURE -> (descriptionBounds[0] + figureTop[0] - figureLead).coerceAtLeast(0)
             else -> 0
         }
         if (reduced) scrollState.scrollTo(target) else scrollState.animateScrollTo(target)
@@ -130,7 +133,7 @@ internal fun OverviewSection(
             .fillMaxSize()
             .scrollEdgeFade(scrollState)
             .verticalScroll(scrollState)
-            .padding(bottom = Dimens.spacingXl)
+            .padding(bottom = if (uiState.overviewStacking.body) tokens.stackedEndDp.dp else Dimens.spacingXl)
     ) {
         if (heroOnOtherScreen) {
             Text(
@@ -160,37 +163,116 @@ internal fun OverviewSection(
             }
         }
         Spacer(modifier = Modifier.height(tokens.bodyTopDp.dp))
-        Row(
+        OverviewBody(
+            figureWidth = if (narrow) tokens.playFigureWidthNarrowDp.dp else tokens.playFigureWidthDp.dp,
+            onStacked = onBodyStacked,
+            description = if (game.hasWords) {
+                {
+                    OverviewDescription(
+                        game = game,
+                        focused = focusedStop == OverviewStop.DESCRIPTION,
+                        maxLines = when {
+                            heroOnOtherScreen -> tokens.descriptionLinesHeroElsewhere
+                            narrow -> tokens.descriptionLinesNarrow
+                            else -> tokens.descriptionLines
+                        },
+                        onClick = { onStop(OverviewStop.DESCRIPTION) },
+                        onMeasured = { height ->
+                            descriptionBounds[1] = height
+                            onDescriptionPositioned(descriptionBounds[0], descriptionBounds[1])
+                        }
+                    )
+                }
+            } else {
+                null
+            },
+            figure = if (uiState.hasPlayFigure(game)) {
+                {
+                    OverviewPlayFigure(
+                        game = game,
+                        uiState = uiState,
+                        focused = focusedStop == OverviewStop.PLAY_FIGURE,
+                        onClick = { onStop(OverviewStop.PLAY_FIGURE) },
+                        modifier = Modifier.onGloballyPositioned { figureTop[0] = it.positionInParent().y.toInt() }
+                    )
+                }
+            } else {
+                null
+            },
             modifier = Modifier.onGloballyPositioned {
                 descriptionBounds[0] = it.positionInParent().y.toInt()
                 onDescriptionPositioned(descriptionBounds[0], descriptionBounds[1])
-            },
-            horizontalArrangement = Arrangement.spacedBy(tokens.bodyGapDp.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                OverviewDescription(
-                    game = game,
-                    focused = focusedStop == OverviewStop.DESCRIPTION,
-                    onClick = { onStop(OverviewStop.DESCRIPTION) },
-                    onMeasured = { height ->
-                        descriptionBounds[1] = height
-                        onDescriptionPositioned(descriptionBounds[0], descriptionBounds[1])
-                    }
-                )
             }
-            if (!narrow && !heroOnOtherScreen) {
-                OverviewSideColumn(
-                    game = game,
-                    uiState = uiState,
-                    modifier = Modifier.width(tokens.sideColumnWidthDp.dp)
-                )
+        )
+    }
+}
+
+private val GameDetailUi.hasWords: Boolean
+    get() = !description.isNullOrBlank() || credits.isNotEmpty()
+
+internal val GameDetailUi.credits: String
+    get() = listOfNotNull(developer, publisher?.takeIf { it != developer }).joinToString(SEPARATOR)
+
+private fun GameDetailUiState.hasPlayFigure(game: GameDetailUi): Boolean =
+    showsRunningFrame || playedMinutes(game, playHistory) > 0 || game.finishTimes().isNotEmpty()
+
+@Composable
+private fun OverviewBody(
+    figureWidth: Dp,
+    onStacked: (Boolean) -> Unit,
+    description: (@Composable () -> Unit)?,
+    figure: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    val tokens = ComponentDefaults.GameDetail
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val stacked = maxWidth < figureWidth + tokens.bodyGapDp.dp + tokens.descriptionMinWidthDp.dp
+        LaunchedEffect(stacked) { onStacked(stacked) }
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(tokens.bodyTopDp.dp)) {
+                description?.invoke()
+                figure?.invoke()
             }
-        }
-        if (narrow && !heroOnOtherScreen) {
-            Spacer(modifier = Modifier.height(tokens.bodyTopDp.dp))
-            OverviewSideColumn(game = game, uiState = uiState, modifier = Modifier.fillMaxWidth())
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(tokens.bodyGapDp.dp)) {
+                description?.let { words -> Box(modifier = Modifier.weight(1f)) { words() } }
+                figure?.let { Box(modifier = Modifier.width(figureWidth)) { it() } }
+            }
         }
     }
+}
+
+@Composable
+private fun OverviewPlayFigure(
+    game: GameDetailUi,
+    uiState: GameDetailUiState,
+    focused: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val running = uiState.running
+    if (running != null && uiState.showsRunningFrame) {
+        RunningFramePanel(
+            running = running,
+            savedAt = uiState.saveStatusInfo?.displayTime(context),
+            raEarned = game.achievements.count { it.isUnlocked },
+            raTotal = game.achievements.size,
+            modifier = modifier
+        )
+        return
+    }
+    val opens = uiState.playHistory.days.isNotEmpty()
+    val shape = RoundedCornerShape(Dimens.radiusControl)
+    PlayFigure(
+        game = game,
+        history = uiState.playHistory,
+        modifier = modifier
+            .fillMaxWidth()
+            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, onArt = true, shape = shape)
+            .then(if (opens) Modifier.clickableNoFocus(onClick = onClick) else Modifier)
+            .padding(Dimens.spacingSm)
+    )
 }
 
 @Composable
@@ -254,7 +336,7 @@ private fun OverviewFacts(game: GameDetailUi, uiState: GameDetailUiState) {
     val sentiment = uiState.reviewSummary?.sentiment?.allTime
     val status = CompletionStatus.fromApiValue(game.status)
     val hasFacts = sentiment != null || game.rating != null || game.userRating > 0 || game.userDifficulty > 0 ||
-        game.players != null || status != null
+        game.players != null || status != null || game.achievements.isNotEmpty()
     if (!hasFacts) return
     FlowRow(
         modifier = Modifier.padding(top = Dimens.spacingMd),
@@ -288,6 +370,13 @@ private fun OverviewFacts(game: GameDetailUi, uiState: GameDetailUiState) {
         if (status != null) {
             FactLine(icon = status.icon, text = stringResource(status.labelRes), iconTint = status.color)
         }
+        if (game.achievements.isNotEmpty()) {
+            val earned = remember(game.achievements) { game.achievements.count { it.isUnlocked } }
+            FactLine(
+                icon = Icons.Default.EmojiEvents,
+                text = stringResource(R.string.gamedetail_overview_achievements, earned, game.achievements.size)
+            )
+        }
     }
 }
 
@@ -309,16 +398,12 @@ private fun OverviewStates(
         } else if (uiState.canSyncSaves) {
             uiState.saveStatusInfo?.let { SaveStatusRow(status = it) }
         }
-        if (uiState.friendsActivity.isNotEmpty()) {
-            val named = uiState.friendsActivity.take(MAX_FRIENDS_NAMED).joinToString { it.displayName }
-            val unnamed = (uiState.friendsActivity.size - MAX_FRIENDS_NAMED).takeIf { it > 0 }?.let { "+$it" }
-            FactLine(
-                icon = Icons.Default.Group,
-                text = unnamed,
-                strong = named,
-                iconTint = theme.statusGood.takeIf { uiState.friendsActivity.any { it.playingNow } }
-            )
-        }
+        FriendStack(
+            friends = uiState.friendsActivity,
+            avatarSize = ComponentDefaults.GameDetail.friendAvatarDp.dp,
+            limit = ComponentDefaults.GameDetail.maxFriendAvatars,
+            showsRest = true
+        )
         if (uiState.downloadStatus == GameDownloadStatus.NOT_DOWNLOADED && uiState.stream?.leads != true) {
             FactLine(
                 icon = Icons.Default.Download,
@@ -487,124 +572,43 @@ private fun MainActionOverRest(
 private fun OverviewDescription(
     game: GameDetailUi,
     focused: Boolean,
+    maxLines: Int,
     onClick: () -> Unit,
     onMeasured: (height: Int) -> Unit
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
-    if (!game.description.isNullOrBlank()) {
-        Text(
-            text = game.description,
-            style = type.body,
-            color = theme.textSecondary,
-            modifier = Modifier
-                .fillMaxWidth()
-                .onGloballyPositioned { onMeasured(it.size.height) }
-                .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, onArt = true, shape = shape)
-                .clickableNoFocus(onClick = onClick)
-                .padding(Dimens.spacingSm)
-        )
-    }
-    val credits = listOfNotNull(game.developer, game.publisher?.takeIf { it != game.developer }).joinToString(SEPARATOR)
-    if (credits.isNotEmpty()) {
-        Text(
-            text = credits,
-            style = type.body.copy(fontWeight = FontWeight.SemiBold),
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = Dimens.spacingSm, top = Dimens.spacingMd)
-        )
-    }
-}
-
-@Composable
-private fun OverviewSideColumn(game: GameDetailUi, uiState: GameDetailUiState, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val tokens = ComponentDefaults.GameDetail
-    val earned = remember(game.achievements) { game.achievements.count { it.isUnlocked } }
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(tokens.sideColumnGapDp.dp)) {
-        uiState.running?.let { running ->
-            RunningFramePanel(
-                running = running,
-                savedAt = uiState.saveStatusInfo?.displayTime(context),
-                raEarned = earned,
-                raTotal = game.achievements.size
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(tokens.playRowGapDp.dp)) {
-            val timesToBeat = listOf(
-                R.string.gamedetail_chip_main_story_label to game.timeToBeatMainSec,
-                R.string.gamedetail_chip_main_extras_label to game.timeToBeatExtraSec,
-                R.string.gamedetail_chip_completionist_label to game.timeToBeatCompletionistSec
-            )
-            timesToBeat.forEach { (labelRes, seconds) ->
-                val time = formatTimeToBeat(context, seconds)
-                if (seconds != null && seconds > 0 && time != null) {
-                    PlayBlockRow(
-                        label = stringResource(labelRes),
-                        progress = (game.playTimeMinutes * SECONDS_PER_MINUTE / seconds.toFloat()).coerceIn(0f, 1f),
-                        value = time
-                    )
-                }
-            }
-            if (game.achievements.isNotEmpty()) {
-                PlayBlockRow(
-                    label = stringResource(R.string.gamedetail_overview_play_achievements),
-                    progress = earned / game.achievements.size.toFloat(),
-                    value = stringResource(R.string.gamedetail_section_achievements_count, earned, game.achievements.size)
-                )
-            }
-            val played = buildList {
-                if (game.playTimeMinutes > 0) add(formatPlayTime(context, game.playTimeMinutes))
-                if (game.playCount > 0) {
-                    add(pluralStringResource(R.plurals.gamedetail_collapsed_header_play_count, game.playCount, game.playCount))
-                }
-            }
+    Column {
+        if (!game.description.isNullOrBlank()) {
             Text(
-                text = played.joinToString(SEPARATOR).ifEmpty { stringResource(R.string.gamedetail_overview_not_played) },
+                text = game.description,
                 style = type.body,
                 color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { onMeasured(it.size.height) }
+                    .argosyFocusIndicators(
+                        focused = focused,
+                        indicators = FocusIndicators.ListRow,
+                        onArt = true,
+                        shape = shape
+                    )
+                    .clickableNoFocus(onClick = onClick)
+                    .padding(Dimens.spacingSm)
             )
         }
-    }
-}
-
-private const val SECONDS_PER_MINUTE = 60
-
-@Composable
-private fun PlayBlockRow(label: String, progress: Float, value: String) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val tokens = ComponentDefaults.GameDetail
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
-    ) {
-        Text(
-            text = label,
-            style = type.caption.copy(fontWeight = FontWeight.Bold),
-            color = theme.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(tokens.playRowLabelWidthDp.dp)
-        )
-        ArgosyProgressBar(
-            progress = progress,
-            modifier = Modifier
-                .weight(1f)
-                .height(tokens.progressHeightDp.dp)
-        )
-        Text(
-            text = value,
-            style = type.body.copy(fontWeight = FontWeight.SemiBold),
-            color = theme.textPrimary,
-            maxLines = 1
-        )
+        if (game.credits.isNotEmpty()) {
+            Text(
+                text = game.credits,
+                style = type.body.copy(fontWeight = FontWeight.SemiBold),
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = Dimens.spacingSm, top = Dimens.spacingMd)
+            )
+        }
     }
 }

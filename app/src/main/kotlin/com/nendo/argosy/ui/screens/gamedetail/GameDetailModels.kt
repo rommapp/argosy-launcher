@@ -396,7 +396,10 @@ data class GameDetailUiState(
     val achievementFilter: AchievementFilter = AchievementFilter.ALL,
     val revealedAchievementKeys: Set<String> = emptySet(),
     val isNarrowLayout: Boolean = false,
-    val overviewButtonsStacked: Boolean = false,
+    val overviewStacking: OverviewStacking = OverviewStacking(),
+    val playHistory: com.nendo.argosy.data.model.GamePlayHistory = com.nendo.argosy.data.model.GamePlayHistory(),
+    val playTimeTab: PlayTimeTab = PlayTimeTab.CALENDAR,
+    val showDescription: Boolean = false,
     val showMoreOptions: Boolean = false,
     val documents: List<GameDocument> = emptyList(),
     val launchDisplayNumbers: List<Int> = emptyList(),
@@ -484,6 +487,8 @@ data class GameDetailUiState(
     val hasPreviousGame: Boolean get() = currentGameIndex > 0
     val hasNextGame: Boolean get() = currentGameIndex >= 0 && currentGameIndex < siblingGameIds.size - 1
 
+    val showsRunningFrame: Boolean get() = running?.snapshotPath != null
+
     val reviewListHasWriteRow: Boolean
         get() = hasSocialAccount && game?.igdbId != null && reviewPage?.myReview == null
 
@@ -570,6 +575,7 @@ data class GameDetailUiState(
             val shown = game
             val sections = buildList {
                 add(DetailSection.OVERVIEW)
+                if (playHistory.days.isNotEmpty()) add(DetailSection.PLAY_TIME)
                 if (shown?.screenshots?.isNotEmpty() == true) add(DetailSection.SCREENSHOTS)
                 if (shown?.achievements?.isNotEmpty() == true) add(DetailSection.ACHIEVEMENTS)
                 if (documents.isNotEmpty()) add(DetailSection.DOCUMENTS)
@@ -582,12 +588,14 @@ data class GameDetailUiState(
                 add(OverviewStop.OPTIONS)
                 if (shown?.isLocalOnly == true) add(OverviewStop.MATCH)
                 if (!shown?.description.isNullOrBlank()) add(OverviewStop.DESCRIPTION)
+                if (playHistory.days.isNotEmpty() && !showsRunningFrame) add(OverviewStop.PLAY_FIGURE)
             }
             val tokens = ComponentDefaults.GameDetail
             return DetailLayout(
                 sections = sections,
                 overviewStops = overviewStops,
-                overviewButtonsStacked = overviewButtonsStacked,
+                overviewStacking = overviewStacking,
+                playTime = PlayTimeStops.of(playHistory, playTimeTab),
                 screenshotCount = shown?.screenshots?.size ?: 0,
                 screenshotColumns = if (isNarrowLayout) tokens.screenshotColumnsNarrow else tokens.screenshotColumns,
                 achievementRowCount = achievementRows.size,

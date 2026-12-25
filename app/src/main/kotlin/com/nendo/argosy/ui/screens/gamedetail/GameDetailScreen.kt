@@ -129,7 +129,7 @@ fun GameDetailScreen(
     var descriptionTop by remember { mutableIntStateOf(0) }
     var descriptionHeight by remember { mutableIntStateOf(0) }
 
-    LaunchedEffect(uiState.game?.id) {
+    LaunchedEffect(uiState.game?.id, uiState.detailFocus.section) {
         overviewScroll.scrollTo(0)
     }
 
@@ -150,8 +150,9 @@ fun GameDetailScreen(
                 target != null
             },
             onScrollContent = { direction ->
-                val onOverview = viewModel.uiState.value.detailFocus.section == DetailSection.OVERVIEW
-                if (onOverview) {
+                val section = viewModel.uiState.value.detailFocus.section
+                val scrolls = section == DetailSection.OVERVIEW || section == DetailSection.PLAY_TIME
+                if (scrolls) {
                     val step = overviewScroll.viewportSize * CONTENT_SCROLL_FRACTION * direction
                     coroutineScope.launch {
                         if (reducedNow) {
@@ -164,7 +165,7 @@ fun GameDetailScreen(
                         }
                     }
                 }
-                onOverview
+                scrolls
             },
             onNavigateToGame = onNavigateToGame
         )
@@ -283,7 +284,7 @@ private fun GameDetailContent(
 ) {
     val pickerState by viewModel.pickerModalDelegate.state.collectAsState()
     val isAnySyncing = uiState.isSyncing || uiState.syncOverlayState != null
-    val showAnyOverlay = uiState.showMoreOptions || uiState.showPlayOptions ||
+    val showAnyOverlay = uiState.showMoreOptions || uiState.showPlayOptions || uiState.showDescription ||
         uiState.showRatingsStatusMenu || pickerState.hasAnyPickerOpen ||
         uiState.showRatingPicker || uiState.showMissingDiscPrompt || isAnySyncing ||
         uiState.showSaveCacheDialog || uiState.showRenameDialog || uiState.showScreenshotViewer ||

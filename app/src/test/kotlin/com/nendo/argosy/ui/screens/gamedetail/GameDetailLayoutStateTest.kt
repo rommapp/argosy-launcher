@@ -1,6 +1,10 @@
 package com.nendo.argosy.ui.screens.gamedetail
 
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.GamePlayDay
+import com.nendo.argosy.data.model.GamePlayHistory
+import com.nendo.argosy.data.model.GamePlaySession
+import com.nendo.argosy.ui.common.RunningGameUi
 import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.gameoptions.GameOptionGroup
 import com.nendo.argosy.ui.gameoptions.GameOptionId
@@ -9,6 +13,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+import java.time.LocalDate
 
 class GameDetailLayoutStateTest {
 
@@ -28,6 +34,37 @@ class GameDetailLayoutStateTest {
 
         assertEquals(listOf(DetailSection.OVERVIEW, DetailSection.DOCUMENTS), layout.sections)
         assertEquals(1, layout.documentCount)
+    }
+
+    @Test
+    fun `a played game lists Play Time under Overview and opens it from the figure`() {
+        val day = GamePlayDay(LocalDate.of(2026, 6, 11), listOf(GamePlaySession(Instant.EPOCH, 60_000L, null)))
+        val layout = GameDetailUiState(playHistory = GamePlayHistory(days = listOf(day))).detailLayout
+
+        assertEquals(listOf(DetailSection.OVERVIEW, DetailSection.PLAY_TIME), layout.sections)
+        assertTrue(OverviewStop.PLAY_FIGURE in layout.overviewStops)
+    }
+
+    @Test
+    fun `the last frame of a running game takes the figure's place and Play Time stays on the rail`() {
+        val day = GamePlayDay(LocalDate.of(2026, 6, 11), listOf(GamePlaySession(Instant.EPOCH, 60_000L, null)))
+        val running = RunningGameUi(
+            gameId = 1L,
+            variantFileId = null,
+            taskId = 1,
+            slotIndex = 1,
+            displayId = 0,
+            emulatorPackage = "builtin",
+            playedThisRunMs = 0L,
+            isClosing = false,
+            order = 0
+        )
+        val state = GameDetailUiState(playHistory = GamePlayHistory(days = listOf(day)), running = running)
+        val framed = state.copy(running = running.copy(snapshotPath = "/frame.jpg"))
+
+        assertTrue(OverviewStop.PLAY_FIGURE in state.detailLayout.overviewStops)
+        assertFalse(OverviewStop.PLAY_FIGURE in framed.detailLayout.overviewStops)
+        assertTrue(DetailSection.PLAY_TIME in framed.detailLayout.sections)
     }
 
     @Test

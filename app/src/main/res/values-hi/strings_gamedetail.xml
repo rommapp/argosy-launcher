@@ -98,7 +98,6 @@
     <string name="gamedetail_section_related_heading">संबंधित गेम</string>
     <string name="gamedetail_section_reviews_heading">समीक्षाएं</string>
     <string name="gamedetail_section_achievements_heading">अचीवमेंट्स</string>
-    <string name="gamedetail_section_achievements_count">(%1$d/%2$d)</string>
 
     <!-- =============================== Header chips ================================== -->
 
@@ -630,8 +629,28 @@
     <string name="gamedetail_overview_not_downloaded">डाउनलोड नहीं हुआ</string>
     <string name="gamedetail_overview_no_metadata">मेटाडेटा का मिलान नहीं मिला</string>
     <string name="gamedetail_overview_match">मिलान करें</string>
-    <string name="gamedetail_overview_play_achievements">उपलब्धियाँ</string>
-    <string name="gamedetail_overview_not_played">अभी तक नहीं खेला</string>
+    <string name="gamedetail_overview_achievements">%2$d में से %1$d</string>
+    <string name="gamedetail_rail_play_time">खेलने का समय</string>
+    <plurals name="gamedetail_play_days">
+        <item quantity="one">%1$d दिन खेला</item>
+        <item quantity="other">%1$d दिन खेला</item>
+    </plurals>
+    <string name="gamedetail_play_bars_hour">प्रति घंटा</string>
+    <string name="gamedetail_play_bars_day">प्रति दिन</string>
+    <string name="gamedetail_play_bars_week">प्रति सप्ताह</string>
+    <string name="gamedetail_play_bars_month">प्रति माह</string>
+    <string name="gamedetail_play_bars_year">प्रति वर्ष</string>
+    <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <string name="gamedetail_play_tab_calendar">कैलेंडर</string>
+    <string name="gamedetail_play_tab_hours">घंटे</string>
+    <plurals name="gamedetail_play_day_more">
+        <item quantity="one">%1$d और सत्र</item>
+        <item quantity="other">%1$d और सत्र</item>
+    </plurals>
+    <string name="gamedetail_play_fact_first">पहली बार खेला</string>
+    <string name="gamedetail_play_fact_sessions">सत्र</string>
+    <string name="gamedetail_play_fact_average">औसत सत्र</string>
+    <string name="gamedetail_play_fact_longest">सबसे लंबा सत्र</string>
     <string name="gamedetail_achievements_filter_all">सभी %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">अनलॉक %1$d</string>
     <string name="gamedetail_achievements_filter_locked">लॉक %1$d</string>

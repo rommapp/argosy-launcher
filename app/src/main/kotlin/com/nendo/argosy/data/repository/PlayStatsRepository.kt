@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.local.dao.PlayTimeSummary
 import com.nendo.argosy.data.local.entity.PlaySessionEntity
 import com.nendo.argosy.data.model.GamePlayActivity
+import com.nendo.argosy.data.model.GamePlayHistory
 import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.data.model.PlayTimeSnapshot
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -43,6 +44,10 @@ class PlayStatsRepository @Inject constructor(
 
     suspend fun sessionsOfGame(gameId: Long): List<PlaySessionEntity> = withContext(Dispatchers.IO) {
         playSessionDao.getSessionsForGameAndOwner(gameId, syncPreferencesRepository.getRommUserId())
+    }
+
+    suspend fun historyOfGame(gameId: Long): GamePlayHistory = withContext(Dispatchers.IO) {
+        GamePlayHistoryCalculator.build(sessionsOfGame(gameId), ZoneId.systemDefault())
     }
 
     suspend fun getSessionsSince(since: Instant): List<PlaySessionEntity> =

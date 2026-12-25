@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.InstallMobile
@@ -33,7 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.data.social.FriendActivity
@@ -47,7 +44,7 @@ import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.RunningLineLabels
 import com.nendo.argosy.ui.components.RunningSubLine
 import com.nendo.argosy.ui.components.platformBadgeLabel
-import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.friends.FriendStack
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -122,7 +119,13 @@ fun GameListRow(
                         ProgressStats(details = details)
                     }
                 },
-                friends = { FriendStack(friends = friends) },
+                friends = {
+                    FriendStack(
+                        friends = friends,
+                        avatarSize = ComponentDefaults.GameListRow.friendAvatarSize.dp,
+                        limit = ComponentDefaults.GameListRow.maxFriendAvatars
+                    )
+                },
                 tabs = {
                     GameListRowTabs(
                         platformDisplayName = platformBadgeLabel(platformSlug, platformDisplayName),
@@ -374,28 +377,4 @@ internal fun GameDownloadMark(
         return
     }
     DownloadStateMark(state = indicator.shownState(isDownloaded), progress = indicator.progress)
-}
-
-@Composable
-private fun FriendStack(friends: List<FriendActivity>) {
-    if (friends.isEmpty()) return
-    val shown = friends.sortedByDescending { it.playingNow }
-        .take(ComponentDefaults.GameListRow.maxFriendAvatars)
-    val avatarSize = ComponentDefaults.GameListRow.friendAvatarSize.dp
-    val step = avatarSize * (1f - ComponentDefaults.GameListRow.friendOverlapRatio)
-    Box(modifier = Modifier.width(avatarSize + step * (shown.size - 1))) {
-        shown.forEachIndexed { index, friend ->
-            SocialAvatar(
-                displayName = friend.displayName,
-                avatarColor = friend.avatarColor,
-                avatarPngBase64 = friend.quayPassAvatar,
-                userId = friend.friendId,
-                size = avatarSize,
-                showOnlineDot = friend.playingNow,
-                modifier = Modifier
-                    .offset(x = step * index)
-                    .zIndex((shown.size - index).toFloat())
-            )
-        }
-    }
 }

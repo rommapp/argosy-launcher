@@ -353,6 +353,9 @@ class GameDetailPlayOptionsSessionEndTest {
         builtinCoreResolver = mockk(relaxed = true),
         notificationManager = mockk(relaxed = true),
         gameRepository = gameRepository,
+        playStatsRepository = mockk {
+            coEvery { historyOfGame(any()) } returns com.nendo.argosy.data.model.GamePlayHistory()
+        },
         activeSaveRepository = activeSaveRepository,
         gameNavigationContext = mockk(relaxed = true),
         configureEmulatorUseCase = mockk(relaxed = true),

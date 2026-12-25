@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Image
@@ -47,6 +48,7 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 internal val DetailSection.labelRes: Int
     @StringRes get() = when (this) {
         DetailSection.OVERVIEW -> R.string.gamedetail_rail_overview
+        DetailSection.PLAY_TIME -> R.string.gamedetail_rail_play_time
         DetailSection.SCREENSHOTS -> R.string.gamedetail_menu_screenshots
         DetailSection.ACHIEVEMENTS -> R.string.gamedetail_menu_achievements
         DetailSection.DOCUMENTS -> R.string.gamedetail_menu_documents
@@ -57,6 +59,7 @@ internal val DetailSection.labelRes: Int
 internal val DetailSection.icon: ImageVector
     get() = when (this) {
         DetailSection.OVERVIEW -> Icons.Default.Info
+        DetailSection.PLAY_TIME -> Icons.Default.BarChart
         DetailSection.SCREENSHOTS -> Icons.Default.Image
         DetailSection.ACHIEVEMENTS -> Icons.Default.EmojiEvents
         DetailSection.DOCUMENTS -> Icons.AutoMirrored.Filled.MenuBook

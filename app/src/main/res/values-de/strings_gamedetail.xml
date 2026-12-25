@@ -99,7 +99,6 @@
     <string name="gamedetail_section_related_heading">ÄHNLICHE SPIELE</string>
     <string name="gamedetail_section_reviews_heading">REZENSIONEN</string>
     <string name="gamedetail_section_achievements_heading">ERFOLGE</string>
-    <string name="gamedetail_section_achievements_count">(%1$d/%2$d)</string>
 
     <!-- =============================== Header chips ================================== -->
 
@@ -631,8 +630,28 @@
     <string name="gamedetail_overview_not_downloaded">Nicht heruntergeladen</string>
     <string name="gamedetail_overview_no_metadata">Keine Metadaten gefunden</string>
     <string name="gamedetail_overview_match">Zuordnen</string>
-    <string name="gamedetail_overview_play_achievements">Erfolge</string>
-    <string name="gamedetail_overview_not_played">Nicht gespielt</string>
+    <string name="gamedetail_overview_achievements">%1$d von %2$d</string>
+    <string name="gamedetail_rail_play_time">Spielzeit</string>
+    <plurals name="gamedetail_play_days">
+        <item quantity="one">%1$d Tag gespielt</item>
+        <item quantity="other">%1$d Tage gespielt</item>
+    </plurals>
+    <string name="gamedetail_play_bars_hour">Pro Stunde</string>
+    <string name="gamedetail_play_bars_day">Pro Tag</string>
+    <string name="gamedetail_play_bars_week">Pro Woche</string>
+    <string name="gamedetail_play_bars_month">Pro Monat</string>
+    <string name="gamedetail_play_bars_year">Pro Jahr</string>
+    <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <string name="gamedetail_play_tab_calendar">Kalender</string>
+    <string name="gamedetail_play_tab_hours">Uhrzeiten</string>
+    <plurals name="gamedetail_play_day_more">
+        <item quantity="one">%1$d weitere Sitzung</item>
+        <item quantity="other">%1$d weitere Sitzungen</item>
+    </plurals>
+    <string name="gamedetail_play_fact_first">Zuerst gespielt</string>
+    <string name="gamedetail_play_fact_sessions">Sitzungen</string>
+    <string name="gamedetail_play_fact_average">Durchschnittliche Sitzung</string>
+    <string name="gamedetail_play_fact_longest">Längste Sitzung</string>
     <string name="gamedetail_achievements_filter_all">Alle %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">Freigeschaltet %1$d</string>
     <string name="gamedetail_achievements_filter_locked">Gesperrt %1$d</string>

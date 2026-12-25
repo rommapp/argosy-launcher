@@ -94,7 +94,6 @@
     <string name="gamedetail_section_related_heading">相關遊戲</string>
     <string name="gamedetail_section_reviews_heading">評論</string>
     <string name="gamedetail_section_achievements_heading">成就</string>
-    <string name="gamedetail_section_achievements_count">（%1$d/%2$d）</string>
 
     <string name="gamedetail_chip_players_label">玩家人數</string>
     <string name="gamedetail_chip_main_story_label">主線</string>
@@ -571,8 +570,26 @@
     <string name="gamedetail_overview_not_downloaded">未下載</string>
     <string name="gamedetail_overview_no_metadata">未比對到中繼資料</string>
     <string name="gamedetail_overview_match">比對</string>
-    <string name="gamedetail_overview_play_achievements">成就</string>
-    <string name="gamedetail_overview_not_played">尚未遊玩</string>
+    <string name="gamedetail_overview_achievements">%1$d / %2$d</string>
+    <string name="gamedetail_rail_play_time">遊戲時間</string>
+    <plurals name="gamedetail_play_days">
+        <item quantity="other">玩了 %1$d 天</item>
+    </plurals>
+    <string name="gamedetail_play_bars_hour">按小時</string>
+    <string name="gamedetail_play_bars_day">按天</string>
+    <string name="gamedetail_play_bars_week">按週</string>
+    <string name="gamedetail_play_bars_month">按月</string>
+    <string name="gamedetail_play_bars_year">按年</string>
+    <string name="gamedetail_play_moment">%1$s %2$s</string>
+    <string name="gamedetail_play_tab_calendar">行事曆</string>
+    <string name="gamedetail_play_tab_hours">時段</string>
+    <plurals name="gamedetail_play_day_more">
+        <item quantity="other">還有 %1$d 次</item>
+    </plurals>
+    <string name="gamedetail_play_fact_first">首次遊玩</string>
+    <string name="gamedetail_play_fact_sessions">次數</string>
+    <string name="gamedetail_play_fact_average">平均時長</string>
+    <string name="gamedetail_play_fact_longest">最長一次</string>
     <string name="gamedetail_achievements_filter_all">全部 %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">已解鎖 %1$d</string>
     <string name="gamedetail_achievements_filter_locked">未解鎖 %1$d</string>

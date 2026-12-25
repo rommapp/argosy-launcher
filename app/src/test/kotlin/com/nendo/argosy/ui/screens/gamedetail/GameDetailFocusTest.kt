@@ -14,8 +14,10 @@ class GameDetailFocusTest {
             OverviewStop.FAVORITE,
             OverviewStop.OPTIONS,
             OverviewStop.MATCH,
-            OverviewStop.DESCRIPTION
+            OverviewStop.DESCRIPTION,
+            OverviewStop.PLAY_FIGURE
         ),
+        playTime = PlayTimeStops(dayCount = 3, busiestHour = 30),
         screenshotCount = 5,
         screenshotColumns = 3,
         achievementRowCount = 4,
@@ -39,7 +41,7 @@ class GameDetailFocusTest {
 
     @Test
     fun `stacked buttons put Favorite and Options on a line under Play`() {
-        val stacked = rich.copy(overviewButtonsStacked = true)
+        val stacked = rich.copy(overviewStacking = OverviewStacking(buttons = true))
         val play = DetailFocus().within(stacked)
         val favorite = play.moved(0, 1, stacked)
         val options = favorite?.moved(1, 0, stacked)
@@ -85,6 +87,43 @@ class GameDetailFocusTest {
     }
 
     @Test
+    fun `the play figure is right of the description, or below it when they are stacked`() {
+        val description = inSection(DetailSection.OVERVIEW, rich.overviewStops.indexOf(OverviewStop.DESCRIPTION))
+        val stacked = rich.copy(overviewStacking = OverviewStacking(body = true))
+
+        assertEquals(OverviewStop.PLAY_FIGURE, description.moved(1, 0, rich)?.let(rich::overviewStop))
+        assertNull(description.moved(0, 1, rich))
+        assertEquals(OverviewStop.PLAY_FIGURE, description.moved(0, 1, stacked)?.let(stacked::overviewStop))
+        assertNull(description.moved(1, 0, stacked))
+    }
+
+    @Test
+    fun `play time is entered on the latest day and walks back to the rail`() {
+        val latest = onRail(DetailSection.PLAY_TIME).moved(1, 0, rich)
+
+        assertEquals(inSection(DetailSection.PLAY_TIME, PLAY_TIME_TAB_STOPS + 2), latest)
+        assertNull(latest?.moved(1, 0, rich))
+        assertEquals(inSection(DetailSection.PLAY_TIME, PLAY_TIME_TAB_STOPS + 1), latest?.moved(-1, 0, rich))
+        assertEquals(
+            DetailZone.RAIL,
+            inSection(DetailSection.PLAY_TIME, PLAY_TIME_TAB_STOPS).moved(-1, 0, rich)?.zone
+        )
+    }
+
+    @Test
+    fun `up from a play chart lands on its own tab and down returns to the chart`() {
+        val hours = rich.copy(playTime = PlayTimeStops(PlayTimeTab.HOURS, dayCount = 3, busiestHour = 30))
+        val busiest = inSection(DetailSection.PLAY_TIME, PLAY_TIME_TAB_STOPS + 30)
+
+        assertEquals(inSection(DetailSection.PLAY_TIME, PLAY_TIME_TAB_STOPS + 6), busiest.moved(0, -1, hours))
+        assertEquals(
+            inSection(DetailSection.PLAY_TIME, PlayTimeTab.HOURS.ordinal),
+            busiest.moved(0, -1, hours)?.moved(0, -1, hours)
+        )
+        assertEquals(busiest, inSection(DetailSection.PLAY_TIME, 0).moved(0, 1, hours))
+    }
+
+    @Test
     fun `the buttons are entered on Play from the lines around them`() {
         val description = inSection(DetailSection.OVERVIEW, rich.overviewStops.indexOf(OverviewStop.DESCRIPTION))
         val match = inSection(DetailSection.OVERVIEW, rich.overviewStops.indexOf(OverviewStop.MATCH))
@@ -104,7 +143,7 @@ class GameDetailFocusTest {
         val overview = onRail(DetailSection.OVERVIEW)
         val related = onRail(DetailSection.RELATED)
 
-        assertEquals(DetailSection.SCREENSHOTS, overview.moved(0, 1, rich)?.section)
+        assertEquals(DetailSection.PLAY_TIME, overview.moved(0, 1, rich)?.section)
         assertNull(overview.moved(0, -1, rich))
         assertEquals(DetailSection.REVIEWS, related.moved(0, -1, rich)?.section)
         assertNull(related.moved(0, 1, rich))

@@ -281,9 +281,6 @@
     <string name="gamedetail_section_reviews_heading">REVIEWS</string>
     <!-- Heading over the achievements strip. Noun, plural. Rendered in caps in English. -->
     <string name="gamedetail_section_achievements_heading">ACHIEVEMENTS</string>
-    <!-- Tally beside that heading. %1$d is how many achievements the user has earned, %2$d how many
-         the game has in total. -->
-    <string name="gamedetail_section_achievements_count">(%1$d/%2$d)</string>
 
     <!-- =============================== Header chips ================================== -->
 
@@ -1373,10 +1370,44 @@
     <string name="gamedetail_overview_no_metadata">No metadata match</string>
     <!-- Button beside the no-match state. It opens the search for the game's metadata. -->
     <string name="gamedetail_overview_match">Match</string>
-    <!-- Label of the achievement progress bar on the game page. -->
-    <string name="gamedetail_overview_play_achievements">Achievements</string>
-    <!-- Shown in place of play time for a game never played. -->
-    <string name="gamedetail_overview_not_played">Not played</string>
+    <!-- Beside a trophy icon. %1$d is how many achievements the player has earned, %2$d how many the game has. -->
+    <string name="gamedetail_overview_achievements">%1$d of %2$d</string>
+    <!-- Section of the game page with the calendar and hours the game was played. Noun. -->
+    <string name="gamedetail_rail_play_time">Play Time</string>
+    <!-- Follows the total play time: on how many different days the game was played. -->
+    <plurals name="gamedetail_play_days">
+        <item quantity="one">%1$d day played</item>
+        <item quantity="other">%1$d days played</item>
+    </plurals>
+    <!-- Under a bar chart of play time: each bar is one hour. -->
+    <string name="gamedetail_play_bars_hour">By hour</string>
+    <!-- Under a bar chart of play time: each bar is one day. -->
+    <string name="gamedetail_play_bars_day">By day</string>
+    <!-- Under a bar chart of play time: each bar is one week. -->
+    <string name="gamedetail_play_bars_week">By week</string>
+    <!-- Under a bar chart of play time: each bar is one month. -->
+    <string name="gamedetail_play_bars_month">By month</string>
+    <!-- Under a bar chart of play time: each bar is one year. -->
+    <string name="gamedetail_play_bars_year">By year</string>
+    <!-- A day and a time of day. %1$s is a date or a weekday, %2$s the time, e.g. "Jun 11, 10:00 AM". -->
+    <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <!-- Tab of the Play Time section: a calendar of the days the game was played. -->
+    <string name="gamedetail_play_tab_calendar">Calendar</string>
+    <!-- Tab of the Play Time section: which hours of the day the game was played. Noun, plural. -->
+    <string name="gamedetail_play_tab_hours">Hours</string>
+    <!-- Under a day's list of play sessions: how many more it has than the list shows. -->
+    <plurals name="gamedetail_play_day_more">
+        <item quantity="one">%1$d more session</item>
+        <item quantity="other">%1$d more sessions</item>
+    </plurals>
+    <!-- Label above the date the game was first played. -->
+    <string name="gamedetail_play_fact_first">First played</string>
+    <!-- Label above the number of play sessions. -->
+    <string name="gamedetail_play_fact_sessions">Sessions</string>
+    <!-- Label above the average length of a play session. -->
+    <string name="gamedetail_play_fact_average">Average session</string>
+    <!-- Label above the length of the longest play session. -->
+    <string name="gamedetail_play_fact_longest">Longest session</string>
     <!-- Achievement filter showing every achievement. %1$d is how many there are. -->
     <string name="gamedetail_achievements_filter_all">All %1$d</string>
     <!-- Achievement filter showing earned achievements. %1$d is how many there are. -->

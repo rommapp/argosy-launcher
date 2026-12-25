@@ -118,7 +118,16 @@ internal fun GameDetailLayout(
                             if (index >= 0) viewModel.tapDetailStop(DetailSection.OVERVIEW, index, onNavigateToGame)
                         },
                         onDescriptionPositioned = onDescriptionPositioned,
-                        onButtonsStacked = viewModel::setOverviewButtonsStacked
+                        onButtonsStacked = viewModel::setOverviewButtonsStacked,
+                        onBodyStacked = viewModel::setOverviewBodyStacked
+                    )
+                    DetailSection.PLAY_TIME -> PlayTimeSection(
+                        game = game,
+                        history = uiState.playHistory,
+                        stops = layout.playTime,
+                        focusedIndex = focus.indexIn(DetailSection.PLAY_TIME),
+                        scroll = overviewScroll,
+                        onTap = { viewModel.tapDetailStop(DetailSection.PLAY_TIME, it, onNavigateToGame) }
                     )
                     DetailSection.SCREENSHOTS -> ScreenshotsSection(
                         game = game,

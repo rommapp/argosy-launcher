@@ -99,7 +99,6 @@
     <string name="gamedetail_section_related_heading">JUEGOS RELACIONADOS</string>
     <string name="gamedetail_section_reviews_heading">RESEÑAS</string>
     <string name="gamedetail_section_achievements_heading">LOGROS</string>
-    <string name="gamedetail_section_achievements_count">(%1$d/%2$d)</string>
 
     <!-- =============================== Header chips ================================== -->
 
@@ -644,8 +643,30 @@
     <string name="gamedetail_overview_not_downloaded">Sin descargar</string>
     <string name="gamedetail_overview_no_metadata">Sin coincidencia de metadatos</string>
     <string name="gamedetail_overview_match">Buscar coincidencia</string>
-    <string name="gamedetail_overview_play_achievements">Logros</string>
-    <string name="gamedetail_overview_not_played">Sin jugar</string>
+    <string name="gamedetail_overview_achievements">%1$d de %2$d</string>
+    <string name="gamedetail_rail_play_time">Tiempo de juego</string>
+    <plurals name="gamedetail_play_days">
+        <item quantity="one">%1$d día jugado</item>
+        <item quantity="many">%1$d días jugados</item>
+        <item quantity="other">%1$d días jugados</item>
+    </plurals>
+    <string name="gamedetail_play_bars_hour">Por hora</string>
+    <string name="gamedetail_play_bars_day">Por día</string>
+    <string name="gamedetail_play_bars_week">Por semana</string>
+    <string name="gamedetail_play_bars_month">Por mes</string>
+    <string name="gamedetail_play_bars_year">Por año</string>
+    <string name="gamedetail_play_moment">%1$s, %2$s</string>
+    <string name="gamedetail_play_tab_calendar">Calendario</string>
+    <string name="gamedetail_play_tab_hours">Horas</string>
+    <plurals name="gamedetail_play_day_more">
+        <item quantity="one">%1$d sesión más</item>
+        <item quantity="many">%1$d sesiones más</item>
+        <item quantity="other">%1$d sesiones más</item>
+    </plurals>
+    <string name="gamedetail_play_fact_first">Primera vez</string>
+    <string name="gamedetail_play_fact_sessions">Sesiones</string>
+    <string name="gamedetail_play_fact_average">Sesión media</string>
+    <string name="gamedetail_play_fact_longest">Sesión más larga</string>
     <string name="gamedetail_achievements_filter_all">Todos %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">Desbloqueados %1$d</string>
     <string name="gamedetail_achievements_filter_locked">Bloqueados %1$d</string>

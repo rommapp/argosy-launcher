@@ -17,6 +17,7 @@ import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.MemcardPickerModal
 import com.nendo.argosy.ui.components.SyncOverlay
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
+import com.nendo.argosy.ui.screens.gamedetail.layout.credits
 import com.nendo.argosy.ui.screens.gamedetail.modals.ArtPickerModal
 import com.nendo.argosy.ui.screens.gamedetail.modals.CorePickerModal
 import com.nendo.argosy.ui.screens.gamedetail.modals.EmulatorPickerModal
@@ -546,6 +547,15 @@ internal fun GameDetailModals(
             onToggleCollection = viewModel::toggleGameInCollection,
             onCreate = viewModel::showCreateCollectionFromModal,
             onDismiss = viewModel::dismissAddToCollectionModal
+        )
+    }
+
+    if (uiState.showDescription) {
+        com.nendo.argosy.ui.screens.gamedetail.modals.DescriptionModal(
+            title = game.title,
+            description = game.description.orEmpty(),
+            credits = game.credits,
+            onDismiss = viewModel::dismissDescription
         )
     }
 

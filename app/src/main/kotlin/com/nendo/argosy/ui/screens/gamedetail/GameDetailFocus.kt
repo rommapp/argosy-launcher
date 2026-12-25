@@ -7,7 +7,7 @@ import com.nendo.argosy.ui.detail.listStopMove
 import com.nendo.argosy.ui.detail.railRowAfter
 import com.nendo.argosy.ui.detail.railRowStepped
 
-enum class DetailSection { OVERVIEW, SCREENSHOTS, ACHIEVEMENTS, DOCUMENTS, REVIEWS, RELATED }
+enum class DetailSection { OVERVIEW, PLAY_TIME, SCREENSHOTS, ACHIEVEMENTS, DOCUMENTS, REVIEWS, RELATED }
 
 /**
  * A focus stop of the Overview section. Stops that share a [row] sit side by side, and a lower
@@ -18,8 +18,14 @@ enum class OverviewStop(val row: Int) {
     FAVORITE(1),
     OPTIONS(1),
     MATCH(0),
-    DESCRIPTION(2)
+    DESCRIPTION(2),
+    PLAY_FIGURE(2)
 }
+
+/**
+ * Which parts of Overview are drawn one under the other for want of width.
+ */
+data class OverviewStacking(val buttons: Boolean = false, val body: Boolean = false)
 
 enum class AchievementFilter { ALL, UNLOCKED, LOCKED }
 
@@ -50,7 +56,8 @@ val ACHIEVEMENT_FILTER_STOPS: Int = AchievementFilter.entries.size
 data class DetailLayout(
     val sections: List<DetailSection> = listOf(DetailSection.OVERVIEW),
     val overviewStops: List<OverviewStop> = listOf(OverviewStop.PLAY, OverviewStop.FAVORITE, OverviewStop.OPTIONS),
-    val overviewButtonsStacked: Boolean = false,
+    val overviewStacking: OverviewStacking = OverviewStacking(),
+    val playTime: PlayTimeStops = PlayTimeStops(),
     val screenshotCount: Int = 0,
     val screenshotColumns: Int = 1,
     val achievementRowCount: Int = 0,
@@ -62,6 +69,7 @@ data class DetailLayout(
 ) {
     fun stopCount(section: DetailSection): Int = when (section) {
         DetailSection.OVERVIEW -> overviewStops.size
+        DetailSection.PLAY_TIME -> playTime.count
         DetailSection.SCREENSHOTS -> screenshotCount
         DetailSection.ACHIEVEMENTS -> ACHIEVEMENT_FILTER_STOPS + achievementRowCount
         DetailSection.DOCUMENTS -> documentCount
@@ -71,9 +79,10 @@ data class DetailLayout(
 
     /**
      * The stop focus lands on when it enters [section]: the first achievement row ahead of the
-     * filters, and the first stop anywhere else.
+     * filters, the play chart ahead of its tabs, and the first stop anywhere else.
      */
     fun entryIndex(section: DetailSection): Int = when (section) {
+        DetailSection.PLAY_TIME -> playTime.chartEntry
         DetailSection.ACHIEVEMENTS ->
             if (achievementRowCount > 0) ACHIEVEMENT_FILTER_STOPS else achievementFilter.ordinal
         else -> 0
@@ -107,7 +116,8 @@ fun DetailFocus.moved(dx: Int, dy: Int, layout: DetailLayout): DetailFocus? {
     return when (focus.zone) {
         DetailZone.RAIL -> focus.movedOnRail(dx, dy, layout)
         DetailZone.SECTION -> when (focus.section) {
-            DetailSection.OVERVIEW -> focus.movedInOverview(dx, dy, layout.overviewStops, layout.overviewButtonsStacked)
+            DetailSection.OVERVIEW -> focus.movedInOverview(dx, dy, layout.overviewStops, layout.overviewStacking)
+            DetailSection.PLAY_TIME -> focus.after(layout.playTime.moveFrom(focus.index, dx, dy))
             DetailSection.SCREENSHOTS -> focus.movedInGrid(dx, dy, layout.screenshotCount, layout.screenshotColumns)
             DetailSection.ACHIEVEMENTS -> focus.movedInAchievements(dx, dy, layout)
             DetailSection.DOCUMENTS -> focus.movedInList(dx, dy, layout.documentCount)
@@ -152,21 +162,25 @@ private fun DetailFocus.movedOnRail(dx: Int, dy: Int, layout: DetailLayout): Det
     return copy(zone = DetailZone.SECTION, index = layout.entryIndex(section))
 }
 
-internal fun OverviewStop.lineIn(buttonsStacked: Boolean): Int = when {
-    buttonsStacked && (this == OverviewStop.FAVORITE || this == OverviewStop.OPTIONS) -> row * 2 + 1
-    else -> row * 2
+internal fun OverviewStop.lineIn(stacking: OverviewStacking): Int {
+    val isBelowItsRow = when (this) {
+        OverviewStop.FAVORITE, OverviewStop.OPTIONS -> stacking.buttons
+        OverviewStop.PLAY_FIGURE -> stacking.body
+        else -> false
+    }
+    return if (isBelowItsRow) row * 2 + 1 else row * 2
 }
 
 private fun DetailFocus.movedInOverview(
     dx: Int,
     dy: Int,
     stops: List<OverviewStop>,
-    buttonsStacked: Boolean
+    stacking: OverviewStacking
 ): DetailFocus? {
     val current = stops.getOrNull(index) ?: return null
-    val line = current.lineIn(buttonsStacked)
+    val line = current.lineIn(stacking)
     if (dx != 0) {
-        val row = stops.filter { it.lineIn(buttonsStacked) == line }
+        val row = stops.filter { it.lineIn(stacking) == line }
         val at = row.indexOf(current) + dx
         return when {
             at < 0 -> copy(zone = DetailZone.RAIL)
@@ -174,9 +188,9 @@ private fun DetailFocus.movedInOverview(
             else -> copy(index = stops.indexOf(row[at]))
         }
     }
-    val lines = stops.map { it.lineIn(buttonsStacked) }.distinct().sorted()
+    val lines = stops.map { it.lineIn(stacking) }.distinct().sorted()
     val targetLine = lines.getOrNull(lines.indexOf(line) + dy) ?: return null
-    return copy(index = stops.indexOfFirst { it.lineIn(buttonsStacked) == targetLine })
+    return copy(index = stops.indexOfFirst { it.lineIn(stacking) == targetLine })
 }
 
 private fun DetailFocus.after(move: StopMove): DetailFocus? = when (move) {

@@ -118,6 +118,7 @@ class GameDetailViewModel @Inject constructor(
     private val builtinCoreResolver: BuiltinCoreResolver,
     private val notificationManager: NotificationManager,
     private val gameRepository: GameRepository,
+    private val playStatsRepository: com.nendo.argosy.data.repository.PlayStatsRepository,
     private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
     private val gameNavigationContext: GameNavigationContext,
     private val configureEmulatorUseCase: ConfigureEmulatorUseCase,
@@ -541,6 +542,7 @@ class GameDetailViewModel @Inject constructor(
         viewModelScope.launch {
             gameUpdateBus.updates.collect { update ->
                 if (update.gameId == currentGameId) {
+                    if (update.playTimeMinutes != null) loadPlayHistory(currentGameId)
                     _uiState.update { state ->
                         state.copy(
                             game = state.game?.copy(
@@ -686,13 +688,20 @@ class GameDetailViewModel @Inject constructor(
         if (gameId != currentGameId) {
             downloadDelegate.reset()
             saveManagement.saveChannelDelegate.closeFor(currentGameId)
-            _uiState.update { it.copy(revealedAchievementKeys = emptySet()) }
+            _uiState.update {
+                it.copy(
+                    revealedAchievementKeys = emptySet(),
+                    playHistory = com.nendo.argosy.data.model.GamePlayHistory(),
+                    showDescription = false
+                )
+            }
         }
         steamLauncherRefreshVersion++
         currentGameId = gameId
         pageLoadTime = System.currentTimeMillis()
         imageCacheManager.pauseBackgroundCaching()
         gameThemeAudio.enter(gameId)
+        loadPlayHistory(gameId)
         steamBackupsDelegate.bind(viewModelScope, gameId)
         viewModelScope.launch { prefetchGameSaveDataUseCase(gameId) }
         viewModelScope.launch {
@@ -2423,7 +2432,22 @@ class GameDetailViewModel @Inject constructor(
     }
 
     fun setOverviewButtonsStacked(stacked: Boolean) {
-        _uiState.update { if (it.overviewButtonsStacked == stacked) it else it.copy(overviewButtonsStacked = stacked) }
+        _uiState.update { it.copy(overviewStacking = it.overviewStacking.copy(buttons = stacked)) }
+    }
+
+    fun setOverviewBodyStacked(stacked: Boolean) {
+        _uiState.update { it.copy(overviewStacking = it.overviewStacking.copy(body = stacked)) }
+    }
+
+    fun dismissDescription() {
+        _uiState.update { it.copy(showDescription = false) }
+    }
+
+    private fun loadPlayHistory(gameId: Long) {
+        viewModelScope.launch {
+            val history = playStatsRepository.historyOfGame(gameId)
+            if (currentGameId == gameId) _uiState.update { it.copy(playHistory = history) }
+        }
     }
 
     /**
@@ -2494,7 +2518,15 @@ class GameDetailViewModel @Inject constructor(
                 OverviewStop.FAVORITE -> toggleFavorite()
                 OverviewStop.OPTIONS -> toggleMoreOptions()
                 OverviewStop.MATCH -> openMetadataMatch()
-                OverviewStop.DESCRIPTION, null -> Unit
+                OverviewStop.DESCRIPTION -> _uiState.update { it.copy(showDescription = true) }
+                OverviewStop.PLAY_FIGURE -> {
+                    val entry = state.detailLayout.entryIndex(DetailSection.PLAY_TIME)
+                    applyDetailFocus(DetailFocus(DetailSection.PLAY_TIME, DetailZone.SECTION, entry))
+                }
+                null -> Unit
+            }
+            DetailSection.PLAY_TIME -> PlayTimeTab.entries.getOrNull(focus.index)?.let { tab ->
+                _uiState.update { it.copy(playTimeTab = tab) }
             }
             DetailSection.SCREENSHOTS -> openScreenshotViewer(focus.index)
             DetailSection.ACHIEVEMENTS -> {
@@ -2801,6 +2833,7 @@ class GameDetailViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 showPermissionModal = false,
+                showDescription = false,
                 showAddToCollectionModal = false,
                 showCreateCollectionDialog = false,
                 achievementEntryFocusRaId = null

@@ -59,6 +59,7 @@ android {
         buildConfigField("Boolean", "DISCORD_SDK_ENABLED", envString("DISCORD_SDK_ENABLED", "false"))
         buildConfigField("Boolean", "SELF_UPDATE", (!project.hasProperty("fdroid")).toString())
         buildConfigField("String", "SOCIAL_API_URL", "\"https://api.argosy.dev/\"")
+        buildConfigField("Boolean", "SOCIAL_IS_TEST_SERVER", "false")
         // QuayPass server signing pubkey(s): comma-separated base64 Ed25519
         // public keys. Multiple values supported for zero-downtime rotation.
         // Empty in dev/CI when no server keypair has been provisioned;
@@ -106,6 +107,7 @@ android {
             isPseudoLocalesEnabled = true
             val socialApiUrl = project.findProperty("socialApiUrl") ?: "https://api.argosy.dev/"
             buildConfigField("String", "SOCIAL_API_URL", "\"$socialApiUrl\"")
+            buildConfigField("Boolean", "SOCIAL_IS_TEST_SERVER", project.hasProperty("socialApiUrl").toString())
         }
     }
 

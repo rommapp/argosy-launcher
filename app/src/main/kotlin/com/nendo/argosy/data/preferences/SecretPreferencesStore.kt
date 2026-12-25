@@ -65,6 +65,7 @@ class SecretPreferencesStore(
             "ra_token",
             "ra_web_api_key",
             "social_session_token",
+            "social_test_session_token",
             "jellyfin_access_token",
             "navidrome_password",
             "igdb_client_secret"

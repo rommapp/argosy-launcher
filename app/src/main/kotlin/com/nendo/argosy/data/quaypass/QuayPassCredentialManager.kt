@@ -182,6 +182,7 @@ class QuayPassCredentialManager @Inject constructor(
      * `unknown_install` from the server forced a re-registration.
      */
     fun onSocialLinkChanged(isLinked: Boolean, sessionToken: String?, socialUserId: String?) {
+        if (BuildConfig.SOCIAL_IS_TEST_SERVER) return
         scope.launch {
             mutex.withLock {
                 if (!isLinked) {
@@ -312,6 +313,7 @@ class QuayPassCredentialManager @Inject constructor(
         refresh: Boolean,
         allowReRegister: Boolean = true
     ): StoredCredential? {
+        if (BuildConfig.SOCIAL_IS_TEST_SERVER) return null
         val identity = syncPrefs.preferences.first()
         val sessionToken = identity.socialSessionToken ?: return null
         val req = IssueCredentialRequest(clientInstallId = installId)

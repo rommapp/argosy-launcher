@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.sync
 
+import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.local.dao.PendingSocialSyncDao
 import com.nendo.argosy.data.local.entity.PendingSocialSyncEntity
 import com.nendo.argosy.data.local.entity.SocialSyncStatus
@@ -41,6 +42,7 @@ class SocialSyncCoordinator @Inject constructor(
      * every start, so unlinking clears its rows too. Returns whether a social login exists.
      */
     suspend fun discardQueueWithoutSocialAccount(): Boolean = withContext(Dispatchers.IO) {
+        if (BuildConfig.SOCIAL_IS_TEST_SERVER) return@withContext true
         if (syncPreferencesRepository.preferences.first().socialUsername != null) return@withContext true
 
         val ownerUserId = syncPreferencesRepository.getRommUserId()
@@ -67,7 +69,7 @@ class SocialSyncCoordinator @Inject constructor(
 
     suspend fun processQueue(): ProcessResult = withContext(Dispatchers.IO) {
         val service = socialService.get()
-        if (!service.isConnected()) {
+        if (!service.isConnected() || BuildConfig.SOCIAL_IS_TEST_SERVER) {
             Logger.debug(TAG, "processQueue: Not connected to social, skipping")
             return@withContext ProcessResult.NotConnected
         }

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import android.util.Log
+import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.local.dao.AchievementDao
@@ -903,7 +904,7 @@ class SocialRepository @Inject constructor(
 
         scope.launch { playSessionBackfill.uploadThenPull() }
 
-        if (sessions.isEmpty()) {
+        if (sessions.isEmpty() || BuildConfig.SOCIAL_IS_TEST_SERVER) {
             return SyncResult.Success(0)
         }
 
@@ -983,7 +984,7 @@ class SocialRepository @Inject constructor(
 
     suspend fun syncUnsharedAchievements() {
         if (!socialService.isConnected()) return
-        if (achievementSyncSuppressed) return
+        if (achievementSyncSuppressed || BuildConfig.SOCIAL_IS_TEST_SERVER) return
 
         val ownerUserId = syncPreferencesRepository.getRommUserId() ?: AchievementEntity.NO_OWNER
         val unshared = achievementDao.getUnsharedUnlocked(ownerUserId = ownerUserId, limit = 50)

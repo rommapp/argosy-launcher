@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import com.nendo.argosy.BuildConfig
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -83,6 +84,14 @@ class SyncPreferencesRepository @Inject constructor(
     private companion object {
         const val MIGRATION_NOTICES_KEPT = 200
         const val TOO_LARGE_SAVES_KEPT = 200
+
+        fun perServer(key: Preferences.Key<String>): Preferences.Key<String> =
+            if (BuildConfig.SOCIAL_IS_TEST_SERVER) stringPreferencesKey(testName(key.name)) else key
+
+        fun perServerFlag(key: Preferences.Key<Boolean>): Preferences.Key<Boolean> =
+            if (BuildConfig.SOCIAL_IS_TEST_SERVER) booleanPreferencesKey(testName(key.name)) else key
+
+        private fun testName(name: String): String = name.replaceFirst("social_", "social_test_")
     }
 
     private object Keys {
@@ -131,13 +140,13 @@ class SyncPreferencesRepository @Inject constructor(
         val SAVE_CACHE_LIMIT = intPreferencesKey("save_cache_limit")
         val SAVE_DEBUG_LOGGING_ENABLED = booleanPreferencesKey("save_debug_logging_enabled")
         val IMAGE_CACHE_PATH = stringPreferencesKey("image_cache_path")
-        val SOCIAL_SESSION_TOKEN = stringPreferencesKey("social_session_token")
-        val SOCIAL_USER_ID = stringPreferencesKey("social_user_id")
-        val SOCIAL_USERNAME = stringPreferencesKey("social_username")
-        val SOCIAL_DISPLAY_NAME = stringPreferencesKey("social_display_name")
-        val SOCIAL_AVATAR_COLOR = stringPreferencesKey("social_avatar_color")
-        val SOCIAL_AVATAR_DOODLE = stringPreferencesKey("social_avatar_doodle")
-        val SOCIAL_AVATAR_USE_DOODLE = booleanPreferencesKey("social_avatar_use_doodle")
+        val SOCIAL_SESSION_TOKEN = perServer(stringPreferencesKey("social_session_token"))
+        val SOCIAL_USER_ID = perServer(stringPreferencesKey("social_user_id"))
+        val SOCIAL_USERNAME = perServer(stringPreferencesKey("social_username"))
+        val SOCIAL_DISPLAY_NAME = perServer(stringPreferencesKey("social_display_name"))
+        val SOCIAL_AVATAR_COLOR = perServer(stringPreferencesKey("social_avatar_color"))
+        val SOCIAL_AVATAR_DOODLE = perServer(stringPreferencesKey("social_avatar_doodle"))
+        val SOCIAL_AVATAR_USE_DOODLE = perServerFlag(booleanPreferencesKey("social_avatar_use_doodle"))
         val SOCIAL_ONLINE_STATUS_ENABLED = booleanPreferencesKey("social_online_status_enabled")
         val SOCIAL_SHOW_NOW_PLAYING = booleanPreferencesKey("social_show_now_playing")
         val SOCIAL_NOTIFY_FRIEND_ONLINE = booleanPreferencesKey("social_notify_friend_online")
@@ -149,7 +158,7 @@ class SyncPreferencesRepository @Inject constructor(
         val ROMM_PLAY_SESSION_BACKFILL_DONE = stringPreferencesKey("romm_play_session_backfill_done")
         val ROMM_PLAY_SESSION_LAST_UPLOAD = stringPreferencesKey("romm_play_session_last_upload")
         val ROMM_PLAY_SESSION_LAST_PULL = stringPreferencesKey("romm_play_session_last_pull")
-        val SOCIAL_HIDDEN_GAME_IDS = stringPreferencesKey("social_hidden_game_ids")
+        val SOCIAL_HIDDEN_GAME_IDS = perServer(stringPreferencesKey("social_hidden_game_ids"))
         val SAVE_SYNC_LOCAL_REKEY_DONE = booleanPreferencesKey("save_sync_local_rekey_done")
         val SAVE_PATH_CACHE_PURGED = booleanPreferencesKey("save_path_cache_purged")
         val RA_SIGN_IN_NOTICE_SHOWN = booleanPreferencesKey("ra_sign_in_notice_shown")

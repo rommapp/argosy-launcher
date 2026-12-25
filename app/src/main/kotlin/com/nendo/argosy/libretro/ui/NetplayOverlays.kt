@@ -559,7 +559,7 @@ fun mapSessionStateToProgress(
 @Composable
 fun NetplayBorderHud(
     gameTitle: String,
-    sessionMode: NetplaySessionMode,
+    sessionMode: NetplaySessionMode?,
     playerCount: Int,
     averagePingMs: Int?,
     hostUsername: String,
@@ -587,6 +587,7 @@ fun NetplayBorderHud(
         NetplaySessionMode.PRIVATE -> stringResource(R.string.ingame_netplay_hud_mode_private)
         NetplaySessionMode.INVITE_ONLY ->
             stringResource(R.string.ingame_netplay_hud_mode_invite_only)
+        null -> null
     }
 
     val pingColor = when {
@@ -619,14 +620,16 @@ fun NetplayBorderHud(
                 overflow = TextOverflow.Ellipsis
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = modeLabel,
-                    style = textStyle,
-                    color = statusColor,
-                    maxLines = 1
-                )
+                if (modeLabel != null) {
+                    Text(
+                        text = modeLabel,
+                        style = textStyle,
+                        color = statusColor,
+                        maxLines = 1
+                    )
+                }
                 if (averagePingMs != null) {
-                    Text(text = " | ", style = textStyle, color = statusColor)
+                    if (modeLabel != null) Text(text = " | ", style = textStyle, color = statusColor)
                     Text(
                         text = "${averagePingMs}ms",
                         style = pingStyle,

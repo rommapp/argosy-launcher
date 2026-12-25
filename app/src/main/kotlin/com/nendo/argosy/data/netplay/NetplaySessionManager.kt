@@ -308,12 +308,7 @@ class NetplaySessionManager(
     suspend fun onHostKeepSession() {
         val state = _sessionState.value
         if (state is NetplaySessionState.PeerDisconnected) {
-            tearDownDriver("p2p_disconnect_keep_open")
-            _sessionState.value = NetplaySessionState.Waiting(
-                sessionId = state.sessionId,
-                gameTitle = ""
-            )
-            runCatching { retroView.resumeEmulation() }
+            returnToWaiting(state.sessionId, "p2p_disconnect_keep_open")
         }
     }
 
@@ -509,7 +504,8 @@ class NetplaySessionManager(
         initialRttMs = result.measuredRttMs
         val lp = if (isHost) LOCAL_HOST_PORT else GUEST_PORT
         val rp = if (isHost) GUEST_PORT else LOCAL_HOST_PORT
-        val driver = NetplayPeerDriver(
+        lateinit var driver: NetplayPeerDriver
+        driver = NetplayPeerDriver(
             retroView = retroView,
             transport = result.transport,
             initialPeerAddress = result.peerAddress,
@@ -517,7 +513,7 @@ class NetplaySessionManager(
             localPort = lp,
             remotePort = rp,
             scope = scope,
-            onSessionEnd = { reason -> scope.launch { handleSessionEnd(reason) } },
+            onSessionEnd = { reason -> scope.launch { if (activeDriver === driver) handlePeerEnded(reason) } },
             onReady = { Log.d(TAG, "peer driver reports ready (isHost=$isHost)") }
         )
         activeDriver = driver
@@ -538,6 +534,7 @@ class NetplaySessionManager(
                     Log.d(TAG, "install: host sent initial snapshot (${state.size} bytes), awaiting guest FrameInput")
                 }
                 _progressHint.value = null
+                if (activeDriver !== driver) return@launch
                 _sessionState.value = NetplaySessionState.Connected(sessionId = sessionId, peerUserId = peerUserId)
                 Log.d(TAG, "install: state=Connected isHost=$isHost")
                 startSilenceMonitor(peerRole)
@@ -574,15 +571,28 @@ class NetplaySessionManager(
         reservedForUserId = null
     }
 
+    internal suspend fun handlePeerEnded(reason: String) {
+        val sessionId = activeSessionId
+        val guestLeftHost = role == NetplayHandshake.Role.Host && reason == NetplayPeerDriver.REASON_PEER_GOODBYE
+        if (guestLeftHost && sessionId != null) {
+            Log.d(TAG, "guest said goodbye, session $sessionId stays open")
+            returnToWaiting(sessionId, reason)
+        } else {
+            handleSessionEnd(reason)
+        }
+    }
+
+    private suspend fun returnToWaiting(sessionId: String, reason: String) {
+        tearDownDriver(reason)
+        initialRttMs = null
+        runCatching { retroView.resumeEmulation() }
+        _sessionState.value = NetplaySessionState.Waiting(sessionId = sessionId, gameTitle = "")
+    }
+
     private suspend fun handleGuestLeft(payload: NetplayGuestLeftPayload) {
         Log.d(TAG, "handleGuestLeft: sessionId=${payload.sessionId} active=$activeSessionId state=${_sessionState.value}")
-        tearDownDriver("guest_left")
-        activeSessionId = payload.sessionId
-        pendingReadyPayload?.let {
-            if (it.sessionId != payload.sessionId) pendingReadyPayload = null
-        }
-        runCatching { retroView.resumeEmulation() }
-        _sessionState.value = NetplaySessionState.Waiting(sessionId = payload.sessionId, gameTitle = "")
+        if (payload.sessionId != activeSessionId) return
+        returnToWaiting(payload.sessionId, "guest_left")
         _guestLeftEvents.tryEmit(
             GuestLeftEvent(
                 sessionId = payload.sessionId,
@@ -695,13 +705,7 @@ class NetplaySessionManager(
                 scope.launch { handleSessionEnd("session_ended") }
             }
             is IncomingMessage.NetplayGuestLeft -> {
-                val savedReady = pendingReadyPayload
-                scope.launch {
-                    handleGuestLeft(message.payload)
-                    if (pendingReadyPayload == null && savedReady != null && savedReady.sessionId == message.payload.sessionId) {
-                        pendingReadyPayload = savedReady
-                    }
-                }
+                scope.launch { handleGuestLeft(message.payload) }
             }
             else -> {
             }

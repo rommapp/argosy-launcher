@@ -538,7 +538,66 @@ class NetplaySessionManagerTest {
     }
 
     @Test
-    fun openServerRejectsMismatchedProtocolVersion() = runTest(StandardTestDispatcher()) {
+    fun invitedGuestCanRejoinAfterSayingGoodbye() = runTest(StandardTestDispatcher()) {
+        val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val svc = fakeService(incoming)
+        val manager = NetplaySessionManager(
+            socialService = svc,
+            handshake = fakeHandshake(),
+            retroView = mockk(relaxed = true),
+            scope = scope
+        )
+        manager.sessionMode = NetplaySessionMode.INVITE_ONLY
+        openAndWait(manager, incoming, this)
+        assertTrue(manager.reserveSession("friend-7"))
+
+        manager.handlePeerEnded(NetplayPeerDriver.REASON_PEER_GOODBYE)
+        incoming.emit(
+            ArgosSocialService.IncomingMessage.NetplayGuestLeft(
+                NetplayGuestLeftPayload(sessionId = "sess-1", guestId = "friend-7", reason = "guest_left")
+            )
+        )
+        advanceUntilIdle()
+        assertTrue(manager.sessionState.value is NetplaySessionState.Waiting)
+
+        incoming.emit(
+            ArgosSocialService.IncomingMessage.NetplayJoinRequested(
+                NetplayJoinRequestedPayload("sess-1", "friend-7", "friend7")
+            )
+        )
+        runCurrent()
+
+        verify { svc.sendNetplayJoinResponse(match { it.guestId == "friend-7" && it.accept }) }
+        manager.shutdown()
+    }
+
+    @Test
+    fun guestLeftForAClosedSessionIsIgnored() = runTest(StandardTestDispatcher()) {
+        val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val manager = NetplaySessionManager(
+            socialService = fakeService(incoming),
+            handshake = fakeHandshake(),
+            retroView = mockk(relaxed = true),
+            scope = scope
+        )
+        openAndWait(manager, incoming, this)
+        manager.closeServer()
+
+        incoming.emit(
+            ArgosSocialService.IncomingMessage.NetplayGuestLeft(
+                NetplayGuestLeftPayload(sessionId = "sess-1", guestId = "guest-42", reason = "guest_left")
+            )
+        )
+        advanceUntilIdle()
+
+        assertEquals(NetplaySessionState.Idle, manager.sessionState.value)
+        manager.shutdown()
+    }
+
+    @Test
+    fun openServerRejectsMismatchedProtocolVersion() =runTest(StandardTestDispatcher()) {
         val incoming = MutableSharedFlow<ArgosSocialService.IncomingMessage>(replay = 0, extraBufferCapacity = 16)
         val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
         val svc = fakeService(incoming)

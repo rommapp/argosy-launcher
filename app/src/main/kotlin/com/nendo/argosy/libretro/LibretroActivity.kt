@@ -2200,7 +2200,7 @@ open class LibretroActivity : ComponentActivity() {
                         val isLocalHost = netplay.role == NetplayMenuRole.Host
                         NetplayBorderHud(
                             gameTitle = gameName,
-                            sessionMode = netplay.hudSessionMode,
+                            sessionMode = netplay.hudSessionMode.takeIf { isLocalHost },
                             playerCount = playerCount,
                             averagePingMs = netplay.hudAveragePingMs,
                             hostUsername = if (isLocalHost) netplay.hudHostUsername else netplay.peerDisplayName,

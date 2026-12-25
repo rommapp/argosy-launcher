@@ -371,7 +371,7 @@ class NetplayPeerDriver(
                     if (rtt > 0) lastRttNanos = rtt
                 }
                 is NetplayPacket.SessionControl.Goodbye -> {
-                    onSessionEnd("peer_goodbye")
+                    onSessionEnd(REASON_PEER_GOODBYE)
                     return
                 }
                 is NetplayPacket.SessionControl.Kick -> {
@@ -674,6 +674,7 @@ class NetplayPeerDriver(
 
     companion object {
         private const val TAG = "NetplayPeerDriver"
+        const val REASON_PEER_GOODBYE = "peer_goodbye"
         const val DEFAULT_INPUT_DELAY = 2
         const val DEFAULT_ROLLBACK_WINDOW = 12
         const val DEFAULT_DESYNC_CHECK_INTERVAL = 60

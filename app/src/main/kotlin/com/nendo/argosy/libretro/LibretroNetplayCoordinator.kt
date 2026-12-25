@@ -284,6 +284,8 @@ class LibretroNetplayCoordinator(
                         reconnecting = false
                         disconnectPromptVisible = false
                         progressState = null
+                        peerConnected = false
+                        lastJoinedToastPeerId = null
                     }
                     is NetplaySessionState.Handshaking -> {
                         if (isGuestJoinedSession) guestSessionEverStarted = true

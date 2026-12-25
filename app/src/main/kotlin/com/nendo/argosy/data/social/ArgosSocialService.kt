@@ -259,6 +259,7 @@ class ArgosSocialService @Inject constructor(
                 val authMessage = JSONObject().apply {
                     put("type", "auth")
                     put("token", token)
+                    put("app_version", BuildConfig.VERSION_NAME)
                 }
                 webSocket.send(authMessage.toString())
             }

@@ -312,6 +312,13 @@ class SigilSaveHandler @Inject constructor(
         fun committedState(stored: SigilSyncStateEntity?): ByteArray? = stored?.state?.takeIf { it.isNotEmpty() }
 
         /**
+         * The ids whose saves count as the game's after a collect: those its own card holds when the
+         * card has no save under the game's id, as with a re-release that keeps its first release's.
+         */
+        fun borrowedIds(collected: SigilSyncResult): List<String> =
+            if (collected.unitSize > 0L) emptyList() else collected.otherIds.map { it.id }
+
+        /**
          * The shape RomM records for a unit collect reported as [sigilShape].
          */
         fun unitShape(sigilShape: SigilSaveUnit.Shape): String = when (sigilShape) {
@@ -853,7 +860,12 @@ class SigilSaveHandler @Inject constructor(
         collectRouted(version, emulatorId, claimNewSaves, keepUnit = false)
     }
 
-    private class Collected(val result: SigilSyncResult, val bytes: SaveBytes?)
+    private class Collected(
+        val result: SigilSyncResult,
+        val bytes: SaveBytes?,
+        val state: ByteArray = result.state,
+        val isBorrowed: Boolean = false
+    )
 
     private suspend fun collectRouted(
         version: SaveVersion,
@@ -900,7 +912,7 @@ class SigilSaveHandler @Inject constructor(
             if (result.restoreAgain) {
                 Logger.warn(TAG, "[SaveSync] SIGIL | the emulator overwrote the last restore for game ${game.id}")
             }
-            val collected = row(stateKey, result.state, result.unowned)
+            val collected = row(stateKey, chosen.state, result.unowned)
             sigilSyncStateDao.upsert(collectRow(anchor, collected, claimed = fresh.isNotEmpty()))
             val bytes = chosen.bytes
             val size = bytes?.size ?: result.unitSize
@@ -938,6 +950,24 @@ class SigilSaveHandler @Inject constructor(
         game: SigilResult,
         contentPath: String,
         ids: List<String>,
+        state: ByteArray?,
+        claimed: List<String>,
+        keepUnit: Boolean
+    ): Collected {
+        val own = collectUnder(ids, route, game, contentPath, state, claimed, keepUnit)
+        val borrowed = borrowedIds(own.result)
+        if (borrowed.isEmpty()) return own
+        own.bytes?.release()
+        Logger.info(TAG, "[SaveSync] SIGIL | the card holds no save of the game's own id, taking those of $borrowed as its saves")
+        val taken = collectUnder(ids + borrowed, route, game, contentPath, null, claimed, keepUnit)
+        return Collected(taken.result, taken.bytes, state = own.result.state, isBorrowed = true)
+    }
+
+    private fun collectUnder(
+        ids: List<String>,
+        route: SigilRoute,
+        game: SigilResult,
+        contentPath: String,
         state: ByteArray?,
         claimed: List<String>,
         keepUnit: Boolean
@@ -1062,7 +1092,8 @@ class SigilSaveHandler @Inject constructor(
         val ids = titleIdCandidates(file)
         val anchor = committedState(loadState(stateKey(route, game)))
         try {
-            val result = collectOnce(route, identity(route, game, ids), contentName(route, game), ids, anchor, emptyList(), keepUnit = false).result
+            val collected = collectOnce(route, identity(route, game, ids), contentName(route, game), ids, anchor, emptyList(), keepUnit = false)
+            val result = collected.result
             if (result.unitSize <= 0L) {
                 SigilProbe.Absent
             } else {
@@ -1072,7 +1103,7 @@ class SigilSaveHandler @Inject constructor(
                         unitShape(result.shape),
                         root = route.root
                     ),
-                    anchored = anchor != null,
+                    anchored = anchor != null && !collected.isBorrowed,
                     changed = result.changed
                 )
             }
@@ -1107,17 +1138,19 @@ class SigilSaveHandler @Inject constructor(
                 val scratch = File(context.cacheDir, "sigil_convert_${System.nanoTime()}")
                 try {
                     if (!layOut(scratch, arrangement.files)) return@withContext SigilCollect.Unreadable("a save file name leaves the save root")
-                    val result = Sigil.collect(
+                    fun collectAs(accepted: List<String>) = Sigil.collect(
                         game = sigilGame,
                         core = arrangement.layout,
                         contentPath = contentName(route, game, files.keys),
                         saveRoot = scratch.absolutePath,
                         options = arrangement.options,
-                        gameIds = ids,
+                        gameIds = accepted,
                         state = null,
                         profile = route.profile,
                         fileAccess = PosixFileAccess
                     )
+                    val own = collectAs(ids)
+                    val result = borrowedIds(own).takeIf { it.isNotEmpty() }?.let { collectAs(ids + it) } ?: own
                     val data = result.data
                     if (data != null && data.isNotEmpty()) {
                         return@withContext SigilCollect.Found(

@@ -40,6 +40,7 @@ import com.nendo.argosy.data.remote.romm.RomMState
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.util.AppPaths
+import com.nendo.argosy.util.runCatchingCancellable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -1021,16 +1022,16 @@ class StateCacheManager @Inject constructor(
                 MultipartBody.Part.createFormData("screenshotFile", "$stateName.png", ssBody)
             }
 
-            val firstResponse = if (state.rommSaveId != null) {
-                val serverName = if (getScreenshotFile(state) != null) {
-                    runCatching { api.getState(state.rommSaveId).body()?.fileName }.getOrNull()
-                } else {
-                    null
-                }
+            val onServer = state.rommSaveId?.let { id -> runCatchingCancellable { api.getState(id).body() }.getOrNull() }
+            val changedElsewhere = onServer != null && changedSinceLastSync(state, onServer)
+            if (changedElsewhere) {
+                Log.i(TAG, "[StateSync] UPLOAD stateId=${state.id} | Another device changed server state ${state.rommSaveId}, uploading as a new one")
+            }
+            val firstResponse = if (state.rommSaveId != null && !changedElsewhere) {
                 api.updateState(
                     state.rommSaveId,
                     stateFile = buildStatePart(),
-                    screenshotFile = buildScreenshotPart(serverName ?: uploadFileName)
+                    screenshotFile = buildScreenshotPart(onServer?.fileName ?: uploadFileName)
                 )
             } else {
                 api.uploadState(
@@ -1044,7 +1045,7 @@ class StateCacheManager @Inject constructor(
             val response = if (
                 !firstResponse.isSuccessful &&
                 firstResponse.code() == HTTP_NOT_FOUND &&
-                state.rommSaveId != null
+                state.rommSaveId != null && !changedElsewhere
             ) {
                 Log.w(
                     TAG,
@@ -1094,6 +1095,12 @@ class StateCacheManager @Inject constructor(
             Log.e(TAG, "[StateSync] UPLOAD stateId=${state.id} | Exception", e)
             StateCloudResult.Error(e.message ?: "Upload failed")
         }
+    }
+
+    private fun changedSinceLastSync(state: StateCacheEntity, onServer: RomMState): Boolean {
+        val lastSeen = state.serverUpdatedAt ?: return false
+        val updatedAt = SaveSyncApiClient.parseTimestampOrNull(onServer.updatedAt) ?: return false
+        return updatedAt.toEpochMilli() > lastSeen.toEpochMilli()
     }
 
     suspend fun downloadStateFromRomM(

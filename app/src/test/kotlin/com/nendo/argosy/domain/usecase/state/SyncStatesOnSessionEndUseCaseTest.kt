@@ -42,8 +42,8 @@ import java.time.Instant
 /**
  * With Secure Saves off, states written outside a session are adopted, except a slot whose file is
  * byte-identical to the cached state for that slot: that file is one Argosy put there, and adopting
- * it would upload a second server copy of the same state. With Secure Saves on, only a slot Argosy
- * has never held a state for is.
+ * it would upload a second server copy of the same state. With Secure Saves on, a file no newer than
+ * the cached state for that slot isn't adopted either.
  */
 class SyncStatesOnSessionEndUseCaseTest {
 
@@ -243,13 +243,56 @@ class SyncStatesOnSessionEndUseCaseTest {
         }
     }
 
-    @Test
-    fun `with Secure Saves on a state Argosy already holds the slot for is not adopted`() = runTest {
+    private fun writtenOutsideAt(epochSecond: Long) {
         preferences.value = SyncPreferences(secureSaves = true)
+        recorded(contentHash = "before", coreId = "snes9x")
+        coEvery {
+            stateCacheManager.discoverStatesForGame(any(), any(), any(), any(), any())
+        } returns listOf(DiscoveredState(file, slotNumber = 1, lastModified = Instant.ofEpochSecond(epochSecond)))
+        coEvery { stateCacheManager.hasSameContent(any(), any()) } returns false
+    }
 
-        val result = useCase.adoptOffSessionStates(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, queueUploads = false)
+    @Test
+    fun `with Secure Saves on a newer state made outside Argosy is kept`() = runTest {
+        writtenOutsideAt(2_000)
 
-        assertEquals(StateSyncResult.Cached(0, 0), result)
+        assertEquals(StateSyncResult.Cached(1, 0), launchMain())
+        coVerify { stateCacheManager.markForUpload(42L) }
+    }
+
+    @Test
+    fun `with Secure Saves on an older or equally old state does not replace the one Argosy holds`() = runTest {
+        for (writtenAt in listOf(500L, 1_000L)) {
+            writtenOutsideAt(writtenAt)
+            assertEquals(StateSyncResult.Cached(0, 0), launchMain())
+        }
+    }
+
+    @Test
+    fun `with Secure Saves on a changed state is kept when Argosy's own copy is gone`() = runTest {
+        writtenOutsideAt(500)
+        coEvery { stateCacheManager.getStateBySlot(MAIN, any(), 1, any(), any()) } returns null
+
+        assertEquals(StateSyncResult.Cached(1, 0), launchMain())
+    }
+
+    @Test
+    fun `with Secure Saves on another version's newer state goes into its own history, an older one is set aside`() = runTest {
+        every { stateCacheManager.copyLiveStateAside(any(), any()) } returns true
+        coEvery { stateCacheManager.hasStatesForGame(MAIN) } returns true
+        coEvery { stateCacheManager.getStateBySlot(FRENCH, any(), 1, any(), any()) } returns existing
+
+        writtenOutsideAt(500)
+        recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
+        launchMain()
+        cachedFor(FRENCH, times = 0)
+        io.mockk.verify(exactly = 1) { stateCacheManager.copyLiveStateAside(any(), any()) }
+
+        writtenOutsideAt(2_000)
+        recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
+        launchMain()
+        cachedFor(FRENCH, times = 1)
+        cachedFor(MAIN, times = 0)
     }
 
     @Test

@@ -126,6 +126,38 @@ class StateCacheManagerQueueDrainTest {
         coVerify { pendingSyncQueueDao.deleteById(ROW_ID) }
     }
 
+    private suspend fun uploadOver(serverUpdatedAt: String) {
+        val cached = kotlin.io.path.createTempFile().toFile().apply { writeText("new bytes"); deleteOnExit() }
+        val linked = state.copy(rommSaveId = 7L, serverUpdatedAt = Instant.parse("2026-12-01T10:00:00.123Z"), lastUploadedHash = "old")
+        every { manager.getCacheFile(linked) } returns cached
+        coEvery { manager.uploadStateToRomM(any(), any(), any(), any()) } coAnswers { callOriginal() }
+        val server = com.nendo.argosy.data.remote.romm.RomMState(
+            id = 7L, romId = CURRENT_ROM, userId = 1L, fileName = "blue.state1", updatedAt = serverUpdatedAt
+        )
+        coEvery { api.getState(7L) } returns retrofit2.Response.success(server)
+        coEvery { api.updateState(any(), any(), any()) } returns retrofit2.Response.success(server)
+        coEvery { api.uploadState(any(), any(), any(), any()) } returns retrofit2.Response.success(server.copy(id = 8L))
+
+        manager.uploadStateToRomM(linked, CURRENT_ROM, "blue", api)
+    }
+
+    @Test
+    fun `a state another device changed on the server is not replaced, this one goes up as its own`() = runTest {
+        uploadOver(serverUpdatedAt = "2026-12-02T10:00:00Z")
+
+        coVerify(exactly = 0) { api.updateState(any(), any(), any()) }
+        coVerify(exactly = 1) { api.uploadState(CURRENT_ROM, any(), any(), any()) }
+        coVerify { stateCacheDao.updateSyncState(STATE_ID, 8L, StateCacheEntity.STATUS_SYNCED, any(), any()) }
+    }
+
+    @Test
+    fun `a state the server still holds as this device left it is replaced`() = runTest {
+        uploadOver(serverUpdatedAt = "2026-12-01T10:00:00.123456Z")
+
+        coVerify(exactly = 1) { api.updateState(7L, any(), any()) }
+        coVerify(exactly = 0) { api.uploadState(any(), any(), any(), any()) }
+    }
+
     private fun unchangedUpload(rommSaveId: Long?) = runTest {
         val bytes = "same bytes".toByteArray()
         val cached = kotlin.io.path.createTempFile().toFile().apply { writeBytes(bytes); deleteOnExit() }

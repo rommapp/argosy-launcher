@@ -65,7 +65,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     /**
      * Adopts states written outside an Argosy session. A slot matching the cached state for the
      * active channel is left alone, and a file older than the server's copy is backed up as a state
-     * of its own. With Secure Saves on, only a slot Argosy has never held a state for is adopted.
+     * of its own. With Secure Saves on, a state no newer than the one Argosy holds is not adopted.
      * Another version's states are kept in its own history. A launch, which passes [queueUploads]
      * false, also takes them over when [version] has none.
      */
@@ -215,13 +215,13 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
                 channelName = channelName,
                 coreId = stateCore
             )
-            val isPlayersOwn = isAsRecorded || (record == null && existingCache == null) || previous != null
+            val isNewer = existingCache != null && state.lastModified.isAfter(existingCache.cachedAt)
+            val isPlayersOwn = isAsRecorded || existingCache == null || isNewer || previous != null
             if (skipKnownContent && prefs.secureSaves && !isPlayersOwn) continue
 
             val screenshotFile = config.slotPattern.screenshotFile(state.file)
             val screenshotMissing = existingCache?.screenshotPath == null && screenshotFile.exists()
 
-            val isNewer = existingCache != null && state.lastModified.isAfter(existingCache.cachedAt)
             Log.d(TAG, "Slot ${state.slotNumber}: fileModified=${state.lastModified}, cachedAt=${existingCache?.cachedAt}, isNewer=$isNewer, screenshotMissing=$screenshotMissing")
 
             val contentKnown = skipKnownContent && existingCache != null && isNewer &&
@@ -294,7 +294,8 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     ): Boolean {
         val channelName = activeSaveRepository.getActiveChannel(previous)
         val held = stateCacheManager.getStateBySlot(previous, emulatorId, state.slotNumber, channelName, coreId)
-        if (held != null && syncPreferencesRepository.preferences.first().secureSaves) {
+        val isNewer = held == null || state.lastModified.isAfter(held.cachedAt)
+        if (!isNewer && syncPreferencesRepository.preferences.first().secureSaves) {
             return stateCacheManager.copyLiveStateAside(state.file, emulatorId)
         }
         return stateCacheManager.cacheState(

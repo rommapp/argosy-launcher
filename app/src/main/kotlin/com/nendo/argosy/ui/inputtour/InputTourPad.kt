@@ -308,7 +308,7 @@ internal fun TourKeyLabel(
                 text = stringResource(key.label),
                 style = labelStyle,
                 color = theme.textPrimary,
-                maxLines = 1,
+                maxLines = 2,
             )
         }
         key.alternates.forEach { alternate ->

@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -262,11 +263,21 @@ private fun CardBody(
         when (card) {
             TourCard.INTRO -> IntroCard(state, content, padLit, onPress)
             TourCard.FACE_BUTTONS -> FaceCard(state, content, padLit, labelPulse, onPress, tour)
-            TourCard.SHOULDERS, TourCard.TRIGGERS, TourCard.QUICK_MENU, TourCard.QUICK_PANEL ->
+            TourCard.SHOULDERS, TourCard.TRIGGERS, TourCard.QUICK_MENU ->
                 SplitCard(card, state, content, padLit, labelPulse, onPress, tour)
+            TourCard.QUICK_PANEL -> Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    SplitCard(card, state, content, padLit, labelPulse, onPress, tour)
+                }
+                if (isNarrowTour()) PanelOverEmulatorsRow(state = state, tour = tour, modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }
+
+@Composable
+private fun isNarrowTour(): Boolean =
+    LocalConfiguration.current.screenWidthDp < ComponentDefaults.InputTour.narrowScreenWidthDp
 
 private const val CARD_SLIDE_DIVISOR = 50
 
@@ -394,13 +405,40 @@ private fun FaceCard(
                 modifier = Modifier.width(segmentedInlineWidth(viewLabels)),
             )
         }
-        FaceButtonsFigure(
-            content = content,
-            padLit = padLit,
-            labelPulse = labelPulse,
+        val figure = Modifier.weight(1f).fillMaxWidth()
+        if (isNarrowTour()) {
+            FaceButtonsList(content = content, padLit = padLit, labelPulse = labelPulse, onPress = onPress, modifier = figure)
+        } else {
+            FaceButtonsFigure(content = content, padLit = padLit, labelPulse = labelPulse, onPress = onPress, modifier = figure)
+        }
+    }
+}
+
+@Composable
+private fun FaceButtonsList(
+    content: TourCardContent,
+    padLit: Set<InputButton>,
+    labelPulse: TourPulse?,
+    onPress: (InputButton) -> Unit,
+    modifier: Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXl),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TourPadFigure(
+            window = PAD_WINDOW,
+            taught = content.taught,
+            lit = padLit,
             onPress = onPress,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxHeight(),
         )
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            content.keys.forEach { key ->
+                TourKeyLabel(key = key.copy(alternates = emptyList()), pulse = labelPulse, onPress = onPress)
+            }
+        }
     }
 }
 
@@ -448,7 +486,7 @@ private fun SplitCard(
             )
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                 content.keys.forEach { key ->
-                    TourKeyLabel(key = key, pulse = labelPulse, onPress = onPress, large = true)
+                    TourKeyLabel(key = key, pulse = labelPulse, onPress = onPress, large = !isNarrowTour())
                 }
             }
         }
@@ -478,7 +516,7 @@ private fun SplitCard(
                     TourCard.INTRO, TourCard.FACE_BUTTONS -> Unit
                 }
             }
-            if (card == TourCard.QUICK_PANEL) {
+            if (card == TourCard.QUICK_PANEL && !isNarrowTour()) {
                 PanelOverEmulatorsRow(state = state, tour = tour, modifier = Modifier.fillMaxWidth())
             }
         }
@@ -534,24 +572,31 @@ private fun TourFooter(
     onDot: (Int) -> Unit,
     onAction: (TourFocus) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TourCard.entries.forEach { card -> PageDot(card = card, current = card == state.card, onClick = { onDot(card.ordinal) }) }
-        }
-        Spacer(modifier = Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
-            state.footer.forEach { target ->
-                val label = target.footerLabelRes(state.isLastCard) ?: return@forEach
-                ActionButton(
-                    label = stringResource(label),
-                    onClick = { onAction(target) },
-                    focused = state.focus == target,
-                    icon = target.footerIcon(state.isLastCard),
-                )
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val showsDots = !state.isLastCard || maxWidth >= ComponentDefaults.InputTour.footerDotsMinWidthDp.dp
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+        ) {
+            if (showsDots) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TourCard.entries.forEach { card ->
+                        PageDot(card = card, current = card == state.card, onClick = { onDot(card.ordinal) })
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                state.footer.forEach { target ->
+                    val label = target.footerLabelRes(state.isLastCard) ?: return@forEach
+                    ActionButton(
+                        label = stringResource(label),
+                        onClick = { onAction(target) },
+                        focused = state.focus == target,
+                        icon = target.footerIcon(state.isLastCard),
+                    )
+                }
             }
         }
     }

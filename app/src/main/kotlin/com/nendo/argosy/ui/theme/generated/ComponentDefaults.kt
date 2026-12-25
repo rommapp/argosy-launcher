@@ -1855,7 +1855,9 @@ object ComponentDefaults {
         const val leaderAlpha = 0.26f
         const val cropFadeRatio = 0.45f
         const val introLargeTextMinWidthDp = 640
-        const val introPadMinWidthDp = 400
+        const val introPadMinWidthDp = 440
+        const val narrowScreenWidthDp = 700
+        const val footerDotsMinWidthDp = 520
         const val pageDotDp = 7
         const val pageDotActiveWidthDp = 22
     }

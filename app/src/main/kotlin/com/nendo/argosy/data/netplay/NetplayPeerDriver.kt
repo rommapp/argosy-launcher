@@ -52,7 +52,6 @@ class NetplayPeerDriver(
 
     private class StateEntry(val frame: Long, val state: ByteArray, val predictedRemoteInput: Int)
     private val stateRing = arrayOfNulls<StateEntry>(rollbackWindow)
-    private var stateRingHead = 0
 
     private val incomingRing = Channel<NetplayTransport.Incoming>(capacity = 256)
 
@@ -226,7 +225,6 @@ class NetplayPeerDriver(
         lastConfirmedRemoteFrame = -1L
         remotePeerFrame = -1L
         for (i in stateRing.indices) stateRing[i] = null
-        stateRingHead = 0
         catchupActive = false
         catchupObservationStartNanos = 0L
     }
@@ -276,17 +274,11 @@ class NetplayPeerDriver(
             Log.w(TAG, "serializeState failed for frame $frame: ${t.message}")
             return
         }
-        val idx = (stateRingHead) % rollbackWindow
-        stateRing[idx] = StateEntry(frame, state, predictedRemoteInput)
-        stateRingHead = (stateRingHead + 1) % rollbackWindow
+        stateRing[frame.mod(rollbackWindow)] = StateEntry(frame, state, predictedRemoteInput)
     }
 
-    private fun findStateEntry(frame: Long): StateEntry? {
-        for (entry in stateRing) {
-            if (entry != null && entry.frame == frame) return entry
-        }
-        return null
-    }
+    private fun findStateEntry(frame: Long): StateEntry? =
+        stateRing[frame.mod(rollbackWindow)]?.takeIf { it.frame == frame }
 
     private fun checkRollback() {
         var earliestMispredictedFrame = Long.MAX_VALUE
@@ -522,7 +514,6 @@ class NetplayPeerDriver(
         lastConfirmedRemoteInput = 0
         lastConfirmedRemoteFrame = -1L
         for (i in stateRing.indices) stateRing[i] = null
-        stateRingHead = 0
         nextTickTargetNanos = System.nanoTime()
         val wasReady = ready
         ready = true

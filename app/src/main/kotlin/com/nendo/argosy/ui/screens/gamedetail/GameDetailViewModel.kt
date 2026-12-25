@@ -750,11 +750,14 @@ class GameDetailViewModel @Inject constructor(
             val steamInstalled = isSteamGame &&
                 downloadFileStatusRepository.isSteamInstalled(game.isExternallyManaged, game.localPath)
 
+            val hasAnyVersion = fileExists || kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                variantResolver.resolveVariant(game) != null
+            }
             val localStatus = when {
                 game.source == GameSource.ANDROID_APP -> GameDownloadStatus.DOWNLOADED
                 isAndroidApp && fileExists && game.packageName == null -> GameDownloadStatus.NEEDS_INSTALL
                 isSteamGame -> if (steamInstalled) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED
-                fileExists || variantResolver.resolveVariant(game) != null -> GameDownloadStatus.DOWNLOADED
+                hasAnyVersion -> GameDownloadStatus.DOWNLOADED
                 game.isMultiDisc -> {
                     val downloadedCount = gameDiscDao.getDownloadedDiscCount(gameId)
                     if (downloadedCount > 0) GameDownloadStatus.DOWNLOADED else GameDownloadStatus.NOT_DOWNLOADED
@@ -2519,7 +2522,7 @@ class GameDetailViewModel @Inject constructor(
                 OverviewStop.OPTIONS -> toggleMoreOptions()
                 OverviewStop.MATCH -> openMetadataMatch()
                 OverviewStop.DESCRIPTION -> _uiState.update { it.copy(showDescription = true) }
-                OverviewStop.PLAY_FIGURE -> {
+                OverviewStop.PLAY_FIGURE -> if (DetailSection.PLAY_TIME in state.detailLayout.sections) {
                     val entry = state.detailLayout.entryIndex(DetailSection.PLAY_TIME)
                     applyDetailFocus(DetailFocus(DetailSection.PLAY_TIME, DetailZone.SECTION, entry))
                 }
@@ -2819,6 +2822,7 @@ class GameDetailViewModel @Inject constructor(
 
     private fun resetAllModals() {
         pickerModalDelegate.reset()
+        if (gameLaunchDelegate.discPickerState.value != null) gameLaunchDelegate.dismissDiscPicker()
         moreOptionsDelegate.reset()
         perGameSettingsDelegate.reset()
         steamBackupsDelegate.reset()

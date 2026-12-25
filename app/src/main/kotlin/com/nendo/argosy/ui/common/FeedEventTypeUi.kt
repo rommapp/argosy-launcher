@@ -17,6 +17,7 @@ val FeedEventType.labelRes: Int
         FeedEventType.GAME_ADDED -> R.string.social_post_kind_game_added
         FeedEventType.GAME_FAVORITED -> R.string.social_post_kind_favorited
         FeedEventType.GAME_RATED -> R.string.social_post_kind_rated
+        FeedEventType.GAME_REVIEWED -> R.string.social_post_kind_review
         FeedEventType.FRIEND_ADDED -> R.string.social_post_kind_friend_added
         FeedEventType.COLLECTION_SHARED,
         FeedEventType.COLLECTION_SAVED,

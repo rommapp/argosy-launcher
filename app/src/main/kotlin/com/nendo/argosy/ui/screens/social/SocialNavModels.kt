@@ -22,6 +22,9 @@ private val UNLOCK_TYPES = setOf(
 val FeedEventDto.doodleData: String?
     get() = (payload?.get("data") as? String)?.takeIf { it.isNotBlank() }
 
+val FeedEventDto.reviewPreview: String?
+    get() = (payload?.get("preview") as? String)?.takeIf { it.isNotBlank() }
+
 val FeedEventDto.isUnlock: Boolean
     get() = eventType in UNLOCK_TYPES
 
@@ -31,7 +34,7 @@ val FeedEventDto.gameTitle: String?
 fun FeedEventDto.matches(filter: FeedFilter): Boolean = when (filter) {
     FeedFilter.ALL -> true
     FeedFilter.DOODLES -> doodleData != null
-    FeedFilter.REVIEWS -> eventType == FeedEventType.GAME_RATED
+    FeedFilter.REVIEWS -> eventType == FeedEventType.GAME_REVIEWED || eventType == FeedEventType.GAME_RATED
     FeedFilter.UNLOCKS -> isUnlock
     FeedFilter.TEXT -> eventType == FeedEventType.DISCUSSION && doodleData == null
 }

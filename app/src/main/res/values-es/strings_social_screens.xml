@@ -14,6 +14,11 @@
     <string name="social_post_kind_collection">Colección</string>
     <string name="social_post_kind_doodle">Dibujo</string>
     <string name="social_post_kind_text">Publicación</string>
+    <string name="social_post_kind_review">Reseña</string>
+    <string name="social_post_kind_other">Publicación</string>
+    <string name="social_post_review_up">Recomendado</string>
+    <string name="social_post_review_down">No recomendado</string>
+    <string name="social_post_other_desc">compartió algo</string>
     <string name="social_post_likes_desc">Me gusta</string>
     <string name="social_post_comments_desc">Comentarios</string>
     <string name="social_rail_create_post">Crear publicación</string>

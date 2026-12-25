@@ -14,6 +14,11 @@
     <string name="social_post_kind_collection">कलेक्शन</string>
     <string name="social_post_kind_doodle">डूडल</string>
     <string name="social_post_kind_text">पोस्ट</string>
+    <string name="social_post_kind_review">समीक्षा</string>
+    <string name="social_post_kind_other">पोस्ट</string>
+    <string name="social_post_review_up">अनुशंसित</string>
+    <string name="social_post_review_down">अनुशंसित नहीं</string>
+    <string name="social_post_other_desc">कुछ शेयर किया</string>
     <string name="social_post_likes_desc">लाइक</string>
     <string name="social_post_comments_desc">कमेंट</string>
     <string name="social_rail_create_post">पोस्ट बनाएं</string>

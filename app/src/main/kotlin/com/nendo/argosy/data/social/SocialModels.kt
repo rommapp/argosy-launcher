@@ -413,6 +413,7 @@ enum class FeedEventType(val value: String) {
     GAME_ADDED("game_added"),
     GAME_FAVORITED("game_favorited"),
     GAME_RATED("game_rated"),
+    GAME_REVIEWED("game_reviewed"),
     FRIEND_ADDED("friend_added"),
     COLLECTION_SHARED("collection_shared"),
     COLLECTION_SAVED("collection_saved"),

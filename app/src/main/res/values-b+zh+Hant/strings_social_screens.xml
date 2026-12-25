@@ -14,6 +14,11 @@
     <string name="social_post_kind_collection">合輯</string>
     <string name="social_post_kind_doodle">塗鴉</string>
     <string name="social_post_kind_text">貼文</string>
+    <string name="social_post_kind_review">評論</string>
+    <string name="social_post_kind_other">貼文</string>
+    <string name="social_post_review_up">推薦</string>
+    <string name="social_post_review_down">不推薦</string>
+    <string name="social_post_other_desc">分享了新內容</string>
     <string name="social_post_likes_desc">讚</string>
     <string name="social_post_comments_desc">留言</string>
     <string name="social_rail_create_post">建立貼文</string>

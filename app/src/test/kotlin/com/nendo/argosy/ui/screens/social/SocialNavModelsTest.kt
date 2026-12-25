@@ -51,6 +51,15 @@ class SocialNavModelsTest {
     }
 
     @Test
+    fun `a review shows under Reviews with its preview`() {
+        val review = event("1", "game_reviewed", mapOf("recommended" to true, "preview" to "The boats..."))
+
+        assertEquals(listOf(review), filterFeed(listOf(review), FeedFilter.REVIEWS))
+        assertEquals("The boats...", review.reviewPreview)
+        assertNull(event("2", "game_reviewed", mapOf("recommended" to true, "preview" to "")).reviewPreview)
+    }
+
+    @Test
     fun `a blank doodle payload is no doodle`() {
         assertNull(event("1", "doodle", mapOf("data" to " ")).doodleData)
     }

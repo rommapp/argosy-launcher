@@ -305,12 +305,12 @@ internal data class PostLines(
 
 @Composable
 internal fun postLines(event: FeedEventDto): PostLines {
-    val label = event.eventType?.let { stringResource(it.labelRes) } ?: event.type
+    val label = stringResource(event.eventType?.labelRes ?: R.string.social_post_kind_other)
     val game = event.gameTitle
     val payload = event.payload
     val text = (payload?.get("caption") as? String)?.takeIf { it.isNotBlank() }
         ?: (payload?.get("body") as? String)?.takeIf { it.isNotBlank() }
-    return when (event.eventType) {
+    return when (val type = event.eventType) {
         FeedEventType.DOODLE -> PostLines(label, text ?: game, game.takeIf { text != null }, null, null)
         FeedEventType.DISCUSSION -> PostLines(label, null, game, text ?: stringResource(R.string.social_feed_desc_discussion_shared_post), null)
         FeedEventType.ACHIEVEMENT_UNLOCKED -> PostLines(
@@ -322,9 +322,11 @@ internal fun postLines(event: FeedEventDto): PostLines {
             rating = null
         )
         FeedEventType.GAME_RATED -> PostLines(label, game, null, null, (payload?.get("rating") as? Number)?.toInt())
+        FeedEventType.GAME_REVIEWED -> PostLines(label, game, feedEventDescription(event), event.reviewPreview, null)
+        null -> PostLines(label, game ?: feedEventDescription(event), null, text, null)
         else -> {
             val description = feedEventDescription(event)
-            val fact = description.takeIf { game != null && event.eventType?.descriptionRepeatsLabel != true }
+            val fact = description.takeIf { game != null && !type.descriptionRepeatsLabel }
             PostLines(label, game ?: description, fact, null, null)
         }
     }
@@ -533,6 +535,9 @@ internal fun feedEventDescription(event: FeedEventDto): String {
             val rating = (payload?.get("rating") as? Number)?.toInt() ?: 0
             stringResource(R.string.social_feed_desc_game_rated, "*".repeat(rating))
         }
+        FeedEventType.GAME_REVIEWED -> stringResource(
+            if (payload?.get("recommended") == false) R.string.social_post_review_down else R.string.social_post_review_up
+        )
         FeedEventType.FRIEND_ADDED -> stringResource(
             R.string.social_feed_desc_friend_added,
             payload?.get("friend_name") as? String ?: stringResource(R.string.social_feed_desc_friend_added_fallback_name)
@@ -546,6 +551,6 @@ internal fun feedEventDescription(event: FeedEventDto): String {
         }
         FeedEventType.DOODLE -> stringResource(R.string.social_feed_desc_doodle)
         FeedEventType.DISCUSSION -> stringResource(R.string.social_feed_desc_discussion_shared_post)
-        null -> event.type
+        null -> stringResource(R.string.social_post_other_desc)
     }
 }

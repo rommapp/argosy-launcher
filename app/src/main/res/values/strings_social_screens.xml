@@ -17,6 +17,16 @@
     <string name="social_post_kind_doodle">Doodle</string>
     <!-- Noun: a text post. -->
     <string name="social_post_kind_text">Post</string>
+    <!-- Noun: a post that carries someone's review of a game. -->
+    <string name="social_post_kind_review">Review</string>
+    <!-- Noun: any post of a kind the app has no other name for. -->
+    <string name="social_post_kind_other">Post</string>
+    <!-- The reviewer recommends the game. -->
+    <string name="social_post_review_up">Recommended</string>
+    <!-- The reviewer does not recommend the game. -->
+    <string name="social_post_review_down">Not recommended</string>
+    <!-- Follows a person's name: they posted something the app has no other words for. -->
+    <string name="social_post_other_desc">shared something</string>
     <string name="social_post_likes_desc">Likes</string>
     <string name="social_post_comments_desc">Comments</string>
 

@@ -14,6 +14,11 @@
     <string name="social_post_kind_collection">Коллекция</string>
     <string name="social_post_kind_doodle">Рисунок</string>
     <string name="social_post_kind_text">Публикация</string>
+    <string name="social_post_kind_review">Отзыв</string>
+    <string name="social_post_kind_other">Публикация</string>
+    <string name="social_post_review_up">Рекомендует</string>
+    <string name="social_post_review_down">Не рекомендует</string>
+    <string name="social_post_other_desc">Новая публикация</string>
     <string name="social_post_likes_desc">Лайки</string>
     <string name="social_post_comments_desc">Комментарии</string>
     <string name="social_rail_create_post">Создать публикацию</string>

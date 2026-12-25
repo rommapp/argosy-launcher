@@ -14,6 +14,11 @@
     <string name="social_post_kind_collection">Sammlung</string>
     <string name="social_post_kind_doodle">Zeichnung</string>
     <string name="social_post_kind_text">Beitrag</string>
+    <string name="social_post_kind_review">Rezension</string>
+    <string name="social_post_kind_other">Beitrag</string>
+    <string name="social_post_review_up">Empfohlen</string>
+    <string name="social_post_review_down">Nicht empfohlen</string>
+    <string name="social_post_other_desc">hat etwas geteilt</string>
     <string name="social_post_likes_desc">Gefällt mir</string>
     <string name="social_post_comments_desc">Kommentare</string>
     <string name="social_rail_create_post">Beitrag erstellen</string>

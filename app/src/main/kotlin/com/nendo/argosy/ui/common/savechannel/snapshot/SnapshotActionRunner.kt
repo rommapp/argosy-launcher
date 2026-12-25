@@ -82,15 +82,17 @@ class SnapshotActionRunner @Inject constructor(
         focusDeviceChannel = true
         holder.state.update { it.copy(snapshot = SnapshotViewState(showsTimeline = showsTimeline, versionName = versionName)) }
         viewJob = scope.launch {
-            service.cached(holder.currentVersion)?.let { show(it) }
+            val version = holder.currentVersion
+            service.cached(version)?.let { show(it, version) }
             reload()
         }
     }
 
     private var focusDeviceChannel = false
 
-    private suspend fun show(library: SnapshotLibrary) {
-        val localCopies = service.localCopies(holder.currentVersion, library)
+    private suspend fun show(library: SnapshotLibrary, version: SaveVersion) {
+        val localCopies = service.localCopies(version, library)
+        if (holder.currentVersion != version) return
         holder.snapshotLibrary.value = library
         holder.updateSnapshot { state ->
             val applied = mapper.applyLibrary(state, library, localCopies)
@@ -428,8 +430,10 @@ class SnapshotActionRunner @Inject constructor(
     private suspend fun reload() {
         val version = holder.currentVersion
         val library = service.load(version)
+        if (holder.currentVersion != version) return
         if (library == null) {
             val isUnmatched = service.isMissingOnServer(version)
+            if (holder.currentVersion != version) return
             holder.updateSnapshot { state ->
                 if (state.mine.isEmpty() && state.community.isEmpty()) {
                     val failed = state.copy(isLoading = false, loadFailed = true, hasNoMatchingFile = isUnmatched)
@@ -441,7 +445,7 @@ class SnapshotActionRunner @Inject constructor(
             return
         }
         dropChangedHistories(library)
-        show(library)
+        show(library, version)
     }
 
     private fun dropChangedHistories(library: SnapshotLibrary) {

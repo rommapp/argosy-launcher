@@ -64,9 +64,10 @@ class SnapshotFileResolver @Inject constructor(
         if (recorded != null && !isPlaylist) return certain(game, recorded)
 
         val games = gameFilesOf(files)
-        val found = if (isRomFolder(local, rom) || DiscSets.isOneGame(launchableNames(games, files))) {
-            val isSingle = !isPlaylist && games.count { DiscSheets.isLoader(it.fileName) || games.size == 1 } == 1
-            keyFileOf(games)?.takeUnless { isSingle && isOtherDownload(it, rows, local) }
+        val launchable = if (isRomFolder(local, rom)) games else topLevelOf(games, files)
+        val found = if (isRomFolder(local, rom) || DiscSets.isOneGame(launchable.map { it.fileName })) {
+            val isSingle = !isPlaylist && launchable.count { DiscSheets.isLoader(it.fileName) || launchable.size == 1 } == 1
+            keyFileOf(launchable)?.takeUnless { isSingle && isOtherDownload(it, rows, local) }
         } else if (isPlaylist) {
             firstDiscOf(local, games) ?: recorded
         } else {
@@ -104,11 +105,9 @@ class SnapshotFileResolver @Inject constructor(
     private fun isRomFolder(local: File?, rom: RomMRom): Boolean =
         local != null && (local.isDirectory || local.name == rom.fileName)
 
-    private fun launchableNames(games: List<RomMRomFile>, files: List<RomMRomFile>): List<String> {
+    private fun topLevelOf(games: List<RomMRomFile>, files: List<RomMRomFile>): List<RomMRomFile> {
         val rootLength = files.filter { it.isGameContent }.minOfOrNull { it.filePath.length } ?: 0
-        return games.filterNot { it.category == null && it.filePath.length > rootLength }
-            .ifEmpty { games }
-            .map { it.fileName }
+        return games.filterNot { it.filePath.length > rootLength }.ifEmpty { games }
     }
 
     private fun isOtherDownload(file: RomMRomFile, rows: List<GameFileEntity>, local: File?): Boolean {

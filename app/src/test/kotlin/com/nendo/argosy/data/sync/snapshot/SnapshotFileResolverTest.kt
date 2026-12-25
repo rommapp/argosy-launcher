@@ -211,9 +211,13 @@ class SnapshotFileResolverTest {
 
     @Test
     fun `files below the game's own folder that RomM did not sort are not versions`() {
-        val files = listOf(file("Emerald.gba"), file("notes.txt", category = null, path = "roms/game/extras"))
+        for (category in listOf(null, "game")) {
+            for (name in listOf("notes.txt", "Aardvark.gba")) {
+                val files = listOf(file("Emerald.gba"), file(name, category = category, path = "roms/game/extras"))
 
-        assertEquals("Emerald.gba", resolve("/roms/renamed.gba", files))
+                assertEquals("$name as $category", "Emerald.gba", resolve("/roms/renamed.gba", files))
+            }
+        }
     }
 
     private companion object {

@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.common.savechannel.snapshot
 import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.snapshot.SnapshotActionResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelService
@@ -15,6 +16,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -104,6 +106,29 @@ class SnapshotPastSavesTest {
         assertTrue(list.hasMore)
         assertNull(list.fork)
         coVerify(exactly = 0) { service.history("main", 81) }
+    }
+
+    @Test
+    fun `a version picked while an action's reload runs never gets the other version's channels`() = runTest {
+        open()
+        val first = holder.currentVersion
+        val second = SaveVersion(first.gameId, 62L)
+        val slowReload = CompletableDeferred<SnapshotLibrary>()
+        coEvery { service.load(first) } coAnswers { slowReload.await() }
+        coEvery { service.load(second) } returns libraryOf(null).copy(mine = listOf(channel("other", 7, 1)))
+        coEvery { useOnDevice(any(), any(), any(), any(), any()) } returns SnapshotActionResult.Done
+        every { service.argosyChannelOf(any()) } returns "main"
+        runner.useOnDevice(this, "main", onSaveStatusChanged = {})
+        advanceUntilIdle()
+
+        holder.currentVersion = second
+        runner.start(this)
+        advanceUntilIdle()
+        slowReload.complete(libraryOf(98))
+        advanceUntilIdle()
+
+        assertEquals(listOf("other"), view.mine.map { it.channelId })
+        assertEquals(listOf("other"), holder.snapshotLibrary.value!!.mine.map { it.channel.id })
     }
 
     @Test

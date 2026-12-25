@@ -308,6 +308,8 @@ class NetplayGuestDriver(
                 is NetplayPacket.GuestInput,
                 is NetplayPacket.SnapshotRequest,
                 is NetplayPacket.SessionControl.SnapshotAck,
+                is NetplayPacket.SessionControl.SpectateOffer,
+                is NetplayPacket.SessionControl.Seat,
                 is NetplayPacket.FrameInput,
                 is NetplayPacket.DesyncCheck -> {
                 }

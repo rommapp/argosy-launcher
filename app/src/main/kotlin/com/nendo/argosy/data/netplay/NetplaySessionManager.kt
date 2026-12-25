@@ -13,6 +13,7 @@ import com.nendo.argosy.data.social.NetplayReserveRequestPayload
 import com.nendo.argosy.data.social.NetplaySessionMode
 import com.nendo.argosy.data.social.NetplaySessionState
 import com.swordfish.libretrodroid.GLRetroView
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -77,6 +78,14 @@ class NetplaySessionManager(
     private val _qualityWarningPending = MutableStateFlow<PendingQualityWarning?>(null)
     val qualityWarningPending: StateFlow<PendingQualityWarning?> = _qualityWarningPending.asStateFlow()
 
+    private val _seat = MutableStateFlow<NetplaySeat?>(null)
+
+    /**
+     * This device's part in a game with one controller, or null in any other session.
+     */
+    val seat: StateFlow<NetplaySeat?> = _seat.asStateFlow()
+
+    @Volatile private var openSeats: Int = MAX_NETPLAY_SEATS
     @Volatile private var activeDriver: NetplayDriver? = null
     @Volatile private var role: NetplayHandshake.Role? = null
     @Volatile private var activeSessionId: String? = null
@@ -126,11 +135,12 @@ class NetplaySessionManager(
 
     fun currentDriver(): NetplayDriver? = activeDriver
 
-    suspend fun openServer(payload: NetplayOpenPayload): Result<String> {
+    suspend fun openServer(payload: NetplayOpenPayload, seats: Int = MAX_NETPLAY_SEATS): Result<String> {
         if (_sessionState.value !is NetplaySessionState.Idle) {
             return Result.failure(IllegalStateException("session not idle"))
         }
         lastOpenPayload = payload
+        openSeats = seats
         drainPendingChannels()
         _sessionState.value = NetplaySessionState.Opening(payload.gameTitle)
         if (!socialService.sendNetplayOpen(payload)) {
@@ -321,7 +331,7 @@ class NetplaySessionManager(
         val pending = _qualityWarningPending.value ?: return
         _qualityWarningPending.value = null
         val result = pending.handshakeResult
-        installPeerDriver(
+        installDriver(
             sessionId = pending.sessionId,
             peerUserId = pending.peerUserId,
             result = NetplayHandshake.HandshakeResult.Success(
@@ -381,7 +391,7 @@ class NetplaySessionManager(
                 _sessionState.value = NetplaySessionState.Idle
                 val payload = lastOpenPayload
                 if (payload != null) {
-                    val reopenResult = openServer(payload)
+                    val reopenResult = openServer(payload, openSeats)
                     if (reopenResult.isFailure) {
                         Log.w(TAG, "reopen after handshake failure failed: ${reopenResult.exceptionOrNull()?.message}")
                     }
@@ -398,7 +408,7 @@ class NetplaySessionManager(
                 )
             }
             is NetplayHandshake.HandshakeResult.Success -> {
-                installPeerDriver(sessionId, guestUserId, result, isHost = true)
+                installDriver(sessionId, guestUserId, result, isHost = true)
             }
         }
     }
@@ -428,7 +438,7 @@ class NetplaySessionManager(
                 _sessionState.value = NetplaySessionState.Error(result.reason)
             }
             is NetplayHandshake.HandshakeResult.QualityWarning -> {
-                installPeerDriver(
+                installDriver(
                     sessionId = sessionId,
                     peerUserId = hostUserId,
                     result = NetplayHandshake.HandshakeResult.Success(
@@ -442,7 +452,7 @@ class NetplaySessionManager(
                 )
             }
             is NetplayHandshake.HandshakeResult.Success -> {
-                installPeerDriver(sessionId, hostUserId, result, isHost = false)
+                installDriver(sessionId, hostUserId, result, isHost = false)
             }
         }
     }
@@ -454,6 +464,14 @@ class NetplaySessionManager(
             peerUserId = peerUserId,
             role = role
         )
+    }
+
+    internal suspend fun handleSpectatorLost() {
+        val sessionId = activeSessionId ?: return
+        val spectator = activePeerUserId ?: return
+        socialService.sendNetplayKick(sessionId, spectator, "connection_lost")
+        returnToWaiting(sessionId, "spectator_lost")
+        _guestLeftEvents.tryEmit(GuestLeftEvent(sessionId, spectator, "connection_lost"))
     }
 
     private fun startSilenceMonitor(role: NetplaySessionState.PeerRole) {
@@ -470,6 +488,11 @@ class NetplaySessionManager(
                 if (peerDriver != null && peerDriver.remotePeerFrame < 0) continue
                 val silenceNanos = System.nanoTime() - driver.lastIncomingNanos
                 val silenceMs = silenceNanos / 1_000_000L
+                if (driver is NetplaySeatDriver && driver.holdsSeat && role == NetplaySessionState.PeerRole.Host) {
+                    if (silenceMs < TIER3_TIMEOUT_MS) continue
+                    scope.launch { handleSpectatorLost() }
+                    return@launch
+                }
                 when {
                     silenceMs >= TIER3_TIMEOUT_MS -> {
                         val sessionId = activeSessionId ?: return@launch
@@ -498,13 +521,85 @@ class NetplaySessionManager(
         }
     }
 
-    private fun installPeerDriver(
+    fun passController() {
+        (activeDriver as? NetplaySeatDriver)?.passSeat()
+    }
+
+    fun takeController() {
+        (activeDriver as? NetplaySeatDriver)?.takeSeat()
+    }
+
+    private fun installDriver(
         sessionId: String,
         peerUserId: String,
         result: NetplayHandshake.HandshakeResult.Success,
         isHost: Boolean
     ) {
         initialRttMs = result.measuredRttMs
+        if (isHost && openSeats == 1) {
+            installSeatDriver(sessionId, peerUserId, result, isHost = true)
+        } else {
+            installPeerDriver(sessionId, peerUserId, result, isHost)
+        }
+    }
+
+    private fun activate(driver: NetplayDriver, peerUserId: String) {
+        activeDriver = driver
+        runCatching { com.swordfish.libretrodroid.LibretroDroid.setNetplayActive(true) }
+        retroView.netplayTick = { driver.tick() }
+        activePeerUserId = peerUserId
+    }
+
+    private fun installSeatDriver(
+        sessionId: String,
+        peerUserId: String,
+        result: NetplayHandshake.HandshakeResult.Success,
+        isHost: Boolean
+    ) {
+        val spectatorAnswered = CompletableDeferred<Unit>()
+        lateinit var driver: NetplaySeatDriver
+        driver = NetplaySeatDriver(
+            retroView = retroView,
+            transport = result.transport,
+            initialPeerAddress = result.peerAddress,
+            scope = scope,
+            isHost = isHost,
+            onSessionEnd = { reason -> scope.launch { if (activeDriver === driver) handlePeerEnded(reason) } },
+            onSeatChanged = { if (activeDriver === driver) _seat.value = seatOf(driver) },
+            onSpectatorReady = { spectatorAnswered.complete(Unit) }
+        )
+        activate(driver, peerUserId)
+        scope.launch {
+            val rulesRole = if (isHost) NetplaySessionRules.Role.Host else NetplaySessionRules.Role.Guest
+            runCatching { sessionRules?.apply(NetplaySessionRules.ApplyContext(rulesRole)) }.onFailure {
+                Log.w(TAG, "seat install failed (isHost=$isHost): ${it.message}")
+                sessionRules?.release()
+                _sessionState.value = NetplaySessionState.Error(if (isHost) "host_install_failed" else "guest_install_failed")
+                return@launch
+            }
+            if (isHost && withTimeoutOrNull(SPECTATE_ANSWER_TIMEOUT) { spectatorAnswered.await() } == null) {
+                if (activeDriver !== driver) return@launch
+                Log.d(TAG, "no answer to the offer to spectate, playing as two players")
+                driver.detach()
+                installPeerDriver(sessionId, peerUserId, result, isHost = true)
+                return@launch
+            }
+            if (activeDriver !== driver) return@launch
+            _sessionState.value = NetplaySessionState.Connected(sessionId = sessionId, peerUserId = peerUserId)
+            _seat.value = seatOf(driver)
+            startSilenceMonitor(if (isHost) NetplaySessionState.PeerRole.Host else NetplaySessionState.PeerRole.Guest)
+        }
+    }
+
+    private fun seatOf(driver: NetplaySeatDriver): NetplaySeat =
+        if (driver.holdsSeat) NetplaySeat.PLAYING else NetplaySeat.SPECTATING
+
+    private fun installPeerDriver(
+        sessionId: String,
+        peerUserId: String,
+        result: NetplayHandshake.HandshakeResult.Success,
+        isHost: Boolean
+    ) {
         val lp = if (isHost) LOCAL_HOST_PORT else GUEST_PORT
         val rp = if (isHost) GUEST_PORT else LOCAL_HOST_PORT
         lateinit var driver: NetplayPeerDriver
@@ -518,12 +613,16 @@ class NetplaySessionManager(
             scope = scope,
             onSessionEnd = { reason -> scope.launch { if (activeDriver === driver) handlePeerEnded(reason) } },
             onReady = { Log.d(TAG, "peer driver reports ready (isHost=$isHost)") },
-            awaitsSnapshot = !isHost
+            awaitsSnapshot = !isHost,
+            onSpectateOffer = {
+                scope.launch {
+                    if (activeDriver !== driver) return@launch
+                    driver.detach()
+                    installSeatDriver(sessionId, peerUserId, result, isHost = false)
+                }
+            }
         )
-        activeDriver = driver
-        runCatching { com.swordfish.libretrodroid.LibretroDroid.setNetplayActive(true) }
-        retroView.netplayTick = { driver.tick() }
-        activePeerUserId = peerUserId
+        activate(driver, peerUserId)
         val peerRole = if (isHost) NetplaySessionState.PeerRole.Host else NetplaySessionState.PeerRole.Guest
         val rulesRole = if (isHost) NetplaySessionRules.Role.Host else NetplaySessionRules.Role.Guest
         scope.launch {
@@ -555,6 +654,7 @@ class NetplaySessionManager(
         silenceMonitorJob = null
         val driver = activeDriver
         activeDriver = null
+        _seat.value = null
         retroView.netplayTick = null
         runCatching { com.swordfish.libretrodroid.LibretroDroid.setNetplayActive(false) }
         driver?.stop()
@@ -728,6 +828,7 @@ class NetplaySessionManager(
         private const val TAG = "NetplaySessionManager"
         private const val SUBSCRIBE_SETTLE_MS = 500L
         private val READY_TIMEOUT = 30.seconds
+        private val SPECTATE_ANSWER_TIMEOUT = 4.seconds
         private const val LOCAL_HOST_PORT = 0
         private const val GUEST_PORT = 1
         private const val SILENCE_TICK_MS = 100L

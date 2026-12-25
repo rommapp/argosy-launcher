@@ -50,6 +50,13 @@
     <string name="ingame_menu_close_netplay_server">Close Netplay Server</string>
     <!-- Row in that menu, for a guest. Verb phrase: disconnects from the host's session. -->
     <string name="ingame_menu_leave_netplay_session">Leave Netplay Session</string>
+    <!-- Row in that menu, for the person playing a single-player game online while a friend
+         spectates. Verb phrase: the friend plays from here on. "Controller" is the turn to
+         play, like handing over a gamepad. -->
+    <string name="ingame_menu_pass_controller">Pass Controller</string>
+    <!-- Row in that menu, for a host spectating while a friend plays. Verb phrase: the host
+         plays again. -->
+    <string name="ingame_menu_take_controller">Take Back Controller</string>
     <!-- Row in that menu, when no shared session is running. Verb phrase: starts one that
          friends can join. -->
     <string name="ingame_menu_open_netplay_server">Open Netplay Server</string>
@@ -280,6 +287,13 @@
     <string name="ingame_netplay_notice_quality_title">Ping %1$d ms</string>
     <!-- Title when the friend leaves the session the player hosts. -->
     <string name="ingame_netplay_notice_left_title">Friend left</string>
+    <!-- Title when the player joins a single-player game to look on. The second line is the
+         name of the friend who is playing. -->
+    <string name="ingame_netplay_notice_spectating_title">Spectating</string>
+    <!-- Title when the turn to play goes to the friend named on the second line. -->
+    <string name="ingame_netplay_notice_controller_passed_title">Controller passed</string>
+    <!-- Title when the turn to play comes to the person reading this. -->
+    <string name="ingame_netplay_notice_controller_received_title">You have the controller</string>
     <!-- Title and second line when a session cannot be opened because netplay is not
          available right now. -->
     <string name="ingame_netplay_notice_open_unavailable_title">Netplay error</string>
@@ -469,7 +483,7 @@
     <string name="ingame_netplay_hud_host_tag">[HOST]</string>
     <!-- Heading of the last group on that readout. Noun, plural: people watching without
          playing. -->
-    <string name="ingame_netplay_hud_observers">Observers</string>
+    <string name="ingame_netplay_hud_observers">Spectators</string>
 
     <!-- Tab of the in-game settings panel holding picture settings. Noun. -->
     <string name="ingame_settings_tab_video">Video</string>
@@ -1044,6 +1058,12 @@
     <!-- Status line under that heading while the local player has joined someone else's
          session. -->
     <string name="ingame_netplay_section_role_guest">Joined as a guest</string>
+    <!-- Status line under that heading in a single-player game, while it is the local
+         player's turn to play. -->
+    <string name="ingame_netplay_section_seat_playing">You have the controller</string>
+    <!-- Status line under that heading in a single-player game, while a friend plays and the
+         local player looks on. -->
+    <string name="ingame_netplay_section_seat_spectating">Spectating</string>
     <!-- Peer card in that panel while the host waits for another player to connect. -->
     <string name="ingame_netplay_section_peer_waiting_guest">Waiting for a friend to join</string>
     <!-- Peer card in that panel while a guest is still connecting to the host. -->

@@ -556,31 +556,25 @@ fun mapSessionStateToProgress(
     }
 }
 
+data class NetplayHudPerson(val name: String, val avatarColor: String?, val isHost: Boolean)
+
 @Composable
 fun NetplayBorderHud(
     gameTitle: String,
     sessionMode: NetplaySessionMode?,
-    playerCount: Int,
     averagePingMs: Int?,
-    hostUsername: String,
-    guestUsername: String?,
-    hostAvatarColor: String?,
-    guestAvatarColor: String?,
-    observers: List<Pair<String, String?>> = emptyList(),
+    players: List<NetplayHudPerson>,
+    spectators: List<NetplayHudPerson>,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val nameColor = Color.White.copy(alpha = 0.6f)
     val statusColor = Color.White.copy(alpha = 0.4f)
     val tagColor = Color.White.copy(alpha = 0.35f)
     val headerColor = Color.White.copy(alpha = 0.35f)
     val accentColor = theme.accent
     val textStyle = type.caption
     val pingStyle = type.caption.copy(fontFamily = type.fact.fontFamily)
-
-    val hostDotColor = parseAvatarColor(hostAvatarColor)
-    val guestDotColor = parseAvatarColor(guestAvatarColor)
 
     val modeLabel = when (sessionMode) {
         NetplaySessionMode.OPEN -> stringResource(R.string.ingame_netplay_hud_mode_open)
@@ -641,99 +635,63 @@ fun NetplayBorderHud(
             Text(
                 text = pluralStringResource(
                     R.plurals.ingame_netplay_hud_players,
-                    playerCount,
-                    playerCount
+                    players.size,
+                    players.size
                 ),
                 style = textStyle,
                 color = tagColor,
                 maxLines = 1
             )
-            Spacer(modifier = Modifier.height(Dimens.spacingXs))
-            Text(
-                text = stringResource(R.string.ingame_netplay_hud_player1_header),
-                style = textStyle,
-                color = headerColor
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(Dimens.dotLg)
-                        .clip(CircleShape)
-                        .background(hostDotColor)
-                )
-                Text(
-                    text = hostUsername,
-                    style = textStyle,
-                    color = nameColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                Text(
-                    text = stringResource(R.string.ingame_netplay_hud_host_tag),
-                    style = textStyle,
-                    color = accentColor
-                )
+            PLAYER_HEADERS.zip(players).forEach { (header, player) ->
+                Spacer(modifier = Modifier.height(Dimens.spacingXs))
+                Text(text = stringResource(header), style = textStyle, color = headerColor)
+                NetplayHudPersonRow(player)
             }
-            if (guestUsername != null && playerCount >= 2) {
-                Spacer(modifier = Modifier.height(Dimens.spacingXs / 2))
-                Text(
-                    text = stringResource(R.string.ingame_netplay_hud_player2_header),
-                    style = textStyle,
-                    color = headerColor
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(Dimens.dotLg)
-                            .clip(CircleShape)
-                            .background(guestDotColor)
-                    )
-                    Text(
-                        text = guestUsername,
-                        style = textStyle,
-                        color = nameColor,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                }
-            }
-            if (observers.isNotEmpty()) {
+            if (spectators.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))
                 Text(
                     text = stringResource(R.string.ingame_netplay_hud_observers),
                     style = textStyle,
                     color = headerColor
                 )
-                for ((name, avatarColor) in observers) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(Dimens.dotLg)
-                                .clip(CircleShape)
-                                .background(parseAvatarColor(avatarColor))
-                        )
-                        Text(
-                            text = name,
-                            style = textStyle,
-                            color = nameColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                    }
-                }
+                spectators.forEach { NetplayHudPersonRow(it) }
             }
+        }
+    }
+}
+
+private val PLAYER_HEADERS = listOf(
+    R.string.ingame_netplay_hud_player1_header,
+    R.string.ingame_netplay_hud_player2_header
+)
+
+@Composable
+private fun NetplayHudPersonRow(person: NetplayHudPerson) {
+    val textStyle = LocalArgosyType.current.caption
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(Dimens.dotLg)
+                .clip(CircleShape)
+                .background(parseAvatarColor(person.avatarColor))
+        )
+        Text(
+            text = person.name,
+            style = textStyle,
+            color = Color.White.copy(alpha = 0.6f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        if (person.isHost) {
+            Text(
+                text = stringResource(R.string.ingame_netplay_hud_host_tag),
+                style = textStyle,
+                color = LocalArgosyTheme.current.accent
+            )
         }
     }
 }

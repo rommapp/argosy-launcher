@@ -27,6 +27,8 @@
     <string name="ingame_menu_open_to_all_friends">सभी फ्रेंड्स के लिए खोलें</string>
     <string name="ingame_menu_close_netplay_server">नेटप्ले सर्वर बंद करें</string>
     <string name="ingame_menu_leave_netplay_session">नेटप्ले सेशन छोड़ें</string>
+    <string name="ingame_menu_pass_controller">कंट्रोलर सौंपें</string>
+    <string name="ingame_menu_take_controller">कंट्रोलर वापस लें</string>
     <string name="ingame_menu_open_netplay_server">नेटप्ले सर्वर खोलें</string>
     <string name="ingame_menu_netplay">नेटप्ले</string>
     <string name="ingame_menu_settings">सेटिंग्स</string>
@@ -131,6 +133,9 @@
     <string name="ingame_netplay_notice_peer_fallback">फ्रेंड</string>
     <string name="ingame_netplay_notice_quality_title">पिंग %1$d ms</string>
     <string name="ingame_netplay_notice_left_title">फ्रेंड चला गया</string>
+    <string name="ingame_netplay_notice_spectating_title">आप दर्शक हैं</string>
+    <string name="ingame_netplay_notice_controller_passed_title">कंट्रोलर सौंपा गया</string>
+    <string name="ingame_netplay_notice_controller_received_title">कंट्रोलर आपके पास है</string>
     <string name="ingame_netplay_notice_open_unavailable_title">नेटप्ले त्रुटि</string>
     <string name="ingame_netplay_notice_open_unavailable_body">उपलब्ध नहीं</string>
     <string name="ingame_netplay_notice_open_hash_title">नेटप्ले त्रुटि</string>
@@ -517,6 +522,8 @@
     <string name="ingame_netplay_section_status_idle">कोई सत्र नहीं चल रहा</string>
     <string name="ingame_netplay_section_role_host">आप सत्र होस्ट कर रहे हैं</string>
     <string name="ingame_netplay_section_role_guest">अतिथि के रूप में जुड़े</string>
+    <string name="ingame_netplay_section_seat_playing">कंट्रोलर आपके पास है</string>
+    <string name="ingame_netplay_section_seat_spectating">आप दर्शक हैं</string>
     <string name="ingame_netplay_section_peer_waiting_guest">किसी मित्र के जुड़ने की प्रतीक्षा</string>
     <string name="ingame_netplay_section_peer_waiting_host">होस्ट से कनेक्ट हो रहा है</string>
 

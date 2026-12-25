@@ -13,9 +13,11 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.netplay.CandidateGatherer
 import com.nendo.argosy.data.netplay.CoreHashCache
 import com.nendo.argosy.data.netplay.NetplayHandshake
+import com.nendo.argosy.data.netplay.NetplaySeat
 import com.nendo.argosy.data.netplay.NetplaySessionManager
 import com.nendo.argosy.data.netplay.NetplaySessionRules
 import com.nendo.argosy.data.netplay.RomHashComputer
+import com.nendo.argosy.data.netplay.netplaySeats
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
@@ -137,6 +139,8 @@ class LibretroNetplayCoordinator(
         private set
     var peerConnected by mutableStateOf(false)
         private set
+    var seat by mutableStateOf<NetplaySeat?>(null)
+        private set
 
     val isAnyDialogVisible: Boolean
         get() = progressState != null || disconnectPromptVisible || friendPickerVisible ||
@@ -190,6 +194,26 @@ class LibretroNetplayCoordinator(
         observeJoinRequestQueue(manager)
         observeQualityWarnings(manager)
         observeProgressHints(manager)
+        observeSeat(manager)
+    }
+
+    private fun observeSeat(manager: NetplaySessionManager) {
+        scope.launch {
+            manager.seat.collect { current ->
+                netplaySeatNotice(previous = seat, current = current) {
+                    peerNameText((manager.sessionState.value as? NetplaySessionState.Connected)?.peerUserId.orEmpty())
+                }?.let(showNotice)
+                seat = current
+            }
+        }
+    }
+
+    fun handlePassController() {
+        sessionManager?.passController()
+    }
+
+    fun handleTakeController() {
+        sessionManager?.takeController()
     }
 
     private fun applyHudHost(prefs: SyncPreferences) {
@@ -512,6 +536,8 @@ class LibretroNetplayCoordinator(
         return core.netplaySupport == NetplaySupportLevel.SUPPORTED
     }
 
+    private suspend fun gameSeats(): Int = netplaySeats(gameDao.getById(getGameId())?.players)
+
     private fun buildOpenPayload(): NetplayOpenPayload? {
         val coreId = getResolvedCoreId() ?: return null
         val romFile = File(getRomPath())
@@ -553,7 +579,7 @@ class LibretroNetplayCoordinator(
         getRetroView().suppressAutoResume = false
         getRetroView().resumeEmulation()
         scope.launch {
-            manager.openServer(payload).fold(
+            manager.openServer(payload, gameSeats()).fold(
                 onSuccess = { _ ->
                     val modeLabel = when (mode) {
                         NetplaySessionMode.OPEN -> R.string.ingame_netplay_notice_opened_open_body
@@ -640,7 +666,7 @@ class LibretroNetplayCoordinator(
                 manager.sessionMode = NetplaySessionMode.INVITE_ONLY
                 hudSessionMode = NetplaySessionMode.INVITE_ONLY
                 role = NetplayMenuRole.Host
-                val result = manager.openServer(payload)
+                val result = manager.openServer(payload, gameSeats())
                 result.fold(
                     onSuccess = {
                         val reserved = manager.reserveSession(friend.userId)

@@ -27,6 +27,8 @@
     <string name="ingame_menu_open_to_all_friends">Ouvrir à tous les amis</string>
     <string name="ingame_menu_close_netplay_server">Fermer le serveur netplay</string>
     <string name="ingame_menu_leave_netplay_session">Quitter la session netplay</string>
+    <string name="ingame_menu_pass_controller">Passer la manette</string>
+    <string name="ingame_menu_take_controller">Reprendre la manette</string>
     <string name="ingame_menu_open_netplay_server">Ouvrir un serveur netplay</string>
     <string name="ingame_menu_netplay">Netplay</string>
     <string name="ingame_menu_settings">Paramètres</string>
@@ -134,6 +136,9 @@
     <string name="ingame_netplay_notice_peer_fallback">Ami</string>
     <string name="ingame_netplay_notice_quality_title">Ping %1$d ms</string>
     <string name="ingame_netplay_notice_left_title">Ami parti</string>
+    <string name="ingame_netplay_notice_spectating_title">Mode spectateur</string>
+    <string name="ingame_netplay_notice_controller_passed_title">Manette passée</string>
+    <string name="ingame_netplay_notice_controller_received_title">Vous avez la manette</string>
     <string name="ingame_netplay_notice_open_unavailable_title">Erreur netplay</string>
     <string name="ingame_netplay_notice_open_unavailable_body">Indisponible</string>
     <string name="ingame_netplay_notice_open_hash_title">Erreur netplay</string>
@@ -236,7 +241,7 @@
         <item quantity="other">%d joueurs</item>
     </plurals>
     <string name="ingame_netplay_hud_host_tag">[HÔTE]</string>
-    <string name="ingame_netplay_hud_observers">Observateurs</string>
+    <string name="ingame_netplay_hud_observers">Spectateurs</string>
 
     <string name="ingame_settings_tab_video">Vidéo</string>
     <string name="ingame_settings_tab_controls">Commandes</string>
@@ -528,6 +533,8 @@
     <string name="ingame_netplay_section_status_idle">Aucune session en cours</string>
     <string name="ingame_netplay_section_role_host">Vous hébergez une session</string>
     <string name="ingame_netplay_section_role_guest">Connecté en tant qu\'invité</string>
+    <string name="ingame_netplay_section_seat_playing">Vous avez la manette</string>
+    <string name="ingame_netplay_section_seat_spectating">Mode spectateur</string>
     <string name="ingame_netplay_section_peer_waiting_guest">En attente d\'un ami</string>
     <string name="ingame_netplay_section_peer_waiting_host">Connexion à l\'hôte</string>
 

@@ -146,6 +146,8 @@ class NetplayHostDriver(
                     return
                 }
                 is NetplayPacket.SessionControl.SnapshotAck -> handleSnapshotAck(packet)
+                is NetplayPacket.SessionControl.SpectateOffer,
+                is NetplayPacket.SessionControl.Seat,
                 is NetplayPacket.InputBundle,
                 is NetplayPacket.SnapshotChunk,
                 is NetplayPacket.FrameInput,

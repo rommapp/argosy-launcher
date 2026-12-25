@@ -9,7 +9,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.net.InetSocketAddress
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.CRC32
 
@@ -28,7 +27,8 @@ class NetplayPeerDriver(
     private val desyncCheckInterval: Int = DEFAULT_DESYNC_CHECK_INTERVAL,
     private val libretroOps: LibretroNetplayOps = RealLibretroNetplayOps,
     private val framePeriodNanos: Long = FRAME_PERIOD_NANOS,
-    private val awaitsSnapshot: Boolean = false
+    private val awaitsSnapshot: Boolean = false,
+    private val onSpectateOffer: () -> Unit = {}
 ) : NetplayDriver {
 
     @Volatile private var peerAddress: InetSocketAddress = initialPeerAddress
@@ -57,13 +57,9 @@ class NetplayPeerDriver(
     private val incomingRing = Channel<NetplayTransport.Incoming>(capacity = 256)
 
     private val nextSnapshotId = AtomicInteger(1)
-    private val pendingSnapshots = ConcurrentHashMap<Int, OutboundSnapshot>()
-    private val reassembly = ConcurrentHashMap<Int, ReassemblyBuffer>()
-    @Volatile private var activeReassemblyId: Int? = null
-    @Volatile private var lastAppliedSnapshotId: Int = -1
-    private var lastAckEmitNanos = 0L
+    private val snapshotSender = SnapshotSender(::dispatchSend)
+    private val snapshotReceiver = SnapshotReceiver(::dispatchSend, ::applySnapshot)
     private var snapshotWaitStartNanos = System.nanoTime()
-    @Volatile private var catchingUp = false
 
     private var catchupObservationStartNanos: Long = 0L
     private var catchupObservationGap: Long = 0L
@@ -81,10 +77,11 @@ class NetplayPeerDriver(
         while (isActive && !stopped) {
             try {
                 kotlinx.coroutines.delay(SNAPSHOT_RETRANSMIT_INTERVAL_MS)
-                retransmitUnackedChunks()
-                maybeEmitAck()
-                maybeTimeoutReassembly()
-                requestMissingSnapshot(System.nanoTime())
+                val now = System.nanoTime()
+                snapshotSender.retransmit()
+                snapshotReceiver.acknowledge(now)
+                snapshotReceiver.dropStalled(now)
+                requestMissingSnapshot(now)
             } catch (_: Throwable) {
             }
         }
@@ -122,11 +119,6 @@ class NetplayPeerDriver(
         }
 
         drainIncoming()
-
-        if (catchingUp) {
-            heartbeat()
-            return
-        }
 
         evaluateCatchup(now)
 
@@ -224,7 +216,7 @@ class NetplayPeerDriver(
 
     suspend fun sendInitialSnapshot(state: ByteArray, frameIndex: Long): Int {
         val snapshotId = 0
-        enqueueSnapshot(snapshotId, state, frameIndex)
+        snapshotSender.send(snapshotId, state, frameIndex)
         return snapshotId
     }
 
@@ -241,13 +233,17 @@ class NetplayPeerDriver(
         catchupObservationStartNanos = 0L
     }
 
-    override fun stop() {
-        if (stopped) return
+    fun detach() {
         stopped = true
         receiveJob.cancel()
         snapshotRetransmitJob.cancel()
-        pendingSnapshots.clear()
-        reassembly.clear()
+        snapshotSender.clear()
+        snapshotReceiver.clear()
+    }
+
+    override fun stop() {
+        if (stopped) return
+        detach()
         scope.launch {
             runCatching { transport.send(peerAddress, NetplayPacket.SessionControl.Goodbye) }
             runCatching { transport.close() }
@@ -385,7 +381,11 @@ class NetplayPeerDriver(
                     onSessionEnd("peer_kick")
                     return
                 }
-                is NetplayPacket.SessionControl.SnapshotAck -> handleSnapshotAck(packet)
+                is NetplayPacket.SessionControl.SnapshotAck -> snapshotSender.onAck(packet)
+                is NetplayPacket.SessionControl.SpectateOffer -> {
+                    if (awaitsSnapshot && !ready) onSpectateOffer()
+                }
+                is NetplayPacket.SessionControl.Seat,
                 is NetplayPacket.InputBundle,
                 is NetplayPacket.GuestInput -> { }
             }
@@ -452,13 +452,12 @@ class NetplayPeerDriver(
         catchupObservationStartNanos = value
     }
 
-    internal fun reassemblySizeForTest(): Int = reassembly.size
+    internal fun reassemblySizeForTest(): Int = snapshotReceiver.sizeForTest()
 
-    internal fun reassemblyContainsForTest(snapshotId: Int): Boolean = reassembly.containsKey(snapshotId)
+    internal fun reassemblyContainsForTest(snapshotId: Int): Boolean = snapshotReceiver.containsForTest(snapshotId)
 
-    internal fun injectReassemblyBufferForTest(snapshotId: Int, total: Int, createdNanos: Long) {
-        reassembly[snapshotId] = ReassemblyBuffer(snapshotId, total, createdNanos)
-    }
+    internal fun injectReassemblyBufferForTest(snapshotId: Int, total: Int, createdNanos: Long) =
+        snapshotReceiver.injectForTest(snapshotId, total, createdNanos)
 
     private fun handleDesyncCheck(packet: NetplayPacket.DesyncCheck) {
         val entry = findStateEntry(packet.frameIndex) ?: return
@@ -471,13 +470,13 @@ class NetplayPeerDriver(
 
     private fun handleSnapshotRequest(packet: NetplayPacket.SnapshotRequest) {
         Log.d(TAG, "received SnapshotRequest reason=${packet.reasonCode}")
-        if (packet.reasonCode == REASON_INITIAL && (ready || pendingSnapshots.isNotEmpty())) return
+        if (packet.reasonCode == REASON_INITIAL && (ready || snapshotSender.isBusy)) return
         val snapshotFrame = currentFrame
         scope.launch {
             try {
                 val state = retroView.serializeState()
                 val snapshotId = nextSnapshotId.getAndIncrement()
-                enqueueSnapshot(snapshotId, state, snapshotFrame)
+                snapshotSender.send(snapshotId, state, snapshotFrame)
             } catch (t: Throwable) {
                 Log.w(TAG, "serializeState failed: ${t.message}")
             }
@@ -490,47 +489,21 @@ class NetplayPeerDriver(
 
     internal fun handleSnapshotChunkAt(nowNanos: Long, chunk: NetplayPacket.SnapshotChunk) {
         if (awaitsSnapshot && ready) return
-        if (chunk.chunkTotal <= 0 || chunk.chunkTotal > NetplaySecurityBounds.MAX_CHUNKS_PER_SNAPSHOT) return
-        if (chunk.chunkIndex < 0 || chunk.chunkIndex >= chunk.chunkTotal) return
-        reassembly.entries.removeAll { (_, buf) -> nowNanos - buf.createdNanos > NetplaySecurityBounds.REASSEMBLY_TTL_NANOS }
-        if (!reassembly.containsKey(chunk.snapshotId) && reassembly.size >= NetplaySecurityBounds.MAX_CONCURRENT_SNAPSHOTS) return
-        if (chunk.snapshotId <= lastAppliedSnapshotId) return
-        val activeId = activeReassemblyId
-        if (activeId != null && chunk.snapshotId != activeId && chunk.snapshotId > activeId) {
-            reassembly.remove(activeId)
-            activeReassemblyId = null
-        }
-        val buffer = reassembly.getOrPut(chunk.snapshotId) {
-            ReassemblyBuffer(chunk.snapshotId, chunk.chunkTotal)
-        }
-        if (activeReassemblyId == null || chunk.snapshotId > (activeReassemblyId ?: Int.MIN_VALUE)) {
-            activeReassemblyId = chunk.snapshotId
-        }
-        buffer.addChunk(chunk)
-        if (buffer.isComplete()) {
-            val snapshotFrame = buffer.snapshotFrame
-            val reassembled = buffer.assemble()
-            reassembly.remove(chunk.snapshotId)
-            if (activeReassemblyId == chunk.snapshotId) activeReassemblyId = null
-            if (reassembled != null) {
-                applySnapshot(chunk.snapshotId, reassembled, snapshotFrame)
-            }
-        }
+        snapshotReceiver.onChunk(nowNanos, chunk)
     }
 
-    private fun applySnapshot(snapshotId: Int, bytes: ByteArray, snapshotFrame: Long) {
+    private fun applySnapshot(snapshotId: Int, bytes: ByteArray, snapshotFrame: Long): Boolean {
         Log.d(TAG, "applySnapshot: id=$snapshotId frame=$snapshotFrame size=${bytes.size}")
         try {
             val ok = retroView.unserializeState(bytes)
             if (!ok) {
                 Log.w(TAG, "unserializeState returned false for snapshot $snapshotId")
-                return
+                return false
             }
         } catch (t: Throwable) {
             Log.w(TAG, "unserializeState threw: ${t.message}")
-            return
+            return false
         }
-        lastAppliedSnapshotId = snapshotId
         currentFrame = 0
         localInputHistory.clear()
         confirmedRemoteInputs.clear()
@@ -541,108 +514,15 @@ class NetplayPeerDriver(
         nextTickTargetNanos = System.nanoTime()
         val wasReady = ready
         ready = true
-        catchingUp = false
         catchupActive = false
         catchupObservationStartNanos = 0L
         if (!wasReady) onReady()
-    }
-
-    private fun handleSnapshotAck(ack: NetplayPacket.SessionControl.SnapshotAck) {
-        val snapshot = pendingSnapshots[ack.snapshotId] ?: return
-        synchronized(snapshot) {
-            ack.acknowledgedChunks.forEach { snapshot.outstanding.remove(it) }
-            if (snapshot.outstanding.isEmpty()) {
-                pendingSnapshots.remove(ack.snapshotId)
-            }
-        }
-    }
-
-    private fun enqueueSnapshot(snapshotId: Int, payload: ByteArray, snapshotFrame: Long) {
-        val total = ((payload.size + SNAPSHOT_CHUNK_BYTES - 1) / SNAPSHOT_CHUNK_BYTES).coerceAtLeast(1)
-        val chunks = ArrayList<NetplayPacket.SnapshotChunk>(total)
-        for (i in 0 until total) {
-            val start = i * SNAPSHOT_CHUNK_BYTES
-            val end = (start + SNAPSHOT_CHUNK_BYTES).coerceAtMost(payload.size)
-            val slice = payload.copyOfRange(start, end)
-            chunks.add(
-                NetplayPacket.SnapshotChunk(
-                    snapshotId = snapshotId,
-                    chunkIndex = i,
-                    chunkTotal = total,
-                    payload = slice,
-                    frameIndex = if (i == 0) snapshotFrame else 0L
-                )
-            )
-        }
-        val outstanding = (0 until total).toMutableSet()
-        val attempts = IntArray(total)
-        pendingSnapshots[snapshotId] = OutboundSnapshot(chunks, outstanding, attempts, startNanos = System.nanoTime())
-        chunks.forEach { dispatchSend(it) }
-    }
-
-    private fun retransmitUnackedChunks() {
-        val ids = pendingSnapshots.keys.toList()
-        for (id in ids) {
-            val snapshot = pendingSnapshots[id] ?: continue
-            val (toResend, giveUp) = synchronized(snapshot) {
-                if (snapshot.outstanding.isEmpty()) {
-                    return@synchronized emptyList<NetplayPacket.SnapshotChunk>() to false
-                }
-                val bumpedOut = ArrayList<NetplayPacket.SnapshotChunk>()
-                var failed = false
-                for (idx in snapshot.outstanding.toList()) {
-                    snapshot.attempts[idx] += 1
-                    if (snapshot.attempts[idx] > SNAPSHOT_MAX_ATTEMPTS) {
-                        failed = true
-                        break
-                    }
-                    bumpedOut.add(snapshot.chunks[idx])
-                }
-                bumpedOut to failed
-            }
-            if (giveUp) {
-                pendingSnapshots.remove(id)
-                continue
-            }
-            if (toResend.isEmpty()) {
-                pendingSnapshots.remove(id)
-                continue
-            }
-            toResend.forEach { dispatchSend(it) }
-        }
-    }
-
-    private fun maybeEmitAck() {
-        val now = System.nanoTime()
-        if (now - lastAckEmitNanos < ACK_INTERVAL_NANOS) return
-        val buffer = reassembly[activeReassemblyId ?: return] ?: return
-        val acknowledged = buffer.receivedIndices()
-        if (acknowledged.isEmpty()) return
-        lastAckEmitNanos = now
-        dispatchSend(
-            NetplayPacket.SessionControl.SnapshotAck(
-                snapshotId = buffer.snapshotId,
-                acknowledgedChunks = acknowledged
-            )
-        )
-    }
-
-    private fun maybeTimeoutReassembly() {
-        val now = System.nanoTime()
-        val stale = reassembly.values.filter { now - it.lastProgressNanos > REASSEMBLY_TIMEOUT_NANOS }
-        stale.forEach { buffer ->
-            reassembly.remove(buffer.snapshotId)
-            if (activeReassemblyId == buffer.snapshotId) activeReassemblyId = null
-            Log.d(TAG, "reassembly timeout on snapshot ${buffer.snapshotId}")
-            if (catchingUp) {
-                dispatchSend(NetplayPacket.SnapshotRequest(reasonCode = REASON_CATCHUP))
-            }
-        }
+        return true
     }
 
     internal fun requestMissingSnapshot(nowNanos: Long) {
         if (!awaitsSnapshot || ready) return
-        if (reassembly.isNotEmpty()) {
+        if (snapshotReceiver.isReceiving) {
             snapshotWaitStartNanos = nowNanos
             return
         }
@@ -658,52 +538,6 @@ class NetplayPeerDriver(
         }
     }
 
-    private class OutboundSnapshot(
-        val chunks: List<NetplayPacket.SnapshotChunk>,
-        val outstanding: MutableSet<Int>,
-        val attempts: IntArray,
-        val startNanos: Long
-    )
-
-    internal class ReassemblyBuffer(
-        val snapshotId: Int,
-        val total: Int,
-        val createdNanos: Long = System.nanoTime()
-    ) {
-        val received = java.util.TreeMap<Int, ByteArray>()
-        @Volatile var lastProgressNanos: Long = System.nanoTime()
-        @Volatile var snapshotFrame: Long = 0L
-
-        @Synchronized
-        fun addChunk(chunk: NetplayPacket.SnapshotChunk) {
-            if (chunk.chunkIndex !in received) {
-                received[chunk.chunkIndex] = chunk.payload
-                if (chunk.chunkIndex == 0) snapshotFrame = chunk.frameIndex
-                lastProgressNanos = System.nanoTime()
-            }
-        }
-
-        @Synchronized
-        fun isComplete(): Boolean = received.size >= total
-
-        @Synchronized
-        fun receivedIndices(): List<Int> = received.keys.toList()
-
-        @Synchronized
-        fun assemble(): ByteArray? {
-            if (received.size < total) return null
-            val totalBytes = received.values.sumOf { it.size }
-            val out = ByteArray(totalBytes)
-            var offset = 0
-            for (idx in 0 until total) {
-                val piece = received[idx] ?: return null
-                System.arraycopy(piece, 0, out, offset, piece.size)
-                offset += piece.size
-            }
-            return out
-        }
-    }
-
     companion object {
         private const val TAG = "NetplayPeerDriver"
         const val REASON_PEER_GOODBYE = "peer_goodbye"
@@ -712,12 +546,7 @@ class NetplayPeerDriver(
         const val DEFAULT_DESYNC_CHECK_INTERVAL = 60
         internal const val REDUNDANT_INPUT_COUNT = 2 * (DEFAULT_ROLLBACK_WINDOW + DEFAULT_INPUT_DELAY)
         private const val HEARTBEAT_INTERVAL_NANOS = 250_000_000L
-        private const val SNAPSHOT_CHUNK_BYTES = 1280
         private const val SNAPSHOT_RETRANSMIT_INTERVAL_MS = 100L
-        private const val SNAPSHOT_MAX_ATTEMPTS = 10
-        private const val ACK_INTERVAL_NANOS = 50_000_000L
-        private const val REASSEMBLY_TIMEOUT_NANOS = 1_000_000_000L
-        private const val REASON_CATCHUP = 1
         internal const val REASON_INITIAL = 2
         internal const val SNAPSHOT_REQUEST_INTERVAL_NANOS = 1_000_000_000L
         private const val FRAME_PERIOD_NANOS = 16_666_667L

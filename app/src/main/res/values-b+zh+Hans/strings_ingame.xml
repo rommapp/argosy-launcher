@@ -27,6 +27,8 @@
     <string name="ingame_menu_open_to_all_friends">开放给所有好友</string>
     <string name="ingame_menu_close_netplay_server">关闭联机服务器</string>
     <string name="ingame_menu_leave_netplay_session">离开联机会话</string>
+    <string name="ingame_menu_pass_controller">移交控制器</string>
+    <string name="ingame_menu_take_controller">收回控制器</string>
     <string name="ingame_menu_open_netplay_server">开启联机服务器</string>
     <string name="ingame_menu_netplay">联机</string>
     <string name="ingame_menu_settings">设置</string>
@@ -128,6 +130,9 @@
     <string name="ingame_netplay_notice_peer_fallback">好友</string>
     <string name="ingame_netplay_notice_quality_title">延迟%1$d毫秒</string>
     <string name="ingame_netplay_notice_left_title">好友已离开</string>
+    <string name="ingame_netplay_notice_spectating_title">正在观战</string>
+    <string name="ingame_netplay_notice_controller_passed_title">已移交控制器</string>
+    <string name="ingame_netplay_notice_controller_received_title">轮到你操作</string>
     <string name="ingame_netplay_notice_open_unavailable_title">联机出错</string>
     <string name="ingame_netplay_notice_open_unavailable_body">暂不可用</string>
     <string name="ingame_netplay_notice_open_hash_title">联机出错</string>
@@ -508,6 +513,8 @@
     <string name="ingame_netplay_section_status_idle">没有进行中的会话</string>
     <string name="ingame_netplay_section_role_host">正在主持会话</string>
     <string name="ingame_netplay_section_role_guest">已作为访客加入</string>
+    <string name="ingame_netplay_section_seat_playing">由你操作</string>
+    <string name="ingame_netplay_section_seat_spectating">正在观战</string>
     <string name="ingame_netplay_section_peer_waiting_guest">等待好友加入</string>
     <string name="ingame_netplay_section_peer_waiting_host">正在连接主机</string>
 

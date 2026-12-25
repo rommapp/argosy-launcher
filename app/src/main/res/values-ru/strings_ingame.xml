@@ -27,6 +27,8 @@
     <string name="ingame_menu_open_to_all_friends">Открыть для всех друзей</string>
     <string name="ingame_menu_close_netplay_server">Закрыть сервер сетевой игры</string>
     <string name="ingame_menu_leave_netplay_session">Покинуть сетевую сессию</string>
+    <string name="ingame_menu_pass_controller">Передать контроллер</string>
+    <string name="ingame_menu_take_controller">Забрать контроллер</string>
     <string name="ingame_menu_open_netplay_server">Открыть сервер сетевой игры</string>
     <string name="ingame_menu_netplay">Сетевая игра</string>
     <string name="ingame_menu_settings">Настройки</string>
@@ -137,6 +139,9 @@
     <string name="ingame_netplay_notice_peer_fallback">Друг</string>
     <string name="ingame_netplay_notice_quality_title">Пинг %1$d мс</string>
     <string name="ingame_netplay_notice_left_title">Друг вышел</string>
+    <string name="ingame_netplay_notice_spectating_title">Вы зритель</string>
+    <string name="ingame_netplay_notice_controller_passed_title">Контроллер передан</string>
+    <string name="ingame_netplay_notice_controller_received_title">Контроллер у вас</string>
     <string name="ingame_netplay_notice_open_unavailable_title">Сетевая игра</string>
     <string name="ingame_netplay_notice_open_unavailable_body">Недоступна</string>
     <string name="ingame_netplay_notice_open_hash_title">Сетевая игра</string>
@@ -240,7 +245,7 @@
         <item quantity="other">%d игрока</item>
     </plurals>
     <string name="ingame_netplay_hud_host_tag">[ХОСТ]</string>
-    <string name="ingame_netplay_hud_observers">Наблюдатели</string>
+    <string name="ingame_netplay_hud_observers">Зрители</string>
 
     <string name="ingame_settings_tab_video">Видео</string>
     <string name="ingame_settings_tab_controls">Управление</string>
@@ -539,6 +544,8 @@
     <string name="ingame_netplay_section_status_idle">Нет активной сессии</string>
     <string name="ingame_netplay_section_role_host">Вы хост сессии</string>
     <string name="ingame_netplay_section_role_guest">Вы подключены как гость</string>
+    <string name="ingame_netplay_section_seat_playing">Контроллер у вас</string>
+    <string name="ingame_netplay_section_seat_spectating">Вы зритель</string>
     <string name="ingame_netplay_section_peer_waiting_guest">Ожидание друга</string>
     <string name="ingame_netplay_section_peer_waiting_host">Подключение к хосту</string>
 

@@ -21,6 +21,8 @@
     <string name="ingame_menu_open_to_all_friends">Abrir para Todos os Amigos</string>
     <string name="ingame_menu_close_netplay_server">Fechar Servidor Netplay</string>
     <string name="ingame_menu_leave_netplay_session">Sair da Sessão Netplay</string>
+    <string name="ingame_menu_pass_controller">Passar o Controle</string>
+    <string name="ingame_menu_take_controller">Pegar o Controle de Volta</string>
     <string name="ingame_menu_open_netplay_server">Abrir servidor de Netplay</string>
     <string name="ingame_menu_netplay">Netplay</string>
     <string name="ingame_menu_settings">Configurações</string>
@@ -122,6 +124,9 @@
     <string name="ingame_netplay_notice_peer_fallback">Amigo</string>
     <string name="ingame_netplay_notice_quality_title">Ping %1$d ms</string>
     <string name="ingame_netplay_notice_left_title">Amigo saiu</string>
+    <string name="ingame_netplay_notice_spectating_title">Modo espectador</string>
+    <string name="ingame_netplay_notice_controller_passed_title">Controle passado</string>
+    <string name="ingame_netplay_notice_controller_received_title">Você está com o controle</string>
     <string name="ingame_netplay_notice_open_unavailable_title">Erro no Netplay</string>
     <string name="ingame_netplay_notice_open_unavailable_body">Indisponível</string>
     <string name="ingame_netplay_notice_open_hash_title">Erro no Netplay</string>
@@ -210,7 +215,7 @@
     <string name="ingame_netplay_hud_mode_private">Privado</string>
     <string name="ingame_netplay_hud_mode_invite_only">Apenas Convidados</string>
     <string name="ingame_netplay_hud_host_tag">[ANFITRIÃO]</string>
-    <string name="ingame_netplay_hud_observers">Observadores</string>
+    <string name="ingame_netplay_hud_observers">Espectadores</string>
     <string name="ingame_settings_tab_video">Vídeo</string>
     <string name="ingame_settings_tab_controls">Controles</string>
     <string name="ingame_settings_tab_core_options">Opções do Core</string>
@@ -477,6 +482,8 @@
     <string name="ingame_netplay_section_status_idle">Nenhuma sessão em execução</string>
     <string name="ingame_netplay_section_role_host">Hospedando uma sessão</string>
     <string name="ingame_netplay_section_role_guest">Conectado como convidado</string>
+    <string name="ingame_netplay_section_seat_playing">Você está com o controle</string>
+    <string name="ingame_netplay_section_seat_spectating">Modo espectador</string>
     <string name="ingame_netplay_section_peer_waiting_guest">Aguardando um amigo entrar</string>
     <string name="ingame_netplay_section_peer_waiting_host">Conectando ao anfitrião</string>
     <string name="ingame_settings_controller_type_default_fallback">Padrão</string>

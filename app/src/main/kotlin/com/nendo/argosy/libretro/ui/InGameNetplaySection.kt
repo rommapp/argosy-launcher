@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
+import com.nendo.argosy.data.netplay.NetplaySeat
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.input.InputHandler
@@ -47,22 +50,36 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 
 enum class NetplaySectionAction(@StringRes val labelRes: Int, val icon: ImageVector) {
     OpenServer(R.string.ingame_menu_open_netplay_server, Icons.Filled.Groups),
+    PassController(R.string.ingame_menu_pass_controller, Icons.Filled.SwapHoriz),
+    TakeController(R.string.ingame_menu_take_controller, Icons.Filled.SportsEsports),
     InviteFriend(R.string.ingame_menu_invite_friend, Icons.Filled.PersonAdd),
     OpenToAllFriends(R.string.ingame_menu_open_to_all_friends, Icons.Filled.LockOpen),
     CloseServer(R.string.ingame_menu_close_netplay_server, Icons.Filled.LinkOff),
     LeaveSession(R.string.ingame_menu_leave_netplay_session, Icons.Filled.LinkOff)
 }
 
-internal fun netplaySectionActions(
-    isInSession: Boolean,
-    role: NetplayMenuRole?,
-    sessionIsReserved: Boolean
-): List<NetplaySectionAction> = buildList {
+data class NetplaySectionSession(
+    val isInSession: Boolean,
+    val role: NetplayMenuRole?,
+    val isReserved: Boolean,
+    val peerConnected: Boolean,
+    val seat: NetplaySeat?
+)
+
+internal fun netplaySectionActions(session: NetplaySectionSession): List<NetplaySectionAction> = buildList {
+    val isHost = session.role == NetplayMenuRole.Host
+    if (session.isInSession && session.peerConnected) {
+        when (session.seat) {
+            NetplaySeat.PLAYING -> add(NetplaySectionAction.PassController)
+            NetplaySeat.SPECTATING -> if (isHost) add(NetplaySectionAction.TakeController)
+            null -> Unit
+        }
+    }
     when {
-        !isInSession -> add(NetplaySectionAction.OpenServer)
-        role == NetplayMenuRole.Host -> {
+        !session.isInSession -> add(NetplaySectionAction.OpenServer)
+        isHost -> {
             add(NetplaySectionAction.InviteFriend)
-            if (sessionIsReserved) add(NetplaySectionAction.OpenToAllFriends)
+            if (session.isReserved) add(NetplaySectionAction.OpenToAllFriends)
             add(NetplaySectionAction.CloseServer)
         }
         else -> add(NetplaySectionAction.LeaveSession)
@@ -77,19 +94,14 @@ internal fun netplaySectionActions(
  */
 @Composable
 fun InGameNetplaySection(
-    isInSession: Boolean,
-    role: NetplayMenuRole?,
-    sessionIsReserved: Boolean,
-    peerConnected: Boolean,
+    session: NetplaySectionSession,
     quality: NetplayQualityInfo?,
     focusedIndex: Int,
     onFocusChange: (Int) -> Unit,
     onAction: (NetplaySectionAction) -> Unit,
     onDismiss: () -> Unit
 ): InputHandler {
-    val actions = remember(isInSession, role, sessionIsReserved) {
-        netplaySectionActions(isInSession, role, sessionIsReserved)
-    }
+    val actions = remember(session) { netplaySectionActions(session) }
 
     LaunchedEffect(actions.size) {
         val clamped = focusedIndex.coerceIn(0, (actions.size - 1).coerceAtLeast(0))
@@ -145,12 +157,7 @@ fun InGameNetplaySection(
                 .padding(Dimens.spacingMd),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            NetplaySessionHeader(
-                isInSession = isInSession,
-                role = role,
-                peerConnected = peerConnected,
-                quality = quality
-            )
+            NetplaySessionHeader(session = session, quality = quality)
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -178,14 +185,14 @@ fun InGameNetplaySection(
 
 @Composable
 private fun NetplaySessionHeader(
-    isInSession: Boolean,
-    role: NetplayMenuRole?,
-    peerConnected: Boolean,
+    session: NetplaySectionSession,
     quality: NetplayQualityInfo?
 ) {
     val statusRes = when {
-        !isInSession -> R.string.ingame_netplay_section_status_idle
-        role == NetplayMenuRole.Host -> R.string.ingame_netplay_section_role_host
+        !session.isInSession -> R.string.ingame_netplay_section_status_idle
+        session.seat == NetplaySeat.PLAYING -> R.string.ingame_netplay_section_seat_playing
+        session.seat == NetplaySeat.SPECTATING -> R.string.ingame_netplay_section_seat_spectating
+        session.role == NetplayMenuRole.Host -> R.string.ingame_netplay_section_role_host
         else -> R.string.ingame_netplay_section_role_guest
     }
     Column(
@@ -220,10 +227,10 @@ private fun NetplaySessionHeader(
                 )
             }
         }
-        if (isInSession) {
+        if (session.isInSession) {
             NetplayPeerCard(
-                role = role,
-                peerConnected = peerConnected,
+                role = session.role,
+                peerConnected = session.peerConnected,
                 quality = quality
             )
         }

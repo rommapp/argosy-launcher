@@ -27,6 +27,8 @@
     <string name="ingame_menu_open_to_all_friends">Für alle Freunde öffnen</string>
     <string name="ingame_menu_close_netplay_server">Netplay-Server schließen</string>
     <string name="ingame_menu_leave_netplay_session">Netplay-Sitzung verlassen</string>
+    <string name="ingame_menu_pass_controller">Controller weitergeben</string>
+    <string name="ingame_menu_take_controller">Controller zurücknehmen</string>
     <string name="ingame_menu_open_netplay_server">Netplay-Server öffnen</string>
     <string name="ingame_menu_netplay">Netplay</string>
     <string name="ingame_menu_settings">Einstellungen</string>
@@ -131,6 +133,9 @@
     <string name="ingame_netplay_notice_peer_fallback">Freund</string>
     <string name="ingame_netplay_notice_quality_title">Ping %1$d ms</string>
     <string name="ingame_netplay_notice_left_title">Freund gegangen</string>
+    <string name="ingame_netplay_notice_spectating_title">Sie schauen zu</string>
+    <string name="ingame_netplay_notice_controller_passed_title">Controller weitergegeben</string>
+    <string name="ingame_netplay_notice_controller_received_title">Sie haben den Controller</string>
     <string name="ingame_netplay_notice_open_unavailable_title">Netplay-Fehler</string>
     <string name="ingame_netplay_notice_open_unavailable_body">Nicht verfügbar</string>
     <string name="ingame_netplay_notice_open_hash_title">Netplay-Fehler</string>
@@ -517,6 +522,8 @@
     <string name="ingame_netplay_section_status_idle">Keine Sitzung aktiv</string>
     <string name="ingame_netplay_section_role_host">Du hostest eine Sitzung</string>
     <string name="ingame_netplay_section_role_guest">Als Gast beigetreten</string>
+    <string name="ingame_netplay_section_seat_playing">Sie haben den Controller</string>
+    <string name="ingame_netplay_section_seat_spectating">Sie schauen zu</string>
     <string name="ingame_netplay_section_peer_waiting_guest">Warte auf einen Freund</string>
     <string name="ingame_netplay_section_peer_waiting_host">Verbindung zum Host wird hergestellt</string>
 

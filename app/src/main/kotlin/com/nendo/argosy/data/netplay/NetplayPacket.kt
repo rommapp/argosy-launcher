@@ -188,6 +188,42 @@ sealed class NetplayPacket {
             override fun serialize(): ByteArray = byteArrayOf(TYPE_SESSION_CONTROL, subtype)
         }
 
+        data object SpectateOffer : SessionControl() {
+            override val subtype: Byte get() = SESSION_CONTROL_SPECTATE_OFFER
+            override fun serialize(): ByteArray = byteArrayOf(TYPE_SESSION_CONTROL, subtype)
+        }
+
+        sealed class Seat : SessionControl()
+
+        data object SpectateReady : Seat() {
+            override val subtype: Byte get() = SESSION_CONTROL_SPECTATE_READY
+            override fun serialize(): ByteArray = byteArrayOf(TYPE_SESSION_CONTROL, subtype)
+        }
+
+        data class InputAck(val nextFrame: Long) : Seat() {
+            override val subtype: Byte get() = SESSION_CONTROL_INPUT_ACK
+            override fun serialize(): ByteArray = numbered(subtype, 0, nextFrame)
+        }
+
+        data class SeatRequest(val turn: Int) : Seat() {
+            override val subtype: Byte get() = SESSION_CONTROL_SEAT_REQUEST
+            override fun serialize(): ByteArray = numbered(subtype, turn, 0L)
+        }
+
+        data class SeatChange(val turn: Int, val fromFrame: Long) : Seat() {
+            override val subtype: Byte get() = SESSION_CONTROL_SEAT_CHANGE
+            override fun serialize(): ByteArray = numbered(subtype, turn, fromFrame)
+        }
+
+        data class SeatChangeAck(val turn: Int) : Seat() {
+            override val subtype: Byte get() = SESSION_CONTROL_SEAT_CHANGE_ACK
+            override fun serialize(): ByteArray = numbered(subtype, turn, 0L)
+        }
+
+        protected fun numbered(subtype: Byte, turn: Int, frame: Long): ByteArray =
+            ByteBuffer.allocate(1 + 1 + 4 + 8).order(ByteOrder.BIG_ENDIAN)
+                .put(TYPE_SESSION_CONTROL).put(subtype).putInt(turn).putLong(frame).array()
+
         data class SnapshotAck(
             val snapshotId: Int,
             val acknowledgedChunks: List<Int>
@@ -222,6 +258,12 @@ sealed class NetplayPacket {
         const val SESSION_CONTROL_GOODBYE: Byte = 0x00
         const val SESSION_CONTROL_KICK: Byte = 0x01
         const val SESSION_CONTROL_SNAPSHOT_ACK: Byte = 0x02
+        const val SESSION_CONTROL_SPECTATE_OFFER: Byte = 0x03
+        const val SESSION_CONTROL_SPECTATE_READY: Byte = 0x04
+        const val SESSION_CONTROL_INPUT_ACK: Byte = 0x05
+        const val SESSION_CONTROL_SEAT_REQUEST: Byte = 0x06
+        const val SESSION_CONTROL_SEAT_CHANGE: Byte = 0x07
+        const val SESSION_CONTROL_SEAT_CHANGE_ACK: Byte = 0x08
 
         fun deserialize(bytes: ByteArray): NetplayPacket? {
             if (bytes.isEmpty()) return null
@@ -318,6 +360,19 @@ sealed class NetplayPacket {
                     }
                     SessionControl.SnapshotAck(snapshotId, chunks)
                 }
+                SESSION_CONTROL_SPECTATE_OFFER -> SessionControl.SpectateOffer
+                SESSION_CONTROL_SPECTATE_READY -> SessionControl.SpectateReady
+                else -> readSeatControl(subtype, turn = buf.int, frame = buf.long)
+            }
+        }
+
+        private fun readSeatControl(subtype: Byte, turn: Int, frame: Long): SessionControl.Seat? {
+            if (turn < 0 || frame < 0) return null
+            return when (subtype) {
+                SESSION_CONTROL_INPUT_ACK -> SessionControl.InputAck(frame)
+                SESSION_CONTROL_SEAT_REQUEST -> SessionControl.SeatRequest(turn)
+                SESSION_CONTROL_SEAT_CHANGE -> SessionControl.SeatChange(turn, frame)
+                SESSION_CONTROL_SEAT_CHANGE_ACK -> SessionControl.SeatChangeAck(turn)
                 else -> null
             }
         }

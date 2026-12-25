@@ -27,6 +27,8 @@
     <string name="ingame_menu_open_to_all_friends">Abrir a todos los amigos</string>
     <string name="ingame_menu_close_netplay_server">Cerrar servidor de netplay</string>
     <string name="ingame_menu_leave_netplay_session">Salir de la sesión de netplay</string>
+    <string name="ingame_menu_pass_controller">Pasar el mando</string>
+    <string name="ingame_menu_take_controller">Recuperar el mando</string>
     <string name="ingame_menu_open_netplay_server">Abrir servidor de netplay</string>
     <string name="ingame_menu_netplay">Netplay</string>
     <string name="ingame_menu_settings">Ajustes</string>
@@ -134,6 +136,9 @@
     <string name="ingame_netplay_notice_peer_fallback">Amigo</string>
     <string name="ingame_netplay_notice_quality_title">Ping %1$d ms</string>
     <string name="ingame_netplay_notice_left_title">Un amigo salió</string>
+    <string name="ingame_netplay_notice_spectating_title">Modo espectador</string>
+    <string name="ingame_netplay_notice_controller_passed_title">Mando pasado</string>
+    <string name="ingame_netplay_notice_controller_received_title">Tienes el mando</string>
     <string name="ingame_netplay_notice_open_unavailable_title">Error de netplay</string>
     <string name="ingame_netplay_notice_open_unavailable_body">No disponible</string>
     <string name="ingame_netplay_notice_open_hash_title">Error de netplay</string>
@@ -236,7 +241,7 @@
         <item quantity="other">%d jugadores</item>
     </plurals>
     <string name="ingame_netplay_hud_host_tag">[ANFITRIÓN]</string>
-    <string name="ingame_netplay_hud_observers">Observadores</string>
+    <string name="ingame_netplay_hud_observers">Espectadores</string>
 
     <string name="ingame_settings_tab_video">Video</string>
     <string name="ingame_settings_tab_controls">Controles</string>
@@ -528,6 +533,8 @@
     <string name="ingame_netplay_section_status_idle">No hay ninguna sesión activa</string>
     <string name="ingame_netplay_section_role_host">Alojando una sesión</string>
     <string name="ingame_netplay_section_role_guest">Unido como invitado</string>
+    <string name="ingame_netplay_section_seat_playing">Tienes el mando</string>
+    <string name="ingame_netplay_section_seat_spectating">Modo espectador</string>
     <string name="ingame_netplay_section_peer_waiting_guest">Esperando a que se una un amigo</string>
     <string name="ingame_netplay_section_peer_waiting_host">Conectando con el anfitrión</string>
 

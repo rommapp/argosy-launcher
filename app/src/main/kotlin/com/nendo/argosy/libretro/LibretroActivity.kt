@@ -2196,20 +2196,13 @@ open class LibretroActivity : ComponentActivity() {
                 )
                 Box(modifier = Modifier.fillMaxSize()) {
                     if (netplay.inSession && !menuVisible) {
-                        val playerCount = if (netplay.peerConnected) 2 else 1
-                        val isLocalHost = netplay.role == NetplayMenuRole.Host
+                        val people = netplay.hudPeople()
                         NetplayBorderHud(
                             gameTitle = gameName,
-                            sessionMode = netplay.hudSessionMode.takeIf { isLocalHost },
-                            playerCount = playerCount,
+                            sessionMode = netplay.hudSessionMode.takeIf { netplay.role == NetplayMenuRole.Host },
                             averagePingMs = netplay.hudAveragePingMs,
-                            hostUsername = if (isLocalHost) netplay.hudHostUsername else netplay.peerDisplayName,
-                            guestUsername = if (netplay.peerConnected) {
-                                if (isLocalHost) netplay.peerDisplayName else netplay.hudHostUsername
-                            } else null,
-                            hostAvatarColor = if (isLocalHost) netplay.hudHostAvatarColor else netplay.hudGuestAvatarColor,
-                            guestAvatarColor = if (isLocalHost) netplay.hudGuestAvatarColor else netplay.hudHostAvatarColor,
-                            observers = emptyList(),
+                            players = people.players,
+                            spectators = people.spectators,
                             modifier = Modifier
                                 .align(Alignment.TopStart)
                                 .padding(start = 4.dp, top = 4.dp)
@@ -2637,10 +2630,13 @@ open class LibretroActivity : ComponentActivity() {
             )
         } else null
         return com.nendo.argosy.libretro.ui.InGameNetplaySection(
-            isInSession = netplay.inSession,
-            role = role,
-            sessionIsReserved = netplay.sessionIsReserved,
-            peerConnected = netplay.peerConnected,
+            session = com.nendo.argosy.libretro.ui.NetplaySectionSession(
+                isInSession = netplay.inSession,
+                role = role,
+                isReserved = netplay.sessionIsReserved,
+                peerConnected = netplay.peerConnected,
+                seat = netplay.seat
+            ),
             quality = quality,
             focusedIndex = netplayFocusIndex,
             onFocusChange = { netplayFocusIndex = it },
@@ -2656,6 +2652,8 @@ open class LibretroActivity : ComponentActivity() {
                 netplay.modePickerFocus = 0
                 netplay.modePickerVisible = true
             }
+            com.nendo.argosy.libretro.ui.NetplaySectionAction.PassController -> netplay.handlePassController()
+            com.nendo.argosy.libretro.ui.NetplaySectionAction.TakeController -> netplay.handleTakeController()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.InviteFriend -> netplay.handleInviteFriend()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.OpenToAllFriends -> netplay.handleClearReservation()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.CloseServer,

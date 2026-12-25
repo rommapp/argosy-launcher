@@ -38,11 +38,7 @@ class PresenceManager @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private var lastSentStatus: PresenceStatus? = null
-    private var lastSentGameId: Int? = null
-    private var lastSentTitle: String? = null
-    private var lastSentMedia: MediaPresence? = null
-    private var lastSentExternalNetplay: ExternalNetplay? = null
+    private var lastSent: PresenceInfo? = null
     private var lastSentSocialUserId: String? = null
     private var lastReconnectAttempt = 0L
 
@@ -127,11 +123,7 @@ class PresenceManager @Inject constructor(
         if (!context.isSocialLinked) return
 
         if (!context.isConnected) {
-            lastSentStatus = null
-            lastSentGameId = null
-            lastSentTitle = null
-            lastSentMedia = null
-            lastSentExternalNetplay = null
+            lastSent = null
             lastSentSocialUserId = null
             if (context.isPresent && context.onlineStatusEnabled) {
                 val now = System.currentTimeMillis()
@@ -147,35 +139,22 @@ class PresenceManager @Inject constructor(
         val presenceInfo = calculatePresence(context)
 
         val identityChanged = context.socialUserId != lastSentSocialUserId
-        if (identityChanged ||
-            presenceInfo.status != lastSentStatus ||
-            presenceInfo.gameIgdbId != lastSentGameId ||
-            presenceInfo.gameTitle != lastSentTitle ||
-            presenceInfo.media != lastSentMedia ||
-            presenceInfo.externalNetplay != lastSentExternalNetplay
-        ) {
+        if (identityChanged || presenceInfo != lastSent) {
             Log.d(TAG, "Sending presence: ${presenceInfo.status}, title=${presenceInfo.gameTitle}, igdbId=${presenceInfo.gameIgdbId}, media=${presenceInfo.media}, externalNetplay=${presenceInfo.externalNetplay}")
             val sent = socialRepository.sendPresence(
                 presenceInfo.status,
                 presenceInfo.gameIgdbId,
                 presenceInfo.gameTitle,
                 presenceInfo.media,
-                presenceInfo.externalNetplay
+                presenceInfo.externalNetplay,
+                presenceInfo.gameIds
             )
             if (sent) {
-                lastSentStatus = presenceInfo.status
-                lastSentGameId = presenceInfo.gameIgdbId
-                lastSentTitle = presenceInfo.gameTitle
-                lastSentMedia = presenceInfo.media
-                lastSentExternalNetplay = presenceInfo.externalNetplay
+                lastSent = presenceInfo
                 lastSentSocialUserId = context.socialUserId
             } else {
                 Log.w(TAG, "Presence send failed, will retry on next state change")
-                lastSentStatus = null
-                lastSentGameId = null
-                lastSentTitle = null
-                lastSentMedia = null
-                lastSentExternalNetplay = null
+                lastSent = null
                 lastSentSocialUserId = null
             }
         } else {
@@ -188,7 +167,8 @@ class PresenceManager @Inject constructor(
         val gameIgdbId: Int?,
         val gameTitle: String?,
         val media: MediaPresence? = null,
-        val externalNetplay: ExternalNetplay? = null
+        val externalNetplay: ExternalNetplay? = null,
+        val gameIds: GameIds = GameIds.NONE
     )
 
     /**
@@ -207,15 +187,17 @@ class PresenceManager @Inject constructor(
         val playSession = context.playSession
         if (playSession != null) {
             return if (context.showNowPlaying) {
-                val gameInfo = getGameInfo(playSession.gameId)
-                if (!context.hostsVisibleRoom && gameInfo?.first in context.privateGames) {
+                val game = gameDao.getById(playSession.gameId)
+                val igdbId = game?.igdbId?.toInt()
+                if (!context.hostsVisibleRoom && igdbId in context.privateGames) {
                     return PresenceInfo(PresenceStatus.ONLINE, null, null)
                 }
                 PresenceInfo(
                     PresenceStatus.IN_GAME,
-                    gameInfo?.first,
-                    gameInfo?.second,
-                    externalNetplay = context.externalNetplay
+                    igdbId,
+                    game?.title,
+                    externalNetplay = context.externalNetplay,
+                    gameIds = game?.let(GameIds::of) ?: GameIds.NONE
                 )
             } else {
                 PresenceInfo(PresenceStatus.ONLINE, null, null)
@@ -271,11 +253,6 @@ class PresenceManager @Inject constructor(
             imdbId = coverBearing.imdbId,
             tvdbId = coverBearing.tvdbId
         )
-    }
-
-    private suspend fun getGameInfo(gameId: Long): Pair<Int?, String?>? {
-        val game = gameDao.getById(gameId) ?: return null
-        return game.igdbId?.toInt() to game.title
     }
 
     private data class PresenceFlags(

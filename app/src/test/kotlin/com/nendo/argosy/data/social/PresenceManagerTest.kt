@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.media.ActiveMediaPlayback
 import com.nendo.argosy.data.media.MediaPlaybackTracker
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.netplay.external.ExternalNetplay
 import com.nendo.argosy.data.netplay.external.ExternalNetplayDetector
 import com.nendo.argosy.data.preferences.JellyfinPreferences
@@ -48,12 +49,20 @@ class PresenceManagerTest {
         every { social.hostsVisibleRoom } returns MutableStateFlow(hostsVisibleRoom)
         every { social.serviceConnectionState } returns
             MutableStateFlow<ArgosSocialService.ConnectionState>(ArgosSocialService.ConnectionState.Connected)
-        every { social.sendPresence(any(), any(), any(), any(), any()) } returns true
+        every { social.sendPresence(any(), any(), any(), any(), any(), any()) } returns true
         val session = ActiveSession(gameId = GAME_ID, startTime = Instant.EPOCH, emulatorPackage = "emulator")
-        val game = mockk<GameEntity> {
-            every { igdbId } returns IGDB_ID.toLong()
-            every { title } returns TITLE
-        }
+        val game = GameEntity(
+            id = GAME_ID,
+            platformId = 1L,
+            platformSlug = "snes",
+            title = TITLE,
+            sortTitle = TITLE,
+            localPath = null,
+            rommId = null,
+            igdbId = IGDB_ID.toLong(),
+            raId = RA_ID,
+            source = GameSource.ROMM_SYNCED
+        )
         PresenceManager(
             playerPresence = mockk(relaxed = true) { every { present } returns MutableStateFlow(true) },
             socialRepository = social,
@@ -79,7 +88,9 @@ class PresenceManagerTest {
     }
 
     private fun verifyGameShown() {
-        verify(timeout = TIMEOUT_MS) { social.sendPresence(PresenceStatus.IN_GAME, IGDB_ID, TITLE, null, null) }
+        verify(timeout = TIMEOUT_MS) {
+            social.sendPresence(PresenceStatus.IN_GAME, IGDB_ID, TITLE, null, null, GameIds(raGameId = RA_ID))
+        }
     }
 
     @Test
@@ -91,8 +102,10 @@ class PresenceManagerTest {
     @Test
     fun `friends see only that somebody playing a Private game is online`() {
         play(isPrivate = true, hostsVisibleRoom = false)
-        verify(timeout = TIMEOUT_MS) { social.sendPresence(PresenceStatus.ONLINE, null, null, null, null) }
-        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any()) }
+        verify(timeout = TIMEOUT_MS) {
+            social.sendPresence(PresenceStatus.ONLINE, null, null, null, null, GameIds.NONE)
+        }
+        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -110,6 +123,7 @@ class PresenceManagerTest {
     private companion object {
         const val GAME_ID = 7L
         const val IGDB_ID = 1070
+        const val RA_ID = 228L
         const val TITLE = "Super Mario World"
         const val TIMEOUT_MS = 5_000L
     }

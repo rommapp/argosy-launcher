@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.util.Log
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.netplay.external.ExternalNetplay
+import com.nendo.argosy.data.quaypass.ClientFingerprint
 import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.CoroutineScope
@@ -41,7 +42,8 @@ import javax.inject.Singleton
 
 @Singleton
 class ArgosSocialService @Inject constructor(
-    private val application: Application
+    private val application: Application,
+    private val fingerprint: ClientFingerprint
 ) {
     private val deviceId: String by lazy {
         Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
@@ -257,12 +259,7 @@ class ArgosSocialService @Inject constructor(
         val socket = okHttpClient.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 Log.d(TAG, "Social WebSocket connected, sending auth")
-                val authMessage = JSONObject().apply {
-                    put("type", "auth")
-                    put("token", token)
-                    put("app_version", BuildConfig.VERSION_NAME)
-                }
-                webSocket.send(authMessage.toString())
+                webSocket.send(authMessage(token).toString())
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
@@ -1085,6 +1082,13 @@ class ArgosSocialService @Inject constructor(
         return sent
     }
 
+    internal fun authMessage(token: String): JSONObject = JSONObject().apply {
+        put("type", "auth")
+        put("token", token)
+        put("app_version", BuildConfig.VERSION_NAME)
+        fingerprint.apkSigningCertHash.takeIf { it.isNotEmpty() }?.let { put("apk_signing_cert_hash", it) }
+    }
+
     private fun sendDeviceRegistration() {
         Log.d(TAG, "Sending device registration: model=$deviceModel, manufacturer=$deviceManufacturer")
         send(MessageTypes.REGISTER_DEVICE, mapOf(
@@ -1188,7 +1192,8 @@ class ArgosSocialService @Inject constructor(
         gameTitle: String? = null,
         deviceName: String? = null,
         media: MediaPresence? = null,
-        externalNetplay: ExternalNetplay? = null
+        externalNetplay: ExternalNetplay? = null,
+        gameIds: GameIds = GameIds.NONE
     ): Boolean {
         return send(MessageTypes.SET_PRESENCE, mapOf(
             "status" to status.value,
@@ -1202,7 +1207,7 @@ class ArgosSocialService @Inject constructor(
             "media_tmdb_id" to media?.tmdbId,
             "media_imdb_id" to media?.imdbId,
             "media_tvdb_id" to media?.tvdbId
-        ))
+        ) + gameIds.toWire())
     }
 
     fun syncPlaySessions(sessions: List<PlaySessionPayload>) {
@@ -1430,11 +1435,13 @@ class ArgosSocialService @Inject constructor(
         igdbId: Long?,
         gameTitle: String,
         data: Map<String, Any?>,
+        gameIds: GameIds,
         occurredAt: String? = null
     ): Boolean {
         return send(MessageTypes.CREATE_FEED_EVENT, buildMap {
             put("event_type", eventType)
             put("igdb_id", igdbId)
+            putAll(gameIds.toWire())
             put("game_title", gameTitle)
             put("data", JSONObject(data))
             if (occurredAt != null) put("occurred_at", occurredAt)
@@ -1541,9 +1548,10 @@ class ArgosSocialService @Inject constructor(
         val endTime: String,
         val continued: Boolean,
         val standbyMs: Long = 0,
-        val activePlayMs: Long = 0
+        val activePlayMs: Long = 0,
+        val gameIds: GameIds = GameIds.NONE
     ) {
-        fun toMap(): Map<String, Any?> = mapOf(
+        fun toMap(): Map<String, Any?> = gameIds.toWire() + mapOf(
             "user_id" to userId,
             "device_id" to deviceId,
             "device_manufacturer" to deviceManufacturer,

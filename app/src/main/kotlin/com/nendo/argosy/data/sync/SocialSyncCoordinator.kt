@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.entity.SocialSyncStatus
 import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
+import com.nendo.argosy.data.social.GameIds
 import com.nendo.argosy.util.Logger
 import dagger.Lazy
 import kotlinx.coroutines.CoroutineStart
@@ -194,6 +195,7 @@ class SocialSyncCoordinator @Inject constructor(
                     igdbId = if (json.has("igdb_id") && !json.isNull("igdb_id")) json.getLong("igdb_id") else null,
                     gameTitle = json.getString("game_title"),
                     data = parseJsonMap(json.getJSONObject("data")),
+                    gameIds = GameIds.fromWire(json),
                     occurredAt = item.occurredAt.toString()
                 )
                 if (sent) {
@@ -227,7 +229,8 @@ class SocialSyncCoordinator @Inject constructor(
             endTime = json.getString("end_time"),
             continued = json.optBoolean("continued", false),
             standbyMs = json.optLong("standby_ms", 0),
-            activePlayMs = json.optLong("active_play_ms", 0)
+            activePlayMs = json.optLong("active_play_ms", 0),
+            gameIds = GameIds.fromWire(json)
         )
     }
 

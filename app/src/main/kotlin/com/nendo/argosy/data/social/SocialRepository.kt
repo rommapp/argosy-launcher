@@ -18,6 +18,7 @@ import com.nendo.argosy.data.local.dao.cutoffsFor
 import com.nendo.argosy.data.local.dao.resolved
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.local.entity.AchievementEntity
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.PendingSocialSyncEntity
 import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
@@ -788,10 +789,13 @@ class SocialRepository @Inject constructor(
         gameIgdbId: Int? = null,
         gameTitle: String? = null,
         media: MediaPresence? = null,
-        externalNetplay: ExternalNetplay? = null
+        externalNetplay: ExternalNetplay? = null,
+        gameIds: GameIds = GameIds.NONE
     ): Boolean {
         if (!socialService.isConnected()) return false
-        return socialService.sendPresence(status, gameIgdbId, gameTitle, android.os.Build.MODEL, media, externalNetplay)
+        return socialService.sendPresence(
+            status, gameIgdbId, gameTitle, android.os.Build.MODEL, media, externalNetplay, gameIds
+        )
     }
 
     fun isConnected(): Boolean = socialService.isConnected()
@@ -918,6 +922,7 @@ class SocialRepository @Inject constructor(
         }
 
         val cutoffs = playRecordDeletionDao.cutoffsFor(ownerUserId)
+        val idsByGame = mutableMapOf<Long, GameIds>()
         var queued = 0
         for (session in sessions) {
             if (cutoffs.blocks(session.gameId, session.startTime)) continue
@@ -934,7 +939,10 @@ class SocialRepository @Inject constructor(
                 endTime = session.endTime.toString(),
                 continued = session.continued,
                 standbyMs = session.standbyMs,
-                activePlayMs = session.activePlayMs
+                activePlayMs = session.activePlayMs,
+                gameIds = idsByGame.getOrPut(session.gameId) {
+                    gameDao.getById(session.gameId)?.let(GameIds::of) ?: GameIds.NONE
+                }
             )
 
             val payloadJson = JSONObject(payload.toMap().mapValues { (_, v) -> v ?: JSONObject.NULL }).toString()
@@ -1344,7 +1352,7 @@ class SocialRepository @Inject constructor(
 
     fun emitAchievementUnlocked(
         igdbId: Long?,
-        raGameId: Long?,
+        gameIds: GameIds,
         gameTitle: String,
         achievementRaId: Long,
         achievementName: String,
@@ -1360,12 +1368,13 @@ class SocialRepository @Inject constructor(
         return socialService.createFeedEvent(
             eventType = FeedEventType.ACHIEVEMENT_UNLOCKED.value,
             igdbId = igdbId,
+            gameIds = gameIds,
             gameTitle = gameTitle,
             data = mapOf(
                 "achievement_ra_id" to achievementRaId,
                 "achievement_name" to achievementName,
                 "achievement_description" to achievementDescription,
-                "ra_game_id" to raGameId,
+                "ra_game_id" to gameIds.raGameId,
                 "points" to points,
                 "badge_name" to badgeName,
                 "is_hardcore" to isHardcore,
@@ -1378,6 +1387,7 @@ class SocialRepository @Inject constructor(
 
     fun emitPerfectGame(
         igdbId: Long?,
+        gameIds: GameIds,
         gameTitle: String,
         isHardcore: Boolean,
         earnedCount: Int,
@@ -1387,6 +1397,7 @@ class SocialRepository @Inject constructor(
         return socialService.createFeedEvent(
             eventType = FeedEventType.PERFECT_GAME.value,
             igdbId = igdbId,
+            gameIds = gameIds,
             gameTitle = gameTitle,
             data = mapOf(
                 "is_hardcore" to isHardcore,
@@ -1396,23 +1407,21 @@ class SocialRepository @Inject constructor(
         )
     }
 
-    suspend fun emitStartedPlaying(igdbId: Long?, gameTitle: String, platformSlug: String) {
+    suspend fun emitStartedPlaying(game: GameEntity) {
         queueFeedEvent(
             eventType = FeedEventType.STARTED_PLAYING.value,
-            igdbId = igdbId,
-            gameTitle = gameTitle,
-            data = mapOf("platform_slug" to platformSlug)
+            game = game,
+            data = mapOf("platform_slug" to game.platformSlug)
         )
     }
 
-    suspend fun emitMarathonSession(igdbId: Long?, gameTitle: String, durationMins: Int, platformSlug: String) {
+    suspend fun emitMarathonSession(game: GameEntity, durationMins: Int) {
         queueFeedEvent(
             eventType = FeedEventType.MARATHON_SESSION.value,
-            igdbId = igdbId,
-            gameTitle = gameTitle,
+            game = game,
             data = mapOf(
                 "duration_mins" to durationMins,
-                "platform_slug" to platformSlug
+                "platform_slug" to game.platformSlug
             )
         )
     }
@@ -1424,18 +1433,18 @@ class SocialRepository @Inject constructor(
      */
     private suspend fun queueFeedEvent(
         eventType: String,
-        igdbId: Long?,
-        gameTitle: String,
+        game: GameEntity,
         data: Map<String, Any?>
     ) {
         if (syncPreferencesRepository.preferences.first().socialUsername == null) {
-            Log.d(TAG, "Skipped feed event with no social account: $eventType for $gameTitle")
+            Log.d(TAG, "Skipped feed event with no social account: $eventType for ${game.title}")
             return
         }
         val payloadJson = JSONObject(buildMap<String, Any?> {
             put("event_type", eventType)
-            put("igdb_id", igdbId)
-            put("game_title", gameTitle)
+            put("igdb_id", game.igdbId)
+            putAll(GameIds.of(game).toWire())
+            put("game_title", game.title)
             put("data", JSONObject(data))
         }).toString()
 
@@ -1448,7 +1457,7 @@ class SocialRepository @Inject constructor(
             )
         )
 
-        Log.d(TAG, "Queued feed event: $eventType for $gameTitle")
+        Log.d(TAG, "Queued feed event: $eventType for ${game.title}")
 
         if (socialService.isConnected()) {
             scope.launch { socialSyncCoordinator.get().processQueue() }

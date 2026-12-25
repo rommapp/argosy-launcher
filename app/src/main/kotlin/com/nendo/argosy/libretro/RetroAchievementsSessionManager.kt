@@ -19,6 +19,7 @@ import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.is
 import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toAchievementDefinition
 import com.nendo.argosy.data.sync.AchievementSubmissionWorker
 import com.nendo.argosy.domain.usecase.achievement.VerifyRAGameIdUseCase
+import com.nendo.argosy.data.social.GameIds
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.libretro.ui.AchievementUnlock
@@ -65,6 +66,7 @@ class RetroAchievementsSessionManager(
         private set
     private var gameIgdbId: Long? = null
     private var gameTitle: String = ""
+    private var gameIds: GameIds = GameIds.NONE
     var raSessionActive: Boolean = false
         private set
     var totalAchievements by mutableIntStateOf(0)
@@ -121,6 +123,7 @@ class RetroAchievementsSessionManager(
 
             val verification = verifyRAGameIdUseCase.verifyHash(gameId, romPath)
             gameRaId = verification.raId ?: game.effectiveRaId ?: game.raId
+            gameIds = GameIds.of(game).copy(raGameId = gameRaId)
             Log.d(TAG, "Game loaded: title=${game.title}, resolvedRaId=$gameRaId, raId=${game.raId}, verifiedRaId=${game.verifiedRaId}")
 
             if (gameRaId == null) {
@@ -388,7 +391,7 @@ class RetroAchievementsSessionManager(
             if (awardConfirmed) {
                 val sent = socialRepository.emitAchievementUnlocked(
                     igdbId = gameIgdbId,
-                    raGameId = gameRaId,
+                    gameIds = gameIds,
                     gameTitle = gameTitle,
                     achievementRaId = achievementId,
                     achievementName = info?.title ?: "Achievement",
@@ -411,6 +414,7 @@ class RetroAchievementsSessionManager(
                 if (earnedCount == totalCount && totalCount > 0) {
                     socialRepository.emitPerfectGame(
                         igdbId = gameIgdbId,
+                        gameIds = gameIds,
                         gameTitle = gameTitle,
                         isHardcore = earnedHardcore,
                         earnedCount = earnedCount,

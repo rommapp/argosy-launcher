@@ -236,7 +236,7 @@ class SlotSocialRelayTest {
 
     @Test
     fun `a game's own service sends through the relay only while it is connected`() {
-        val service = ArgosSocialService(mockk(relaxed = true))
+        val service = ArgosSocialService(mockk(relaxed = true), mockk(relaxed = true))
         val carried = mutableListOf<String>()
         val client = SlotSocialClient(service, mockk(relaxed = true)) { carried += it }
         val payload = NetplayOpenPayload(gameIgdbId = null, gameTitle = "Game", coreId = "snes9x", romHashPrefix = "r", coreHash = "c")

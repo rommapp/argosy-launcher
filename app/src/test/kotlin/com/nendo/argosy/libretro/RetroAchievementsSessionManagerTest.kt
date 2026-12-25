@@ -13,6 +13,7 @@ import com.nendo.argosy.data.repository.GameUserOverlayWriter
 import com.nendo.argosy.data.repository.RAAwardResult
 import com.nendo.argosy.data.repository.RAPatchFetchResult
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
+import com.nendo.argosy.data.social.GameIds
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.domain.usecase.achievement.HashVerification
 import com.nendo.argosy.domain.usecase.achievement.VerifyRAGameIdUseCase
@@ -42,6 +43,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private val VERIFIED = GameIds(raGameId = 4242L)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RetroAchievementsSessionManagerTest {
@@ -514,7 +517,7 @@ class RetroAchievementsSessionManagerTest {
         coVerify(exactly = 0) { harness.achievementDao.markUnlockedHardcore(any(), any(), any(), any()) }
         coVerify(exactly = 1) {
             harness.socialRepository.emitAchievementUnlocked(
-                igdbId = any(), raGameId = any(), gameTitle = any(), achievementRaId = 1L,
+                igdbId = any(), gameIds = VERIFIED, gameTitle = any(), achievementRaId = 1L,
                 achievementName = any(), achievementDescription = any(), points = any(), badgeName = any(),
                 isHardcore = false, earnedCount = any(), totalCount = any(), unlockedAt = any()
             )
@@ -550,7 +553,7 @@ class RetroAchievementsSessionManagerTest {
         coVerify(exactly = 1) { harness.achievementDao.markUnlockedHardcore(1L, 1L, 7L, any()) }
         coVerify(exactly = 1) {
             harness.socialRepository.emitAchievementUnlocked(
-                igdbId = any(), raGameId = any(), gameTitle = any(), achievementRaId = 1L,
+                igdbId = any(), gameIds = VERIFIED, gameTitle = any(), achievementRaId = 1L,
                 achievementName = any(), achievementDescription = any(), points = any(), badgeName = any(),
                 isHardcore = true, earnedCount = any(), totalCount = any(), unlockedAt = any()
             )
@@ -597,12 +600,12 @@ class RetroAchievementsSessionManagerTest {
 
         coVerify(exactly = 1) {
             harness.socialRepository.emitPerfectGame(
-                igdbId = any(), gameTitle = any(), isHardcore = false, earnedCount = 1, totalCount = 1
+                igdbId = any(), gameIds = VERIFIED, gameTitle = any(), isHardcore = false, earnedCount = 1, totalCount = 1
             )
         }
         coVerify(exactly = 0) {
             harness.socialRepository.emitPerfectGame(
-                igdbId = any(), gameTitle = any(), isHardcore = true, earnedCount = any(), totalCount = any()
+                igdbId = any(), gameIds = any(), gameTitle = any(), isHardcore = true, earnedCount = any(), totalCount = any()
             )
         }
     }
@@ -614,12 +617,12 @@ class RetroAchievementsSessionManagerTest {
         coVerify(exactly = 1) { harness.raRepository.awardAchievement(1L, 1L, false) }
         coVerify(exactly = 1) {
             harness.socialRepository.emitPerfectGame(
-                igdbId = any(), gameTitle = any(), isHardcore = false, earnedCount = 1, totalCount = 1
+                igdbId = any(), gameIds = VERIFIED, gameTitle = any(), isHardcore = false, earnedCount = 1, totalCount = 1
             )
         }
         coVerify(exactly = 0) {
             harness.socialRepository.emitPerfectGame(
-                igdbId = any(), gameTitle = any(), isHardcore = true, earnedCount = any(), totalCount = any()
+                igdbId = any(), gameIds = any(), gameTitle = any(), isHardcore = true, earnedCount = any(), totalCount = any()
             )
         }
     }
@@ -630,12 +633,12 @@ class RetroAchievementsSessionManagerTest {
 
         coVerify(exactly = 1) {
             harness.socialRepository.emitPerfectGame(
-                igdbId = any(), gameTitle = any(), isHardcore = true, earnedCount = 1, totalCount = 1
+                igdbId = any(), gameIds = VERIFIED, gameTitle = any(), isHardcore = true, earnedCount = 1, totalCount = 1
             )
         }
         coVerify(exactly = 0) {
             harness.socialRepository.emitPerfectGame(
-                igdbId = any(), gameTitle = any(), isHardcore = false, earnedCount = any(), totalCount = any()
+                igdbId = any(), gameIds = any(), gameTitle = any(), isHardcore = false, earnedCount = any(), totalCount = any()
             )
         }
     }

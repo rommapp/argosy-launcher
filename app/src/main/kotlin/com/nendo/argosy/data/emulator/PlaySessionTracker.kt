@@ -672,11 +672,7 @@ class PlaySessionTracker @Inject constructor(
                 broadcastSessionChanged(gameId, channelName, isHardcore)
 
                 if (isNewGame && game != null && game.playCount <= 1) {
-                    socialRepository.get().emitStartedPlaying(
-                        igdbId = game.igdbId,
-                        gameTitle = game.title,
-                        platformSlug = game.platformSlug
-                    )
+                    socialRepository.get().emitStartedPlaying(game)
                 }
 
                 startGameSessionService(gameId, variantFileId, emulatorPackage, coreName, isHardcore, startTime.toEpochMilli())
@@ -944,12 +940,7 @@ class PlaySessionTracker @Inject constructor(
                 try {
                     val game = gameDao.getById(session.gameId)
                     if (game != null) {
-                        socialRepository.get().emitMarathonSession(
-                            igdbId = game.igdbId,
-                            gameTitle = game.title,
-                            durationMins = marathonMins.toInt(),
-                            platformSlug = game.platformSlug
-                        )
+                        socialRepository.get().emitMarathonSession(game, marathonMins.toInt())
                     }
                 } catch (e: Exception) {
                     Logger.warn(TAG, "Failed to emit marathon session event", e)

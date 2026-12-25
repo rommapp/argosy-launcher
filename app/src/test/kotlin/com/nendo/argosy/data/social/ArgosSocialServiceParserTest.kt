@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.social
 
 import android.app.Application
+import com.nendo.argosy.data.quaypass.ClientFingerprint
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -13,9 +15,18 @@ import org.junit.Test
 
 class ArgosSocialServiceParserTest {
 
-    private fun newService(): ArgosSocialService {
+    private fun newService(signingKey: String = ""): ArgosSocialService {
         val application = mockk<Application>(relaxed = true)
-        return ArgosSocialService(application)
+        val fingerprint = mockk<ClientFingerprint> { every { apkSigningCertHash } returns signingKey }
+        return ArgosSocialService(application, fingerprint)
+    }
+
+    @Test
+    fun theFirstMessageSaysWhichKeySignedTheApp() {
+        val auth = newService(signingKey = "abc123").authMessage("token")
+
+        assertEquals("abc123", auth.getString("apk_signing_cert_hash"))
+        assertFalse(newService().authMessage("token").has("apk_signing_cert_hash"))
     }
 
     private val refusal = """{"type":"error","error":"authentication_failed"}"""

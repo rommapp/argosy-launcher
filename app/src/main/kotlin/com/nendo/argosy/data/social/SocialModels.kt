@@ -378,7 +378,6 @@ object MessageTypes {
     const val NETPLAY_SET_ROLE = "netplay_set_role"
     const val NETPLAY_SET_ACCESS = "netplay_set_access"
     const val NETPLAY_INVITE_SEND = "netplay_invite_send"
-    const val GET_NETPLAY_ROOM = "get_netplay_room"
 
     // Netplay (server -> client)
     const val NETPLAY_READY = "netplay_ready"

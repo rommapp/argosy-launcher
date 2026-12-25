@@ -189,6 +189,7 @@ private fun ProfileIdentity(
             size = SocialTokens.profileAvatarDp.dp,
             avatarDoodle = avatarDoodle,
             avatarPngBase64 = avatarPngBase64,
+            avatarUrl = user.avatarUrl,
             userId = user.id
         )
         Text(

@@ -42,9 +42,20 @@ enum class NetplayPlaceState(val wire: String) {
     }
 }
 
-data class NetplayPerson(val userId: String, val name: String, val avatarColor: String?) {
-    fun toFriend(): Friend =
-        Friend(id = userId, username = name, displayName = name, avatarColor = avatarColor.orEmpty(), status = "")
+data class NetplayPerson(
+    val userId: String,
+    val name: String,
+    val avatarColor: String?,
+    val avatarUrl: String? = null
+) {
+    fun toFriend(): Friend = Friend(
+        id = userId,
+        username = name,
+        displayName = name,
+        avatarColor = avatarColor.orEmpty(),
+        status = "",
+        avatarUrl = avatarUrl
+    )
 }
 
 data class NetplayParticipant(
@@ -227,7 +238,8 @@ object NetplayRoomJson {
     private fun person(json: JSONObject) = NetplayPerson(
         userId = json.getString("id"),
         name = json.text("display_name")?.takeIf { it.isNotBlank() } ?: json.optString("username"),
-        avatarColor = json.text("avatar_color")
+        avatarColor = json.text("avatar_color"),
+        avatarUrl = json.text("avatar_url")?.takeIf { it.isNotBlank() }
     )
 
     private fun participant(json: JSONObject) = NetplayParticipant(

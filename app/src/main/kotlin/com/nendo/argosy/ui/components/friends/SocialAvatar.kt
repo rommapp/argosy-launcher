@@ -8,7 +8,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,24 +26,22 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
+import com.nendo.argosy.data.social.PersonAvatars
+import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.screens.doodle.DecodedDoodle
+import com.nendo.argosy.ui.screens.doodle.DoodleColor
 import com.nendo.argosy.ui.screens.doodle.DoodlePreview
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.screens.doodle.rememberDecodedDoodle
 
+val LocalPersonAvatars = compositionLocalOf { PersonAvatars() }
+
 /**
- * Local user's avatar identity, provided once at the app root so any
- * [SocialAvatar] given a userId resolves the doodle without per-screen plumbing.
+ * A person's drawn avatar, or their initial on their color. With a [userId] the player's own
+ * drawing and a friend's current picture are found through [LocalPersonAvatars].
  */
-data class LocalUserAvatarInfo(
-    val userId: String? = null,
-    val doodle: String? = null
-)
-
-val LocalUserAvatarState = androidx.compose.runtime.compositionLocalOf { LocalUserAvatarInfo() }
-
 @Composable
 fun SocialAvatar(
     displayName: String,
@@ -52,9 +54,12 @@ fun SocialAvatar(
     avatarUrl: String? = null,
     userId: String? = null
 ) {
-    val localAvatar = LocalUserAvatarState.current
-    val effectiveDoodle = avatarDoodle
-        ?: localAvatar.doodle.takeIf { userId != null && userId == localAvatar.userId }
+    val avatars = LocalPersonAvatars.current
+    val effectiveDoodle = avatarDoodle ?: avatars.doodleOf(userId)
+    val picture = avatars.pictureOf(userId, avatarUrl)
+    var isUrlGone by remember(picture.url) { mutableStateOf(false) }
+    val pictureUrl = picture.url?.takeUnless { isUrlGone }
+    val png = avatarPngBase64 ?: picture.pngBase64
     val fallbackColor = MaterialTheme.colorScheme.primary
     val circleColor = try {
         avatarColor?.let { Color(it.toColorInt()) } ?: fallbackColor
@@ -62,7 +67,7 @@ fun SocialAvatar(
         fallbackColor
     }
 
-    val decodedPng: ImageBitmap? = remember(avatarPngBase64) { decodeAvatarPng(avatarPngBase64) }
+    val decodedPng: ImageBitmap? = remember(png) { decodeAvatarPng(png) }
     val decodedDoodle: DecodedDoodle? = rememberDecodedDoodle(effectiveDoodle)
 
     Box(modifier = modifier, contentAlignment = Alignment.BottomEnd) {
@@ -74,6 +79,7 @@ fun SocialAvatar(
                 modifier = Modifier
                     .size(size)
                     .clip(CircleShape)
+                    .background(DoodleColor.WHITE.color)
             )
         } else if (decodedDoodle != null) {
             DoodlePreview(
@@ -83,15 +89,17 @@ fun SocialAvatar(
                     .size(size)
                     .clip(CircleShape)
             )
-        } else if (!avatarUrl.isNullOrBlank()) {
+        } else if (!pictureUrl.isNullOrBlank()) {
             AsyncImage(
-                model = avatarUrl,
+                model = pictureUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                filterQuality = FilterQuality.None,
+                onError = { isUrlGone = true },
                 modifier = Modifier
                     .size(size)
                     .clip(CircleShape)
-                    .background(circleColor)
+                    .background(DoodleColor.WHITE.color)
             )
         } else {
             Box(
@@ -128,6 +136,16 @@ fun SocialAvatar(
         }
     }
 }
+
+@Composable
+fun UserAvatar(user: SocialUser, size: Dp, modifier: Modifier = Modifier) = SocialAvatar(
+    displayName = user.displayName,
+    avatarColor = user.avatarColor,
+    size = size,
+    modifier = modifier,
+    avatarUrl = user.avatarUrl,
+    userId = user.id
+)
 
 @Composable
 fun presenceOnlineColor(): Color =

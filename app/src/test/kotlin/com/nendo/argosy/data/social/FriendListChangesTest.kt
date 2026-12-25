@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.social
 
+import com.nendo.argosy.data.preferences.SyncPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -59,10 +60,35 @@ class FriendListChangesTest {
     fun `a friend's new avatar shows and a removed one goes away`() {
         val list = emptyList<Friend>().withNewFriend(mira)
 
-        val drawn = list.withAvatar("mira", "png")
+        val drawn = list.withAvatar("mira", "png", "https://a/1.png")
         assertEquals("png", drawn.single().quayPassAvatar)
-        assertNull(drawn.withAvatar("mira", null).single().quayPassAvatar)
-        assertEquals("png", drawn.withAvatar("someone else", null).single().quayPassAvatar)
+        assertEquals("https://a/1.png", drawn.single().avatarUrl)
+        assertNull(drawn.withAvatar("mira", null, null).single().quayPassAvatar)
+        assertNull(drawn.withAvatar("mira", null, null).single().avatarUrl)
+        assertEquals("png", drawn.withAvatar("someone else", null, null).single().quayPassAvatar)
+    }
+
+    @Test
+    fun `a friend's own picture wins over an older address, and nobody else's is touched`() {
+        val friends = emptyList<Friend>().withNewFriend(mira).withAvatar("mira", "new", null)
+        val prefs = SyncPreferences(socialUserId = "me", socialAvatarDoodle = "mine", socialAvatarUseDoodle = true)
+        val avatars = PersonAvatars.of(prefs, friends)
+
+        assertEquals(PersonPicture("new", null), avatars.pictureOf("mira", "https://a/old.png"))
+        assertEquals(PersonPicture(null, "https://a/x.png"), avatars.pictureOf("stranger", "https://a/x.png"))
+        assertEquals("mine", avatars.doodleOf("me"))
+        assertNull(avatars.doodleOf("mira"))
+        assertNull(avatars.doodleOf(null))
+    }
+
+    @Test
+    fun `removed avatars don't come back from an older address`() {
+        val friends = emptyList<Friend>().withNewFriend(mira).withAvatar("mira", null, null)
+        val avatars = PersonAvatars.of(SyncPreferences(socialUserId = "me", socialAvatarDoodle = "mine"), friends)
+
+        assertEquals(PersonPicture(null, null), avatars.pictureOf("mira", "https://a/old.png"))
+        assertEquals(PersonPicture(null, null), avatars.pictureOf("me", "https://a/mine.png"))
+        assertNull(avatars.doodleOf("me"))
     }
 
     @Test

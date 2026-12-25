@@ -124,6 +124,7 @@ private fun AlertRow(notification: SocialNotification, focused: Boolean, onClick
                 displayName = lead?.displayName ?: stringResource(R.string.social_notifications_unknown_avatar),
                 avatarColor = lead?.avatarColor,
                 size = SocialTokens.alertAvatarDp.dp,
+                avatarUrl = lead?.avatarUrl,
                 userId = lead?.id
             )
             if (actors.size > 1) {

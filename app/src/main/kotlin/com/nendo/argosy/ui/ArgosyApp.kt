@@ -1088,14 +1088,7 @@ fun ArgosyApp(
         .collectAsState()
         .let { state -> remember { derivedStateOf { state.value.isProcessing } } }
 
-    val localAvatarInfo by remember {
-        derivedStateOf {
-            com.nendo.argosy.ui.components.friends.LocalUserAvatarInfo(
-                userId = drawerUiState.localUser?.id,
-                doodle = drawerUiState.localAvatarDoodle
-            )
-        }
-    }
+    val personAvatars by viewModel.personAvatars.collectAsState()
 
     val frostedBackdrop = rememberFrostedBackdrop()
     val screenFrostedBackdrop = rememberFrostedBackdrop()
@@ -1129,7 +1122,7 @@ fun ArgosyApp(
                 network = uiState.showStatusNetwork,
                 compact = uiState.compactStatusBar
             ),
-        com.nendo.argosy.ui.components.friends.LocalUserAvatarState provides localAvatarInfo,
+        com.nendo.argosy.ui.components.friends.LocalPersonAvatars provides personAvatars,
         com.nendo.argosy.ui.common.LocalRunningGames provides runningGamesUi,
         com.nendo.argosy.ui.common.LocalRunningBreath provides runningBreath,
         com.nendo.argosy.ui.common.LocalOpenRunningGames provides openRunningGames,

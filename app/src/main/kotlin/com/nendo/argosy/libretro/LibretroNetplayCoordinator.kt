@@ -166,7 +166,11 @@ class LibretroNetplayCoordinator(
         private set
     var hudHostAvatarColor by mutableStateOf<String?>(null)
         private set
+    var hudHostUserId by mutableStateOf<String?>(null)
+        private set
     var hudGuestAvatarColor by mutableStateOf<String?>(null)
+        private set
+    var hudGuestUserId by mutableStateOf<String?>(null)
         private set
     var peerConnected by mutableStateOf(false)
         private set
@@ -302,6 +306,7 @@ class LibretroNetplayCoordinator(
         userId = participant.person.userId,
         displayName = participant.person.name,
         avatarColorHex = participant.person.avatarColor.orEmpty(),
+        avatarUrl = participant.person.avatarUrl,
         isOnline = true
     )
 
@@ -319,6 +324,7 @@ class LibretroNetplayCoordinator(
     private fun applyHudHost(prefs: SyncPreferences) {
         hudHostUsername = prefs.socialDisplayName ?: prefs.socialUsername ?: ""
         hudHostAvatarColor = prefs.socialAvatarColor
+        hudHostUserId = prefs.socialUserId
     }
 
     private fun observeSessionState() {
@@ -339,6 +345,7 @@ class LibretroNetplayCoordinator(
                         peerDisplayName = peerName
                         peerConnected = true
                         hudGuestAvatarColor = resolveFriendAvatarColor(state.peerUserId)
+                        hudGuestUserId = state.peerUserId
                         val initRtt = sessionManager?.initialRttMs
                         if (role == NetplayMenuRole.Host &&
                             !wasReconnecting &&
@@ -536,6 +543,7 @@ class LibretroNetplayCoordinator(
                 peerDisplayName = "Friend"
                 peerConnected = false
                 hudGuestAvatarColor = null
+                hudGuestUserId = null
                 lastRttMs = null
             }
         }
@@ -590,6 +598,7 @@ class LibretroNetplayCoordinator(
         role = NetplayMenuRole.Guest
         peerDisplayName = resolveFriendDisplayName(pending.hostUserId)
         hudGuestAvatarColor = resolveFriendAvatarColor(pending.hostUserId)
+        hudGuestUserId = pending.hostUserId
         Log.d(TAG, "auto-join: triggered after first frame, hostUserId=${pending.hostUserId}")
         scope.launch {
             argosSocialService.connectionState
@@ -776,6 +785,7 @@ class LibretroNetplayCoordinator(
                     userId = friend.id,
                     displayName = friend.displayName,
                     avatarColorHex = friend.avatarColor,
+                    avatarUrl = friend.avatarUrl,
                     isOnline = true
                 )
             }

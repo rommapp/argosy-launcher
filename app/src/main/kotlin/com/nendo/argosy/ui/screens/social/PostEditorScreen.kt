@@ -48,7 +48,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
-import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.friends.UserAvatar
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.withNavBarClearance
@@ -207,7 +207,7 @@ fun PostEditorScreen(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
                             val author = uiState.author
                             if (author != null) {
-                                SocialAvatar(displayName = author.displayName, avatarColor = author.avatarColor, size = Dimens.avatarMd, userId = author.id)
+                                UserAvatar(user = author, size = Dimens.avatarMd)
                             }
                             Text(
                                 text = author?.displayName.orEmpty(),

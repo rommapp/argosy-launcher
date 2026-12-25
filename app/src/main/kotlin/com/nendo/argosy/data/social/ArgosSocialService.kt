@@ -146,6 +146,7 @@ class ArgosSocialService @Inject constructor(
             val userId: String,
             val ownerDoodle: String?,
             val raster: String?,
+            val rasterUrl: String? = null,
             val wasRemovedOnServer: Boolean = false
         ) : IncomingMessage() {
             val isRemoval: Boolean get() = raster == null
@@ -468,6 +469,7 @@ class ArgosSocialService @Inject constructor(
                             userId = payload.getString("user_id"),
                             ownerDoodle = payload.optString("avatar", "").takeIf { it.isNotEmpty() },
                             raster = payload.optString("raster", "").takeIf { it.isNotEmpty() },
+                            rasterUrl = payload.optString("raster_url", "").takeIf { it.isNotEmpty() },
                             wasRemovedOnServer = payload.has("removed_at") && !payload.isNull("removed_at")
                         )
                     } else null
@@ -1702,7 +1704,8 @@ class ArgosSocialService @Inject constructor(
                     deviceName = presenceObj?.optString("device_name", null),
                     isFavorite = obj.optBoolean("is_favorite", false),
                     quayPassAvatar = userObj.optString("quaypass_avatar_raster", null)?.takeIf { it.isNotEmpty() }
-                        ?: obj.optString("quaypass_avatar_raster", null)?.takeIf { it.isNotEmpty() }
+                        ?: obj.optString("quaypass_avatar_raster", null)?.takeIf { it.isNotEmpty() },
+                    avatarUrl = userObj.optString("avatar_url").takeIf { it.isNotBlank() }
                 )
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to parse friend", e)

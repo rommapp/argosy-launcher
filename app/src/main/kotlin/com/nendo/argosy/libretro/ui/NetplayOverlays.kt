@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -33,12 +32,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
 import com.nendo.argosy.data.social.NetplaySessionMode
 import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -48,7 +47,6 @@ import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
-import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
 
 enum class NetplayProgressStage { RequestingJoin, WaitingForHost, Connecting, Measuring, LoadingState, Ready, Failed }
@@ -297,6 +295,7 @@ data class NetplayFriendPickerEntry(
     val userId: String,
     val displayName: String,
     val avatarColorHex: String,
+    val avatarUrl: String?,
     val isOnline: Boolean
 )
 
@@ -386,20 +385,13 @@ private fun FriendPickerRow(
     onClick: () -> Unit
 ) {
     ArgosyRow(focused = isFocused, onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .size(Dimens.avatarSm)
-                .clip(CircleShape)
-                .background(parseAvatarColor(friend.avatarColorHex)),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = friend.displayName.take(1).uppercase(),
-                style = LocalArgosyType.current.body,
-                color = Color.White,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        SocialAvatar(
+            displayName = friend.displayName,
+            avatarColor = friend.avatarColorHex,
+            size = Dimens.avatarSm,
+            avatarUrl = friend.avatarUrl,
+            userId = friend.userId
+        )
         RowText(
             label = friend.displayName,
             supporting = if (friend.isOnline) {
@@ -473,7 +465,13 @@ fun mapSessionStateToProgress(
     }
 }
 
-data class NetplayHudPerson(val name: String, val avatarColor: String?, val isHost: Boolean)
+data class NetplayHudPerson(
+    val userId: String?,
+    val name: String,
+    val avatarColor: String?,
+    val isHost: Boolean,
+    val avatarUrl: String? = null
+)
 
 @Composable
 fun NetplayBorderHud(
@@ -589,11 +587,12 @@ private fun NetplayHudPersonRow(person: NetplayHudPerson) {
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(Dimens.dotLg)
-                .clip(CircleShape)
-                .background(parseAvatarColor(person.avatarColor))
+        SocialAvatar(
+            displayName = person.name,
+            avatarColor = person.avatarColor,
+            size = Dimens.iconSm,
+            avatarUrl = person.avatarUrl,
+            userId = person.userId
         )
         Text(
             text = person.name,
@@ -613,9 +612,3 @@ private fun NetplayHudPersonRow(person: NetplayHudPerson) {
     }
 }
 
-private fun parseAvatarColor(hex: String?): Color {
-    if (hex == null) return ColorTokens.Domain.SocialBrand.accent
-    return runCatching {
-        Color(android.graphics.Color.parseColor(hex))
-    }.getOrDefault(ColorTokens.Domain.SocialBrand.accent)
-}

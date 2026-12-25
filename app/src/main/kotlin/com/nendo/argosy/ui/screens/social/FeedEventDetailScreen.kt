@@ -64,7 +64,7 @@ import com.nendo.argosy.data.social.FeedEventDto
 import com.nendo.argosy.data.social.FeedEventType
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.friends.UserAvatar
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardSession
 import com.nendo.argosy.ui.components.keyboard.ControllerKeyboardTapTarget
 import com.nendo.argosy.ui.components.scrollToItemCentered
@@ -609,7 +609,7 @@ private fun CommentsColumn(
                 ) {
                     Row(modifier = Modifier.padding(Dimens.spacingMd), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
                         if (user != null) {
-                            SocialAvatar(displayName = user.displayName, avatarColor = user.avatarColor, size = Dimens.avatarXs, userId = user.id)
+                            UserAvatar(user = user, size = Dimens.avatarXs)
                         }
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs / 2)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {

@@ -61,7 +61,7 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.pageCardFill
-import com.nendo.argosy.ui.components.friends.SocialAvatar
+import com.nendo.argosy.ui.components.friends.UserAvatar
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.GroupHeader
@@ -242,7 +242,7 @@ internal fun PosterLine(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
         if (user != null) {
-            SocialAvatar(displayName = user.displayName, avatarColor = user.avatarColor, size = avatarSize, userId = user.id)
+            UserAvatar(user = user, size = avatarSize)
             Text(
                 text = user.displayName,
                 style = type.body.copy(fontWeight = FontWeight.Bold),

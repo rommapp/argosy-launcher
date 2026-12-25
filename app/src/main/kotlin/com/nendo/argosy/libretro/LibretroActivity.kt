@@ -1872,6 +1872,8 @@ open class LibretroActivity : ComponentActivity() {
                         Unit
                     }
                 },
+                com.nendo.argosy.ui.components.friends.LocalPersonAvatars provides
+                    socialRepository.avatars.collectAsState().value,
                 LocalButtonGlyphs provides glyphs
             ) {
                 com.nendo.argosy.libretro.ui.GameArrival(

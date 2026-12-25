@@ -40,12 +40,14 @@ internal fun LibretroNetplayCoordinator.hudPeople(): NetplayHudPeople {
         val (players, spectators) = current.participants
             .filter { it.state != NetplayPlaceState.CONNECTING }
             .partition { it.role == NetplayRole.PLAYER }
-        fun List<NetplayParticipant>.shown() = map { NetplayHudPerson(it.person.name, it.person.avatarColor, it.isHost) }
+        fun List<NetplayParticipant>.shown() = map {
+            NetplayHudPerson(it.person.userId, it.person.name, it.person.avatarColor, it.isHost, it.person.avatarUrl)
+        }
         return NetplayHudPeople(players.shown(), spectators.shown())
     }
     val isHost = role == NetplayMenuRole.Host
-    val local = NetplayHudPerson(hudHostUsername, hudHostAvatarColor, isHost)
-    val peer = NetplayHudPerson(peerDisplayName, hudGuestAvatarColor, !isHost)
+    val local = NetplayHudPerson(hudHostUserId, hudHostUsername, hudHostAvatarColor, isHost)
+    val peer = NetplayHudPerson(hudGuestUserId, peerDisplayName, hudGuestAvatarColor, !isHost)
     return when {
         !peerConnected -> NetplayHudPeople(listOf(if (isHost) local else peer), emptyList())
         seat == NetplaySeat.PLAYING -> NetplayHudPeople(listOf(local), listOf(peer))

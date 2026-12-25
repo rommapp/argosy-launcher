@@ -15,15 +15,16 @@ internal fun List<Friend>.withoutFriend(userId: String): List<Friend> =
 internal fun List<Friend>.withNewFriend(user: SocialUser): List<Friend> =
     if (any { it.id == user.id && it.isAccepted }) this else withoutFriend(user.id) + user.toAcceptedFriend()
 
-internal fun List<Friend>.withAvatar(userId: String, raster: String?): List<Friend> =
-    map { if (it.id == userId) it.copy(quayPassAvatar = raster) else it }
+internal fun List<Friend>.withAvatar(userId: String, raster: String?, url: String?): List<Friend> =
+    map { if (it.id == userId) it.copy(quayPassAvatar = raster, avatarUrl = url) else it }
 
 private fun SocialUser.toAcceptedFriend() = Friend(
     id = id,
     username = username,
     displayName = displayName,
     avatarColor = avatarColor,
-    status = FriendshipStatus.ACCEPTED.value
+    status = FriendshipStatus.ACCEPTED.value,
+    avatarUrl = avatarUrl
 )
 
 private fun UserProfileData.toFriend(listed: Friend?): Friend = user.toAcceptedFriend().copy(

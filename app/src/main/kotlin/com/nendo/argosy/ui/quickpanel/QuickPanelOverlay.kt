@@ -76,6 +76,7 @@ import com.nendo.argosy.ui.components.connections.QuickSettingsConnectionsPage
 import com.nendo.argosy.ui.components.friends.QuickFriendsController
 import com.nendo.argosy.ui.components.friends.QuickFriendsInputHandler
 import com.nendo.argosy.ui.components.friends.QuickFriendsModals
+import com.nendo.argosy.ui.components.friends.LocalPersonAvatars
 import com.nendo.argosy.ui.components.friends.QuickSettingsFriendsPage
 import com.nendo.argosy.ui.components.musicplayer.MusicPlayerInputHandler
 import com.nendo.argosy.ui.components.musicplayer.MusicPlayerViewModel
@@ -382,6 +383,7 @@ class QuickPanelOverlay @Inject constructor(
             val page by settings.page.collectAsState()
             val focusIndex by settings.focusIndex.collectAsState()
             val friendsState by friends.state.collectAsState()
+            val personAvatars by socialRepository.avatars.collectAsState()
             val connectionsState by connections.state.collectAsState()
             val isShown by shown.collectAsState()
             val musicVisible = page == QuickSettingsPage.MUSIC
@@ -405,6 +407,7 @@ class QuickPanelOverlay @Inject constructor(
                     com.nendo.argosy.ui.components.LocalFullWindowLayer provides fullWindowLayer,
                     LocalButtonGlyphs provides glyphs,
                     LocalFooterHost provides footerHost,
+                    LocalPersonAvatars provides personAvatars,
                     LocalActivityResultRegistryOwner provides resultOwner
                 ) {
                     com.nendo.argosy.ui.components.ProvideArtworkScraping(

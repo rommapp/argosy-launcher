@@ -380,6 +380,7 @@ class ArgosyViewModel @Inject constructor(
 
     private val _navFocusIndex = MutableStateFlow(0)
 
+    val personAvatars = socialRepository.avatars
     val quickFriends = QuickFriendsController(socialRepository, syncPreferencesRepository, viewModelScope)
 
     val quickConnections = QuickConnectionsController(radioController, viewModelScope)

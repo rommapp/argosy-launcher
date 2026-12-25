@@ -3,7 +3,8 @@ package com.nendo.argosy.data.social
 internal fun List<Friend>.reconciledWith(profile: UserProfileData): List<Friend> {
     val listed = firstOrNull { it.id == profile.user.id }
     return when {
-        profile.relationship != UserProfileData.RELATIONSHIP_FRIEND -> withoutFriend(profile.user.id)
+        profile.relationship != UserProfileData.RELATIONSHIP_FRIEND ->
+            if (listed?.isAccepted == true) withoutFriend(profile.user.id) else this
         listed != null && listed.isAccepted && listed.presence != null -> this
         else -> withoutFriend(profile.user.id) + profile.toFriend(listed)
     }

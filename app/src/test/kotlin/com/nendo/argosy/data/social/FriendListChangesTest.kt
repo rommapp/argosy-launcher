@@ -46,6 +46,14 @@ class FriendListChangesTest {
     }
 
     @Test
+    fun `opening the profile of someone who hasn't answered yet keeps their request`() {
+        val list = emptyList<Friend>().withNewFriend(mira).map { it.copy(status = "pending") }
+
+        assertSame(list, list.reconciledWith(profile("pending_outgoing")))
+        assertEquals(emptyList<Friend>(), emptyList<Friend>().withNewFriend(mira).reconciledWith(profile("none")))
+    }
+
+    @Test
     fun `a profile that is not a friend never joins the list`() {
         assertEquals(emptyList<Friend>(), emptyList<Friend>().reconciledWith(profile("pending_outgoing")))
         assertEquals(emptyList<Friend>(), emptyList<Friend>().withNewFriend(mira).reconciledWith(profile("none")))

@@ -63,11 +63,10 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     ): StateSyncResult = sync(version, emulatorPackage, queueUploads, skipKnownContent = false)
 
     /**
-     * Adopts states written outside an Argosy session. A slot matching the cached state for the
-     * active channel is left alone, and a file older than the server's copy is backed up as a state
-     * of its own. With Secure Saves on, a state no newer than the one Argosy holds is not adopted.
-     * Another version's states are kept in its own history. A launch, which passes [queueUploads]
-     * false, also takes them over when [version] has none.
+     * Adopts states written outside a session, except those already cached for the active channel. One
+     * older than the server's copy becomes its own state. With Secure Saves on, one no newer than
+     * Argosy's is not adopted. Another version's go to its own history, and a launch, which passes
+     * [queueUploads] false, also takes them over when [version] has none.
      */
     suspend fun adoptOffSessionStates(
         version: SaveVersion,
@@ -101,6 +100,15 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     }
 
     private suspend fun sync(
+        version: SaveVersion,
+        sessionPackage: String,
+        queueUploads: Boolean,
+        skipKnownContent: Boolean
+    ): StateSyncResult = withContext(Dispatchers.IO) {
+        cacheAndQueue(version, sessionPackage, queueUploads, skipKnownContent)
+    }
+
+    private suspend fun cacheAndQueue(
         version: SaveVersion,
         sessionPackage: String,
         queueUploads: Boolean,
@@ -166,9 +174,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
             Log.d(TAG, "No states found for game $gameId")
             return StateSyncResult.NoStatesFound
         }
-        withContext(Dispatchers.IO) {
-            fileAccessLayer.prepareFolderAccess(*discoveredStates.map { it.file.absolutePath }.toTypedArray())
-        }
+        fileAccessLayer.prepareFolderAccess(*discoveredStates.map { it.file.absolutePath }.toTypedArray())
 
         var cachedCount = 0
         val channelName = activeSaveRepository.getActiveChannel(version)

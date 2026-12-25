@@ -41,6 +41,7 @@ class SaveSyncRepositoryUploadMutexTest {
             com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
             mockk(relaxed = true),
             mainVersionFiles(mockk(relaxed = true)),
+            mockk(relaxed = true),
         )
     }
 

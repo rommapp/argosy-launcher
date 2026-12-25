@@ -313,16 +313,18 @@ class SaveChannelStatesDelegate @Inject constructor(
 
     suspend fun refreshStates() {
         val state = _state.value
-        val game = gameRepository.getById(currentGameId)
+        val version = holder.currentVersion
+        val game = gameRepository.getById(version.gameId)
         val resolvedEmulatorId = game?.let {
-            emulatorResolver.getEmulatorIdForGame(currentGameId, it.platformId, it.platformSlug)
+            emulatorResolver.getEmulatorIdForGame(version.gameId, it.platformId, it.platformSlug)
         } ?: state.emulatorId
         val states = getUnifiedStatesUseCase(
-            version = holder.currentVersion,
+            version = version,
             emulatorId = resolvedEmulatorId,
             channelName = state.activeChannel,
             currentCoreId = state.currentCoreId
         )
+        if (holder.currentVersion != version) return
         _state.update { it.copy(statesEntries = states) }
     }
 }

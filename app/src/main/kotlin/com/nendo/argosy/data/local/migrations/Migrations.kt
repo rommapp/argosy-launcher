@@ -4778,11 +4778,10 @@ object Migration_249_250 : Migration(249, 250) {
 }
 
 /**
- * Gives every save and state record the RomM file it belongs to, and a game the RomM file at its
- * own path. A game's ID comes from its one matching `game_files` row, or for a disc set from its
- * snapshot channels when they all name the same file. Any other game keeps 0, and so do its
- * records. A file under `variants/<id>` belongs to that version instead. Snapshot channels keep the
- * file they already name. No row is removed.
+ * Gives every save and state record its RomM file, and a game the one at its own path: from its one
+ * matching `game_files` row, or for a disc set from snapshot channels that all name the same file.
+ * Any other game and its records keep 0. A file under `variants/<id>` belongs to that version.
+ * Snapshot channels keep the file they already name. No row is removed.
  */
 object Migration_250_251 : Migration(250, 251) {
     private const val IS_DISC_SET =

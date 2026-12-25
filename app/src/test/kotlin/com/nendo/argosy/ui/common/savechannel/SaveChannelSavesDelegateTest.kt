@@ -2,20 +2,26 @@ package com.nendo.argosy.ui.common.savechannel
 
 import android.content.Context
 import com.nendo.argosy.R
+import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncApiClient
+import com.nendo.argosy.data.repository.SaveSyncRepository
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.fixtures.channelExists
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.domain.usecase.save.RestoreCachedSaveUseCase
+import com.nendo.argosy.domain.usecase.savechannel.ActivateSaveChannelUseCase
 import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusEvent
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -27,6 +33,9 @@ class SaveChannelSavesDelegateTest {
     private lateinit var saveCacheManager: SaveCacheManager
     private lateinit var delegate: SaveChannelSavesDelegate
     private lateinit var restoreCachedSaveUseCase: RestoreCachedSaveUseCase
+    private val activateSaveChannel = mockk<ActivateSaveChannelUseCase>(relaxed = true)
+    private val saveSync = mockk<SaveSyncRepository>(relaxed = true)
+    private val activeSaves = mockk<ActiveSaveRepository>(relaxed = true)
 
     @Before
     fun setup() {
@@ -41,16 +50,16 @@ class SaveChannelSavesDelegateTest {
             holder = holder,
             getUnifiedSavesUseCase = mockk(relaxed = true),
             restoreCachedSaveUseCase = restoreCachedSaveUseCase,
-            activateSaveChannelUseCase = mockk(relaxed = true),
+            activateSaveChannelUseCase = activateSaveChannel,
             restoreSaveChannelPointUseCase = mockk(relaxed = true),
             createSaveChannelUseCase = mockk(relaxed = true),
             copySaveChannelUseCase = mockk(relaxed = true),
             renameSaveChannelUseCase = mockk(relaxed = true),
             deleteSaveChannelUseCase = mockk(relaxed = true),
             saveCacheManager = saveCacheManager,
-            saveSyncRepository = mockk(relaxed = true),
+            saveSyncRepository = saveSync,
             gameRepository = mockk(relaxed = true),
-            activeSaveRepository = mockk(relaxed = true),
+            activeSaveRepository = activeSaves,
             notificationManager = mockk(relaxed = true),
             titleIdDownloadObserver = mockk(relaxed = true),
             syncCoordinator = mockk(relaxed = true)
@@ -310,6 +319,55 @@ class SaveChannelSavesDelegateTest {
     }
 
     @Test
+    fun `a restore that ends on another version's screen is recorded for the version it began on`() = runTest {
+        val placed = CompletableDeferred<Unit>()
+        coEvery { restoreCachedSaveUseCase(any(), any(), any(), any()) } coAnswers {
+            placed.await()
+            RestoreCachedSaveUseCase.Result.Restored
+        }
+        holder.currentVersion = USA
+        restoreFrom(cached(7, 1000, "flip", locked = true), activeChannel = "flip")
+        assertTrue(holder.isSaveActionRunning)
+
+        holder.currentVersion = JAPAN
+        holder.state.value = holder.state.value.copy(activeChannel = "speedrun")
+        placed.complete(Unit)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { restoreCachedSaveUseCase(any(), USA, "argosy", false) }
+        coVerify(exactly = 1) { activeSaves.setActiveSaveApplied(USA, true) }
+        coVerify(exactly = 1) { saveSync.markUserSelectedRestorePoint(USA, "argosy", "flip") }
+        coVerify(exactly = 0) { activeSaves.setActiveSaveApplied(JAPAN, any()) }
+        assertEquals("speedrun", holder.state.value.activeChannel)
+        assertFalse(holder.isSaveActionRunning)
+    }
+
+    @Test
+    fun `switching to a slot places the save it had when picked, whatever is on screen by then`() = runTest {
+        val activated = CompletableDeferred<Unit>()
+        coEvery { activateSaveChannel(any(), any(), any()) } coAnswers {
+            activated.await()
+            true
+        }
+        holder.currentVersion = USA
+        val flip = cached(7, 1000, "flip", locked = true)
+        focusSlot(listOf(flip)) { it.channelName == "flip" }
+
+        delegate.confirmSlotOrHistory(this, "argosy", onSaveStatusChanged = {}, onRestored = {})
+        advanceUntilIdle()
+        holder.currentVersion = JAPAN
+        holder.rawEntries = emptyList()
+        activated.complete(Unit)
+        advanceUntilIdle()
+
+        coVerify(exactly = 1) { activateSaveChannel(USA, "flip", any()) }
+        coVerify(exactly = 1) { restoreCachedSaveUseCase(flip, USA, "argosy", false) }
+        coVerify(exactly = 0) { restoreCachedSaveUseCase.clearActiveSave(any(), any()) }
+        coVerify(exactly = 1) { activeSaves.setActiveSaveApplied(USA, true) }
+        assertTrue(holder.rawEntries.isEmpty())
+    }
+
+    @Test
     fun `deleting the Archived slot removes every archived copy on this device and nothing on the server`() = runTest {
         focusSlot(
             listOf(cached(1, 1000, archival = true), cached(2, 2000, archival = true), serverArchival(9, 3000)),
@@ -403,5 +461,10 @@ class SaveChannelSavesDelegateTest {
 
         assertEquals(null, holder.state.value.deleteTarget)
         assertTrue(!holder.state.value.canDeleteVersion)
+    }
+
+    private companion object {
+        val USA = SaveVersion(5L, 61L)
+        val JAPAN = SaveVersion(5L, 62L)
     }
 }

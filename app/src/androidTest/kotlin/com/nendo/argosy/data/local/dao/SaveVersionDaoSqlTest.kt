@@ -400,11 +400,25 @@ class SaveVersionDaoSqlTest {
 
         queue.deleteByGameAndType(GAME, 61L, SyncType.SAVE_FILE, OWNER)
         queue.insert(queued(61L, cacheId = 7L))
-        assertEquals(listOf(7L), queue.getByVersion(GAME, 61L).map { it.cacheId })
+        assertEquals(listOf(7L), queue.getByGameIdForOwner(GAME, 61L, OWNER).map { it.cacheId })
         assertEquals(listOf(6L), queue.getByGameIdForOwner(GAME, 62L, OWNER).map { it.cacheId })
 
         queue.deleteActiveByGameAndType(GAME, 62L, SyncType.SAVE_FILE, OWNER)
         assertEquals(listOf(61L), longs("SELECT romFileId FROM pending_sync_queue"))
+    }
+
+    @Test
+    fun uploads_of_a_cached_save_are_found_for_every_account_and_only_for_that_save() = runBlocking {
+        val queue = db.pendingSyncQueueDao()
+        queue.insert(queued(61L, cacheId = 5L))
+        queue.insert(queued(61L, cacheId = 5L).copy(ownerUserId = OWNER + 1))
+        queue.insert(queued(61L, cacheId = 6L))
+        queue.insert(queued(61L))
+
+        assertEquals(setOf(OWNER, OWNER + 1), queue.getPinnedTo(SyncType.SAVE_FILE, listOf(5L)).map { it.ownerUserId }.toSet())
+        assertEquals(2, queue.getPinnedTo(SyncType.SAVE_FILE, listOf(5L)).size)
+        assertTrue(queue.getPinnedTo(SyncType.SAVE_STATE, listOf(5L)).isEmpty())
+        assertTrue(queue.getPinnedTo(SyncType.SAVE_FILE, emptyList()).isEmpty())
     }
 
     @Test

@@ -64,7 +64,8 @@ data class RomMState(
     @Json(name = "download_path") val downloadPath: String? = null,
     @Json(name = "updated_at") val updatedAt: String,
     @Json(name = "created_at") val createdAt: String? = null,
-    @Json(name = "screenshot") val screenshot: RomMScreenshot? = null
+    @Json(name = "screenshot") val screenshot: RomMScreenshot? = null,
+    @Json(name = "channel_id") val channelId: String? = null
 )
 
 @JsonClass(generateAdapter = true)

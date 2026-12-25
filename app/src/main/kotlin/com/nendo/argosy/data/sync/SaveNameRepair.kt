@@ -22,11 +22,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Settles built-in saves that sync kept under the name of a zip or playlist while the player
- * wrote them under the file it opened from it. A save only sync had is copied to the player's
- * name. Where both exist and differ, the player's becomes the active save and the game forgets
- * what it last synced, so the next sync asks which to keep. No save file is changed or removed.
- * Disc sets [PlaylistSaveMove] knows go the other way, to the playlist's name.
+ * Settles built-in saves that sync kept under a zip's or playlist's name while the player used the
+ * name of the file inside. A save only sync had is copied to the player's name. Where both exist
+ * and differ, the player's becomes active and the next sync asks which to keep. Neither file is
+ * removed. Disc sets [PlaylistSaveMove] knows go to the playlist's name instead.
  */
 @Singleton
 class SaveNameRepair @Inject constructor(

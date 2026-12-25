@@ -42,11 +42,7 @@ import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.util.AppPaths
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -60,6 +56,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val HTTP_NOT_FOUND = 404
+private const val HTTP_CONFLICT = 409
+private val RE_CREATED_ON = setOf(HTTP_NOT_FOUND, HTTP_CONFLICT)
 
 data class DiscoveredState(
     val file: File,
@@ -478,13 +476,6 @@ class StateCacheManager @Inject constructor(
             stateTombstoneDao.deleteByServerIds(stale, ownerUserId)
         }
     }
-
-    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    fun getStatesForGame(version: SaveVersion): Flow<List<StateCacheEntity>> =
-        syncPreferencesRepository.preferences
-            .map { it.rommUserId }
-            .distinctUntilChanged()
-            .flatMapLatest { stateCacheDao.observeByGame(version.gameId, version.romFileId, it).distinctUntilChanged() }
 
     suspend fun getStatesForGameOnce(version: SaveVersion): List<StateCacheEntity> =
         stateCacheDao.getByGame(version.gameId, version.romFileId, syncPreferencesRepository.getRommUserId())
@@ -1031,7 +1022,12 @@ class StateCacheManager @Inject constructor(
             if (changedElsewhere) {
                 Log.i(TAG, "[StateSync] UPLOAD stateId=${state.id} | Another device changed server state ${state.rommSaveId}, uploading as a new one")
             }
-            val firstResponse = if (state.rommSaveId != null && !changedElsewhere) {
+            val heldByChannel = onServer?.channelId != null
+            if (heldByChannel) {
+                Log.i(TAG, "[StateSync] UPLOAD stateId=${state.id} | A sync channel holds server state ${state.rommSaveId}, uploading as a new one")
+            }
+            val updatesServerState = state.rommSaveId != null && !changedElsewhere && !heldByChannel
+            val firstResponse = if (state.rommSaveId != null && updatesServerState) {
                 api.updateState(
                     state.rommSaveId,
                     stateFile = buildStatePart(),
@@ -1046,22 +1042,12 @@ class StateCacheManager @Inject constructor(
                 )
             }
 
-            val response = if (
-                !firstResponse.isSuccessful &&
-                firstResponse.code() == HTTP_NOT_FOUND &&
-                state.rommSaveId != null && !changedElsewhere
-            ) {
+            val response = if (updatesServerState && firstResponse.code() in RE_CREATED_ON) {
                 Log.w(
                     TAG,
-                    "[StateSync] UPLOAD stateId=${state.id} | Server state ${state.rommSaveId} is gone, re-creating"
+                    "[StateSync] UPLOAD stateId=${state.id} | Server state ${state.rommSaveId} is gone or held by a sync channel, uploading as a new one | status=${firstResponse.code()}"
                 )
-                stateCacheDao.updateSyncState(
-                    id = state.id,
-                    rommSaveId = null,
-                    syncStatus = StateCacheEntity.STATUS_PENDING_UPLOAD,
-                    serverUpdatedAt = null,
-                    lastUploadedHash = null
-                )
+                if (firstResponse.code() == HTTP_NOT_FOUND) clearServerLink(state.id)
                 api.uploadState(
                     rommId,
                     serverEmulatorTag(state),

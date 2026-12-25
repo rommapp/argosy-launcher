@@ -9,6 +9,7 @@ import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusEvent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -32,4 +33,24 @@ class SaveChannelStateHolder @Inject constructor() {
      * apply when it is next on top.
      */
     val saveStatusEvents = MutableSharedFlow<SaveStatusEvent>(extraBufferCapacity = 1)
+
+    private val gamesInAction = MutableStateFlow<List<Long>>(emptyList())
+
+    /**
+     * Whether an action on the saves of the game on screen is running, in either saves view.
+     */
+    val isSaveActionRunning: Boolean
+        get() = state.value.snapshot?.isBusy == true || currentGameId in gamesInAction.value
+
+    /**
+     * Counts [action] as running for [gameId] until it returns, fails or is cancelled.
+     */
+    suspend fun whileActing(gameId: Long, action: suspend () -> Unit) {
+        gamesInAction.update { it + gameId }
+        try {
+            action()
+        } finally {
+            gamesInAction.update { it - gameId }
+        }
+    }
 }

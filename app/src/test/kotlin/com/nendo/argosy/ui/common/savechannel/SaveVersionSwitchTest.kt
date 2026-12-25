@@ -7,16 +7,23 @@ import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.VersionNames
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewDelegate
+import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewState
 import com.nendo.argosy.ui.common.versionNamesOf
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,6 +104,70 @@ class SaveVersionSwitchTest {
         coVerify(exactly = 0) { activeVersions.makeActive(any(), any()) }
         assertNull(delegate.state.value.versionPickerIndex)
         verify(exactly = 1) { snapshots.start(any(), any(), any()) }
+    }
+
+    @Test
+    fun `the list neither opens nor switches while an action on this game's saves runs`() = runTest {
+        delegate.show(this, GAME, activeChannel = "Main")
+        advanceUntilIdle()
+        versions.open()
+        val finish = CompletableDeferred<Unit>()
+        val action = launch { holder.whileActing(GAME) { finish.await() } }
+        advanceUntilIdle()
+
+        delegate.chooseVersion(this, 1)
+        advanceUntilIdle()
+        versions.open()
+
+        coVerify(exactly = 0) { activeVersions.makeActive(any(), any()) }
+        assertEquals(USA, holder.currentVersion)
+        assertNull(holder.state.value.versionPickerIndex)
+
+        finish.complete(Unit)
+        action.join()
+        versions.open()
+        assertEquals(0, holder.state.value.versionPickerIndex)
+    }
+
+    @Test
+    fun `an action that fails or is cancelled gives the list back`() = runTest {
+        versions.load(GAME)
+
+        runCatching { holder.whileActing(GAME) { error("no space left") } }
+        assertFalse(holder.isSaveActionRunning)
+
+        val action = launch { holder.whileActing(GAME) { awaitCancellation() } }
+        advanceUntilIdle()
+        assertTrue(holder.isSaveActionRunning)
+        action.cancelAndJoin()
+
+        versions.open()
+        assertEquals(0, holder.state.value.versionPickerIndex)
+    }
+
+    @Test
+    fun `an action on another game or one of two that ended changes nothing for the other`() = runTest {
+        versions.load(GAME)
+        val first = launch { holder.whileActing(GAME) { awaitCancellation() } }
+        val second = launch { holder.whileActing(GAME) { awaitCancellation() } }
+        val otherGame = launch { holder.whileActing(GAME + 1) { awaitCancellation() } }
+        advanceUntilIdle()
+
+        first.cancelAndJoin()
+        assertTrue(holder.isSaveActionRunning)
+        second.cancelAndJoin()
+        assertFalse(holder.isSaveActionRunning)
+        otherGame.cancelAndJoin()
+    }
+
+    @Test
+    fun `a busy snapshot keeps the list shut`() = runTest {
+        versions.load(GAME)
+        holder.state.value = holder.state.value.copy(snapshot = SnapshotViewState(isBusy = true))
+
+        versions.open()
+
+        assertNull(holder.state.value.versionPickerIndex)
     }
 
     @Test

@@ -255,10 +255,7 @@ class GameDetailViewModel @Inject constructor(
         }
     }
 
-    private fun openSaveVersions() {
-        val saves = saveManagement.saveChannelDelegate
-        if (saves.state.value.snapshot?.isBusy != true) saves.versionDelegate.open()
-    }
+    private fun openSaveVersions() = saveManagement.saveChannelDelegate.versionDelegate.open()
 
     private fun chooseSaveVersion(index: Int) = saveManagement.saveChannelDelegate.chooseVersion(viewModelScope, index)
 

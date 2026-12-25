@@ -40,6 +40,8 @@ class SaveSyncRepositoryPreLaunchTest {
     private val saveCacheDao = mockk<SaveCacheDao>(relaxed = true)
     private val strategySelector = mockk<SaveSyncStrategySelector>()
     private val negotiator = mockk<NegotiatorSaveSyncStrategy>()
+    private val saveNameRepair = mockk<com.nendo.argosy.data.sync.SaveNameRepair>(relaxed = true)
+    private val router = com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter()
 
     private lateinit var repo: SaveSyncRepository
 
@@ -75,11 +77,26 @@ class SaveSyncRepositoryPreLaunchTest {
         apiClient, conflictResolver, orchestrator, entityManager,
         stateCacheManager, syncQueueManager, saveSyncDao, saveCacheDao,
         mockk(relaxed = true), strategySelector, mockk(relaxed = true), recoveryGate,
-        com.nendo.argosy.data.sync.fixtures.legacySnapshotRouter(),
+        router,
         com.nendo.argosy.data.sync.fixtures.cachedPathAsStored(),
         mockk(relaxed = true),
         versionFiles,
+        dagger.Lazy { saveNameRepair },
     )
+
+    @Test
+    fun `a launch settles its own game and never waits for the rest of the library`() = kotlinx.coroutines.runBlocking<Unit> {
+        coEvery { router.get().settleSaves() } coAnswers { kotlinx.coroutines.awaitCancellation() }
+        coEvery { saveNameRepair.repairOnce() } coAnswers { kotlinx.coroutines.awaitCancellation() }
+
+        kotlinx.coroutines.withTimeout(5_000) {
+            repo.preLaunchSyncForGame(gameId, rommId, emulatorId, channelName = null, secureSaves = true)
+            repo.checkDiskBeforeLaunch(SaveVersion(gameId, 0L), emulatorId, channelName = null, secureSaves = true)
+        }
+
+        coVerify(exactly = 2) { saveNameRepair.repair(gameId) }
+        coVerify(exactly = 2) { orchestrator.checkDiskAgainstActive(any<SaveVersion>(), any(), any(), any(), any()) }
+    }
 
     @Test
     fun `another version with an empty snapshot channel never falls back to the game's older saves`() = runTest {

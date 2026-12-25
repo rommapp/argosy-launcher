@@ -12,7 +12,6 @@ import com.nendo.argosy.data.local.entity.OF_VERSION_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.SERVER_BACKED_SQL
 import com.nendo.argosy.data.local.entity.StateCacheEntity
-import kotlinx.coroutines.flow.Flow
 
 private const val SAME_CHANNEL_SQL =
     "IFNULL(NULLIF(channelName, 'autosave'), '') = IFNULL(NULLIF(:channelName, 'autosave'), '')"
@@ -27,13 +26,6 @@ private const val LOADS_IN_CORE_SQL = "(coreId IS :coreId OR coreId IS NULL OR c
  */
 @Dao
 interface StateCacheDao : VersionedRecordDao {
-
-    @Query("""
-        SELECT * FROM state_cache
-        WHERE $OF_VERSION_SQL AND (ownerUserId IS NULL OR ownerUserId IS :ownerUserId)
-        ORDER BY slotNumber ASC
-    """)
-    fun observeByGame(gameId: Long, romFileId: Long, ownerUserId: Long?): Flow<List<StateCacheEntity>>
 
     @Query("""
         SELECT * FROM state_cache

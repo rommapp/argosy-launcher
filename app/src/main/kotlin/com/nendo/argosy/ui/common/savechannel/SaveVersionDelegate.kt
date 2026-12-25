@@ -31,9 +31,15 @@ class SaveVersionDelegate @Inject constructor(
         return active
     }
 
-    fun open() = holder.state.update { state ->
-        if (state.versionName == null) state
-        else state.copy(versionPickerIndex = state.versions.indexOfFirst { it.isActive }.coerceAtLeast(0))
+    /**
+     * Opens the list of versions, unless the game has only one or an action on its saves is running.
+     */
+    fun open() {
+        if (holder.isSaveActionRunning) return
+        holder.state.update { state ->
+            if (state.versionName == null) state
+            else state.copy(versionPickerIndex = state.versions.indexOfFirst { it.isActive }.coerceAtLeast(0))
+        }
     }
 
     fun close() = holder.state.update { it.copy(versionPickerIndex = null) }
@@ -44,12 +50,13 @@ class SaveVersionDelegate @Inject constructor(
     }
 
     /**
-     * Makes the version at [index] the one Play starts. False when it already was.
+     * Makes the version at [index] the one Play starts. False when it already was, or while an
+     * action on the game's saves is running.
      */
     suspend fun choose(index: Int): Boolean {
         val chosen = holder.state.value.versions.getOrNull(index)
         close()
-        if (chosen == null || chosen.isActive) return false
+        if (chosen == null || chosen.isActive || holder.isSaveActionRunning) return false
         activeVersions.makeActive(holder.currentGameId, chosen.variantFileId)
         return true
     }

@@ -35,6 +35,18 @@ data class SessionSaveInput(
     val isNetplayGuest: Boolean
 )
 
+/**
+ * The save on the device that a session of [version] plays with.
+ */
+data class SessionSave(
+    val version: SaveVersion,
+    val emulatorId: String,
+    val savePath: String,
+    val channelName: String?,
+    val isHardcore: Boolean,
+    val coreName: String? = null
+)
+
 sealed interface SessionSaveOutcome {
     data object Exempt : SessionSaveOutcome
     data object NothingToSave : SessionSaveOutcome
@@ -100,12 +112,9 @@ class SessionSaveFinalizer @Inject constructor(
         }
 
         awaitSettledSave(version, emulatorId, savePath)
-        if (versionSaveHandover.get().isStillAnothers(version, emulatorId, savePath)) {
-            Logger.info(TAG, "[SaveSync] SESSION gameId=${input.gameId} | the save there is still another version's, leaving it | path=$savePath")
-            return finalizeStatesOnly(input, file)
-        }
         val activeChannel = snapshotRouter.get().sessionChannel(version, input.isHardcore, input.channelName)
-        val cache = cacheSave(input, version, emulatorId, savePath, activeChannel)
+        val cache = cacheOwn(SessionSave(version, emulatorId, savePath, activeChannel, input.isHardcore, input.coreName))
+            ?: return finalizeStatesOnly(input, file)
         val cacheId = when (cache) {
             is SaveCacheManager.CacheResult.Created -> cache.cacheId
             is SaveCacheManager.CacheResult.Duplicate -> cache.cacheId
@@ -162,7 +171,7 @@ class SessionSaveFinalizer @Inject constructor(
 
     /**
      * Caches the save of a session whose game is about to close, waiting to upload. Null when the
-     * session has no save.
+     * session has no save of its own.
      */
     suspend fun cacheForQuit(input: SessionSaveInput): SaveCacheManager.CacheResult? {
         val file = fileOf(input) ?: return null
@@ -173,10 +182,9 @@ class SessionSaveFinalizer @Inject constructor(
             coreName = input.coreName,
             emulatorPackage = input.emulatorPackage
         ) ?: return null
-        if (versionSaveHandover.get().isStillAnothers(file.version, emulatorId, savePath)) return null
         val channel = snapshotRouter.get().sessionChannel(file.version, input.isHardcore, input.channelName)
         return try {
-            cacheSave(input, file.version, emulatorId, savePath, channel).also { result ->
+            cacheOwn(SessionSave(file.version, emulatorId, savePath, channel, input.isHardcore, input.coreName))?.also { result ->
                 val label = if (result == SaveCacheManager.CacheResult.Absent) "NothingToCache" else result::class.simpleName
                 Logger.debug(TAG, "[SaveSync] QUIT gameId=${input.gameId} | Pre-quit cache result=$label")
             }
@@ -194,24 +202,28 @@ class SessionSaveFinalizer @Inject constructor(
         file.game.id, file.game.platformId, file.game.platformSlug, input.emulatorPackage
     )?.emulatorId
 
-    private suspend fun cacheSave(
-        input: SessionSaveInput,
-        version: SaveVersion,
-        emulatorId: String,
-        savePath: String,
-        channelName: String?
-    ): SaveCacheManager.CacheResult = saveCacheManager.get().cacheCurrentSave(
-        version = version,
-        emulatorId = emulatorId,
-        savePath = savePath,
-        channelName = channelName,
-        isLocked = false,
-        isHardcore = input.isHardcore,
-        skipDuplicateCheck = false,
-        coreName = input.coreName,
-        needsRemoteSync = true,
-        claimNewSaves = true
-    )
+    /**
+     * Caches a session's save, waiting to upload. Null when the save there is still another
+     * version's, which is left alone.
+     */
+    suspend fun cacheOwn(save: SessionSave): SaveCacheManager.CacheResult? {
+        if (versionSaveHandover.get().isStillAnothers(save.version, save.emulatorId, save.savePath)) {
+            Logger.info(TAG, "[SaveSync] SESSION gameId=${save.version.gameId} | the save there is still another version's, leaving it | path=${save.savePath}")
+            return null
+        }
+        return saveCacheManager.get().cacheCurrentSave(
+            version = save.version,
+            emulatorId = save.emulatorId,
+            savePath = save.savePath,
+            channelName = save.channelName,
+            isLocked = false,
+            isHardcore = save.isHardcore,
+            skipDuplicateCheck = false,
+            coreName = save.coreName,
+            needsRemoteSync = true,
+            claimNewSaves = true
+        )
+    }
 
     private suspend fun finalizeStatesOnly(input: SessionSaveInput, file: VersionFile): SessionSaveOutcome {
         val version = file.version

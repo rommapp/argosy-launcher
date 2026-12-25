@@ -12,6 +12,7 @@ import com.nendo.argosy.data.sync.ConflictInfo
 import com.nendo.argosy.data.sync.ConflictResolution
 import com.nendo.argosy.data.sync.LiveSavePath
 import com.nendo.argosy.data.sync.NegotiateInventory
+import com.nendo.argosy.data.sync.SaveNameRepair
 import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SyncQueueManager
 import com.nendo.argosy.data.sync.strategy.NegotiatorSaveSyncStrategy
@@ -146,7 +147,8 @@ class SaveSyncRepository @Inject constructor(
     private val snapshotRouter: dagger.Lazy<com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter>,
     private val liveSavePath: LiveSavePath,
     private val stuckUploadRepair: dagger.Lazy<com.nendo.argosy.data.sync.StuckUploadRepair>,
-    private val versionFiles: VersionFileResolver
+    private val versionFiles: VersionFileResolver,
+    private val saveNameRepair: dagger.Lazy<SaveNameRepair>
 ) {
     private val PRE_LAUNCH_TAG = "SaveSyncRepository"
     val syncQueueState: StateFlow<SyncQueueState> = entityManager.syncQueueState
@@ -395,7 +397,7 @@ class SaveSyncRepository @Inject constructor(
         channelName: String?,
         secureSaves: Boolean
     ): SaveSyncOrchestrator.DiskCheck = withContext(Dispatchers.IO) {
-        snapshotRouter.get().settleSaves()
+        saveNameRepair.get().repair(version.gameId)
         val syncChannel = snapshotRouter.get().launchChannel(version, channelName)
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         saveRecoveryGate.awaitSettled()
@@ -410,7 +412,7 @@ class SaveSyncRepository @Inject constructor(
         secureSaves: Boolean
     ): PreLaunchSyncResult = withContext(Dispatchers.IO) {
         val (gameId, romFileId) = version
-        snapshotRouter.get().settleSaves()
+        saveNameRepair.get().repair(gameId)
         val syncChannel = snapshotRouter.get().launchChannel(version, channelName)
         val myDeviceId = apiClient.getDeviceId() ?: run {
             Logger.debug(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | No deviceId (pre-4.7 server or sync disabled) | decision=NoConnection")

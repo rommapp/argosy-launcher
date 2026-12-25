@@ -309,6 +309,22 @@ class VersionSaveHandoverTest {
     }
 
     @Test
+    fun `after a failed handover the same bytes written again stay the other version's, for either version`() = runTest {
+        coEvery { ownership.recordedHash(PATH, EMULATOR) } returns "last"
+        isBackupWorking = false
+        for ((last, next) in listOf(MAIN to FRENCH, FRENCH to MAIN)) {
+            disk = "last"
+            owner = last
+            assertEquals(Outcome.FAILED, launch(next))
+
+            assertEquals(true, handover.isStillAnothers(next, EMULATOR, PATH))
+
+            disk = "played by next"
+            assertEquals(false, handover.isStillAnothers(next, EMULATOR, PATH))
+        }
+    }
+
+    @Test
     fun `a clock that moved does not make another version's save the session's`() = runTest {
         coEvery { ownership.recordedHash(PATH, EMULATOR) } returns "french 1"
         play(FRENCH, "french 1")

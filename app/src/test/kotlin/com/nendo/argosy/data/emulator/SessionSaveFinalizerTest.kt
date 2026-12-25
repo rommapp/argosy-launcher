@@ -268,6 +268,27 @@ class SessionSaveFinalizerTest {
     }
 
     @Test
+    fun `a save written during play is cached only once it is the running version's`() = runTest {
+        val live = SessionSave(french, "retroarch", savePath, "autosave", isHardcore = false)
+        coEvery { versionSaveHandover.isStillAnothers(french, "retroarch", savePath) } returns true
+
+        assertEquals(null, finalizer.cacheOwn(live))
+        coVerify(exactly = 0) {
+            saveCacheManager.cacheCurrentSave(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any())
+        }
+
+        coEvery { versionSaveHandover.isStillAnothers(french, "retroarch", savePath) } returns false
+
+        assertTrue(finalizer.cacheOwn(live)?.success == true)
+        coVerify(exactly = 1) {
+            saveCacheManager.cacheCurrentSave(
+                french, "retroarch", savePath, "autosave", any(), any(), any(), any(), any(),
+                needsRemoteSync = true, precomputedContentHash = any(), coreName = null, claimNewSaves = true
+            )
+        }
+    }
+
+    @Test
     fun `another version's conflict is stored for that version`() = runTest {
         val upload = SaveSyncResult.Conflict(gameId, Instant.EPOCH, Instant.EPOCH)
         syncReturns(SyncSaveOnSessionEndUseCase.Result.Conflict(gameId, "retroarch", "autosave", upload))

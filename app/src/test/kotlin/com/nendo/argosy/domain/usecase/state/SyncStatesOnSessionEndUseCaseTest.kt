@@ -387,6 +387,25 @@ class SyncStatesOnSessionEndUseCaseTest {
     }
 
     @Test
+    fun `an older state of another version is set aside off the caller's thread`() = runTest {
+        val caller = Thread.currentThread()
+        val copiedOn = mutableListOf<Thread>()
+        every { stateCacheManager.copyLiveStateAside(any(), any()) } answers {
+            copiedOn.add(Thread.currentThread())
+            true
+        }
+        coEvery { stateCacheManager.hasStatesForGame(MAIN) } returns true
+        coEvery { stateCacheManager.getStateBySlot(FRENCH, any(), 1, any(), any()) } returns existing
+        writtenOutsideAt(500)
+        recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
+
+        launchMain()
+
+        assertEquals(1, copiedOn.size)
+        org.junit.Assert.assertNotEquals(caller, copiedOn.single())
+    }
+
+    @Test
     fun `another version's state that cannot be kept stops the launch from clearing any`() = runTest {
         recorded(contentHash = "before", coreId = "snes9x", romFileId = FRENCH.romFileId)
         coEvery {

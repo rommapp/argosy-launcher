@@ -149,8 +149,46 @@ class StateCacheManagerQueueDrainTest {
         coVerify(exactly = 1) { api.uploadState(CURRENT_ROM, any(), any(), any()) }
     }
 
+    @Test
+    fun `a state a sync channel holds is left as it is, this one goes up as its own`() = runTest {
+        uploadOver(serverUpdatedAt = "2026-12-01T10:00:00Z", channelId = "c-default")
+
+        coVerify(exactly = 0) { api.updateState(any(), any(), any()) }
+        coVerify(exactly = 1) { api.uploadState(CURRENT_ROM, any(), any(), any()) }
+        coVerify { stateCacheDao.updateSyncState(STATE_ID, 8L, StateCacheEntity.STATUS_SYNCED, any(), any()) }
+    }
+
+    @Test
+    fun `a state the server refuses to replace goes up as its own, and is never unlinked before that`() = runTest {
+        val held = retrofit2.Response.error<com.nendo.argosy.data.remote.romm.RomMState>(409, okhttp3.ResponseBody.create(null, ""))
+        val result = uploadOver(serverUpdatedAt = "2026-12-01T10:00:00Z", update = held)
+
+        assertEquals(StateCacheManager.StateCloudResult.Success, result)
+        coVerify(exactly = 1) { api.uploadState(CURRENT_ROM, any(), any(), any()) }
+        coVerify(exactly = 1) { stateCacheDao.updateSyncState(any(), any(), any(), any(), any()) }
+        coVerify { stateCacheDao.updateSyncState(STATE_ID, 8L, StateCacheEntity.STATUS_SYNCED, any(), any()) }
+    }
+
+    @Test
+    fun `a replacement that fails for another reason waits and makes no new state`() = runTest {
+        val broken = retrofit2.Response.error<com.nendo.argosy.data.remote.romm.RomMState>(500, okhttp3.ResponseBody.create(null, ""))
+        val result = uploadOver(serverUpdatedAt = "2026-12-01T10:00:00Z", update = broken)
+
+        org.junit.Assert.assertTrue(result is StateCacheManager.StateCloudResult.Error)
+        coVerify(exactly = 0) { api.uploadState(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `the server's channel is read from its answer`() {
+        val json = """{"id":7,"rom_id":100,"user_id":1,"file_name":"blue.state1","updated_at":"2026-12-01T10:00:00Z","channel_id":"c-default"}"""
+        val state = Moshi.Builder().build().adapter(com.nendo.argosy.data.remote.romm.RomMState::class.java).fromJson(json)
+
+        assertEquals("c-default", state?.channelId)
+    }
+
     private suspend fun uploadOver(
         serverUpdatedAt: String,
+        channelId: String? = null,
         answer: (() -> retrofit2.Response<com.nendo.argosy.data.remote.romm.RomMState>)? = null,
         update: retrofit2.Response<com.nendo.argosy.data.remote.romm.RomMState>? = null
     ): StateCacheManager.StateCloudResult {
@@ -159,7 +197,8 @@ class StateCacheManagerQueueDrainTest {
         every { manager.getCacheFile(linked) } returns cached
         coEvery { manager.uploadStateToRomM(any(), any(), any(), any()) } coAnswers { callOriginal() }
         val server = com.nendo.argosy.data.remote.romm.RomMState(
-            id = 7L, romId = CURRENT_ROM, userId = 1L, fileName = "blue.state1", updatedAt = serverUpdatedAt
+            id = 7L, romId = CURRENT_ROM, userId = 1L, fileName = "blue.state1", updatedAt = serverUpdatedAt,
+            channelId = channelId
         )
         coEvery { api.getState(7L) } coAnswers { answer?.invoke() ?: retrofit2.Response.success(server) }
         coEvery { api.updateState(any(), any(), any()) } returns (update ?: retrofit2.Response.success(server))

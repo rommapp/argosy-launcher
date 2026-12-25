@@ -24,6 +24,8 @@ import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.VersionFileResolver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
@@ -75,6 +77,17 @@ class RestoreCachedStatesUseCase @Inject constructor(
         coreId: String? = null,
         skipAutoState: Boolean = false,
         keepsRemovedAutoState: Boolean = false
+    ): RestoreCachedStatesResult = withContext(Dispatchers.IO) {
+        restore(version, channelName, emulatorPackage, coreId, skipAutoState, keepsRemovedAutoState)
+    }
+
+    private suspend fun restore(
+        version: SaveVersion,
+        channelName: String?,
+        emulatorPackage: String,
+        coreId: String?,
+        skipAutoState: Boolean,
+        keepsRemovedAutoState: Boolean
     ): RestoreCachedStatesResult {
         val gameId = version.gameId
         val file = versionFiles.resolve(version)

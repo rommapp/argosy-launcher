@@ -88,7 +88,16 @@ class DeleteSaveChannelUseCaseTest {
         coEvery { getUnifiedSaves(GAME_ID, true, any()) } returns entries
         coEvery { saveSyncRepository.deleteServerSaves(any()) } returns serverDeleteSucceeds
         coEvery { stateCacheManager.getStatesForChannel(SaveVersionKeys.mainOf(GAME_ID), CHANNEL) } returns emptyList()
-        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns emptyList()
+        queued()
+    }
+
+    private fun queued(vararg rows: PendingSyncQueueEntity) {
+        coEvery { pendingSyncQueueDao.getByGameIdForOwner(GAME_ID, 0L, any()) } answers {
+            rows.filter { it.ownerUserId == thirdArg<Long?>() }
+        }
+        coEvery { pendingSyncQueueDao.getPinnedTo(any(), any()) } answers {
+            rows.filter { it.syncType == firstArg<SyncType>() && it.cacheId in secondArg<List<Long>>() }
+        }
     }
 
     @Test
@@ -103,7 +112,7 @@ class DeleteSaveChannelUseCaseTest {
     @Test
     fun `a queued upload naming the channel is dropped and the autosave's is kept`() = runTest {
         arrange(listOf(entry(cacheId = 95L, serverId = 88L)))
-        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns listOf(
+        queued(
             queueRow(id = 1L, channel = CHANNEL),
             queueRow(id = 2L, channel = "autosave"),
             queueRow(id = 3L, channel = null)
@@ -119,7 +128,7 @@ class DeleteSaveChannelUseCaseTest {
     @Test
     fun `a queued upload pinned to a deleted cache row is dropped whatever its payload says`() = runTest {
         arrange(listOf(entry(cacheId = 95L, serverId = 88L), entry(cacheId = 96L, serverId = null)))
-        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns listOf(
+        queued(
             queueRow(id = 4L, channel = "autosave", cacheId = 96L),
             queueRow(id = 5L, channel = "autosave", cacheId = 500L)
         )
@@ -131,11 +140,34 @@ class DeleteSaveChannelUseCaseTest {
     }
 
     @Test
+    fun `another account's queued upload is dropped once the cached save it sends is gone`() = runTest {
+        arrange(listOf(entry(cacheId = 95L, serverId = 88L)))
+        queued(
+            queueRow(id = 7L, channel = "autosave", owner = OTHER_OWNER, cacheId = 95L),
+            queueRow(id = 8L, channel = CHANNEL, owner = OTHER_OWNER, cacheId = 500L)
+        )
+
+        useCase(GAME_ID, CHANNEL)
+
+        coVerify(exactly = 1) { pendingSyncQueueDao.deleteById(7L) }
+        coVerify(exactly = 0) { pendingSyncQueueDao.deleteById(8L) }
+    }
+
+    @Test
+    fun `a queued upload that names the channel and sends its save is dropped once`() = runTest {
+        arrange(listOf(entry(cacheId = 95L, serverId = 88L)))
+        queued(queueRow(id = 9L, channel = CHANNEL, cacheId = 95L))
+
+        useCase(GAME_ID, CHANNEL)
+
+        coVerify(exactly = 1) { pendingSyncQueueDao.deleteById(9L) }
+        coVerify(exactly = 1) { pendingSyncQueueDao.getByGameIdForOwner(GAME_ID, 0L, OWNER) }
+    }
+
+    @Test
     fun `another account's queued upload for the same channel name is kept`() = runTest {
         arrange(listOf(entry(cacheId = 95L, serverId = 88L)))
-        coEvery { pendingSyncQueueDao.getByVersion(GAME_ID, 0L) } returns listOf(
-            queueRow(id = 6L, channel = CHANNEL, owner = OTHER_OWNER)
-        )
+        queued(queueRow(id = 6L, channel = CHANNEL, owner = OTHER_OWNER))
 
         useCase(GAME_ID, CHANNEL)
 

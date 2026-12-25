@@ -9,6 +9,7 @@ import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.repository.StateCacheManager
+import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SyncCoordinator
 import com.nendo.argosy.domain.model.SaveSlotClassifier
 import com.nendo.argosy.domain.model.UnifiedSaveEntry
@@ -32,7 +33,6 @@ import com.nendo.argosy.ui.screens.gamedetail.components.SaveStatusEvent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -56,8 +56,18 @@ class SaveChannelSavesDelegate @Inject constructor(
     private val syncCoordinator: SyncCoordinator
 ) {
     private val _state get() = holder.state
-    private val currentGameId get() = holder.currentGameId
     private val currentVersion get() = holder.currentVersion
+
+    private data class ActionTarget(val version: SaveVersion, val coreId: String?, val entries: List<UnifiedSaveEntry>)
+
+    private fun launchAction(scope: CoroutineScope, action: suspend (ActionTarget) -> Unit) {
+        val target = ActionTarget(currentVersion, _state.value.currentCoreId, holder.rawEntries)
+        scope.launch { holder.whileActing(target.version.gameId) { action(target) } }
+    }
+
+    private fun updateShown(version: SaveVersion, transform: (SaveChannelState) -> SaveChannelState) {
+        if (currentVersion == version) _state.update(transform)
+    }
 
     fun buildSaveSlots(
         entries: List<UnifiedSaveEntry>,
@@ -324,7 +334,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                     focusHistoryColumn()
                     return
                 }
-                activateSlot(scope, slot, emulatorId, onSaveStatusChanged, onRestored)
+                launchAction(scope) { activateSlot(it, slot, emulatorId, onSaveStatusChanged, onRestored) }
             }
             SaveFocusColumn.HISTORY -> {
                 val historyItem = state.focusedHistoryItem ?: return
@@ -345,89 +355,81 @@ class SaveChannelSavesDelegate @Inject constructor(
         }
     }
 
-    private fun activateSlot(
-        scope: CoroutineScope,
+    private suspend fun activateSlot(
+        target: ActionTarget,
         slot: SaveSlotItem,
         emulatorId: String,
         onSaveStatusChanged: (SaveStatusEvent) -> Unit,
         onRestored: () -> Unit
     ) {
-        val state = _state.value
+        val version = target.version
         val channelName = slot.channelName
-        val emulatorPackage = state.emulatorPackage
 
-        scope.launch {
-            activateSaveChannelUseCase(currentVersion, channelName, state.currentCoreId)
-            _state.update {
-                it.copy(activeChannel = channelName, activeSaveTimestamp = null, activeSaveCacheId = null, activeSaveServerId = null)
-            }
-            onSaveStatusChanged(
-                SaveStatusEvent(channelName = channelName, timestamp = null)
-            )
+        activateSaveChannelUseCase(version, channelName, target.coreId)
+        updateShown(version) {
+            it.copy(activeChannel = channelName, activeSaveTimestamp = null, activeSaveCacheId = null, activeSaveServerId = null)
+        }
+        onSaveStatusChanged(
+            SaveStatusEvent(channelName = channelName, timestamp = null)
+        )
 
-            titleIdDownloadObserver.extractTitleIdForGame(currentGameId)
+        titleIdDownloadObserver.extractTitleIdForGame(version.gameId)
 
-            val candidates = holder.rawEntries.filter { it.channelName == channelName }
-            val entry = candidates.maxByOrNull { it.timestamp }
-            com.nendo.argosy.util.SaveDebugLogger.logChannelLatestPick(
-                gameId = currentGameId,
-                channel = channelName,
-                pickedCacheId = entry?.localCacheId,
-                candidateCount = candidates.size,
-                candidateIds = candidates.mapNotNull { it.localCacheId }
-            )
+        val candidates = target.entries.filter { it.channelName == channelName }
+        val entry = candidates.maxByOrNull { it.timestamp }
+        com.nendo.argosy.util.SaveDebugLogger.logChannelLatestPick(
+            gameId = version.gameId,
+            channel = channelName,
+            pickedCacheId = entry?.localCacheId,
+            candidateCount = candidates.size,
+            candidateIds = candidates.mapNotNull { it.localCacheId }
+        )
 
-            if (entry != null) {
-                val entryTimestamp = entry.timestamp.toEpochMilli()
-                when (val result = restoreCachedSaveUseCase(
-                    entry, currentVersion, emulatorId, false
-                )) {
-                    is RestoreCachedSaveUseCase.Result.Restored,
-                    is RestoreCachedSaveUseCase.Result.RestoredAndSynced -> {
-                        activeSaveRepository.setActiveSaveApplied(currentVersion, true)
-                        saveSyncRepository.markUserSelectedRestorePoint(currentVersion, emulatorId, channelName)
-                        onSaveStatusChanged(
-                            SaveStatusEvent(channelName = channelName, timestamp = entryTimestamp)
-                        )
-                        val label = channelName
-                            ?: context.getString(R.string.ui_save_channel_notice_activate_default)
-                        notificationManager.showSuccess(
-                            NotificationText.Res(R.string.ui_save_channel_notice_using_slot, listOf(label))
-                        )
-                        _state.update {
-                            it.copy(
-                                activeSaveTimestamp = entryTimestamp,
-                                activeSaveCacheId = entry.localCacheId,
-                                activeSaveServerId = entry.serverSaveId
-                            )
-                        }
-                        refreshEntries()
-                        onRestored()
-                    }
-                    is RestoreCachedSaveUseCase.Result.Error -> {
-                        notificationManager.showError(result.reason.toNotificationText())
-                        _state.update { it.copy(isVisible = false) }
-                    }
-                }
-            } else {
-                val cleared = restoreCachedSaveUseCase.clearActiveSave(
-                    currentVersion, emulatorId
-                )
-                if (!cleared) {
-                    notificationManager.showError(
-                        NotificationText.Res(R.string.ui_save_channel_notice_clear_failed)
+        if (entry != null) {
+            val entryTimestamp = entry.timestamp.toEpochMilli()
+            when (val result = restoreCachedSaveUseCase(entry, version, emulatorId, false)) {
+                is RestoreCachedSaveUseCase.Result.Restored,
+                is RestoreCachedSaveUseCase.Result.RestoredAndSynced -> {
+                    activeSaveRepository.setActiveSaveApplied(version, true)
+                    saveSyncRepository.markUserSelectedRestorePoint(version, emulatorId, channelName)
+                    onSaveStatusChanged(
+                        SaveStatusEvent(channelName = channelName, timestamp = entryTimestamp)
                     )
-                    _state.update { it.copy(isVisible = false) }
-                    return@launch
+                    val label = channelName
+                        ?: context.getString(R.string.ui_save_channel_notice_activate_default)
+                    notificationManager.showSuccess(
+                        NotificationText.Res(R.string.ui_save_channel_notice_using_slot, listOf(label))
+                    )
+                    updateShown(version) {
+                        it.copy(
+                            activeSaveTimestamp = entryTimestamp,
+                            activeSaveCacheId = entry.localCacheId,
+                            activeSaveServerId = entry.serverSaveId
+                        )
+                    }
+                    refreshEntries(version)
+                    onRestored()
                 }
-                val label = channelName
-                    ?: context.getString(R.string.ui_save_channel_notice_switch_default)
-                notificationManager.showSuccess(
-                    NotificationText.Res(R.string.ui_save_channel_notice_switched_to, listOf(label))
-                )
-                _state.update { it.copy(isVisible = false) }
-                onRestored()
+                is RestoreCachedSaveUseCase.Result.Error -> {
+                    notificationManager.showError(result.reason.toNotificationText())
+                    updateShown(version) { it.copy(isVisible = false) }
+                }
             }
+        } else {
+            val cleared = restoreCachedSaveUseCase.clearActiveSave(version, emulatorId)
+            updateShown(version) { it.copy(isVisible = false) }
+            if (!cleared) {
+                notificationManager.showError(
+                    NotificationText.Res(R.string.ui_save_channel_notice_clear_failed)
+                )
+                return
+            }
+            val label = channelName
+                ?: context.getString(R.string.ui_save_channel_notice_switch_default)
+            notificationManager.showSuccess(
+                NotificationText.Res(R.string.ui_save_channel_notice_switched_to, listOf(label))
+            )
+            onRestored()
         }
     }
 
@@ -465,12 +467,11 @@ class SaveChannelSavesDelegate @Inject constructor(
         }
         val targetChannel = entry.channelName
         val targetTimestamp = entry.timestamp.toEpochMilli()
-        val emulatorPackage = state.emulatorPackage
-        val isRestoringLatest = entry.isLatest
 
-        scope.launch {
+        launchAction(scope) { target ->
+            val version = target.version
             com.nendo.argosy.util.SaveDebugLogger.logRestoreEntryPicked(
-                gameId = currentGameId,
+                gameId = version.gameId,
                 channel = targetChannel,
                 localCacheId = entry.localCacheId,
                 serverSaveId = entry.serverSaveId,
@@ -479,33 +480,32 @@ class SaveChannelSavesDelegate @Inject constructor(
                 isLatest = entry.isLatest
             )
             restoreSaveChannelPointUseCase(
-                version = currentVersion,
+                version = version,
                 channelName = targetChannel,
-                isLatest = isRestoringLatest,
-                coreId = state.currentCoreId
+                isLatest = entry.isLatest,
+                coreId = target.coreId
             )
 
-            val restored = _state.updateAndGet {
+            val activeChannel = targetChannel ?: state.activeChannel
+            updateShown(version) {
                 it.copy(
                     showRestoreConfirmation = false,
-                    activeChannel = targetChannel ?: it.activeChannel,
+                    activeChannel = activeChannel,
                     activeSaveTimestamp = targetTimestamp,
                     activeSaveCacheId = entry.localCacheId,
                     activeSaveServerId = entry.serverSaveId
                 )
             }
             onSaveStatusChanged(
-                SaveStatusEvent(channelName = restored.activeChannel, timestamp = targetTimestamp)
+                SaveStatusEvent(channelName = activeChannel, timestamp = targetTimestamp)
             )
 
-            titleIdDownloadObserver.extractTitleIdForGame(currentGameId)
+            titleIdDownloadObserver.extractTitleIdForGame(version.gameId)
 
-            when (val result = restoreCachedSaveUseCase(
-                entry, currentVersion, emulatorId, syncToServer
-            )) {
+            when (val result = restoreCachedSaveUseCase(entry, version, emulatorId, syncToServer)) {
                 is RestoreCachedSaveUseCase.Result.Restored -> {
-                    activeSaveRepository.setActiveSaveApplied(currentVersion, true)
-                    saveSyncRepository.markUserSelectedRestorePoint(currentVersion, emulatorId, targetChannel)
+                    activeSaveRepository.setActiveSaveApplied(version, true)
+                    saveSyncRepository.markUserSelectedRestorePoint(version, emulatorId, targetChannel)
                     val msg = if (targetChannel != null) {
                         NotificationText.Res(
                             R.string.ui_save_channel_notice_restored_to_slot,
@@ -515,12 +515,12 @@ class SaveChannelSavesDelegate @Inject constructor(
                         NotificationText.Res(R.string.ui_save_channel_notice_restored)
                     }
                     notificationManager.showSuccess(msg)
-                    refreshEntries()
+                    refreshEntries(version)
                     onRestored()
                 }
                 is RestoreCachedSaveUseCase.Result.RestoredAndSynced -> {
-                    activeSaveRepository.setActiveSaveApplied(currentVersion, true)
-                    saveSyncRepository.markUserSelectedRestorePoint(currentVersion, emulatorId, targetChannel)
+                    activeSaveRepository.setActiveSaveApplied(version, true)
+                    saveSyncRepository.markUserSelectedRestorePoint(version, emulatorId, targetChannel)
                     val msg = if (targetChannel != null) {
                         NotificationText.Res(
                             R.string.ui_save_channel_notice_restored_to_slot_synced,
@@ -530,7 +530,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                         NotificationText.Res(R.string.ui_save_channel_notice_restored_synced)
                     }
                     notificationManager.showSuccess(msg)
-                    refreshEntries()
+                    refreshEntries(version)
                     onRestored()
                 }
                 is RestoreCachedSaveUseCase.Result.Error -> {
@@ -553,10 +553,11 @@ class SaveChannelSavesDelegate @Inject constructor(
             return
         }
 
+        val version = currentVersion
         scope.launch {
             val blockedChannels = entry.localCacheId
                 ?.let { saveCacheManager.contentHashOf(it) }
-                ?.let { saveCacheManager.channelsHoldingHash(currentVersion, it) }
+                ?.let { saveCacheManager.channelsHoldingHash(version, it) }
                 ?: emptySet()
 
             val sourceSlotKey = SaveSlotClassifier.slotKeyOf(
@@ -584,7 +585,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                 isNewSave = true
             )
 
-            _state.update {
+            updateShown(version) {
                 it.copy(
                     showSlotPicker = true,
                     slotPickerEntry = entry,
@@ -655,9 +656,9 @@ class SaveChannelSavesDelegate @Inject constructor(
 
         val target = item.channelName ?: return
         dismissSlotPicker()
-        scope.launch {
+        launchAction(scope) { action ->
             val copied = copySaveChannelUseCase(
-                version = currentVersion,
+                version = action.version,
                 targetChannel = target,
                 localCacheId = entry.localCacheId,
                 serverSaveId = entry.serverSaveId,
@@ -667,11 +668,12 @@ class SaveChannelSavesDelegate @Inject constructor(
                 notificationManager.showError(
                     NotificationText.Res(R.string.ui_save_channel_notice_save_as_failed)
                 )
-                return@launch
+                return@launchAction
             }
-            refreshEntries()
+            val entries = refreshEntries(action.version)
+            scope.launch { syncCoordinator.processQueue() }
             activateSlot(
-                scope,
+                action.copy(entries = entries),
                 SaveSlotItem(
                     channelName = target,
                     displayName = item.displayName,
@@ -683,7 +685,6 @@ class SaveChannelSavesDelegate @Inject constructor(
                 onSaveStatusChanged,
                 onRestored
             )
-            scope.launch { syncCoordinator.processQueue() }
         }
     }
 
@@ -773,17 +774,17 @@ class SaveChannelSavesDelegate @Inject constructor(
 
         when (state.renameMode) {
             RenameMode.NEW_SLOT -> {
-                scope.launch {
-                    if (saveCacheManager.channelExists(currentVersion, newName)) {
+                launchAction(scope) { target ->
+                    if (saveCacheManager.channelExists(target.version, newName)) {
                         notificationManager.showError(
                             NotificationText.Res(
                                 R.string.ui_save_channel_notice_new_slot_exists,
                                 listOf(newName)
                             )
                         )
-                        return@launch
+                        return@launchAction
                     }
-                    confirmCreateNewSlot(scope, newName)
+                    createNewSlot(target, newName)
                 }
             }
             RenameMode.RENAME -> {
@@ -798,99 +799,95 @@ class SaveChannelSavesDelegate @Inject constructor(
                     )
                     return
                 }
-                scope.launch {
-                    if (saveCacheManager.channelExists(currentVersion, newName)) {
+                launchAction(scope) { target ->
+                    if (saveCacheManager.channelExists(target.version, newName)) {
                         notificationManager.showError(
                             NotificationText.Res(
                                 R.string.ui_save_channel_notice_save_as_slot_exists,
                                 listOf(newName)
                             )
                         )
-                        return@launch
+                        return@launchAction
                     }
-                    confirmCreateChannel(scope, entry, newName)
+                    createChannel(scope, target, entry, newName, state.emulatorId)
                 }
             }
         }
     }
 
-    private fun confirmCreateNewSlot(scope: CoroutineScope, name: String) {
-        scope.launch {
-            createSaveChannelUseCase(currentVersion, name, _state.value.currentCoreId)
+    private suspend fun createNewSlot(target: ActionTarget, name: String) {
+        createSaveChannelUseCase(target.version, name, target.coreId)
 
-            _state.update {
-                it.copy(
-                    showRenameDialog = false,
-                    renameEntry = null,
-                    renameText = "",
-                    activeChannel = name,
-                    activeSaveTimestamp = null,
-                    activeSaveCacheId = null,
-                    activeSaveServerId = null
-                )
-            }
-            refreshEntries()
-            holder.pendingSaveStatusChanged?.invoke(
-                SaveStatusEvent(channelName = name, timestamp = null)
-            )
-            holder.pendingSaveStatusChanged = null
-            notificationManager.showSuccess(
-                NotificationText.Res(R.string.ui_save_channel_notice_new_slot_created, listOf(name))
+        updateShown(target.version) {
+            it.copy(
+                showRenameDialog = false,
+                renameEntry = null,
+                renameText = "",
+                activeChannel = name,
+                activeSaveTimestamp = null,
+                activeSaveCacheId = null,
+                activeSaveServerId = null
             )
         }
+        refreshEntries(target.version)
+        holder.pendingSaveStatusChanged?.invoke(
+            SaveStatusEvent(channelName = name, timestamp = null)
+        )
+        holder.pendingSaveStatusChanged = null
+        notificationManager.showSuccess(
+            NotificationText.Res(R.string.ui_save_channel_notice_new_slot_created, listOf(name))
+        )
     }
 
-    private fun confirmCreateChannel(
+    private suspend fun createChannel(
         scope: CoroutineScope,
+        target: ActionTarget,
         entry: UnifiedSaveEntry,
-        newName: String
+        newName: String,
+        emulatorId: String?
     ) {
-        val state = _state.value
-        scope.launch {
-            val success = copySaveChannelUseCase(
-                version = currentVersion,
-                targetChannel = newName,
-                localCacheId = entry.localCacheId,
-                serverSaveId = entry.serverSaveId,
-                emulatorId = state.emulatorId
+        val isCopied = copySaveChannelUseCase(
+            version = target.version,
+            targetChannel = newName,
+            localCacheId = entry.localCacheId,
+            serverSaveId = entry.serverSaveId,
+            emulatorId = emulatorId
+        )
+        if (!isCopied) {
+            notificationManager.showError(
+                NotificationText.Res(R.string.ui_save_channel_notice_save_as_failed)
             )
+            return
+        }
 
-            if (success) {
-                refreshEntries()
-                _state.update {
-                    it.copy(
-                        showRenameDialog = false,
-                        renameEntry = null,
-                        renameText = ""
-                    )
-                }
-                notificationManager.showSuccess(
-                    NotificationText.Res(R.string.ui_save_channel_notice_save_as_created, listOf(newName))
-                )
-                val emulatorId = state.emulatorId
-                val onSaveStatusChanged = holder.pendingSaveStatusChanged
-                if (emulatorId != null && onSaveStatusChanged != null) {
-                    holder.pendingSaveStatusChanged = null
-                    activateSlot(
-                        scope,
-                        SaveSlotItem(
-                            channelName = newName,
-                            displayName = newName,
-                            isActive = true,
-                            saveCount = 0,
-                            latestTimestamp = null
-                        ),
-                        emulatorId,
-                        onSaveStatusChanged,
-                        {}
-                    )
-                }
-                scope.launch { syncCoordinator.processQueue() }
-            } else {
-                notificationManager.showError(
-                    NotificationText.Res(R.string.ui_save_channel_notice_save_as_failed)
-                )
-            }
+        val entries = refreshEntries(target.version)
+        updateShown(target.version) {
+            it.copy(
+                showRenameDialog = false,
+                renameEntry = null,
+                renameText = ""
+            )
+        }
+        notificationManager.showSuccess(
+            NotificationText.Res(R.string.ui_save_channel_notice_save_as_created, listOf(newName))
+        )
+        scope.launch { syncCoordinator.processQueue() }
+        val onSaveStatusChanged = holder.pendingSaveStatusChanged
+        if (emulatorId != null && onSaveStatusChanged != null) {
+            holder.pendingSaveStatusChanged = null
+            activateSlot(
+                target.copy(entries = entries),
+                SaveSlotItem(
+                    channelName = newName,
+                    displayName = newName,
+                    isActive = true,
+                    saveCount = 0,
+                    latestTimestamp = null
+                ),
+                emulatorId,
+                onSaveStatusChanged,
+                {}
+            )
         }
     }
 
@@ -902,15 +899,15 @@ class SaveChannelSavesDelegate @Inject constructor(
         val state = _state.value
         val oldName = entry.channelName ?: return
 
-        scope.launch {
-            renameSaveChannelUseCase(currentVersion, oldName, newName)
+        launchAction(scope) { (version) ->
+            renameSaveChannelUseCase(version, oldName, newName)
 
             if (state.activeChannel == oldName) {
-                _state.update { it.copy(activeChannel = newName) }
+                updateShown(version) { it.copy(activeChannel = newName) }
             }
 
-            refreshEntries()
-            _state.update {
+            refreshEntries(version)
+            updateShown(version) {
                 it.copy(
                     showRenameDialog = false,
                     renameEntry = null,
@@ -986,10 +983,10 @@ class SaveChannelSavesDelegate @Inject constructor(
     }
 
     private fun deleteCachedVersions(scope: CoroutineScope, cacheIds: List<Long>) {
-        scope.launch {
+        launchAction(scope) { (version) ->
             cacheIds.forEach { saveCacheManager.deleteCachedSave(it) }
-            refreshEntries()
-            _state.update {
+            refreshEntries(version)
+            updateShown(version) {
                 it.copy(
                     showDeleteConfirmation = false,
                     deleteTarget = null,
@@ -1013,11 +1010,11 @@ class SaveChannelSavesDelegate @Inject constructor(
         onSaveStatusChanged: (SaveStatusEvent) -> Unit
     ) {
         val state = _state.value
-        scope.launch {
-            val result = deleteSaveChannelUseCase(currentVersion, channelName)
+        launchAction(scope) { (version) ->
+            val result = deleteSaveChannelUseCase(version, channelName)
 
             if (state.activeChannel == channelName) {
-                _state.update {
+                updateShown(version) {
                     it.copy(activeChannel = null, activeSaveTimestamp = null, activeSaveCacheId = null, activeSaveServerId = null)
                 }
                 onSaveStatusChanged(
@@ -1025,8 +1022,8 @@ class SaveChannelSavesDelegate @Inject constructor(
                 )
             }
 
-            refreshEntries()
-            _state.update {
+            refreshEntries(version)
+            updateShown(version) {
                 it.copy(
                     showDeleteConfirmation = false,
                     deleteTarget = null,
@@ -1064,8 +1061,9 @@ class SaveChannelSavesDelegate @Inject constructor(
         val state = _state.value
         val channelName = state.migrateChannelName ?: return
 
-        scope.launch {
-            val entries = holder.rawEntries.filter { it.channelName == channelName }
+        launchAction(scope) { target ->
+            val version = target.version
+            val entries = target.entries.filter { it.channelName == channelName }
             var migrated = false
 
             for (entry in entries) {
@@ -1074,7 +1072,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                     migrated = true
                 } else if (entry.serverSaveId != null) {
                     val success = saveSyncRepository.downloadSaveAsChannel(
-                        currentVersion,
+                        version,
                         entry.serverSaveId,
                         channelName,
                         state.emulatorId,
@@ -1085,9 +1083,9 @@ class SaveChannelSavesDelegate @Inject constructor(
             }
 
             if (migrated) {
-                refreshEntries()
+                val refreshed = refreshEntries(version)
 
-                _state.update {
+                updateShown(version) {
                     it.copy(
                         showMigrateConfirmation = false,
                         migrateChannelName = null
@@ -1099,7 +1097,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                 }
                 if (migratedSlot != null) {
                     activateSlot(
-                        scope, migratedSlot, emulatorId,
+                        target.copy(entries = refreshed), migratedSlot, emulatorId,
                         onSaveStatusChanged, onRestored
                     )
                 } else {
@@ -1111,7 +1109,7 @@ class SaveChannelSavesDelegate @Inject constructor(
                 notificationManager.showError(
                     NotificationText.Res(R.string.ui_save_channel_notice_migrate_failed)
                 )
-                _state.update {
+                updateShown(version) {
                     it.copy(
                         showMigrateConfirmation = false,
                         migrateChannelName = null
@@ -1148,11 +1146,11 @@ class SaveChannelSavesDelegate @Inject constructor(
         val state = _state.value
         val channelName = state.deleteLegacyChannelName ?: return
 
-        scope.launch {
-            val result = deleteSaveChannelUseCase(currentVersion, channelName)
+        launchAction(scope) { (version) ->
+            val result = deleteSaveChannelUseCase(version, channelName)
 
-            refreshEntries()
-            _state.update {
+            refreshEntries(version)
+            updateShown(version) {
                 it.copy(
                     showDeleteLegacyConfirmation = false,
                     deleteLegacyChannelName = null,
@@ -1173,62 +1171,50 @@ class SaveChannelSavesDelegate @Inject constructor(
     }
 
     fun syncServerSaves(scope: CoroutineScope) {
-        val state = _state.value
-        if (state.isSyncing) return
+        if (_state.value.isSyncing) return
 
-        scope.launch {
+        launchAction(scope) { (version) ->
             _state.update { it.copy(isSyncing = true) }
-
-            val entries = getUnifiedSavesUseCase(currentVersion, expandHistory = true)
-            holder.rawEntries = entries
-
-            val serverEntries = entries.filter {
-                it.source == UnifiedSaveEntry.Source.SERVER &&
-                    it.serverSaveId != null
+            try {
+                downloadServerSaves(version)
+            } finally {
+                _state.update { it.copy(isSyncing = false) }
             }
-            for (entry in serverEntries) {
-                saveSyncRepository.downloadAndCacheSave(
-                    serverSaveId = entry.serverSaveId!!,
-                    version = currentVersion,
-                    channelName = entry.channelName,
-                    activate = false
-                )
-            }
-
-            val updated = getUnifiedSavesUseCase(currentVersion, expandHistory = true)
-            holder.rawEntries = updated
-            val saveSlots = buildSaveSlots(
-                updated, state.activeChannel, state.isDeviceAwareMode
-            )
-
-            _state.update {
-                it.copy(
-                    saveSlots = saveSlots,
-                    isSyncing = false
-                )
-            }
-            updateHistoryForFocusedSlot()
-            notificationManager.showSuccess(
-                NotificationText.Res(R.string.ui_save_channel_notice_saves_synced)
-            )
         }
     }
 
-    suspend fun refreshEntries() {
-        val state = _state.value
-        val entries = getUnifiedSavesUseCase(currentVersion, expandHistory = true)
-        holder.rawEntries = entries
-        val saveSlots = buildSaveSlots(
-            entries,
-            state.activeChannel,
-            state.isDeviceAwareMode,
-            activeSaveRepository.registeredChannels(currentVersion)
+    private suspend fun downloadServerSaves(version: SaveVersion) {
+        val serverEntries = getUnifiedSavesUseCase(version, expandHistory = true).filter {
+            it.source == UnifiedSaveEntry.Source.SERVER &&
+                it.serverSaveId != null
+        }
+        for (entry in serverEntries) {
+            saveSyncRepository.downloadAndCacheSave(
+                serverSaveId = entry.serverSaveId!!,
+                version = version,
+                channelName = entry.channelName,
+                activate = false
+            )
+        }
+        refreshEntries(version)
+        notificationManager.showSuccess(
+            NotificationText.Res(R.string.ui_save_channel_notice_saves_synced)
         )
+    }
 
+    private suspend fun refreshEntries(version: SaveVersion): List<UnifiedSaveEntry> {
+        val entries = getUnifiedSavesUseCase(version, expandHistory = true)
+        val registeredChannels = activeSaveRepository.registeredChannels(version)
+        if (currentVersion != version) return entries
+
+        holder.rawEntries = entries
+        val state = _state.value
+        val saveSlots = buildSaveSlots(entries, state.activeChannel, state.isDeviceAwareMode, registeredChannels)
         _state.update {
             it.copy(saveSlots = saveSlots)
         }
         updateHistoryForFocusedSlot()
+        return entries
     }
 
     suspend fun loadInitialEntries(): List<UnifiedSaveEntry> {

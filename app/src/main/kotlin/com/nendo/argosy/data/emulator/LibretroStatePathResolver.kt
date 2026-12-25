@@ -13,11 +13,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Where the built-in player keeps a game's live save states, for the launch and for everything that
- * reads or writes them outside it. The first of these that is set: the platform's own state folder,
- * the state folder for every platform, the platform's folder in [BuiltinStateFolders]. A chosen
- * folder holds its states directly. Channels live only in the cache, and [liveStateDir] is the
- * folder of one version.
+ * Where the built-in player keeps a game's live save states. The first of these that is set: the
+ * platform's own state folder, the state folder for every platform, the platform's folder in
+ * [BuiltinStateFolders]. A chosen folder holds its states directly. Channels live only in the
+ * cache, and [liveStateDir] is the folder of one version.
  */
 @Singleton
 class LibretroStatePathResolver @Inject constructor(

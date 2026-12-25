@@ -26,8 +26,11 @@ interface PendingSyncQueueDao : VersionedRecordDao {
     @Query("SELECT * FROM pending_sync_queue WHERE gameId = :gameId")
     suspend fun getByGameId(gameId: Long): List<PendingSyncQueueEntity>
 
-    @Query("SELECT * FROM pending_sync_queue WHERE $OF_VERSION_SQL")
-    suspend fun getByVersion(gameId: Long, romFileId: Long): List<PendingSyncQueueEntity>
+    /**
+     * Every account's queued rows of [syncType] that upload one of the cached saves [cacheIds].
+     */
+    @Query("SELECT * FROM pending_sync_queue WHERE syncType = :syncType AND cacheId IN (:cacheIds)")
+    suspend fun getPinnedTo(syncType: SyncType, cacheIds: List<Long>): List<PendingSyncQueueEntity>
 
     @Query("SELECT * FROM pending_sync_queue WHERE $OF_VERSION_SQL AND ownerUserId IS :ownerUserId")
     suspend fun getByGameIdForOwner(gameId: Long, romFileId: Long, ownerUserId: Long?): List<PendingSyncQueueEntity>

@@ -20,7 +20,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -221,6 +225,50 @@ class RestoreCachedStatesClearTest {
         restore()
 
         assertEquals(CACHED_AT.toEpochMilli(), File(live, "Tetris.state1").lastModified())
+    }
+
+    @Test
+    fun `states are moved aside and placed off the caller's thread`() = runTest {
+        val caller = Thread.currentThread()
+        val movedOn = mutableListOf<Thread>()
+        val placedOn = mutableListOf<Thread>()
+        every { manager.displaceLiveState(any(), RETROARCH) } answers {
+            movedOn.add(Thread.currentThread())
+            firstArg<File>().delete()
+        }
+        coEvery { manager.calculateLiveStateHash(any()) } answers {
+            placedOn.add(Thread.currentThread())
+            "hash"
+        }
+        live("Tetris.state1", "old")
+        cached(slot = 1, "Tetris.state1", "mine")
+
+        restore()
+
+        assertTrue(movedOn.isNotEmpty())
+        assertTrue(placedOn.isNotEmpty())
+        assertFalse(caller in movedOn + placedOn)
+    }
+
+    @Test
+    fun `placing that can't be cancelled still finishes after its caller is`() = runTest {
+        val reached = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        live("Tetris.state1", "old")
+        cached(slot = 1, "Tetris.state1", "mine")
+        coEvery { manager.getStatesForCore(any(), any(), any(), any()) } coAnswers {
+            reached.complete(Unit)
+            release.await()
+            cached.toList()
+        }
+
+        val placing = launch { withContext(NonCancellable) { restore() } }
+        reached.await()
+        placing.cancel()
+        release.complete(Unit)
+        placing.join()
+
+        assertEquals(mapOf("Tetris.state1" to "mine"), contents(live))
     }
 
     private suspend fun restore() = useCase(SaveVersionKeys.mainOf(GAME), null, PACKAGE, CORE)

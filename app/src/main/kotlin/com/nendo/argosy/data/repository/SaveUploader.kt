@@ -27,6 +27,7 @@ import com.nendo.argosy.data.sync.platform.UnitSaveHandler
 import com.nendo.argosy.data.titledb.TitleDbRepository
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SaveDebugLogger
+import com.nendo.argosy.util.runCatchingCancellable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -545,7 +546,9 @@ class SaveUploader @Inject constructor(
             }
 
             if (response.code() == 409) {
-                val conflictSaves = try { serverSavesFor(version, rommId, ownerApi) } catch (_: Exception) { emptyList() }
+                val conflictSaves = runCatchingCancellable { serverSavesFor(version, rommId, ownerApi) }
+                    .onFailure { Logger.warn(TAG, "[SaveSync] UPLOAD_CACHE gameId=$gameId | Could not read the server save it conflicts with", it) }
+                    .getOrDefault(emptyList())
                 val conflictSlotSave = conflictSaves
                     .filter { it.slot != null && SaveSyncApiClient.equalsNormalized(it.slot, channelName) }
                     .maxByOrNull { SaveSyncApiClient.parseTimestamp(it.updatedAt) }

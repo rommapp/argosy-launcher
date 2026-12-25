@@ -17,6 +17,7 @@ import com.nendo.argosy.util.Logger
 import javax.inject.Inject
 
 private const val TAG = "DeleteSaveChannel"
+private const val CACHE_ID_BATCH_SIZE = 100
 
 /**
  * Removes a save slot wherever it exists: saves and states, on this device and on the server,
@@ -95,14 +96,11 @@ class DeleteSaveChannelUseCase @Inject constructor(
         ownerUserId: Long?,
         deletedCacheIds: Set<Long>
     ) {
-        pendingSyncQueueDao.getByVersion(version.gameId, version.romFileId)
-            .filter { row -> row.syncType == SyncType.SAVE_FILE }
-            .filter { row ->
-                val pinsDeletedCache = row.cacheId?.let { it in deletedCacheIds } == true
-                val namesChannel = row.ownerUserId == ownerUserId &&
-                    payloadCodec.decodeSaveFile(row.payloadJson)?.channelName == channelName
-                pinsDeletedCache || namesChannel
-            }
+        val pinned = deletedCacheIds.chunked(CACHE_ID_BATCH_SIZE)
+            .flatMap { pendingSyncQueueDao.getPinnedTo(SyncType.SAVE_FILE, it) }
+        val ofChannel = pendingSyncQueueDao.getByGameIdForOwner(version.gameId, version.romFileId, ownerUserId)
+            .filter { it.syncType == SyncType.SAVE_FILE && payloadCodec.decodeSaveFile(it.payloadJson)?.channelName == channelName }
+        (pinned + ofChannel).distinctBy { it.id }
             .forEach { row ->
                 Logger.debug(TAG, "Dropping queued upload id=${row.id} for deleted channel gameId=${version.gameId} channel=$channelName")
                 pendingSyncQueueDao.deleteById(row.id)

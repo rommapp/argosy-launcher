@@ -753,6 +753,32 @@ class SaveUploaderTest {
         }
     }
 
+    private suspend fun uploadConflictingCache(): SaveSyncResult {
+        coEvery { saveSyncDao.getByGameEmulatorAndChannel(any(), any(), any(), any(), any()) } returns null
+        coEvery {
+            romMApi.uploadSaveWithDevice(any(), any(), any(), any(), any(), any(), any(), any<MultipartBody.Part>(), any())
+        } returns Response.error(409, okhttp3.ResponseBody.create(null, ""))
+        return uploader.uploadCacheEntry(
+            com.nendo.argosy.data.sync.SaveVersionKeys.mainOf(gameId), rommId, emulatorId, "manual", preparedFile, "local"
+        )
+    }
+
+    @Test
+    fun `a conflict whose server save can't be read is still a conflict`() = runTest {
+        coEvery { apiClient.checkSavesForGame(any(), any()) } throws java.io.IOException("timeout")
+
+        val result = uploadConflictingCache()
+
+        assertEquals(null, (result as SaveSyncResult.Conflict).serverSaveId)
+    }
+
+    @Test(expected = kotlinx.coroutines.CancellationException::class)
+    fun `an upload cancelled while reading the conflicting save stops`() = runTest {
+        coEvery { apiClient.checkSavesForGame(any(), any()) } throws kotlinx.coroutines.CancellationException("stopped")
+
+        uploadConflictingCache()
+    }
+
     private fun serverSaveOf(id: Long, contentHash: String): RomMSave = RomMSave(
         id = id,
         romId = rommId,

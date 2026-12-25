@@ -87,6 +87,7 @@ class GameSessionService : Service() {
     @Inject lateinit var saveScreenshotCapture: com.nendo.argosy.hardware.SaveScreenshotCapture
     @Inject lateinit var saveVersionKeys: SaveVersionKeys
     @Inject lateinit var playSessionTracker: dagger.Lazy<PlaySessionTracker>
+    @Inject lateinit var sessionSaveFinalizer: dagger.Lazy<SessionSaveFinalizer>
     @Inject lateinit var activityReporter:
         com.nendo.argosy.data.social.uploader.RomMActivityReporter
     @Inject lateinit var permissionHelper: PermissionHelper
@@ -547,30 +548,19 @@ class GameSessionService : Service() {
             midGameCacheMutex.withLock {
                 try {
                     val previousCacheId = lastMidGameCacheId
-                    val cache = suspend {
-                        saveCacheManager.cacheCurrentSave(
-                            version = version,
-                            emulatorId = emulatorId,
-                            savePath = savePath,
-                            channelName = channelName,
-                            isLocked = false,
-                            isHardcore = isHardcore,
-                            skipDuplicateCheck = false,
-                            needsRemoteSync = true,
-                            claimNewSaves = true
-                        )
-                    }
+                    val save = SessionSave(version, emulatorId, savePath, channelName, isHardcore)
 
-                    val first = cache()
+                    val first = sessionSaveFinalizer.get().cacheOwn(save)
                     val result = if (
-                        !first.success && isBuiltin && variantFileId == null &&
+                        first?.success == false && isBuiltin && variantFileId == null &&
                         pspSavePrefixLearner.adopt(gameId, writtenFolders) != null
-                    ) cache() else first
+                    ) sessionSaveFinalizer.get().cacheOwn(save) else first
 
                     if (result is SaveCacheManager.CacheResult.Created && previousCacheId > 0) {
                         saveCacheManager.deleteCachedSave(previousCacheId)
                     }
                     when (result) {
+                        null -> Unit
                         is SaveCacheManager.CacheResult.Created -> {
                             lastMidGameCacheId = result.cacheId
                             Logger.info(TAG, "Live cache created for gameId=$gameId (cacheId=${result.cacheId}), pointing active save at it")

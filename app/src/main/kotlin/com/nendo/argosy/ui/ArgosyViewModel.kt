@@ -104,6 +104,7 @@ data class ArgosyUiState(
 internal const val DRAWER_ACCOUNT_ROW_INDEX = 0
 internal const val DRAWER_NAV_ITEM_OFFSET = 1
 internal const val ACCOUNTS_SECTION_NAME = "ACCOUNTS"
+internal const val NETPLAY_INVITE_JOIN_INDEX = 1
 
 internal fun drawerRouteAt(items: List<DrawerItem>, focusIndex: Int): String? =
     if (focusIndex == DRAWER_ACCOUNT_ROW_INDEX) {
@@ -627,7 +628,7 @@ class ArgosyViewModel @Inject constructor(
     private val _netplayInvitePrompt = MutableStateFlow<NetplayInvitePayload?>(null)
     val netplayInvitePrompt: StateFlow<NetplayInvitePayload?> = _netplayInvitePrompt.asStateFlow()
 
-    private val _netplayInviteFocusIndex = MutableStateFlow(0)
+    private val _netplayInviteFocusIndex = MutableStateFlow(NETPLAY_INVITE_JOIN_INDEX)
     val netplayInviteFocusIndex: StateFlow<Int> = _netplayInviteFocusIndex.asStateFlow()
 
     private val _coreCrashLaunch =
@@ -654,20 +655,20 @@ class ArgosyViewModel @Inject constructor(
     private fun observeNetplayInvites() {
         viewModelScope.launch {
             socialRepository.netplayInvites.collect { payload ->
-                _netplayInvitePrompt.value = payload
-                _netplayInviteFocusIndex.value = 0
+                val host = socialRepository.friends.value.firstOrNull { it.id == payload.hostUserId }
+                _netplayInvitePrompt.value = payload.copy(hostUsername = host?.displayName ?: payload.hostUsername)
+                _netplayInviteFocusIndex.value = NETPLAY_INVITE_JOIN_INDEX
             }
         }
     }
 
     fun moveNetplayInviteFocus(direction: Int) {
-        val newIndex = (_netplayInviteFocusIndex.value + direction).coerceIn(0, 1)
+        val newIndex = (_netplayInviteFocusIndex.value + direction).coerceIn(0, NETPLAY_INVITE_JOIN_INDEX)
         _netplayInviteFocusIndex.value = newIndex
     }
 
     fun dismissNetplayInvite() {
         _netplayInvitePrompt.value = null
-        _netplayInviteFocusIndex.value = 0
     }
 
     fun joinFriendSession(friend: Friend) {
@@ -678,7 +679,6 @@ class ArgosyViewModel @Inject constructor(
     fun acceptNetplayInvite() {
         val invite = _netplayInvitePrompt.value ?: return
         _netplayInvitePrompt.value = null
-        _netplayInviteFocusIndex.value = 0
         viewModelScope.launch {
             val session = NetplaySession(
                 sessionId = invite.sessionId,

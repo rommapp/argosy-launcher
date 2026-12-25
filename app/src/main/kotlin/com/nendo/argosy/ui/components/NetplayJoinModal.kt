@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,6 +36,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.data.netplay.CoreSubState
 import com.nendo.argosy.data.netplay.JoinCandidate
 import com.nendo.argosy.data.netplay.JoinVariant
+import com.nendo.argosy.data.netplay.NetplayJoinFailure
 import com.nendo.argosy.data.netplay.NetplayJoinState
 import com.nendo.argosy.data.netplay.VerifySubState
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
@@ -51,7 +53,7 @@ fun NetplayJoinModal(
         state is NetplayJoinState.LaunchReady
     ) return
 
-    val hostUsername = state.hostUsername()
+    val hostName = state.hostName()
     val gameTitle = state.gameTitle() ?: stringResource(R.string.ui_netplay_join_unknown_game)
 
     Modal(
@@ -61,8 +63,12 @@ fun NetplayJoinModal(
         titleContent = {
             Text(
                 text = stringResource(
-                    R.string.ui_netplay_join_heading,
-                    hostUsername ?: stringResource(R.string.ui_netplay_join_unknown_host)
+                    if (state is NetplayJoinState.Failed) {
+                        R.string.ui_netplay_join_failed_heading
+                    } else {
+                        R.string.ui_netplay_join_heading
+                    },
+                    hostName ?: stringResource(R.string.ui_netplay_join_unknown_host)
                 ),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
@@ -79,17 +85,30 @@ fun NetplayJoinModal(
     }
 }
 
-private fun NetplayJoinState.hostUsername(): String? = when (this) {
-    is NetplayJoinState.MatchingCore -> friend.username
-    is NetplayJoinState.VerifyingGame -> friend.username
-    is NetplayJoinState.JoiningSession -> friend.username
+private fun NetplayJoinState.hostName(): String? = when (this) {
+    is NetplayJoinState.MatchingCore -> friend.displayName
+    is NetplayJoinState.VerifyingGame -> friend.displayName
+    is NetplayJoinState.JoiningSession -> friend.displayName
+    is NetplayJoinState.Failed -> friend.displayName
     else -> null
 }
+
+private val NetplayJoinFailure.textRes: Int
+    @StringRes get() = when (this) {
+        NetplayJoinFailure.CORE_DOWNLOAD -> R.string.ui_netplay_join_error_core_download
+        NetplayJoinFailure.CORE_UNSUPPORTED -> R.string.ui_netplay_join_error_core_unsupported
+        NetplayJoinFailure.CORE_VERSION -> R.string.ui_netplay_join_error_core_version
+        NetplayJoinFailure.GAME_NOT_FOUND -> R.string.ui_netplay_join_error_game_not_found
+        NetplayJoinFailure.GAME_NOT_DOWNLOADABLE -> R.string.ui_netplay_join_error_not_downloadable
+        NetplayJoinFailure.GAME_DOWNLOAD -> R.string.ui_netplay_join_error_game_download
+        NetplayJoinFailure.LAUNCH -> R.string.ui_netplay_join_error_launch
+    }
 
 private fun NetplayJoinState.gameTitle(): String? = when (this) {
     is NetplayJoinState.MatchingCore -> session.gameTitle
     is NetplayJoinState.VerifyingGame -> session.gameTitle
     is NetplayJoinState.JoiningSession -> session.gameTitle
+    is NetplayJoinState.Failed -> session.gameTitle
     else -> null
 }
 
@@ -101,7 +120,7 @@ private fun CurrentStateContent(state: NetplayJoinState) {
         is NetplayJoinState.JoiningSession ->
             StatusLine(stringResource(R.string.ui_netplay_join_status_joining))
         is NetplayJoinState.Failed -> Text(
-            text = state.message,
+            text = stringResource(state.failure.textRes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error
         )

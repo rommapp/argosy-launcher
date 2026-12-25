@@ -166,6 +166,26 @@
     <string name="ingame_netplay_progress_loading_state">正在加载游戏状态...</string>
     <string name="ingame_netplay_progress_ready">已就绪！</string>
     <string name="ingame_netplay_progress_failed">无法连接</string>
+    <string name="ingame_netplay_progress_ready_ping">已就绪！%1$d 毫秒（%2$s）</string>
+    <string name="ingame_netplay_error_version">请更新 Argosy 后再加入此会话。</string>
+    <string name="ingame_netplay_error_rate_limited">你开启的会话过多，请几分钟后再试。</string>
+    <string name="ingame_netplay_error_offline">无法连接到 Argosy，请检查网络。</string>
+    <string name="ingame_netplay_error_timeout">连接超时，请重试。</string>
+    <string name="ingame_netplay_error_no_path">无法与好友直接连接。</string>
+    <string name="ingame_netplay_error_quality">连接质量太差，无法联机。</string>
+    <string name="ingame_netplay_error_not_found">该会话已不可用。</string>
+    <string name="ingame_netplay_error_not_friend">只能加入好友的会话。</string>
+    <string name="ingame_netplay_error_full">该会话已满。</string>
+    <string name="ingame_netplay_error_already_open">你已经开启了一个会话。</string>
+    <string name="ingame_netplay_error_disabled">服务器已关闭联机功能。</string>
+    <string name="ingame_netplay_error_core">此核心不支持联机。</string>
+    <string name="ingame_netplay_error_self">不能加入自己的会话。</string>
+    <string name="ingame_netplay_error_start">无法启动联机。</string>
+    <string name="ingame_netplay_error_server">服务器出现问题，请稍后重试。</string>
+    <string name="ingame_netplay_error_declined">主机拒绝了你的请求。</string>
+    <string name="ingame_netplay_error_not_invited">需要邀请才能加入此会话。</string>
+    <string name="ingame_netplay_error_lost">你与会话的连接已断开。</string>
+    <string name="ingame_netplay_error_unknown">出了点问题，请重试。</string>
     <string name="ingame_netplay_progress_title">联机</string>
     <string name="ingame_netplay_progress_dismiss">确定</string>
 

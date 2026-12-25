@@ -166,6 +166,26 @@
     <string name="ingame_netplay_progress_loading_state">正在載入遊戲狀態...</string>
     <string name="ingame_netplay_progress_ready">準備完成！</string>
     <string name="ingame_netplay_progress_failed">無法連線</string>
+    <string name="ingame_netplay_progress_ready_ping">準備完成！%1$d 毫秒（%2$s）</string>
+    <string name="ingame_netplay_error_version">請更新 Argosy 後再加入此工作階段。</string>
+    <string name="ingame_netplay_error_rate_limited">您開啟的工作階段過多，請幾分鐘後再試。</string>
+    <string name="ingame_netplay_error_offline">無法連線到 Argosy，請檢查網路。</string>
+    <string name="ingame_netplay_error_timeout">連線逾時，請再試一次。</string>
+    <string name="ingame_netplay_error_no_path">無法與好友直接連線。</string>
+    <string name="ingame_netplay_error_quality">連線品質太差，無法連線對戰。</string>
+    <string name="ingame_netplay_error_not_found">該工作階段已無法使用。</string>
+    <string name="ingame_netplay_error_not_friend">只能加入好友的工作階段。</string>
+    <string name="ingame_netplay_error_full">該工作階段已滿。</string>
+    <string name="ingame_netplay_error_already_open">您已經開啟了一個工作階段。</string>
+    <string name="ingame_netplay_error_disabled">伺服器已關閉連線對戰功能。</string>
+    <string name="ingame_netplay_error_core">此核心不支援連線對戰。</string>
+    <string name="ingame_netplay_error_self">無法加入自己的工作階段。</string>
+    <string name="ingame_netplay_error_start">無法啟動連線對戰。</string>
+    <string name="ingame_netplay_error_server">伺服器發生問題，請稍後再試。</string>
+    <string name="ingame_netplay_error_declined">主機拒絕了您的請求。</string>
+    <string name="ingame_netplay_error_not_invited">需要邀請才能加入此工作階段。</string>
+    <string name="ingame_netplay_error_lost">您與工作階段的連線已中斷。</string>
+    <string name="ingame_netplay_error_unknown">發生問題，請再試一次。</string>
     <string name="ingame_netplay_progress_title">連線對戰</string>
     <string name="ingame_netplay_progress_dismiss">確定</string>
 

@@ -169,6 +169,26 @@
     <string name="ingame_netplay_progress_loading_state">गेम स्टेट लोड हो रहा है...</string>
     <string name="ingame_netplay_progress_ready">तैयार!</string>
     <string name="ingame_netplay_progress_failed">कनेक्ट नहीं हो सका</string>
+    <string name="ingame_netplay_progress_ready_ping">तैयार! %1$d ms (%2$s)</string>
+    <string name="ingame_netplay_error_version">इस सेशन में शामिल होने के लिए Argosy अपडेट करें।</string>
+    <string name="ingame_netplay_error_rate_limited">आपने बहुत सारे सेशन शुरू किए हैं। कुछ मिनट बाद फिर कोशिश करें।</string>
+    <string name="ingame_netplay_error_offline">Argosy तक नहीं पहुँच सके। अपना कनेक्शन जाँचें।</string>
+    <string name="ingame_netplay_error_timeout">कनेक्शन का समय समाप्त हो गया। फिर कोशिश करें।</string>
+    <string name="ingame_netplay_error_no_path">आपके दोस्त से सीधे कनेक्ट नहीं हो सकते।</string>
+    <string name="ingame_netplay_error_quality">नेटप्ले के लिए कनेक्शन बहुत खराब है।</string>
+    <string name="ingame_netplay_error_not_found">वह सेशन अब उपलब्ध नहीं है।</string>
+    <string name="ingame_netplay_error_not_friend">आप केवल दोस्तों के सेशन में शामिल हो सकते हैं।</string>
+    <string name="ingame_netplay_error_full">वह सेशन भर चुका है।</string>
+    <string name="ingame_netplay_error_already_open">आपका एक सेशन पहले से खुला है।</string>
+    <string name="ingame_netplay_error_disabled">सर्वर पर नेटप्ले बंद है।</string>
+    <string name="ingame_netplay_error_core">यह कोर नेटप्ले का समर्थन नहीं करता।</string>
+    <string name="ingame_netplay_error_self">आप अपने ही सेशन में शामिल नहीं हो सकते।</string>
+    <string name="ingame_netplay_error_start">नेटप्ले शुरू नहीं हो सका।</string>
+    <string name="ingame_netplay_error_server">सर्वर में समस्या आई। थोड़ी देर बाद फिर कोशिश करें।</string>
+    <string name="ingame_netplay_error_declined">होस्ट ने आपका अनुरोध अस्वीकार कर दिया।</string>
+    <string name="ingame_netplay_error_not_invited">इस सेशन में शामिल होने के लिए आमंत्रण चाहिए।</string>
+    <string name="ingame_netplay_error_lost">सेशन से आपका कनेक्शन टूट गया।</string>
+    <string name="ingame_netplay_error_unknown">कुछ गड़बड़ हो गई। फिर कोशिश करें।</string>
     <string name="ingame_netplay_progress_title">नेटप्ले</string>
     <string name="ingame_netplay_progress_dismiss">ठीक है</string>
 

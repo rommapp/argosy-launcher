@@ -2065,7 +2065,7 @@ open class LibretroActivity : ComponentActivity() {
                 }
                 if (netplay.joinRequestVisible) {
                     activeMenuHandler = NetplayJoinRequestDialog(
-                        username = netplay.joinRequestUsername,
+                        username = netplay.joinRequestName,
                         focusedIndex = netplay.joinRequestFocus,
                         onFocusChange = { netplay.joinRequestFocus = it },
                         onAccept = netplay::handleJoinRequestAccept,

@@ -30,8 +30,23 @@ sealed class NetplayJoinState {
         val gameId: Long
     ) : NetplayJoinState()
 
-    data class Failed(val message: String) : NetplayJoinState()
+    data class Failed(
+        val session: NetplaySession,
+        val friend: Friend,
+        val failure: NetplayJoinFailure
+    ) : NetplayJoinState()
+
     data object Cancelled : NetplayJoinState()
+}
+
+enum class NetplayJoinFailure {
+    CORE_DOWNLOAD,
+    CORE_UNSUPPORTED,
+    CORE_VERSION,
+    GAME_NOT_FOUND,
+    GAME_NOT_DOWNLOADABLE,
+    GAME_DOWNLOAD,
+    LAUNCH
 }
 
 sealed class CoreSubState {

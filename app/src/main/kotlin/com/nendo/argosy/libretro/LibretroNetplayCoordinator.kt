@@ -110,7 +110,7 @@ class LibretroNetplayCoordinator(
     var joinRequestVisible by mutableStateOf(false)
         private set
     var joinRequestFocus by mutableStateOf(0)
-    var joinRequestUsername by mutableStateOf("")
+    var joinRequestName by mutableStateOf("")
         private set
     private var joinRequestUserId by mutableStateOf("")
     var peerDisplayName by mutableStateOf("Friend")
@@ -235,7 +235,9 @@ class LibretroNetplayCoordinator(
                         }
                         if (progressState?.stage != NetplayProgressStage.Failed) {
                             val label = NetplayQualityInfo.labelForRttMs(initRtt)
-                            val readyMsg = if (initRtt != null) "Ready -- ${initRtt}ms [${activity.getString(label.labelRes)}]" else null
+                            val readyMsg = initRtt?.let {
+                                activity.getString(R.string.ingame_netplay_progress_ready_ping, it, activity.getString(label.labelRes))
+                            }
                             progressState = NetplayProgressState(NetplayProgressStage.Ready, readyMsg)
                             lastAnnouncedTier = if (initRtt != null) label else null
                             tierChangeTimestamp = System.currentTimeMillis()
@@ -313,7 +315,7 @@ class LibretroNetplayCoordinator(
                             disconnectPromptVisible = false
                             progressState = NetplayProgressState(
                                 NetplayProgressStage.Failed,
-                                "Disconnected from the session"
+                                activity.getString(R.string.ingame_netplay_error_lost)
                             )
                             launch {
                                 delay(1500)
@@ -337,7 +339,7 @@ class LibretroNetplayCoordinator(
                         inSession = false
                         progressState = NetplayProgressState(
                             NetplayProgressStage.Failed,
-                            netplayErrorMessage(state.reason)
+                            activity.getString(netplayErrorText(state.reason))
                         )
                         if (isGuestJoinedSession) {
                             launch {
@@ -715,7 +717,8 @@ class LibretroNetplayCoordinator(
             manager.sessionState.value is NetplaySessionState.Waiting
         ) {
             joinRequestUserId = head.fromUserId
-            joinRequestUsername = head.fromUsername
+            joinRequestName = socialRepository.friends.value
+                .firstOrNull { it.id == head.fromUserId }?.displayName ?: head.fromUsername
             joinRequestFocus = 0
             joinRequestVisible = true
         } else {
@@ -778,29 +781,6 @@ class LibretroNetplayCoordinator(
         sessionManager = null
         scratchDir?.takeIf { it.exists() }?.deleteRecursively()
         scratchDir = null
-    }
-
-    private fun netplayErrorMessage(reason: String): String = when (reason) {
-        "protocol_version_mismatch" -> "Update Argosy to join this netplay session."
-        "rate_limited" -> "You've started too many netplay sessions recently. Please wait a few minutes."
-        "send_failed" -> "Couldn't reach Argosy. Check your connection."
-        "ready_timeout", "handshake_timeout" -> "Connection timed out. Try again."
-        "candidate_pair_failed" -> "Couldn't establish a direct connection with your friend."
-        "quality_rejected" -> "Connection quality too poor for netplay."
-        "no_candidates" -> "No network paths available for netplay."
-        "not_found" -> "That session is no longer available."
-        "not_friend" -> "You can only join sessions from friends."
-        "session_full" -> "That session is full."
-        "already_open" -> "You already have an active netplay session."
-        "already_filled", "already_joined" -> "Someone else already joined that session."
-        "disabled" -> "Netplay is currently disabled on the server."
-        "core_unsupported" -> "This core doesn't support netplay."
-        "self_join" -> "You can't join your own session."
-        "host_install_failed", "guest_install_failed" -> "Couldn't start the netplay session."
-        "socket_bind_failed" -> "Couldn't open a network socket for netplay."
-        "invalid_payload", "invalid_state" -> "Netplay request was rejected by the server."
-        "db_error", "internal_error" -> "A server error occurred. Try again shortly."
-        else -> "Couldn't connect: $reason"
     }
 
     companion object {

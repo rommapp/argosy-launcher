@@ -540,6 +540,14 @@
     <string name="ui_netplay_join_candidate_installed">Installée</string>
     <string name="ui_netplay_join_candidate_not_installed">Non installée</string>
     <string name="ui_netplay_join_variants_prompt">Le hash de la ROM ne correspond pas. Choisissez une variante.</string>
+    <string name="ui_netplay_join_failed_heading">Impossible de rejoindre %1$s</string>
+    <string name="ui_netplay_join_error_core_download">Le cœur n\'a pas pu être téléchargé.</string>
+    <string name="ui_netplay_join_error_core_unsupported">Ce cœur ne prend pas en charge le netplay.</string>
+    <string name="ui_netplay_join_error_core_version">Votre ami et vous avez des versions différentes du cœur.</string>
+    <string name="ui_netplay_join_error_game_not_found">Vous n\'avez pas de copie correspondante de ce jeu.</string>
+    <string name="ui_netplay_join_error_not_downloadable">Ce jeu ne peut pas être téléchargé.</string>
+    <string name="ui_netplay_join_error_game_download">Le jeu n\'a pas pu être téléchargé.</string>
+    <string name="ui_netplay_join_error_launch">Le jeu n\'a pas pu démarrer.</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

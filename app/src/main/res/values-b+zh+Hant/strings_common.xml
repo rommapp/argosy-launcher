@@ -499,6 +499,14 @@
     <string name="ui_netplay_join_candidate_installed">已安裝</string>
     <string name="ui_netplay_join_candidate_not_installed">未安裝</string>
     <string name="ui_netplay_join_variants_prompt">ROM雜湊值不符，請選擇其他版本。</string>
+    <string name="ui_netplay_join_failed_heading">無法加入 %1$s</string>
+    <string name="ui_netplay_join_error_core_download">無法下載核心。</string>
+    <string name="ui_netplay_join_error_core_unsupported">此核心不支援連線對戰。</string>
+    <string name="ui_netplay_join_error_core_version">您和好友的核心版本不同。</string>
+    <string name="ui_netplay_join_error_game_not_found">您沒有相符的遊戲檔案。</string>
+    <string name="ui_netplay_join_error_not_downloadable">此遊戲無法下載。</string>
+    <string name="ui_netplay_join_error_game_download">無法下載遊戲。</string>
+    <string name="ui_netplay_join_error_launch">無法啟動遊戲。</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

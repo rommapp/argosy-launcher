@@ -172,6 +172,26 @@
     <string name="ingame_netplay_progress_loading_state">Chargement de l\'état du jeu...</string>
     <string name="ingame_netplay_progress_ready">Prêt !</string>
     <string name="ingame_netplay_progress_failed">Connexion impossible</string>
+    <string name="ingame_netplay_progress_ready_ping">Prêt ! %1$d ms (%2$s)</string>
+    <string name="ingame_netplay_error_version">Mettez Argosy à jour pour rejoindre cette session.</string>
+    <string name="ingame_netplay_error_rate_limited">Vous avez lancé beaucoup de sessions. Réessayez dans quelques minutes.</string>
+    <string name="ingame_netplay_error_offline">Impossible de joindre Argosy. Vérifiez votre connexion.</string>
+    <string name="ingame_netplay_error_timeout">Le délai de connexion est dépassé. Réessayez.</string>
+    <string name="ingame_netplay_error_no_path">Connexion directe à votre ami impossible.</string>
+    <string name="ingame_netplay_error_quality">La connexion est trop mauvaise pour le netplay.</string>
+    <string name="ingame_netplay_error_not_found">Cette session n\'est plus disponible.</string>
+    <string name="ingame_netplay_error_not_friend">Vous ne pouvez rejoindre que les sessions de vos amis.</string>
+    <string name="ingame_netplay_error_full">Cette session est complète.</string>
+    <string name="ingame_netplay_error_already_open">Vous avez déjà une session ouverte.</string>
+    <string name="ingame_netplay_error_disabled">Le netplay est désactivé sur le serveur.</string>
+    <string name="ingame_netplay_error_core">Ce cœur ne prend pas en charge le netplay.</string>
+    <string name="ingame_netplay_error_self">Vous ne pouvez pas rejoindre votre propre session.</string>
+    <string name="ingame_netplay_error_start">Le netplay n\'a pas pu démarrer.</string>
+    <string name="ingame_netplay_error_server">Le serveur a rencontré un problème. Réessayez bientôt.</string>
+    <string name="ingame_netplay_error_declined">L\'hôte a refusé votre demande.</string>
+    <string name="ingame_netplay_error_not_invited">Il vous faut une invitation pour rejoindre cette session.</string>
+    <string name="ingame_netplay_error_lost">Vous avez perdu la connexion à la session.</string>
+    <string name="ingame_netplay_error_unknown">Un problème est survenu. Réessayez.</string>
     <string name="ingame_netplay_progress_title">Netplay</string>
     <string name="ingame_netplay_progress_dismiss">OK</string>
 

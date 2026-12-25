@@ -172,6 +172,26 @@
     <string name="ingame_netplay_progress_loading_state">Cargando el estado del juego...</string>
     <string name="ingame_netplay_progress_ready">¡Listo!</string>
     <string name="ingame_netplay_progress_failed">No se pudo conectar</string>
+    <string name="ingame_netplay_progress_ready_ping">¡Listo! %1$d ms (%2$s)</string>
+    <string name="ingame_netplay_error_version">Actualiza Argosy para unirte a esta sesión.</string>
+    <string name="ingame_netplay_error_rate_limited">Has iniciado muchas sesiones. Inténtalo de nuevo en unos minutos.</string>
+    <string name="ingame_netplay_error_offline">No se puede contactar con Argosy. Comprueba tu conexión.</string>
+    <string name="ingame_netplay_error_timeout">Se agotó el tiempo de conexión. Inténtalo de nuevo.</string>
+    <string name="ingame_netplay_error_no_path">No se puede conectar directamente con tu amigo.</string>
+    <string name="ingame_netplay_error_quality">La conexión es demasiado mala para el netplay.</string>
+    <string name="ingame_netplay_error_not_found">Esa sesión ya no está disponible.</string>
+    <string name="ingame_netplay_error_not_friend">Solo puedes unirte a sesiones de amigos.</string>
+    <string name="ingame_netplay_error_full">Esa sesión está llena.</string>
+    <string name="ingame_netplay_error_already_open">Ya tienes una sesión abierta.</string>
+    <string name="ingame_netplay_error_disabled">El netplay está desactivado en el servidor.</string>
+    <string name="ingame_netplay_error_core">Este núcleo no es compatible con el netplay.</string>
+    <string name="ingame_netplay_error_self">No puedes unirte a tu propia sesión.</string>
+    <string name="ingame_netplay_error_start">No se pudo iniciar el netplay.</string>
+    <string name="ingame_netplay_error_server">Hubo un problema en el servidor. Inténtalo de nuevo pronto.</string>
+    <string name="ingame_netplay_error_declined">El anfitrión rechazó tu solicitud.</string>
+    <string name="ingame_netplay_error_not_invited">Necesitas una invitación para unirte a esta sesión.</string>
+    <string name="ingame_netplay_error_lost">Perdiste la conexión con la sesión.</string>
+    <string name="ingame_netplay_error_unknown">Algo salió mal. Inténtalo de nuevo.</string>
     <string name="ingame_netplay_progress_title">Netplay</string>
     <string name="ingame_netplay_progress_dismiss">Aceptar</string>
 

@@ -1072,6 +1072,17 @@
     <!-- Prompt over the list of a game's other releases, when this device's copy does not match
          the host's. -->
     <string name="ui_netplay_join_variants_prompt">ROM hash didn\'t match. Pick a variant.</string>
+    <!-- Heading of the same modal once joining failed. %1$s is the host's name. -->
+    <string name="ui_netplay_join_failed_heading">Couldn\'t join %1$s</string>
+    <!-- Why joining failed. One sentence each, shown under the game's title. "Core" is the
+         emulator engine that runs the game. -->
+    <string name="ui_netplay_join_error_core_download">The core couldn\'t be downloaded.</string>
+    <string name="ui_netplay_join_error_core_unsupported">This core doesn\'t support netplay.</string>
+    <string name="ui_netplay_join_error_core_version">You and your friend have different core versions.</string>
+    <string name="ui_netplay_join_error_game_not_found">You don\'t have a matching copy of this game.</string>
+    <string name="ui_netplay_join_error_not_downloadable">This game can\'t be downloaded.</string>
+    <string name="ui_netplay_join_error_game_download">The game couldn\'t be downloaded.</string>
+    <string name="ui_netplay_join_error_launch">The game couldn\'t start.</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

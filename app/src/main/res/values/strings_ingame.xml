@@ -358,6 +358,30 @@
     <string name="ingame_netplay_progress_ready">Ready!</string>
     <!-- Shown when joining failed and no reason came back. -->
     <string name="ingame_netplay_progress_failed">Couldn\'t connect</string>
+    <!-- Last step shown while joining, with the ping. %1$d is milliseconds, %2$s is the quality
+         word, such as "Good". -->
+    <string name="ingame_netplay_progress_ready_ping">Ready! %1$d ms (%2$s)</string>
+    <!-- Why joining or opening a netplay session failed. One sentence each, shown under the
+         Netplay heading. "Session" is the shared game a friend opened. -->
+    <string name="ingame_netplay_error_version">Update Argosy to join this session.</string>
+    <string name="ingame_netplay_error_rate_limited">You\'ve started a lot of sessions. Try again in a few minutes.</string>
+    <string name="ingame_netplay_error_offline">Can\'t reach Argosy. Check your connection.</string>
+    <string name="ingame_netplay_error_timeout">The connection timed out. Try again.</string>
+    <string name="ingame_netplay_error_no_path">Can\'t connect directly to your friend.</string>
+    <string name="ingame_netplay_error_quality">The connection is too poor for netplay.</string>
+    <string name="ingame_netplay_error_not_found">That session is no longer available.</string>
+    <string name="ingame_netplay_error_not_friend">You can only join sessions from friends.</string>
+    <string name="ingame_netplay_error_full">That session is full.</string>
+    <string name="ingame_netplay_error_already_open">You already have a session open.</string>
+    <string name="ingame_netplay_error_disabled">Netplay is turned off on the server.</string>
+    <string name="ingame_netplay_error_core">This core doesn\'t support netplay.</string>
+    <string name="ingame_netplay_error_self">You can\'t join your own session.</string>
+    <string name="ingame_netplay_error_start">Netplay couldn\'t start.</string>
+    <string name="ingame_netplay_error_server">The server had a problem. Try again soon.</string>
+    <string name="ingame_netplay_error_declined">The host declined your request.</string>
+    <string name="ingame_netplay_error_not_invited">You need an invite to join this session.</string>
+    <string name="ingame_netplay_error_lost">You lost connection to the session.</string>
+    <string name="ingame_netplay_error_unknown">Something went wrong. Try again.</string>
     <!-- Heading over those steps. Names the feature that lets two devices play one game
          together. -->
     <string name="ingame_netplay_progress_title">Netplay</string>

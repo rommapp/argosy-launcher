@@ -175,6 +175,26 @@
     <string name="ingame_netplay_progress_loading_state">Загрузка состояния игры...</string>
     <string name="ingame_netplay_progress_ready">Готово!</string>
     <string name="ingame_netplay_progress_failed">Не удалось подключиться</string>
+    <string name="ingame_netplay_progress_ready_ping">Готово! %1$d мс (%2$s)</string>
+    <string name="ingame_netplay_error_version">Обновите Argosy, чтобы присоединиться к этой сессии.</string>
+    <string name="ingame_netplay_error_rate_limited">Вы запустили много сессий. Повторите попытку через несколько минут.</string>
+    <string name="ingame_netplay_error_offline">Не удаётся связаться с Argosy. Проверьте подключение.</string>
+    <string name="ingame_netplay_error_timeout">Время ожидания истекло. Повторите попытку.</string>
+    <string name="ingame_netplay_error_no_path">Не удаётся напрямую подключиться к другу.</string>
+    <string name="ingame_netplay_error_quality">Соединение слишком плохое для сетевой игры.</string>
+    <string name="ingame_netplay_error_not_found">Эта сессия больше недоступна.</string>
+    <string name="ingame_netplay_error_not_friend">Присоединиться можно только к сессиям друзей.</string>
+    <string name="ingame_netplay_error_full">В этой сессии нет свободных мест.</string>
+    <string name="ingame_netplay_error_already_open">У вас уже открыта сессия.</string>
+    <string name="ingame_netplay_error_disabled">Сетевая игра отключена на сервере.</string>
+    <string name="ingame_netplay_error_core">Это ядро не поддерживает сетевую игру.</string>
+    <string name="ingame_netplay_error_self">Нельзя присоединиться к собственной сессии.</string>
+    <string name="ingame_netplay_error_start">Не удалось запустить сетевую игру.</string>
+    <string name="ingame_netplay_error_server">На сервере возникла проблема. Повторите попытку позже.</string>
+    <string name="ingame_netplay_error_declined">Хост отклонил ваш запрос.</string>
+    <string name="ingame_netplay_error_not_invited">Чтобы присоединиться к этой сессии, нужно приглашение.</string>
+    <string name="ingame_netplay_error_lost">Соединение с сессией потеряно.</string>
+    <string name="ingame_netplay_error_unknown">Что-то пошло не так. Повторите попытку.</string>
     <string name="ingame_netplay_progress_title">Сетевая игра</string>
     <string name="ingame_netplay_progress_dismiss">ОК</string>
 

@@ -123,21 +123,18 @@ class NetplayJoinService @Inject constructor(
             is CoreResolveResult.NeedsDownload -> {
                 _state.value = NetplayJoinState.MatchingCore(session, friend, CoreSubState.Downloading(0f))
                 val dl = coreManager.downloadCoreById(result.coreId)
-                if (dl.isFailure) {
-                    _state.value = NetplayJoinState.Failed("Failed to download core: ${dl.exceptionOrNull()?.message ?: "unknown"}")
-                    return
-                }
                 dl.getOrNull()?.absolutePath ?: run {
-                    _state.value = NetplayJoinState.Failed("Core download returned no path")
+                    Logger.warn(TAG, "Core download failed: ${dl.exceptionOrNull()?.message}")
+                    _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.CORE_DOWNLOAD)
                     return
                 }
             }
             CoreResolveResult.Unsupported -> {
-                _state.value = NetplayJoinState.Failed("Core unsupported")
+                _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.CORE_UNSUPPORTED)
                 return
             }
             CoreResolveResult.VersionMismatch -> {
-                _state.value = NetplayJoinState.Failed("Different core version")
+                _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.CORE_VERSION)
                 return
             }
         }
@@ -146,7 +143,7 @@ class NetplayJoinService @Inject constructor(
         _state.value = NetplayJoinState.VerifyingGame(session, friend, corePath, VerifySubState.Probing)
         val candidates = preflight.findCandidatesStep(session)
         if (candidates.isEmpty()) {
-            _state.value = NetplayJoinState.Failed("No matching ROM could be found")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
             return
         }
 
@@ -202,7 +199,7 @@ class NetplayJoinService @Inject constructor(
         candidate: JoinCandidate
     ) {
         val game = gameDao.getById(candidate.gameId) ?: run {
-            _state.value = NetplayJoinState.Failed("No matching ROM could be found")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
             return
         }
 
@@ -212,7 +209,7 @@ class NetplayJoinService @Inject constructor(
         }
 
         if (candidate.rommId == null) {
-            _state.value = NetplayJoinState.Failed("ROM is not downloadable")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_DOWNLOADABLE)
             return
         }
 
@@ -252,14 +249,14 @@ class NetplayJoinService @Inject constructor(
                     _state.value = current.copy(sub = sub.copy(downloadProgress = 1f))
                     verifyAfterInstall(session, friend, corePath, refreshed ?: game)
                 } else {
-                    _state.value = NetplayJoinState.Failed("Failed to download ROM")
+                    _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_DOWNLOAD)
                 }
                 return
             }
             if (progress != null) {
                 val state = progress.state
                 if (state == DownloadState.FAILED) {
-                    _state.value = NetplayJoinState.Failed("Failed to download ROM")
+                    _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_DOWNLOAD)
                     return
                 }
                 if (state == DownloadState.COMPLETED) {
@@ -286,7 +283,7 @@ class NetplayJoinService @Inject constructor(
             is GameVerifyResult.Matched -> completeVerify(session, friend, corePath, game.id, result.localPath)
             is GameVerifyResult.NoMatch -> offerVariants(session, friend, corePath, game)
             is GameVerifyResult.NeedsDownload -> {
-                _state.value = NetplayJoinState.Failed("Failed to download ROM")
+                _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_DOWNLOAD)
             }
         }
     }
@@ -310,7 +307,7 @@ class NetplayJoinService @Inject constructor(
                 )
             }
         if (variants.isEmpty()) {
-            _state.value = NetplayJoinState.Failed("No matching ROM could be found")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
             return
         }
         _state.value = NetplayJoinState.VerifyingGame(
@@ -334,11 +331,11 @@ class NetplayJoinService @Inject constructor(
         sub: VerifySubState.HashMismatchVariants
     ) {
         val file = gameFileDao.getFilesForGame(gameId).firstOrNull { it.id == variant.fileId } ?: run {
-            _state.value = NetplayJoinState.Failed("No matching ROM could be found")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
             return
         }
         val localPath = file.localPath ?: run {
-            _state.value = NetplayJoinState.Failed("No matching ROM could be found")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
             return
         }
         val existing = file.romHashPrefix
@@ -353,7 +350,7 @@ class NetplayJoinService @Inject constructor(
         }
         val remaining = sub.variants.filter { it.fileId != variant.fileId }
         if (remaining.isEmpty()) {
-            _state.value = NetplayJoinState.Failed("No matching ROM could be found")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
         } else {
             _state.value = NetplayJoinState.VerifyingGame(
                 session = session,
@@ -384,7 +381,7 @@ class NetplayJoinService @Inject constructor(
             return
         }
         if (launch !is LaunchResult.Success) {
-            _state.value = NetplayJoinState.Failed("Couldn't launch game")
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.LAUNCH)
             return
         }
         val intent = Intent(launch.intent).apply {

@@ -169,6 +169,26 @@
     <string name="ingame_netplay_progress_loading_state">Spielstatus wird geladen...</string>
     <string name="ingame_netplay_progress_ready">Bereit!</string>
     <string name="ingame_netplay_progress_failed">Verbindung fehlgeschlagen</string>
+    <string name="ingame_netplay_progress_ready_ping">Bereit! %1$d ms (%2$s)</string>
+    <string name="ingame_netplay_error_version">Aktualisieren Sie Argosy, um dieser Sitzung beizutreten.</string>
+    <string name="ingame_netplay_error_rate_limited">Sie haben viele Sitzungen gestartet. Versuchen Sie es in ein paar Minuten erneut.</string>
+    <string name="ingame_netplay_error_offline">Argosy ist nicht erreichbar. Prüfen Sie Ihre Verbindung.</string>
+    <string name="ingame_netplay_error_timeout">Zeitüberschreitung bei der Verbindung. Versuchen Sie es erneut.</string>
+    <string name="ingame_netplay_error_no_path">Keine direkte Verbindung zu Ihrem Freund möglich.</string>
+    <string name="ingame_netplay_error_quality">Die Verbindung ist zu schlecht für Netplay.</string>
+    <string name="ingame_netplay_error_not_found">Diese Sitzung ist nicht mehr verfügbar.</string>
+    <string name="ingame_netplay_error_not_friend">Sie können nur Sitzungen von Freunden beitreten.</string>
+    <string name="ingame_netplay_error_full">Diese Sitzung ist voll.</string>
+    <string name="ingame_netplay_error_already_open">Sie haben bereits eine offene Sitzung.</string>
+    <string name="ingame_netplay_error_disabled">Netplay ist auf dem Server ausgeschaltet.</string>
+    <string name="ingame_netplay_error_core">Dieser Core unterstützt kein Netplay.</string>
+    <string name="ingame_netplay_error_self">Sie können Ihrer eigenen Sitzung nicht beitreten.</string>
+    <string name="ingame_netplay_error_start">Netplay konnte nicht gestartet werden.</string>
+    <string name="ingame_netplay_error_server">Auf dem Server ist ein Problem aufgetreten. Versuchen Sie es später erneut.</string>
+    <string name="ingame_netplay_error_declined">Der Host hat Ihre Anfrage abgelehnt.</string>
+    <string name="ingame_netplay_error_not_invited">Sie brauchen eine Einladung für diese Sitzung.</string>
+    <string name="ingame_netplay_error_lost">Sie haben die Verbindung zur Sitzung verloren.</string>
+    <string name="ingame_netplay_error_unknown">Etwas ist schiefgelaufen. Versuchen Sie es erneut.</string>
     <string name="ingame_netplay_progress_title">Netplay</string>
     <string name="ingame_netplay_progress_dismiss">OK</string>
 

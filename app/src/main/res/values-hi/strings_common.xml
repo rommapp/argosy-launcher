@@ -514,6 +514,14 @@
     <string name="ui_netplay_join_candidate_installed">इंस्टॉल्ड</string>
     <string name="ui_netplay_join_candidate_not_installed">इंस्टॉल्ड नहीं</string>
     <string name="ui_netplay_join_variants_prompt">ROM हैश मेल नहीं खाया। एक वैरिएंट चुनें।</string>
+    <string name="ui_netplay_join_failed_heading">%1$s से जुड़ नहीं सके</string>
+    <string name="ui_netplay_join_error_core_download">कोर डाउनलोड नहीं हो सका।</string>
+    <string name="ui_netplay_join_error_core_unsupported">यह कोर नेटप्ले का समर्थन नहीं करता।</string>
+    <string name="ui_netplay_join_error_core_version">आपके और आपके दोस्त के कोर वर्शन अलग हैं।</string>
+    <string name="ui_netplay_join_error_game_not_found">आपके पास इस गेम की मेल खाती कॉपी नहीं है।</string>
+    <string name="ui_netplay_join_error_not_downloadable">यह गेम डाउनलोड नहीं किया जा सकता।</string>
+    <string name="ui_netplay_join_error_game_download">गेम डाउनलोड नहीं हो सका।</string>
+    <string name="ui_netplay_join_error_launch">गेम शुरू नहीं हो सका।</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 

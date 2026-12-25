@@ -750,7 +750,7 @@ fun ArgosyApp(
                 return InputResult.HANDLED
             }
             override fun onConfirm(): InputResult {
-                if (viewModel.netplayInviteFocusIndex.value == 1) {
+                if (viewModel.netplayInviteFocusIndex.value == NETPLAY_INVITE_JOIN_INDEX) {
                     viewModel.acceptNetplayInvite()
                 } else {
                     viewModel.dismissNetplayInvite()

@@ -174,6 +174,8 @@ class SocialRepository @Inject constructor(
     private val _gameReviews = MutableStateFlow<Map<Int, GameReviewsPage>>(emptyMap())
     val gameReviews: StateFlow<Map<Int, GameReviewsPage>> = _gameReviews.asStateFlow()
 
+    val friendsPlayTime = FriendsPlayTime { socialService.isConnected() && socialService.getFriendsPlayTime(it) }
+
     private val _reviewWriteEvents = MutableSharedFlow<ReviewWriteEvent>(extraBufferCapacity = 8)
     val reviewWriteEvents: SharedFlow<ReviewWriteEvent> = _reviewWriteEvents.asSharedFlow()
 
@@ -313,6 +315,7 @@ class SocialRepository @Inject constructor(
                 when (state) {
                     is ArgosSocialService.ConnectionState.Connected -> {
                         achievementSyncSuppressed = false
+                        friendsPlayTime.onConnected()
                         val prefs = syncPreferencesRepository.preferences.first()
                         if (prefs.socialUsername != null) {
                             _connectionState.value = SocialConnectionState.Connected(
@@ -430,6 +433,8 @@ class SocialRepository @Inject constructor(
                             current + (page.igdbId to mergeReviewPage(current[page.igdbId], page))
                         }
                     }
+                    is ArgosSocialService.IncomingMessage.FriendsPlayTimeData ->
+                        friendsPlayTime.onAnswer(message.igdbId, message.friends)
                     is ArgosSocialService.IncomingMessage.ReviewSaved -> {
                         pendingReviewWriteIgdbId = null
                         applyMyReview(message.review.igdbId, message.review)
@@ -585,7 +590,7 @@ class SocialRepository @Inject constructor(
                         handleSteamGameResolved(message)
                     }
                     is ArgosSocialService.IncomingMessage.Error -> {
-                        if (message.code == "unknown_type") {
+                        if (message.code == "unknown_type" && !friendsPlayTime.takesUnknownType()) {
                             Log.w(TAG, "Server returned unknown_type -- suppressing achievement sync for this session")
                             achievementSyncSuppressed = true
                         }
@@ -757,6 +762,7 @@ class SocialRepository @Inject constructor(
         _userProfile.value = null
         _isLoadingProfile.value = false
         _peekProfiles.value = emptyMap()
+        friendsPlayTime.clear()
         pendingPeekProfiles.clear()
         _usersCache.clear()
     }

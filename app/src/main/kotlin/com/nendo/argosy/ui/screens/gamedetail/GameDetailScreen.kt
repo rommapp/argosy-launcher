@@ -50,6 +50,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 private const val CONTENT_SCROLL_FRACTION = 0.2f
+private const val SECTION_SCROLL_FRACTION = 0.6f
 
 private suspend fun ScrollState.moveTo(target: Int, reduced: Boolean) {
     if (reduced) scrollTo(target) else animateScrollTo(target)
@@ -139,13 +140,18 @@ fun GameDetailScreen(
         viewModel.createInputHandler(
             onBack = onBack,
             onScrollDescription = { direction ->
-                val target = descriptionScrollTarget(
-                    scroll = overviewScroll.value,
-                    viewport = overviewScroll.viewportSize,
-                    top = descriptionTop,
-                    height = descriptionHeight + descriptionEndSlack,
-                    direction = direction
-                )
+                val target = if (viewModel.uiState.value.detailFocus.section == DetailSection.PLAY_TIME) {
+                    val step = (overviewScroll.viewportSize * SECTION_SCROLL_FRACTION).toInt() * direction
+                    (overviewScroll.value + step).coerceIn(0, overviewScroll.maxValue).takeIf { it != overviewScroll.value }
+                } else {
+                    descriptionScrollTarget(
+                        scroll = overviewScroll.value,
+                        viewport = overviewScroll.viewportSize,
+                        top = descriptionTop,
+                        height = descriptionHeight + descriptionEndSlack,
+                        direction = direction
+                    )
+                }
                 if (target != null) coroutineScope.launch { overviewScroll.moveTo(target, reducedNow) }
                 target != null
             },

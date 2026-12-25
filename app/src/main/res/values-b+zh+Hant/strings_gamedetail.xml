@@ -590,6 +590,8 @@
     <string name="gamedetail_play_fact_sessions">次數</string>
     <string name="gamedetail_play_fact_average">平均時長</string>
     <string name="gamedetail_play_fact_longest">最長一次</string>
+    <string name="gamedetail_play_friends_heading">好友</string>
+    <string name="gamedetail_play_friends_you">您</string>
     <string name="gamedetail_achievements_filter_all">全部 %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">已解鎖 %1$d</string>
     <string name="gamedetail_achievements_filter_locked">未解鎖 %1$d</string>

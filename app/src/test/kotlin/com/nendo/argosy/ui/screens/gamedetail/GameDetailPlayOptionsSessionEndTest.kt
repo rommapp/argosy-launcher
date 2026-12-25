@@ -128,6 +128,7 @@ class GameDetailPlayOptionsSessionEndTest {
         every { socialRepository.friendsActivity } returns MutableStateFlow(emptyMap())
         every { socialRepository.reviewSummaries } returns MutableStateFlow(emptyMap())
         every { socialRepository.gameReviews } returns MutableStateFlow(emptyMap())
+        every { socialRepository.friendsPlayTime } returns com.nendo.argosy.data.social.FriendsPlayTime { false }
         every { socialRepository.reviewWriteEvents } returns MutableSharedFlow()
         every { gradientExtractionDelegate.gradients } returns MutableStateFlow(emptyMap())
         every { appsRepository.packageChanges } returns emptyFlow()

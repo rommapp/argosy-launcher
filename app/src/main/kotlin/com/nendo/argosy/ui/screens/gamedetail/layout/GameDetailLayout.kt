@@ -124,6 +124,7 @@ internal fun GameDetailLayout(
                     DetailSection.PLAY_TIME -> PlayTimeSection(
                         game = game,
                         history = uiState.playHistory,
+                        friends = uiState.friendsPlayTime,
                         stops = layout.playTime,
                         focusedIndex = focus.indexIn(DetailSection.PLAY_TIME),
                         scroll = overviewScroll,

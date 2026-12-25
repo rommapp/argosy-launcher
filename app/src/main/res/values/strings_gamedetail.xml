@@ -1408,6 +1408,10 @@
     <string name="gamedetail_play_fact_average">Average session</string>
     <!-- Label above the length of the longest play session. -->
     <string name="gamedetail_play_fact_longest">Longest session</string>
+    <!-- Heading over a list that compares the player's time in this game with their friends'. Noun, plural. -->
+    <string name="gamedetail_play_friends_heading">Friends</string>
+    <!-- The player's own row in that list. -->
+    <string name="gamedetail_play_friends_you">You</string>
     <!-- Achievement filter showing every achievement. %1$d is how many there are. -->
     <string name="gamedetail_achievements_filter_all">All %1$d</string>
     <!-- Achievement filter showing earned achievements. %1$d is how many there are. -->

@@ -329,6 +329,8 @@ object MessageTypes {
 
     const val GET_GAME_REVIEWS = "get_game_reviews"
     const val GAME_REVIEWS_DATA = "game_reviews_data"
+    const val GET_FRIENDS_PLAY_TIME = "get_friends_play_time"
+    const val FRIENDS_PLAY_TIME = "friends_play_time"
     const val GET_REVIEW_SUMMARY = "get_review_summary"
     const val REVIEW_SUMMARY_DATA = "review_summary_data"
     const val UPSERT_REVIEW = "upsert_review"

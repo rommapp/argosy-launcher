@@ -1048,6 +1048,9 @@ object ComponentDefaults {
         const val finishRowGapDp = 11
         const val finishBarHeightDp = 12
         const val finishBarMinWidthDp = 2
+        const val maxRankedFriends = 8
+        const val rankedNameWidthDp = 110
+        const val rankedValueWidthDp = 76
         const val playDayPanelWidthDp = 210
         const val playDaySessions = 6
         const val playCalendarCellMaxDp = 26

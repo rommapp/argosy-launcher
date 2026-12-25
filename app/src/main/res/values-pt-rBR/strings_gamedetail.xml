@@ -973,6 +973,8 @@
     <string name="gamedetail_play_fact_sessions">Sessões</string>
     <string name="gamedetail_play_fact_average">Sessão média</string>
     <string name="gamedetail_play_fact_longest">Sessão mais longa</string>
+    <string name="gamedetail_play_friends_heading">Amigos</string>
+    <string name="gamedetail_play_friends_you">Você</string>
     <string name="gamedetail_achievements_filter_all">Todas %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">Desbloqueadas %1$d</string>
     <string name="gamedetail_achievements_filter_locked">Bloqueadas %1$d</string>

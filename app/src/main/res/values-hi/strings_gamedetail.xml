@@ -651,6 +651,8 @@
     <string name="gamedetail_play_fact_sessions">सत्र</string>
     <string name="gamedetail_play_fact_average">औसत सत्र</string>
     <string name="gamedetail_play_fact_longest">सबसे लंबा सत्र</string>
+    <string name="gamedetail_play_friends_heading">मित्र</string>
+    <string name="gamedetail_play_friends_you">आप</string>
     <string name="gamedetail_achievements_filter_all">सभी %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">अनलॉक %1$d</string>
     <string name="gamedetail_achievements_filter_locked">लॉक %1$d</string>

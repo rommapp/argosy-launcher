@@ -32,6 +32,7 @@ import com.nendo.argosy.data.model.GamePlayDay
 import com.nendo.argosy.data.model.GamePlayHistory
 import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.data.repository.PlayWeekHourMatrix
+import com.nendo.argosy.data.social.FriendPlayTime
 import com.nendo.argosy.ui.components.playtime.PlayCalendar
 import com.nendo.argosy.ui.components.playtime.PlayWaveform
 import com.nendo.argosy.ui.components.playtime.SummaryFact
@@ -84,18 +85,18 @@ private fun LocalDate.firstOfWeeks(weeks: Int): LocalDate =
 internal fun PlayTimeSection(
     game: GameDetailUi,
     history: GamePlayHistory,
+    friends: List<FriendPlayTime>,
     stops: PlayTimeStops,
     focusedIndex: Int,
     scroll: ScrollState,
-    onTap: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    onTap: (Int) -> Unit
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val tab = stops.tab
     val isOnChart = focusedIndex >= PLAY_TIME_TAB_STOPS
     val shownCell = (if (isOnChart) focusedIndex else stops.chartEntry) - PLAY_TIME_TAB_STOPS
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         SectionHeader(game = game) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
@@ -139,6 +140,13 @@ internal fun PlayTimeSection(
                 PlayTimeTab.HOURS -> HoursView(history, shownCell, isOnChart, onCell)
             }
             PlayFacts(history = history)
+            if (friends.isNotEmpty()) {
+                PlayTimeRanking(
+                    ownMinutes = playedMinutes(game, history),
+                    friends = friends,
+                    finishTimes = remember(game) { game.finishTimes() }
+                )
+            }
         }
     }
 }

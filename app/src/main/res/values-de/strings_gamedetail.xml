@@ -652,6 +652,8 @@
     <string name="gamedetail_play_fact_sessions">Sitzungen</string>
     <string name="gamedetail_play_fact_average">Durchschnittliche Sitzung</string>
     <string name="gamedetail_play_fact_longest">Längste Sitzung</string>
+    <string name="gamedetail_play_friends_heading">Freunde</string>
+    <string name="gamedetail_play_friends_you">Sie</string>
     <string name="gamedetail_achievements_filter_all">Alle %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">Freigeschaltet %1$d</string>
     <string name="gamedetail_achievements_filter_locked">Gesperrt %1$d</string>

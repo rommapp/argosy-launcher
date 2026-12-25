@@ -161,6 +161,7 @@ class ArgosSocialService @Inject constructor(
         data class FeedCommentReceived(val eventId: String, val comment: FeedComment) : IncomingMessage()
         data class EventCommentsData(val eventId: String, val comments: List<FeedComment>) : IncomingMessage()
         data class GameReviewsData(val page: GameReviewsPage) : IncomingMessage()
+        data class FriendsPlayTimeData(val igdbId: Int, val friends: List<FriendPlayTime>) : IncomingMessage()
         data class ReviewSummaryData(val summary: ReviewSummary) : IncomingMessage()
         data class ReviewSaved(val review: GameReview) : IncomingMessage()
         data class ReviewDeleted(val igdbId: Int) : IncomingMessage()
@@ -549,6 +550,13 @@ class ArgosSocialService @Inject constructor(
                         )
                         IncomingMessage.GameReviewsData(page)
                     } else null
+                }
+
+                MessageTypes.FRIENDS_PLAY_TIME -> payload?.let {
+                    IncomingMessage.FriendsPlayTimeData(
+                        igdbId = it.optInt("igdb_id"),
+                        friends = FriendsPlayTime.parse(it, parseUserRefs(it.optJSONObject("users")))
+                    )
                 }
 
                 MessageTypes.REVIEW_SUMMARY_DATA -> {
@@ -1288,6 +1296,9 @@ class ArgosSocialService @Inject constructor(
 
     fun getReviewSummary(igdbId: Int): Boolean =
         send(MessageTypes.GET_REVIEW_SUMMARY, mapOf("igdb_id" to igdbId))
+
+    fun getFriendsPlayTime(igdbId: Int): Boolean =
+        send(MessageTypes.GET_FRIENDS_PLAY_TIME, mapOf("igdb_id" to igdbId))
 
     /**
      * Omits `audience` deliberately, which asks for both lists: the friends block on the first

@@ -636,6 +636,8 @@
     <string name="gamedetail_play_fact_sessions">Сессии</string>
     <string name="gamedetail_play_fact_average">Средняя сессия</string>
     <string name="gamedetail_play_fact_longest">Самая длинная сессия</string>
+    <string name="gamedetail_play_friends_heading">Друзья</string>
+    <string name="gamedetail_play_friends_you">Вы</string>
     <string name="gamedetail_achievements_filter_all">Все %1$d</string>
     <string name="gamedetail_achievements_filter_unlocked">Открытые %1$d</string>
     <string name="gamedetail_achievements_filter_locked">Закрытые %1$d</string>

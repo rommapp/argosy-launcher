@@ -608,6 +608,17 @@ class GameDetailViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            combine(
+                socialRepository.friendsPlayTime.byGame,
+                _uiState.map { it.game?.igdbId }.distinctUntilChanged()
+            ) { byGame, igdbId ->
+                igdbId?.let { byGame[it.toInt()] }.orEmpty()
+            }.distinctUntilChanged().collect { friends ->
+                _uiState.update { it.copy(friendsPlayTime = friends) }
+            }
+        }
+
+        viewModelScope.launch {
             socialRepository.reviewWriteEvents.collect { event ->
                 _uiState.update { state ->
                     val editor = state.reviewEditor ?: return@update state
@@ -2500,6 +2511,9 @@ class GameDetailViewModel @Inject constructor(
         val previous = _uiState.value.detailFocus.section
         _uiState.update { it.copy(requestedFocus = next, achievementEntryFocusRaId = null) }
         if (next.section == DetailSection.REVIEWS && previous != DetailSection.REVIEWS) requestReviews()
+        if (next.section == DetailSection.PLAY_TIME && previous != DetailSection.PLAY_TIME) {
+            _uiState.value.game?.igdbId?.let { socialRepository.friendsPlayTime.request(it.toInt()) }
+        }
     }
 
     fun setAchievementFilter(filter: AchievementFilter) {
@@ -2858,7 +2872,15 @@ class GameDetailViewModel @Inject constructor(
 
         private fun moveVertically(direction: Int): Boolean {
             val state = _uiState.value
-            val onDescription = state.detailLayout.overviewStop(state.detailFocus) == OverviewStop.DESCRIPTION
+            val focus = state.detailFocus
+            if (focus.section == DetailSection.PLAY_TIME && focus.zone == DetailZone.SECTION) {
+                return if (direction < 0) {
+                    onScrollDescription(direction) || moveDetailFocus(0, direction)
+                } else {
+                    moveDetailFocus(0, direction) || onScrollDescription(direction)
+                }
+            }
+            val onDescription = state.detailLayout.overviewStop(focus) == OverviewStop.DESCRIPTION
             return (onDescription && onScrollDescription(direction)) || moveDetailFocus(0, direction)
         }
 

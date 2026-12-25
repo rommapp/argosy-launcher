@@ -402,6 +402,7 @@ data class GameDetailUiState(
     val overviewStacking: OverviewStacking = OverviewStacking(),
     val playHistory: com.nendo.argosy.data.model.GamePlayHistory = com.nendo.argosy.data.model.GamePlayHistory(),
     val playTimeTab: PlayTimeTab = PlayTimeTab.CALENDAR,
+    val friendsPlayTime: List<com.nendo.argosy.data.social.FriendPlayTime> = emptyList(),
     val showDescription: Boolean = false,
     val showMoreOptions: Boolean = false,
     val documents: List<GameDocument> = emptyList(),

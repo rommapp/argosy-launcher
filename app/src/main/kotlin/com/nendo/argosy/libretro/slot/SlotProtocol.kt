@@ -22,6 +22,7 @@ internal object SlotProtocol {
     const val PAD_SESSION = 17
     const val SOCIAL_SEND = 18
     const val SOCIAL_FRIENDS_WANTED = 19
+    const val SPECTATING = 20
 
     const val SESSION_STATE = 101
     const val SAVE_WRITTEN_PUSH = 102

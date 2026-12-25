@@ -34,6 +34,30 @@ class ForegroundClockTest {
     }
 
     @Test
+    fun `time spent spectating is left out`() {
+        clock.reset(running = true)
+        now = 5_000
+        clock.setSpectating(true)
+        now = 20_000
+        clock.pause()
+        clock.resume()
+        now = 60_000
+        clock.setSpectating(false)
+        now = 70_000
+
+        assertEquals(15_000, clock.elapsedMs())
+    }
+
+    @Test
+    fun `a new session does not start as spectating`() {
+        clock.setSpectating(true)
+        clock.reset(running = true)
+        now = 5_000
+
+        assertEquals(5_000, clock.elapsedMs())
+    }
+
+    @Test
     fun `a pause while paused adds nothing`() {
         clock.reset(running = true)
         now = 3_000

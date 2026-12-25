@@ -3,26 +3,47 @@ package com.nendo.argosy.data.emulator
 import android.os.SystemClock
 
 /**
- * Time a built-in game has spent on screen during the current session. Resuming while already
- * running and pausing while already paused change nothing.
+ * Time a built-in game has spent on screen during the current session, leaving out time spent
+ * spectating someone else's. Resuming while already running and pausing while already paused
+ * change nothing.
  */
 class ForegroundClock(private val now: () -> Long = SystemClock::elapsedRealtime) {
     private val lock = Any()
     private var accumulatedMs = 0L
     private var resumedAt: Long? = null
+    private var onScreen = false
+    private var spectating = false
 
     fun resume() = synchronized(lock) {
-        if (resumedAt == null) resumedAt = now()
+        onScreen = true
+        startOrStop()
     }
 
     fun pause() = synchronized(lock) {
-        resumedAt?.let { accumulatedMs += now() - it }
-        resumedAt = null
+        onScreen = false
+        startOrStop()
+    }
+
+    fun setSpectating(value: Boolean) = synchronized(lock) {
+        spectating = value
+        startOrStop()
     }
 
     fun reset(running: Boolean) = synchronized(lock) {
         accumulatedMs = 0L
-        resumedAt = if (running) now() else null
+        resumedAt = null
+        spectating = false
+        onScreen = running
+        startOrStop()
+    }
+
+    private fun startOrStop() {
+        val counts = onScreen && !spectating
+        if (counts && resumedAt == null) resumedAt = now()
+        if (!counts) {
+            resumedAt?.let { accumulatedMs += now() - it }
+            resumedAt = null
+        }
     }
 
     fun elapsedMs(): Long = synchronized(lock) {

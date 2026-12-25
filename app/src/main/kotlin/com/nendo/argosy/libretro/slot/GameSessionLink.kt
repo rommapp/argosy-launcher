@@ -41,6 +41,7 @@ interface GameSessionLink {
     fun hasActiveSession(): Boolean
     fun onResumed()
     fun onPaused()
+    fun onSpectatingChanged(spectating: Boolean)
     fun updateHardcore(gameId: Long, variantFileId: Long?, isHardcore: Boolean)
     fun reportSaveWritten()
     suspend fun cacheForQuit()
@@ -116,6 +117,8 @@ class LocalGameSessionLink(
         ResumedGameRouter.release(this)
         tracker.onBuiltInGamePaused()
     }
+
+    override fun onSpectatingChanged(spectating: Boolean) = tracker.onSpectatingChanged(spectating)
 
     override fun updateHardcore(gameId: Long, variantFileId: Long?, isHardcore: Boolean) =
         tracker.updateSessionHardcore(gameId, variantFileId, isHardcore)

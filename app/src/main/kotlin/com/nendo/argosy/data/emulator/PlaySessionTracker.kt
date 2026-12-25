@@ -250,6 +250,8 @@ class PlaySessionTracker @Inject constructor(
 
     fun onBuiltInGamePaused() = builtInClock.pause()
 
+    fun onSpectatingChanged(spectating: Boolean) = builtInClock.setSpectating(spectating)
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (_activeSession.value == null) return
@@ -922,7 +924,8 @@ class PlaySessionTracker @Inject constructor(
                 session.emulatorPackage, session.startTime, endTime, totalMs, builtInForegroundMs(session)
             )
             Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, activePlayMs=$activePlayMs, standbyMs=$standbyMs, emulator=${session.emulatorPackage}")
-            if (!isTooShortToCount(sessionDuration, sawSaveActivity())) {
+            val playedDuration = if (session.isNetplayGuest) Duration.ofMillis(activePlayMs) else sessionDuration
+            if (!isTooShortToCount(playedDuration, sawSaveActivity())) {
                 recordPlaySession(session, endTime, activePlayMs, standbyMs)
             }
             reconcileAchievementsInBackground(session.gameId)
@@ -958,7 +961,7 @@ class PlaySessionTracker @Inject constructor(
                 val saveOutcome = coroutineScope {
                     async {
                         recordPlayTime(session, Duration.ofMillis(activePlayMs))
-                        markGameIncompleteIfNeeded(session, sessionDuration)
+                        markGameIncompleteIfNeeded(session, playedDuration)
                         if (effectiveSkipSaveSync) {
                             SessionSaveOutcome.Exempt
                         } else {

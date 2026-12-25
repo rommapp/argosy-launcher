@@ -113,6 +113,8 @@ class SlotHostService : Service() {
                 ResumedGameRouter.release(resumedOwner(slotIndex))
                 if (owns(slotIndex)) tracker.onBuiltInGamePaused()
             }
+            SlotProtocol.SPECTATING ->
+                if (owns(slotIndex)) tracker.onSpectatingChanged(data.getBoolean(SlotProtocol.KEY_ENABLED))
             SlotProtocol.UPDATE_HARDCORE -> {
                 val hardcore = data.getBoolean(SlotProtocol.KEY_HARDCORE)
                 registry.update(slotIndex) { it.copy(hardcore = hardcore) }

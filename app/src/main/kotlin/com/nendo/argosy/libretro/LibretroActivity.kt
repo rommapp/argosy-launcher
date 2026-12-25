@@ -1149,6 +1149,7 @@ open class LibretroActivity : ComponentActivity() {
             hardcoreMode = true
         }
         lifecycleScope.launch {
+            launch { snapshotFlow { netplay.isSpectating }.collect(sessionLink::onSpectatingChanged) }
             snapshotFlow { hardcoreMode }.collect { publishSessionControls() }
         }
         lifecycleScope.launch {
@@ -4254,6 +4255,7 @@ open class LibretroActivity : ComponentActivity() {
                 origin = launchOrigin
             )
         )
+        if (netplay.isSpectating) sessionLink.onSpectatingChanged(true)
         if (coreLoadedSuccessfully) reportContentFps()
     }
 

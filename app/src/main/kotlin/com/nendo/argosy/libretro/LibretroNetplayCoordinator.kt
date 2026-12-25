@@ -142,6 +142,9 @@ class LibretroNetplayCoordinator(
     var seat by mutableStateOf<NetplaySeat?>(null)
         private set
 
+    val isSpectating: Boolean
+        get() = seat == NetplaySeat.SPECTATING
+
     val isAnyDialogVisible: Boolean
         get() = progressState != null || disconnectPromptVisible || friendPickerVisible ||
             qualityWarningVisible || modePickerVisible || joinRequestVisible

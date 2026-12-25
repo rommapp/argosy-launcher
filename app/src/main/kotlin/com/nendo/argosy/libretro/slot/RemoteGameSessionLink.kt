@@ -143,6 +143,9 @@ class RemoteGameSessionLink(
 
     override fun onPaused() = send(SlotProtocol.PAUSED, Bundle())
 
+    override fun onSpectatingChanged(spectating: Boolean) =
+        send(SlotProtocol.SPECTATING, bundleOf(SlotProtocol.KEY_ENABLED to spectating))
+
     override fun updateHardcore(gameId: Long, variantFileId: Long?, isHardcore: Boolean) = send(
         SlotProtocol.UPDATE_HARDCORE,
         bundleOf(

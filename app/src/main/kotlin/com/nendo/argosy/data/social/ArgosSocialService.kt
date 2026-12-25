@@ -131,12 +131,7 @@ class ArgosSocialService @Inject constructor(
     sealed class IncomingMessage {
         data class PresenceUpdate(val update: com.nendo.argosy.data.social.PresenceUpdate) : IncomingMessage()
         data class FriendRequest(val fromUserId: String, val fromUsername: String) : IncomingMessage()
-        data class FriendAccepted(
-            val userId: String,
-            val username: String,
-            val displayName: String,
-            val avatarColor: String
-        ) : IncomingMessage()
+        data class FriendAccepted(val userId: String) : IncomingMessage()
         data class FriendAdded(
             val userId: String,
             val username: String,
@@ -442,12 +437,7 @@ class ArgosSocialService @Inject constructor(
 
                 MessageTypes.FRIEND_ACCEPTED -> {
                     if (payload != null) {
-                        IncomingMessage.FriendAccepted(
-                            userId = payload.getString("user_id"),
-                            username = payload.getString("username"),
-                            displayName = payload.getString("display_name"),
-                            avatarColor = payload.getString("avatar_color")
-                        )
+                        IncomingMessage.FriendAccepted(userId = payload.getString("user_id"))
                     } else null
                 }
 

@@ -356,13 +356,19 @@ class SocialRepository @Inject constructor(
                         _friendCode.value = FriendCode(message.code, message.url)
                     }
                     is ArgosSocialService.IncomingMessage.FriendAccepted -> {
-                        Log.d(TAG, "Friend accepted: ${message.username}; list updates via the friends push")
+                        Log.d(TAG, "Friend accepted: ${message.userId}")
+                        refreshFriend(message.userId)
                     }
                     is ArgosSocialService.IncomingMessage.FriendAdded -> {
-                        Log.d(TAG, "Friend added: ${message.username}; list updates via the friends push")
+                        Log.d(TAG, "Friend added: ${message.userId}")
+                        val user = SocialUser(message.userId, message.username, message.displayName, message.avatarColor)
+                        _friends.update { it.withNewFriend(user).sortedWith(friendComparator) }
+                        refreshFriend(message.userId)
                     }
                     is ArgosSocialService.IncomingMessage.FriendRemoved -> {
-                        Log.d(TAG, "Friend removed: ${message.userId}; list updates via the friends push")
+                        Log.d(TAG, "Friend removed: ${message.userId}")
+                        _friends.update { it.withoutFriend(message.userId) }
+                        _peekProfiles.update { it - message.userId }
                     }
                     is ArgosSocialService.IncomingMessage.PresenceUpdate -> {
                         val update = message.update
@@ -566,6 +572,7 @@ class SocialRepository @Inject constructor(
                     is ArgosSocialService.IncomingMessage.UserProfileReceived -> {
                         val profileUserId = message.profile.user.id
                         _peekProfiles.update { it + (profileUserId to message.profile) }
+                        _friends.update { it.reconciledWith(message.profile).sortedWith(friendComparator) }
                         if (pendingPeekProfiles.remove(profileUserId)) return@collect
                         _userProfile.value = message.profile
                         _isLoadingProfile.value = false
@@ -806,11 +813,19 @@ class SocialRepository @Inject constructor(
         if (!socialService.requestUserProfile(userId)) pendingPeekProfiles.remove(userId)
     }
 
+    private fun refreshFriend(userId: String) {
+        _peekProfiles.update { it - userId }
+        requestPeekProfile(userId)
+    }
+
     fun sendFriendRequest(userId: String): Boolean =
         sendWrite { socialService.sendFriendRequest(userId) }
 
-    fun acceptFriend(userId: String): Boolean =
-        sendWrite { socialService.acceptFriend(userId) }
+    fun acceptFriend(userId: String): Boolean {
+        val sent = sendWrite { socialService.acceptFriend(userId) }
+        if (sent) refreshFriend(userId)
+        return sent
+    }
 
     /**
      * Declines a received request, cancels a sent one, or unfriends. The server

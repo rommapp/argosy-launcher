@@ -51,8 +51,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-private const val RELATIONSHIP_FRIEND = "friend"
-private const val RELATIONSHIP_NONE = "none"
+private const val RELATIONSHIP_FRIEND = UserProfileData.RELATIONSHIP_FRIEND
+private const val RELATIONSHIP_NONE = UserProfileData.RELATIONSHIP_NONE
 
 data class UserProfileUiState(
     val profile: UserProfileData? = null,

@@ -580,4 +580,9 @@ data class UserProfileData(
     @Json(name = "daily_playtime") val dailyPlaytime: List<DailyPlaytime> = emptyList(),
     @Json(name = "most_played") val mostPlayed: List<MostPlayedGame> = emptyList(),
     @Json(name = "is_favorite") val isFavorite: Boolean = false
-)
+) {
+    companion object {
+        const val RELATIONSHIP_FRIEND = "friend"
+        const val RELATIONSHIP_NONE = "none"
+    }
+}

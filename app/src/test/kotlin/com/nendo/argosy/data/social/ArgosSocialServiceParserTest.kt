@@ -66,6 +66,18 @@ class ArgosSocialServiceParserTest {
     }
 
     @Test
+    fun anAcceptedRequestCarriesOnlyTheUserId() = runBlocking {
+        val service = newService()
+
+        service.handleMessageForTest("""{"type":"friend_accepted","payload":{"user_id":"user-1"}}""")
+
+        assertEquals(
+            ArgosSocialService.IncomingMessage.FriendAccepted("user-1"),
+            withTimeout(2000) { service.incomingMessages.first() }
+        )
+    }
+
+    @Test
     fun parsesNetplayInviteWithIgdbId() = runBlocking {
         val service = newService()
         val envelope = """

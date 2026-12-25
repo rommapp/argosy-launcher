@@ -27,7 +27,7 @@ Each game has its play time, achievements, screenshots, manuals and reviews on o
 
 | Overview | Play Time |
 |---|---|
-| ![Game page for Super Mario World](https://raw.githubusercontent.com/wiki/rommapp/argosy-launcher/images/game.jpg) | ![Play time calendar for Super Mario World](https://raw.githubusercontent.com/wiki/rommapp/argosy-launcher/images/playtime.jpg) |
+| ![Game page for Tony Hawk's Pro Skater 2](https://raw.githubusercontent.com/wiki/rommapp/argosy-launcher/images/game.jpg) | ![Play time calendar for Tony Hawk's Pro Skater 2](https://raw.githubusercontent.com/wiki/rommapp/argosy-launcher/images/playtime.jpg) |
 
 ### Save sync
 

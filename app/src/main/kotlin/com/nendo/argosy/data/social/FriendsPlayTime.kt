@@ -32,14 +32,12 @@ class FriendsPlayTime(private val ask: (igdbId: Int) -> Boolean) {
     }
 
     /**
-     * Whether an unknown-type error from the server answers this question.
+     * Takes an unknown-type error from the server, which is about this question only while one is open.
      */
     @Synchronized
-    fun takesUnknownType(): Boolean {
-        if (!isWaiting) return false
+    fun onUnknownType() {
+        if (isWaiting) isUnknownToServer = true
         isWaiting = false
-        isUnknownToServer = true
-        return true
     }
 
     @Synchronized

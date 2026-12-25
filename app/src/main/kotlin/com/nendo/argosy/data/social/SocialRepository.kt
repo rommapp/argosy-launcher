@@ -89,7 +89,6 @@ class SocialRepository @Inject constructor(
     private var hasCompletedInitialSync = false
     private val pendingOffline = java.util.concurrent.ConcurrentHashMap<String, Job>()
     private val offlineSince = java.util.concurrent.ConcurrentHashMap<String, Long>()
-    private var achievementSyncSuppressed = false
 
     private val _connectionState = MutableStateFlow<SocialConnectionState>(SocialConnectionState.Disconnected)
     val connectionState: StateFlow<SocialConnectionState> = _connectionState.asStateFlow()
@@ -314,7 +313,6 @@ class SocialRepository @Inject constructor(
             socialService.connectionState.collect { state ->
                 when (state) {
                     is ArgosSocialService.ConnectionState.Connected -> {
-                        achievementSyncSuppressed = false
                         friendsPlayTime.onConnected()
                         val prefs = syncPreferencesRepository.preferences.first()
                         if (prefs.socialUsername != null) {
@@ -590,10 +588,7 @@ class SocialRepository @Inject constructor(
                         handleSteamGameResolved(message)
                     }
                     is ArgosSocialService.IncomingMessage.Error -> {
-                        if (message.code == "unknown_type" && !friendsPlayTime.takesUnknownType()) {
-                            Log.w(TAG, "Server returned unknown_type -- suppressing achievement sync for this session")
-                            achievementSyncSuppressed = true
-                        }
+                        if (message.code == "unknown_type") friendsPlayTime.onUnknownType()
                         val pendingReview = pendingReviewWriteIgdbId
                         if (pendingReview != null && message.code in REVIEW_WRITE_ERROR_CODES) {
                             failReviewWrite(pendingReview, reviewErrorText(message.code))
@@ -992,7 +987,7 @@ class SocialRepository @Inject constructor(
 
     suspend fun syncUnsharedAchievements() {
         if (!socialService.isConnected()) return
-        if (achievementSyncSuppressed || BuildConfig.SOCIAL_IS_TEST_SERVER) return
+        if (BuildConfig.SOCIAL_IS_TEST_SERVER) return
 
         val ownerUserId = syncPreferencesRepository.getRommUserId() ?: AchievementEntity.NO_OWNER
         val unshared = achievementDao.getUnsharedUnlocked(ownerUserId = ownerUserId, limit = 50)

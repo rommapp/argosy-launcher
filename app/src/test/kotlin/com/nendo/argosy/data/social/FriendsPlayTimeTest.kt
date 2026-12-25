@@ -5,7 +5,6 @@ import com.nendo.argosy.ui.screens.gamedetail.layout.RankedTime
 import com.nendo.argosy.ui.screens.gamedetail.layout.rankedTimes
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,18 +16,17 @@ class FriendsPlayTimeTest {
     private fun user(id: String) = SocialUser(id = id, username = id, displayName = id, avatarColor = "#fff")
 
     @Test
-    fun `an unknown-type error belongs to the question while it is open`() {
-        assertFalse(playTime.takesUnknownType())
+    fun `an unknown-type error for another request changes nothing`() {
+        playTime.onUnknownType()
 
         playTime.request(7)
-        assertTrue(playTime.takesUnknownType())
-        assertFalse(playTime.takesUnknownType())
+        assertEquals(listOf(7), asked)
     }
 
     @Test
     fun `a server that doesn't know the question is asked again only after a new connection`() {
         playTime.request(7)
-        playTime.takesUnknownType()
+        playTime.onUnknownType()
         playTime.request(8)
         assertEquals(listOf(7), asked)
 
@@ -42,7 +40,9 @@ class FriendsPlayTimeTest {
         playTime.request(7)
         playTime.onAnswer(7, listOf(FriendPlayTime(user("mika"), 90)))
 
-        assertFalse(playTime.takesUnknownType())
+        playTime.onUnknownType()
+        playTime.request(7)
+        assertEquals(listOf(7, 7), asked)
         assertEquals(90, playTime.byGame.value[7]?.single()?.totalMinutes)
     }
 

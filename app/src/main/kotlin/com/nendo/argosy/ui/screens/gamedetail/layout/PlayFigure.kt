@@ -80,7 +80,7 @@ internal fun PlayFigure(
     val finishTimes = remember(game) { game.finishTimes() }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         if (minutes > 0) PlayTotal(game = game, minutes = minutes, dayCount = history.days.size)
-        history.bars?.let { PlayBarsChart(bars = it) }
+        history.bars?.takeIf { it.activeMs.size > 1 }?.let { PlayBarsChart(bars = it) }
         if (finishTimes.isNotEmpty()) FinishTimeRows(times = finishTimes, playedMinutes = minutes)
     }
 }

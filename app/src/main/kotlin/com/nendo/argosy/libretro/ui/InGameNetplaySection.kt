@@ -63,7 +63,8 @@ data class NetplaySectionSession(
     val role: NetplayMenuRole?,
     val isReserved: Boolean,
     val peerConnected: Boolean,
-    val seat: NetplaySeat?
+    val seat: NetplaySeat?,
+    val canInvite: Boolean = false
 )
 
 internal fun netplaySectionActions(session: NetplaySectionSession): List<NetplaySectionAction> = buildList {
@@ -82,7 +83,10 @@ internal fun netplaySectionActions(session: NetplaySectionSession): List<Netplay
             if (session.isReserved) add(NetplaySectionAction.OpenToAllFriends)
             add(NetplaySectionAction.CloseServer)
         }
-        else -> add(NetplaySectionAction.LeaveSession)
+        else -> {
+            if (session.canInvite) add(NetplaySectionAction.InviteFriend)
+            add(NetplaySectionAction.LeaveSession)
+        }
     }
 }
 

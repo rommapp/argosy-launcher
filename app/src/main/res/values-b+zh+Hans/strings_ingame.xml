@@ -210,6 +210,7 @@
     <string name="ingame_netplay_quality_warning_decline">取消</string>
 
     <string name="ingame_netplay_friend_picker_title">邀请好友</string>
+    <string name="ingame_netplay_pass_picker_title">将控制器移交给</string>
     <string name="ingame_netplay_friend_picker_empty">没有在线好友</string>
     <string name="ingame_netplay_friend_picker_close">关闭</string>
     <string name="ingame_netplay_friend_online">在线</string>
@@ -222,6 +223,11 @@
     <string name="ingame_netplay_mode_private_description">需要你的批准</string>
     <string name="ingame_netplay_mode_invite_label">邀请好友...</string>
     <string name="ingame_netplay_mode_invite_description">选择特定好友</string>
+    <string name="ingame_netplay_size_players_label">玩家</string>
+    <string name="ingame_netplay_size_players_description">包括你自己</string>
+    <string name="ingame_netplay_size_spectators_label">观战者</string>
+    <string name="ingame_netplay_size_spectators_description">只观看的好友</string>
+    <string name="ingame_netplay_size_none">无</string>
 
     <string name="ingame_netplay_join_request_title">加入请求</string>
     <string name="ingame_netplay_join_request_message">%1$s想要加入你的会话</string>

@@ -219,6 +219,7 @@
     <string name="ingame_netplay_quality_warning_decline">Отмена</string>
 
     <string name="ingame_netplay_friend_picker_title">Пригласить друга</string>
+    <string name="ingame_netplay_pass_picker_title">Кому передать контроллер</string>
     <string name="ingame_netplay_friend_picker_empty">Нет друзей в сети</string>
     <string name="ingame_netplay_friend_picker_close">Закрыть</string>
     <string name="ingame_netplay_friend_online">В сети</string>
@@ -231,6 +232,11 @@
     <string name="ingame_netplay_mode_private_description">Требуется ваше подтверждение</string>
     <string name="ingame_netplay_mode_invite_label">Пригласить друга...</string>
     <string name="ingame_netplay_mode_invite_description">Выбрать конкретного друга</string>
+    <string name="ingame_netplay_size_players_label">Игроки</string>
+    <string name="ingame_netplay_size_players_description">Включая вас</string>
+    <string name="ingame_netplay_size_spectators_label">Зрители</string>
+    <string name="ingame_netplay_size_spectators_description">Друзья, которые только смотрят</string>
+    <string name="ingame_netplay_size_none">Нет</string>
 
     <string name="ingame_netplay_join_request_title">Запрос на подключение</string>
     <string name="ingame_netplay_join_request_message">%1$s хочет присоединиться к вашей сессии</string>

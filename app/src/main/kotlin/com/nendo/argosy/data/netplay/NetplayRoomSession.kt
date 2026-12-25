@@ -90,6 +90,7 @@ class NetplayRoomSession(
     private var seating = NetplayRoomSeating(MAX_NETPLAY_SEATS)
     @Volatile private var driver: NetplayRoomDriver? = null
     private var hasLoaded = false
+    private var isWaiting = false
     private var source: NetplayRoomConnections.Ready? = null
     private val fed = HashMap<String, NetplayRoomConnections.Ready>()
     private val giving = HashSet<String>()
@@ -296,7 +297,7 @@ class NetplayRoomSession(
     private fun game(): NetplayRoomDriver = driver ?: NetplayRoomDriver(
         game = stage.game,
         scope = gameScope,
-        self = NetplayRoomDriver.Self(self, isHost, MAX_ROOM_PORTS),
+        self = NetplayRoomDriver.Self(self, isHost, MAX_ROOM_SEATS),
         listener = listener
     ).also { started ->
         driver = started
@@ -309,6 +310,11 @@ class NetplayRoomSession(
 
         override fun onLoaded() = later {
             hasLoaded = true
+            _room.value?.let(::publish)
+        }
+
+        override fun onWaiting(isWaiting: Boolean) = later {
+            this@NetplayRoomSession.isWaiting = isWaiting
             _room.value?.let(::publish)
         }
 
@@ -340,6 +346,7 @@ class NetplayRoomSession(
         }
         _progressHint.value = if (!isHost && peer != null && !hasLoaded) ProgressHint.LoadingState else null
         _sessionState.value = when {
+            peer != null && hasLoaded && isWaiting -> NetplaySessionState.Reconnecting(room.sessionId, peer)
             peer != null && hasLoaded -> NetplaySessionState.Connected(room.sessionId, peer)
             isHost -> NetplaySessionState.Waiting(room.sessionId, room.game.title)
             hasLoaded -> NetplaySessionState.Reconnecting(room.sessionId, room.hostUserId)
@@ -423,6 +430,7 @@ class NetplayRoomSession(
         val running = driver ?: return
         driver = null
         hasLoaded = false
+        isWaiting = false
         stage.end()
         running.stop()
     }
@@ -445,7 +453,6 @@ class NetplayRoomSession(
     companion object {
         const val DEFAULT_PLAYERS = 2
         const val DEFAULT_SPECTATORS = 4
-        const val MAX_ROOM_PORTS = 4
         const val REASON_DECLINED = "host_declined"
         private const val TAG = "NetplayRoomSession"
         private val ANSWER_TIMEOUT = 30.seconds

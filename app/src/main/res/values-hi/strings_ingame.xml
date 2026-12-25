@@ -213,6 +213,7 @@
     <string name="ingame_netplay_quality_warning_decline">रद्द करें</string>
 
     <string name="ingame_netplay_friend_picker_title">फ्रेंड को आमंत्रित करें</string>
+    <string name="ingame_netplay_pass_picker_title">कंट्रोलर किसे सौंपें</string>
     <string name="ingame_netplay_friend_picker_empty">कोई ऑनलाइन फ्रेंड उपलब्ध नहीं</string>
     <string name="ingame_netplay_friend_picker_close">बंद करें</string>
     <string name="ingame_netplay_friend_online">ऑनलाइन</string>
@@ -225,6 +226,11 @@
     <string name="ingame_netplay_mode_private_description">आपकी स्वीकृति जरूरी</string>
     <string name="ingame_netplay_mode_invite_label">फ्रेंड को आमंत्रित करें...</string>
     <string name="ingame_netplay_mode_invite_description">किसी खास फ्रेंड को चुनें</string>
+    <string name="ingame_netplay_size_players_label">खिलाड़ी</string>
+    <string name="ingame_netplay_size_players_description">आपको मिलाकर</string>
+    <string name="ingame_netplay_size_spectators_label">दर्शक</string>
+    <string name="ingame_netplay_size_spectators_description">फ्रेंड्स जो सिर्फ देखते हैं</string>
+    <string name="ingame_netplay_size_none">कोई नहीं</string>
 
     <string name="ingame_netplay_join_request_title">जॉइन अनुरोध</string>
     <string name="ingame_netplay_join_request_message">%1$s आपके सेशन में जॉइन होना चाहते हैं</string>

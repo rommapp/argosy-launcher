@@ -249,7 +249,7 @@ class ArgosSocialService @Inject constructor(
             .url(wsUrl)
             .build()
 
-        webSocket = okHttpClient.newWebSocket(request, object : WebSocketListener() {
+        val socket = okHttpClient.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 Log.d(TAG, "Social WebSocket connected, sending auth")
                 val authMessage = JSONObject().apply {
@@ -288,6 +288,20 @@ class ArgosSocialService @Inject constructor(
                 handleServerClose(code)
             }
         })
+        webSocket = socket
+        scope.launch {
+            delay(CONNECT_TIMEOUT_MS)
+            giveUpOn(socket)
+        }
+    }
+
+    private fun giveUpOn(socket: WebSocket) {
+        if (socket !== webSocket || isConnected()) return
+        Log.w(TAG, "No sign-in within ${CONNECT_TIMEOUT_MS}ms, trying again")
+        webSocket = null
+        socket.cancel()
+        _connectionState.value = ConnectionState.Failed("Connect timeout")
+        if (shouldReconnect) scheduleReconnect()
     }
 
     private fun handleServerClose(code: Int) {
@@ -319,6 +333,9 @@ class ArgosSocialService @Inject constructor(
      */
     val netplayStatus: StateFlow<NetplayRoomStatus?> = _netplayStatus.asStateFlow()
 
+    @Volatile var netplayStatusText: String? = null
+        private set
+
     private var carrier: ((String) -> Unit)? = null
 
     /**
@@ -348,7 +365,10 @@ class ArgosSocialService @Inject constructor(
             val json = JSONObject(text)
             val type = json.getString("type")
             val payload = json.optJSONObject("payload")
-            if (type == MessageTypes.NETPLAY_STATUS && payload != null) _netplayStatus.value = NetplayRoomJson.status(payload)
+            if (type == MessageTypes.NETPLAY_STATUS && payload != null) {
+                netplayStatusText = text
+                _netplayStatus.value = NetplayRoomJson.status(payload)
+            }
             if (type in SESSION_MESSAGE_TYPES) {
                 _sessionMessages.tryEmit(SessionMessage(type, payload, text))
                 if (payload != null && ROOM_ONLY_FIELDS.any(payload::has)) return
@@ -360,6 +380,7 @@ class ArgosSocialService @Inject constructor(
                     reconnectAttempts = 0
                     consecutiveAuthRefusals = 0
                     _netplayStatus.value = null
+                    netplayStatusText = null
                     _connectionState.value = ConnectionState.Connected
                     startHeartbeat()
                     sendDeviceRegistration()
@@ -1566,6 +1587,7 @@ class ArgosSocialService @Inject constructor(
             val delayMs = calculateReconnectDelay()
             Log.d(TAG, "Scheduling reconnect in ${delayMs}ms (attempt ${reconnectAttempts + 1})")
             delay(delayMs)
+            if (isUpOrConnecting()) return@launch
             reconnectAttempts++
             connectInternal()
         }
@@ -1602,9 +1624,8 @@ class ArgosSocialService @Inject constructor(
 
     fun reconnectIfNeeded() {
         if (sessionToken == null || paused) return
-        val state = _connectionState.value
-        if (state == ConnectionState.Connected || state == ConnectionState.Connecting || state == ConnectionState.Reconnecting) return
-        Log.d(TAG, "Proactive reconnect triggered (state=$state)")
+        if (isUpOrConnecting()) return
+        Log.d(TAG, "Proactive reconnect triggered (state=${_connectionState.value})")
         reconnectJob?.cancel()
         reconnectAttempts = 0
         connectInternal()
@@ -1620,6 +1641,11 @@ class ArgosSocialService @Inject constructor(
     }
 
     fun isConnected(): Boolean = _connectionState.value == ConnectionState.Connected
+
+    private fun isUpOrConnecting(): Boolean = when (_connectionState.value) {
+        ConnectionState.Connected, ConnectionState.Connecting, ConnectionState.Reconnecting -> true
+        else -> false
+    }
 
     private fun parseGameIgdbId(presence: JSONObject): Int? =
         presence.optInt("game_igdb_id", 0).takeIf { it > 0 }
@@ -2077,6 +2103,7 @@ class ArgosSocialService @Inject constructor(
         private const val WS_URL = BuildConfig.SOCIAL_API_URL
         private const val HEARTBEAT_INTERVAL_MS = 30_000L
         private const val PONG_TIMEOUT_MS = 10_000L
+        private const val CONNECT_TIMEOUT_MS = 8_000L
         private const val ACTIVE_GAMES_TIMEOUT_MS = 8_000L
         private const val SESSION_MESSAGE_BUFFER = 64
         private val SESSION_MESSAGE_TYPES = setOf(

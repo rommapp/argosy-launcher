@@ -777,7 +777,9 @@
     <string name="ui_quick_friends_options_unfavorite">Убрать из избранного</string>
     <string name="ui_quick_friends_options_profile">Открыть профиль</string>
     <string name="ui_quick_friends_options_join">Присоединиться к игре</string>
+    <string name="ui_quick_friends_options_spectate">Смотреть игру</string>
     <string name="ui_quick_friends_join">Войти</string>
+    <string name="ui_quick_friends_spectate">Смотреть</string>
     <string name="ui_quick_friends_options_edit_avatar">Изменить аватар</string>
     <string name="ui_quick_settings_music_queue_empty">Выберите плейлист или саундтрек</string>
     <string name="ui_quick_settings_music_playlist_owner">автор: %1$s</string>

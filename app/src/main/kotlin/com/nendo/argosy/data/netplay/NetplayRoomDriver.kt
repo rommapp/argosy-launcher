@@ -24,6 +24,7 @@ class NetplayRoomDriver(
     interface Listener {
         fun onSeatChanged(port: Int?)
         fun onLoaded()
+        fun onWaiting(isWaiting: Boolean)
         fun onLinkLost(userId: String)
         fun onPassRequested(fromUserId: String, toUserId: String)
     }
@@ -53,6 +54,7 @@ class NetplayRoomDriver(
     private var isBuffering = true
     private var isCatchingUp = false
     private var behindTicks = 0
+    private var stuckTicks = 0
     private var liveFrame = 0L
     private val ownHashes = HashMap<Long, Long>()
     private val sourceHashes = HashMap<Long, Long>()
@@ -138,6 +140,14 @@ class NetplayRoomDriver(
         }
         if (ran == 0) game.redraw()
         if (port != null) press()
+        noteWaiting(isStuck = ran == 0 && hasLoaded)
+    }
+
+    private fun noteWaiting(isStuck: Boolean) {
+        val wasWaiting = stuckTicks >= WAITING_TICKS
+        stuckTicks = if (isStuck) stuckTicks + 1 else 0
+        val isWaiting = stuckTicks >= WAITING_TICKS
+        if (isWaiting != wasWaiting) listener.onWaiting(isWaiting)
     }
 
     private fun canRun(): Boolean =
@@ -522,6 +532,7 @@ class NetplayRoomDriver(
         private const val FAR_BEHIND_FRAMES = 120L
         private const val BEHIND_FRAMES = 3L
         private const val BEHIND_TICKS = 30
+        private const val WAITING_TICKS = 45
         private const val FAST_STEPS = 4
         private const val SEAT_LEAD_FRAMES = 45L
         private const val CAUGHT_UP_FRAMES = 90L

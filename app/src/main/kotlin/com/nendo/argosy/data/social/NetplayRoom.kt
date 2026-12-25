@@ -119,7 +119,7 @@ data class NetplayRoomSummary(
         coreHash = game.coreHash,
         joinable = joinAs != null && game.peerVersion == NETPLAY_PEER_VERSION,
         protocolVersion = NETPLAY_ROOM_VERSION,
-        entry = NetplayRoomEntry(joinAs, confirmBeforeJoin)
+        entry = NetplayRoomEntry(joinAs, confirmBeforeJoin, canSpectate = taken.spectators < size.spectators)
     )
 }
 

@@ -241,6 +241,8 @@
 
     <string name="social_netplayjoin_checking">Checking...</string>
     <string name="social_netplayjoin_join">Join</string>
+    <!-- The same button when every player's seat is taken: watches the friend's online game. Verb. -->
+    <string name="social_netplayjoin_spectate">Spectate</string>
     <string name="social_netplayjoin_rom_not_found">You don\'t have this ROM</string>
     <string name="social_netplayjoin_rom_version_mismatch">Different ROM version</string>
     <string name="social_netplayjoin_core_version_mismatch">Update Argosy to match</string>

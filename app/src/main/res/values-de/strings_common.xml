@@ -755,7 +755,9 @@
     <string name="ui_quick_friends_options_unfavorite">Favorit entfernen</string>
     <string name="ui_quick_friends_options_profile">Profil anzeigen</string>
     <string name="ui_quick_friends_options_join">Spiel beitreten</string>
+    <string name="ui_quick_friends_options_spectate">Zuschauen</string>
     <string name="ui_quick_friends_join">Beitreten</string>
+    <string name="ui_quick_friends_spectate">Zuschauen</string>
     <string name="ui_quick_friends_options_edit_avatar">Avatar bearbeiten</string>
     <string name="ui_quick_settings_music_queue_empty">Wähle eine Playlist oder einen Soundtrack</string>
     <string name="ui_quick_settings_music_playlist_owner">von %1$s</string>

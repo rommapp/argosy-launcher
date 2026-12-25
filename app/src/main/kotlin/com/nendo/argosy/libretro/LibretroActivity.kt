@@ -2038,23 +2038,18 @@ open class LibretroActivity : ComponentActivity() {
                     activeMenuHandler = NetplayModePickerDialog(
                         focusedIndex = netplay.modePickerFocus,
                         onFocusChange = { netplay.modePickerFocus = it },
-                        onSelectOpen = {
+                        size = netplay.sizeChoice,
+                        onSizeChange = { netplay.sizeChoice = it },
+                        onSelect = { mode ->
                             netplay.modePickerVisible = false
-                            netplay.handleOpenWithMode(NetplaySessionMode.OPEN)
-                        },
-                        onSelectPrivate = {
-                            netplay.modePickerVisible = false
-                            netplay.handleOpenWithMode(NetplaySessionMode.PRIVATE)
-                        },
-                        onSelectInvite = {
-                            netplay.modePickerVisible = false
-                            netplay.handleInviteFriend()
+                            if (mode == NetplaySessionMode.INVITE_ONLY) netplay.handleInviteFriend() else netplay.handleOpenWithMode(mode)
                         },
                         onDismiss = { netplay.modePickerVisible = false }
                     )
                 }
                 if (netplay.friendPickerVisible) {
                     activeMenuHandler = NetplayFriendPickerDialog(
+                        title = getString(netplay.friendPickerTitle),
                         friends = netplay.friendPickerEntries,
                         focusedIndex = netplay.friendPickerFocus,
                         onFocusChange = { netplay.friendPickerFocus = it },
@@ -2634,7 +2629,8 @@ open class LibretroActivity : ComponentActivity() {
                 role = role,
                 isReserved = netplay.sessionIsReserved,
                 peerConnected = netplay.peerConnected,
-                seat = netplay.seat
+                seat = netplay.seat,
+                canInvite = netplay.room?.canInvite == true
             ),
             quality = quality,
             focusedIndex = netplayFocusIndex,
@@ -2648,8 +2644,7 @@ open class LibretroActivity : ComponentActivity() {
         hideMenu()
         when (action) {
             com.nendo.argosy.libretro.ui.NetplaySectionAction.OpenServer -> {
-                netplay.modePickerFocus = 0
-                netplay.modePickerVisible = true
+                netplay.showModePicker()
             }
             com.nendo.argosy.libretro.ui.NetplaySectionAction.PassController -> netplay.handlePassController()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.TakeController -> netplay.handleTakeController()

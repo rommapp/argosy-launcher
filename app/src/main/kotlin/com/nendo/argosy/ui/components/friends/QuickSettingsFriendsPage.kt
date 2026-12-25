@@ -313,7 +313,8 @@ private fun FriendRow(
             }
             if (joinable) {
                 Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                RowBadge(text = stringResource(R.string.ui_quick_friends_join))
+                val spectates = friend.joinableSession?.isOnlyToSpectate == true
+                RowBadge(text = stringResource(if (spectates) R.string.ui_quick_friends_spectate else R.string.ui_quick_friends_join))
             }
         }
     }

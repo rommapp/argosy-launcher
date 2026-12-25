@@ -14,6 +14,8 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.netplay.CandidateGatherer
 import com.nendo.argosy.data.netplay.CoreHashCache
 import com.nendo.argosy.data.netplay.HandshakeRoomConnector
+import com.nendo.argosy.data.netplay.MAX_NETPLAY_SEATS
+import com.nendo.argosy.data.netplay.MAX_ROOM_SEATS
 import com.nendo.argosy.data.netplay.NetplayHandshake
 import com.nendo.argosy.data.netplay.NetplayRoomLink
 import com.nendo.argosy.data.netplay.NetplayRoomSession
@@ -30,7 +32,10 @@ import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.FriendshipStatus
 import com.nendo.argosy.data.social.NETPLAY_ROOM_VERSION
 import com.nendo.argosy.data.social.NetplayOpenPayload
+import com.nendo.argosy.data.social.NetplayPlaceState
+import com.nendo.argosy.data.social.NetplayRole
 import com.nendo.argosy.data.social.NetplayRoomEntry
+import com.nendo.argosy.data.social.NetplayRoomSize
 import com.nendo.argosy.data.social.NetplayRoomState
 import com.nendo.argosy.data.social.NetplaySessionMode
 import com.nendo.argosy.data.social.NetplaySessionState
@@ -42,6 +47,7 @@ import com.nendo.argosy.libretro.ui.NetplayProgressStage
 import com.nendo.argosy.libretro.ui.NetplayProgressState
 import com.nendo.argosy.libretro.ui.NetplayQualityInfo
 import com.nendo.argosy.libretro.ui.NetplayQualityLabel
+import com.nendo.argosy.libretro.ui.NetplaySizeChoice
 import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.swordfish.libretrodroid.GLRetroView
@@ -125,8 +131,11 @@ class LibretroNetplayCoordinator(
     var disconnectPromptFocus by mutableStateOf(0)
     var modePickerVisible by mutableStateOf(false)
     var modePickerFocus by mutableStateOf(0)
+    var sizeChoice by mutableStateOf<NetplaySizeChoice?>(null)
     var friendPickerVisible by mutableStateOf(false)
     var friendPickerFocus by mutableStateOf(0)
+    var friendPickerTitle by mutableStateOf(R.string.ingame_netplay_friend_picker_title)
+        private set
     var friendPickerEntries by mutableStateOf<List<NetplayFriendPickerEntry>>(emptyList())
         private set
     var joinRequestVisible by mutableStateOf(false)
@@ -276,7 +285,22 @@ class LibretroNetplayCoordinator(
     }
 
     fun handlePassController() {
-        sessionManager?.passController()
+        val spectators = room?.participants.orEmpty().filter { it.role == NetplayRole.SPECTATOR && it.state != NetplayPlaceState.CONNECTING }
+        if (spectators.size < 2) {
+            sessionManager?.passController()
+            return
+        }
+        showPeople(
+            R.string.ingame_netplay_pass_picker_title,
+            spectators.map { NetplayFriendPickerEntry(it.person.userId, it.person.name, it.person.avatarColor.orEmpty(), isOnline = true) }
+        )
+    }
+
+    private fun showPeople(@StringRes title: Int, people: List<NetplayFriendPickerEntry>) {
+        friendPickerTitle = title
+        friendPickerEntries = people
+        friendPickerFocus = 0
+        friendPickerVisible = true
     }
 
     fun handleTakeController() {
@@ -341,9 +365,9 @@ class LibretroNetplayCoordinator(
                     is NetplaySessionState.Idle -> {
                         if (inSession) {
                             activity.requestedOrientation = savedOrientation
+                            role = null
                         }
                         inSession = false
-                        role = null
                         peerConnected = false
                         sessionIsReserved = false
                         lastJoinedToastPeerId = null
@@ -555,6 +579,8 @@ class LibretroNetplayCoordinator(
             rooms?.hasConfirmed = it.hasConfirmed
         }
         role = NetplayMenuRole.Guest
+        peerDisplayName = resolveFriendDisplayName(pending.hostUserId)
+        hudGuestAvatarColor = resolveFriendAvatarColor(pending.hostUserId)
         Log.d(TAG, "auto-join: triggered after first frame, hostUserId=${pending.hostUserId}")
         scope.launch {
             argosSocialService.connectionState
@@ -616,7 +642,29 @@ class LibretroNetplayCoordinator(
         return core.netplaySupport == NetplaySupportLevel.SUPPORTED
     }
 
-    private suspend fun gameSeats(): Int = netplaySeats(gameDao.getById(getGameId())?.players)
+    private suspend fun gameSeats(): Int =
+        if (active.value === rooms) roomSeats() else netplaySeats(gameDao.getById(getGameId())?.players)
+
+    private suspend fun roomSeats(): Int {
+        val controllers = getResolvedCoreId()?.let(LibretroCoreRegistry::getCoreById)?.controllers ?: MAX_NETPLAY_SEATS
+        return netplaySeats(gameDao.getById(getGameId())?.players, most = minOf(controllers, MAX_ROOM_SEATS))
+    }
+
+    fun showModePicker() {
+        scope.launch {
+            val most = if (serverOpensRooms()) roomSeats() else null
+            sizeChoice = most?.let { seats ->
+                val last = sizeChoice?.takeIf { it.mostPlayers == seats }
+                last ?: NetplaySizeChoice(minOf(NetplayRoomSession.DEFAULT_PLAYERS, seats), NetplayRoomSession.DEFAULT_SPECTATORS, seats)
+            }
+            modePickerFocus = 0
+            modePickerVisible = true
+        }
+    }
+
+    private fun useChosenSize() {
+        sizeChoice?.let { rooms?.size = NetplayRoomSize(it.players, it.spectators) }
+    }
 
     private fun buildOpenPayload(): NetplayOpenPayload? {
         val coreId = getResolvedCoreId() ?: return null
@@ -653,6 +701,7 @@ class LibretroNetplayCoordinator(
             )
             return
         }
+        useChosenSize()
         manager.sessionMode = mode
         hudSessionMode = mode
         role = NetplayMenuRole.Host
@@ -707,13 +756,16 @@ class LibretroNetplayCoordinator(
                 )
             }
             .toList()
-        friendPickerEntries = onlineFriends
-        friendPickerFocus = 0
-        friendPickerVisible = true
+        val present = room?.participants.orEmpty().map { it.person.userId }
+        showPeople(R.string.ingame_netplay_friend_picker_title, onlineFriends.filter { it.userId !in present })
     }
 
     fun onFriendPicked(friend: NetplayFriendPickerEntry) {
         friendPickerVisible = false
+        if (friendPickerTitle == R.string.ingame_netplay_pass_picker_title) {
+            rooms?.passTo(friend.userId)
+            return
+        }
         val current = sessionManager ?: return
         val state = current.sessionState.value
         val isOpen = state is NetplaySessionState.Waiting || state is NetplaySessionState.Connected
@@ -746,6 +798,7 @@ class LibretroNetplayCoordinator(
                     )
                     return@launch
                 }
+                useChosenSize()
                 manager.sessionMode = NetplaySessionMode.INVITE_ONLY
                 hudSessionMode = NetplaySessionMode.INVITE_ONLY
                 role = NetplayMenuRole.Host

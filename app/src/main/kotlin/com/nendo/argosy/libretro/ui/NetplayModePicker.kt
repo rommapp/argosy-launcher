@@ -1,0 +1,193 @@
+package com.nendo.argosy.libretro.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.nendo.argosy.R
+import com.nendo.argosy.data.social.NetplaySessionMode
+import com.nendo.argosy.ui.components.Modal
+import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.primitives.ArgosyRow
+import com.nendo.argosy.ui.primitives.LocalValueEdit
+import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.StepperControl
+import com.nendo.argosy.ui.primitives.ValueEditState
+import com.nendo.argosy.ui.primitives.ValueRowHorizontal
+import com.nendo.argosy.ui.primitives.ValueRowKind
+import com.nendo.argosy.ui.primitives.valueEditResult
+import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.gripReserveBottomInset
+
+/**
+ * How many people fit in a session about to be opened, the host included.
+ */
+data class NetplaySizeChoice(val players: Int, val spectators: Int, val mostPlayers: Int) {
+    val canChangePlayers: Boolean get() = mostPlayers > 1
+
+    fun withPlayers(change: Int) = copy(players = (players + change).coerceIn(if (spectators == 0) 2 else 1, mostPlayers))
+
+    fun withSpectators(change: Int) =
+        copy(spectators = (spectators + change).coerceIn(if (players == 1) 1 else 0, MAX_SPECTATORS))
+
+    private companion object {
+        const val MAX_SPECTATORS = 8
+    }
+}
+
+private enum class ModeRow(
+    @StringRes val label: Int,
+    @StringRes val description: Int,
+    val mode: NetplaySessionMode? = null
+) {
+    OPEN(R.string.ingame_netplay_mode_open_label, R.string.ingame_netplay_mode_open_description, NetplaySessionMode.OPEN),
+    PRIVATE(
+        R.string.ingame_netplay_mode_private_label,
+        R.string.ingame_netplay_mode_private_description,
+        NetplaySessionMode.PRIVATE
+    ),
+    INVITE(
+        R.string.ingame_netplay_mode_invite_label,
+        R.string.ingame_netplay_mode_invite_description,
+        NetplaySessionMode.INVITE_ONLY
+    ),
+    PLAYERS(R.string.ingame_netplay_size_players_label, R.string.ingame_netplay_size_players_description),
+    SPECTATORS(R.string.ingame_netplay_size_spectators_label, R.string.ingame_netplay_size_spectators_description)
+}
+
+private fun rowsFor(size: NetplaySizeChoice?): List<ModeRow> = ModeRow.entries.filter { row ->
+    when (row) {
+        ModeRow.PLAYERS -> size?.canChangePlayers == true
+        ModeRow.SPECTATORS -> size != null
+        else -> true
+    }
+}
+
+/**
+ * Asks who may join a session about to be opened, and with [size] how many.
+ */
+@Composable
+fun NetplayModePickerDialog(
+    focusedIndex: Int,
+    onFocusChange: (Int) -> Unit,
+    size: NetplaySizeChoice?,
+    onSizeChange: (NetplaySizeChoice) -> Unit,
+    onSelect: (NetplaySessionMode) -> Unit,
+    onDismiss: () -> Unit
+): InputHandler {
+    val rows = rowsFor(size)
+    val edit = remember { ValueEditState() }
+    val currentRows = rememberUpdatedState(rows)
+    val currentSize = rememberUpdatedState(size)
+    val currentFocus = rememberUpdatedState(focusedIndex)
+    val currentOnFocusChange = rememberUpdatedState(onFocusChange)
+    val currentOnSizeChange = rememberUpdatedState(onSizeChange)
+    val currentOnSelect = rememberUpdatedState(onSelect)
+    val currentOnDismiss = rememberUpdatedState(onDismiss)
+
+    fun change(row: ModeRow?, by: Int) {
+        val current = currentSize.value ?: return
+        when (row) {
+            ModeRow.PLAYERS -> currentOnSizeChange.value(current.withPlayers(by))
+            ModeRow.SPECTATORS -> currentOnSizeChange.value(current.withSpectators(by))
+            else -> Unit
+        }
+    }
+
+    val inputHandler = remember {
+        object : InputHandler {
+            private fun focused(): ModeRow? = currentRows.value.getOrNull(currentFocus.value)
+
+            private fun move(by: Int): InputResult {
+                edit.leave()
+                currentOnFocusChange.value((currentFocus.value + by).mod(currentRows.value.size))
+                return InputResult.HANDLED
+            }
+
+            private fun adjust(by: Int): InputResult {
+                if (edit.horizontal() == ValueRowHorizontal.Adjust) change(focused(), by)
+                return InputResult.HANDLED
+            }
+
+            override fun onUp(): InputResult = move(-1)
+            override fun onDown(): InputResult = move(1)
+            override fun onLeft(): InputResult = adjust(-1)
+            override fun onRight(): InputResult = adjust(1)
+
+            override fun onConfirm(): InputResult {
+                val row = focused() ?: return InputResult.HANDLED
+                row.mode?.let(currentOnSelect.value) ?: return valueEditResult(edit.confirm(ValueRowKind.Adjust) && edit.editing)
+                return InputResult.HANDLED
+            }
+
+            override fun onBack(): InputResult {
+                if (!edit.back()) currentOnDismiss.value()
+                return InputResult.HANDLED
+            }
+        }
+    }
+
+    Modal(
+        title = stringResource(R.string.ingame_netplay_mode_picker_title),
+        contentPadding = PaddingValues(bottom = gripReserveBottomInset())
+    ) {
+        CompositionLocalProvider(LocalValueEdit provides edit) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+            ) {
+                rows.forEachIndexed { index, row ->
+                    val isFocused = index == focusedIndex
+                    if (row.mode != null) {
+                        OptionItem(
+                            label = stringResource(row.label),
+                            subtext = stringResource(row.description),
+                            isFocused = isFocused,
+                            onClick = { onSelect(row.mode) }
+                        )
+                    } else if (size != null) {
+                        SizeRow(
+                            row = row,
+                            value = if (row == ModeRow.PLAYERS) size.players else size.spectators,
+                            isFocused = isFocused,
+                            onFocus = { onFocusChange(index) },
+                            onChange = { change(row, it) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    return inputHandler
+}
+
+@Composable
+private fun SizeRow(row: ModeRow, value: Int, isFocused: Boolean, onFocus: () -> Unit, onChange: (Int) -> Unit) {
+    ArgosyRow(focused = isFocused, onClick = onFocus) {
+        RowText(
+            label = stringResource(row.label),
+            supporting = stringResource(row.description),
+            supportingStyle = LocalArgosyType.current.caption,
+            focused = isFocused,
+            modifier = Modifier.weight(1f)
+        )
+        StepperControl(
+            display = if (value == 0) stringResource(R.string.ingame_netplay_size_none) else value.toString(),
+            focused = isFocused,
+            onDecrement = { onChange(-1) },
+            onIncrement = { onChange(1) },
+            numericValue = value
+        )
+    }
+}

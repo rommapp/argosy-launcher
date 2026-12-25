@@ -43,7 +43,6 @@ class SlotSocialRelay @Inject constructor(
     private var sessionId: String? = null
     private var isRoom = false
     private var orphan: String? = null
-    private var lastStatus: String? = null
 
     fun start(scope: CoroutineScope, slots: Slots) {
         this.slots = slots
@@ -63,7 +62,7 @@ class SlotSocialRelay @Inject constructor(
     fun onRegistered(slotIndex: Int) {
         val connected = isConnected(social.connectionState.value)
         slots.onConnection(slotIndex, connected)
-        lastStatus?.takeIf { connected }?.let { slots.onMessage(slotIndex, it) }
+        social.netplayStatusText?.takeIf { connected }?.let { slots.onMessage(slotIndex, it) }
     }
 
     fun onFriendsWanted(slotIndex: Int) = friendsWanted.update { it + slotIndex }
@@ -103,7 +102,6 @@ class SlotSocialRelay @Inject constructor(
     private fun onSessionMessage(message: ArgosSocialService.SessionMessage) {
         when (message.type) {
             MessageTypes.NETPLAY_STATUS -> {
-                lastStatus = message.text
                 val current = message.payload?.optJSONObject("room")?.optString("session_id")
                 orphan?.takeIf { it == current }?.let { social.sendNetplayClose(it) }
                 orphan = null
@@ -129,7 +127,6 @@ class SlotSocialRelay @Inject constructor(
     }
 
     private fun forgetSession() {
-        lastStatus = null
         if (!isRoom) sessionId = null
         opening = Opening.NONE
     }

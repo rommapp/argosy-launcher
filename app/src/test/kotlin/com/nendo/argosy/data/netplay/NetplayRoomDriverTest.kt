@@ -61,6 +61,7 @@ class NetplayRoomDriverTest {
         val lost = mutableListOf<String>()
         val passes = mutableListOf<Pair<String, String>>()
         val seats = mutableListOf<Int?>()
+        val waits = mutableListOf<Boolean>()
         val driver = NetplayRoomDriver(
             game = core,
             scope = room.scope,
@@ -71,6 +72,7 @@ class NetplayRoomDriverTest {
 
         override fun onSeatChanged(port: Int?) { seats += port }
         override fun onLoaded() = Unit
+        override fun onWaiting(isWaiting: Boolean) { waits += isWaiting }
         override fun onLinkLost(userId: String) { lost += userId }
         override fun onPassRequested(fromUserId: String, toUserId: String) { passes += fromUserId to toUserId }
     }
@@ -305,6 +307,11 @@ class NetplayRoomDriverTest {
         run(300, frozen = ben)
         assertTrue(label, host.driver.currentFrame > before + 250)
         run(600)
+        assertEquals(label, emptyList<Boolean>(), host.waits)
+        run(120, frozen = ana)
+        assertEquals(label, listOf(true), host.waits)
+        run(300)
+        assertEquals(label, listOf(true, false), host.waits)
 
         assertTrue(label, host.driver.currentFrame - ben.driver.currentFrame < 60)
         assertSameGame(label, host, ana, ben)

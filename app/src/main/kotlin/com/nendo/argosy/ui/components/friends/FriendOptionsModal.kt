@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -23,17 +24,26 @@ fun FriendOptionsModal(
     onToggleFavorite: (Friend) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val joinOption = onJoin?.takeIf { friend.joinableSession != null }?.let { join ->
+    val session = friend.joinableSession.takeIf { onJoin != null }
+    val joinOption = session?.takeIf { !it.isOnlyToSpectate }?.let {
         QuickOption(
             stringResource(R.string.ui_quick_friends_options_join),
             Icons.Default.SportsEsports,
-            { join(friend) }
+            { onJoin?.invoke(friend) }
+        )
+    }
+    val spectateOption = session?.takeIf { it.entry?.canSpectate == true }?.let {
+        QuickOption(
+            stringResource(R.string.ui_quick_friends_options_spectate),
+            Icons.Default.Visibility,
+            { onJoin?.invoke(friend.toSpectate()) }
         )
     }
     QuickOptionsModal(
         title = friend.displayName,
         options = listOfNotNull(
             joinOption,
+            spectateOption,
             QuickOption(
                 stringResource(R.string.ui_quick_friends_options_profile),
                 Icons.Default.Person,

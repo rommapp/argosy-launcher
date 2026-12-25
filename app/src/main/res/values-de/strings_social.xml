@@ -186,6 +186,7 @@
 
     <string name="social_netplayjoin_checking">Wird geprüft...</string>
     <string name="social_netplayjoin_join">Beitreten</string>
+    <string name="social_netplayjoin_spectate">Zuschauen</string>
     <string name="social_netplayjoin_rom_not_found">Sie besitzen diese ROM nicht</string>
     <string name="social_netplayjoin_rom_version_mismatch">Andere ROM-Version</string>
     <string name="social_netplayjoin_core_version_mismatch">Aktualisieren Sie Argosy zur Übereinstimmung</string>

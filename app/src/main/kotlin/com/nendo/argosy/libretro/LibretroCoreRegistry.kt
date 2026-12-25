@@ -53,6 +53,10 @@ object LibretroCoreRegistry {
         val biosFallbackCoreId: String? = null,
         val netplaySupport: NetplaySupportLevel = NetplaySupportLevel.UNSUPPORTED,
         /**
+         * How many controllers the core reads with its default settings, up to four.
+         */
+        val controllers: Int = 2,
+        /**
          * How long the core must keep running after a battery write before that write reaches
          * its own save file. Non-zero only for cores that flush from inside retro_run on a
          * timer and never at unload, so pausing or quitting inside the window loses the save.
@@ -313,7 +317,8 @@ object LibretroCoreRegistry {
             platforms = setOf("tg16", "pce", "turbografx16", "pcengine", "tgcd", "supergrafx"),
             estimatedSizeBytes = 1_500_000L,
             isDefault = true,
-            netplaySupport = NetplaySupportLevel.SUPPORTED
+            netplaySupport = NetplaySupportLevel.SUPPORTED,
+            controllers = 4
         ),
         CoreInfo(
             coreId = "mednafen_pcfx",
@@ -494,7 +499,8 @@ object LibretroCoreRegistry {
             estimatedSizeBytes = 15_000_000L,
             isDefault = true,
             nonDefaultPlatforms = setOf("mame", "neogeocd"),
-            netplaySupport = NetplaySupportLevel.SUPPORTED
+            netplaySupport = NetplaySupportLevel.SUPPORTED,
+            controllers = 4
         ),
         CoreInfo(
             coreId = "neocd",

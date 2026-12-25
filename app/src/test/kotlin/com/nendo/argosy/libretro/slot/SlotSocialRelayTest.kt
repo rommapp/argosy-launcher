@@ -31,9 +31,11 @@ class SlotSocialRelayTest {
     private val friends = MutableStateFlow<List<Friend>>(emptyList())
     private val sent = mutableListOf<String>()
     private var sends = true
+    private var statusText: String? = null
     private val social = mockk<ArgosSocialService> {
         every { connectionState } returns connection
         every { sessionMessages } returns messages
+        every { netplayStatusText } answers { statusText }
         every { sendText(any()) } answers { sends.also { if (it) sent += firstArg<String>() } }
         every { sendNetplayClose(any()) } returns true
     }
@@ -146,15 +148,13 @@ class SlotSocialRelayTest {
         arrive("netplay_status", """{"protocol_version":2,"room":null}""")
         assertEquals(listOf(1, 2), slots.received.map { it.first })
 
-        relay.onRegistered(3)
-        assertEquals(3, slots.received.last().first)
-        assertTrue("netplay_status" in slots.received.last().second)
-
-        connection.value = ConnectionState.Reconnecting
-        connection.value = ConnectionState.Connected
         slots.received.clear()
         relay.onRegistered(3)
         assertTrue(slots.received.isEmpty())
+
+        statusText = "the status from before the relay started"
+        relay.onRegistered(3)
+        assertEquals(listOf(3 to statusText), slots.received)
     }
 
     @Test

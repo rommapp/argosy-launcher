@@ -582,7 +582,9 @@ private fun NetplayJoin(
     }
     if (reason == null) {
         ActionButton(
-            label = stringResource(R.string.social_netplayjoin_join),
+            label = stringResource(
+                if (session.isOnlyToSpectate) R.string.social_netplayjoin_spectate else R.string.social_netplayjoin_join
+            ),
             icon = Icons.Filled.SportsEsports,
             focused = focused && joinable,
             primary = true,

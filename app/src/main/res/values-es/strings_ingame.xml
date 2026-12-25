@@ -216,6 +216,7 @@
     <string name="ingame_netplay_quality_warning_decline">Cancelar</string>
 
     <string name="ingame_netplay_friend_picker_title">Invitar amigo</string>
+    <string name="ingame_netplay_pass_picker_title">Pasar el mando a</string>
     <string name="ingame_netplay_friend_picker_empty">No hay amigos en línea disponibles</string>
     <string name="ingame_netplay_friend_picker_close">Cerrar</string>
     <string name="ingame_netplay_friend_online">En línea</string>
@@ -228,6 +229,11 @@
     <string name="ingame_netplay_mode_private_description">Requiere tu aprobación</string>
     <string name="ingame_netplay_mode_invite_label">Invitar amigo...</string>
     <string name="ingame_netplay_mode_invite_description">Elegir un amigo específico</string>
+    <string name="ingame_netplay_size_players_label">Jugadores</string>
+    <string name="ingame_netplay_size_players_description">Contándote a ti</string>
+    <string name="ingame_netplay_size_spectators_label">Espectadores</string>
+    <string name="ingame_netplay_size_spectators_description">Amigos que solo miran</string>
+    <string name="ingame_netplay_size_none">Ninguno</string>
 
     <string name="ingame_netplay_join_request_title">Solicitud para unirse</string>
     <string name="ingame_netplay_join_request_message">%1$s quiere unirse a tu sesión</string>

@@ -729,7 +729,9 @@
     <string name="ui_quick_friends_options_unfavorite">移除收藏</string>
     <string name="ui_quick_friends_options_profile">查看资料</string>
     <string name="ui_quick_friends_options_join">加入游戏</string>
+    <string name="ui_quick_friends_options_spectate">观战</string>
     <string name="ui_quick_friends_join">加入</string>
+    <string name="ui_quick_friends_spectate">观战</string>
     <string name="ui_quick_friends_options_edit_avatar">编辑头像</string>
     <string name="ui_quick_settings_music_queue_empty">选择一个播放列表或原声音乐开始播放</string>
     <string name="ui_quick_settings_music_playlist_owner">创建者：%1$s</string>

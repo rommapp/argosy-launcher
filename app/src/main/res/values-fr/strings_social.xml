@@ -190,6 +190,7 @@
 
     <string name="social_netplayjoin_checking">Vérification...</string>
     <string name="social_netplayjoin_join">Rejoindre</string>
+    <string name="social_netplayjoin_spectate">Regarder</string>
     <string name="social_netplayjoin_rom_not_found">Vous ne possédez pas cette ROM</string>
     <string name="social_netplayjoin_rom_version_mismatch">Version de ROM différente</string>
     <string name="social_netplayjoin_core_version_mismatch">Mettez Argosy à jour pour correspondre</string>

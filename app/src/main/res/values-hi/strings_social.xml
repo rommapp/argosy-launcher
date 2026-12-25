@@ -197,6 +197,7 @@
 
     <string name="social_netplayjoin_checking">जांच हो रही है...</string>
     <string name="social_netplayjoin_join">जॉइन करें</string>
+    <string name="social_netplayjoin_spectate">देखें</string>
     <string name="social_netplayjoin_rom_not_found">आपके पास यह ROM नहीं है</string>
     <string name="social_netplayjoin_rom_version_mismatch">अलग ROM वर्शन</string>
     <string name="social_netplayjoin_core_version_mismatch">मेल खाने के लिए Argosy अपडेट करें</string>

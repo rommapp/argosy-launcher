@@ -215,6 +215,14 @@ data class Friend(
             presence == PresenceStatus.IN_GAME ||
             presence == PresenceStatus.WATCHING
     val joinableSession: NetplaySession? get() = currentGame?.netplaySession?.takeIf { it.joinable }
+
+    /**
+     * This friend as somebody to watch: joining takes a place as a spectator first.
+     */
+    fun toSpectate(): Friend {
+        val session = currentGame?.netplaySession ?: return this
+        return copy(currentGame = currentGame.copy(netplaySession = session.copy(entry = session.entry?.copy(prefersSpectating = true))))
+    }
     val isIncomingRequest: Boolean get() = requestReceived
     val isOutgoingRequest: Boolean get() = requestSent
 }

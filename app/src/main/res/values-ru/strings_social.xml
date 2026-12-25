@@ -194,6 +194,7 @@
 
     <string name="social_netplayjoin_checking">Проверка...</string>
     <string name="social_netplayjoin_join">Присоединиться</string>
+    <string name="social_netplayjoin_spectate">Смотреть</string>
     <string name="social_netplayjoin_rom_not_found">У вас нет этого ROM</string>
     <string name="social_netplayjoin_rom_version_mismatch">Другая версия ROM</string>
     <string name="social_netplayjoin_core_version_mismatch">Обновите Argosy для совместимости</string>

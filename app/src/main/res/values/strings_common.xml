@@ -1827,8 +1827,12 @@
     <string name="ui_quick_friends_options_profile">View profile</string>
     <!-- Row in a friend's options on the quick panel: joins the online game that friend is hosting. -->
     <string name="ui_quick_friends_options_join">Join game</string>
+    <!-- Row in the same options: watches the online game that friend is hosting. Verb. -->
+    <string name="ui_quick_friends_options_spectate">Spectate</string>
     <!-- Small badge on a friend's row in the quick panel: the online game they host can be joined. -->
     <string name="ui_quick_friends_join">Join</string>
+    <!-- The same badge when every player's seat is taken: the online game can be watched. Verb. -->
+    <string name="ui_quick_friends_spectate">Spectate</string>
     <!-- Row in the reader's own options on the quick panel: opens the avatar drawing editor. -->
     <string name="ui_quick_friends_options_edit_avatar">Edit avatar</string>
     <!-- Shown where the track list of the Music page would be when nothing is queued. -->

@@ -44,7 +44,6 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.BusyIndicator
-import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -303,6 +302,7 @@ data class NetplayFriendPickerEntry(
 
 @Composable
 fun NetplayFriendPickerDialog(
+    title: String,
     friends: List<NetplayFriendPickerEntry>,
     focusedIndex: Int,
     onFocusChange: (Int) -> Unit,
@@ -353,7 +353,7 @@ fun NetplayFriendPickerDialog(
     }
 
     NetplayModal(
-        title = stringResource(R.string.ingame_netplay_friend_picker_title),
+        title = title,
         actions = closeAction
     ) {
         if (friends.isEmpty()) {
@@ -412,89 +412,6 @@ private fun FriendPickerRow(
             modifier = Modifier.weight(1f)
         )
     }
-}
-
-@Composable
-fun NetplayModePickerDialog(
-    focusedIndex: Int,
-    onFocusChange: (Int) -> Unit,
-    onSelectOpen: () -> Unit,
-    onSelectPrivate: () -> Unit,
-    onSelectInvite: () -> Unit,
-    onDismiss: () -> Unit
-): InputHandler {
-    val currentFocus = rememberUpdatedState(focusedIndex)
-    val currentOnFocusChange = rememberUpdatedState(onFocusChange)
-    val currentOnSelectOpen = rememberUpdatedState(onSelectOpen)
-    val currentOnSelectPrivate = rememberUpdatedState(onSelectPrivate)
-    val currentOnSelectInvite = rememberUpdatedState(onSelectInvite)
-    val currentOnDismiss = rememberUpdatedState(onDismiss)
-
-    data class ModeOption(val label: String, val description: String, val onSelect: () -> Unit)
-    val openLabel = stringResource(R.string.ingame_netplay_mode_open_label)
-    val openDescription = stringResource(R.string.ingame_netplay_mode_open_description)
-    val privateLabel = stringResource(R.string.ingame_netplay_mode_private_label)
-    val privateDescription = stringResource(R.string.ingame_netplay_mode_private_description)
-    val inviteLabel = stringResource(R.string.ingame_netplay_mode_invite_label)
-    val inviteDescription = stringResource(R.string.ingame_netplay_mode_invite_description)
-    val options = remember(
-        openLabel,
-        openDescription,
-        privateLabel,
-        privateDescription,
-        inviteLabel,
-        inviteDescription
-    ) {
-        listOf(
-            ModeOption(openLabel, openDescription) { currentOnSelectOpen.value() },
-            ModeOption(privateLabel, privateDescription) { currentOnSelectPrivate.value() },
-            ModeOption(inviteLabel, inviteDescription) { currentOnSelectInvite.value() }
-        )
-    }
-
-    val inputHandler = remember {
-        object : InputHandler {
-            override fun onUp(): InputResult {
-                val next = (currentFocus.value - 1).mod(options.size)
-                currentOnFocusChange.value(next)
-                return InputResult.HANDLED
-            }
-            override fun onDown(): InputResult {
-                val next = (currentFocus.value + 1).mod(options.size)
-                currentOnFocusChange.value(next)
-                return InputResult.HANDLED
-            }
-            override fun onConfirm(): InputResult {
-                options.getOrNull(currentFocus.value)?.onSelect?.invoke()
-                return InputResult.HANDLED
-            }
-            override fun onBack(): InputResult {
-                currentOnDismiss.value()
-                return InputResult.HANDLED
-            }
-        }
-    }
-
-    Modal(
-        title = stringResource(R.string.ingame_netplay_mode_picker_title),
-        contentPadding = PaddingValues(bottom = gripReserveBottomInset())
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-        ) {
-            options.forEachIndexed { index, option ->
-                OptionItem(
-                    label = option.label,
-                    subtext = option.description,
-                    isFocused = index == focusedIndex,
-                    onClick = option.onSelect
-                )
-            }
-        }
-    }
-
-    return inputHandler
 }
 
 @Composable

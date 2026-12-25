@@ -782,7 +782,9 @@
     <string name="ui_quick_friends_options_unfavorite">Retirer des favoris</string>
     <string name="ui_quick_friends_options_profile">Voir le profil</string>
     <string name="ui_quick_friends_options_join">Rejoindre la partie</string>
+    <string name="ui_quick_friends_options_spectate">Regarder la partie</string>
     <string name="ui_quick_friends_join">Rejoindre</string>
+    <string name="ui_quick_friends_spectate">Regarder</string>
     <string name="ui_quick_friends_options_edit_avatar">Modifier l\'avatar</string>
     <string name="ui_quick_settings_music_queue_empty">Choisissez une playlist ou une bande-son</string>
     <string name="ui_quick_settings_music_playlist_owner">par %1$s</string>

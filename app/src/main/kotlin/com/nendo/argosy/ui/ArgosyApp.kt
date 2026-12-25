@@ -769,6 +769,7 @@ fun ArgosyApp(
             (it.sub is VerifySubState.AmbiguousCandidates || it.sub is VerifySubState.HashMismatchVariants)
     }
     val netplayJoinModalActive = netplayJoinState !is NetplayJoinState.Idle &&
+        netplayJoinState !is NetplayJoinState.AskingAboutPeople &&
         netplayJoinState !is NetplayJoinState.Cancelled &&
         netplayJoinState !is NetplayJoinState.LaunchReady
 

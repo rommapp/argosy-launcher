@@ -433,6 +433,8 @@
     <!-- Heading of the list of friends who can be asked into a shared session. Verb phrase
          addressed to the user. -->
     <string name="ingame_netplay_friend_picker_title">Invite Friend</string>
+    <!-- Heading of the same list when it picks who gets your controller. A name follows below. -->
+    <string name="ingame_netplay_pass_picker_title">Pass Controller To</string>
     <!-- Shown in place of that list when nobody is reachable. -->
     <string name="ingame_netplay_friend_picker_empty">No online friends available</string>
     <!-- Button under that message. Verb: shuts the list. -->
@@ -458,6 +460,13 @@
     <string name="ingame_netplay_mode_invite_label">Invite Friend...</string>
     <!-- Second line under that row. -->
     <string name="ingame_netplay_mode_invite_description">Pick a specific friend</string>
+    <!-- Rows in that prompt that set how many people fit. The value beside each is a number. -->
+    <string name="ingame_netplay_size_players_label">Players</string>
+    <string name="ingame_netplay_size_players_description">Including you</string>
+    <string name="ingame_netplay_size_spectators_label">Spectators</string>
+    <string name="ingame_netplay_size_spectators_description">Friends who only watch</string>
+    <!-- Value of the spectators row when nobody may watch. -->
+    <string name="ingame_netplay_size_none">None</string>
 
     <!-- Heading of the prompt a host sees when somebody asks to join. -->
     <string name="ingame_netplay_join_request_title">Join Request</string>

@@ -182,6 +182,7 @@
 
     <string name="social_netplayjoin_checking">正在检查...</string>
     <string name="social_netplayjoin_join">加入</string>
+    <string name="social_netplayjoin_spectate">观战</string>
     <string name="social_netplayjoin_rom_not_found">你没有这个ROM</string>
     <string name="social_netplayjoin_rom_version_mismatch">ROM版本不同</string>
     <string name="social_netplayjoin_core_version_mismatch">请更新Argosy以匹配版本</string>

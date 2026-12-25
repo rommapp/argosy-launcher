@@ -87,7 +87,10 @@ class BuiltinStateFolders @Inject constructor(
             dir.listFiles().orEmpty().filter { it.isFile && STATE_NAME.matches(it.name) }
         }
         if (loose.isEmpty()) return
-        val names = ArchiveRomNaming.candidateBaseNames(rom, game.platformSlug, game.isMultiDisc).map { it.lowercase() }
+        val names = (
+            ArchiveRomNaming.candidateBaseNames(rom, game.platformSlug, game.isMultiDisc) +
+                listOfNotNull(M3uManager.firstDiscOfUntaggedSet(rom)?.nameWithoutExtension)
+            ).map { it.lowercase() }
         val named = loose.filter { baseNameOf(it.name).lowercase() in names }
         if (named.isEmpty()) return
         val sharedNames = namesOnOtherPlatforms(game, names)

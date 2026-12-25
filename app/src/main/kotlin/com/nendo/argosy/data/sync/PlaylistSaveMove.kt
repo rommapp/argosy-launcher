@@ -1,6 +1,5 @@
 package com.nendo.argosy.data.sync
 
-import com.nendo.argosy.data.emulator.DiscNames
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LibretroStatePathResolver
 import com.nendo.argosy.data.emulator.M3uManager
@@ -22,14 +21,9 @@ class PlaylistSaveMove @Inject constructor(
     private val fal: FileAccessLayer
 ) {
     /**
-     * The first disc of a set that [DiscNames] recognizes and the `(Disc N)` tag alone does not.
+     * The first disc of a set whose names carry a disc number, but not as a `(Disc N)` tag.
      */
-    fun firstDiscOf(playlist: File): File? {
-        val discs = M3uManager.parseAllDiscs(playlist)
-        val names = discs.map { it.name }
-        val isTagged = names.mapNotNull { DISC_TAG.find(it)?.value?.lowercase() }.distinct().size >= 2
-        return discs.firstOrNull()?.takeIf { DiscNames.isSet(names) && !isTagged }
-    }
+    fun firstDiscOf(playlist: File): File? = M3uManager.firstDiscOfUntaggedSet(playlist)
 
     /**
      * Copies [firstDisc]'s saves under [saveRoot] and its states to [playlist]'s name. A save or
@@ -91,6 +85,5 @@ class PlaylistSaveMove @Inject constructor(
         const val SAVE_EXTENSION = ".srm"
         const val SAVE_RECORD_EXTENSION = ".sram"
         val SIDE_FILE_EXTENSIONS = listOf(".png", SAVE_RECORD_EXTENSION)
-        val DISC_TAG = Regex("\\(Disc \\d+\\)", RegexOption.IGNORE_CASE)
     }
 }

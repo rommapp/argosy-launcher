@@ -62,6 +62,19 @@ class M3uManager @Inject constructor(
             }
         }
 
+        /**
+         * The first disc of [playlist]'s set, when the set's names carry a disc number in another
+         * form than the `(Disc N)` tag.
+         */
+        fun firstDiscOfUntaggedSet(playlist: File): File? {
+            val discs = parseAllDiscs(playlist)
+            val names = discs.map { it.name }
+            val isTagged = names.mapNotNull { DISC_TAG.find(it)?.value?.lowercase() }.distinct().size >= 2
+            return discs.firstOrNull()?.takeIf { DiscNames.isSet(names) && !isTagged }
+        }
+
+        private val DISC_TAG = Regex("\\(Disc \\d+\\)", RegexOption.IGNORE_CASE)
+
         fun isMultiDiscContainer(m3uFile: File): Boolean =
             parseAllDiscs(m3uFile)
                 .filter { it.extension.lowercase() in DISC_IMAGE_EXTENSIONS }

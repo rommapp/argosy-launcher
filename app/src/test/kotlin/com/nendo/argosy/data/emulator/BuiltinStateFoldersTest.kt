@@ -69,6 +69,22 @@ class BuiltinStateFoldersTest {
     }
 
     @Test
+    fun `states named after the first disc of a CD 1 set move with its playlist`() = runTest {
+        val dir = temp.newFolder("psx")
+        listOf("Chrono_CD1.chd", "Chrono_CD2.chd").forEach { File(dir, it).writeText("disc") }
+        val playlist = File(dir, "Chrono Cross.m3u").apply { writeText("Chrono_CD1.chd\nChrono_CD2.chd") }
+        val chrono = game(id = 3L, slug = "psx", path = playlist.absolutePath)
+        library(chrono)
+        loose("Chrono_CD1.state.auto", "auto")
+        val second = loose("Chrono_CD2.state", "second disc")
+
+        val folder = folders.folderFor(chrono)
+
+        assertEquals("auto", File(folder, "Chrono_CD1.state.auto").readText())
+        assertTrue(second.exists())
+    }
+
+    @Test
     fun `a longer name that starts the same is another game's`() = runTest {
         val other = loose("Tetris 2.state", "other")
 

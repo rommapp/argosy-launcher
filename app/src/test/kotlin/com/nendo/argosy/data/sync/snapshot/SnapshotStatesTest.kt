@@ -49,6 +49,7 @@ class SnapshotStatesTest {
     private val tracker = mockk<StateOwnershipTracker>(relaxed = true)
     private val stateCache = mockk<StateCacheManager>(relaxed = true)
     private val aside = mutableMapOf<String, String>()
+    private var runningCore = "bsnes"
     private lateinit var dir: File
     private lateinit var states: SnapshotStates
 
@@ -69,7 +70,7 @@ class SnapshotStatesTest {
         }
         coEvery { api.downloadRaw(any()) } answers { Response.success("bsnes ${firstArg<String>()}".toResponseBody()) }
         states = SnapshotStates(
-            coreResolver = mockk { coEvery { resolveCoreId(GAME, 1L, "snes") } returns "bsnes" },
+            coreResolver = mockk { coEvery { resolveCoreId(GAME, 1L, "snes") } answers { runningCore } },
             statePaths = mockk {
                 coEvery { liveStateBaseDir(GAME) } returns dir
                 every { liveStateFile(any(), any(), any()) } answers { File(dir, LibretroStateSlots.fileName(secondArg(), thirdArg())) }
@@ -169,6 +170,22 @@ class SnapshotStatesTest {
 
         assertTrue(states.undo(staged))
         assertEquals(before, contents())
+    }
+
+    @Test
+    fun `an N64 snapshot brings the web player's states and the ones under Argosy's own core id`() = runTest {
+        runningCore = "mupen64plus_next_gles3"
+        live("Zelda.state1", "old one")
+        live("Zelda.state2", "hash 2")
+        live("Zelda.state3", "not in the snapshot")
+
+        val staged = states.stage(
+            api, VersionFile.ofMain(game), snapshot("mupen64plus_next" to "1", "mupen64plus_next_gles3" to "2"), BUILTIN
+        ) as SnapshotStates.Stage.Ready
+        assertTrue(states.commit(staged))
+        states.discard(staged)
+
+        assertEquals(mapOf("Zelda.state1" to "bsnes states/1", "Zelda.state2" to "hash 2"), contents())
     }
 
     private fun live(name: String, content: String): File = File(dir, name).apply { writeText(content) }

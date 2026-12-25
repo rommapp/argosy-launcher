@@ -27,8 +27,8 @@ class SnapshotSyncRouter @Inject constructor(
     private val saveNameRepair: SaveNameRepair
 ) {
     /**
-     * Settles what earlier sessions left on this device, which every sync has to run before it
-     * reads a save.
+     * Settles what earlier sessions left on this device for the whole library. A sync of many games
+     * runs it before it reads a save; a launch settles only its own game.
      */
     suspend fun settleSaves() = saveNameRepair.repairOnce()
 

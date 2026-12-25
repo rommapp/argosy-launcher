@@ -4,7 +4,9 @@ import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.sync.platform.SigilSaveHandler
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -45,9 +47,17 @@ class PizzaBoyScRegistryTest {
     }
 
     @Test
-    fun `only Genesis saves are synced, each from the app's own folder and through Sigil`() {
+    fun `Basic syncs Genesis saves and Pro none, whose save folder is unconfirmed`() {
+        assertTrue(SavePathRegistry.canSyncWithSettings("pizza_boy_sc", saveSyncEnabled = true, platformSlug = "genesis"))
+        assertFalse(SavePathRegistry.canSyncWithSettings("pizza_boy_sc_pro", saveSyncEnabled = true, platformSlug = "genesis"))
+        assertNull(SavePathRegistry.getConfigForPlatform("pizza_boy_sc_pro", "genesis"))
+        assertNull(SavePathRegistry.getConfigForPlatformByPackage(packages.getValue("pizza_boy_sc_pro"), "genesis"))
+    }
+
+    @Test
+    fun `only Genesis has a save rule, each from the app's own folder and through Sigil`() {
         for ((id, pkg) in packages) {
-            val saves = SavePathRegistry.getConfigForPlatform(id, "genesis")
+            val saves = SavePathRegistry.getConfigForPlatformIncludingUnsupported(id, "genesis")
             assertEquals(listOf("{extStorage}/Android/data/$pkg/files/save"), saves?.defaultPaths)
             assertEquals(SigilSaveHandler.PIZZABOY_SC_LAYOUT, SigilSaveHandler.layoutFor(id, "genesis"))
             for (platform in listOf("sms", "gg")) {

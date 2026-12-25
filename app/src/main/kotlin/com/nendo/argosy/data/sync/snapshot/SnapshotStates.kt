@@ -99,7 +99,7 @@ class SnapshotStates @Inject constructor(
     }
 
     fun slotsOf(snapshot: RomMSnapshot, core: String): Map<String, String> =
-        snapshot.states[core].orEmpty().mapNotNull { (slot, state) -> state.contentHash?.let { slot to it } }.toMap()
+        StateBanks.statesOf(snapshot, core).mapNotNull { (slot, state) -> state.contentHash?.let { slot to it } }.toMap()
 
     /**
      * Whether any live state of [file] was made by a core other than the one it runs with now.
@@ -116,7 +116,7 @@ class SnapshotStates @Inject constructor(
         val bank: Map<Int, RomMSnapshotState> = if (snapshot.isHardcore) {
             emptyMap()
         } else {
-            snapshot.states[folder.core].orEmpty().mapNotNull { (key, state) -> bankSlot(key)?.let { it to state } }.toMap()
+            StateBanks.statesOf(snapshot, folder.core).mapNotNull { (key, state) -> bankSlot(key)?.let { it to state } }.toMap()
         }
         val kept = folder.own.filter { (slot, state) ->
             val banked = bank[slot]?.contentHash

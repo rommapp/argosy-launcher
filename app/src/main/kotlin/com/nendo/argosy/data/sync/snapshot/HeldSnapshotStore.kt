@@ -61,8 +61,7 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
                 state.screenshot?.copyTo(File(staging, screenshotFile(index)))
             }
             File(staging, MANIFEST_FILE).writeText(manifestOf(held, now).toString())
-            target.deleteRecursively()
-            check(staging.renameTo(target)) { "could not move ${staging.path} into place" }
+            putInPlace(staging, target)
         }.onFailure { Logger.warn(TAG, "Snapshot of game ${held.gameId} was not kept: ${it.message}") }.isSuccess
         if (!isKept) staging.deleteRecursively()
         return isKept
@@ -111,7 +110,15 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
         return size > LARGE_BYTES && Duration.between(Instant.ofEpochMilli(keptAt), now) >= LARGE_LIFETIME
     }
 
-    private fun ownerDir(ownerUserId: Long): File = File(root, "${AppPaths.ownerCacheSegment(ownerUserId)}$HELD_DIR")
+    private fun ownerDir(ownerUserId: Long): File =
+        File(root, "${AppPaths.ownerCacheSegment(ownerUserId)}$HELD_DIR").also(::finishInterruptedMoves)
+
+    private fun finishInterruptedMoves(ownerDir: File) {
+        ownerDir.listFiles().orEmpty().filter { it.name.endsWith(REPLACED_SUFFIX) }.forEach { replaced ->
+            val target = File(ownerDir, replaced.name.removeSuffix(REPLACED_SUFFIX))
+            if (target.exists()) replaced.deleteRecursively() else replaced.renameTo(target)
+        }
+    }
 
     private fun dirsOf(ownerUserId: Long, gameId: Long): List<File> =
         ownerDir(ownerUserId).listFiles().orEmpty()
@@ -119,7 +126,7 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
             .sortedBy { it.name }
 
     private fun gameIdOf(dir: File): Long? =
-        dir.name.takeUnless { it.endsWith(STAGING_SUFFIX) }
+        dir.name.takeUnless { it.endsWith(STAGING_SUFFIX) || it.endsWith(REPLACED_SUFFIX) }
             ?.let { SaveVersion.ofStorageName(it.substringBefore("_$OTHER_ROM_PREFIX")) }?.gameId
 
     private fun dirFor(held: HeldSnapshot): File {
@@ -223,9 +230,23 @@ class HeldSnapshotStore @Inject constructor(@ApplicationContext private val cont
         private const val TAG = "HeldSnapshotStore"
         private const val HELD_DIR = "held"
         private const val STAGING_SUFFIX = ".tmp"
+        private const val REPLACED_SUFFIX = ".replaced"
         private const val OTHER_ROM_PREFIX = "rom"
         private const val MANIFEST_FILE = "snapshot.json"
         private const val SAVE_FILE = "save"
         private const val KEPT_AT = "kept_at"
+
+        internal fun putInPlace(staging: File, target: File, move: (File, File) -> Boolean = File::renameTo) {
+            val replaced = File(target.parentFile, "${target.name}$REPLACED_SUFFIX")
+            if (target.exists()) {
+                replaced.deleteRecursively()
+                check(move(target, replaced)) { "could not move ${target.path} aside" }
+            }
+            if (!move(staging, target)) {
+                if (replaced.exists()) move(replaced, target)
+                error("could not move ${staging.path} into place")
+            }
+            replaced.deleteRecursively()
+        }
     }
 }

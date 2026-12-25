@@ -71,6 +71,36 @@ class HeldSnapshotStoreTest {
     }
 
     @Test
+    fun `a snapshot that cannot be moved into place leaves the one before it`() {
+        store.keep(held(), keptAt)
+        val target = heldFolders().single()
+        val staging = File(target.parentFile, "${target.name}.tmp").apply { mkdirs() }
+
+        val moved = runCatching {
+            HeldSnapshotStore.putInPlace(staging, target) { from, to -> from != staging && from.renameTo(to) }
+        }
+
+        assertTrue(moved.isFailure)
+        assertEquals("save-hash", kept(GAME)!!.save!!.contentHash)
+        assertArrayEquals(byteArrayOf(1, 2, 3), bytesOf(kept(GAME)!!.save!!))
+    }
+
+    @Test
+    fun `a snapshot set aside when the app died is read again, and never over a newer one`() {
+        store.keep(held(), keptAt)
+        val target = heldFolders().single()
+        val aside = File(target.parentFile, "${target.name}.replaced")
+        assertTrue(target.renameTo(aside))
+
+        assertEquals("save-hash", kept(GAME)!!.save!!.contentHash)
+
+        target.copyRecursively(aside)
+        store.keep(held(hash = "newer"), keptAt)
+        assertEquals("newer", kept(GAME)!!.save!!.contentHash)
+        assertFalse(aside.exists())
+    }
+
+    @Test
     fun `releasing a synced snapshot leaves a newer one alone`() {
         store.keep(held(), keptAt)
         val synced = kept(GAME)!!

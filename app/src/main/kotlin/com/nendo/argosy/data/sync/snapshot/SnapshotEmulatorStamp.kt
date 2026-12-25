@@ -56,7 +56,7 @@ class SnapshotEmulatorStamper @Inject constructor(
             emulatorId == EmulatorRegistry.BUILTIN_ID -> SnapshotEmulatorStamp(
                 emulator = LIBRETRO,
                 emulatorVersion = null,
-                core = core?.let { EmulatorRegistry.toServerEmulator(emulatorId, it) },
+                core = core?.let(StateBanks::serverCoreOf),
                 coreVersion = core?.let { coreVersionDao.getByCoreId(it)?.installedVersion }
             )
             RetroArchPathResolver.isRetroArch(emulatorId) -> {

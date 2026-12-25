@@ -1511,6 +1511,38 @@ class SnapshotSyncEngineTest {
     }
 
     @Test
+    fun `an N64 push goes under the web player's core name and keeps an older bank in step`() = runBlocking {
+        stubLiveStates("1" to 32, "3" to 64)
+        coEvery { coreResolver.resolveCoreId(GAME_ID, any(), any()) } returns "mupen64plus_next_gles3"
+        coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns heldRow(41, "content-a")
+        val olderBank = mapOf("mupen64plus_next_gles3" to bankOf("1" to "md5-of-32").getValue("genesis_plus_gx"))
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "content-a").copy(states = olderBank)))
+        val pushes = capturePushes(42, save = "content-a")
+
+        assertEquals(SnapshotSyncResult.Pushed(42), engine.sync(GAME_ID, EMULATOR, null))
+
+        val banks = manifestOf(pushes.single()).getJSONObject("states")
+        assertEquals(setOf("mupen64plus_next", "mupen64plus_next_gles3"), banks.keys().asSequence().toSet())
+        assertEquals("md5-of-64", banks.getJSONObject("mupen64plus_next").getString("3"))
+        assertEquals("md5-of-64", banks.getJSONObject("mupen64plus_next_gles3").getString("3"))
+        assertEquals(listOf("manifest", "state:mupen64plus_next:3"), partNames(pushes.single()))
+    }
+
+    @Test
+    fun `N64 states the server has under the older core id make no new snapshot`() = runBlocking {
+        stubLiveStates("1" to 32)
+        coEvery { coreResolver.resolveCoreId(GAME_ID, any(), any()) } returns "mupen64plus_next_gles3"
+        coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns heldRow(41, "content-a")
+        val olderBank = mapOf("mupen64plus_next_gles3" to bankOf("1" to "md5-of-32").getValue("genesis_plus_gx"))
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns
+            channelsOf(listOf(snapshot(41, "content-a").copy(states = olderBank)))
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
     fun `the auto state alone makes no snapshot under an unchanged save`() = runBlocking {
         stubLiveStates(".auto" to 64)
         coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns heldRow(41, "content-a")

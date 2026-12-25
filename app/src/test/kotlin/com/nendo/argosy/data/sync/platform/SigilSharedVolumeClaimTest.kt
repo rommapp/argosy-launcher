@@ -1,8 +1,6 @@
 package com.nendo.argosy.data.sync.platform
 
 import com.nendo.argosy.data.local.entity.SigilSyncStateEntity
-import com.nendo.sigil.SigilOtherId
-import com.nendo.sigil.SigilSyncResult
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -28,20 +26,6 @@ class SigilSharedVolumeClaimTest {
     @Test
     fun `an empty previous listing makes every unowned save new`() {
         assertEquals(listOf("SONICCD___"), SigilSaveHandler.newlyUnowned("", listOf("SONICCD___")))
-    }
-
-    private fun collected(unitSize: Long, vararg otherIds: String) = SigilSyncResult(
-        artifact = "", shapeCode = 0, data = null, contentHash = "", identityHash = "", changed = false,
-        state = byteArrayOf(), unowned = emptyList(), restoreAgain = false,
-        otherIds = otherIds.map { SigilOtherId(it, 1) }, profiles = emptyList(), profile = "",
-        alternates = emptyList(), hardcoreMarker = false, unownedChanged = 0, makerProfile = "", unitSize = unitSize
-    )
-
-    @Test
-    fun `a re-release's card is read by its first release's id, unless it holds saves of its own`() {
-        assertEquals(listOf("SLUS-00421"), SigilSaveHandler.borrowedIds(collected(unitSize = 0, "SLUS-00421")))
-        assertEquals(emptyList<String>(), SigilSaveHandler.borrowedIds(collected(unitSize = 131072, "SLUS-00421")))
-        assertEquals(emptyList<String>(), SigilSaveHandler.borrowedIds(collected(unitSize = 0)))
     }
 
     private fun row(state: ByteArray, unowned: String, updatedAt: Long = 1L) =

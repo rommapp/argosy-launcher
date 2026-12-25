@@ -547,7 +547,8 @@
           "extensions": ["sav"],
           "defaultPaths": ["{extStorage}/Android/data/it.dbtecno.pizzaboyscpro/files/save"],
           "layout": "pizzaboysc_standalone",
-          "settingsKey": "pizza_boy_sc_pro"
+          "settingsKey": "pizza_boy_sc_pro",
+          "sync": false
         }
       }
     },

@@ -4,6 +4,7 @@ import android.content.Context
 import com.nendo.argosy.data.emulator.BuiltinCoreResolver
 import com.nendo.argosy.data.emulator.LibretroStatePathResolver
 import com.nendo.argosy.data.local.dao.GameDao
+import com.nendo.argosy.data.local.dao.SaveCacheDao
 import com.nendo.argosy.data.local.dao.SnapshotChannelDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SnapshotChannelEntity
@@ -71,6 +72,7 @@ class HeldSnapshotPushTest {
     private val pushes = mutableListOf<List<MultipartBody.Part>>()
     private val stored = mutableListOf<SnapshotChannelEntity>()
     private val versions = FakeSaveVersionDao()
+    private val saveCacheDao = mockk<SaveCacheDao>(relaxed = true)
     private lateinit var states: File
     private lateinit var store: HeldSnapshotStore
     private lateinit var engine: SnapshotSyncEngine
@@ -112,7 +114,7 @@ class HeldSnapshotPushTest {
             context = context,
             gameDao = gameDao,
             channelDao = channelDao,
-            saveCacheDao = mockk(relaxed = true),
+            saveCacheDao = saveCacheDao,
             saveSyncDao = mockk(relaxed = true),
             sigilSaveHandler = sigil,
             saveCacheManager = dagger.Lazy { mockk(relaxed = true) },
@@ -205,6 +207,33 @@ class HeldSnapshotPushTest {
         assertTrue("the channel in use is left alone", stored.none { it.label == "default" })
         coVerify { activeSaves.registerChannel(GAME, manifest.getString("label")) }
         coVerify(exactly = 0) { activeSaves.activateChannel(any(), any()) }
+    }
+
+    @Test
+    fun `states sent into their own channel leave an unsent save waiting for its upload`() = runBlocking {
+        deviceHolds(41, "content-a")
+        serverHas(snapshot(43, "elsewhere"))
+        coEvery { api.getSnapshot(41, any(), any()) } returns Response.success(snapshot(41, "content-a"))
+        val held = deleteWith("auto" to 7)
+        assertNull(held.save)
+
+        assertTrue(engine.pushHeld(held))
+
+        assertTrue(manifestOf(pushes.single()).getString("label") != "default")
+        coVerify(exactly = 0) { saveCacheDao.clearDirtyFlagForNoChannel(any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.clearDirtyFlagForChannel(any(), any(), any(), any(), any()) }
+        coVerify(exactly = 0) { saveCacheDao.markSynced(any(), any()) }
+    }
+
+    @Test
+    fun `a held save sent into its own channel no longer waits for its upload`() = runBlocking {
+        deviceHolds(41, "older")
+        serverHas(snapshot(43, "elsewhere"))
+        coEvery { api.getSnapshot(41, any(), any()) } returns Response.success(snapshot(41, "older"))
+
+        assertTrue(engine.pushHeld(deleteWith("auto" to 7)))
+
+        coVerify { saveCacheDao.clearDirtyFlagForNoChannel(GAME, any(), OWNER) }
     }
 
     @Test

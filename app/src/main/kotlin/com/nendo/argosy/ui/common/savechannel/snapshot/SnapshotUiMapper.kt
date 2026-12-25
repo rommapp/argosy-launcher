@@ -9,6 +9,7 @@ import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
 import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
 import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import com.nendo.argosy.data.sync.snapshot.SnapshotStates
+import com.nendo.argosy.data.sync.snapshot.StateBanks
 
 class SnapshotUiMapper(
     private val mediaUrl: (String?) -> String?,
@@ -100,14 +101,14 @@ class SnapshotUiMapper(
      * The states [snapshot] holds with their pictures, each core's automatic one first.
      */
     fun stateThumbs(snapshot: RomMSnapshot): List<SnapshotStateUi> =
-        snapshot.states.entries.sortedBy { it.key }.flatMap { (core, slots) ->
+        StateBanks.allOf(snapshot).entries.sortedBy { it.key }.flatMap { (core, slots) ->
             slots.entries
                 .sortedWith(compareBy({ it.key != SnapshotStates.AUTO_SLOT }, { it.key.toIntOrNull() ?: Int.MAX_VALUE }))
                 .map { (slot, state) -> SnapshotStateUi(core, slot, mediaUrl(state.screenshot?.downloadPath)) }
         }
 
     fun states(snapshot: RomMSnapshot): List<SnapshotCoreStatesUi> =
-        snapshot.states.entries
+        StateBanks.allOf(snapshot).entries
             .sortedBy { it.key }
             .map { (core, slots) -> SnapshotCoreStatesUi(core, slots.keys.toList()) }
 

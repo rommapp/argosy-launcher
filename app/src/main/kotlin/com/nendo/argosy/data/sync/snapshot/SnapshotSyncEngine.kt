@@ -689,8 +689,10 @@ class SnapshotSyncEngine @Inject constructor(
             return@locked false
         }
         activeSaveRepository.registerChannel(ctx.version, label)
-        clearPushedDirtyFlags(ctx)
-        markReached(ctx, held.save?.contentHash)
+        if (held.save != null) {
+            clearPushedDirtyFlags(ctx)
+            markReached(ctx, held.save.contentHash)
+        }
         true
     }
 
@@ -914,11 +916,10 @@ class SnapshotSyncEngine @Inject constructor(
     ): SnapshotSyncResult {
         val manifest = JSONObject().apply {
             if (states.isNotEmpty()) {
-                put("states", JSONObject().apply {
-                    states.groupBy { it.core }.forEach { (core, slots) ->
-                        put(core, JSONObject().apply { slots.forEach { put(it.slot, it.hash) } })
-                    }
-                })
+                val parent = (parentSnapshotId ?: expectedCurrentId)
+                    ?.takeIf { states.any { StateBanks.hasOwnServerName(it.core) } }
+                    ?.let { snapshotOf(ctx, it) }
+                put("states", JSONObject(StateBanks.manifestOf(states, parent)))
             }
             put("rom_file_id", ctx.file.id)
             put("channel_id", ctx.channelId)
@@ -938,7 +939,8 @@ class SnapshotSyncEngine @Inject constructor(
         emulatorStamper.stampFor(ctx.game, source.emulatorId).writeTo(manifest)
         val screenshot = if (unit == null) null else screenshotFor(ctx)
         val saveServerHasIt = unit != null && ctx.current?.save?.contentHash == unit.contentHash
-        return when (val outcome = pusher.push(ctx.api, ctx.deviceId, manifest, unit, screenshot, states, saveServerHasIt)) {
+        val named = states.map { it.copy(core = StateBanks.serverCoreOf(it.core)) }
+        return when (val outcome = pusher.push(ctx.api, ctx.deviceId, manifest, unit, screenshot, named, saveServerHasIt)) {
             is PushOutcome.Written -> {
                 (screenshot ?: states.firstNotNullOfOrNull { it.screenshot })
                     ?.let { saveScreenshots.keepForSnapshot(outcome.snapshot.id, it) }

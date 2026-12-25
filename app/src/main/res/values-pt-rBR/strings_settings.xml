@@ -265,6 +265,12 @@
     <!-- Row that leaves Argosy for the phone or handheld\'s own settings app. "Android" is the
          operating system\'s name; leave it untranslated. -->
     <string name="settings_main_device_title">Configurações do Android</string>
+    <string name="settings_device_fact_android">Android</string>
+    <string name="settings_device_fact_security">Atualização de segurança</string>
+    <string name="settings_device_fact_processor">Processador</string>
+    <string name="settings_device_fact_memory">Memória</string>
+    <string name="settings_device_fact_storage">Armazenamento</string>
+    <string name="settings_device_fact_storage_value">%1$s livres de %2$s</string>
     <!-- Row opening the page about this build of Argosy. Preposition used as a heading, the usual
          name for such a page. -->
     <string name="settings_main_about_title">Sobre</string>

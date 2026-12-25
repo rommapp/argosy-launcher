@@ -94,6 +94,9 @@ internal fun settingsRailParentOf(section: SettingsSection): SettingsRailEntry? 
     else -> null
 }
 
+internal val SettingsRailEntry.opensOutside: Boolean
+    get() = this == SettingsRailEntry.DEVICE_SETTINGS
+
 internal val SettingsUiState.isRailRoot: Boolean
     get() = backStack.isEmpty()
 
@@ -105,7 +108,8 @@ internal fun SettingsUiState.railSelected(entry: SettingsRailEntry): SettingsUiS
     openedAtSection = false,
     backStack = emptyList(),
     currentSection = entry.section,
-    focusedIndex = 0
+    focusedIndex = 0,
+    railFocused = railFocused || entry.opensOutside
 )
 
 internal fun SettingsUiState.railNeighbour(delta: Int, wrap: Boolean = false): SettingsRailEntry? {
@@ -116,7 +120,7 @@ internal fun SettingsUiState.railNeighbour(delta: Int, wrap: Boolean = false): S
 }
 
 internal fun SettingsUiState.rowsEntered(): SettingsUiState =
-    if (railFocused) copy(railFocused = false) else this
+    if (railFocused && !(isRailRoot && railEntry.opensOutside)) copy(railFocused = false) else this
 
 internal fun SettingsUiState.railReturned(): SettingsUiState =
     if (isRailRoot && !railFocused) copy(railFocused = true) else this

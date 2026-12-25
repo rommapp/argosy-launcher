@@ -308,6 +308,19 @@
     <!-- Row that leaves Argosy for the phone or handheld's own settings app. "Android" is the
          operating system's name; leave it untranslated. -->
     <string name="settings_main_device_title">Android Settings</string>
+    <!-- Labels of the facts about this device shown beside that entry, each with its value on
+         the right. "Android" is followed by a version number; leave it untranslated. -->
+    <string name="settings_device_fact_android">Android</string>
+    <!-- Label before the date of the latest Android security update installed. Noun. -->
+    <string name="settings_device_fact_security">Security update</string>
+    <!-- Label before the name of the device's chip. Noun. -->
+    <string name="settings_device_fact_processor">Processor</string>
+    <!-- Label before the amount of working memory (RAM). Noun. -->
+    <string name="settings_device_fact_memory">Memory</string>
+    <!-- Label before the device's internal storage. Noun. -->
+    <string name="settings_device_fact_storage">Storage</string>
+    <!-- Value of that storage line. %1$s is the free size and %2$s the total, such as "82.1 GB". -->
+    <string name="settings_device_fact_storage_value">%1$s free of %2$s</string>
     <!-- Row opening the page about this build of Argosy. Preposition used as a heading, the usual
          name for such a page. -->
     <string name="settings_main_about_title">About</string>

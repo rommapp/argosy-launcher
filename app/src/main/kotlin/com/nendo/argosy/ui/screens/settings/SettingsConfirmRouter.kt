@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.settings
 
-import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.model.GameButtonGesture
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
@@ -136,12 +135,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
     vm.requestFocusedEnumPicker()
     return when (state.currentSection) {
         SettingsSection.MAIN -> {
-            when (state.railEntry) {
-                SettingsRailEntry.SEARCH -> routeSettingsSearchConfirm(vm, state.focusedIndex)
-                SettingsRailEntry.DEVICE_SETTINGS ->
-                    vm.viewModelScope.launch { vm._openDeviceSettingsEvent.emit(Unit) }
-                else -> Unit
-            }
+            if (state.railEntry == SettingsRailEntry.SEARCH) routeSettingsSearchConfirm(vm, state.focusedIndex)
             InputResult.HANDLED
         }
         SettingsSection.ACCOUNTS -> routeAccountsConfirm(vm, state)

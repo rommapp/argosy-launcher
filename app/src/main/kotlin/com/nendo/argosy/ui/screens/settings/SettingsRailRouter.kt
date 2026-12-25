@@ -64,7 +64,11 @@ internal fun routeRailStep(
 internal fun routeRailEnterRows(vm: SettingsViewModel): InputResult {
     routeRailSettle(vm)
     vm._uiState.update { it.rowsEntered() }
-    return InputResult.HANDLED
+    return if (vm._uiState.value.railFocused) InputResult.handled(SoundType.BOUNDARY) else InputResult.HANDLED
+}
+
+private fun routeOpenAndroidSettings(vm: SettingsViewModel) {
+    vm.viewModelScope.launch { vm._openDeviceSettingsEvent.emit(Unit) }
 }
 
 internal fun routeRailConfirm(vm: SettingsViewModel): InputResult {
@@ -73,7 +77,7 @@ internal fun routeRailConfirm(vm: SettingsViewModel): InputResult {
             routeRailEnterRows(vm)
             routeOpenSettingsSearch(vm)
         }
-        SettingsRailEntry.DEVICE_SETTINGS -> vm.viewModelScope.launch { vm._openDeviceSettingsEvent.emit(Unit) }
+        SettingsRailEntry.DEVICE_SETTINGS -> routeOpenAndroidSettings(vm)
         else -> routeRailEnterRows(vm)
     }
     return InputResult.HANDLED
@@ -96,6 +100,7 @@ internal fun routeRailTap(vm: SettingsViewModel, entry: SettingsRailEntry) {
     routeRailSelect(vm, entry)
     vm._uiState.update { it.rowsEntered() }
     if (entry == SettingsRailEntry.SEARCH) routeOpenSettingsSearch(vm)
+    if (entry.opensOutside) routeOpenAndroidSettings(vm)
 }
 
 internal fun routeSettleRowLeft(vm: SettingsViewModel, result: InputResult): InputResult {

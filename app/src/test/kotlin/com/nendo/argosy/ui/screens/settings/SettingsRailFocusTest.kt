@@ -193,6 +193,24 @@ class SettingsRailFocusTest {
     }
 
     @Test
+    fun `android settings has no rows to enter`() {
+        val state = MutableStateFlow(SettingsUiState().railSelected(SettingsRailEntry.DEVICE_SETTINGS))
+
+        val result = routeRailEnterRows(viewModelOn(state))
+
+        assertEquals(SoundType.BOUNDARY, result.soundOverride)
+        assertTrue(state.value.railFocused)
+    }
+
+    @Test
+    fun `stepping from rows onto android settings puts focus on the rail`() {
+        val stepped = rows(SettingsSection.MANAGED_INSTALLERS, focus = 1).railSelected(SettingsRailEntry.DEVICE_SETTINGS)
+
+        assertTrue(stepped.railFocused)
+        assertFalse(rows(SettingsSection.THEME).railSelected(SettingsRailEntry.ABOUT).railFocused)
+    }
+
+    @Test
     fun `a sub-section keeps focus off the rail until it is popped`() {
         val sub = rows(SettingsSection.PRESENTATION_PAGES, focus = 2).pushedSection(SettingsSection.BOX_ART)
 

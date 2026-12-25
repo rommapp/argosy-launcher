@@ -120,6 +120,12 @@
     <string name="settings_main_permissions_subtitle_all">Todos concedidos</string>
     <string name="settings_main_permissions_subtitle_partial">%1$d/%2$d concedidos</string>
     <string name="settings_main_device_title">Ajustes de Android</string>
+    <string name="settings_device_fact_android">Android</string>
+    <string name="settings_device_fact_security">Actualización de seguridad</string>
+    <string name="settings_device_fact_processor">Procesador</string>
+    <string name="settings_device_fact_memory">Memoria</string>
+    <string name="settings_device_fact_storage">Almacenamiento</string>
+    <string name="settings_device_fact_storage_value">%1$s libres de %2$s</string>
     <string name="settings_main_about_title">Acerca de</string>
     <string name="settings_main_about_subtitle">Versión %1$s</string>
 

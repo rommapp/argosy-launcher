@@ -106,6 +106,12 @@
     <string name="settings_main_permissions_subtitle_all">已全部授予</string>
     <string name="settings_main_permissions_subtitle_partial">已授予%1$d/%2$d项</string>
     <string name="settings_main_device_title">Android设置</string>
+    <string name="settings_device_fact_android">Android</string>
+    <string name="settings_device_fact_security">安全更新</string>
+    <string name="settings_device_fact_processor">处理器</string>
+    <string name="settings_device_fact_memory">内存</string>
+    <string name="settings_device_fact_storage">存储空间</string>
+    <string name="settings_device_fact_storage_value">可用%1$s，共%2$s</string>
     <string name="settings_main_about_title">关于</string>
     <string name="settings_main_about_subtitle">版本%1$s</string>
 

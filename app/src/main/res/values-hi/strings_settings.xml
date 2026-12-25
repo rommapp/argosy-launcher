@@ -108,6 +108,12 @@
     <string name="settings_main_permissions_subtitle_all">सभी दी गईं</string>
     <string name="settings_main_permissions_subtitle_partial">%1$d/%2$d दी गईं</string>
     <string name="settings_main_device_title">Android सेटिंग्स</string>
+    <string name="settings_device_fact_android">Android</string>
+    <string name="settings_device_fact_security">सुरक्षा अपडेट</string>
+    <string name="settings_device_fact_processor">प्रोसेसर</string>
+    <string name="settings_device_fact_memory">मेमोरी</string>
+    <string name="settings_device_fact_storage">स्टोरेज</string>
+    <string name="settings_device_fact_storage_value">%2$s में से %1$s खाली</string>
     <string name="settings_main_about_title">परिचय</string>
     <string name="settings_main_about_subtitle">वर्शन %1$s</string>
 

@@ -111,6 +111,12 @@
     <string name="settings_main_permissions_subtitle_all">Все предоставлены</string>
     <string name="settings_main_permissions_subtitle_partial">%1$d/%2$d предоставлено</string>
     <string name="settings_main_device_title">Настройки Android</string>
+    <string name="settings_device_fact_android">Android</string>
+    <string name="settings_device_fact_security">Обновление безопасности</string>
+    <string name="settings_device_fact_processor">Процессор</string>
+    <string name="settings_device_fact_memory">Оперативная память</string>
+    <string name="settings_device_fact_storage">Хранилище</string>
+    <string name="settings_device_fact_storage_value">Свободно %1$s из %2$s</string>
     <string name="settings_main_about_title">О приложении</string>
     <string name="settings_main_about_subtitle">Версия %1$s</string>
 

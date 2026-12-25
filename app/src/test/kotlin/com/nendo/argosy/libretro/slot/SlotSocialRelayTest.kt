@@ -32,12 +32,12 @@ class SlotSocialRelayTest {
     private val sent = mutableListOf<String>()
     private var sends = true
     private var statusText: String? = null
-    private val hostsRoom = MutableStateFlow(false)
+    private val hostsVisibleRoom = MutableStateFlow(false)
     private val social = mockk<ArgosSocialService> {
         every { connectionState } returns connection
         every { sessionMessages } returns messages
         every { netplayStatusText } answers { statusText }
-        every { hostsRoom } returns this@SlotSocialRelayTest.hostsRoom
+        every { hostsVisibleRoom } returns this@SlotSocialRelayTest.hostsVisibleRoom
         every { sendText(any()) } answers { sends.also { if (it) sent += firstArg<String>() } }
         every { sendNetplayClose(any()) } returns true
     }
@@ -50,7 +50,8 @@ class SlotSocialRelayTest {
         val connections = mutableListOf<Pair<Int, Boolean>>()
         val received = mutableListOf<Pair<Int, String>>()
         val friendLists = mutableListOf<Pair<Int, String>>()
-        override fun live() = setOf(1, 2)
+        var running = setOf(1, 2)
+        override fun live() = running
         override fun onConnection(slotIndex: Int, connected: Boolean) { connections += slotIndex to connected }
         override fun onMessage(slotIndex: Int, text: String) { received += slotIndex to text }
         override fun onFriends(slotIndex: Int, friends: String) { friendLists += slotIndex to friends }
@@ -162,15 +163,38 @@ class SlotSocialRelayTest {
     @Test
     fun `a room survives a drop, and is closed if its game died`() {
         relay.onSend(1, open)
-        assertFalse(hostsRoom.value)
+        assertFalse(hostsVisibleRoom.value)
         arrive("netplay_room_state", """{"session_id":"r1"}""")
         connection.value = ConnectionState.Reconnecting
         connection.value = ConnectionState.Connected
         arrive("netplay_status", """{"protocol_version":2,"room":{"session_id":"r1"}}""")
-        assertTrue(hostsRoom.value)
+        assertTrue(hostsVisibleRoom.value)
         relay.onSlotGone(1)
-        assertFalse(hostsRoom.value)
+        assertFalse(hostsVisibleRoom.value)
 
+        verify(exactly = 1) { social.sendNetplayClose("r1") }
+    }
+
+    @Test
+    fun `an old session shows friends the game, a hidden room doesn't`() {
+        relay.onSend(1, open)
+        ready("s1")
+        assertTrue(hostsVisibleRoom.value)
+
+        relay.onSend(1, open)
+        arrive("netplay_room_state", """{"session_id":"r1","hidden":true}""")
+        assertFalse(hostsVisibleRoom.value)
+    }
+
+    @Test
+    fun `a room from before the app restarted is closed unless a game is there`() {
+        arrive("netplay_status", """{"protocol_version":2,"room":{"session_id":"r1"}}""")
+        scope.testScheduler.advanceTimeBy(11_000)
+        verify(exactly = 0) { social.sendNetplayClose(any()) }
+
+        slots.running = emptySet()
+        arrive("netplay_status", """{"protocol_version":2,"room":{"session_id":"r1"}}""")
+        scope.testScheduler.advanceTimeBy(11_000)
         verify(exactly = 1) { social.sendNetplayClose("r1") }
     }
 

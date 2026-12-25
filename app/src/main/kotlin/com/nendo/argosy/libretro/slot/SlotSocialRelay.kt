@@ -9,6 +9,7 @@ import com.squareup.moshi.JsonAdapter
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -37,18 +38,21 @@ class SlotSocialRelay @Inject constructor(
     private enum class Opening { NONE, ASKED, ABANDONED }
 
     private lateinit var slots: Slots
+    private lateinit var scope: CoroutineScope
     private val friendsWanted = MutableStateFlow<Set<Int>>(emptySet())
     private var netplaySlot: Int? = null
     private var opening = Opening.NONE
     private var sessionId: String? = null
         set(value) {
             field = value
-            social.hostsRoom.value = isRoom && value != null
+            social.hostsVisibleRoom.value = value != null && !isHidden
         }
     private var isRoom = false
+    private var isHidden = false
     private var orphan: String? = null
 
     fun start(scope: CoroutineScope, slots: Slots) {
+        this.scope = scope
         this.slots = slots
         scope.launch {
             social.connectionState.map { isConnected(it) }.distinctUntilChanged().collect { connected ->
@@ -110,12 +114,14 @@ class SlotSocialRelay @Inject constructor(
                 orphan?.takeIf { it == current }?.let { social.sendNetplayClose(it) }
                 orphan = null
                 if (isRoom && current == null) sessionId = null
+                if (current != null && netplaySlot == null) closeUnlessItsGameReturns(current)
                 slots.live().forEach { slots.onMessage(it, message.text) }
                 return
             }
             MessageTypes.NETPLAY_READY, MessageTypes.NETPLAY_ROOM_STATE -> if (opening != Opening.NONE) {
                 val opened = message.payload?.optString("session_id")?.takeIf { it.isNotEmpty() }
                 isRoom = message.type == MessageTypes.NETPLAY_ROOM_STATE
+                isHidden = message.payload?.optBoolean("hidden") == true
                 if (opening == Opening.ASKED) sessionId = opened else opened?.let { social.sendNetplayClose(it) }
                 opening = Opening.NONE
             }
@@ -123,6 +129,13 @@ class SlotSocialRelay @Inject constructor(
             MessageTypes.NETPLAY_SESSION_ENDED -> sessionId = null
         }
         netplaySlot?.let { slots.onMessage(it, message.text) }
+    }
+
+    private fun closeUnlessItsGameReturns(roomId: String) {
+        scope.launch {
+            delay(GAME_RETURN_MS)
+            if (slots.live().isEmpty()) social.sendNetplayClose(roomId)
+        }
     }
 
     private fun closeSession() {
@@ -139,6 +152,7 @@ class SlotSocialRelay @Inject constructor(
 
     private companion object {
         const val TAG = "SlotSocialRelay"
+        const val GAME_RETURN_MS = 10_000L
         val NETPLAY_TYPES = setOf(
             MessageTypes.NETPLAY_OPEN,
             MessageTypes.NETPLAY_CLOSE,

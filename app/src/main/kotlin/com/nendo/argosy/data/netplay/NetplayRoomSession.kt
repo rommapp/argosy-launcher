@@ -79,6 +79,7 @@ class NetplayRoomSession(
         private set
 
     var size = NetplayRoomSize(DEFAULT_PLAYERS, DEFAULT_SPECTATORS)
+    var isHidden = false
     var prefersSpectating = false
     var hasConfirmed = false
 
@@ -117,7 +118,7 @@ class NetplayRoomSession(
     override suspend fun openServer(payload: NetplayOpenPayload, seats: Int): Result<String> = withContext(scope.coroutineContext) {
         ports = seats
         val asks = NetplayRoomSize(size.players.coerceAtMost(seats), size.spectators)
-        val error = ask(Asked(sessionId = null), payload.gameTitle) { messages.open(payload, access(), asks) }
+        val error = ask(Asked(sessionId = null), payload.gameTitle) { messages.open(payload, access(), asks, isHidden) }
         _room.value?.takeIf { error == null }?.let { Result.success(it.sessionId) }
             ?: Result.failure(IllegalStateException(error ?: "ready_timeout"))
     }

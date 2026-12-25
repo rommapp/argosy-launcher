@@ -2630,7 +2630,7 @@ open class LibretroActivity : ComponentActivity() {
                 isReserved = netplay.sessionIsReserved,
                 peerConnected = netplay.peerConnected,
                 seat = netplay.seat,
-                canInvite = netplay.room?.canInvite == true,
+                canInvite = netplay.room?.let { it.canInvite && !it.isHidden } == true,
                 canRemove = role == NetplayMenuRole.Host && netplay.room?.participants.orEmpty().size > 1
             ),
             quality = quality,

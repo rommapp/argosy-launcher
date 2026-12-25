@@ -337,9 +337,9 @@ class ArgosSocialService @Inject constructor(
         private set
 
     /**
-     * Whether a game on this device hosts a version 2 netplay room.
+     * Whether a game on this device hosts a netplay session that friends may see.
      */
-    val hostsRoom = MutableStateFlow(false)
+    val hostsVisibleRoom = MutableStateFlow(false)
 
     private var carrier: ((String) -> Unit)? = null
 

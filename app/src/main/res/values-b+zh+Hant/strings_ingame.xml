@@ -231,6 +231,7 @@
     <string name="ingame_netplay_size_spectators_description">只觀看的好友</string>
     <string name="ingame_netplay_size_none">無</string>
     <string name="ingame_netplay_mode_reveals_game">在您擔任主機期間，好友會看到此遊戲。</string>
+    <string name="ingame_netplay_mode_hides_game">只有您邀請的好友能看到此工作階段。</string>
 
     <string name="ingame_netplay_join_request_title">加入請求</string>
     <string name="ingame_netplay_join_request_message">%1$s想要加入您的連線</string>

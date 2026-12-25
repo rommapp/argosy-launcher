@@ -49,6 +49,7 @@ import com.nendo.argosy.libretro.ui.NetplayProgressState
 import com.nendo.argosy.libretro.ui.NetplayQualityInfo
 import com.nendo.argosy.libretro.ui.NetplayQualityLabel
 import com.nendo.argosy.libretro.ui.NetplaySizeChoice
+import com.nendo.argosy.libretro.ui.NetplayVisibility
 import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.ui.notification.NotificationSeverity
 import com.swordfish.libretrodroid.GLRetroView
@@ -661,20 +662,32 @@ class LibretroNetplayCoordinator(
     fun showModePicker() {
         scope.launch {
             val most = if (serverOpensRooms()) roomSeats() else null
-            val prefs = syncPreferencesRepository.preferences.first()
-            val isHidden = !prefs.socialShowNowPlaying || !prefs.socialOnlineStatusEnabled
+            val visibility = roomVisibility()
             sizeChoice = most?.let { seats ->
                 val last = sizeChoice?.takeIf { it.mostPlayers == seats }
                     ?: NetplaySizeChoice(minOf(NetplayRoomSession.DEFAULT_PLAYERS, seats), NetplayRoomSession.DEFAULT_SPECTATORS, seats)
-                last.copy(revealsHiddenGame = isHidden)
+                last.copy(visibility = visibility)
             }
             modePickerFocus = 0
             modePickerVisible = true
         }
     }
 
+    private suspend fun roomVisibility(): NetplayVisibility {
+        val prefs = syncPreferencesRepository.preferences.first()
+        val igdbId = gameDao.getById(getGameId())?.igdbId?.toInt()
+        val isPrivate = igdbId != null && igdbId in syncPreferencesRepository.hiddenGameIds().first()
+        return when {
+            prefs.socialShowNowPlaying && prefs.socialOnlineStatusEnabled && !isPrivate -> NetplayVisibility.SHOWN
+            argosSocialService.netplayStatus.value?.canHideRooms == true -> NetplayVisibility.HIDDEN
+            else -> NetplayVisibility.REVEALED
+        }
+    }
+
     private fun useChosenSize() {
-        sizeChoice?.let { rooms?.size = NetplayRoomSize(it.players, it.spectators) }
+        val choice = sizeChoice ?: return
+        rooms?.size = NetplayRoomSize(choice.players, choice.spectators)
+        rooms?.isHidden = choice.visibility == NetplayVisibility.HIDDEN
     }
 
     private fun buildOpenPayload(): NetplayOpenPayload? {
@@ -823,7 +836,8 @@ class LibretroNetplayCoordinator(
                 result.fold(
                     onSuccess = {
                         val reserved = manager.reserveSession(friend.userId)
-                        if (reserved) sessionIsReserved = true
+                        val staysInviteOnly = manager === rooms && sizeChoice?.visibility != NetplayVisibility.SHOWN
+                        if (reserved && !staysInviteOnly) sessionIsReserved = true
                         if (reserved) {
                             notify(
                                 NotificationSeverity.SUCCESS,

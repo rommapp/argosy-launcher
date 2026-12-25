@@ -237,6 +237,7 @@
     <string name="ingame_netplay_size_spectators_description">Des amis qui regardent seulement</string>
     <string name="ingame_netplay_size_none">Aucun</string>
     <string name="ingame_netplay_mode_reveals_game">Vos amis verront ce jeu tant que vous êtes l\'hôte.</string>
+    <string name="ingame_netplay_mode_hides_game">Seuls les amis que vous invitez verront cette session.</string>
 
     <string name="ingame_netplay_join_request_title">Demande pour rejoindre</string>
     <string name="ingame_netplay_join_request_message">%1$s souhaite rejoindre votre session</string>

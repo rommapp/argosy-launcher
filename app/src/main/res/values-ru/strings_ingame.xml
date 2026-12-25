@@ -240,6 +240,7 @@
     <string name="ingame_netplay_size_spectators_description">Друзья, которые только смотрят</string>
     <string name="ingame_netplay_size_none">Нет</string>
     <string name="ingame_netplay_mode_reveals_game">Друзья будут видеть эту игру, пока вы хост.</string>
+    <string name="ingame_netplay_mode_hides_game">Эту сессию увидят только приглашённые друзья.</string>
 
     <string name="ingame_netplay_join_request_title">Запрос на подключение</string>
     <string name="ingame_netplay_join_request_message">%1$s хочет присоединиться к вашей сессии</string>

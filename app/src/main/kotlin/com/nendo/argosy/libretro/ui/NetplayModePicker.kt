@@ -33,13 +33,19 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
 
 /**
- * How many people fit in a session about to be opened, the host included.
+ * What friends who aren't invited see of a session. [REVEALED] shows them a game its host
+ * normally hides, [HIDDEN] shows them nothing.
+ */
+enum class NetplayVisibility { SHOWN, REVEALED, HIDDEN }
+
+/**
+ * How many people fit in a session about to be opened, the host included, and who sees it.
  */
 data class NetplaySizeChoice(
     val players: Int,
     val spectators: Int,
     val mostPlayers: Int,
-    val revealsHiddenGame: Boolean = false
+    val visibility: NetplayVisibility = NetplayVisibility.SHOWN
 ) {
     val canChangePlayers: Boolean get() = mostPlayers > 1
 
@@ -77,7 +83,8 @@ private fun rowsFor(size: NetplaySizeChoice?): List<ModeRow> = ModeRow.entries.f
     when (row) {
         ModeRow.PLAYERS -> size?.canChangePlayers == true
         ModeRow.SPECTATORS -> size != null
-        else -> true
+        ModeRow.INVITE -> true
+        ModeRow.OPEN, ModeRow.PRIVATE -> size == null || size.visibility == NetplayVisibility.SHOWN
     }
 }
 
@@ -173,9 +180,14 @@ fun NetplayModePickerDialog(
                         )
                     }
                 }
-                if (size?.revealsHiddenGame == true) {
+                val note = when (size?.visibility) {
+                    NetplayVisibility.REVEALED -> R.string.ingame_netplay_mode_reveals_game
+                    NetplayVisibility.HIDDEN -> R.string.ingame_netplay_mode_hides_game
+                    NetplayVisibility.SHOWN, null -> null
+                }
+                if (note != null) {
                     Text(
-                        text = stringResource(R.string.ingame_netplay_mode_reveals_game),
+                        text = stringResource(note),
                         style = LocalArgosyType.current.caption,
                         color = LocalArgosyTheme.current.textSecondary,
                         modifier = Modifier.padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)

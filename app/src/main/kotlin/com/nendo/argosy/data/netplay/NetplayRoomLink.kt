@@ -52,8 +52,14 @@ class NetplayRoomLink(private val social: ArgosSocialService) {
 
     val supportsRooms: Boolean get() = (social.netplayStatus.value?.version ?: 0) >= NETPLAY_ROOM_VERSION
 
-    fun open(game: NetplayOpenPayload, access: NetplayAccess, size: NetplayRoomSize): Boolean = send(MessageTypes.NETPLAY_OPEN) {
+    fun open(
+        game: NetplayOpenPayload,
+        access: NetplayAccess,
+        size: NetplayRoomSize,
+        isHidden: Boolean = false
+    ): Boolean = send(MessageTypes.NETPLAY_OPEN) {
         put("protocol_version", NETPLAY_ROOM_VERSION)
+        if (isHidden) put("hidden", true)
         put("access", access.wire)
         put("max_players", size.players)
         put("max_spectators", size.spectators)

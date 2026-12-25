@@ -474,6 +474,8 @@
     <string name="ingame_netplay_size_none">None</string>
     <!-- Note under that prompt, for somebody who hides from friends what they play. -->
     <string name="ingame_netplay_mode_reveals_game">Your friends will see this game while you host.</string>
+    <!-- The same note when the session stays hidden too. -->
+    <string name="ingame_netplay_mode_hides_game">Only friends you invite will see this session.</string>
 
     <!-- Heading of the prompt a host sees when somebody asks to join. -->
     <string name="ingame_netplay_join_request_title">Join Request</string>

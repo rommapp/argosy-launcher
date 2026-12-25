@@ -88,6 +88,7 @@ data class NetplayRoomState(
     val access: NetplayAccess,
     val size: NetplayRoomSize,
     val canInvite: Boolean,
+    val isHidden: Boolean,
     val participants: List<NetplayParticipant>,
     val connections: List<NetplayRoomConnection>,
     val joinRequests: List<NetplayRoomRequest>,
@@ -148,7 +149,8 @@ data class NetplayRoomStatus(
     val version: Int,
     val room: NetplayRoomState?,
     val pending: NetplayRoomPending?,
-    val ended: NetplayRoomEnd?
+    val ended: NetplayRoomEnd?,
+    val canHideRooms: Boolean = false
 )
 
 data class NetplayRoleChange(val userId: String, val role: NetplayRole)
@@ -168,6 +170,7 @@ object NetplayRoomJson {
         access = NetplayAccess.of(json.text("access")),
         size = NetplayRoomSize(json.getInt("max_players"), json.getInt("max_spectators")),
         canInvite = json.optBoolean("can_invite"),
+        isHidden = json.optBoolean("hidden"),
         participants = json.objects("participants").map(::participant),
         connections = json.objects("connections").map(::connection),
         joinRequests = json.objects("join_requests").map(::request),
@@ -195,7 +198,8 @@ object NetplayRoomJson {
         version = json.getInt("protocol_version"),
         room = json.optJSONObject("room")?.let(::state),
         pending = json.optJSONObject("join_request")?.let(::pending),
-        ended = json.optJSONObject("ended")?.let(::end)
+        ended = json.optJSONObject("ended")?.let(::end),
+        canHideRooms = json.optBoolean("hidden_rooms")
     )
 
     fun pending(json: JSONObject) = NetplayRoomPending(json.getString("session_id"), json.getLong("revision"))

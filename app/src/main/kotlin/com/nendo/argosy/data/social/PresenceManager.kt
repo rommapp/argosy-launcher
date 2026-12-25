@@ -129,8 +129,7 @@ class PresenceManager @Inject constructor(
                 val now = System.currentTimeMillis()
                 if (now - lastReconnectAttempt >= RECONNECT_COOLDOWN_MS) {
                     lastReconnectAttempt = now
-                    Log.d(TAG, "Connection down but presence needed, triggering reconnect")
-                    socialRepository.reconnectIfNeeded()
+                    socialRepository.reconnectUnlessWaiting()
                 }
             }
             return

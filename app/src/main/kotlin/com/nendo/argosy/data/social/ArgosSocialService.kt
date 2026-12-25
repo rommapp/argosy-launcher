@@ -1,6 +1,8 @@
 package com.nendo.argosy.data.social
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
@@ -37,6 +39,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import org.json.JSONObject
 import java.time.Instant
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -95,9 +98,10 @@ class ArgosSocialService @Inject constructor(
 
     private var webSocket: WebSocket? = null
     private var sessionToken: String? = null
-    private var reconnectAttempts = 0
+    private val reconnectPause = ReconnectPause(now = System::currentTimeMillis)
     private var consecutiveAuthRefusals = 0
     private var shouldReconnect = false
+    private val isWatchingNetwork = AtomicBoolean(false)
     @Volatile private var paused = false
     private var reconnectJob: kotlinx.coroutines.Job? = null
     private var heartbeatJob: kotlinx.coroutines.Job? = null
@@ -227,9 +231,20 @@ class ArgosSocialService @Inject constructor(
 
         sessionToken = token
         shouldReconnect = true
-        reconnectAttempts = 0
+        reconnectPause.reset()
         consecutiveAuthRefusals = 0
+        watchNetwork()
         connectInternal()
+    }
+
+    private fun watchNetwork() {
+        if (!isWatchingNetwork.compareAndSet(false, true)) return
+        val connectivity = application.getSystemService(ConnectivityManager::class.java)
+        connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) {
+                scope.launch { reconnectIfNeeded() }
+            }
+        })
     }
 
     private fun connectInternal() {
@@ -241,7 +256,7 @@ class ArgosSocialService @Inject constructor(
         webSocket = null
         oldSocket?.cancel()
 
-        _connectionState.value = if (reconnectAttempts > 0) {
+        _connectionState.value = if (reconnectPause.isRetrying) {
             ConnectionState.Reconnecting
         } else {
             ConnectionState.Connecting
@@ -270,12 +285,11 @@ class ArgosSocialService @Inject constructor(
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                 if (webSocket !== this@ArgosSocialService.webSocket) return
                 stopHeartbeat()
+                this@ArgosSocialService.webSocket = null
                 val responseInfo = response?.let { "HTTP ${it.code} ${it.message}" } ?: "no response"
                 Log.e(TAG, "Social WebSocket failure: ${t.javaClass.simpleName}: ${t.message} | $responseInfo", t)
+                scheduleReconnect()
                 _connectionState.value = ConnectionState.Failed(SocialFailure.UNREACHABLE, t.message ?: "Connection failed")
-                if (shouldReconnect) {
-                    scheduleReconnect()
-                }
             }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
@@ -303,17 +317,15 @@ class ArgosSocialService @Inject constructor(
         Log.w(TAG, "No sign-in within ${CONNECT_TIMEOUT_MS}ms, trying again")
         webSocket = null
         socket.cancel()
+        scheduleReconnect()
         _connectionState.value = ConnectionState.Failed(SocialFailure.TIMED_OUT, "Connect timeout")
-        if (shouldReconnect) scheduleReconnect()
     }
 
     private fun handleServerClose(code: Int) {
         stopHeartbeat()
         webSocket = null
+        if (code != 1000) scheduleReconnect()
         _connectionState.update { ConnectionState.Disconnected }
-        if (shouldReconnect && code != 1000) {
-            scheduleReconnect()
-        }
     }
 
     internal fun handleMessageForTest(text: String) = handleMessage(text)
@@ -388,7 +400,7 @@ class ArgosSocialService @Inject constructor(
             val message = when (type) {
                 MessageTypes.AUTH_SUCCESS -> {
                     Log.d(TAG, "Auth successful")
-                    reconnectAttempts = 0
+                    reconnectPause.onConnected()
                     consecutiveAuthRefusals = 0
                     _netplayStatus.value = null
                     netplayStatusText = null
@@ -1582,10 +1594,8 @@ class ArgosSocialService @Inject constructor(
                     Log.w(TAG, "Heartbeat: pong overdue by ${elapsed}ms (missed=$missedPongs). Forcing reconnect.")
                     webSocket?.cancel()
                     webSocket = null
+                    scheduleReconnect()
                     _connectionState.value = ConnectionState.Failed(SocialFailure.TIMED_OUT, "Heartbeat timeout")
-                    if (shouldReconnect) {
-                        scheduleReconnect()
-                    }
                     return@launch
                 }
 
@@ -1596,10 +1606,8 @@ class ArgosSocialService @Inject constructor(
                     Log.w(TAG, "Heartbeat: ping send failed, connection likely dead. Forcing reconnect.")
                     webSocket?.cancel()
                     webSocket = null
+                    scheduleReconnect()
                     _connectionState.value = ConnectionState.Failed(SocialFailure.UNREACHABLE, "Heartbeat send failed")
-                    if (shouldReconnect) {
-                        scheduleReconnect()
-                    }
                     return@launch
                 }
             }
@@ -1624,20 +1632,12 @@ class ArgosSocialService @Inject constructor(
 
         reconnectJob?.cancel()
         reconnectJob = scope.launch {
-            val delayMs = calculateReconnectDelay()
-            Log.d(TAG, "Scheduling reconnect in ${delayMs}ms (attempt ${reconnectAttempts + 1})")
+            val delayMs = reconnectPause.next()
+            Log.d(TAG, "Scheduling reconnect in ${delayMs}ms")
             delay(delayMs)
             if (isUpOrConnecting()) return@launch
-            reconnectAttempts++
             connectInternal()
         }
-    }
-
-    private fun calculateReconnectDelay(): Long {
-        val baseDelay = 1000L
-        val maxDelay = 60000L
-        val delay = (baseDelay * (1 shl reconnectAttempts.coerceAtMost(6))).coerceAtMost(maxDelay)
-        return delay
     }
 
     /**
@@ -1667,8 +1667,15 @@ class ArgosSocialService @Inject constructor(
         if (isUpOrConnecting()) return
         Log.d(TAG, "Proactive reconnect triggered (state=${_connectionState.value})")
         reconnectJob?.cancel()
-        reconnectAttempts = 0
+        reconnectPause.reset()
         connectInternal()
+    }
+
+    /**
+     * Connects again, or leaves it to the pause that is already running.
+     */
+    fun reconnectUnlessWaiting() {
+        if (reconnectJob?.isActive != true) reconnectIfNeeded()
     }
 
     fun disconnect() {

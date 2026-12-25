@@ -804,6 +804,8 @@ class SocialRepository @Inject constructor(
         socialService.reconnectIfNeeded()
     }
 
+    fun reconnectUnlessWaiting() = socialService.reconnectUnlessWaiting()
+
     fun pauseConnection() = socialService.pause()
 
     fun resumeConnection() = socialService.resume()

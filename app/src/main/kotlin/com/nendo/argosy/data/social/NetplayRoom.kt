@@ -76,7 +76,7 @@ data class NetplayRoomConnection(
     val key: String?
 )
 
-data class NetplayRoomRequest(val person: NetplayPerson, val joinAs: NetplayRole?, val invitedBy: String?)
+data class NetplayRoomRequest(val person: NetplayPerson, val joinAs: NetplayRole?)
 
 data class NetplayDeparture(val userId: String, val reason: String)
 
@@ -259,8 +259,7 @@ object NetplayRoomJson {
 
     private fun request(json: JSONObject) = NetplayRoomRequest(
         person = person(json.getJSONObject("user")),
-        joinAs = NetplayRole.of(json.text("join_as")),
-        invitedBy = json.text("invited_by")
+        joinAs = NetplayRole.of(json.text("join_as"))
     )
 
     private fun JSONObject.text(key: String): String? = if (isNull(key)) null else optString(key)

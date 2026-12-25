@@ -42,6 +42,7 @@ class FakeRoomServer {
             "netplay_join_response" -> answer(user, payload)
             "netplay_handshake_result" -> report(user, payload)
             "netplay_set_role" -> trade(user, payload.getJSONArray("changes"))
+            "netplay_kick" -> if (user == host) removePlace(payload.getString("guest_id"), "kicked_by_host")
             "netplay_leave" -> if (user in places) removePlace(user, "guest_left")
             "netplay_close" -> if (user == host) end("host_closed")
         }

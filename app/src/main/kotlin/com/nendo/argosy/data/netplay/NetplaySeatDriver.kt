@@ -57,6 +57,7 @@ class NetplaySeatDriver(
     private var loaded = isHost
     private var takeoverFrame: Long? = null
     private var completeUntil = 0L
+    private var playerFrame = 0L
     private var buffering = true
     private var catchingUp = false
     private var needsState = false
@@ -265,7 +266,7 @@ class NetplaySeatDriver(
                 is NetplayPacket.DesyncCheck -> if (!holdsSeat && packet.frameIndex in acceptedFrames()) {
                     expectedHashes[packet.frameIndex] = packet.stateHash
                 }
-                is NetplayPacket.SnapshotChunk -> if (!holdsSeat) snapshotReceiver.onChunk(System.nanoTime(), packet)
+                is NetplayPacket.SnapshotChunk -> if (expectsState()) snapshotReceiver.onChunk(System.nanoTime(), packet)
                 is NetplayPacket.SnapshotRequest -> if (holdsSeat && peerReady && !snapshotSender.isBusy) sendState()
                 is NetplayPacket.Ping -> send(NetplayPacket.Pong(packet.timestampNanos))
                 is NetplayPacket.Pong -> lastRttNanos = (System.nanoTime() - packet.timestampNanos).coerceAtLeast(0L)
@@ -311,12 +312,18 @@ class NetplaySeatDriver(
         }
     }
 
+    private fun expectsState(): Boolean {
+        val missedButtonsAreGone = playerFrame - completeUntil >= KEPT_FRAMES
+        return !holdsSeat && (!loaded || needsState || missedButtonsAreGone)
+    }
+
     private fun acceptedFrames(): LongRange =
         currentFrame until (takeoverFrame ?: (currentFrame + MAX_AHEAD_FRAMES))
 
     private fun storeInputs(packet: NetplayPacket.FrameInput) {
         if (holdsSeat) return
         if (packet.frameIndex >= producedUntil) peerNeeds = producedUntil
+        playerFrame = maxOf(playerFrame, packet.senderFrame)
         val accepted = acceptedFrames()
         for ((frame, bitmask) in packet.redundant + (packet.frameIndex to packet.bitmask)) {
             if (frame in accepted) inputs.putIfAbsent(frame, bitmask)

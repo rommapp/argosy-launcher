@@ -4,6 +4,7 @@ import com.swordfish.libretrodroid.GLRetroView
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -236,6 +237,38 @@ class NetplaySeatDriverTest {
         run(200)
         assertFalse(GUEST_BUTTON in host.core.pressed.values)
         assertSameGame("ignored")
+    }
+
+    @Test
+    fun `a host who passed the controller on ignores a state it doesn't need`() = match { seed ->
+        run(200)
+        host.driver.passSeat()
+        run(60)
+        assertFalse("seed $seed", host.driver.holdsSeat)
+
+        val frame = host.driver.currentFrame + 5
+        val state = ByteBuffer.allocate(16).putLong(1234L).putLong(frame).array()
+        host.receive(NetplayPacket.SnapshotChunk(99, 0, 1, state, frame))
+        run(200)
+
+        verify(exactly = 0) { host.core.view.unserializeState(any()) }
+        assertSameGame("seed $seed")
+    }
+
+    @Test
+    fun `a host who spectates and is gone longer than the kept frames gets a new state`() = match { seed ->
+        run(200)
+        host.driver.passSeat()
+        run(60)
+        assertTrue("seed $seed", guest.driver.holdsSeat)
+
+        host.inbox.clear()
+        run(NetplaySeatDriver.KEPT_FRAMES.toInt() + 300) { false }
+        run(500)
+
+        verify(atLeast = 1) { host.core.view.unserializeState(any()) }
+        assertSameGame("seed $seed")
+        assertTrue("seed $seed", guest.driver.currentFrame - host.driver.currentFrame < 60)
     }
 
     private companion object {

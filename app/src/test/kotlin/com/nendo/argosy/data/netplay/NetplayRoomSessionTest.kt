@@ -268,6 +268,23 @@ class NetplayRoomSessionTest {
     }
 
     @Test
+    fun `only the host can remove somebody, who is told and stops playing`() = world {
+        val host = host()
+        val ana = join("ana")
+        settle()
+
+        ana.session.remove("host")
+        assertTrue(server.sent.none { (_, message) -> message.getString("type") == "netplay_kick" })
+        assertEquals(NetplaySessionState.Connected("room-1", "ana"), host.state)
+
+        host.session.remove("ana")
+        assertEquals(NetplaySessionState.Error("kicked_by_host"), ana.state)
+        assertNull(ana.driver)
+        assertEquals(NetplaySessionState.Waiting("room-1", "Game"), host.state)
+        assertNull(host.driver)
+    }
+
+    @Test
     fun `a full room refuses with its reason`() = world {
         val host = player("host")
         host.session.size = NetplayRoomSize(2, 0)

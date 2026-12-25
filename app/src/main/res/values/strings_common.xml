@@ -1074,14 +1074,14 @@
     <string name="ui_netplay_join_variants_prompt">ROM hash didn\'t match. Pick a variant.</string>
     <!-- Heading of the same modal once joining failed. %1$s is the host's name. -->
     <string name="ui_netplay_join_failed_heading">Couldn\'t join %1$s</string>
-    <!-- Why joining failed. One sentence each, shown under the game's title. "Core" is the
-         emulator engine that runs the game. -->
-    <string name="ui_netplay_join_error_core_download">The core couldn\'t be downloaded.</string>
+    <!-- Why joining failed, then what to do about it if anything helps. Shown under the game's
+         title. "Core" is the emulator engine that runs the game. -->
+    <string name="ui_netplay_join_error_core_download">The core couldn\'t be downloaded. Try again.</string>
     <string name="ui_netplay_join_error_core_unsupported">This core doesn\'t support netplay.</string>
-    <string name="ui_netplay_join_error_core_version">You and your friend have different core versions.</string>
+    <string name="ui_netplay_join_error_core_version">You and your friend have different core versions. Ask your friend to update theirs.</string>
     <string name="ui_netplay_join_error_game_not_found">You don\'t have a matching copy of this game.</string>
     <string name="ui_netplay_join_error_not_downloadable">This game can\'t be downloaded.</string>
-    <string name="ui_netplay_join_error_game_download">The game couldn\'t be downloaded.</string>
+    <string name="ui_netplay_join_error_game_download">The game couldn\'t be downloaded. Try again.</string>
     <string name="ui_netplay_join_error_launch">The game couldn\'t start.</string>
     <!-- Popup before joining a netplay session that can hold people who aren't your friends. The
          title is a question, the message says why it is asked. -->
@@ -1090,6 +1090,12 @@
     <!-- Buttons of that popup. "Always allow" joins and never asks again. -->
     <string name="ui_netplay_join_people_confirm">Join</string>
     <string name="ui_netplay_join_people_always">Always allow</string>
+
+    <!-- Headings over the third and fourth player in the netplay display beside a running game
+         (libretro/ui/NetplayOverlays.kt). Short for "Player 3" and "Player 4". Match
+         ingame_netplay_hud_player1_header. -->
+    <string name="ui_netplay_hud_player3_header">P3</string>
+    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
@@ -2724,12 +2730,6 @@
     <!-- Shown by forceSyncLibraryWithOverwrite() when the on-demand Steam reconnect times out;
          same English as the key above, a different call site. -->
     <string name="notif_steam_sync_error_could_not_connect_overwrite">Could not connect to Steam</string>
-
-    <!-- Media library refresh state (ui/screens/media/MediaLibraryViewModel.kt). Not currently
-         read by any screen (the footer hint computes its own "Refreshing" label locally), kept
-         as a resource id anyway so the state carries a translatable value rather than a raw
-         literal per the project's string carrier rule. -->
-    <string name="media_library_viewmodel_refresh_label">Refreshing</string>
 
     <!-- Primary action button on the game detail screen (ui/screens/gamedetail/components/
          GameDetailSections.kt, ActionButtons). -->

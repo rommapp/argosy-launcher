@@ -332,7 +332,7 @@ class NetplayRoomDriver(
     private fun fromSource(peer: RoomPeer, packet: NetplayPacket) {
         when (packet) {
             is NetplayPacket.SnapshotChunk -> snapshots.onChunk(System.nanoTime(), packet)
-            is NetplayPacket.DesyncCheck -> if (packet.frameIndex >= currentFrame - RoomTimeline.KEPT_FRAMES) {
+            is NetplayPacket.DesyncCheck -> if (packet.frameIndex in checkedFrames()) {
                 sourceHashes[packet.frameIndex] = packet.stateHash
                 compare(packet.frameIndex)
             }
@@ -344,6 +344,11 @@ class NetplayRoomDriver(
             else -> Unit
         }
     }
+
+    private fun checkedFrames(): LongRange =
+        currentFrame - RoomTimeline.KEPT_FRAMES..currentFrame + RoomTimeline.KEPT_FRAMES
+
+    internal fun storedChecksForTest(): Set<Long> = sourceHashes.keys.toSet()
 
     private fun acceptSeat(packet: RoomPacket.Seat) {
         seatTurn = packet.turn
@@ -499,6 +504,7 @@ class NetplayRoomDriver(
         val hash = CRC32().apply { update(state) }.value
         ownHashes[frame] = hash
         ownHashes.keys.removeAll { it < frame - RoomTimeline.KEPT_FRAMES }
+        sourceHashes.keys.removeAll { it < frame - RoomTimeline.KEPT_FRAMES }
         for (peer in receivers.values) if (peer.hasLoaded) peer.send(NetplayPacket.DesyncCheck(frame, hash))
         compare(frame)
     }

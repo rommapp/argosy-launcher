@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.netplay
 
+import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -326,6 +327,33 @@ class NetplayRoomDriverTest {
         run(20)
 
         assertEquals(label, listOf("ana" to "ben"), host.passes)
+    }
+
+    @Test
+    fun `state checks are kept only for frames near the one being played`() = runTest(UnconfinedTestDispatcher()) {
+        val packets = MutableSharedFlow<NetplayPacket>(extraBufferCapacity = 8)
+        val link = object : RoomLink {
+            override val userId = "host"
+            override val incoming = packets
+            override suspend fun send(packet: NetplayPacket) = Unit
+            override fun close() = Unit
+        }
+        val driver = NetplayRoomDriver(
+            game = ToyGame(seed = 1, button = 1),
+            scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()),
+            self = NetplayRoomDriver.Self("ana", isHost = false, ports = PORTS),
+            listener = mockk(relaxed = true),
+            framePeriodNanos = 0L
+        )
+        driver.follow(link)
+        driver.tick()
+
+        val furthest = RoomTimeline.KEPT_FRAMES
+        listOf(60L, furthest, furthest + 60, Long.MAX_VALUE).forEach { packets.emit(NetplayPacket.DesyncCheck(it, 1L)) }
+        driver.tick()
+
+        assertEquals(setOf(60L, furthest), driver.storedChecksForTest())
+        driver.stop()
     }
 
     @Test

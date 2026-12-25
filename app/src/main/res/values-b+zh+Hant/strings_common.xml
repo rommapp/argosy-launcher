@@ -500,17 +500,19 @@
     <string name="ui_netplay_join_candidate_not_installed">未安裝</string>
     <string name="ui_netplay_join_variants_prompt">ROM雜湊值不符，請選擇其他版本。</string>
     <string name="ui_netplay_join_failed_heading">無法加入 %1$s</string>
-    <string name="ui_netplay_join_error_core_download">無法下載核心。</string>
+    <string name="ui_netplay_join_error_core_download">無法下載核心，請再試一次。</string>
     <string name="ui_netplay_join_error_core_unsupported">此核心不支援連線對戰。</string>
-    <string name="ui_netplay_join_error_core_version">您和好友的核心版本不同。</string>
+    <string name="ui_netplay_join_error_core_version">您和好友的核心版本不同，請您的好友更新核心。</string>
     <string name="ui_netplay_join_error_game_not_found">您沒有相符的遊戲檔案。</string>
     <string name="ui_netplay_join_error_not_downloadable">此遊戲無法下載。</string>
-    <string name="ui_netplay_join_error_game_download">無法下載遊戲。</string>
+    <string name="ui_netplay_join_error_game_download">無法下載遊戲，請再試一次。</string>
     <string name="ui_netplay_join_error_launch">無法啟動遊戲。</string>
     <string name="ui_netplay_join_people_title">加入此工作階段？</string>
     <string name="ui_netplay_join_people_message">這裡可能有人不是您的好友。他們將能看到您的 IP 位址。</string>
     <string name="ui_netplay_join_people_confirm">加入</string>
     <string name="ui_netplay_join_people_always">一律允許</string>
+    <string name="ui_netplay_hud_player3_header">P3</string>
+    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
@@ -1163,7 +1165,6 @@
     <string name="notif_steam_sync_error_could_not_connect_sync">無法連線至Steam</string>
     <string name="notif_steam_sync_error_could_not_connect_overwrite">無法連線至Steam</string>
 
-    <string name="media_library_viewmodel_refresh_label">重新整理中</string>
 
     <string name="gamedetail_action_buttons_play">開始遊戲</string>
     <string name="gamedetail_action_buttons_download">下載</string>

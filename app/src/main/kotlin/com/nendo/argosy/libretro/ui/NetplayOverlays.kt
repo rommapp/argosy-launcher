@@ -490,6 +490,7 @@ fun NetplayBorderHud(
     val accentColor = theme.accent
     val textStyle = type.caption
     val pingStyle = type.caption.copy(fontFamily = type.fact.fontFamily)
+    val seats = remember(players) { PLAYER_HEADERS.zip(players) }
 
     val modeLabel = when (sessionMode) {
         NetplaySessionMode.OPEN -> stringResource(R.string.ingame_netplay_hud_mode_open)
@@ -557,7 +558,7 @@ fun NetplayBorderHud(
                 color = tagColor,
                 maxLines = 1
             )
-            PLAYER_HEADERS.zip(players).forEach { (header, player) ->
+            seats.forEach { (header, player) ->
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))
                 Text(text = stringResource(header), style = textStyle, color = headerColor)
                 NetplayHudPersonRow(player)
@@ -575,9 +576,11 @@ fun NetplayBorderHud(
     }
 }
 
-private val PLAYER_HEADERS = listOf(
+internal val PLAYER_HEADERS = listOf(
     R.string.ingame_netplay_hud_player1_header,
-    R.string.ingame_netplay_hud_player2_header
+    R.string.ingame_netplay_hud_player2_header,
+    R.string.ui_netplay_hud_player3_header,
+    R.string.ui_netplay_hud_player4_header
 )
 
 @Composable

@@ -515,17 +515,19 @@
     <string name="ui_netplay_join_candidate_not_installed">इंस्टॉल्ड नहीं</string>
     <string name="ui_netplay_join_variants_prompt">ROM हैश मेल नहीं खाया। एक वैरिएंट चुनें।</string>
     <string name="ui_netplay_join_failed_heading">%1$s से जुड़ नहीं सके</string>
-    <string name="ui_netplay_join_error_core_download">कोर डाउनलोड नहीं हो सका।</string>
+    <string name="ui_netplay_join_error_core_download">कोर डाउनलोड नहीं हो सका। फिर कोशिश करें।</string>
     <string name="ui_netplay_join_error_core_unsupported">यह कोर नेटप्ले का समर्थन नहीं करता।</string>
-    <string name="ui_netplay_join_error_core_version">आपके और आपके दोस्त के कोर वर्शन अलग हैं।</string>
+    <string name="ui_netplay_join_error_core_version">आपके और आपके दोस्त के कोर वर्शन अलग हैं। अपने दोस्त से उनका कोर अपडेट करने को कहें।</string>
     <string name="ui_netplay_join_error_game_not_found">आपके पास इस गेम की मेल खाती कॉपी नहीं है।</string>
     <string name="ui_netplay_join_error_not_downloadable">यह गेम डाउनलोड नहीं किया जा सकता।</string>
-    <string name="ui_netplay_join_error_game_download">गेम डाउनलोड नहीं हो सका।</string>
+    <string name="ui_netplay_join_error_game_download">गेम डाउनलोड नहीं हो सका। फिर कोशिश करें।</string>
     <string name="ui_netplay_join_error_launch">गेम शुरू नहीं हो सका।</string>
     <string name="ui_netplay_join_people_title">इस सेशन में शामिल हों?</string>
     <string name="ui_netplay_join_people_message">हो सकता है कि यहाँ हर कोई आपका दोस्त न हो। वे आपका IP पता देख सकेंगे।</string>
     <string name="ui_netplay_join_people_confirm">शामिल हों</string>
     <string name="ui_netplay_join_people_always">हमेशा अनुमति दें</string>
+    <string name="ui_netplay_hud_player3_header">P3</string>
+    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <!-- Platform filter header (ui/components/PlatformFilterHeader.kt) -->
 
@@ -1204,7 +1206,6 @@
     <string name="notif_steam_sync_error_could_not_connect_sync">Steam से कनेक्ट नहीं हो सका</string>
     <string name="notif_steam_sync_error_could_not_connect_overwrite">Steam से कनेक्ट नहीं हो सका</string>
 
-    <string name="media_library_viewmodel_refresh_label">रीफ्रेश हो रहा है</string>
 
     <string name="gamedetail_action_buttons_play">खेलें</string>
     <string name="gamedetail_action_buttons_download">डाउनलोड</string>

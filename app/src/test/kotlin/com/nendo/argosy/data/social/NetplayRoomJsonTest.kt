@@ -28,7 +28,6 @@ class NetplayRoomJsonTest {
         val sana = room.joinRequests.single()
         assertEquals("sana", sana.person.name)
         assertEquals(NetplayRole.SPECTATOR, sana.joinAs)
-        assertNull(sana.invitedBy)
         assertEquals(setOf("kai-id"), room.invited)
         assertNull(room.departed)
     }

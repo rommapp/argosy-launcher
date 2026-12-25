@@ -516,17 +516,19 @@
     <string name="ui_netplay_join_candidate_not_installed">Não instalado</string>
     <string name="ui_netplay_join_variants_prompt">O hash do ROM não corresponde. Escolha uma variante.</string>
     <string name="ui_netplay_join_failed_heading">Não foi possível entrar na sessão de %1$s</string>
-    <string name="ui_netplay_join_error_core_download">Não foi possível baixar o núcleo.</string>
+    <string name="ui_netplay_join_error_core_download">Não foi possível baixar o núcleo. Tente novamente.</string>
     <string name="ui_netplay_join_error_core_unsupported">Este núcleo não é compatível com netplay.</string>
-    <string name="ui_netplay_join_error_core_version">Você e seu amigo têm versões diferentes do núcleo.</string>
+    <string name="ui_netplay_join_error_core_version">Você e seu amigo têm versões diferentes do núcleo. Peça para ele atualizar o dele.</string>
     <string name="ui_netplay_join_error_game_not_found">Você não tem uma cópia correspondente deste jogo.</string>
     <string name="ui_netplay_join_error_not_downloadable">Este jogo não pode ser baixado.</string>
-    <string name="ui_netplay_join_error_game_download">Não foi possível baixar o jogo.</string>
+    <string name="ui_netplay_join_error_game_download">Não foi possível baixar o jogo. Tente novamente.</string>
     <string name="ui_netplay_join_error_launch">Não foi possível iniciar o jogo.</string>
     <string name="ui_netplay_join_people_title">Entrar nesta sessão?</string>
     <string name="ui_netplay_join_people_message">Talvez nem todos aqui sejam seus amigos. Eles poderão ver seu endereço IP.</string>
     <string name="ui_netplay_join_people_confirm">Entrar</string>
     <string name="ui_netplay_join_people_always">Sempre permitir</string>
+    <string name="ui_netplay_hud_player3_header">P3</string>
+    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <string name="ui_platform_filter_sort_default">Padrão</string>
     <string name="ui_platform_filter_sort_name_asc">Nome (A-Z)</string>
@@ -1285,7 +1287,6 @@
     <string name="notif_steam_sync_error_could_not_connect_sync">Não foi possível conectar ao Steam</string>
     <string name="notif_steam_sync_error_could_not_connect_overwrite">Não foi possível conectar ao Steam</string>
 
-    <string name="media_library_viewmodel_refresh_label">Atualizando</string>
 
     <string name="gamedetail_action_buttons_play">JOGAR</string>
     <string name="gamedetail_action_buttons_download">BAIXAR</string>

@@ -496,17 +496,19 @@
     <string name="ui_netplay_join_candidate_not_installed">未安装</string>
     <string name="ui_netplay_join_variants_prompt">ROM哈希值不匹配。请选择一个变体。</string>
     <string name="ui_netplay_join_failed_heading">无法加入 %1$s</string>
-    <string name="ui_netplay_join_error_core_download">无法下载核心。</string>
+    <string name="ui_netplay_join_error_core_download">无法下载核心，请重试。</string>
     <string name="ui_netplay_join_error_core_unsupported">此核心不支持联机。</string>
-    <string name="ui_netplay_join_error_core_version">你和好友的核心版本不同。</string>
+    <string name="ui_netplay_join_error_core_version">你和好友的核心版本不同，请让好友更新核心。</string>
     <string name="ui_netplay_join_error_game_not_found">你没有与之匹配的游戏文件。</string>
     <string name="ui_netplay_join_error_not_downloadable">此游戏无法下载。</string>
-    <string name="ui_netplay_join_error_game_download">无法下载游戏。</string>
+    <string name="ui_netplay_join_error_game_download">无法下载游戏，请重试。</string>
     <string name="ui_netplay_join_error_launch">无法启动游戏。</string>
     <string name="ui_netplay_join_people_title">加入此会话？</string>
     <string name="ui_netplay_join_people_message">这里可能有人不是你的好友。他们将能看到你的 IP 地址。</string>
     <string name="ui_netplay_join_people_confirm">加入</string>
     <string name="ui_netplay_join_people_always">始终允许</string>
+    <string name="ui_netplay_hud_player3_header">P3</string>
+    <string name="ui_netplay_hud_player4_header">P4</string>
 
     <string name="ui_platform_filter_sort_default">默认</string>
     <string name="ui_platform_filter_sort_name_asc">名称（A-Z）</string>
@@ -1139,7 +1141,6 @@
     <string name="notif_steam_sync_error_could_not_connect_sync">无法连接到Steam</string>
     <string name="notif_steam_sync_error_could_not_connect_overwrite">无法连接到Steam</string>
 
-    <string name="media_library_viewmodel_refresh_label">正在刷新</string>
 
     <string name="gamedetail_action_buttons_play">开始游戏</string>
     <string name="gamedetail_action_buttons_download">下载</string>

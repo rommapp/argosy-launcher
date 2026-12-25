@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.social.NetplaySessionMode
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
@@ -110,13 +111,16 @@ fun NetplayModePickerDialog(
     val currentOnSelect = rememberUpdatedState(onSelect)
     val currentOnDismiss = rememberUpdatedState(onDismiss)
 
-    fun change(row: ModeRow?, by: Int) {
-        val current = currentSize.value ?: return
-        when (row) {
-            ModeRow.PLAYERS -> currentOnSizeChange.value(current.withPlayers(by))
-            ModeRow.SPECTATORS -> currentOnSizeChange.value(current.withSpectators(by))
-            else -> Unit
+    fun change(row: ModeRow?, by: Int): Boolean {
+        val current = currentSize.value ?: return false
+        val changed = when (row) {
+            ModeRow.PLAYERS -> current.withPlayers(by)
+            ModeRow.SPECTATORS -> current.withSpectators(by)
+            else -> current
         }
+        if (changed == current) return false
+        currentOnSizeChange.value(changed)
+        return true
     }
 
     val inputHandler = remember {
@@ -130,8 +134,8 @@ fun NetplayModePickerDialog(
             }
 
             private fun adjust(by: Int): InputResult {
-                if (edit.horizontal() == ValueRowHorizontal.Adjust) change(focused(), by)
-                return InputResult.HANDLED
+                if (edit.horizontal() != ValueRowHorizontal.Adjust) return InputResult.HANDLED
+                return if (change(focused(), by)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
             }
 
             override fun onUp(): InputResult = move(-1)
@@ -175,7 +179,7 @@ fun NetplayModePickerDialog(
                             row = row,
                             value = if (row == ModeRow.PLAYERS) size.players else size.spectators,
                             isFocused = isFocused,
-                            onFocus = { onFocusChange(index) },
+                            onTap = { if (isFocused) edit.confirm(ValueRowKind.Adjust) else onFocusChange(index) },
                             onChange = { change(row, it) }
                         )
                     }
@@ -201,8 +205,8 @@ fun NetplayModePickerDialog(
 }
 
 @Composable
-private fun SizeRow(row: ModeRow, value: Int, isFocused: Boolean, onFocus: () -> Unit, onChange: (Int) -> Unit) {
-    ArgosyRow(focused = isFocused, onClick = onFocus) {
+private fun SizeRow(row: ModeRow, value: Int, isFocused: Boolean, onTap: () -> Unit, onChange: (Int) -> Unit) {
+    ArgosyRow(focused = isFocused, onClick = onTap) {
         RowText(
             label = stringResource(row.label),
             supporting = stringResource(row.description),

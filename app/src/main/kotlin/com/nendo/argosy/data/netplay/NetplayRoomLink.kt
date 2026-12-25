@@ -32,7 +32,7 @@ sealed class NetplayRoomEvent {
     data class State(val room: NetplayRoomState) : NetplayRoomEvent()
     data class Pending(val sessionId: String, val revision: Long) : NetplayRoomEvent()
     data class Ended(val end: NetplayRoomEnd) : NetplayRoomEvent()
-    data class Declined(val sessionId: String, val revision: Long, val hostText: String?) : NetplayRoomEvent()
+    data class Declined(val sessionId: String, val revision: Long) : NetplayRoomEvent()
     data class PeerCandidates(val attempt: NetplayRoomAttempt, val candidates: List<NetplayCandidate>) : NetplayRoomEvent()
     data class PunchStart(val attempt: NetplayRoomAttempt, val startAtMs: Long, val serverNowMs: Long) : NetplayRoomEvent()
     data class Refused(val refusal: NetplayRoomRefusal) : NetplayRoomEvent()
@@ -49,8 +49,6 @@ class NetplayRoomLink(private val social: ArgosSocialService) {
             .onFailure { Logger.warn(TAG, "unreadable ${message.type}: ${it.message}") }
             .getOrNull()
     }
-
-    val supportsRooms: Boolean get() = (social.netplayStatus.value?.version ?: 0) >= NETPLAY_ROOM_VERSION
 
     fun open(
         game: NetplayOpenPayload,
@@ -145,8 +143,7 @@ class NetplayRoomLink(private val social: ArgosSocialService) {
 
     private fun declined(payload: JSONObject) = NetplayRoomEvent.Declined(
         sessionId = payload.getString("session_id"),
-        revision = payload.getLong("revision"),
-        hostText = payload.optString("reason").takeIf { it.isNotBlank() }
+        revision = payload.getLong("revision")
     )
 
     private fun attemptOf(payload: JSONObject): NetplayRoomAttempt? {

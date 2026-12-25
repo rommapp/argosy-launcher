@@ -541,17 +541,19 @@
     <string name="ui_netplay_join_candidate_not_installed">Не установлен</string>
     <string name="ui_netplay_join_variants_prompt">Хеш ROM не совпал. Выберите вариант.</string>
     <string name="ui_netplay_join_failed_heading">Не удалось подключиться к %1$s</string>
-    <string name="ui_netplay_join_error_core_download">Не удалось скачать ядро.</string>
+    <string name="ui_netplay_join_error_core_download">Не удалось скачать ядро. Повторите попытку.</string>
     <string name="ui_netplay_join_error_core_unsupported">Это ядро не поддерживает сетевую игру.</string>
-    <string name="ui_netplay_join_error_core_version">У вас и вашего друга разные версии ядра.</string>
+    <string name="ui_netplay_join_error_core_version">У вас и вашего друга разные версии ядра. Попросите друга обновить ядро.</string>
     <string name="ui_netplay_join_error_game_not_found">У вас нет подходящей копии этой игры.</string>
     <string name="ui_netplay_join_error_not_downloadable">Эту игру нельзя скачать.</string>
-    <string name="ui_netplay_join_error_game_download">Не удалось скачать игру.</string>
+    <string name="ui_netplay_join_error_game_download">Не удалось скачать игру. Повторите попытку.</string>
     <string name="ui_netplay_join_error_launch">Не удалось запустить игру.</string>
     <string name="ui_netplay_join_people_title">Присоединиться к этой сессии?</string>
     <string name="ui_netplay_join_people_message">Возможно, здесь не все ваши друзья. Они смогут увидеть ваш IP-адрес.</string>
     <string name="ui_netplay_join_people_confirm">Присоединиться</string>
     <string name="ui_netplay_join_people_always">Всегда разрешать</string>
+    <string name="ui_netplay_hud_player3_header">И3</string>
+    <string name="ui_netplay_hud_player4_header">И4</string>
 
     <string name="ui_platform_filter_sort_default">По умолчанию</string>
     <string name="ui_platform_filter_sort_name_asc">Имя (А-Я)</string>
@@ -1262,7 +1264,6 @@
     <string name="notif_steam_sync_error_could_not_connect_sync">Не удалось подключиться к Steam</string>
     <string name="notif_steam_sync_error_could_not_connect_overwrite">Не удалось подключиться к Steam</string>
 
-    <string name="media_library_viewmodel_refresh_label">Обновление</string>
 
     <string name="gamedetail_action_buttons_play">ИГРАТЬ</string>
     <string name="gamedetail_action_buttons_download">СКАЧАТЬ</string>

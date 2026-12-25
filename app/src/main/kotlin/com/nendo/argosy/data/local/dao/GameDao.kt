@@ -230,7 +230,7 @@ data class ShowcaseCoverCandidate(
 )
 
 @Dao
-interface GameDao {
+interface GameDao : VersionRecordMoves {
 
     @Query("""
         SELECT * FROM games
@@ -806,13 +806,29 @@ interface GameDao {
      * the main file. [fileOrigin] is the download's own origin, ADOPTED for a scan, and the row's
      * current one when the same content only moved.
      */
-    @Query(MOVE_TO_FILE_SQL)
+    @Transaction
     suspend fun updateLocalPath(
         gameId: Long,
         path: String?,
         source: GameSource,
         fileOrigin: FileOrigin,
         addedAt: Instant = Instant.now()
+    ) {
+        val before = mainRomFileIdOf(gameId) ?: return
+        setLocalPathAndMainFile(gameId, path, source, fileOrigin, addedAt)
+        moveRecordsOfReplacedMainFile(gameId, before, mainRomFileIdOf(gameId) ?: before)
+    }
+
+    @Query("SELECT mainRomFileId FROM games WHERE id = :gameId")
+    suspend fun mainRomFileIdOf(gameId: Long): Long?
+
+    @Query(MOVE_TO_FILE_SQL)
+    suspend fun setLocalPathAndMainFile(
+        gameId: Long,
+        path: String?,
+        source: GameSource,
+        fileOrigin: FileOrigin,
+        addedAt: Instant
     )
 
     /**

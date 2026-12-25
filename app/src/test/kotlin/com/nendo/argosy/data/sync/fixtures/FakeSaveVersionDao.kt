@@ -39,6 +39,8 @@ class FakeSaveVersionDao(
         fileRows = fileRows.map { if (it.id == fileRowId) it.copy(rommFileId = rommFileId) else it }
     }
 
+    override suspend fun hasFile(gameId: Long, rommFileId: Long): Boolean = fileRows.any { it.rommFileId == rommFileId }
+
     override suspend fun moveSaveCache(gameId: Long, from: Long, to: Long) = move("save_cache", from, to)
     override suspend fun moveSaveSync(gameId: Long, from: Long, to: Long) = move("save_sync", from, to)
     override suspend fun moveSaveChannels(gameId: Long, from: Long, to: Long) = move("save_channels", from, to)

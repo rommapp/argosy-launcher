@@ -51,13 +51,25 @@ class SaveVersionKeysTest {
     }
 
     @Test
-    fun `another main file is recorded and leaves every record alone`() = runTest {
+    fun `another main file is recorded and leaves the records of one RomM still lists alone`() = runTest {
         dao.mainFile = 61L
+        dao.fileRows = listOf(file(id = 5L, rommFileId = 61L))
 
         keys.recordMainFile(GAME, US, 62L)
 
         assertEquals(62L, dao.mainFile)
         assertTrue(dao.filled.isEmpty())
+    }
+
+    @Test
+    fun `a main file that replaced one RomM no longer lists takes its records`() = runTest {
+        dao.mainFile = 61L
+
+        keys.recordMainFile(GAME, US, 62L)
+
+        assertEquals(62L, dao.mainFile)
+        assertEquals(TABLES, dao.filled.map { it.first }.toSet())
+        assertEquals(setOf(61L), dao.movedFrom)
     }
 
     @Test

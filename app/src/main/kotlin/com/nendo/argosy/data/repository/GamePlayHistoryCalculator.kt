@@ -60,9 +60,9 @@ object GamePlayHistoryCalculator {
 
     private fun spread(session: PlaySessionEntity, first: ZonedDateTime, totals: LongArray) {
         val from = session.startTime.toEpochMilli()
-        val span = (session.endTime.toEpochMilli() - from).coerceAtLeast(1L)
         val origin = first.toInstant().toEpochMilli()
         val hourMs = ChronoUnit.HOURS.duration.toMillis()
+        val span = (minOf(session.endTime.toEpochMilli(), origin + totals.size * hourMs) - from).coerceAtLeast(1L)
         var given = 0L
         var cursor = from
         while (cursor < from + span) {

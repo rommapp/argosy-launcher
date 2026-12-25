@@ -214,7 +214,7 @@ internal val GameDetailUi.credits: String
     get() = listOfNotNull(developer, publisher?.takeIf { it != developer }).joinToString(SEPARATOR)
 
 private fun GameDetailUiState.hasPlayFigure(game: GameDetailUi): Boolean =
-    showsRunningFrame || playedMinutes(game, playHistory) > 0 || game.finishTimes().isNotEmpty()
+    showsRunningFrame || playedMinutes(game, playHistory) > 0 || game.hasFinishTimes
 
 @Composable
 private fun OverviewBody(

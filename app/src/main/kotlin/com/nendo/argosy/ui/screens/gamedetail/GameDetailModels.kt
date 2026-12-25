@@ -141,7 +141,10 @@ data class GameDetailUi(
     val igdbId: Long? = null,
     val steamAppId: Long? = null,
     val rommFileName: String? = null
-)
+) {
+    val hasFinishTimes: Boolean
+        get() = listOf(timeToBeatMainSec, timeToBeatExtraSec, timeToBeatCompletionistSec).any { (it ?: 0) > 0 }
+}
 
 sealed class LaunchEvent {
     data class LaunchIntent(val intent: Intent) : LaunchEvent()
@@ -588,7 +591,8 @@ data class GameDetailUiState(
                 add(OverviewStop.OPTIONS)
                 if (shown?.isLocalOnly == true) add(OverviewStop.MATCH)
                 if (!shown?.description.isNullOrBlank()) add(OverviewStop.DESCRIPTION)
-                if (playHistory.days.isNotEmpty() && !showsRunningFrame) add(OverviewStop.PLAY_FIGURE)
+                val scrollsToFigure = overviewStacking.body && shown?.hasFinishTimes == true
+                if ((playHistory.days.isNotEmpty() || scrollsToFigure) && !showsRunningFrame) add(OverviewStop.PLAY_FIGURE)
             }
             val tokens = ComponentDefaults.GameDetail
             return DetailLayout(

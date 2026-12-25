@@ -73,6 +73,7 @@ class GamePlayHistoryCalculatorTest {
 
         assertEquals(24, bars.activeMs.size)
         assertEquals(minutes(60), bars.activeMs.sum())
+        assertTrue(bars.activeMs.all { it in 1..minutes(3) })
     }
 
     @Test

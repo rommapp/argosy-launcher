@@ -40,7 +40,6 @@ import com.nendo.argosy.data.remote.romm.RomMState
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.util.AppPaths
-import com.nendo.argosy.util.runCatchingCancellable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -1022,7 +1021,12 @@ class StateCacheManager @Inject constructor(
                 MultipartBody.Part.createFormData("screenshotFile", "$stateName.png", ssBody)
             }
 
-            val onServer = state.rommSaveId?.let { id -> runCatchingCancellable { api.getState(id).body() }.getOrNull() }
+            val asked = state.rommSaveId?.let { api.getState(it) }
+            if (asked != null && !asked.isSuccessful && asked.code() != HTTP_NOT_FOUND) {
+                Log.w(TAG, "[StateSync] UPLOAD stateId=${state.id} | Server state ${state.rommSaveId} could not be checked, waiting | status=${asked.code()}")
+                return@withContext StateCloudResult.Error("State check failed: ${asked.code()}")
+            }
+            val onServer = asked?.body()
             val changedElsewhere = onServer != null && changedSinceLastSync(state, onServer)
             if (changedElsewhere) {
                 Log.i(TAG, "[StateSync] UPLOAD stateId=${state.id} | Another device changed server state ${state.rommSaveId}, uploading as a new one")

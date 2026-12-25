@@ -126,7 +126,34 @@ class StateCacheManagerQueueDrainTest {
         coVerify { pendingSyncQueueDao.deleteById(ROW_ID) }
     }
 
-    private suspend fun uploadOver(serverUpdatedAt: String) {
+    @Test
+    fun `a state the server can't be asked about waits, and nothing is sent`() = runTest {
+        val refused = retrofit2.Response.error<com.nendo.argosy.data.remote.romm.RomMState>(500, okhttp3.ResponseBody.create(null, ""))
+        val answers = listOf<() -> retrofit2.Response<com.nendo.argosy.data.remote.romm.RomMState>>(
+            { refused }, { throw java.io.IOException("timeout") }
+        )
+        for (answer in answers) {
+            val result = uploadOver(serverUpdatedAt = "2026-12-02T10:00:00Z", answer = answer)
+
+            org.junit.Assert.assertTrue(result is StateCacheManager.StateCloudResult.Error)
+        }
+        coVerify(exactly = 0) { api.updateState(any(), any(), any()) }
+        coVerify(exactly = 0) { api.uploadState(any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a state deleted from the server is made again`() = runTest {
+        val gone = retrofit2.Response.error<com.nendo.argosy.data.remote.romm.RomMState>(404, okhttp3.ResponseBody.create(null, ""))
+        uploadOver(serverUpdatedAt = "2026-12-01T10:00:00Z", answer = { gone }, update = gone)
+
+        coVerify(exactly = 1) { api.uploadState(CURRENT_ROM, any(), any(), any()) }
+    }
+
+    private suspend fun uploadOver(
+        serverUpdatedAt: String,
+        answer: (() -> retrofit2.Response<com.nendo.argosy.data.remote.romm.RomMState>)? = null,
+        update: retrofit2.Response<com.nendo.argosy.data.remote.romm.RomMState>? = null
+    ): StateCacheManager.StateCloudResult {
         val cached = kotlin.io.path.createTempFile().toFile().apply { writeText("new bytes"); deleteOnExit() }
         val linked = state.copy(rommSaveId = 7L, serverUpdatedAt = Instant.parse("2026-12-01T10:00:00.123Z"), lastUploadedHash = "old")
         every { manager.getCacheFile(linked) } returns cached
@@ -134,11 +161,11 @@ class StateCacheManagerQueueDrainTest {
         val server = com.nendo.argosy.data.remote.romm.RomMState(
             id = 7L, romId = CURRENT_ROM, userId = 1L, fileName = "blue.state1", updatedAt = serverUpdatedAt
         )
-        coEvery { api.getState(7L) } returns retrofit2.Response.success(server)
-        coEvery { api.updateState(any(), any(), any()) } returns retrofit2.Response.success(server)
+        coEvery { api.getState(7L) } coAnswers { answer?.invoke() ?: retrofit2.Response.success(server) }
+        coEvery { api.updateState(any(), any(), any()) } returns (update ?: retrofit2.Response.success(server))
         coEvery { api.uploadState(any(), any(), any(), any()) } returns retrofit2.Response.success(server.copy(id = 8L))
 
-        manager.uploadStateToRomM(linked, CURRENT_ROM, "blue", api)
+        return manager.uploadStateToRomM(linked, CURRENT_ROM, "blue", api)
     }
 
     @Test

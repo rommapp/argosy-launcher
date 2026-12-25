@@ -30,17 +30,16 @@ class CoreHashCache @Inject constructor(
     }
 
     fun getHashForCore(corePath: String): String? {
-        memoryCache[corePath]?.let { return it }
+        val file = File(corePath)
+        if (!file.isFile) return null
+        val build = "${file.length()}:${file.lastModified()}:"
 
         val persistedKey = keyFor(corePath)
-        val persisted = prefs.getString(persistedKey, null)
-        if (persisted != null) {
-            memoryCache[corePath] = persisted
-            return persisted
+        val known = memoryCache[corePath] ?: prefs.getString(persistedKey, null)
+        if (known != null && known.startsWith(build)) {
+            memoryCache[corePath] = known
+            return known.removePrefix(build)
         }
-
-        val file = File(corePath)
-        if (!file.exists() || !file.isFile) return null
 
         val computed = try {
             val digest = MessageDigest.getInstance("SHA-256")
@@ -57,14 +56,9 @@ class CoreHashCache @Inject constructor(
             return null
         }
 
-        memoryCache[corePath] = computed
-        prefs.edit().putString(persistedKey, computed).apply()
+        memoryCache[corePath] = build + computed
+        prefs.edit().putString(persistedKey, build + computed).apply()
         return computed
-    }
-
-    fun invalidate(corePath: String) {
-        memoryCache.remove(corePath)
-        prefs.edit().remove(keyFor(corePath)).apply()
     }
 
     private fun keyFor(corePath: String): String = "core_hash:$corePath"

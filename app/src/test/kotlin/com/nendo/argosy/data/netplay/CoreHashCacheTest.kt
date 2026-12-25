@@ -115,24 +115,50 @@ class CoreHashCacheTest {
         val prefs = InMemoryPrefs()
         val (cache1, _) = buildCache(prefs)
         val first = cache1.getHashForCore(core.absolutePath)
-
-        core.delete()
+        val stored = prefs.all.filterKeys { it.endsWith(core.absolutePath) }
 
         val (cache2, _) = buildCache(prefs)
-        val second = cache2.getHashForCore(core.absolutePath)
-        assertEquals(first, second)
+        assertEquals(first, cache2.getHashForCore(core.absolutePath))
+        assertEquals(1, stored.size)
+        assertEquals(stored, prefs.all.filterKeys { it.endsWith(core.absolutePath) })
     }
 
     @Test
-    fun invalidate_clearsCachedValue() {
+    fun updatedCore_getsItsOwnHash() {
         val core = tempFolder.newFile("core.so")
         core.writeBytes(ByteArray(512) { 0x11 })
+        core.setLastModified(1_000_000L)
+        val prefs = InMemoryPrefs()
+        val (cache, _) = buildCache(prefs)
+        cache.getHashForCore(core.absolutePath)
 
+        core.writeBytes(ByteArray(512) { 0x22 })
+        core.setLastModified(2_000_000L)
+
+        assertEquals(hashOf(core), cache.getHashForCore(core.absolutePath))
+        assertEquals(hashOf(core), buildCache(prefs).first.getHashForCore(core.absolutePath))
+    }
+
+    @Test
+    fun hashStoredWithoutItsBuild_isRecomputed() {
+        val core = tempFolder.newFile("core.so")
+        core.writeBytes(ByteArray(512) { 0x33 })
+        val prefs = InMemoryPrefs()
+        val (cache, _) = buildCache(prefs)
+        prefs.edit().putString("core_hash:${core.absolutePath}", "0838e531fe22").apply()
+
+        assertEquals(hashOf(core), cache.getHashForCore(core.absolutePath))
+    }
+
+    @Test
+    fun removedCore_returnsNull() {
+        val core = tempFolder.newFile("core.so")
+        core.writeBytes(ByteArray(512) { 0x11 })
         val (cache, _) = buildCache()
         cache.getHashForCore(core.absolutePath)
-        cache.invalidate(core.absolutePath)
 
         core.delete()
+
         assertNull(cache.getHashForCore(core.absolutePath))
     }
 }

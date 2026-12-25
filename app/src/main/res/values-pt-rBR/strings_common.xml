@@ -802,6 +802,8 @@
     <string name="ui_quick_friends_options_favorite">Favorito</string>
     <string name="ui_quick_friends_options_unfavorite">Remover dos favoritos</string>
     <string name="ui_quick_friends_options_profile">Ver perfil</string>
+    <string name="ui_quick_friends_options_join">Entrar no jogo</string>
+    <string name="ui_quick_friends_join">Entrar</string>
     <string name="ui_quick_friends_options_edit_avatar">Editar avatar</string>
     <string name="ui_quick_settings_music_queue_empty">Escolha uma playlist ou trilha para começar</string>
     <string name="ui_quick_settings_music_playlist_owner">por %1$s</string>
@@ -1145,8 +1147,6 @@
     <string name="ui_netplay_invite_reason_rom_version">Versão da ROM diferente</string>
     <string name="ui_netplay_invite_reason_core_version">Versão de core diferente</string>
     <string name="ui_netplay_invite_reason_core_unsupported">Core não suportado</string>
-    <string name="ui_netplay_invite_reason_missing_game_id">ID de jogo ausente para a sessão</string>
-    <string name="ui_netplay_invite_reason_game_not_local">Jogo local não encontrado</string>
     <string name="ui_netplay_invite_reason_launch_failed">Não foi possível iniciar o jogo</string>
     <string name="ui_dual_file_picker_hint_tab">Aba</string>
     <string name="ui_dual_file_picker_hint_select">Selecionar</string>

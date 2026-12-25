@@ -764,6 +764,8 @@
     <string name="ui_quick_friends_options_favorite">В избранное</string>
     <string name="ui_quick_friends_options_unfavorite">Убрать из избранного</string>
     <string name="ui_quick_friends_options_profile">Открыть профиль</string>
+    <string name="ui_quick_friends_options_join">Присоединиться к игре</string>
+    <string name="ui_quick_friends_join">Войти</string>
     <string name="ui_quick_friends_options_edit_avatar">Изменить аватар</string>
     <string name="ui_quick_settings_music_queue_empty">Выберите плейлист или саундтрек</string>
     <string name="ui_quick_settings_music_playlist_owner">автор: %1$s</string>
@@ -1101,8 +1103,6 @@
     <string name="ui_netplay_invite_reason_rom_version">Другая версия ROM</string>
     <string name="ui_netplay_invite_reason_core_version">Другая версия ядра</string>
     <string name="ui_netplay_invite_reason_core_unsupported">Ядро не поддерживается</string>
-    <string name="ui_netplay_invite_reason_missing_game_id">Не указан идентификатор игры для сессии</string>
-    <string name="ui_netplay_invite_reason_game_not_local">Локальная игра не найдена</string>
     <string name="ui_netplay_invite_reason_launch_failed">Не удалось запустить игру</string>
     <string name="ui_dual_file_picker_hint_tab">Вкладка</string>
     <string name="ui_dual_file_picker_hint_select">Выбрать</string>

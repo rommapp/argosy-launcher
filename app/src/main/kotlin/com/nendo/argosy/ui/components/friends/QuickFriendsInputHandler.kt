@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.components.friends
 
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MenuWrapMode
+import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 
@@ -12,7 +13,8 @@ class QuickFriendsInputHandler(
     private val wrapMode: () -> MenuWrapMode,
     private val onToggleQuayPass: () -> Unit,
     private val onOpenProfile: ((userId: String) -> Unit)?,
-    private val onEditAvatar: (() -> Unit)?
+    private val onEditAvatar: (() -> Unit)?,
+    private val onJoinSession: ((Friend) -> Unit)?
 ) : InputHandler {
 
     private fun rows(): List<QuickFriendsRow> = quickFriendsRows(showQuayPass(), controller.state.value)
@@ -70,6 +72,12 @@ class QuickFriendsInputHandler(
         open(userId)
     }
 
+    fun joinSession(friend: Friend) {
+        val join = onJoinSession ?: return
+        controller.dismissModal()
+        join(friend)
+    }
+
     fun editAvatar() {
         val edit = onEditAvatar ?: return
         controller.dismissModal()
@@ -94,8 +102,10 @@ class QuickFriendsInputHandler(
         else -> false
     }
 
+    private fun joins(friend: Friend): Boolean = onJoinSession != null && friend.joinableSession != null
+
     private fun opensProfile(row: QuickFriendsRow): Boolean =
-        row == QuickFriendsRow.Profile || row is QuickFriendsRow.Entry
+        row == QuickFriendsRow.Profile || (row is QuickFriendsRow.Entry && !joins(row.friend))
 
     private fun activate(row: QuickFriendsRow) {
         when (row) {
@@ -103,7 +113,8 @@ class QuickFriendsInputHandler(
             QuickFriendsRow.QuayPass -> onToggleQuayPass()
             QuickFriendsRow.AppearOnline -> controller.toggleAppearOnline()
             QuickFriendsRow.Actions -> controller.openAction(controller.state.value.action)
-            is QuickFriendsRow.Entry -> onOpenProfile?.invoke(row.friend.id)
+            is QuickFriendsRow.Entry ->
+                if (joins(row.friend)) joinSession(row.friend) else onOpenProfile?.invoke(row.friend.id)
         }
     }
 }

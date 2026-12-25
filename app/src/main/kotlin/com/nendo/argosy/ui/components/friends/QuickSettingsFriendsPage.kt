@@ -41,6 +41,7 @@ import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.components.QuickToggleRow
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.RowBadge
 import com.nendo.argosy.ui.quaypass.QuayPassIcons
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -54,6 +55,7 @@ fun QuickSettingsFriendsPage(
     state: QuickFriendsState,
     showQuayPass: Boolean,
     quayPassEnabled: Boolean,
+    canJoin: Boolean,
     onRowClick: (Int) -> Unit,
     onRowLongClick: (Int) -> Unit,
     onActionClick: (Int, QuickFriendsAction) -> Unit
@@ -115,6 +117,7 @@ fun QuickSettingsFriendsPage(
                         )
                         FriendRow(
                             friend = row.friend,
+                            joinable = canJoin && row.friend.joinableSession != null,
                             isFocused = isFocused,
                             onClick = { onRowClick(index) },
                             onLongClick = { onRowLongClick(index) }
@@ -248,6 +251,7 @@ private fun FriendSectionLabel(position: Int, onlineCount: Int, offlineCount: In
 @Composable
 private fun FriendRow(
     friend: Friend,
+    joinable: Boolean,
     isFocused: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit
@@ -306,6 +310,10 @@ private fun FriendRow(
                     modifier = Modifier.size(Dimens.iconXs),
                     tint = ColorTokens.Domain.favoriteStar
                 )
+            }
+            if (joinable) {
+                Spacer(modifier = Modifier.width(Dimens.spacingSm))
+                RowBadge(text = stringResource(R.string.ui_quick_friends_join))
             }
         }
     }

@@ -173,6 +173,21 @@ class NetplayPreflightCheckerTest {
     }
 
     @Test
+    fun `joinable names the downloaded entry when the library has several`() = runTest {
+        val gameDao = mockk<GameDao> {
+            coEvery { getAllByIgdbId(1234L) } returns listOf(game(id = 22L), game(id = 10L), game(id = 33L))
+        }
+        val fileDao = mockk<GameFileDao> {
+            coEvery { getFilesForGame(any()) } returns emptyList()
+            coEvery { getFilesForGame(10L) } returns listOf(
+                file(id = 1, gameId = 10L, romHashPrefix = "rom-hash-match")
+            )
+        }
+        val result = checker(gameDao, fileDao).check(session())
+        assertEquals(10L, (result as NetplayPreflightResult.Joinable).gameId)
+    }
+
+    @Test
     fun `on-demand hash computation persists and matches`() = runTest {
         val gameDao = mockk<GameDao> {
             coEvery { getAllByIgdbId(1234L) } returns listOf(game())

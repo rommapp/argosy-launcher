@@ -237,12 +237,7 @@ class SocialViewModel @Inject constructor(
                 _launchEvents.emit(SocialLaunchEvent.LaunchError("This session is not joinable"))
                 return@launch
             }
-            val gameId = preflight.gameId ?: run {
-                val igdbId = session.gameIgdbId?.toLong()
-                    ?: return@launch _launchEvents.emit(SocialLaunchEvent.LaunchError("Missing game id for session"))
-                gameRepository.getByIgdbId(igdbId)?.id
-                    ?: return@launch _launchEvents.emit(SocialLaunchEvent.LaunchError("Local game not found"))
-            }
+            val gameId = preflight.gameId
             when (val result = launchGameUseCase(gameId = gameId, allowVariantPrompt = false)) {
                 is LaunchResult.Success -> {
                     val decorated = Intent(result.intent).apply {

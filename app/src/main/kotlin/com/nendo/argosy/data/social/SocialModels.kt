@@ -214,6 +214,7 @@ data class Friend(
         get() = presence == PresenceStatus.ONLINE ||
             presence == PresenceStatus.IN_GAME ||
             presence == PresenceStatus.WATCHING
+    val joinableSession: NetplaySession? get() = currentGame?.netplaySession?.takeIf { it.joinable }
     val isIncomingRequest: Boolean get() = requestReceived
     val isOutgoingRequest: Boolean get() = requestSent
 }

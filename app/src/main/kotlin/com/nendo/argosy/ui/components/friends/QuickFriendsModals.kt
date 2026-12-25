@@ -9,7 +9,8 @@ fun QuickFriendsModals(
     state: QuickFriendsState,
     controller: QuickFriendsController,
     onOpenProfile: ((userId: String) -> Unit)?,
-    onEditAvatar: (() -> Unit)?
+    onEditAvatar: (() -> Unit)?,
+    onJoinSession: ((Friend) -> Unit)?
 ) {
     val dismiss: () -> Unit = { controller.dismissModal() }
     when (val modal = state.modal) {
@@ -34,6 +35,7 @@ fun QuickFriendsModals(
             } else {
                 FriendOptionsModal(
                     friend = friend,
+                    onJoin = onJoinSession,
                     onViewProfile = onOpenProfile?.let { open -> { friend: Friend -> open(friend.id) } },
                     onToggleFavorite = { controller.toggleFavorite(it.id) },
                     onDismiss = dismiss

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCode
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
@@ -17,13 +18,22 @@ import com.nendo.argosy.ui.components.QuickOptionsModal
 @Composable
 fun FriendOptionsModal(
     friend: Friend,
+    onJoin: ((Friend) -> Unit)?,
     onViewProfile: ((Friend) -> Unit)?,
     onToggleFavorite: (Friend) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val joinOption = onJoin?.takeIf { friend.joinableSession != null }?.let { join ->
+        QuickOption(
+            stringResource(R.string.ui_quick_friends_options_join),
+            Icons.Default.SportsEsports,
+            { join(friend) }
+        )
+    }
     QuickOptionsModal(
         title = friend.displayName,
-        options = listOf(
+        options = listOfNotNull(
+            joinOption,
             QuickOption(
                 stringResource(R.string.ui_quick_friends_options_profile),
                 Icons.Default.Person,

@@ -47,7 +47,6 @@ import com.nendo.argosy.ui.components.QuickSettingsController
 import com.nendo.argosy.ui.components.friends.QuickFriendsController
 import com.nendo.argosy.ui.components.connections.QuickConnectionsController
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
 import com.nendo.argosy.util.isTelevision
 import com.nendo.argosy.ui.input.GamepadInputHandler
@@ -181,7 +180,6 @@ class ArgosyViewModel @Inject constructor(
     val notificationManager: NotificationManager,
     downloadNotificationObserver: DownloadNotificationObserver,
     syncNotificationObserver: SyncNotificationObserver,
-    private val gameRepository: GameRepository,
     private val romMRepository: RomMRepository,
     private val downloadManager: DownloadManager,
     private val modalResetSignal: ModalResetSignal,
@@ -672,83 +670,9 @@ class ArgosyViewModel @Inject constructor(
         _netplayInviteFocusIndex.value = 0
     }
 
-    @Suppress("unused")
-    private fun legacyJoinFriendNetplaySession(friend: Friend) {
-        val session = friend.currentGame?.netplaySession ?: return
-        if (!session.joinable) return
-        viewModelScope.launch {
-            notificationManager.show(
-                title = NotificationText.Raw("Joining ${session.gameTitle}"),
-                subtitle = NotificationText.Raw("Checking compatibility..."),
-                duration = NotificationDuration.LONG
-            )
-            val preflight = netplayPreflightChecker.check(session)
-            if (preflight !is NetplayPreflightResult.Joinable) {
-                val reason = when (preflight) {
-                    NetplayPreflightResult.RomNotFound -> "ROM not found"
-                    NetplayPreflightResult.RomVersionMismatch -> "Different ROM version"
-                    NetplayPreflightResult.CoreVersionMismatch -> "Different core version"
-                    NetplayPreflightResult.CoreNotSupported -> "Core unsupported"
-                    is NetplayPreflightResult.Joinable -> return@launch
-                }
-                notificationManager.show(
-                    title = NotificationText.Raw("Can't join ${session.gameTitle}"),
-                    subtitle = NotificationText.Raw(reason),
-                    type = NotificationType.ERROR,
-                    duration = NotificationDuration.MEDIUM
-                )
-                return@launch
-            }
-            val gameId = preflight.gameId ?: run {
-                val igdbId = session.gameIgdbId?.toLong() ?: run {
-                    notificationManager.show(
-                        title = NotificationText.Raw("Can't join ${session.gameTitle}"),
-                        subtitle = NotificationText.Raw("Missing game id for session"),
-                        type = NotificationType.ERROR,
-                        duration = NotificationDuration.MEDIUM
-                    )
-                    return@launch
-                }
-                gameRepository.getByIgdbId(igdbId)?.id ?: run {
-                    notificationManager.show(
-                        title = NotificationText.Raw("Can't join ${session.gameTitle}"),
-                        subtitle = NotificationText.Raw("Local game not found"),
-                        type = NotificationType.ERROR,
-                        duration = NotificationDuration.MEDIUM
-                    )
-                    return@launch
-                }
-            }
-            when (val result = launchGameUseCase(gameId = gameId, allowVariantPrompt = false)) {
-                is LaunchResult.Success -> {
-                    val decorated = android.content.Intent(result.intent).apply {
-                        putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_SESSION_ID, session.sessionId)
-                        putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_HOST_USER_ID, friend.id)
-                        if (preflight.resolvedCorePath != null) {
-                            putExtra(LibretroActivity.EXTRA_CORE_PATH, preflight.resolvedCorePath)
-                        }
-                    }
-                    gameStartRouter.start(gameId, decorated)
-                }
-                is LaunchResult.Error -> {
-                    notificationManager.show(
-                        title = NotificationText.Raw("Can't join ${session.gameTitle}"),
-                        subtitle = NotificationText.Raw(result.message),
-                        type = NotificationType.ERROR,
-                        duration = NotificationDuration.MEDIUM
-                    )
-                }
-                LaunchResult.Cancelled -> Unit
-                else -> {
-                    notificationManager.show(
-                        title = NotificationText.Raw("Can't join ${session.gameTitle}"),
-                        subtitle = NotificationText.Raw("Couldn't launch game"),
-                        type = NotificationType.ERROR,
-                        duration = NotificationDuration.MEDIUM
-                    )
-                }
-            }
-        }
+    fun joinFriendSession(friend: Friend) {
+        val session = friend.joinableSession ?: return
+        netplayJoinService.start(session, friend)
     }
 
     fun acceptNetplayInvite() {
@@ -790,35 +714,8 @@ class ArgosyViewModel @Inject constructor(
                 )
                 return@launch
             }
-            val igdbId = invite.gameIgdbId?.toLong() ?: run {
-                notificationManager.show(
-                    title = NotificationText.Res(
-                        R.string.ui_netplay_invite_failed_title,
-                        listOf(invite.gameTitle)
-                    ),
-                    subtitle = NotificationText.Res(
-                        R.string.ui_netplay_invite_reason_missing_game_id
-                    ),
-                    type = NotificationType.ERROR,
-                    duration = NotificationDuration.MEDIUM
-                )
-                return@launch
-            }
-            val game = gameRepository.getByIgdbId(igdbId) ?: run {
-                notificationManager.show(
-                    title = NotificationText.Res(
-                        R.string.ui_netplay_invite_failed_title,
-                        listOf(invite.gameTitle)
-                    ),
-                    subtitle = NotificationText.Res(
-                        R.string.ui_netplay_invite_reason_game_not_local
-                    ),
-                    type = NotificationType.ERROR,
-                    duration = NotificationDuration.MEDIUM
-                )
-                return@launch
-            }
-            when (val result = launchGameUseCase(gameId = game.id, allowVariantPrompt = false)) {
+            val gameId = preflight.gameId
+            when (val result = launchGameUseCase(gameId = gameId, allowVariantPrompt = false)) {
                 is LaunchResult.Success -> {
                     val decorated = android.content.Intent(result.intent).apply {
                         putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_SESSION_ID, invite.sessionId)
@@ -827,7 +724,7 @@ class ArgosyViewModel @Inject constructor(
                             putExtra(LibretroActivity.EXTRA_CORE_PATH, preflight.resolvedCorePath)
                         }
                     }
-                    gameStartRouter.start(game.id, decorated)
+                    gameStartRouter.start(gameId, decorated)
                 }
                 is LaunchResult.Error -> {
                     notificationManager.show(

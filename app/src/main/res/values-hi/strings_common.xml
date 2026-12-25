@@ -742,6 +742,8 @@
     <string name="ui_quick_friends_options_favorite">पसंदीदा</string>
     <string name="ui_quick_friends_options_unfavorite">पसंदीदा हटाएं</string>
     <string name="ui_quick_friends_options_profile">प्रोफ़ाइल देखें</string>
+    <string name="ui_quick_friends_options_join">गेम जॉइन करें</string>
+    <string name="ui_quick_friends_join">जॉइन करें</string>
     <string name="ui_quick_friends_options_edit_avatar">अवतार संपादित करें</string>
     <string name="ui_quick_settings_music_queue_empty">शुरू करने के लिए कोई प्लेलिस्ट या साउंडट्रैक चुनें</string>
     <string name="ui_quick_settings_music_playlist_owner">%1$s द्वारा</string>
@@ -1069,8 +1071,6 @@
     <string name="ui_netplay_invite_reason_rom_version">अलग ROM वर्शन</string>
     <string name="ui_netplay_invite_reason_core_version">अलग कोर वर्शन</string>
     <string name="ui_netplay_invite_reason_core_unsupported">कोर समर्थित नहीं है</string>
-    <string name="ui_netplay_invite_reason_missing_game_id">सेशन के लिए गेम आईडी गायब है</string>
-    <string name="ui_netplay_invite_reason_game_not_local">लोकल गेम नहीं मिला</string>
     <string name="ui_netplay_invite_reason_launch_failed">गेम लॉन्च नहीं हो सका</string>
     <string name="ui_dual_file_picker_hint_tab">टैब</string>
     <string name="ui_dual_file_picker_hint_select">चुनें</string>

@@ -726,6 +726,8 @@
     <string name="ui_quick_friends_options_favorite">最愛</string>
     <string name="ui_quick_friends_options_unfavorite">移除最愛</string>
     <string name="ui_quick_friends_options_profile">查看個人檔案</string>
+    <string name="ui_quick_friends_options_join">加入遊戲</string>
+    <string name="ui_quick_friends_join">加入</string>
     <string name="ui_quick_friends_options_edit_avatar">編輯頭像</string>
     <string name="ui_quick_settings_music_queue_empty">選擇一個播放清單或原聲音樂開始播放</string>
     <string name="ui_quick_settings_music_playlist_owner">建立者：%1$s</string>
@@ -1043,8 +1045,6 @@
     <string name="ui_netplay_invite_reason_rom_version">ROM版本不同</string>
     <string name="ui_netplay_invite_reason_core_version">核心版本不同</string>
     <string name="ui_netplay_invite_reason_core_unsupported">不支援此核心</string>
-    <string name="ui_netplay_invite_reason_missing_game_id">連線缺少遊戲ID</string>
-    <string name="ui_netplay_invite_reason_game_not_local">找不到本機遊戲</string>
     <string name="ui_netplay_invite_reason_launch_failed">無法啟動遊戲</string>
     <string name="ui_dual_file_picker_hint_tab">分頁</string>
     <string name="ui_dual_file_picker_hint_select">選擇</string>

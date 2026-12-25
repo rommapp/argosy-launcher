@@ -292,7 +292,8 @@ class QuickPanelOverlay @Inject constructor(
             wrapMode = { prefs.value.menuWrapMode },
             onToggleQuayPass = { settings.toggleQuayPass() },
             onOpenProfile = null,
-            onEditAvatar = null
+            onEditAvatar = null,
+            onJoinSession = null
         )
         private val connectionsHandler = QuickConnectionsInputHandler(
             controller = connections,
@@ -431,6 +432,7 @@ class QuickPanelOverlay @Inject constructor(
                                         state = friendsState,
                                         showQuayPass = state.isSocialLinked,
                                         quayPassEnabled = state.quayPassEnabled,
+                                        canJoin = false,
                                         onRowClick = { friendsHandler.tapRow(it) },
                                         onRowLongClick = { friendsHandler.longPressRow(it) },
                                         onActionClick = { index, action -> friendsHandler.tapAction(index, action) }
@@ -453,7 +455,8 @@ class QuickPanelOverlay @Inject constructor(
                             state = friendsState,
                             controller = friends,
                             onOpenProfile = null,
-                            onEditAvatar = null
+                            onEditAvatar = null,
+                            onJoinSession = null
                         )
                         QuickConnectionsModals(state = connectionsState, controller = connections)
                         QuickPowerModals(controller = settings.power)

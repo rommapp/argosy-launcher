@@ -1807,6 +1807,10 @@
     <string name="ui_quick_friends_options_unfavorite">Remove favorite</string>
     <!-- Row in a friend's options on the quick panel: opens that friend's profile. -->
     <string name="ui_quick_friends_options_profile">View profile</string>
+    <!-- Row in a friend's options on the quick panel: joins the online game that friend is hosting. -->
+    <string name="ui_quick_friends_options_join">Join game</string>
+    <!-- Small badge on a friend's row in the quick panel: the online game they host can be joined. -->
+    <string name="ui_quick_friends_join">Join</string>
     <!-- Row in the reader's own options on the quick panel: opens the avatar drawing editor. -->
     <string name="ui_quick_friends_options_edit_avatar">Edit avatar</string>
     <!-- Shown where the track list of the Music page would be when nothing is queued. -->
@@ -2522,10 +2526,6 @@
     <string name="ui_netplay_invite_reason_core_version">Different core version</string>
     <!-- Reason under that heading: the host's emulator core cannot be used here. -->
     <string name="ui_netplay_invite_reason_core_unsupported">Core unsupported</string>
-    <!-- Reason under that heading: the invite did not say which game it is for. -->
-    <string name="ui_netplay_invite_reason_missing_game_id">Missing game id for session</string>
-    <!-- Reason under that heading: the game is not in this device's library. -->
-    <string name="ui_netplay_invite_reason_game_not_local">Local game not found</string>
     <!-- Reason under that heading: the game refused to start. -->
     <string name="ui_netplay_invite_reason_launch_failed">Couldn\'t launch game</string>
     <!-- Footer hint on the presentation screen's file picker. Noun: the shoulder buttons move

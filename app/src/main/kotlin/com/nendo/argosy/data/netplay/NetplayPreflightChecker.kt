@@ -17,7 +17,7 @@ sealed class NetplayPreflightResult {
     data class Joinable(
         val localFilePath: String,
         val resolvedCorePath: String? = null,
-        val gameId: Long? = null
+        val gameId: Long
     ) : NetplayPreflightResult()
     data object RomNotFound : NetplayPreflightResult()
     data object RomVersionMismatch : NetplayPreflightResult()

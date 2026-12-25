@@ -498,6 +498,11 @@ fun ArgosyApp(
                 inputDispatcher.unsubscribeDrawer()
                 viewModel.quickSettings.setOpen(false)
                 navigateFromDrawer(Screen.AvatarDoodle.route)
+            },
+            onJoinSession = { friend ->
+                inputDispatcher.unsubscribeDrawer()
+                viewModel.quickSettings.setOpen(false)
+                viewModel.joinFriendSession(friend)
             }
         )
     }
@@ -1470,6 +1475,7 @@ fun ArgosyApp(
                         state = quickFriendsState,
                         showQuayPass = quickSettingsState.isSocialLinked,
                         quayPassEnabled = quickSettingsState.quayPassEnabled,
+                        canJoin = true,
                         onRowClick = { quickFriendsInputHandler.tapRow(it) },
                         onRowLongClick = { quickFriendsInputHandler.longPressRow(it) },
                         onActionClick = { index, action -> quickFriendsInputHandler.tapAction(index, action) }
@@ -1499,7 +1505,8 @@ fun ArgosyApp(
                 state = quickFriendsState,
                 controller = viewModel.quickFriends,
                 onOpenProfile = quickFriendsInputHandler::openProfile,
-                onEditAvatar = quickFriendsInputHandler::editAvatar
+                onEditAvatar = quickFriendsInputHandler::editAvatar,
+                onJoinSession = quickFriendsInputHandler::joinSession
             )
 
             QuickConnectionsModals(state = quickConnectionsState, controller = viewModel.quickConnections)

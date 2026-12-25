@@ -24,6 +24,8 @@
     <string name="ingame_achievements_locked_heading">BLOQUEADOS (%1$d)</string>
     <string name="ingame_achievements_empty">No hay logros para este juego</string>
     <string name="ingame_menu_invite_friend">Invitar amigo...</string>
+    <string name="ingame_menu_remove_guest">Quitar invitado...</string>
+    <string name="ingame_netplay_remove_picker_title">Quitar de la sesión</string>
     <string name="ingame_menu_open_to_all_friends">Abrir a todos los amigos</string>
     <string name="ingame_menu_close_netplay_server">Cerrar servidor de netplay</string>
     <string name="ingame_menu_leave_netplay_session">Salir de la sesión de netplay</string>

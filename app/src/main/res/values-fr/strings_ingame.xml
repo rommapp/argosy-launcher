@@ -24,6 +24,8 @@
     <string name="ingame_achievements_locked_heading">VERROUILLÉS (%1$d)</string>
     <string name="ingame_achievements_empty">Aucun succès pour ce jeu</string>
     <string name="ingame_menu_invite_friend">Inviter un ami...</string>
+    <string name="ingame_menu_remove_guest">Retirer un invité...</string>
+    <string name="ingame_netplay_remove_picker_title">Retirer de la session</string>
     <string name="ingame_menu_open_to_all_friends">Ouvrir à tous les amis</string>
     <string name="ingame_menu_close_netplay_server">Fermer le serveur netplay</string>
     <string name="ingame_menu_leave_netplay_session">Quitter la session netplay</string>

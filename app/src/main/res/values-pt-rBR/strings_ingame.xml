@@ -18,6 +18,8 @@
     <string name="ingame_menu_walkthrough_beside_game">Guia ao Lado do Jogo</string>
     <string name="ingame_menu_hide_walkthrough_panel">Ocultar Painel do Guia</string>
     <string name="ingame_menu_invite_friend">Convidar Amigo...</string>
+    <string name="ingame_menu_remove_guest">Remover Convidado...</string>
+    <string name="ingame_netplay_remove_picker_title">Remover da Sessão</string>
     <string name="ingame_menu_open_to_all_friends">Abrir para Todos os Amigos</string>
     <string name="ingame_menu_close_netplay_server">Fechar Servidor Netplay</string>
     <string name="ingame_menu_leave_netplay_session">Sair da Sessão Netplay</string>

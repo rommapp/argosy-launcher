@@ -24,6 +24,8 @@
     <string name="ingame_achievements_locked_heading">GESPERRT (%1$d)</string>
     <string name="ingame_achievements_empty">Keine Erfolge für dieses Spiel</string>
     <string name="ingame_menu_invite_friend">Freund einladen...</string>
+    <string name="ingame_menu_remove_guest">Gast entfernen...</string>
+    <string name="ingame_netplay_remove_picker_title">Aus der Sitzung entfernen</string>
     <string name="ingame_menu_open_to_all_friends">Für alle Freunde öffnen</string>
     <string name="ingame_menu_close_netplay_server">Netplay-Server schließen</string>
     <string name="ingame_menu_leave_netplay_session">Netplay-Sitzung verlassen</string>

@@ -24,6 +24,8 @@
     <string name="ingame_achievements_locked_heading">未解锁（%1$d）</string>
     <string name="ingame_achievements_empty">此游戏没有成就</string>
     <string name="ingame_menu_invite_friend">邀请好友...</string>
+    <string name="ingame_menu_remove_guest">移除访客...</string>
+    <string name="ingame_netplay_remove_picker_title">从会话中移除</string>
     <string name="ingame_menu_open_to_all_friends">开放给所有好友</string>
     <string name="ingame_menu_close_netplay_server">关闭联机服务器</string>
     <string name="ingame_menu_leave_netplay_session">离开联机会话</string>

@@ -43,6 +43,11 @@
     <!-- Row in that menu, for the host of a shared session. Verb phrase: opens the list of
          friends so one can be asked to join. The trailing dots mean another step follows. -->
     <string name="ingame_menu_invite_friend">Invite Friend...</string>
+    <!-- Row for the host of a shared session: takes somebody out of it. The trailing dots mean a
+         list of the people inside follows. -->
+    <string name="ingame_menu_remove_guest">Remove Guest...</string>
+    <!-- Heading of that list. -->
+    <string name="ingame_netplay_remove_picker_title">Remove From Session</string>
     <!-- Row in that menu, for a host whose session is held for one named friend. Verb phrase:
          drops that reservation so any friend may join. -->
     <string name="ingame_menu_open_to_all_friends">Open to All Friends</string>

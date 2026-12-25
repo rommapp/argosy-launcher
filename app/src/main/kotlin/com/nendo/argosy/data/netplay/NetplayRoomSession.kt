@@ -376,6 +376,11 @@ class NetplayRoomSession(
      */
     fun passTo(userId: String) = later { if (isHost) trade(self, userId) else driver?.passTo(userId) }
 
+    /**
+     * Takes somebody out of the room. They can't come back until the host invites them.
+     */
+    fun remove(userId: String) = later { _room.value?.takeIf { isHost }?.let { messages.kick(it.sessionId, userId) } }
+
     override fun takeController() = later {
         val holder = _room.value?.participants?.firstOrNull { it.role == NetplayRole.PLAYER } ?: return@later
         trade(holder.person.userId, self)

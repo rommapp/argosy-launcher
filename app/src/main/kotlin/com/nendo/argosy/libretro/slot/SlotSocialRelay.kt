@@ -41,6 +41,10 @@ class SlotSocialRelay @Inject constructor(
     private var netplaySlot: Int? = null
     private var opening = Opening.NONE
     private var sessionId: String? = null
+        set(value) {
+            field = value
+            social.hostsRoom.value = isRoom && value != null
+        }
     private var isRoom = false
     private var orphan: String? = null
 
@@ -111,8 +115,8 @@ class SlotSocialRelay @Inject constructor(
             }
             MessageTypes.NETPLAY_READY, MessageTypes.NETPLAY_ROOM_STATE -> if (opening != Opening.NONE) {
                 val opened = message.payload?.optString("session_id")?.takeIf { it.isNotEmpty() }
-                if (opening == Opening.ASKED) sessionId = opened else opened?.let { social.sendNetplayClose(it) }
                 isRoom = message.type == MessageTypes.NETPLAY_ROOM_STATE
+                if (opening == Opening.ASKED) sessionId = opened else opened?.let { social.sendNetplayClose(it) }
                 opening = Opening.NONE
             }
             MessageTypes.ERROR -> if (opening != Opening.NONE) opening = Opening.NONE

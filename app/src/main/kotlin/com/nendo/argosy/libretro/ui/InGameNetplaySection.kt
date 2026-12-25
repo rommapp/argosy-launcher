@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PersonRemove
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
@@ -53,6 +54,7 @@ enum class NetplaySectionAction(@StringRes val labelRes: Int, val icon: ImageVec
     PassController(R.string.ingame_menu_pass_controller, Icons.Filled.SwapHoriz),
     TakeController(R.string.ingame_menu_take_controller, Icons.Filled.SportsEsports),
     InviteFriend(R.string.ingame_menu_invite_friend, Icons.Filled.PersonAdd),
+    RemoveGuest(R.string.ingame_menu_remove_guest, Icons.Filled.PersonRemove),
     OpenToAllFriends(R.string.ingame_menu_open_to_all_friends, Icons.Filled.LockOpen),
     CloseServer(R.string.ingame_menu_close_netplay_server, Icons.Filled.LinkOff),
     LeaveSession(R.string.ingame_menu_leave_netplay_session, Icons.Filled.LinkOff)
@@ -64,7 +66,8 @@ data class NetplaySectionSession(
     val isReserved: Boolean,
     val peerConnected: Boolean,
     val seat: NetplaySeat?,
-    val canInvite: Boolean = false
+    val canInvite: Boolean = false,
+    val canRemove: Boolean = false
 )
 
 internal fun netplaySectionActions(session: NetplaySectionSession): List<NetplaySectionAction> = buildList {
@@ -80,6 +83,7 @@ internal fun netplaySectionActions(session: NetplaySectionSession): List<Netplay
         !session.isInSession -> add(NetplaySectionAction.OpenServer)
         isHost -> {
             add(NetplaySectionAction.InviteFriend)
+            if (session.canRemove) add(NetplaySectionAction.RemoveGuest)
             if (session.isReserved) add(NetplaySectionAction.OpenToAllFriends)
             add(NetplaySectionAction.CloseServer)
         }

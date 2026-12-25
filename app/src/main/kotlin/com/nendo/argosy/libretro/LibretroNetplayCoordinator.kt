@@ -32,6 +32,7 @@ import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.FriendshipStatus
 import com.nendo.argosy.data.social.NETPLAY_ROOM_VERSION
 import com.nendo.argosy.data.social.NetplayOpenPayload
+import com.nendo.argosy.data.social.NetplayParticipant
 import com.nendo.argosy.data.social.NetplayPlaceState
 import com.nendo.argosy.data.social.NetplayRole
 import com.nendo.argosy.data.social.NetplayRoomEntry
@@ -290,11 +291,18 @@ class LibretroNetplayCoordinator(
             sessionManager?.passController()
             return
         }
-        showPeople(
-            R.string.ingame_netplay_pass_picker_title,
-            spectators.map { NetplayFriendPickerEntry(it.person.userId, it.person.name, it.person.avatarColor.orEmpty(), isOnline = true) }
-        )
+        showPeople(R.string.ingame_netplay_pass_picker_title, spectators.map(::entryOf))
     }
+
+    fun handleRemoveGuest() =
+        showPeople(R.string.ingame_netplay_remove_picker_title, room?.participants.orEmpty().filter { !it.isHost }.map(::entryOf))
+
+    private fun entryOf(participant: NetplayParticipant) = NetplayFriendPickerEntry(
+        userId = participant.person.userId,
+        displayName = participant.person.name,
+        avatarColorHex = participant.person.avatarColor.orEmpty(),
+        isOnline = true
+    )
 
     private fun showPeople(@StringRes title: Int, people: List<NetplayFriendPickerEntry>) {
         friendPickerTitle = title
@@ -762,9 +770,15 @@ class LibretroNetplayCoordinator(
 
     fun onFriendPicked(friend: NetplayFriendPickerEntry) {
         friendPickerVisible = false
-        if (friendPickerTitle == R.string.ingame_netplay_pass_picker_title) {
-            rooms?.passTo(friend.userId)
-            return
+        when (friendPickerTitle) {
+            R.string.ingame_netplay_pass_picker_title -> {
+                rooms?.passTo(friend.userId)
+                return
+            }
+            R.string.ingame_netplay_remove_picker_title -> {
+                rooms?.remove(friend.userId)
+                return
+            }
         }
         val current = sessionManager ?: return
         val state = current.sessionState.value

@@ -2630,7 +2630,8 @@ open class LibretroActivity : ComponentActivity() {
                 isReserved = netplay.sessionIsReserved,
                 peerConnected = netplay.peerConnected,
                 seat = netplay.seat,
-                canInvite = netplay.room?.canInvite == true
+                canInvite = netplay.room?.canInvite == true,
+                canRemove = role == NetplayMenuRole.Host && netplay.room?.participants.orEmpty().size > 1
             ),
             quality = quality,
             focusedIndex = netplayFocusIndex,
@@ -2649,6 +2650,7 @@ open class LibretroActivity : ComponentActivity() {
             com.nendo.argosy.libretro.ui.NetplaySectionAction.PassController -> netplay.handlePassController()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.TakeController -> netplay.handleTakeController()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.InviteFriend -> netplay.handleInviteFriend()
+            com.nendo.argosy.libretro.ui.NetplaySectionAction.RemoveGuest -> netplay.handleRemoveGuest()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.OpenToAllFriends -> netplay.handleClearReservation()
             com.nendo.argosy.libretro.ui.NetplaySectionAction.CloseServer,
             com.nendo.argosy.libretro.ui.NetplaySectionAction.LeaveSession -> netplay.handleCloseSession()

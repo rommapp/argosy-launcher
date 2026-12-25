@@ -24,6 +24,8 @@
     <string name="ingame_achievements_locked_heading">लॉक्ड (%1$d)</string>
     <string name="ingame_achievements_empty">इस गेम के लिए कोई अचीवमेंट नहीं</string>
     <string name="ingame_menu_invite_friend">फ्रेंड को आमंत्रित करें...</string>
+    <string name="ingame_menu_remove_guest">गेस्ट को हटाएं...</string>
+    <string name="ingame_netplay_remove_picker_title">सेशन से हटाएं</string>
     <string name="ingame_menu_open_to_all_friends">सभी फ्रेंड्स के लिए खोलें</string>
     <string name="ingame_menu_close_netplay_server">नेटप्ले सर्वर बंद करें</string>
     <string name="ingame_menu_leave_netplay_session">नेटप्ले सेशन छोड़ें</string>

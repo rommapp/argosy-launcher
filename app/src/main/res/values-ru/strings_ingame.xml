@@ -24,6 +24,8 @@
     <string name="ingame_achievements_locked_heading">ЗАБЛОКИРОВАНО (%1$d)</string>
     <string name="ingame_achievements_empty">Для этой игры нет достижений</string>
     <string name="ingame_menu_invite_friend">Пригласить друга...</string>
+    <string name="ingame_menu_remove_guest">Удалить гостя...</string>
+    <string name="ingame_netplay_remove_picker_title">Удалить из сессии</string>
     <string name="ingame_menu_open_to_all_friends">Открыть для всех друзей</string>
     <string name="ingame_menu_close_netplay_server">Закрыть сервер сетевой игры</string>
     <string name="ingame_menu_leave_netplay_session">Покинуть сетевую сессию</string>

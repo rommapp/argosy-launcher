@@ -24,6 +24,8 @@
     <string name="ingame_achievements_locked_heading">未解鎖（%1$d）</string>
     <string name="ingame_achievements_empty">此遊戲沒有成就</string>
     <string name="ingame_menu_invite_friend">邀請好友...</string>
+    <string name="ingame_menu_remove_guest">移除訪客...</string>
+    <string name="ingame_netplay_remove_picker_title">從工作階段移除</string>
     <string name="ingame_menu_open_to_all_friends">開放給所有好友</string>
     <string name="ingame_menu_close_netplay_server">關閉連線對戰伺服器</string>
     <string name="ingame_menu_leave_netplay_session">離開連線對戰</string>

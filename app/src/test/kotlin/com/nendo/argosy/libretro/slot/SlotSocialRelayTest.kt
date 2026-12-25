@@ -32,10 +32,12 @@ class SlotSocialRelayTest {
     private val sent = mutableListOf<String>()
     private var sends = true
     private var statusText: String? = null
+    private val hostsRoom = MutableStateFlow(false)
     private val social = mockk<ArgosSocialService> {
         every { connectionState } returns connection
         every { sessionMessages } returns messages
         every { netplayStatusText } answers { statusText }
+        every { hostsRoom } returns this@SlotSocialRelayTest.hostsRoom
         every { sendText(any()) } answers { sends.also { if (it) sent += firstArg<String>() } }
         every { sendNetplayClose(any()) } returns true
     }
@@ -160,11 +162,14 @@ class SlotSocialRelayTest {
     @Test
     fun `a room survives a drop, and is closed if its game died`() {
         relay.onSend(1, open)
+        assertFalse(hostsRoom.value)
         arrive("netplay_room_state", """{"session_id":"r1"}""")
         connection.value = ConnectionState.Reconnecting
         connection.value = ConnectionState.Connected
         arrive("netplay_status", """{"protocol_version":2,"room":{"session_id":"r1"}}""")
+        assertTrue(hostsRoom.value)
         relay.onSlotGone(1)
+        assertFalse(hostsRoom.value)
 
         verify(exactly = 1) { social.sendNetplayClose("r1") }
     }

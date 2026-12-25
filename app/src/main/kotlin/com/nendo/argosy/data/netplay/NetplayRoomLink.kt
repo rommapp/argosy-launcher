@@ -111,6 +111,9 @@ class NetplayRoomLink(private val social: ArgosSocialService) {
     fun invite(sessionId: String, userId: String): Boolean =
         send(MessageTypes.NETPLAY_INVITE_SEND, sessionId) { put("user_id", userId) }
 
+    fun kick(sessionId: String, userId: String): Boolean =
+        send(MessageTypes.NETPLAY_KICK, sessionId) { put("guest_id", userId) }
+
     fun leave(sessionId: String): Boolean = send(MessageTypes.NETPLAY_LEAVE, sessionId)
 
     fun close(sessionId: String): Boolean = send(MessageTypes.NETPLAY_CLOSE, sessionId)

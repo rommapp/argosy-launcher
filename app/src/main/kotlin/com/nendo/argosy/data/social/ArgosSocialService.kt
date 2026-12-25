@@ -336,6 +336,11 @@ class ArgosSocialService @Inject constructor(
     @Volatile var netplayStatusText: String? = null
         private set
 
+    /**
+     * Whether a game on this device hosts a version 2 netplay room.
+     */
+    val hostsRoom = MutableStateFlow(false)
+
     private var carrier: ((String) -> Unit)? = null
 
     /**

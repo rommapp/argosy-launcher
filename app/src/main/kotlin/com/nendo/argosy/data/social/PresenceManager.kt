@@ -85,9 +85,10 @@ class PresenceManager @Inject constructor(
             val activity = combine(
                 playSessionTracker.activeSession,
                 mediaPlaybackTracker.activePlayback,
-                externalNetplayDetector.current
-            ) { playSession, mediaPlayback, externalNetplay ->
-                PresenceActivity(playSession, mediaPlayback, externalNetplay)
+                externalNetplayDetector.current,
+                socialRepository.hostsRoom
+            ) { playSession, mediaPlayback, externalNetplay, hostsRoom ->
+                PresenceActivity(playSession, mediaPlayback, externalNetplay, hostsRoom)
             }
 
             combine(
@@ -100,8 +101,8 @@ class PresenceManager @Inject constructor(
                     playSession = current.playSession,
                     mediaPlayback = current.mediaPlayback,
                     externalNetplay = current.externalNetplay,
-                    onlineStatusEnabled = presenceFlags.onlineStatusEnabled,
-                    showNowPlaying = presenceFlags.showNowPlaying,
+                    onlineStatusEnabled = presenceFlags.onlineStatusEnabled || current.hostsRoom,
+                    showNowPlaying = presenceFlags.showNowPlaying || current.hostsRoom,
                     shareMediaPresence = presenceFlags.shareMediaPresence,
                     isSocialLinked = presenceFlags.isSocialLinked,
                     socialUserId = presenceFlags.socialUserId,
@@ -288,7 +289,8 @@ class PresenceManager @Inject constructor(
     private data class PresenceActivity(
         val playSession: ActiveSession?,
         val mediaPlayback: ActiveMediaPlayback?,
-        val externalNetplay: ExternalNetplay?
+        val externalNetplay: ExternalNetplay?,
+        val hostsRoom: Boolean
     )
 
     private data class PresenceContext(

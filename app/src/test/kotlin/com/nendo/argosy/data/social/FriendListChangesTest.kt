@@ -56,6 +56,16 @@ class FriendListChangesTest {
     }
 
     @Test
+    fun `a friend's new avatar shows and a removed one goes away`() {
+        val list = emptyList<Friend>().withNewFriend(mira)
+
+        val drawn = list.withAvatar("mira", "png")
+        assertEquals("png", drawn.single().quayPassAvatar)
+        assertNull(drawn.withAvatar("mira", null).single().quayPassAvatar)
+        assertEquals("png", drawn.withAvatar("someone else", null).single().quayPassAvatar)
+    }
+
+    @Test
     fun `being added twice lists the friend once`() {
         assertEquals(1, emptyList<Friend>().withNewFriend(mira).withNewFriend(mira).size)
     }

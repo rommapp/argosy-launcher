@@ -15,6 +15,9 @@ internal fun List<Friend>.withoutFriend(userId: String): List<Friend> =
 internal fun List<Friend>.withNewFriend(user: SocialUser): List<Friend> =
     if (any { it.id == user.id && it.isAccepted }) this else withoutFriend(user.id) + user.toAcceptedFriend()
 
+internal fun List<Friend>.withAvatar(userId: String, raster: String?): List<Friend> =
+    map { if (it.id == userId) it.copy(quayPassAvatar = raster) else it }
+
 private fun SocialUser.toAcceptedFriend() = Friend(
     id = id,
     username = username,

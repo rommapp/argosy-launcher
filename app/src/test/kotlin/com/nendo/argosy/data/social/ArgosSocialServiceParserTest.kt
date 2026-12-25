@@ -77,6 +77,42 @@ class ArgosSocialServiceParserTest {
         )
     }
 
+    private fun received(envelope: String): ArgosSocialService.IncomingMessage = runBlocking {
+        val service = newService()
+        service.handleMessageForTest(envelope)
+        withTimeout(2000) { service.incomingMessages.first() }
+    }
+
+    @Test
+    fun aNewAvatarCarriesTheDrawingAndItsPicture() {
+        val own = received("""{"type":"quaypass_avatar_updated","payload":{"user_id":"me","avatar":"AQA","raster":"png"}}""")
+        val friend = received("""{"type":"quaypass_avatar_updated","payload":{"user_id":"mira","raster":"png"}}""")
+
+        assertEquals(ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated("me", "AQA", "png"), own)
+        assertEquals(ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated("mira", null, "png"), friend)
+        assertEquals(false, (friend as ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated).isRemoval)
+    }
+
+    @Test
+    fun anEmptyPictureMeansTheAvatarWasRemoved() {
+        val message = received("""{"type":"quaypass_avatar_updated","payload":{"user_id":"me","raster":""}}""")
+
+        assertEquals(ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated("me", null, null), message)
+        assertTrue((message as ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated).isRemoval)
+
+        val dated = received(
+            """{"type":"quaypass_avatar_updated","payload":{"user_id":"me","raster":"","removed_at":"2026-12-25T12:00:00Z"}}"""
+        )
+        assertTrue((dated as ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated).wasRemovedOnServer)
+    }
+
+    @Test
+    fun aGreetingChangedOnAnotherDeviceArrives() {
+        val message = received("""{"type":"quaypass_message_updated","payload":{"user_id":"me","message":"Hi there"}}""")
+
+        assertEquals(ArgosSocialService.IncomingMessage.QuayPassMessageUpdated("Hi there"), message)
+    }
+
     @Test
     fun parsesNetplayInviteWithIgdbId() = runBlocking {
         val service = newService()

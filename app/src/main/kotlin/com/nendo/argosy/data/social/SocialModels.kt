@@ -17,17 +17,6 @@ data class DeviceKeyResponse(
     @Json(name = "expires_at") val expiresAt: String
 )
 
-@JsonClass(generateAdapter = true)
-data class MeResponse(
-    @Json(name = "user") val user: MeUser? = null
-)
-
-@JsonClass(generateAdapter = true)
-data class MeUser(
-    @Json(name = "quaypass_message") val quayPassMessage: String? = null,
-    @Json(name = "quaypass_avatar") val quayPassAvatar: String? = null
-)
-
 data class QuayPassCheckin(
     val userId: String,
     val username: String,
@@ -253,7 +242,9 @@ object MessageTypes {
     const val GET_ACTIVE_GAMES = "get_active_games"
     const val ACTIVE_GAMES_DATA = "active_games_data"
     const val SET_QUAYPASS_AVATAR = "set_quaypass_avatar"
+    const val GET_QUAYPASS_AVATAR = "get_quaypass_avatar"
     const val SET_QUAYPASS_MESSAGE = "set_quaypass_message"
+    const val GET_QUAYPASS_MESSAGE = "get_quaypass_message"
     const val REPORT_QUAYPASS_ENCOUNTER = "report_quaypass_encounter"
     const val GET_QUAYPASS_BALANCE = "get_quaypass_balance"
     const val QUAYPASS_BALANCE = "quaypass_balance"

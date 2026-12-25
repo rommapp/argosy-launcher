@@ -74,14 +74,6 @@ class SocialAuthManager @Inject constructor(
             .create(SocialApi::class.java)
     }
 
-    suspend fun fetchMe(token: String): MeResponse? = try {
-        val response = api.getMe("Bearer $token")
-        if (response.isSuccessful) response.body() else null
-    } catch (e: Exception) {
-        Log.w(TAG, "Failed to fetch /api/me", e)
-        null
-    }
-
     sealed class AuthState {
         data object Idle : AuthState()
         data object RequestingKey : AuthState()

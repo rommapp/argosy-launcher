@@ -32,7 +32,8 @@ class SettingsBackupKeysTest {
         "social_hidden_game_ids", "social_avatar_color", "social_avatar_doodle",
         "social_avatar_use_doodle", "quaypass_enabled", "quaypass_greeting",
         "quaypass_ticket_balance", "quaypass_pending_friend_requests",
-        "quaypass_avatar_sync_pending", "quaypass_message_sync_pending"
+        "quaypass_avatar_sync_pending", "quaypass_message_sync_pending",
+        "quaypass_avatar_confirmed_for", "quaypass_greeting_confirmed_for"
     )
 
     private val syncWatermarksAndResume = setOf(

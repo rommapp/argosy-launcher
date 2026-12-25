@@ -3,27 +3,18 @@ package com.nendo.argosy.data.quaypass
 import android.util.Log
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
+import com.nendo.argosy.libretro.slot.GameSlots
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Watches the social WS connection state and the local pending-avatar-sync flag.
- * On every transition into Connected, flushes the stored sparse doodle base64
- * to argosy-server via [ArgosSocialService.sendQuayPassAvatar] if a sync is
- * outstanding (empty string clears the server copy). The BLE wire format keeps
- * the raster encoding; only this server payload is sparse. Server is the single
- * source of truth for cross-device sync; launcher pushes on save and on next
- * online state change. The reverse direction (pulling the owner's avatar from
- * GET /api/me on connect, e.g. onto a fresh device) is handled by
- * [QuayPassMessageSyncCoordinator], which hydrates both greeting and avatar;
- * this coordinator only pushes.
+ * Keeps the account's drawn avatar the same on this device and the social server. The server's
+ * answers and live updates arrive in SocialRepository.
  */
 @Singleton
 class QuayPassAvatarSyncCoordinator @Inject constructor(
@@ -34,21 +25,12 @@ class QuayPassAvatarSyncCoordinator @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {
-        if (!com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) startMainProcessWork()
-    }
-
-    private fun startMainProcessWork() {
-        scope.launch {
-            combine(
-                socialService.connectionState,
-                syncPreferencesRepository.preferences
-            ) { state, prefs ->
-                state to prefs.quayPassAvatarSyncPending
-            }
-                .distinctUntilChanged()
-                .collect { (state, pending) ->
-                    if (state is ArgosSocialService.ConnectionState.Connected && pending) flush()
-                }
+        if (!GameSlots.isSlotProcess) scope.launch {
+            socialService.sendThenRead(
+                pending = syncPreferencesRepository.preferences.pendingFlag { it.quayPassAvatarSyncPending },
+                send = ::flush,
+                read = socialService::requestQuayPassAvatar
+            )
         }
     }
 

@@ -388,14 +388,11 @@ class SocialRepository @Inject constructor(
                         }
                     }
                     is ArgosSocialService.IncomingMessage.QuayPassAvatarUpdated -> {
-                        message.ownerDoodle?.let { syncPreferencesRepository.setSocialAvatarFromServer(it) }
-                        message.raster?.let { raster ->
-                            _friends.update { friends ->
-                                friends.map {
-                                    if (it.id == message.userId) it.copy(quayPassAvatar = raster) else it
-                                }
-                            }
+                        val isOwn = message.userId == syncPreferencesRepository.preferences.first().socialUserId
+                        if (isOwn && (message.ownerDoodle != null || message.isRemoval)) {
+                            syncPreferencesRepository.setSocialAvatarFromServer(message.ownerDoodle, message.wasRemovedOnServer)
                         }
+                        _friends.update { it.withAvatar(message.userId, message.raster) }
                     }
                     is ArgosSocialService.IncomingMessage.QuayPassMessageUpdated -> {
                         syncPreferencesRepository.setQuayPassGreetingFromServer(message.message)

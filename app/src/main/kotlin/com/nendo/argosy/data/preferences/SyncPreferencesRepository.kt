@@ -91,7 +91,8 @@ class SyncPreferencesRepository @Inject constructor(
         fun perServerFlag(key: Preferences.Key<Boolean>): Preferences.Key<Boolean> =
             if (BuildConfig.SOCIAL_IS_TEST_SERVER) booleanPreferencesKey(testName(key.name)) else key
 
-        private fun testName(name: String): String = name.replaceFirst("social_", "social_test_")
+        private fun testName(name: String): String =
+            if (name.startsWith("social_")) name.replaceFirst("social_", "social_test_") else "test_$name"
     }
 
     private object Keys {
@@ -168,9 +169,11 @@ class SyncPreferencesRepository @Inject constructor(
         val SIBLING_SPLIT_REPAIR_DONE = booleanPreferencesKey("sibling_split_repair_finished")
         val SIBLING_CONFIG_CARRY_OVER_DONE = booleanPreferencesKey("sibling_config_carry_over_done")
         val QUAYPASS_ENABLED = booleanPreferencesKey("quaypass_enabled")
-        val QUAYPASS_AVATAR_SYNC_PENDING = booleanPreferencesKey("quaypass_avatar_sync_pending")
-        val QUAYPASS_MESSAGE_SYNC_PENDING = booleanPreferencesKey("quaypass_message_sync_pending")
-        val QUAYPASS_GREETING = stringPreferencesKey("quaypass_greeting")
+        val QUAYPASS_AVATAR_SYNC_PENDING = perServerFlag(booleanPreferencesKey("quaypass_avatar_sync_pending"))
+        val QUAYPASS_MESSAGE_SYNC_PENDING = perServerFlag(booleanPreferencesKey("quaypass_message_sync_pending"))
+        val QUAYPASS_GREETING = perServer(stringPreferencesKey("quaypass_greeting"))
+        val QUAYPASS_AVATAR_CONFIRMED_FOR = perServer(stringPreferencesKey("quaypass_avatar_confirmed_for"))
+        val QUAYPASS_GREETING_CONFIRMED_FOR = perServer(stringPreferencesKey("quaypass_greeting_confirmed_for"))
         val QUAYPASS_TICKET_BALANCE = intPreferencesKey("quaypass_ticket_balance")
         val QUAYPASS_PENDING_FRIEND_REQUESTS = stringPreferencesKey("quaypass_pending_friend_requests")
         val LAST_NEGOTIATE_AT = stringPreferencesKey("last_negotiate_at")
@@ -376,12 +379,25 @@ class SyncPreferencesRepository @Inject constructor(
         }
     }
 
+    /**
+     * Takes the account's greeting from the server, empty when it has none. A greeting written on
+     * this device that the server never had stays and is marked to be sent.
+     */
     suspend fun setQuayPassGreetingFromServer(greeting: String) {
-        dataStore.edit {
+        dataStore.edit { prefs ->
+            val account = prefs[Keys.SOCIAL_USER_ID] ?: return@edit
             val trimmed = greeting.trim()
-            if (trimmed.isEmpty()) it.remove(Keys.QUAYPASS_GREETING)
-            else it[Keys.QUAYPASS_GREETING] = trimmed
-            it[Keys.QUAYPASS_MESSAGE_SYNC_PENDING] = false
+            val local = prefs[Keys.QUAYPASS_GREETING].orEmpty()
+            val isPending = prefs[Keys.QUAYPASS_MESSAGE_SYNC_PENDING] == true
+            if (isPending && trimmed != local) return@edit
+            if (trimmed.isEmpty() && local.isNotEmpty() && prefs[Keys.QUAYPASS_GREETING_CONFIRMED_FOR] == null) {
+                prefs[Keys.QUAYPASS_MESSAGE_SYNC_PENDING] = true
+                return@edit
+            }
+            if (trimmed.isEmpty()) prefs.remove(Keys.QUAYPASS_GREETING)
+            else prefs[Keys.QUAYPASS_GREETING] = trimmed
+            prefs[Keys.QUAYPASS_MESSAGE_SYNC_PENDING] = false
+            prefs[Keys.QUAYPASS_GREETING_CONFIRMED_FOR] = account
         }
     }
 
@@ -868,8 +884,19 @@ class SyncPreferencesRepository @Inject constructor(
         }
     }
 
+    /**
+     * Signs the social account out on this device. Its drawing and greeting stay, but are never
+     * sent for the account that signs in next.
+     */
     suspend fun clearSocialCredentials() {
         dataStore.edit { prefs ->
+            prefs[Keys.SOCIAL_USER_ID]?.let { account ->
+                listOf(Keys.QUAYPASS_AVATAR_CONFIRMED_FOR, Keys.QUAYPASS_GREETING_CONFIRMED_FOR)
+                    .filter { prefs[it] == null }
+                    .forEach { prefs[it] = account }
+            }
+            prefs[Keys.QUAYPASS_AVATAR_SYNC_PENDING] = false
+            prefs[Keys.QUAYPASS_MESSAGE_SYNC_PENDING] = false
             prefs.remove(Keys.SOCIAL_SESSION_TOKEN)
             prefs.remove(Keys.SOCIAL_USER_ID)
             prefs.remove(Keys.SOCIAL_USERNAME)
@@ -893,15 +920,29 @@ class SyncPreferencesRepository @Inject constructor(
         }
     }
 
-    suspend fun setSocialAvatarFromServer(doodle: String?) {
+    /**
+     * Takes the account's avatar from the server, null when it has none. A drawing the server never
+     * had, or one switched off here that it still shows, stays as it is and is marked to be sent.
+     * [wasRemoved] says the account removed its avatar elsewhere.
+     */
+    suspend fun setSocialAvatarFromServer(doodle: String?, wasRemoved: Boolean = false) {
         dataStore.edit { prefs ->
-            if (doodle.isNullOrEmpty()) {
-                prefs[Keys.SOCIAL_AVATAR_USE_DOODLE] = false
-            } else {
-                prefs[Keys.SOCIAL_AVATAR_DOODLE] = doodle
-                prefs[Keys.SOCIAL_AVATAR_USE_DOODLE] = true
+            val account = prefs[Keys.SOCIAL_USER_ID] ?: return@edit
+            val drawn = prefs[Keys.SOCIAL_AVATAR_DOODLE].orEmpty()
+            val shown = drawn.takeIf { prefs[Keys.SOCIAL_AVATAR_USE_DOODLE] == true }.orEmpty()
+            val isPending = prefs[Keys.QUAYPASS_AVATAR_SYNC_PENDING] == true
+            if (isPending && doodle.orEmpty() != shown) return@edit
+            val isUnconfirmed = prefs[Keys.QUAYPASS_AVATAR_CONFIRMED_FOR] == null
+            val serverMissesDrawing = doodle.isNullOrEmpty() && shown.isNotEmpty() && !wasRemoved
+            val serverMissesRemoval = !doodle.isNullOrEmpty() && shown.isEmpty() && doodle == drawn
+            if (isUnconfirmed && (serverMissesDrawing || serverMissesRemoval)) {
+                prefs[Keys.QUAYPASS_AVATAR_SYNC_PENDING] = true
+                return@edit
             }
+            if (!doodle.isNullOrEmpty()) prefs[Keys.SOCIAL_AVATAR_DOODLE] = doodle
+            prefs[Keys.SOCIAL_AVATAR_USE_DOODLE] = !doodle.isNullOrEmpty()
             prefs[Keys.QUAYPASS_AVATAR_SYNC_PENDING] = false
+            prefs[Keys.QUAYPASS_AVATAR_CONFIRMED_FOR] = account
         }
     }
 

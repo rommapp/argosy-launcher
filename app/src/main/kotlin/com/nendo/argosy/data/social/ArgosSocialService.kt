@@ -145,8 +145,11 @@ class ArgosSocialService @Inject constructor(
         data class QuayPassAvatarUpdated(
             val userId: String,
             val ownerDoodle: String?,
-            val raster: String?
-        ) : IncomingMessage()
+            val raster: String?,
+            val wasRemovedOnServer: Boolean = false
+        ) : IncomingMessage() {
+            val isRemoval: Boolean get() = raster == null
+        }
         data class QuayPassMessageUpdated(val message: String) : IncomingMessage()
         data class FriendsData(val friends: List<Friend>) : IncomingMessage()
         data class SharedCollections(val collections: List<CollectionSummary>) : IncomingMessage()
@@ -459,20 +462,19 @@ class ArgosSocialService @Inject constructor(
                     IncomingMessage.QuayPassCheckins(checkins)
                 }
 
-                MessageTypes.QUAYPASS_AVATAR_UPDATED -> {
-                    val userId = json.optString("user_id", "")
-                    if (userId.isNotEmpty()) {
+                MessageTypes.QUAYPASS_AVATAR_UPDATED ->
+                    if (payload != null && payload.has("raster")) {
                         IncomingMessage.QuayPassAvatarUpdated(
-                            userId = userId,
-                            ownerDoodle = json.optString("avatar", null)?.takeIf { it.isNotEmpty() },
-                            raster = json.optString("raster", null)?.takeIf { it.isNotEmpty() }
+                            userId = payload.getString("user_id"),
+                            ownerDoodle = payload.optString("avatar", "").takeIf { it.isNotEmpty() },
+                            raster = payload.optString("raster", "").takeIf { it.isNotEmpty() },
+                            wasRemovedOnServer = payload.has("removed_at") && !payload.isNull("removed_at")
                         )
                     } else null
-                }
 
                 MessageTypes.QUAYPASS_MESSAGE_UPDATED ->
-                    if (json.has("message")) {
-                        IncomingMessage.QuayPassMessageUpdated(json.optString("message", ""))
+                    if (payload != null && payload.has("message")) {
+                        IncomingMessage.QuayPassMessageUpdated(payload.optString("message", ""))
                     } else null
 
                 MessageTypes.FRIEND_ACCEPTED -> {
@@ -1083,6 +1085,14 @@ class ArgosSocialService @Inject constructor(
             MessageTypes.SET_QUAYPASS_AVATAR,
             mapOf("avatar" to sparseBase64, "raster" to rasterPngBase64)
         )
+    }
+
+    fun requestQuayPassAvatar() {
+        send(MessageTypes.GET_QUAYPASS_AVATAR, emptyMap())
+    }
+
+    fun requestQuayPassMessage() {
+        send(MessageTypes.GET_QUAYPASS_MESSAGE, emptyMap())
     }
 
     fun sendQuayPassMessage(message: String): Boolean {

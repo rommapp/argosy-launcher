@@ -69,7 +69,9 @@ object AccountScopedPreferenceKeys {
     private val QUAYPASS = setOf(
         "quaypass_enabled",
         "quaypass_avatar_sync_pending",
+        "quaypass_avatar_confirmed_for",
         "quaypass_message_sync_pending",
+        "quaypass_greeting_confirmed_for",
         "quaypass_greeting",
         "quaypass_ticket_balance",
         "quaypass_pending_friend_requests",

@@ -32,14 +32,27 @@ class SecretVaultTest {
     }
 
     @Test
-    fun `an unreadable login is null and is tried again next time`() {
+    fun `an unreadable login is null and is tried again a while later`() {
         val sealed = SecretVault(cipher).seal("hunter2")
-        val vault = SecretVault(cipher)
+        var now = 0L
+        val vault = SecretVault(cipher) { now }
         cipher.readable = false
         assertNull(vault.open(sealed))
+        val asked = cipher.decryptions
+        assertNull(vault.open(sealed))
+        assertEquals(asked, cipher.decryptions)
+        assertTrue(vault.opensAtOnce(sealed))
 
         cipher.readable = true
+        now = 60_000L
         assertEquals("hunter2", vault.open(sealed))
+    }
+
+    @Test
+    fun `a login the key can't read back stays as it was`() {
+        cipher.readable = false
+
+        assertEquals("hunter2", SecretVault(cipher).seal("hunter2"))
     }
 
     @Test
@@ -47,9 +60,10 @@ class SecretVaultTest {
         val sealed = SecretVault(cipher).seal("hunter2")
         val vault = SecretVault(cipher)
         assertFalse(vault.opensAtOnce(sealed))
+        val before = cipher.decryptions
         repeat(5) { vault.open(sealed) }
 
-        assertEquals(1, cipher.decryptions)
+        assertEquals(before + 1, cipher.decryptions)
         assertTrue(vault.opensAtOnce(sealed))
     }
 

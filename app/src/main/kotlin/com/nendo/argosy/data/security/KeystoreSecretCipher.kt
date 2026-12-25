@@ -30,7 +30,7 @@ class KeystoreSecretCipher : SecretCipher {
 
     @Synchronized
     override fun prepare(): Boolean = try {
-        if (!keyStore().containsAlias(KEY_ALIAS)) createKey()
+        if (key() == null) createKey()
         key() != null
     } catch (e: Exception) {
         Logger.warn(TAG, "No usable key on this device: ${e.javaClass.simpleName}")

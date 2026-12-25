@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -26,13 +28,19 @@ import com.nendo.argosy.ui.primitives.ValueRowHorizontal
 import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.primitives.valueEditResult
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
 
 /**
  * How many people fit in a session about to be opened, the host included.
  */
-data class NetplaySizeChoice(val players: Int, val spectators: Int, val mostPlayers: Int) {
+data class NetplaySizeChoice(
+    val players: Int,
+    val spectators: Int,
+    val mostPlayers: Int,
+    val revealsHiddenGame: Boolean = false
+) {
     val canChangePlayers: Boolean get() = mostPlayers > 1
 
     fun withPlayers(change: Int) = copy(players = (players + change).coerceIn(if (spectators == 0) 2 else 1, mostPlayers))
@@ -164,6 +172,14 @@ fun NetplayModePickerDialog(
                             onChange = { change(row, it) }
                         )
                     }
+                }
+                if (size?.revealsHiddenGame == true) {
+                    Text(
+                        text = stringResource(R.string.ingame_netplay_mode_reveals_game),
+                        style = LocalArgosyType.current.caption,
+                        color = LocalArgosyTheme.current.textSecondary,
+                        modifier = Modifier.padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs)
+                    )
                 }
             }
         }

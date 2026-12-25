@@ -661,9 +661,12 @@ class LibretroNetplayCoordinator(
     fun showModePicker() {
         scope.launch {
             val most = if (serverOpensRooms()) roomSeats() else null
+            val prefs = syncPreferencesRepository.preferences.first()
+            val isHidden = !prefs.socialShowNowPlaying || !prefs.socialOnlineStatusEnabled
             sizeChoice = most?.let { seats ->
                 val last = sizeChoice?.takeIf { it.mostPlayers == seats }
-                last ?: NetplaySizeChoice(minOf(NetplayRoomSession.DEFAULT_PLAYERS, seats), NetplayRoomSession.DEFAULT_SPECTATORS, seats)
+                    ?: NetplaySizeChoice(minOf(NetplayRoomSession.DEFAULT_PLAYERS, seats), NetplayRoomSession.DEFAULT_SPECTATORS, seats)
+                last.copy(revealsHiddenGame = isHidden)
             }
             modePickerFocus = 0
             modePickerVisible = true

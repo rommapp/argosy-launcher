@@ -217,6 +217,7 @@
     <string name="ingame_netplay_size_spectators_label">Espectadores</string>
     <string name="ingame_netplay_size_spectators_description">Amigos que só assistem</string>
     <string name="ingame_netplay_size_none">Nenhum</string>
+    <string name="ingame_netplay_mode_reveals_game">Seus amigos verão este jogo enquanto você for o anfitrião.</string>
     <string name="ingame_netplay_join_request_title">Solicitação de Entrada</string>
     <string name="ingame_netplay_join_request_message">%1$s quer entrar na sua sessão</string>
     <string name="ingame_netplay_join_request_accept">Aceitar</string>

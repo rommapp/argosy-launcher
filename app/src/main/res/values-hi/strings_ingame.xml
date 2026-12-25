@@ -233,6 +233,7 @@
     <string name="ingame_netplay_size_spectators_label">दर्शक</string>
     <string name="ingame_netplay_size_spectators_description">फ्रेंड्स जो सिर्फ देखते हैं</string>
     <string name="ingame_netplay_size_none">कोई नहीं</string>
+    <string name="ingame_netplay_mode_reveals_game">जब तक आप होस्ट हैं, आपके फ्रेंड्स को यह गेम दिखेगा।</string>
 
     <string name="ingame_netplay_join_request_title">जॉइन अनुरोध</string>
     <string name="ingame_netplay_join_request_message">%1$s आपके सेशन में जॉइन होना चाहते हैं</string>

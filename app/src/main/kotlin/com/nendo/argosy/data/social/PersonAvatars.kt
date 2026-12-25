@@ -9,6 +9,8 @@ data class PersonPicture(val pngBase64: String?, val url: String?)
  */
 data class PersonAvatars(
     val ownId: String? = null,
+    val ownName: String? = null,
+    val ownColor: String? = null,
     val ownDoodle: String? = null,
     val friends: Map<String, PersonPicture> = emptyMap()
 ) {
@@ -27,6 +29,8 @@ data class PersonAvatars(
     companion object {
         fun of(prefs: SyncPreferences, friends: List<Friend>): PersonAvatars = PersonAvatars(
             ownId = prefs.socialUserId,
+            ownName = prefs.socialDisplayName ?: prefs.socialUsername,
+            ownColor = prefs.socialAvatarColor,
             ownDoodle = prefs.socialAvatarDoodle.takeIf { prefs.socialAvatarUseDoodle },
             friends = friends.filter { it.isAccepted }.associate { it.id to PersonPicture(it.quayPassAvatar, it.avatarUrl) }
         )

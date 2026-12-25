@@ -100,6 +100,16 @@ class FriendListChangesTest {
     }
 
     @Test
+    fun `the player's own initial and color come from their account`() {
+        val named = SyncPreferences(socialUsername = "sam", socialDisplayName = "Sam", socialAvatarColor = "#112233")
+
+        assertEquals("Sam", PersonAvatars.of(named, emptyList()).ownName)
+        assertEquals("#112233", PersonAvatars.of(named, emptyList()).ownColor)
+        assertEquals("sam", PersonAvatars.of(named.copy(socialDisplayName = null), emptyList()).ownName)
+        assertNull(PersonAvatars.of(SyncPreferences(), emptyList()).ownName)
+    }
+
+    @Test
     fun `being added twice lists the friend once`() {
         assertEquals(1, emptyList<Friend>().withNewFriend(mira).withNewFriend(mira).size)
     }

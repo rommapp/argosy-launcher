@@ -136,12 +136,13 @@ private fun RankedRow(row: RankedTime, share: Float) {
 
 @Composable
 private fun RankedMark(row: RankedTime, name: String, size: Dp) {
+    val avatars = LocalPersonAvatars.current
     when (row) {
         is RankedTime.Own -> SocialAvatar(
-            displayName = name,
-            avatarColor = null,
+            displayName = avatars.ownName ?: name,
+            avatarColor = avatars.ownColor,
             size = size,
-            userId = LocalPersonAvatars.current.ownId
+            userId = avatars.ownId
         )
         is RankedTime.Of -> UserAvatar(user = row.user, size = size)
         is RankedTime.ToFinish -> Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {

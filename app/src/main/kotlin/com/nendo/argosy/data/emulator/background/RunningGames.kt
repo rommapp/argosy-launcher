@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -85,6 +86,9 @@ class RunningGames @Inject constructor(
         }
         scope.launch {
             backgroundGames.recorded.collect { refresh() }
+        }
+        scope.launch {
+            slotRegistry.slots.map { it.keys }.distinctUntilChanged().drop(1).collect { refresh() }
         }
         scope.launch {
             slotRegistry.died.collect { slot ->

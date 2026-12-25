@@ -896,6 +896,12 @@
         "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000"]
       }
     },
+    "cemu_watermelonu": {
+      "saves": {
+        "handler": "wiiu_mlc",
+        "defaultPaths": ["{extStorage}/Android/data/info.cemu.cemu.watermelonu/files/mlc01/usr/save/00050000"]
+      }
+    },
     "cemu_dualscreen": {
       "saves": {
         "handler": "wiiu_mlc",

@@ -9,7 +9,12 @@ import org.junit.Test
 
 class CemuRegistryTest {
 
-    private val cemuIds = listOf("cemu", "cemu_dualscreen")
+    private val packages = mapOf(
+        "cemu" to "info.cemu.cemu",
+        "cemu_watermelonu" to "info.cemu.cemu.watermelonu",
+        "cemu_dualscreen" to "info.cemu.cemu"
+    )
+    private val cemuIds = packages.keys
 
     @Before
     fun setUp() {
@@ -22,19 +27,19 @@ class CemuRegistryTest {
     }
 
     @Test
-    fun `both cemu entries launch EmulationActivity by explicit component`() {
+    fun `every cemu entry launches EmulationActivity by explicit component`() {
         cemuIds.forEach { id ->
             val def = requireNotNull(EmulatorRegistry.getById(id))
             val config = def.launchConfig as LaunchConfig.Custom
 
-            assertEquals(id, "info.cemu.cemu", def.packageName)
+            assertEquals(id, packages[id], def.packageName)
             assertEquals(id, Intent.ACTION_VIEW, def.launchAction)
             assertEquals(id, "info.cemu.cemu.emulation.EmulationActivity", config.activityClass)
         }
     }
 
     @Test
-    fun `both cemu entries keep the file uri launch defaults`() {
+    fun `every cemu entry keeps the file uri launch defaults`() {
         cemuIds.forEach { id ->
             val def = requireNotNull(EmulatorRegistry.getById(id))
             val config = def.launchConfig

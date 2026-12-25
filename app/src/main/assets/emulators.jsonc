@@ -951,13 +951,26 @@
       "preferredFor": []
     },
     {
+      "id": "cemu_watermelonu",
+      "extends": "cemu",
+      "displayName": "WatermelonU",
+      "packageName": "info.cemu.cemu.watermelonu",
+      "downloadUrl": "https://github.com/SapphireRhodonite/Cemu/releases",
+      "releaseSource": { "type": "github", "repo": "SapphireRhodonite/Cemu" },
+      "preferredFor": []
+    },
+    // 0.5.2 is the last release under this package. The same repository now ships WatermelonU.
+    {
       "id": "cemu_dualscreen",
       "extends": "cemu",
       "displayName": "Cemu (Dual Screen)",
       "packageName": "info.cemu.cemu",
       "match": { "version": "^[^.]+\\.[^.]+\\." },
-      "downloadUrl": "https://github.com/SapphireRhodonite/Cemu/releases",
-      "releaseSource": { "type": "github", "repo": "SapphireRhodonite/Cemu" },
+      "downloadUrl": "https://github.com/SapphireRhodonite/Cemu/releases/tag/0.5.2",
+      "releaseSource": {
+        "type": "release_feed",
+        "latestUrl": "https://api.github.com/repos/SapphireRhodonite/Cemu/releases/tags/0.5.2"
+      },
       "preferredFor": []
     },
     // ---- Xbox ----

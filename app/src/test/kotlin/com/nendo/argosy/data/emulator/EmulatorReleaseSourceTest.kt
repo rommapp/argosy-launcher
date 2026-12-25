@@ -8,7 +8,12 @@ import org.junit.Test
 
 class EmulatorReleaseSourceTest {
 
-    private val githubReleasesUrl = Regex("""^https://github\.com/([^/]+/[^/]+)/releases""")
+    private val githubReleasesUrl = Regex("""^https://github\.com/([^/]+/[^/]+)/releases(?:/tag/([^/]+))?""")
+
+    private fun sourcesFor(repo: String, tag: String) = listOfNotNull(
+        ReleaseSource.GitHub(repo),
+        ReleaseSource.ReleaseFeed("https://api.github.com/repos/$repo/releases/tags/$tag").takeIf { tag.isNotEmpty() }
+    )
 
     private val storeBuildsLinkedToAnotherPackage = setOf("armsx2")
 
@@ -27,8 +32,8 @@ class EmulatorReleaseSourceTest {
         val linkOnly = EmulatorRegistry.getAll()
             .filter { it.id !in storeBuildsLinkedToAnotherPackage }
             .filter { def ->
-                val repo = def.downloadUrl?.let { githubReleasesUrl.find(it) }?.groupValues?.get(1)
-                repo != null && def.releaseSource != ReleaseSource.GitHub(repo)
+                val link = def.downloadUrl?.let { githubReleasesUrl.find(it) }?.destructured
+                link != null && def.releaseSource !in link.let { (repo, tag) -> sourcesFor(repo, tag) }
             }
             .map { it.id }
         assertEquals(emptyList<String>(), linkOnly)

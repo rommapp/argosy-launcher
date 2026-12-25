@@ -13,6 +13,7 @@ object EmulatorConfigRegistry {
         "vita3k-zx" to Vita3kConfigSpec.SPEC,
         "vita3k-plus" to Vita3kConfigSpec.SPEC,
         "cemu" to CemuConfigSpec.SPEC,
+        "cemu_watermelonu" to CemuConfigSpec.SPEC,
         "cemu_dualscreen" to CemuConfigSpec.SPEC
     )
 

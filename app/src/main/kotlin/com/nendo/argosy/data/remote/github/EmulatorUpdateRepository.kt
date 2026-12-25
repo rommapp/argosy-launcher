@@ -63,19 +63,28 @@ class EmulatorUpdateRepository @Inject constructor(
         private val VERSION_PATTERN = Regex("""v?(\d+\.\d+(?:\.\d+)?(?:-[\w.]+)?)""")
         private val HEX_PATTERN = Regex("""^[0-9a-fA-F]{7,40}$""")
 
+        private val OWN_VERSION_AFTER_UPSTREAM_COMMIT = Regex("""\d+\.\d+\.[0-9a-f]{7,40}-(\d+\.\d+(?:\.\d+)?)""")
+
+        /**
+         * The fork's own version in a string shaped `<upstream version>.<upstream commit>-<own version>`,
+         * else [version] unchanged.
+         */
+        fun ownVersionOf(version: String): String =
+            OWN_VERSION_AFTER_UPSTREAM_COMMIT.find(version)?.groupValues?.get(1) ?: version
+
         fun extractVersionFromRelease(release: GitHubRelease): String? {
-            VERSION_PATTERN.find(release.name)?.let { match ->
+            VERSION_PATTERN.find(ownVersionOf(release.name))?.let { match ->
                 return match.groupValues[1]
             }
 
-            VERSION_PATTERN.find(release.tagName)?.let { match ->
+            VERSION_PATTERN.find(ownVersionOf(release.tagName))?.let { match ->
                 return match.groupValues[1]
             }
 
             release.assets
                 .filter { it.name.endsWith(".apk", ignoreCase = true) }
                 .firstNotNullOfOrNull { asset ->
-                    VERSION_PATTERN.find(asset.name)?.groupValues?.get(1)
+                    VERSION_PATTERN.find(ownVersionOf(asset.name))?.groupValues?.get(1)
                 }?.let { return it }
 
             return null
@@ -105,7 +114,7 @@ class EmulatorUpdateRepository @Inject constructor(
         ): Boolean {
             installedVersion ?: return false
             val latest = VersionInfo.parse(latestVersion)
-            val current = VersionInfo.parse(installedVersion)
+            val current = VersionInfo.parse(ownVersionOf(installedVersion))
             return when {
                 current != null && latest != null -> latest > current
                 current == null && isCommitHash(installedVersion) && latest != null ->
@@ -493,7 +502,7 @@ object VersionFormatter {
     private val HEX_REGEX = Regex("""^v?[0-9a-fA-F]{7,40}$""")
 
     fun formatForDisplay(version: String): String {
-        val trimmed = version.trim()
+        val trimmed = EmulatorUpdateRepository.ownVersionOf(version.trim())
 
         SEMVER_REGEX.find(trimmed)?.let { match ->
             return match.groupValues[1]

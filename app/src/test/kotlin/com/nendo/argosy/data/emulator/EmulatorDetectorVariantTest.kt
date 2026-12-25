@@ -89,6 +89,17 @@ class EmulatorDetectorVariantTest {
     }
 
     @Test
+    fun `WatermelonU is its own app and shares the cemu root`() = runBlocking {
+        BundledEmulatorDefinitions.publish()
+        val detector = detector("info.cemu.cemu.watermelonu", "WatermelonU", "2.6.097020d-0.0.1")
+        detector.detectEmulators()
+
+        val def = detector.getByPackage("info.cemu.cemu.watermelonu")
+        assertEquals("cemu_watermelonu", def?.id)
+        assertEquals("cemu", def?.saveRootId)
+    }
+
+    @Test
     fun `NetherSX2 is detected by its label and shares the aethersx2 root`() = runBlocking {
         BundledEmulatorDefinitions.publish()
         val detector = detector("xyz.aethersx2.android", "NetherSX2", "1.5")

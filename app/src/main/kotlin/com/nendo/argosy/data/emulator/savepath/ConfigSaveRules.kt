@@ -103,7 +103,7 @@ internal object ConfigSaveRules {
         put("armsx2_refresh", armsx2Refresh)
         listOf("ppsspp", "ppsspp_gold").forEach { put(it, ppsspp) }
         listOf("vita3k", "vita3k-zx", "vita3k-plus").forEach { put(it, vita3k) }
-        listOf("cemu", "cemu_dualscreen").forEach { put(it, cemu) }
+        listOf("cemu", "cemu_watermelonu", "cemu_dualscreen").forEach { put(it, cemu) }
     }
 
     fun ruleFor(configId: String): ConfigSaveRule? {

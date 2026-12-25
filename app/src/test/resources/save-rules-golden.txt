@@ -18,6 +18,7 @@ config banana_native = SavePathConfig(emulatorId=banana_native, defaultPaths=[{e
 config borked3ds = SavePathConfig(emulatorId=borked3ds, defaultPaths=[{extStorage}/Android/data/io.github.borked3ds.android/files/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=N3DS_SDMC)
 config cemu = SavePathConfig(emulatorId=cemu, defaultPaths=[{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
 config cemu_dualscreen = SavePathConfig(emulatorId=cemu_dualscreen, defaultPaths=[{extStorage}/Android/data/info.cemu.cemu/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
+config cemu_watermelonu = SavePathConfig(emulatorId=cemu_watermelonu, defaultPaths=[{extStorage}/Android/data/info.cemu.cemu.watermelonu/files/mlc01/usr/save/00050000], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=WIIU_MLC)
 config citra = SavePathConfig(emulatorId=citra, defaultPaths=[{extStorage}/Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=N3DS_SDMC)
 config citra_mmj = SavePathConfig(emulatorId=citra_mmj, defaultPaths=[{extStorage}/citra-emu/sdmc/Nintendo 3DS, {extStorage}/Android/data/org.citra.emu/files/citra-emu/sdmc/Nintendo 3DS], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=N3DS_SDMC)
 config citron = SavePathConfig(emulatorId=citron, defaultPaths=[{extStorage}/Android/data/{package}/files/nand/user/save], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SWITCH_YUZU)
@@ -1299,6 +1300,11 @@ handler cemu_dualscreen@wiiu = WiiUFolderHandler
 layout cemu_dualscreen@wiiu = cemu
 configFile cemu = DATA_ROOT [settings.xml]
 folderHandler cemu_dualscreen = WiiUFolderHandler
+paths cemu_watermelonu@wiiu = [/ext/Android/data/info.cemu.cemu.watermelonu/files/mlc01/usr/save/00050000]
+handler cemu_watermelonu@wiiu = WiiUFolderHandler
+layout cemu_watermelonu@wiiu = cemu
+configFile cemu_watermelonu = DATA_ROOT [settings.xml]
+folderHandler cemu_watermelonu = WiiUFolderHandler
 paths citra@3ds = [/ext/Android/data/org.citra.citra_emu/files/sdmc/Nintendo 3DS]
 handler citra@3ds = N3dsFolderHandler
 layout citra@3ds = citra

@@ -33,7 +33,7 @@ class ConfigSaveRulesTest {
             "aethersx2" to "ps2", "armsx2_refresh" to "ps2",
             "ppsspp" to "psp", "ppsspp_gold" to "psp",
             "vita3k" to "vita", "vita3k-zx" to "vita",
-            "cemu" to "wiiu"
+            "cemu" to "wiiu", "cemu_watermelonu" to "wiiu"
         )
         asked.forEach { (emulatorId, platform) ->
             val configId = SavePathRegistry.getConfigForPlatformIncludingUnsupported(emulatorId, platform)?.emulatorId

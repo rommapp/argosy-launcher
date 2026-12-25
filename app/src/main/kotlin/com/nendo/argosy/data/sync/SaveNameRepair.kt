@@ -39,26 +39,32 @@ class SaveNameRepair @Inject constructor(
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val fal: FileAccessLayer
 ) {
-    private val mutex = Mutex()
+    private val runMutex = Mutex()
+    private val gameMutex = Mutex()
     private var hasRun = false
 
     /**
      * Settles every downloaded game, once per app start. Later callers wait for the first.
      */
     suspend fun repairOnce(): Unit = withContext(Dispatchers.IO) {
-        mutex.withLock {
+        runMutex.withLock {
             if (hasRun) return@withLock
-            val settled = syncPreferencesRepository.saveNamesSettled()
             val listings = HashMap<String, List<String>>()
-            gameDao.getByIdsChunked(gameDao.getDownloadedRommGameIds())
-                .filter { it.id !in settled }
-                .forEach { game -> repairSafely(game, listings) }
+            val settled = syncPreferencesRepository.saveNamesSettled()
+            gameDao.getByIdsChunked(gameDao.getDownloadedRommGameIds()).filter { it.id !in settled }.forEach { game ->
+                gameMutex.withLock {
+                    if (game.id !in syncPreferencesRepository.saveNamesSettled()) repairSafely(game, listings)
+                }
+            }
             hasRun = true
         }
     }
 
+    /**
+     * Settles one game. While [repairOnce] runs, this waits for the game it is on, not for the rest.
+     */
     suspend fun repair(gameId: Long): Unit = withContext(Dispatchers.IO) {
-        mutex.withLock {
+        gameMutex.withLock {
             if (gameId in syncPreferencesRepository.saveNamesSettled()) return@withLock
             gameDao.getById(gameId)?.let { repairSafely(it, HashMap()) }
         }

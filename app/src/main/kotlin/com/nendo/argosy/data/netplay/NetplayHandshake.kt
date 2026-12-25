@@ -362,7 +362,7 @@ class NetplayHandshake(
         }
 
         val samples = mutableListOf<Long>()
-        withTimeoutOrNull(RTT_BURST_TIMEOUT) {
+        withTimeoutOrNull(RTT_SAMPLES_TIMEOUT) {
             while (samples.size < RTT_BURST_COUNT) {
                 val (sentAt, receivedAt) = pongChannel.receive()
                 val rttNanos = receivedAt - sentAt
@@ -404,6 +404,7 @@ class NetplayHandshake(
 
         private val RTT_BURST_INTERVAL = 50.milliseconds
         private val RTT_BURST_TIMEOUT = 3.seconds
+        private val RTT_SAMPLES_TIMEOUT = 1500.milliseconds
         private const val RTT_BURST_COUNT = 20
         private const val RTT_MIN_SAMPLES = 5
 

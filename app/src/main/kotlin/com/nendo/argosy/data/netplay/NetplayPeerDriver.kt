@@ -27,7 +27,8 @@ class NetplayPeerDriver(
     private val rollbackWindow: Int = DEFAULT_ROLLBACK_WINDOW,
     private val desyncCheckInterval: Int = DEFAULT_DESYNC_CHECK_INTERVAL,
     private val libretroOps: LibretroNetplayOps = RealLibretroNetplayOps,
-    private val framePeriodNanos: Long = FRAME_PERIOD_NANOS
+    private val framePeriodNanos: Long = FRAME_PERIOD_NANOS,
+    private val awaitsSnapshot: Boolean = false
 ) : NetplayDriver {
 
     @Volatile private var peerAddress: InetSocketAddress = initialPeerAddress
@@ -61,6 +62,7 @@ class NetplayPeerDriver(
     @Volatile private var activeReassemblyId: Int? = null
     @Volatile private var lastAppliedSnapshotId: Int = -1
     private var lastAckEmitNanos = 0L
+    private var snapshotWaitStartNanos = System.nanoTime()
     @Volatile private var catchingUp = false
 
     private var catchupObservationStartNanos: Long = 0L
@@ -81,6 +83,7 @@ class NetplayPeerDriver(
                 retransmitUnackedChunks()
                 maybeEmitAck()
                 maybeTimeoutReassembly()
+                requestMissingSnapshot(System.nanoTime())
             } catch (_: Throwable) {
             }
         }
@@ -453,6 +456,7 @@ class NetplayPeerDriver(
 
     private fun handleSnapshotRequest(packet: NetplayPacket.SnapshotRequest) {
         Log.d(TAG, "received SnapshotRequest reason=${packet.reasonCode}")
+        if (packet.reasonCode == REASON_INITIAL && (ready || pendingSnapshots.isNotEmpty())) return
         val snapshotFrame = currentFrame
         scope.launch {
             try {
@@ -470,6 +474,7 @@ class NetplayPeerDriver(
     }
 
     internal fun handleSnapshotChunkAt(nowNanos: Long, chunk: NetplayPacket.SnapshotChunk) {
+        if (awaitsSnapshot && ready) return
         if (chunk.chunkTotal <= 0 || chunk.chunkTotal > NetplaySecurityBounds.MAX_CHUNKS_PER_SNAPSHOT) return
         if (chunk.chunkIndex < 0 || chunk.chunkIndex >= chunk.chunkTotal) return
         reassembly.entries.removeAll { (_, buf) -> nowNanos - buf.createdNanos > NetplaySecurityBounds.REASSEMBLY_TTL_NANOS }
@@ -620,6 +625,18 @@ class NetplayPeerDriver(
         }
     }
 
+    internal fun requestMissingSnapshot(nowNanos: Long) {
+        if (!awaitsSnapshot || ready) return
+        if (reassembly.isNotEmpty()) {
+            snapshotWaitStartNanos = nowNanos
+            return
+        }
+        if (nowNanos - snapshotWaitStartNanos < SNAPSHOT_REQUEST_INTERVAL_NANOS) return
+        snapshotWaitStartNanos = nowNanos
+        Log.d(TAG, "no snapshot from the host yet, asking for it")
+        dispatchSend(NetplayPacket.SnapshotRequest(reasonCode = REASON_INITIAL))
+    }
+
     private fun dispatchSend(packet: NetplayPacket) {
         scope.launch {
             runCatching { transport.send(peerAddress, packet) }
@@ -686,6 +703,8 @@ class NetplayPeerDriver(
         private const val ACK_INTERVAL_NANOS = 50_000_000L
         private const val REASSEMBLY_TIMEOUT_NANOS = 1_000_000_000L
         private const val REASON_CATCHUP = 1
+        internal const val REASON_INITIAL = 2
+        internal const val SNAPSHOT_REQUEST_INTERVAL_NANOS = 1_000_000_000L
         private const val FRAME_PERIOD_NANOS = 16_666_667L
         private const val HARD_STALL_FRAMES = 30L
         private const val CATCHUP_THRESHOLD = 3L

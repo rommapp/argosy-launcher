@@ -514,7 +514,8 @@ class NetplaySessionManager(
             remotePort = rp,
             scope = scope,
             onSessionEnd = { reason -> scope.launch { if (activeDriver === driver) handlePeerEnded(reason) } },
-            onReady = { Log.d(TAG, "peer driver reports ready (isHost=$isHost)") }
+            onReady = { Log.d(TAG, "peer driver reports ready (isHost=$isHost)") },
+            awaitsSnapshot = !isHost
         )
         activeDriver = driver
         runCatching { com.swordfish.libretrodroid.LibretroDroid.setNetplayActive(true) }

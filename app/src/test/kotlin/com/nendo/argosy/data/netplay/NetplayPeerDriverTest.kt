@@ -38,7 +38,8 @@ class NetplayPeerDriverTest {
         remotePort: Int = 1,
         inputDelay: Int = 0,
         serializeBytes: ByteArray = byteArrayOf(1, 2, 3, 4),
-        desyncCheckInterval: Int = 0
+        desyncCheckInterval: Int = 0,
+        awaitsSnapshot: Boolean = false
     ): NetplayPeerDriver {
         retroView = mockk(relaxed = true)
         every { retroView.serializeState() } returns serializeBytes
@@ -67,8 +68,65 @@ class NetplayPeerDriverTest {
             inputDelay = inputDelay,
             desyncCheckInterval = desyncCheckInterval,
             libretroOps = fakeOps,
-            framePeriodNanos = 0L
+            framePeriodNanos = 0L,
+            awaitsSnapshot = awaitsSnapshot
         )
+    }
+
+    private fun snapshotChunk(id: Int) =
+        NetplayPacket.SnapshotChunk(snapshotId = id, chunkIndex = 0, chunkTotal = 1, payload = byteArrayOf(9), frameIndex = 0L)
+
+    private fun requestsSent() = sentPackets.filterIsInstance<NetplayPacket.SnapshotRequest>()
+
+    @Test
+    fun `a guest left without the game state asks for it until it arrives`() = runTest(UnconfinedTestDispatcher()) {
+        val driver = buildDriver(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()), awaitsSnapshot = true)
+        val second = NetplayPeerDriver.SNAPSHOT_REQUEST_INTERVAL_NANOS
+        val start = System.nanoTime()
+
+        driver.requestMissingSnapshot(start)
+        assertEquals(0, requestsSent().size)
+        driver.requestMissingSnapshot(start + second)
+        driver.requestMissingSnapshot(start + second + second / 2)
+        assertEquals(1, requestsSent().size)
+        driver.requestMissingSnapshot(start + 2 * second)
+        assertEquals(2, requestsSent().size)
+
+        driver.handleSnapshotChunkAt(System.nanoTime(), snapshotChunk(id = 1))
+        driver.requestMissingSnapshot(start + 9 * second)
+        assertEquals(2, requestsSent().size)
+
+        driver.stop()
+    }
+
+    @Test
+    fun `a second copy of the game state never restarts a running match`() = runTest(UnconfinedTestDispatcher()) {
+        val driver = buildDriver(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()), awaitsSnapshot = true)
+        driver.handleSnapshotChunkAt(System.nanoTime(), snapshotChunk(id = 1))
+        driver.tick()
+        driver.tick()
+
+        driver.handleSnapshotChunkAt(System.nanoTime(), snapshotChunk(id = 2))
+
+        assertEquals(2L, driver.currentFrame)
+        driver.stop()
+    }
+
+    @Test
+    fun `a host answers a waiting guest only while the match has not started`() = runTest(UnconfinedTestDispatcher()) {
+        val driver = buildDriver(CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job()))
+        val request = NetplayTransport.Incoming(peer, NetplayPacket.SnapshotRequest(NetplayPeerDriver.REASON_INITIAL))
+
+        incomingFlow.emit(request)
+        driver.tick()
+        assertEquals(1, sentPackets.filterIsInstance<NetplayPacket.SnapshotChunk>().map { it.snapshotId }.distinct().size)
+
+        makeReady(driver)
+        incomingFlow.emit(request)
+        driver.tick()
+        assertEquals(0, sentPackets.filterIsInstance<NetplayPacket.SnapshotChunk>().count { it.snapshotId != 1 })
+
+        driver.stop()
     }
 
     private suspend fun makeReady(driver: NetplayPeerDriver) {

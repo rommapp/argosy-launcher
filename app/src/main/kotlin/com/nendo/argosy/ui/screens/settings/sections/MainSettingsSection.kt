@@ -68,9 +68,9 @@ private fun SettingsSearchColumn(uiState: SettingsUiState, viewModel: SettingsVi
 @Composable
 private fun DeviceFactsColumn() {
     val context = LocalContext.current.applicationContext
+    @Suppress("ProduceStateDoesNotAssignValue")
     val facts by produceState<DeviceFacts?>(null, context) {
-        val read = withContext(Dispatchers.IO) { readDeviceFacts(context) }
-        value = read
+        value = withContext(Dispatchers.IO) { readDeviceFacts(context) }
     }
     val shown = facts ?: return
     Column(

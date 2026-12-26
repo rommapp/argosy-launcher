@@ -264,14 +264,7 @@ class GameSessionService : Service() {
             acquire(MAX_WAKELOCK_DURATION_MS)
         }
 
-        @Suppress("DEPRECATION")
-        val wifiManager = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
-        wifiLock = wifiManager.createWifiLock(
-            WifiManager.WIFI_MODE_FULL_HIGH_PERF,
-            WIFILOCK_TAG
-        ).apply {
-            acquire()
-        }
+        wifiLock = SessionWifi.acquire(this)
     }
 
     private fun releaseWakeLock() {
@@ -862,7 +855,6 @@ class GameSessionService : Service() {
         private const val EXTRA_SESSION_START_TIME = "session_start_time"
         private const val EXTRA_EMULATOR_PACKAGE = "emulator_package"
         private const val WAKELOCK_TAG = "argosy:game_session_wakelock"
-        private const val WIFILOCK_TAG = "argosy:game_session_wifilock"
         private const val MAX_WAKELOCK_DURATION_MS = 4 * 60 * 60 * 1000L // 4 hours max
         private const val RESET_DELAY_MS = 1700L
         private const val OVERLAY_DEBOUNCE_MS = 30 * 1000L

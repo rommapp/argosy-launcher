@@ -30,15 +30,19 @@ fun readDeviceFacts(context: Context): DeviceFacts {
         model = modelLabel(Build.MANUFACTURER, Build.MODEL),
         androidVersion = Build.VERSION.RELEASE,
         securityPatch = Build.VERSION.SECURITY_PATCH,
-        processor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Build.SOC_MODEL.takeIf { it.isNotBlank() && it != Build.UNKNOWN }
-        } else {
-            null
-        },
+        processor = processorModel(),
         memoryBytes = memory.totalMem,
         storageFreeBytes = storage.availableBytes,
         storageTotalBytes = storage.totalBytes
     )
+}
+
+/**
+ * The processor's model name, null where Android doesn't tell. Before Android 12 it never does.
+ */
+fun processorModel(): String? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    return Build.SOC_MODEL.takeIf { it.isNotBlank() && it != Build.UNKNOWN }
 }
 
 internal fun makerLabel(manufacturer: String): String {

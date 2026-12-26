@@ -8,6 +8,10 @@ import com.nendo.argosy.data.local.dao.resolved
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.launcher.DroidDeckLauncher
+import com.nendo.argosy.data.launcher.GameHubLauncher
+import com.nendo.argosy.data.launcher.GameHubLiteLauncher
+import com.nendo.argosy.data.launcher.GameNativeLauncher
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.repository.AppsRepository
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +23,8 @@ import com.nendo.argosy.data.platform.LocalPlatformIds
 
 private const val TAG = "AndroidGameScanner"
 private const val ANDROID_SLUG = "android"
+private val GAME_STARTERS =
+    listOf(DroidDeckLauncher, GameNativeLauncher, GameHubLauncher, GameHubLiteLauncher).map { it.packageName }
 
 data class AndroidScanResult(
     val added: Int = 0,
@@ -154,7 +160,7 @@ class AndroidGameScanner @Inject constructor(
     private suspend fun looksLikeGame(app: com.nendo.argosy.data.repository.InstalledApp): Boolean {
         val flagged = appCategoryDao.getByPackageName(app.packageName)
         if (flagged?.isManualOverride == true) return flagged.isGame
-        return app.declaresGameCategory
+        return app.declaresGameCategory && app.packageName !in GAME_STARTERS
     }
 
     suspend fun relinkInstalledRommAndroidApps(): Int = withContext(Dispatchers.IO) {

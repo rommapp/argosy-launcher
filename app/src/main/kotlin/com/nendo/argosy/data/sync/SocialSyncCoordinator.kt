@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.entity.SocialSyncStatus
 import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
+import com.nendo.argosy.data.social.ArgosSocialService.PlaySessionPayload.Companion.UTC_OFFSET
 import com.nendo.argosy.data.social.GameIds
 import com.nendo.argosy.util.Logger
 import dagger.Lazy
@@ -230,7 +231,8 @@ class SocialSyncCoordinator @Inject constructor(
             continued = json.optBoolean("continued", false),
             standbyMs = json.optLong("standby_ms", 0),
             activePlayMs = json.optLong("active_play_ms", 0),
-            gameIds = GameIds.fromWire(json)
+            gameIds = GameIds.fromWire(json),
+            utcOffsetMinutes = json.optInt(UTC_OFFSET, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
         )
     }
 

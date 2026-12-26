@@ -38,6 +38,7 @@ import okhttp3.WebSocketListener
 import okhttp3.logging.HttpLoggingInterceptor
 import org.json.JSONObject
 import java.time.Instant
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -1561,9 +1562,10 @@ class ArgosSocialService @Inject constructor(
         val continued: Boolean,
         val standbyMs: Long = 0,
         val activePlayMs: Long = 0,
-        val gameIds: GameIds = GameIds.NONE
+        val gameIds: GameIds = GameIds.NONE,
+        val utcOffsetMinutes: Int? = null
     ) {
-        fun toMap(): Map<String, Any?> = gameIds.toWire() + mapOf(
+        fun toMap(): Map<String, Any?> = gameIds.toWire() + listOfNotNull(utcOffsetMinutes?.let { UTC_OFFSET to it }) + mapOf(
             "user_id" to userId,
             "device_id" to deviceId,
             "device_manufacturer" to deviceManufacturer,
@@ -1577,6 +1579,13 @@ class ArgosSocialService @Inject constructor(
             "standby_ms" to standbyMs,
             "active_play_ms" to activePlayMs
         )
+
+        companion object {
+            const val UTC_OFFSET = "utc_offset_minutes"
+
+            fun utcOffsetAt(time: Instant, zone: ZoneId = ZoneId.systemDefault()): Int =
+                zone.rules.getOffset(time).totalSeconds / 60
+        }
     }
 
     private fun startHeartbeat() {

@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.entity.PendingSocialSyncEntity
 import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
+import com.nendo.argosy.data.social.ArgosSocialService.PlaySessionPayload
 import com.nendo.argosy.data.social.GameIds
 import io.mockk.coEvery
 import io.mockk.every
@@ -17,6 +18,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.time.Instant
+import java.time.ZoneId
 
 class SocialSyncCoordinatorIdsTest {
 
@@ -61,6 +63,25 @@ class SocialSyncCoordinatorIdsTest {
 
         val wire = sent.captured.single().toMap()
         assertFalse(listOf("android_package", "steam_app_id", "ra_game_id").any(wire::containsKey))
+    }
+
+    @Test
+    fun `a queued play session keeps the time zone it was played in, also west of and at UTC`() {
+        for (offset in listOf(540, 0, -300)) {
+            drain(SocialSyncType.PLAY_SESSION, session("\"utc_offset_minutes\":$offset,"))
+            assertEquals(offset, sent.captured.single().toMap()["utc_offset_minutes"])
+        }
+        drain(SocialSyncType.PLAY_SESSION, session(""))
+        assertFalse(sent.captured.single().toMap().containsKey("utc_offset_minutes"))
+    }
+
+    @Test
+    fun `the offset is the one that applied when the session began`() {
+        val berlin = ZoneId.of("Europe/Berlin")
+
+        assertEquals(60, PlaySessionPayload.utcOffsetAt(Instant.parse("2026-12-26T06:00:00Z"), berlin))
+        assertEquals(120, PlaySessionPayload.utcOffsetAt(Instant.parse("2026-07-26T06:00:00Z"), berlin))
+        assertEquals(330, PlaySessionPayload.utcOffsetAt(Instant.EPOCH, ZoneId.of("Asia/Kolkata")))
     }
 
     @Test

@@ -944,7 +944,8 @@ class SocialRepository @Inject constructor(
                 activePlayMs = session.activePlayMs,
                 gameIds = idsByGame.getOrPut(session.gameId) {
                     gameDao.getById(session.gameId)?.let(GameIds::of) ?: GameIds.NONE
-                }
+                },
+                utcOffsetMinutes = ArgosSocialService.PlaySessionPayload.utcOffsetAt(session.startTime)
             )
 
             val payloadJson = JSONObject(payload.toMap().mapValues { (_, v) -> v ?: JSONObject.NULL }).toString()

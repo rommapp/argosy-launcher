@@ -476,7 +476,7 @@ internal fun PostCard(
                     PosterLine(
                         user = user,
                         createdAt = event.createdAt,
-                        onClick = if (user != null && onPosterClick != null) ({ onPosterClick(user.id) }) else null
+                        onClick = user?.profileId?.let { id -> onPosterClick?.let { open -> { open(id) } } }
                     )
                     Spacer(modifier = Modifier.height(Dimens.spacingSm))
                 }

@@ -4,6 +4,7 @@ import com.nendo.argosy.data.social.FeedEventDto
 import com.nendo.argosy.data.social.FeedEventType
 import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.PresenceStatus
+import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.components.friends.shownExternalNetplay
 
 enum class SocialFocusZone { STRIP, HEADER, RAIL, CONTENT, PEEK }
@@ -30,6 +31,15 @@ val FeedEventDto.isUnlock: Boolean
 
 val FeedEventDto.gameTitle: String?
     get() = (game?.title ?: fallbackTitle).takeIf { !it.isNullOrBlank() }
+
+/**
+ * Whose profile can be opened, null for somebody who posts anonymously.
+ */
+val SocialUser.profileId: String?
+    get() = id.takeIf { it.isNotBlank() }
+
+val FeedEventDto.profileName: String?
+    get() = user?.takeIf { it.profileId != null }?.displayName
 
 fun FeedEventDto.matches(filter: FeedFilter): Boolean = when (filter) {
     FeedFilter.ALL -> true

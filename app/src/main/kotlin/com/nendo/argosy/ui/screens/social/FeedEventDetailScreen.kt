@@ -259,9 +259,9 @@ class FeedEventDetailViewModel @Inject constructor(
             when {
                 state.commentKeyboardOpen -> submitComment()
                 state.onAddComment -> openCommentKeyboard()
-                state.focus.onComments -> state.focusedComment?.user?.id?.let(onViewProfile)
+                state.focus.onComments -> state.focusedComment?.user?.profileId?.let(onViewProfile)
                 state.focus.postStop == PostPageStop.POSTER && state.event?.user != null ->
-                    state.event.user.id.let(onViewProfile)
+                    state.event.user.profileId?.let(onViewProfile)
                 state.focus.postStop == PostPageStop.VIEW_GAME && state.localGameId != null ->
                     onNavigateToGame(state.localGameId)
                 else -> likeEvent()
@@ -459,7 +459,7 @@ private fun PostBody(
                 createdAt = event.createdAt,
                 avatarSize = Dimens.avatarSm,
                 focused = postFocused && focus.postStop == PostPageStop.POSTER,
-                onClick = user?.let { { onViewProfile(it.id) } }
+                onClick = user?.profileId?.let { { onViewProfile(it) } }
             )
             if (doodle != null) {
                 PostDoodle(data = doodle, modifier = Modifier.fillMaxWidth())
@@ -605,7 +605,7 @@ private fun CommentsColumn(
                 SocialPanel(
                     modifier = Modifier.fillMaxWidth(),
                     focused = focus.onComments && !uiState.commentKeyboardOpen && index == focus.commentIndex,
-                    onClick = user?.let { { onViewProfile(it.id) } }
+                    onClick = user?.profileId?.let { { onViewProfile(it) } }
                 ) {
                     Row(modifier = Modifier.padding(Dimens.spacingMd), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
                         if (user != null) {

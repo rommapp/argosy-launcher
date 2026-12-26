@@ -5,6 +5,7 @@ import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.NetplaySession
 import com.nendo.argosy.data.social.PresenceGameInfo
 import com.nendo.argosy.data.social.PresenceStatus
+import com.nendo.argosy.data.social.SocialUser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -48,6 +49,20 @@ class SocialNavModelsTest {
         assertEquals(listOf(text), filterFeed(all, FeedFilter.TEXT))
         assertEquals(listOf(unlock), filterFeed(all, FeedFilter.UNLOCKS))
         assertEquals(listOf(rated), filterFeed(all, FeedFilter.REVIEWS))
+    }
+
+    @Test
+    fun `somebody who posts anonymously has no profile to open`() {
+        val named = event("1", "discussion").copy(user = SocialUser("u", "ana", "Ana", "#000000"))
+        val anonymous = named.copy(user = SocialUser("", "quiet-otter", "Quiet Otter", "#000000"))
+        val options = FeedOptionsDelegate().apply { moveOptionsFocus(1, anonymous.profileName, hasEvent = true) }
+
+        assertEquals("Ana", named.profileName)
+        assertEquals("u", named.user?.profileId)
+        assertNull(anonymous.profileName)
+        assertNull(anonymous.user?.profileId)
+        assertEquals(FeedOption.SHARE_SCREENSHOT, options.resolveOptionAction(anonymous.profileName, hasEvent = true))
+        assertEquals(FeedOption.VIEW_PROFILE, options.resolveOptionAction(named.profileName, hasEvent = true))
     }
 
     @Test

@@ -869,7 +869,7 @@ class SocialViewModel @Inject constructor(
         onNavigateToAvatarEditor: () -> Unit = {}
     ): InputHandler = object : InputHandler {
 
-        private fun focusedUserName(): String? = _uiState.value.focusedEvent?.user?.displayName
+        private fun focusedUserName(): String? = _uiState.value.focusedEvent?.profileName
         private fun hasEvent(): Boolean = _uiState.value.focusedEvent != null
         private fun isCommunityMode(): Boolean = _uiState.value.feedMode == FeedMode.COMMUNITY
         private fun anyModalShowing(): Boolean = with(feedOptionsDelegate.state.value) {
@@ -1065,7 +1065,7 @@ class SocialViewModel @Inject constructor(
             if (delegateState.showOptionsModal) {
                 val focusedEvent = state.focusedEvent
                 val selectedOption = feedOptionsDelegate.resolveOptionAction(
-                    focusedEvent?.user?.displayName,
+                    focusedEvent?.profileName,
                     focusedEvent != null,
                     isCommunityMode()
                 )
@@ -1073,7 +1073,7 @@ class SocialViewModel @Inject constructor(
                 when (selectedOption) {
                     FeedOption.CREATE_POST -> onCreatePost()
                     FeedOption.FIND_COMMUNITIES -> showCommunitySearch()
-                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.id?.let { onViewProfile(it) }
+                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.profileId?.let { onViewProfile(it) }
                     FeedOption.SHARE_SCREENSHOT -> onShareScreenshot()
                     FeedOption.REPORT_POST -> feedOptionsDelegate.showReportReasonModal()
                     FeedOption.HIDE_POST -> hideCurrentEvent()

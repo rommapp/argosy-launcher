@@ -296,7 +296,7 @@ fun SocialScreen(
     if (optionsState.showOptionsModal) {
         FeedOptionsModal(
             focusIndex = optionsState.optionsModalFocusIndex,
-            userName = focusedEvent?.user?.displayName,
+            userName = focusedEvent?.profileName,
             hasEvent = focusedEvent != null,
             isCommunityMode = uiState.feedMode == FeedMode.COMMUNITY,
             onAction = { option ->
@@ -304,7 +304,7 @@ fun SocialScreen(
                 when (option) {
                     FeedOption.CREATE_POST -> onCreatePost()
                     FeedOption.FIND_COMMUNITIES -> viewModel.showCommunitySearch()
-                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.id?.let { onViewProfile(it) }
+                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.profileId?.let { onViewProfile(it) }
                     FeedOption.SHARE_SCREENSHOT -> {
                         viewModel.notificationManager.show(
                             title = NotificationText.Res(R.string.notif_social_share_screenshot_soon_feedmenu)

@@ -9,6 +9,10 @@ import org.junit.Test
 
 class FriendListChangesTest {
 
+    private companion object {
+        const val TIME = "2026-12-26T06:00:00Z"
+    }
+
     private val mira = SocialUser("mira", "mira", "Mira", "#6366f1")
 
     private fun profile(relationship: String, presence: ProfilePresence? = null) = UserProfileData(
@@ -36,6 +40,21 @@ class FriendListChangesTest {
         assertEquals(PresenceStatus.IN_GAME, friend.presence)
         assertEquals("Super Mario World", friend.currentGame?.title)
         assertEquals("Odin3", friend.deviceName)
+    }
+
+    @Test
+    fun `a game that is no longer named isn't shown any more, whatever the status says`() {
+        val mario = PresenceGameInfo(title = "Super Mario World")
+        val playing = emptyList<Friend>().withNewFriend(mira)
+            .withPresence(PresenceUpdate("mira", "in_game", mario, "Odin3", TIME), PresenceStatus.IN_GAME)
+        assertEquals("Super Mario World", playing.single().currentGame?.title)
+
+        for (status in PresenceStatus.entries) {
+            val unnamed = playing.withPresence(PresenceUpdate("mira", status.value, timestamp = TIME), status).single()
+            assertEquals(status, unnamed.presence)
+            assertNull(status.name, unnamed.currentGame)
+        }
+        assertEquals(playing, playing.withPresence(PresenceUpdate("ana", "online", timestamp = TIME), PresenceStatus.ONLINE))
     }
 
     @Test

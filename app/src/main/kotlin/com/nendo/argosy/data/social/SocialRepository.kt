@@ -1547,9 +1547,6 @@ class SocialRepository @Inject constructor(
 
     private fun applyPresenceUpdate(update: PresenceUpdate, newPresence: PresenceStatus) {
         val friend = _friends.value.firstOrNull { it.id == update.userId } ?: return
-        val statusImpliesTitle = newPresence == PresenceStatus.IN_GAME ||
-            newPresence == PresenceStatus.WATCHING
-        val mergedGame = if (statusImpliesTitle && update.game == null) friend.currentGame else update.game
         val now = System.currentTimeMillis()
         val offlineAt = offlineSince[update.userId]
         val briefDrop = friend.presence == PresenceStatus.OFFLINE && offlineAt != null &&
@@ -1565,19 +1562,11 @@ class SocialRepository @Inject constructor(
             oldPresence = friend.presence,
             newPresence = newPresence,
             oldGame = friend.currentGame,
-            newGame = mergedGame,
+            newGame = update.game,
             suppressOnlineNotice = briefDrop
         )
 
-        _friends.update { friends ->
-            friends.map {
-                if (it.id == update.userId) {
-                    it.copy(presence = newPresence, currentGame = mergedGame, deviceName = update.deviceName)
-                } else {
-                    it
-                }
-            }
-        }
+        _friends.update { it.withPresence(update, newPresence) }
     }
 
     private fun showPresenceNotificationIfNeeded(

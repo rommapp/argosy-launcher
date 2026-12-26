@@ -19,6 +19,10 @@ internal fun List<Friend>.withNewFriend(user: SocialUser): List<Friend> =
 internal fun List<Friend>.withAvatar(userId: String, raster: String?, url: String?): List<Friend> =
     map { if (it.id == userId) it.copy(quayPassAvatar = raster, avatarUrl = url) else it }
 
+internal fun List<Friend>.withPresence(update: PresenceUpdate, status: PresenceStatus): List<Friend> = map {
+    if (it.id != update.userId) it else it.copy(presence = status, currentGame = update.game, deviceName = update.deviceName)
+}
+
 private fun SocialUser.toAcceptedFriend() = Friend(
     id = id,
     username = username,

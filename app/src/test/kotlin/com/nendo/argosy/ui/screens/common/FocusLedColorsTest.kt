@@ -18,7 +18,10 @@ class FocusLedColorsTest {
 
     private val red = Color.Red to Color(0xFF800000)
     private val blue = Color.Blue to Color(0xFF000080)
-    private val leds = mockk<AmbientLedManager>(relaxed = true) { every { coverArtEnabled } returns true }
+    private val leds = mockk<AmbientLedManager>(relaxed = true) {
+        every { coverArtEnabled } returns true
+        every { isDeviceAwake } returns true
+    }
     private val gradients = mockk<GradientExtractionDelegate> { coEvery { loadGradient(any()) } returns null }
     private val focusLeds = FocusLedColors(leds, gradients)
 
@@ -47,6 +50,18 @@ class FocusLedColorsTest {
 
         verify { leds.clearHoverColors() }
         verify { leds.setContext(AmbientLedContext.ARGOSY_UI) }
+    }
+
+    @Test
+    fun `a focus reported while the device sleeps leaves the LEDs to the game`() = runTest {
+        every { leds.isDeviceAwake } returns false
+
+        focusLeds.show(1L, red)
+        focusLeds.show(null, null)
+
+        verify(exactly = 0) { leds.setContext(any()) }
+        verify(exactly = 0) { leds.setHoverColors(any(), any()) }
+        verify(exactly = 0) { leds.clearHoverColors() }
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.nendo.argosy.data.preferences.AmbientLedColorMode
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.libretro.slot.GameSlots
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.ScreenInteractivity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +22,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -57,7 +60,8 @@ data class AmbientLedState(
 class AmbientLedManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val ledController: LEDController,
-    private val displayPreferencesRepository: DisplayPreferencesRepository
+    private val displayPreferencesRepository: DisplayPreferencesRepository,
+    private val screenInteractivity: ScreenInteractivity
 ) {
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
@@ -99,6 +103,19 @@ class AmbientLedManager @Inject constructor(
     init {
         observePreferences()
         startLedWriter()
+        resendOnWake()
+    }
+
+    val isDeviceAwake: Boolean get() = screenInteractivity.isAwake
+
+    private fun resendOnWake() {
+        scope.launch {
+            screenInteractivity.screenOn.drop(1).filter { it }.collect {
+                if (!isEnabled || !uiColorsInitialized) return@collect
+                writerCacheStale = true
+                updateLeds()
+            }
+        }
     }
 
     private fun observePreferences() {

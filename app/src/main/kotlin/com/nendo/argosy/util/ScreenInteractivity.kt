@@ -19,9 +19,14 @@ import javax.inject.Singleton
 @Singleton
 class ScreenInteractivity @Inject constructor(@ApplicationContext context: Context) {
 
-    private val _screenOn = MutableStateFlow(
-        (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive ?: true
-    )
+    private val powerManager = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+
+    /**
+     * Whether the device is awake at this moment. Turns false before [screenOn] does.
+     */
+    val isAwake: Boolean get() = powerManager?.isInteractive ?: true
+
+    private val _screenOn = MutableStateFlow(isAwake)
     val screenOn: StateFlow<Boolean> = _screenOn.asStateFlow()
 
     private val receiver = object : BroadcastReceiver() {

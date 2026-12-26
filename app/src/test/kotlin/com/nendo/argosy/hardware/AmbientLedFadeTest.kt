@@ -5,6 +5,7 @@ import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import io.mockk.every
 import com.nendo.argosy.libretro.slot.GameSlots
+import com.nendo.argosy.util.ScreenInteractivity
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
@@ -19,7 +20,34 @@ import org.junit.Test
 
 class AmbientLedFadeTest {
 
+    private val screenOn = MutableStateFlow(true)
+    private val screen = mockk<ScreenInteractivity> {
+        every { screenOn } returns this@AmbientLedFadeTest.screenOn
+        every { isAwake } answers { this@AmbientLedFadeTest.screenOn.value }
+    }
+
     private fun shade(color: Color) = SideColors(color, color, color)
+
+    @Test
+    fun `waking the device writes the current color again`() {
+        val preferences = mockk<DisplayPreferencesRepository> {
+            every { preferences } returns MutableStateFlow(
+                DisplayPreferences(ambientLedEnabled = true, ambientLedAudioBrightness = false)
+            )
+        }
+        val leds = mockk<LEDController>(relaxed = true) { every { isAvailable } returns true }
+        val manager = AmbientLedManager(mockk(relaxed = true), leds, preferences, screen)
+        Thread.sleep(300)
+        manager.setUiColor(Color.Red)
+        verify(timeout = 1_000, exactly = 1) { leds.setColor(Color.Red, Color.Red) }
+
+        screenOn.value = false
+        Thread.sleep(200)
+        verify(exactly = 1) { leds.setColor(Color.Red, Color.Red) }
+
+        screenOn.value = true
+        verify(timeout = 1_000, exactly = 2) { leds.setColor(Color.Red, Color.Red) }
+    }
 
     @Test
     fun `nothing is written before the app has chosen a color`() {
@@ -29,7 +57,7 @@ class AmbientLedFadeTest {
             )
         }
         val leds = mockk<LEDController>(relaxed = true) { every { isAvailable } returns true }
-        val manager = AmbientLedManager(mockk(relaxed = true), leds, preferences)
+        val manager = AmbientLedManager(mockk(relaxed = true), leds, preferences, screen)
         Thread.sleep(300)
         verify(exactly = 0) { leds.setColor(any(), any()) }
 
@@ -46,7 +74,7 @@ class AmbientLedFadeTest {
                 every { preferences } returns MutableStateFlow(DisplayPreferences(ambientLedEnabled = true))
             }
             val leds = mockk<LEDController>(relaxed = true) { every { isAvailable } returns true }
-            val manager = AmbientLedManager(mockk(relaxed = true), leds, preferences)
+            val manager = AmbientLedManager(mockk(relaxed = true), leds, preferences, screen)
             Thread.sleep(200)
             manager.setUiColor(Color.Red)
             Thread.sleep(200)
@@ -65,7 +93,7 @@ class AmbientLedFadeTest {
                 applied.complete(Unit)
             }
         }
-        val manager = AmbientLedManager(mockk(relaxed = true), mockk(relaxed = true), preferences)
+        val manager = AmbientLedManager(mockk(relaxed = true), mockk(relaxed = true), preferences, screen)
         withTimeout(FADE_MS / 2L) { applied.await() }
 
         manager.setInGameColors(shade(Color.Black), shade(Color.Black))

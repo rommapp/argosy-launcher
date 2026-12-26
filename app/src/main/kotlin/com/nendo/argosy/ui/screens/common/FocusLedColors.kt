@@ -12,7 +12,7 @@ import javax.inject.Singleton
  * Points the ambient LEDs at the game a browsing screen has focused: its box art colours when
  * cover-art LEDs are on, the launcher colours when no game is focused. [known] is the screen's
  * own copy of the game's colours, used before the shared extraction cache and the stored
- * colours.
+ * colours. A focus reported while the device is asleep leaves the LEDs as they are.
  */
 @Singleton
 class FocusLedColors @Inject constructor(
@@ -20,6 +20,7 @@ class FocusLedColors @Inject constructor(
     private val gradients: GradientExtractionDelegate
 ) {
     suspend fun show(gameId: Long?, known: Pair<Color, Color>?) {
+        if (!ambientLedManager.isDeviceAwake) return
         if (gameId == null) {
             ambientLedManager.clearHoverColors()
             ambientLedManager.setContext(AmbientLedContext.ARGOSY_UI)

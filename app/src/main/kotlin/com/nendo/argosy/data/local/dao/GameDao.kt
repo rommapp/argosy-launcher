@@ -644,6 +644,18 @@ interface GameDao : VersionRecordMoves {
     @Query("SELECT * FROM games WHERE igdbId = :igdbId")
     suspend fun getAllByIgdbId(igdbId: Long): List<GameEntity>
 
+    @Query("""
+        SELECT * FROM games
+        WHERE igdbId IN (:igdbIds) OR steamAppId IN (:steamAppIds) OR packageName IN (:packageNames)
+           OR raId IN (:raIds) OR verifiedRaId IN (:raIds)
+    """)
+    suspend fun getWithAnyId(
+        igdbIds: List<Long> = emptyList(),
+        steamAppIds: List<Long> = emptyList(),
+        packageNames: List<String> = emptyList(),
+        raIds: List<Long> = emptyList()
+    ): List<GameEntity>
+
     @Query("SELECT * FROM games WHERE igdbId = :igdbId AND platformId = :platformId")
     suspend fun getByIgdbIdAndPlatform(igdbId: Long, platformId: Long): GameEntity?
 

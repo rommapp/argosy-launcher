@@ -44,8 +44,14 @@ class PresenceManagerTest {
         unmockkObject(ProcessLifecycleOwner.Companion, GameSlots)
     }
 
-    private fun play(isPrivate: Boolean, hostsVisibleRoom: Boolean) {
-        every { social.hiddenGameIds } returns MutableStateFlow(if (isPrivate) setOf(IGDB_ID) else emptySet())
+    private val markedByIgdbId = PrivateGameMarks(igdbIds = setOf(IGDB_ID))
+    private val markedByRaId = PrivateGameMarks(raGameIds = setOf(RA_ID), coversAllIds = true)
+
+    private fun play(isPrivate: Boolean, hostsVisibleRoom: Boolean) =
+        play(if (isPrivate) markedByIgdbId else PrivateGameMarks(), hostsVisibleRoom, IGDB_ID)
+
+    private fun play(privateGames: PrivateGameMarks, hostsVisibleRoom: Boolean, igdbId: Int?) {
+        every { social.privateGames.marks } returns MutableStateFlow(privateGames)
         every { social.hostsVisibleRoom } returns MutableStateFlow(hostsVisibleRoom)
         every { social.serviceConnectionState } returns
             MutableStateFlow<ArgosSocialService.ConnectionState>(ArgosSocialService.ConnectionState.Connected)
@@ -59,7 +65,7 @@ class PresenceManagerTest {
             sortTitle = TITLE,
             localPath = null,
             rommId = null,
-            igdbId = IGDB_ID.toLong(),
+            igdbId = igdbId?.toLong(),
             raId = RA_ID,
             source = GameSource.ROMM_SYNCED
         )
@@ -106,6 +112,23 @@ class PresenceManagerTest {
             social.sendPresence(PresenceStatus.ONLINE, null, null, null, null, GameIds.NONE)
         }
         verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a Private game without an IGDB id is kept from friends`() {
+        play(markedByRaId, hostsVisibleRoom = false, igdbId = null)
+        verify(timeout = TIMEOUT_MS) {
+            social.sendPresence(PresenceStatus.ONLINE, null, null, null, null, GameIds.NONE)
+        }
+        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a Private game without an IGDB id is shown while its room is open to friends`() {
+        play(markedByRaId, hostsVisibleRoom = true, igdbId = null)
+        verify(timeout = TIMEOUT_MS) {
+            social.sendPresence(PresenceStatus.IN_GAME, null, TITLE, null, null, GameIds(raGameId = RA_ID))
+        }
     }
 
     @Test

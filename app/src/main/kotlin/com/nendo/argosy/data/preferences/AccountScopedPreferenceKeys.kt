@@ -62,6 +62,7 @@ object AccountScopedPreferenceKeys {
         "social_notify_friend_playing",
         "social_suppress_notifications_in_game",
         "social_hidden_game_ids",
+        "social_hidden_from_friends",
         "social_last_play_session_sync",
         "discord_rich_presence_enabled"
     )

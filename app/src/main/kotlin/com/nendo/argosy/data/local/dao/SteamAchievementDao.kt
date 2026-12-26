@@ -22,7 +22,7 @@ interface SteamAchievementDao {
         FROM steam_achievements s JOIN games g ON g.id = s.gameId
         WHERE s.steamId = :steamId AND s.isUnlocked = 1 AND s.unlockedAt >= :start AND s.unlockedAt < :end
           AND (:gameId IS NULL OR s.gameId = :gameId)
-          AND (g.igdbId IS NULL OR g.igdbId NOT IN (:hiddenIgdbIds))
+          AND (g.igdbId IS NULL OR g.igdbId NOT IN (:hiddenIgdbIds)) AND s.gameId NOT IN (:hiddenGameIds)
         ORDER BY s.unlockedAt ASC, s.title ASC
         """
     )
@@ -31,7 +31,8 @@ interface SteamAchievementDao {
         start: Long,
         end: Long,
         gameId: Long?,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<SteamUnlockRow>
 
     data class SteamUnlockRow(

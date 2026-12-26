@@ -123,28 +123,30 @@ interface PlaySessionDao {
     @Query("""
         SELECT * FROM play_sessions
         WHERE ownerUserId IS :ownerUserId AND startTime >= :start AND startTime < :end
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
         ORDER BY startTime ASC
     """)
     suspend fun getSessionsForOwnerInRange(
         ownerUserId: Long?,
         start: Instant,
         end: Instant,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<PlaySessionEntity>
 
     @Query("""
         SELECT EXISTS(
             SELECT 1 FROM play_sessions
             WHERE ownerUserId IS :ownerUserId AND startTime >= :start AND startTime < :end
-              AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+              AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
         )
     """)
     suspend fun hasSessionsForOwnerInRange(
         ownerUserId: Long?,
         start: Instant,
         end: Instant,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): Boolean
 
     @Query("""
@@ -210,7 +212,7 @@ interface PlaySessionDao {
                    gameId, SUM(activePlayMs) AS gameMs
             FROM play_sessions
             WHERE ownerUserId IS :ownerUserId AND startTime >= :since AND startTime < :until
-              AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+              AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
             GROUP BY day, gameId
             HAVING gameMs >= :minActiveMs
         )
@@ -222,7 +224,8 @@ interface PlaySessionDao {
         since: Instant,
         until: Instant,
         minActiveMs: Long,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<PlayDayTotal>
 
     @Query("""
@@ -231,25 +234,31 @@ interface PlaySessionDao {
                    gameId, SUM(activePlayMs) AS gameMs
             FROM play_sessions
             WHERE ownerUserId IS :ownerUserId
-              AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+              AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
             GROUP BY day, gameId
             HAVING gameMs >= :minActiveMs
         )
         GROUP BY day
         ORDER BY day ASC
     """)
-    suspend fun getPlayDays(ownerUserId: Long?, minActiveMs: Long, hiddenIgdbIds: List<Long>): List<String>
+    suspend fun getPlayDays(
+        ownerUserId: Long?,
+        minActiveMs: Long,
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
+    ): List<String>
 
     @Query("""
         SELECT * FROM play_sessions
         WHERE ownerUserId IS :ownerUserId AND startTime >= :since
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
         ORDER BY startTime ASC
     """)
     suspend fun getSessionsForOwnerSince(
         ownerUserId: Long?,
         since: Instant,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<PlaySessionEntity>
 
     @Query("""
@@ -276,7 +285,7 @@ interface PlaySessionDao {
                MAX(startTime) AS lastPlayed
         FROM play_sessions
         WHERE ownerUserId IS :ownerUserId AND startTime >= :since
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
         GROUP BY platformSlug
         HAVING activeMs >= :minActiveMs
         ORDER BY activeMs DESC
@@ -285,7 +294,8 @@ interface PlaySessionDao {
         ownerUserId: Long?,
         since: Instant,
         minActiveMs: Long,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<PlatformPlayTotal>
 
     @Query("""
@@ -293,7 +303,7 @@ interface PlaySessionDao {
                SUM(activePlayMs) AS activeMs, COUNT(*) AS sessionCount, MAX(startTime) AS lastPlayed
         FROM play_sessions
         WHERE ownerUserId IS :ownerUserId AND startTime >= :since
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
         GROUP BY deviceId
         HAVING activeMs >= :minActiveMs
         ORDER BY activeMs DESC
@@ -302,7 +312,8 @@ interface PlaySessionDao {
         ownerUserId: Long?,
         since: Instant,
         minActiveMs: Long,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<DevicePlayTotal>
 
     @Query("""
@@ -310,7 +321,7 @@ interface PlaySessionDao {
                SUM(activePlayMs) AS activeMs, COUNT(*) AS sessionCount, MAX(startTime) AS lastPlayed
         FROM play_sessions
         WHERE ownerUserId IS :ownerUserId AND startTime >= :since
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
         GROUP BY gameId
         HAVING activeMs >= :minActiveMs
         ORDER BY activeMs DESC
@@ -321,7 +332,8 @@ interface PlaySessionDao {
         since: Instant,
         minActiveMs: Long,
         limit: Int,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<GamePlayTotal>
 
     @Query("""
@@ -329,7 +341,7 @@ interface PlaySessionDao {
                SUM(activePlayMs) AS activeMs, COUNT(*) AS sessionCount, MAX(startTime) AS lastPlayed
         FROM play_sessions
         WHERE ownerUserId IS :ownerUserId AND startTime >= :start AND startTime < :end
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
         GROUP BY gameId
         HAVING activeMs >= :minActiveMs
         ORDER BY activeMs DESC
@@ -341,16 +353,22 @@ interface PlaySessionDao {
         end: Instant,
         minActiveMs: Long,
         limit: Int,
-        hiddenIgdbIds: List<Long>
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
     ): List<GamePlayTotal>
 
     @Query("""
         SELECT COUNT(*) AS sessionCount
         FROM play_sessions
         WHERE ownerUserId IS :ownerUserId AND startTime >= :since
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds))
+          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
     """)
-    suspend fun getSessionShape(ownerUserId: Long?, since: Instant, hiddenIgdbIds: List<Long>): PlaySessionShape
+    suspend fun getSessionShape(
+        ownerUserId: Long?,
+        since: Instant,
+        hiddenIgdbIds: List<Long>,
+        hiddenGameIds: List<Long>
+    ): PlaySessionShape
 
     @Query("""
         SELECT COALESCE(SUM(CASE WHEN ps.rommSessionId IS NULL

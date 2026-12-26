@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.nendo.argosy.core.game.AchievementUi
 import com.nendo.argosy.core.game.revealing
 import com.nendo.argosy.data.model.ArtSlot
+import com.nendo.argosy.data.social.SocialGameKey
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.ui.common.savechannel.SaveChannelState
@@ -139,7 +140,7 @@ data class GameDetailUi(
     val isHidden: Boolean = false,
     val titleId: String? = null,
     val igdbId: Long? = null,
-    val steamAppId: Long? = null,
+    val socialKey: SocialGameKey = SocialGameKey(),
     val rommFileName: String? = null
 ) {
     val hasFinishTimes: Boolean
@@ -482,6 +483,7 @@ data class GameDetailUiState(
     val hasGameMusic: Boolean = false,
     val hasSocialAccount: Boolean = false,
     val isPrivate: Boolean = false,
+    val canMarkPrivate: Boolean = false,
     val perGameSettings: com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsState =
         com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsState(),
     val running: com.nendo.argosy.ui.common.RunningGameUi? = null,
@@ -490,6 +492,8 @@ data class GameDetailUiState(
 ) {
     val hasPreviousGame: Boolean get() = currentGameIndex > 0
     val hasNextGame: Boolean get() = currentGameIndex >= 0 && currentGameIndex < siblingGameIds.size - 1
+
+    val offersPrivacy: Boolean get() = hasSocialAccount && canMarkPrivate
 
     val showsRunningFrame: Boolean get() = running?.snapshotPath != null
 
@@ -565,7 +569,7 @@ data class GameDetailUiState(
         moveTargetScreens = runningMoveTargets.map { it.screenNumber },
         offersStartOptions = offersStartOptions,
         offersSyncSaves = canSyncSaves,
-        visibleToFriends = (!isPrivate).takeIf { hasSocialAccount },
+        visibleToFriends = (!isPrivate).takeIf { offersPrivacy },
         offersPerGameSettings = offersPerGameSettings,
         secondaryStream = stream?.takeIf { !it.leads }
     )

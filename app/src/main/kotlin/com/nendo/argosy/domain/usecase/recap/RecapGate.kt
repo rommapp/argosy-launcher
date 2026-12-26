@@ -4,8 +4,8 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
-import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.social.PrivateGameFinder
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import com.nendo.argosy.domain.model.PreLaunchRecap
 import kotlinx.coroutines.flow.first
@@ -23,7 +23,7 @@ import javax.inject.Inject
 class RecapGate @Inject constructor(
     private val preferencesRepository: UserPreferencesRepository,
     private val appPreferencesRepository: AppPreferencesRepository,
-    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val privateGameFinder: PrivateGameFinder,
     private val playSessionDao: PlaySessionDao,
     private val gameDao: GameDao,
     private val playSessionPullScheduler: PlaySessionPullScheduler
@@ -62,11 +62,13 @@ class RecapGate @Inject constructor(
         ) ?: return null
         playSessionPullScheduler.pullForRecap()
         val window = RecapEligibility.monthWindow(candidate, zone)
+        val hidden = privateGameFinder.privatePlay()
         val hadSessions = playSessionDao.hasSessionsForOwnerInRange(
             prefs.sync.rommUserId,
             window.start,
             window.end,
-            syncPreferencesRepository.privateIgdbIds()
+            hidden.igdbIds,
+            hidden.gameIds
         )
         return candidate.takeIf { hadSessions }
     }

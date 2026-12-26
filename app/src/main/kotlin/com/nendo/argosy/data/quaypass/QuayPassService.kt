@@ -18,6 +18,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
+import com.nendo.argosy.data.social.PrivateGameMarks
 import com.nendo.argosy.data.quaypass.ble.OutboundProfile
 import com.nendo.argosy.data.quaypass.ble.QuayPassAdvertiser
 import com.nendo.argosy.data.quaypass.ble.QuayPassExchangeOrchestrator
@@ -44,6 +45,9 @@ import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
+
+internal fun checkInGame(lastGame: GameEntity?, privateGames: PrivateGameMarks): GameEntity? =
+    lastGame?.takeIf { (it.igdbId ?: 0L) > 0L && !privateGames.isPrivate(it) }
 
 @Singleton
 class QuayPassService @Inject constructor(
@@ -321,11 +325,7 @@ class QuayPassService @Inject constructor(
         val prefs = syncPreferencesRepository.preferences.first()
         val username = prefs.socialUsername ?: return null
         val avatarRaster = buildAvatarRaster(prefs.socialAvatarDoodle, prefs.socialAvatarUseDoodle)
-        val hiddenGameIds = syncPreferencesRepository.hiddenGameIds().first()
-        val lastGame = cachedLastGame?.takeIf { game ->
-            val igdbId = game.igdbId?.takeIf { it > 0 }?.toInt()
-            igdbId != null && igdbId !in hiddenGameIds
-        }
+        val lastGame = checkInGame(cachedLastGame, syncPreferencesRepository.privateGameMarks().first())
         val profile = OutboundProfile(
             username = username,
             displayName = prefs.socialDisplayName,

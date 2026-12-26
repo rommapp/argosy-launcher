@@ -29,7 +29,7 @@ class SettingsBackupKeysTest {
         "discord_rich_presence_enabled", "jellyfin_share_media_presence",
         "social_online_status_enabled", "social_show_now_playing", "social_notify_friend_online",
         "social_notify_friend_playing", "social_suppress_notifications_in_game",
-        "social_hidden_game_ids", "social_avatar_color", "social_avatar_doodle",
+        "social_hidden_game_ids", "social_hidden_from_friends", "social_avatar_color", "social_avatar_doodle",
         "social_avatar_use_doodle", "quaypass_enabled", "quaypass_greeting",
         "quaypass_ticket_balance", "quaypass_pending_friend_requests",
         "quaypass_avatar_sync_pending", "quaypass_message_sync_pending",

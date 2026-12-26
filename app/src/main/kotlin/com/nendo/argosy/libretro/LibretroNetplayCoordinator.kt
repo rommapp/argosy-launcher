@@ -685,8 +685,8 @@ class LibretroNetplayCoordinator(
 
     private suspend fun roomVisibility(): NetplayVisibility = netplayVisibility(
         prefs = syncPreferencesRepository.preferences.first(),
-        igdbId = gameDao.getById(getGameId())?.igdbId?.toInt(),
-        privateIds = syncPreferencesRepository.hiddenGameIds().first(),
+        game = gameDao.getById(getGameId()),
+        privateGames = syncPreferencesRepository.privateGameMarks().first(),
         canHideRooms = argosSocialService.netplayStatus.value?.canHideRooms == true
     )
 

@@ -1,29 +1,58 @@
 package com.nendo.argosy.libretro.ui
 
+import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.SyncPreferences
+import com.nendo.argosy.data.social.PrivateGameMarks
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NetplayVisibilityTest {
 
+    private val game = GameEntity(
+        id = 1L,
+        platformId = 1L,
+        platformSlug = "snes",
+        title = "Game",
+        sortTitle = "game",
+        localPath = null,
+        rommId = null,
+        igdbId = GAME.toLong(),
+        source = GameSource.ROMM_SYNCED
+    )
+
     private fun visibility(
         prefs: SyncPreferences = SyncPreferences(socialShowNowPlaying = true, socialOnlineStatusEnabled = true),
-        igdbId: Int? = GAME,
-        privateIds: Set<Int> = setOf(OTHER_GAME),
+        game: GameEntity? = this.game,
+        privateGames: PrivateGameMarks = PrivateGameMarks(igdbIds = setOf(OTHER_GAME)),
         canHideRooms: Boolean = true
-    ) = netplayVisibility(prefs, igdbId, privateIds, canHideRooms)
+    ) = netplayVisibility(prefs, game, privateGames, canHideRooms)
 
     @Test
     fun `a game friends can see is shown, whatever the server can hide`() {
         assertEquals(NetplayVisibility.SHOWN, visibility(canHideRooms = true))
         assertEquals(NetplayVisibility.SHOWN, visibility(canHideRooms = false))
-        assertEquals(NetplayVisibility.SHOWN, visibility(igdbId = null))
+        assertEquals(NetplayVisibility.SHOWN, visibility(game = game.copy(igdbId = null)))
+        assertEquals(NetplayVisibility.SHOWN, visibility(game = null))
     }
 
     @Test
     fun `a private game is hidden, or revealed when the server can't hide it`() {
-        assertEquals(NetplayVisibility.HIDDEN, visibility(privateIds = setOf(GAME)))
-        assertEquals(NetplayVisibility.REVEALED, visibility(privateIds = setOf(GAME), canHideRooms = false))
+        val marked = PrivateGameMarks(igdbIds = setOf(GAME))
+        assertEquals(NetplayVisibility.HIDDEN, visibility(privateGames = marked))
+        assertEquals(NetplayVisibility.REVEALED, visibility(privateGames = marked, canHideRooms = false))
+    }
+
+    @Test
+    fun `a private game without an IGDB id is hidden too`() {
+        val unmatched = game.copy(igdbId = null, raId = 228L)
+        val marked = PrivateGameMarks(raGameIds = setOf(228L), coversAllIds = true)
+
+        assertEquals(NetplayVisibility.HIDDEN, visibility(game = unmatched, privateGames = marked))
+        assertEquals(
+            NetplayVisibility.REVEALED,
+            visibility(game = unmatched, privateGames = marked, canHideRooms = false)
+        )
     }
 
     @Test

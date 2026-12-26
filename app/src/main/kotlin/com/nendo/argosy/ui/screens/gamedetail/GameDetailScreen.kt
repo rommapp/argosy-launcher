@@ -371,14 +371,13 @@ private fun GameDetailHints(
     } else {
         stringResource(R.string.gamedetail_footer_shortcut_favorite)
     }
-    val offersPrivacy = uiState.hasSocialAccount && game.igdbId != null
     val favoriteOnScreen = uiState.detailFocus.section == DetailSection.OVERVIEW
     FooterHints(
         hints = buildList {
             if (!favoriteOnScreen) add(InputButton.X to favoriteHint)
             if (uiState.offersStartOptions) {
                 add(InputButton.Y to startOptionsHint)
-            } else if (offersPrivacy) {
+            } else if (uiState.offersPrivacy) {
                 add(InputButton.Y to privacyHint)
             }
         },
@@ -387,7 +386,7 @@ private fun GameDetailHints(
                 InputButton.Y -> {
                     if (uiState.offersStartOptions) {
                         onStartOptions()
-                    } else if (offersPrivacy) {
+                    } else if (uiState.offersPrivacy) {
                         onTogglePrivacy()
                     }
                 }

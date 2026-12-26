@@ -213,6 +213,8 @@
     <string name="notif_review_deleted">Reseña eliminada</string>
     <string name="notif_review_error_offline">Sin conexión con Argosy Social</string>
     <string name="notif_social_error_offline">Sin conexión con Argosy Social</string>
+    <string name="notif_private_game_error_hide">No se pudo hacer privado este juego. Inténtalo de nuevo.</string>
+    <string name="notif_private_game_error_show">No se pudo hacer público este juego. Inténtalo de nuevo.</string>
     <string name="notif_review_error_too_long">La reseña es demasiado larga</string>
     <string name="notif_review_error_invalid">El servidor no pudo leer la reseña</string>
     <string name="notif_review_error_server">El servidor no pudo guardar la reseña</string>

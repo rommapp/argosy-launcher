@@ -28,6 +28,7 @@ import com.nendo.argosy.data.remote.romm.RomMCoverArtType
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.social.SocialGameKey
 import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CONFIRM_BUTTON
@@ -554,12 +555,12 @@ class GameDetailViewModel @Inject constructor(
 
         viewModelScope.launch {
             combine(
-                socialRepository.hiddenGameIds,
-                _uiState.map { it.game?.igdbId }.distinctUntilChanged()
-            ) { hiddenIds, igdbId ->
-                igdbId != null && igdbId.toInt() in hiddenIds
-            }.distinctUntilChanged().collect { isPrivate ->
-                _uiState.update { it.copy(isPrivate = isPrivate) }
+                socialRepository.privateGames.marks,
+                _uiState.map { it.game?.socialKey }.distinctUntilChanged()
+            ) { marks, key ->
+                (key != null && marks.isPrivate(key)) to (key != null && marks.canMark(key))
+            }.distinctUntilChanged().collect { (isPrivate, canMark) ->
+                _uiState.update { it.copy(isPrivate = isPrivate, canMarkPrivate = canMark) }
             }
         }
 
@@ -839,8 +840,7 @@ class GameDetailViewModel @Inject constructor(
             val art = gameRepository.getArt(gameId)
             val screenshotRows = gameRepository.getScreenshotsWithGallery(gameId)
 
-            val isPrivate = game.igdbId != null &&
-                game.igdbId.toInt() in socialRepository.hiddenGameIds.value
+            val privateGames = socialRepository.privateGames.marks.value
             val hasSocial = socialRepository.connectionState.value is
                 com.nendo.argosy.data.social.SocialConnectionState.Connected
 
@@ -879,7 +879,8 @@ class GameDetailViewModel @Inject constructor(
                     hasSiblingGroup = hasSiblingGroup,
                     siblingGameIds = siblingIds,
                     currentGameIndex = currentIndex,
-                    isPrivate = isPrivate,
+                    isPrivate = privateGames.isPrivate(game),
+                    canMarkPrivate = privateGames.canMark(SocialGameKey.of(game)),
                     hasSocialAccount = hasSocial,
                     syncScreenshotsEnabled = prefs.sync.syncScreenshotsEnabled
                 )
@@ -2415,10 +2416,7 @@ class GameDetailViewModel @Inject constructor(
 
     fun togglePrivacy() {
         val game = _uiState.value.game ?: return
-        val igdbId = game.igdbId?.toInt()
-        val steamAppId = game.steamAppId?.toInt()
-        if (igdbId == null && steamAppId == null) return
-        socialRepository.toggleGameVisibility(igdbId, steamAppId, _uiState.value.isPrivate)
+        socialRepository.privateGames.toggle(game.socialKey, game.title)
     }
 
     private fun refreshDataFromMenu() {
@@ -3175,7 +3173,7 @@ class GameDetailViewModel @Inject constructor(
             }
             if (hasOpenModal()) return InputResult.HANDLED
             if (state.downloadStatus == GameDownloadStatus.DOWNLOADED && state.game?.isBuiltInEmulator == true) { showPlayOptions(); return InputResult.HANDLED }
-            if (state.hasSocialAccount && state.game?.igdbId != null) { togglePrivacy(); return InputResult.HANDLED }
+            if (state.offersPrivacy) { togglePrivacy(); return InputResult.HANDLED }
             return InputResult.UNHANDLED
         }
 

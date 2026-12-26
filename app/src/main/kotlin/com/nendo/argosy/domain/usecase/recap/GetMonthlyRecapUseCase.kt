@@ -10,6 +10,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.MIN_DISPLAY_MS
 import com.nendo.argosy.data.repository.RaMetadataSource
 import com.nendo.argosy.data.repository.SteamAchievementsRepository
+import com.nendo.argosy.data.social.PrivateGameFinder
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import com.nendo.argosy.domain.model.DigestMusic
 import com.nendo.argosy.domain.model.MonthlyDigest
@@ -39,7 +40,8 @@ class GetMonthlyRecapUseCase @Inject constructor(
     private val achievementDao: AchievementDao,
     private val playSessionPullScheduler: PlaySessionPullScheduler,
     private val musicDigest: GetMonthlyMusicDigestUseCase,
-    private val steamAchievements: SteamAchievementsRepository
+    private val steamAchievements: SteamAchievementsRepository,
+    private val privateGameFinder: PrivateGameFinder
 ) {
     suspend operator fun invoke(month: YearMonth, zone: ZoneId = ZoneId.systemDefault()): MonthlyDigest {
         val window = RecapEligibility.monthWindow(month, zone)
@@ -49,25 +51,25 @@ class GetMonthlyRecapUseCase @Inject constructor(
         }
         val owner = syncPreferencesRepository.preferences.first().rommUserId
         val previousStart = RecapEligibility.monthWindow(month.minusMonths(1), zone).start
-        val hidden = syncPreferencesRepository.privateIgdbIds()
-        val sessions = playSessionDao.getSessionsForOwnerInRange(owner, previousStart, window.end, hidden)
+        val hidden = privateGameFinder.privatePlay()
+        val sessions = playSessionDao
+            .getSessionsForOwnerInRange(owner, previousStart, window.end, hidden.igdbIds, hidden.gameIds)
         val firstPlayed = playSessionDao.getFirstPlayedPerGame(owner).associate { it.gameId to it.firstPlayed }
-        val hiddenRaIds = privateRaIds(hidden)
         val webUnlocks = metadataSource.webUnlocksBetween(window.start, window.end)
-            ?.filterNot { it.gameId in hiddenRaIds }
+            ?.filterNot { it.gameId in hidden.raGameIds }
         val progression = if (webUnlocks == null) metadataSource.romMProgression(window.end) else emptyList()
         val recap = MonthlyRecapCalculator.compute(
             month = month,
             zone = zone,
             sessions = sessions,
             firstPlayed = firstPlayed,
-            progression = progression.filterNot { it.romRaId in hiddenRaIds },
+            progression = progression.filterNot { it.romRaId in hidden.raGameIds },
             topGamesLimit = Int.MAX_VALUE,
-            awards = metadataSource.awardProgression(window.end).filterNot { it.raGameId in hiddenRaIds }
+            awards = metadataSource.awardProgression(window.end).filterNot { it.raGameId in hidden.raGameIds }
         )
         val retroUnlocks = webUnlocks?.let { MonthlyDigestAssembler.webUnlocks(it, window) }
             ?: resolveRomMUnlocks(recap.unlocks, owner)
-        val steamUnlocks = steamAchievements.unlocksBetween(window.start, window.end, hiddenIgdbIds = hidden)
+        val steamUnlocks = steamAchievements.unlocksBetween(window.start, window.end, hidden = hidden)
         val unlocks = (retroUnlocks + steamUnlocks).sortedBy { it.unlockedAt }
         val awardTitles = MonthlyDigestAssembler.webGameTitles(webUnlocks.orEmpty()) +
             recap.awards.map { it.raGameId }.distinct()
@@ -76,7 +78,8 @@ class GetMonthlyRecapUseCase @Inject constructor(
             .mapValues { (_, art) -> art.coverPath }
         val days = MonthlyDigestAssembler.monthDays(
             month,
-            playSessionDao.getActiveMsPerDay(owner, window.start, window.end, MIN_DISPLAY_MS, hidden)
+            playSessionDao
+                .getActiveMsPerDay(owner, window.start, window.end, MIN_DISPLAY_MS, hidden.igdbIds, hidden.gameIds)
         )
         return MonthlyDigestAssembler.assemble(recap, days, unlocks, covers, awardTitles)
             .copy(music = listening(month))
@@ -90,10 +93,6 @@ class GetMonthlyRecapUseCase @Inject constructor(
         Logger.warn(TAG, "Listening for $month left out of the recap", e)
         null
     }
-
-    private suspend fun privateRaIds(privateIgdbIds: List<Long>): Set<Long> =
-        privateIgdbIds.flatMap { igdbId -> gameDao.getAllByIgdbId(igdbId) }
-            .mapNotNullTo(mutableSetOf()) { it.effectiveRaId }
 
     private suspend fun resolveRomMUnlocks(unlocks: List<RecapMonthUnlock>, owner: Long?): List<SessionUnlock> =
         unlocks.groupBy { it.raGameId }

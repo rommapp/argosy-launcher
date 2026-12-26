@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.entity.GameScreenshotEntity
 import com.nendo.argosy.data.local.entity.inDisplayOrder
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.ResolvedGameArt
+import com.nendo.argosy.data.social.SocialGameKey
 import com.nendo.argosy.data.steam.resolveSteamGenres
 import com.nendo.argosy.ui.common.canRemoveFromLibrary
 import com.nendo.argosy.ui.common.displayTitleId
@@ -92,7 +93,7 @@ fun GameEntity.toGameDetailUi(
         isHidden = isHidden,
         titleId = displayTitleId,
         igdbId = igdbId,
-        steamAppId = steamAppId,
+        socialKey = SocialGameKey.of(this),
         rommFileName = rommFileName
     )
 }

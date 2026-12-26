@@ -83,7 +83,7 @@ class PresenceManager @Inject constructor(
                 mediaPlaybackTracker.activePlayback,
                 externalNetplayDetector.current,
                 socialRepository.hostsVisibleRoom,
-                socialRepository.hiddenGameIds
+                socialRepository.privateGames.marks
             ) { playSession, mediaPlayback, externalNetplay, hostsVisibleRoom, privateGames ->
                 PresenceActivity(playSession, mediaPlayback, externalNetplay, hostsVisibleRoom, privateGames)
             }
@@ -187,13 +187,12 @@ class PresenceManager @Inject constructor(
         if (playSession != null) {
             return if (context.showNowPlaying) {
                 val game = gameDao.getById(playSession.gameId)
-                val igdbId = game?.igdbId?.toInt()
-                if (!context.hostsVisibleRoom && igdbId in context.privateGames) {
+                if (!context.hostsVisibleRoom && game != null && context.privateGames.isPrivate(game)) {
                     return PresenceInfo(PresenceStatus.ONLINE, null, null)
                 }
                 PresenceInfo(
                     PresenceStatus.IN_GAME,
-                    igdbId,
+                    game?.igdbId?.toInt(),
                     game?.title,
                     externalNetplay = context.externalNetplay,
                     gameIds = game?.let(GameIds::of) ?: GameIds.NONE
@@ -273,7 +272,7 @@ class PresenceManager @Inject constructor(
         val mediaPlayback: ActiveMediaPlayback?,
         val externalNetplay: ExternalNetplay?,
         val hostsVisibleRoom: Boolean,
-        val privateGames: Set<Int>
+        val privateGames: PrivateGameMarks
     )
 
     private data class PresenceContext(
@@ -281,7 +280,7 @@ class PresenceManager @Inject constructor(
         val mediaPlayback: ActiveMediaPlayback?,
         val externalNetplay: ExternalNetplay?,
         val hostsVisibleRoom: Boolean,
-        val privateGames: Set<Int>,
+        val privateGames: PrivateGameMarks,
         val onlineStatusEnabled: Boolean,
         val showNowPlaying: Boolean,
         val shareMediaPresence: Boolean,

@@ -234,6 +234,8 @@
     <string name="notif_review_deleted">समीक्षा हटाई गई</string>
     <string name="notif_review_error_offline">Argosy Social से कनेक्ट नहीं है</string>
     <string name="notif_social_error_offline">Argosy Social से कनेक्ट नहीं है</string>
+    <string name="notif_private_game_error_hide">यह गेम निजी नहीं किया जा सका। फिर कोशिश करें।</string>
+    <string name="notif_private_game_error_show">यह गेम सार्वजनिक नहीं किया जा सका। फिर कोशिश करें।</string>
     <string name="notif_review_error_too_long">समीक्षा बहुत लंबी है</string>
     <string name="notif_review_error_invalid">सर्वर समीक्षा को पढ़ नहीं सका</string>
     <string name="notif_review_error_server">सर्वर समीक्षा को सहेज नहीं सका</string>

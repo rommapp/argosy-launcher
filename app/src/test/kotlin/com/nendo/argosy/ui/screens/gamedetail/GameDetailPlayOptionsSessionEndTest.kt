@@ -121,7 +121,8 @@ class GameDetailPlayOptionsSessionEndTest {
             com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsState()
         )
         every { achievementDelegate.achievements } returns MutableStateFlow(emptyList())
-        every { socialRepository.hiddenGameIds } returns MutableStateFlow(emptySet())
+        every { socialRepository.privateGames.marks } returns
+            MutableStateFlow(com.nendo.argosy.data.social.PrivateGameMarks())
         every { socialRepository.connectionState } returns MutableStateFlow(
             mockk<com.nendo.argosy.data.social.SocialConnectionState>()
         )

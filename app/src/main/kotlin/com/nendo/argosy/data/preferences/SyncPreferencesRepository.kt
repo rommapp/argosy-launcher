@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.nendo.argosy.data.preferences.AccountScopedPreferenceKeys.socialTestServerName
+import com.nendo.argosy.data.social.PrivateGameMarks
 import com.nendo.argosy.data.sync.SaveVersion
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -158,6 +159,7 @@ class SyncPreferencesRepository @Inject constructor(
         val ROMM_PLAY_SESSION_LAST_UPLOAD = stringPreferencesKey("romm_play_session_last_upload")
         val ROMM_PLAY_SESSION_LAST_PULL = stringPreferencesKey("romm_play_session_last_pull")
         val SOCIAL_HIDDEN_GAME_IDS = perServer(stringPreferencesKey("social_hidden_game_ids"))
+        val SOCIAL_HIDDEN_FROM_FRIENDS = perServer(stringPreferencesKey("social_hidden_from_friends"))
         val SAVE_SYNC_LOCAL_REKEY_DONE = booleanPreferencesKey("save_sync_local_rekey_done")
         val SAVE_PATH_CACHE_PURGED = booleanPreferencesKey("save_path_cache_purged")
         val RA_SIGN_IN_NOTICE_SHOWN = booleanPreferencesKey("ra_sign_in_notice_shown")
@@ -997,25 +999,19 @@ class SyncPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.ROMM_PLAY_SESSION_LAST_PULL] = time.toString() }
     }
 
-    fun hiddenGameIds(): Flow<Set<Int>> = dataStore.data.map { prefs ->
-        prefs[Keys.SOCIAL_HIDDEN_GAME_IDS]
-            ?.split(",")
-            ?.filter { it.isNotBlank() }
-            ?.mapNotNull { it.toIntOrNull() }
-            ?.toSet()
-            ?: emptySet()
+    fun privateGameMarks(): Flow<PrivateGameMarks> = dataStore.data
+        .map { it[Keys.SOCIAL_HIDDEN_GAME_IDS] to it[Keys.SOCIAL_HIDDEN_FROM_FRIENDS] }
+        .distinctUntilChanged()
+        .map { (igdbIds, otherIds) -> PrivateGameMarks.fromStored(igdbIds, otherIds) }
+
+    suspend fun setPrivateGameMarks(marks: PrivateGameMarks) {
+        dataStore.edit { prefs ->
+            prefs.putOrRemove(Keys.SOCIAL_HIDDEN_GAME_IDS, marks.storedIgdbIds())
+            prefs.putOrRemove(Keys.SOCIAL_HIDDEN_FROM_FRIENDS, marks.storedOtherIds())
+        }
     }
 
-    /**
-     * The IGDB ids of games marked Private, in the shape play-time queries take to leave them
-     * out of every total.
-     */
-    suspend fun privateIgdbIds(): List<Long> = hiddenGameIds().first().map(Int::toLong)
-
-    suspend fun setHiddenGameIds(ids: Set<Int>) {
-        dataStore.edit { prefs ->
-            if (ids.isEmpty()) prefs.remove(Keys.SOCIAL_HIDDEN_GAME_IDS)
-            else prefs[Keys.SOCIAL_HIDDEN_GAME_IDS] = ids.joinToString(",")
-        }
+    private fun MutablePreferences.putOrRemove(key: Preferences.Key<String>, value: String?) {
+        if (value == null) remove(key) else this[key] = value
     }
 }

@@ -204,7 +204,7 @@ class ArgosSocialService @Inject constructor(
         data class CommunityFollowsData(val follows: List<CommunityFollow>) : IncomingMessage()
         data class CommunityFollowUpdated(val follow: CommunityFollow) : IncomingMessage()
         data class UserSettingsData(val settings: UserSettings) : IncomingMessage()
-        data class HiddenGames(val igdbGameIds: Set<Int>) : IncomingMessage()
+        data class PrivateGameRefused(val change: PrivateGameChange) : IncomingMessage()
         data class UserProfileReceived(val profile: UserProfileData) : IncomingMessage()
         data class SteamGameResolved(
             val steamAppId: Long,
@@ -353,6 +353,23 @@ class ArgosSocialService @Inject constructor(
         private set
 
     /**
+     * One answer of the server about the Private games. Two answers are never equal, even when they
+     * list the same games.
+     */
+    class HiddenGames(val marks: PrivateGameMarks)
+
+    private val _hiddenGames = MutableStateFlow<HiddenGames?>(null)
+
+    /**
+     * The server's latest answer about the Private games, null until it has given one on this
+     * connection.
+     */
+    val hiddenGames: StateFlow<HiddenGames?> = _hiddenGames.asStateFlow()
+
+    @Volatile var signInCount = 0
+        private set
+
+    /**
      * Whether a game on this device hosts a netplay session that friends may see.
      */
     val hostsVisibleRoom = MutableStateFlow(false)
@@ -393,6 +410,12 @@ class ArgosSocialService @Inject constructor(
                 closeUnclosedSession(payload)
                 _netplayStatus.value = NetplayRoomJson.status(payload)
             }
+            val refusedChange = payload?.takeIf { type == MessageTypes.ERROR }?.let(PrivateGameChange::fromRefusal)
+            if (refusedChange != null) {
+                Log.w(TAG, "The server refused to change a Private game: ${payload?.optString("code")}")
+                scope.launch { _incomingMessages.emit(IncomingMessage.PrivateGameRefused(refusedChange)) }
+                return
+            }
             if (type in SESSION_MESSAGE_TYPES) {
                 _sessionMessages.tryEmit(SessionMessage(type, payload, text))
                 if (payload != null && ROOM_ONLY_FIELDS.any(payload::has)) return
@@ -405,6 +428,8 @@ class ArgosSocialService @Inject constructor(
                     consecutiveAuthRefusals = 0
                     _netplayStatus.value = null
                     netplayStatusText = null
+                    _hiddenGames.value = null
+                    signInCount++
                     _connectionState.value = ConnectionState.Connected
                     startHeartbeat()
                     sendDeviceRegistration()
@@ -847,14 +872,8 @@ class ArgosSocialService @Inject constructor(
                 }
 
                 MessageTypes.HIDDEN_GAMES -> {
-                    val idsArray = payload?.optJSONArray("igdb_game_ids")
-                    val ids = if (idsArray != null) {
-                        (0 until idsArray.length()).map { i ->
-                            idsArray.getInt(i)
-                        }.toSet()
-                    } else emptySet()
-                    Log.d(TAG, "HIDDEN_GAMES: ${ids.size} hidden games: $ids")
-                    IncomingMessage.HiddenGames(ids)
+                    _hiddenGames.value = HiddenGames(PrivateGameMarks.fromWire(payload))
+                    null
                 }
 
                 MessageTypes.USER_PROFILE -> {
@@ -1253,18 +1272,10 @@ class ArgosSocialService @Inject constructor(
         })
     }
 
-    fun sendHideGame(igdbGameId: Int?, steamAppId: Int? = null): Boolean {
-        return send(MessageTypes.HIDE_GAME, buildMap {
-            if (igdbGameId != null && igdbGameId != 0) put("igdb_game_id", igdbGameId)
-            if (steamAppId != null) put("steam_app_id", steamAppId)
-        })
-    }
-
-    fun sendUnhideGame(igdbGameId: Int?, steamAppId: Int? = null): Boolean {
-        return send(MessageTypes.UNHIDE_GAME, buildMap {
-            if (igdbGameId != null && igdbGameId != 0) put("igdb_game_id", igdbGameId)
-            if (steamAppId != null) put("steam_app_id", steamAppId)
-        })
+    fun sendPrivateGameChange(change: PrivateGameChange, gameTitle: String?): Boolean {
+        val type = if (change.isHide) MessageTypes.HIDE_GAME else MessageTypes.UNHIDE_GAME
+        val title = gameTitle?.let { mapOf("game_title" to it) }.orEmpty()
+        return send(type, change.game.toWire() + title)
     }
 
     fun sendGetHiddenGames(): Boolean {
@@ -1693,6 +1704,7 @@ class ArgosSocialService @Inject constructor(
         webSocket?.close(1000, "User disconnect")
         webSocket = null
         sessionToken = null
+        _hiddenGames.value = null
         _connectionState.value = ConnectionState.Disconnected
     }
 

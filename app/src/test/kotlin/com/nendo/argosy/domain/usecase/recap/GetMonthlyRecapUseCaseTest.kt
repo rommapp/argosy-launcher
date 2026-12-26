@@ -13,6 +13,8 @@ import com.nendo.argosy.data.remote.romm.RomMRAGameProgression
 import com.nendo.argosy.data.repository.RaGameAward
 import com.nendo.argosy.data.repository.RaMetadataSource
 import com.nendo.argosy.data.repository.SteamAchievementsRepository
+import com.nendo.argosy.data.social.PrivateGameFinder
+import com.nendo.argosy.data.social.PrivatePlay
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import com.nendo.argosy.domain.model.SessionUnlock
 import io.mockk.coEvery
@@ -36,6 +38,8 @@ class GetMonthlyRecapUseCaseTest {
     private val playSessionDao: PlaySessionDao = mockk()
     private val metadataSource: RaMetadataSource = mockk()
     private val preferencesRepository: SyncPreferencesRepository = mockk()
+    private val privateGameFinder: PrivateGameFinder = mockk()
+    private val privatePlay = PrivatePlay(igdbIds = listOf(900L), gameIds = listOf(1L), raGameIds = setOf(55L))
     private val gameDao: GameDao = mockk()
     private val gameArtDao: GameArtDao = mockk()
     private val achievementDao: AchievementDao = mockk()
@@ -57,7 +61,8 @@ class GetMonthlyRecapUseCaseTest {
         achievementDao,
         playSessionPullScheduler,
         musicDigest,
-        steamAchievements
+        steamAchievements,
+        privateGameFinder
     )
 
     private fun steamUnlock(id: String, at: String) = SessionUnlock(
@@ -72,30 +77,43 @@ class GetMonthlyRecapUseCaseTest {
         coEvery { metadataSource.webUnlocksBetween(any(), any()) } returns listOf(
             RAWebEarnedAchievement(date = "2025-12-04 10:00:00", badgeName = "00043", gameId = 56L, gameTitle = "Shown Game")
         )
-        val hidden = preferencesRepository.privateIgdbIds()
         coEvery {
             steamAchievements.unlocksBetween(
                 Instant.parse("2025-12-01T00:00:00Z"),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 gameId = null,
-                hiddenIgdbIds = hidden
+                hidden = privatePlay
             )
         } returns listOf(steamUnlock("early", "2025-12-02T10:00:00Z"), steamUnlock("late", "2025-12-09T10:00:00Z"))
 
         val digest = useCase(YearMonth.of(2025, 12), ZoneOffset.UTC)
 
         assertEquals(listOf("early", "00043", "late"), digest.unlocks.map { it.badgeId })
-        assertTrue(hidden.isNotEmpty())
+    }
+
+    @Test
+    fun `sessions and days leave out private games with and without an IGDB id`() = runTest {
+        stubEmptyMonth()
+        stubPrivateAndPublicGames()
+
+        useCase(YearMonth.of(2025, 12), ZoneOffset.UTC)
+
+        coVerify(exactly = 1) {
+            playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), privatePlay.igdbIds, privatePlay.gameIds)
+        }
+        coVerify(exactly = 1) {
+            playSessionDao.getActiveMsPerDay(7L, any(), any(), any(), privatePlay.igdbIds, privatePlay.gameIds)
+        }
     }
 
     private fun stubEmptyMonth() {
         val preferences = mockk<SyncPreferences>(relaxed = true)
         every { preferences.rommUserId } returns 7L
         every { preferencesRepository.preferences } returns flowOf(preferences)
-        coEvery { preferencesRepository.privateIgdbIds() } returns emptyList()
-        coEvery { playSessionDao.getSessionsForOwnerInRange(any(), any(), any(), any()) } returns emptyList()
+        coEvery { privateGameFinder.privatePlay() } returns PrivatePlay()
+        coEvery { playSessionDao.getSessionsForOwnerInRange(any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { playSessionDao.getFirstPlayedPerGame(any()) } returns emptyList()
-        coEvery { playSessionDao.getActiveMsPerDay(any(), any(), any(), any(), any()) } returns emptyList()
+        coEvery { playSessionDao.getActiveMsPerDay(any(), any(), any(), any(), any(), any()) } returns emptyList()
         coEvery { metadataSource.webUnlocksBetween(any(), any()) } returns null
         coEvery { metadataSource.awardProgression(any()) } returns emptyList()
         coEvery { metadataSource.romMProgression(any()) } returns emptyList()
@@ -110,11 +128,11 @@ class GetMonthlyRecapUseCaseTest {
 
         coVerifyOrder {
             playSessionPullScheduler.pullForRecap()
-            playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any())
+            playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any(), any())
         }
         coVerifyOrder {
             metadataSource.warmRomMProgression(Instant.parse("2026-01-01T00:00:00Z"))
-            playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any())
+            playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any(), any())
             metadataSource.romMProgression(any())
         }
     }
@@ -129,7 +147,7 @@ class GetMonthlyRecapUseCaseTest {
             stored = true
             true
         }
-        coEvery { playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any()) } answers {
+        coEvery { playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any(), any()) } answers {
             if (stored) listOf(session(gameId = 1L, start = Instant.parse("2025-12-10T10:00:00Z"), activeMinutes = 90))
             else emptyList()
         }
@@ -148,7 +166,7 @@ class GetMonthlyRecapUseCaseTest {
         val digest = useCase(YearMonth.of(2025, 12), ZoneOffset.UTC)
 
         assertTrue(digest.isEmpty)
-        coVerify(exactly = 1) { playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any()) }
+        coVerify(exactly = 1) { playSessionDao.getSessionsForOwnerInRange(7L, any(), any(), any(), any()) }
     }
 
     @Test
@@ -188,8 +206,7 @@ class GetMonthlyRecapUseCaseTest {
             every { id } returns 2L
             every { title } returns "Shown Game"
         }
-        coEvery { preferencesRepository.privateIgdbIds() } returns listOf(900L)
-        coEvery { gameDao.getAllByIgdbId(900L) } returns listOf(secret)
+        coEvery { privateGameFinder.privatePlay() } returns privatePlay
         coEvery { gameDao.getByRaId(55L) } returns secret
         coEvery { gameDao.getByRaId(56L) } returns shown
         coEvery { achievementDao.getByGameId(any(), 7L) } returns emptyList()

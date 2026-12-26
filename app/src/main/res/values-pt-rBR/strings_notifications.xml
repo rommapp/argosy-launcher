@@ -436,6 +436,8 @@
     <!-- Error when a like, comment, post, follow, friend or notification action was attempted
           without a social connection, so it was not sent. -->
     <string name="notif_social_error_offline">Não conectado ao Argosy Social</string>
+    <string name="notif_private_game_error_hide">Não foi possível tornar este jogo privado. Tente novamente.</string>
+    <string name="notif_private_game_error_show">Não foi possível tornar este jogo público. Tente novamente.</string>
     <!-- Error when the server refused the review text for exceeding its length limit. -->
     <string name="notif_review_error_too_long">A avaliação é longa demais</string>
     <!-- Error when the server could not read the review it was sent. -->

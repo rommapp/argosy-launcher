@@ -7,9 +7,10 @@ import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferences
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.social.PrivateGameFinder
+import com.nendo.argosy.data.social.PrivatePlay
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -36,7 +37,7 @@ class RecapGateTest {
     private val playSessionDao: PlaySessionDao = mockk()
     private val preferencesRepository: UserPreferencesRepository = mockk()
     private val appPreferencesRepository: AppPreferencesRepository = mockk()
-    private val syncPreferencesRepository: SyncPreferencesRepository = mockk()
+    private val privateGameFinder: PrivateGameFinder = mockk()
     private val playSessionPullScheduler: PlaySessionPullScheduler = mockk {
         coEvery { pullForRecap() } returns true
     }
@@ -58,7 +59,7 @@ class RecapGateTest {
         return RecapGate(
             preferencesRepository,
             appPreferencesRepository,
-            syncPreferencesRepository,
+            privateGameFinder,
             playSessionDao,
             gameDao,
             playSessionPullScheduler
@@ -110,7 +111,7 @@ class RecapGateTest {
     private fun monthlyGate(
         enabled: Boolean = true,
         lastShown: YearMonth? = YearMonth.of(2026, 1),
-        privateIds: List<Long> = emptyList()
+        hidden: PrivatePlay = PrivatePlay()
     ): RecapGate {
         every { preferencesRepository.userPreferences } returns flowOf(
             UserPreferences(
@@ -119,11 +120,11 @@ class RecapGateTest {
             )
         )
         coEvery { appPreferencesRepository.setLastMonthlyRecapShown(any()) } returns Unit
-        coEvery { syncPreferencesRepository.privateIgdbIds() } returns privateIds
+        coEvery { privateGameFinder.privatePlay() } returns hidden
         return RecapGate(
             preferencesRepository,
             appPreferencesRepository,
-            syncPreferencesRepository,
+            privateGameFinder,
             playSessionDao,
             gameDao,
             playSessionPullScheduler
@@ -137,19 +138,19 @@ class RecapGateTest {
             stored = true
             true
         }
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } answers { stored }
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any()) } answers { stored }
 
         assertEquals(YearMonth.of(2026, 9), monthlyGate().monthlyDigestDue(now, ZoneOffset.UTC))
         coVerifyOrder {
             playSessionPullScheduler.pullForRecap()
-            playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any())
+            playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any())
         }
     }
 
     @Test
     fun `a pull that fails still decides from the stored sessions`() = runTest {
         coEvery { playSessionPullScheduler.pullForRecap() } returns false
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } returns true
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any()) } returns true
 
         assertEquals(YearMonth.of(2026, 9), monthlyGate().monthlyDigestDue(now, ZoneOffset.UTC))
     }
@@ -165,43 +166,46 @@ class RecapGateTest {
 
     @Test
     fun `the first check after the update marks last month shown so the first digest is next month's`() = runTest {
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } returns true
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any()) } returns true
 
         assertNull(monthlyGate(lastShown = null).monthlyDigestDue(now, ZoneOffset.UTC))
         coVerify(exactly = 1) { appPreferencesRepository.setLastMonthlyRecapShown(YearMonth.of(2026, 9)) }
-        coVerify(exactly = 0) { playSessionDao.hasSessionsForOwnerInRange(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { playSessionDao.hasSessionsForOwnerInRange(any(), any(), any(), any(), any()) }
     }
 
     @Test
     fun `last month is due when it had sessions and was never shown`() = runTest {
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } returns true
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any()) } returns true
         assertEquals(YearMonth.of(2026, 9), monthlyGate().monthlyDigestDue(now, ZoneOffset.UTC))
     }
 
     @Test
     fun `a month already shown is not due again and the sessions are never queried`() = runTest {
         assertNull(monthlyGate(lastShown = YearMonth.of(2026, 9)).monthlyDigestDue(now, ZoneOffset.UTC))
-        coVerify(exactly = 0) { playSessionDao.hasSessionsForOwnerInRange(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { playSessionDao.hasSessionsForOwnerInRange(any(), any(), any(), any(), any()) }
     }
 
     @Test
     fun `a month with no sessions is skipped`() = runTest {
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } returns false
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any()) } returns false
         assertNull(monthlyGate().monthlyDigestDue(now, ZoneOffset.UTC))
     }
 
     @Test
     fun `games marked private are left out of the sessions that make a month due`() = runTest {
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), listOf(42L)) } returns false
+        val hidden = PrivatePlay(igdbIds = listOf(42L), gameIds = listOf(3L))
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), listOf(42L), listOf(3L)) } returns false
 
-        assertNull(monthlyGate(privateIds = listOf(42L)).monthlyDigestDue(now, ZoneOffset.UTC))
-        coVerify(exactly = 1) { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), listOf(42L)) }
+        assertNull(monthlyGate(hidden = hidden).monthlyDigestDue(now, ZoneOffset.UTC))
+        coVerify(exactly = 1) {
+            playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), listOf(42L), listOf(3L))
+        }
     }
 
     @Test
     fun `the setting off answers before the sessions are queried`() = runTest {
         assertNull(monthlyGate(enabled = false).monthlyDigestDue(now, ZoneOffset.UTC))
-        coVerify(exactly = 0) { playSessionDao.hasSessionsForOwnerInRange(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { playSessionDao.hasSessionsForOwnerInRange(any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -213,7 +217,7 @@ class RecapGateTest {
     @Test
     fun `the sessions query covers the whole month from its first local midnight to the next month's`() = runTest {
         val tokyo = ZoneId.of("Asia/Tokyo")
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } returns true
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any()) } returns true
 
         monthlyGate().monthlyDigestDue(Instant.parse("2026-10-01T00:30:00+09:00"), tokyo)
 
@@ -222,6 +226,7 @@ class RecapGateTest {
                 7L,
                 Instant.parse("2026-08-31T15:00:00Z"),
                 Instant.parse("2026-09-30T15:00:00Z"),
+                any(),
                 any()
             )
         }
@@ -229,7 +234,7 @@ class RecapGateTest {
 
     @Test
     fun `the device zone decides which month is last month at the boundary`() = runTest {
-        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any()) } returns true
+        coEvery { playSessionDao.hasSessionsForOwnerInRange(7L, any(), any(), any(), any()) } returns true
         val instant = Instant.parse("2026-10-31T23:30:00Z")
 
         assertEquals(YearMonth.of(2026, 9), monthlyGate().monthlyDigestDue(instant, ZoneOffset.UTC))

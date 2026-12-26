@@ -14,6 +14,7 @@ import com.nendo.argosy.data.repository.RaMetadataSource
 import com.nendo.argosy.data.repository.RaMetadataSource.Companion.toEarnedAchievements
 import com.nendo.argosy.data.repository.RaUnlockEvidence
 import com.nendo.argosy.data.repository.SteamAchievementsRepository
+import com.nendo.argosy.data.social.PrivatePlay
 import com.nendo.argosy.domain.model.SessionUnlock
 import com.nendo.argosy.domain.model.SnapshotUnlock
 import com.nendo.argosy.domain.model.WindowUnlock
@@ -46,7 +47,7 @@ class GetSessionUnlocksUseCaseTest {
     fun `a game without an ra id reads its Steam unlocks to the whole second`() = runTest {
         val unlock = mockk<SessionUnlock>()
         coEvery {
-            steamAchievements.unlocksBetween(start, end.plusSeconds(1), gameId = 1L, hiddenIgdbIds = emptyList())
+            steamAchievements.unlocksBetween(start, end.plusSeconds(1), gameId = 1L, hidden = PrivatePlay())
         } returns listOf(unlock)
 
         assertEquals(listOf(unlock), useCase.inWindow(1L, null, 7L, start.plusMillis(900), end))

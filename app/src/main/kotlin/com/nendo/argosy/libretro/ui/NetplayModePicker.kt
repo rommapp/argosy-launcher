@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.social.NetplaySessionMode
+import com.nendo.argosy.data.social.PrivateGameMarks
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -42,11 +44,11 @@ enum class NetplayVisibility { SHOWN, REVEALED, HIDDEN }
 
 internal fun netplayVisibility(
     prefs: SyncPreferences,
-    igdbId: Int?,
-    privateIds: Set<Int>,
+    game: GameEntity?,
+    privateGames: PrivateGameMarks,
     canHideRooms: Boolean
 ): NetplayVisibility {
-    val isPrivate = igdbId != null && igdbId in privateIds
+    val isPrivate = game != null && privateGames.isPrivate(game)
     return when {
         prefs.socialShowNowPlaying && prefs.socialOnlineStatusEnabled && !isPrivate -> NetplayVisibility.SHOWN
         canHideRooms -> NetplayVisibility.HIDDEN

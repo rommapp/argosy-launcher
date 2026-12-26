@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SteamAchievementEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.model.TrophyProgress
+import com.nendo.argosy.data.social.PrivatePlay
 import com.nendo.argosy.data.steam.SteamAuthManager
 import com.nendo.argosy.data.steam.achievements.SteamAchievement
 import com.nendo.argosy.data.steam.achievements.SteamAchievementReader
@@ -62,11 +63,13 @@ class SteamAchievementsRepository @Inject constructor(
         start: Instant,
         end: Instant,
         gameId: Long? = null,
-        hiddenIgdbIds: List<Long> = emptyList()
+        hidden: PrivatePlay = PrivatePlay()
     ): List<SessionUnlock> {
         val account = steamAuthManager.getActiveAccount() ?: return emptyList()
         return steamAchievementDao
-            .getUnlocksBetween(account.steamId, start.toEpochMilli(), end.toEpochMilli(), gameId, hiddenIgdbIds)
+            .getUnlocksBetween(
+                account.steamId, start.toEpochMilli(), end.toEpochMilli(), gameId, hidden.igdbIds, hidden.gameIds
+            )
             .map { row ->
                 SessionUnlock(
                     badgeId = "steam:${row.gameId}:${row.apiName}",

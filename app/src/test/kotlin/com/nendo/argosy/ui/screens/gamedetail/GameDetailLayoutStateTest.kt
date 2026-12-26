@@ -218,9 +218,17 @@ class GameDetailLayoutStateTest {
         assertNull(GameDetailUiState().moreOptionsContext(hasSteamBackups = false).visibleToFriends)
         assertEquals(
             false,
-            GameDetailUiState(hasSocialAccount = true, isPrivate = true)
+            GameDetailUiState(hasSocialAccount = true, isPrivate = true, canMarkPrivate = true)
                 .moreOptionsContext(hasSteamBackups = false)
                 .visibleToFriends
         )
+    }
+
+    @Test
+    fun `a game the server can't mark offers no Visible to Friends row`() {
+        val state = GameDetailUiState(hasSocialAccount = true, canMarkPrivate = false)
+
+        assertFalse(state.offersPrivacy)
+        assertNull(state.moreOptionsContext(hasSteamBackups = false).visibleToFriends)
     }
 }

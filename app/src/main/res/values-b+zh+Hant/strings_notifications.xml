@@ -195,6 +195,8 @@
     <string name="notif_review_deleted">評論已刪除</string>
     <string name="notif_review_error_offline">未連線至 Argosy Social</string>
     <string name="notif_social_error_offline">未連線至 Argosy Social</string>
+    <string name="notif_private_game_error_hide">無法將此遊戲設為不公開，請再試一次。</string>
+    <string name="notif_private_game_error_show">無法將此遊戲設為公開，請再試一次。</string>
     <string name="notif_review_error_too_long">評論內容過長</string>
     <string name="notif_review_error_invalid">伺服器無法讀取該評論</string>
     <string name="notif_review_error_server">伺服器無法儲存該評論</string>

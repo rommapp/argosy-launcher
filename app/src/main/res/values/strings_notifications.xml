@@ -449,6 +449,12 @@
     <!-- Error when a like, comment, post, follow, friend or notification action was attempted
          without a social connection, so it was not sent. -->
     <string name="notif_social_error_offline">Not connected to Argosy Social</string>
+    <!-- Error when the social server didn't take the player's choice to hide a game from friends.
+         Private is the state from gamedetail_footer_shortcut_make_private. -->
+    <string name="notif_private_game_error_hide">This game couldn\'t be made Private. Try again.</string>
+    <!-- Error when the social server didn't take the player's choice to show a game to friends again.
+         Public is the state from gamedetail_footer_shortcut_make_public. -->
+    <string name="notif_private_game_error_show">This game couldn\'t be made Public. Try again.</string>
     <!-- Error when the server refused the review text for exceeding its length limit. -->
     <string name="notif_review_error_too_long">The review is too long</string>
     <!-- Error when the server could not read the review it was sent. -->

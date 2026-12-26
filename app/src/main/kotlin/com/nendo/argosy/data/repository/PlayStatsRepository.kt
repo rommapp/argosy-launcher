@@ -11,6 +11,7 @@ import com.nendo.argosy.data.model.GamePlayHistory
 import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.data.model.PlayTimeSnapshot
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.social.PrivateGameFinder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +35,8 @@ class PlayStatsRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val playSessionDao: PlaySessionDao,
     private val playRecordDeletionDao: PlayRecordDeletionDao,
-    private val syncPreferencesRepository: SyncPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val privateGameFinder: PrivateGameFinder
 ) {
     suspend fun insert(session: PlaySessionEntity): Long =
         playSessionDao.insert(session)
@@ -70,8 +72,9 @@ class PlayStatsRepository @Inject constructor(
      */
     suspend fun activeMsPerGameSince(since: Instant): Map<Long, Long> = withContext(Dispatchers.IO) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val hidden = syncPreferencesRepository.privateIgdbIds()
-        playSessionDao.getActiveMsPerGame(ownerUserId, since, MIN_DISPLAY_MS, GAME_TOTALS_LIMIT, hidden)
+        val hidden = privateGameFinder.privatePlay()
+        playSessionDao
+            .getActiveMsPerGame(ownerUserId, since, MIN_DISPLAY_MS, GAME_TOTALS_LIMIT, hidden.igdbIds, hidden.gameIds)
             .associate { it.gameId to it.activeMs }
     }
 
@@ -82,8 +85,11 @@ class PlayStatsRepository @Inject constructor(
     suspend fun activeMsPerGameInRange(start: Instant, end: Instant, limit: Int): Map<Long, Long> =
         withContext(Dispatchers.IO) {
             val ownerUserId = syncPreferencesRepository.getRommUserId()
-            val hidden = syncPreferencesRepository.privateIgdbIds()
-            playSessionDao.getActiveMsPerGameInRange(ownerUserId, start, end, MIN_DISPLAY_MS, limit, hidden)
+            val hidden = privateGameFinder.privatePlay()
+            playSessionDao
+                .getActiveMsPerGameInRange(
+                    ownerUserId, start, end, MIN_DISPLAY_MS, limit, hidden.igdbIds, hidden.gameIds
+                )
                 .associate { it.gameId to it.activeMs }
         }
 
@@ -156,25 +162,26 @@ class PlayStatsRepository @Inject constructor(
      */
     suspend fun loadSnapshot(rangeDays: Int): PlayTimeSnapshot = withContext(Dispatchers.IO) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
-        val hidden = syncPreferencesRepository.privateIgdbIds()
+        val (igdbIds, gameIds) = privateGameFinder.privatePlay()
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
         val firstDay = today.minusDays((rangeDays - 1).toLong())
         val since = firstDay.atStartOfDay(zone).toInstant()
         val until = today.plusDays(1).atStartOfDay(zone).toInstant()
 
-        val dayTotals = playSessionDao.getActiveMsPerDay(ownerUserId, since, until, MIN_DISPLAY_MS, hidden)
+        val dayTotals = playSessionDao
+            .getActiveMsPerDay(ownerUserId, since, until, MIN_DISPLAY_MS, igdbIds, gameIds)
             .associate { it.day to it.activeMs }
         val days = (0 until rangeDays).map { offset ->
             val date = firstDay.plusDays(offset.toLong())
             PlayDay(date = date, activeMs = dayTotals[date.toString()] ?: 0L)
         }
-        val playDays = playSessionDao.getPlayDays(ownerUserId, MIN_DISPLAY_MS, hidden).mapNotNull { day ->
+        val playDays = playSessionDao.getPlayDays(ownerUserId, MIN_DISPLAY_MS, igdbIds, gameIds).mapNotNull { day ->
             runCatching { LocalDate.parse(day) }.getOrNull()
         }
-        val rangeSessions = playSessionDao.getSessionsForOwnerSince(ownerUserId, since, hidden)
+        val rangeSessions = playSessionDao.getSessionsForOwnerSince(ownerUserId, since, igdbIds, gameIds)
         val weekHourMs = PlayWeekHourMatrix.build(rangeSessions, zone)
-        val shape = playSessionDao.getSessionShape(ownerUserId, since, hidden)
+        val shape = playSessionDao.getSessionShape(ownerUserId, since, igdbIds, gameIds)
         val localDeviceId = localDeviceId()
         PlayTimeSnapshot(
             days = days,
@@ -182,9 +189,10 @@ class PlayStatsRepository @Inject constructor(
             weekHourMs = weekHourMs,
             rangeSessions = rangeSessions,
             summary = PlayTimeSummaryCalculator.compute(rangeSessions, weekHourMs),
-            platforms = playSessionDao.getActiveMsPerPlatform(ownerUserId, since, MIN_DISPLAY_MS, hidden),
-            devices = playSessionDao.getActiveMsPerDevice(ownerUserId, since, MIN_DISPLAY_MS, hidden),
-            games = playSessionDao.getActiveMsPerGame(ownerUserId, since, MIN_DISPLAY_MS, GAME_TOTALS_LIMIT, hidden),
+            platforms = playSessionDao.getActiveMsPerPlatform(ownerUserId, since, MIN_DISPLAY_MS, igdbIds, gameIds),
+            devices = playSessionDao.getActiveMsPerDevice(ownerUserId, since, MIN_DISPLAY_MS, igdbIds, gameIds),
+            games = playSessionDao
+                .getActiveMsPerGame(ownerUserId, since, MIN_DISPLAY_MS, GAME_TOTALS_LIMIT, igdbIds, gameIds),
             localDeviceId = localDeviceId,
             sessionCount = shape.sessionCount,
             syncCounts = playSessionDao.getRommSyncCounts(ownerUserId, localDeviceId),

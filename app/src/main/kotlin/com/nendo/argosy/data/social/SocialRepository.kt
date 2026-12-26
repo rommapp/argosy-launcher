@@ -84,7 +84,8 @@ class SocialRepository @Inject constructor(
     private val attributionRepository: StorageAttributionRepository,
     private val quayPassService: Lazy<com.nendo.argosy.data.quaypass.QuayPassService>,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
-    private val presenceNotices: Lazy<FriendPresenceNotices>
+    private val presenceNotices: Lazy<FriendPresenceNotices>,
+    val privateGames: PrivateGames
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var hasCompletedInitialSync = false
@@ -231,11 +232,6 @@ class SocialRepository @Inject constructor(
     private val _userSettings = MutableStateFlow(UserSettings())
     val userSettings: StateFlow<UserSettings> = _userSettings.asStateFlow()
 
-    private val _hiddenGameIds = MutableStateFlow<Set<Int>>(emptySet())
-    val hiddenGameIds: StateFlow<Set<Int>> = _hiddenGameIds.asStateFlow()
-    private var hiddenGameToggleJob: Job? = null
-    private var pendingToggleGameId: Int? = null
-
     private val _userProfile = MutableStateFlow<UserProfileData?>(null)
     val userProfile: StateFlow<UserProfileData?> = _userProfile.asStateFlow()
 
@@ -265,16 +261,8 @@ class SocialRepository @Inject constructor(
         observeSyncAchievementResults()
         observeAchievementUpdates()
         setupSessionRevokedCallback()
-        seedHiddenGameIds()
+        privateGames.start()
         attemptAutoConnect()
-    }
-
-    private fun seedHiddenGameIds() {
-        scope.launch {
-            syncPreferencesRepository.hiddenGameIds().first().let {
-                _hiddenGameIds.value = it
-            }
-        }
     }
 
     private fun setupSessionRevokedCallback() {
@@ -563,19 +551,6 @@ class SocialRepository @Inject constructor(
                         _userSettings.value = message.settings
                         Log.d(TAG, "UserSettings: autoShare=${message.settings.communityAutoShare}")
                     }
-                    is ArgosSocialService.IncomingMessage.HiddenGames -> {
-                        val pending = pendingToggleGameId
-                        val merged = if (pending != null && hiddenGameToggleJob?.isActive == true) {
-                            val localHas = pending in _hiddenGameIds.value
-                            val serverIds = message.igdbGameIds - pending
-                            if (localHas) serverIds + pending else serverIds
-                        } else {
-                            message.igdbGameIds
-                        }
-                        _hiddenGameIds.value = merged
-                        syncPreferencesRepository.setHiddenGameIds(merged)
-                        Log.d(TAG, "HiddenGames: ${message.igdbGameIds.size} from server, pending=$pending")
-                    }
                     is ArgosSocialService.IncomingMessage.UserProfileReceived -> {
                         val profileUserId = message.profile.user.id
                         _peekProfiles.update { it + (profileUserId to message.profile) }
@@ -722,6 +697,7 @@ class SocialRepository @Inject constructor(
      * Brings social back up on the account that is now active, if it has a social link.
      */
     suspend fun resumeAfterAccountSwitch() {
+        privateGames.load()
         val prefs = syncPreferencesRepository.preferences.first()
         if (prefs.socialSessionToken != null) {
             connectService()
@@ -759,6 +735,7 @@ class SocialRepository @Inject constructor(
         _isLoadingProfile.value = false
         _peekProfiles.value = emptyMap()
         friendsPlayTime.clear()
+        privateGames.forgetUnconfirmed()
         pendingPeekProfiles.clear()
         _usersCache.clear()
     }
@@ -858,31 +835,6 @@ class SocialRepository @Inject constructor(
 
     fun toggleFavoriteFriend(friendId: String): Boolean =
         sendWrite { socialService.toggleFavoriteFriend(friendId) }
-
-    fun toggleGameVisibility(igdbGameId: Int?, steamAppId: Int? = null, isCurrentlyHidden: Boolean = false): Boolean {
-        if (igdbGameId != null && igdbGameId != 0) {
-            val isHidden = igdbGameId in _hiddenGameIds.value
-            val sent = sendWrite {
-                if (isHidden) socialService.sendUnhideGame(igdbGameId, steamAppId)
-                else socialService.sendHideGame(igdbGameId, steamAppId)
-            }
-            if (!sent) return false
-            _hiddenGameIds.update { if (isHidden) it - igdbGameId else it + igdbGameId }
-            pendingToggleGameId = igdbGameId
-            hiddenGameToggleJob?.cancel()
-            hiddenGameToggleJob = scope.launch {
-                delay(500)
-                syncPreferencesRepository.setHiddenGameIds(_hiddenGameIds.value)
-                pendingToggleGameId = null
-            }
-            return true
-        }
-        if (steamAppId == null) return false
-        return sendWrite {
-            if (isCurrentlyHidden) socialService.sendUnhideGame(null, steamAppId)
-            else socialService.sendHideGame(null, steamAppId)
-        }
-    }
 
     fun requestFriendCode() {
         val connected = socialService.isConnected()

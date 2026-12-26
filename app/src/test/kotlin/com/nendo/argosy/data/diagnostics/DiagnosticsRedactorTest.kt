@@ -31,7 +31,7 @@ class DiagnosticsRedactorTest {
             "social_user_id", "social_username", "social_display_name", "jellyfin_access_token",
             "jellyfin_device_id", "jellyfin_server_url", "jellyfin_user_id", "jellyfin_user_name",
             "quaypass_credential", "quaypass_client_install_id", "quaypass_install_key_alias",
-            "quaypass_pending_friend_requests"
+            "quaypass_pending_friend_requests", "social_hidden_from_friends"
         ).forEach { assertTrue("$it should be sensitive", DiagnosticsRedactor.isSensitiveName(it)) }
     }
 

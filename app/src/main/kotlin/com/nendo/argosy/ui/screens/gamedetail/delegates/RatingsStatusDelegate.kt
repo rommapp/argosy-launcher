@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.gamedetail.delegates
 import android.content.Context
 import com.nendo.argosy.R
 import com.nendo.argosy.data.remote.romm.RomMRepository
+import com.nendo.argosy.domain.usecase.game.ChooseGameStatusUseCase
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.HapticPattern
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -36,6 +37,7 @@ private const val RATINGS_STATUS_ROW_COUNT = 4
 class RatingsStatusDelegate @Inject constructor(
     @ApplicationContext private val context: Context,
     private val romMRepository: RomMRepository,
+    private val chooseGameStatus: ChooseGameStatusUseCase,
     private val notificationManager: NotificationManager,
     private val soundManager: SoundFeedbackManager,
     private val hapticManager: HapticFeedbackManager
@@ -182,7 +184,7 @@ class RatingsStatusDelegate @Inject constructor(
         val value = _state.value.statusPickerValue
 
         scope.launch {
-            val result = romMRepository.updateUserStatus(gameId, value)
+            val result = chooseGameStatus(gameId, value)
 
             when (result) {
                 is com.nendo.argosy.data.remote.romm.RomMResult.Success -> {

@@ -24,6 +24,7 @@ class RatingsStatusDelegateProgressTest {
     private val delegate = RatingsStatusDelegate(
         context = mockk(relaxed = true),
         romMRepository = romMRepository,
+        chooseGameStatus = mockk(),
         notificationManager = mockk(relaxed = true),
         soundManager = mockk<SoundFeedbackManager>(relaxed = true),
         hapticManager = hapticManager

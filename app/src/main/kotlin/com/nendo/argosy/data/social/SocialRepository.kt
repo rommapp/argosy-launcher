@@ -1370,6 +1370,14 @@ class SocialRepository @Inject constructor(
         )
     }
 
+    suspend fun emitCompleted(game: GameEntity, completion: GameCompletion) {
+        queueFeedEvent(
+            eventType = FeedEventType.COMPLETED.value,
+            game = game,
+            data = mapOf("completion" to completion.wire, "platform_slug" to game.platformSlug)
+        )
+    }
+
     suspend fun emitMarathonSession(game: GameEntity, durationMins: Int) {
         queueFeedEvent(
             eventType = FeedEventType.MARATHON_SESSION.value,

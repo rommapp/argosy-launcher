@@ -50,8 +50,8 @@ class PerformanceProfilesSettingsDelegateTest {
     }
     private val preferences = mockk<PerformancePreferencesRepository>(relaxed = true)
     private val session = mockk<PerformanceProfileSession>(relaxed = true) {
-        coEvery { pick(any()) } returns true
-        coEvery { setLimits(any()) } returns true
+        coEvery { preview(any()) } returns true
+        coEvery { previewLimits(any()) } returns true
     }
     private val device = mockk<DeviceTuning>(relaxed = true) {
         every { canTune } returns true
@@ -92,7 +92,7 @@ class PerformanceProfilesSettingsDelegateTest {
         assertFalse(d.openEditor("quiet"))
 
         assertNull(d.state.value.editor)
-        coVerify(exactly = 0) { session.pick(any()) }
+        coVerify(exactly = 0) { session.preview(any()) }
     }
 
     @Test
@@ -102,7 +102,7 @@ class PerformanceProfilesSettingsDelegateTest {
 
         assertFalse(d.openEditor("quiet"))
 
-        coVerify(exactly = 0) { session.pick(any()) }
+        coVerify(exactly = 0) { session.preview(any()) }
     }
 
     @Test
@@ -111,7 +111,7 @@ class PerformanceProfilesSettingsDelegateTest {
 
         assertTrue(d.openEditor("quiet"))
 
-        coVerify(exactly = 1) { session.pick("quiet") }
+        coVerify(exactly = 1) { session.preview("quiet") }
         assertEquals(listOf(1, 1, 1), d.state.value.editor?.limits?.map { it.index })
     }
 
@@ -123,7 +123,7 @@ class PerformanceProfilesSettingsDelegateTest {
         assertFalse(d.stepLimit(backgroundScope, row = 1, delta = 1))
         drain()
 
-        coVerify(exactly = 0) { session.setLimits(any()) }
+        coVerify(exactly = 0) { session.previewLimits(any()) }
         assertEquals(listOf(1, 1, 1), d.state.value.editor?.limits?.map { it.index })
     }
 
@@ -135,7 +135,7 @@ class PerformanceProfilesSettingsDelegateTest {
         assertTrue(d.stepLimit(backgroundScope, row = 0, delta = -1))
         drain()
 
-        coVerify(exactly = 1) { session.setLimits(ClockLimits(listOf(300_000, 3_187_200), 401_000_000)) }
+        coVerify(exactly = 1) { session.previewLimits(ClockLimits(listOf(300_000, 3_187_200), 401_000_000)) }
     }
 
     @Test
@@ -148,7 +148,7 @@ class PerformanceProfilesSettingsDelegateTest {
         drain()
 
         coVerify(exactly = 1) { repository.saveProfile(quiet.copy(cpuMaxKhz = listOf(300_000, 3_187_200))) }
-        coVerify(exactly = 2) { session.pick("quiet") }
+        coVerify(exactly = 2) { session.preview("quiet") }
         val editor = d.state.value.editor
         assertEquals(false, editor?.saving)
         assertEquals(false, editor?.dirty)
@@ -169,7 +169,7 @@ class PerformanceProfilesSettingsDelegateTest {
         drain()
 
         coVerify(exactly = 1) { repository.saveProfile(any()) }
-        coVerify(exactly = 1) { session.pick("quiet") }
+        coVerify(exactly = 1) { session.preview("quiet") }
         val editor = d.state.value.editor
         assertEquals(false, editor?.saving)
         assertEquals(listOf(0, 1, 1), editor?.savedIndices)
@@ -185,7 +185,7 @@ class PerformanceProfilesSettingsDelegateTest {
 
         d.discardEdits()
 
-        coVerify(exactly = 2) { session.pick("quiet") }
+        coVerify(exactly = 2) { session.preview("quiet") }
         assertEquals(false, d.state.value.editor?.showDiscardPrompt)
     }
 
@@ -198,7 +198,7 @@ class PerformanceProfilesSettingsDelegateTest {
         drain()
 
         assertNull(d.state.value.editor)
-        coVerify(exactly = 1) { session.restoreIfIdle() }
+        coVerify(exactly = 1) { session.endPreview() }
     }
 
     @Test

@@ -127,7 +127,7 @@ class PerformanceProfileRepositoryTest {
     }
 }
 
-private class FakePerformanceProfileDao : PerformanceProfileDao {
+internal class FakePerformanceProfileDao : PerformanceProfileDao {
     val profiles = MutableStateFlow<List<PerformanceProfileEntity>>(emptyList())
     val assignments = MutableStateFlow<List<PerformanceProfileAssignmentEntity>>(emptyList())
 

@@ -4,6 +4,7 @@ import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileScope
 import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.data.model.ResolvedProfile
+import com.nendo.argosy.data.model.TuningScope
 import com.nendo.argosy.hardware.AutoPanel
 import com.nendo.argosy.hardware.ClockLimits
 import com.nendo.argosy.hardware.ClockSteps
@@ -23,6 +24,7 @@ internal object TuningWire {
         .putOpt("active", panel.active?.let(::resolved))
         .put("profiles", JSONArray(panel.profiles.map(::profile)))
         .putOpt("auto", panel.auto?.let(::auto))
+        .putOpt("scope", panel.scope?.let(::scope))
         .toString()
 
     fun panel(json: String): TuningPanel = JSONObject(json).let { o ->
@@ -32,9 +34,21 @@ internal object TuningWire {
             live = limits(o.getJSONObject("live")),
             active = o.optJSONObject("active")?.let(::resolved),
             profiles = o.getJSONArray("profiles").objects().map(::profile),
-            auto = o.optJSONObject("auto")?.let(::auto)
+            auto = o.optJSONObject("auto")?.let(::auto),
+            scope = o.optJSONObject("scope")?.let(::scope)
         )
     }
+
+    private fun scope(scope: TuningScope): JSONObject = JSONObject()
+        .put("thisGame", scope.thisGame)
+        .put("sharedTier", scope.sharedTier.token)
+        .putOpt("sharedName", scope.sharedName)
+
+    private fun scope(o: JSONObject): TuningScope = TuningScope(
+        thisGame = o.getBoolean("thisGame"),
+        sharedTier = ProfileTier.entries.firstOrNull { it.token == o.string("sharedTier") } ?: ProfileTier.DEFAULT,
+        sharedName = o.string("sharedName")
+    )
 
     fun targets(targets: SaveTargets): String = JSONObject()
         .put("gameId", targets.scope.gameId)

@@ -1261,7 +1261,13 @@ internal fun platformProfileLabel(id: String?, profiles: PerformanceProfilesStat
     )
     com.nendo.argosy.data.model.PerformanceProfile.STOCK_ID ->
         stringResource(R.string.settings_platform_performance_profile_stock)
-    else -> profiles.profile(id)?.name ?: stringResource(R.string.settings_platform_performance_profile_unavailable)
+    else -> profiles.profile(id)?.name ?: stringResource(
+        if (com.nendo.argosy.data.model.PerformanceProfile.isOwnId(id)) {
+            R.string.ui_quick_settings_profile_custom
+        } else {
+            R.string.settings_platform_performance_profile_unavailable
+        }
+    )
 }
 
 @Composable

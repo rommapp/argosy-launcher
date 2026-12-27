@@ -28,6 +28,7 @@ import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.hardware.DeviceScreens
 import com.nendo.argosy.hardware.FanController
+import com.nendo.argosy.data.model.TuningScope
 import com.nendo.argosy.hardware.PerformanceMode
 import com.nendo.argosy.hardware.PowerRoute
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout
@@ -165,16 +166,6 @@ fun quickControllersOf(status: VirtualPadStatus): QuickControllersUi? {
     )
 }
 
-enum class QuickTuningSource(@StringRes val labelRes: Int) {
-    GAME(R.string.ui_quick_settings_profile_source_game),
-    CORE(R.string.ui_quick_settings_profile_source_core),
-    EMULATOR(R.string.ui_quick_settings_profile_source_emulator),
-    PLATFORM(R.string.ui_quick_settings_profile_source_platform),
-    DEFAULT(R.string.ui_quick_settings_profile_source_default),
-    PICKED(R.string.ui_quick_settings_profile_source_picked),
-    NONE(R.string.ui_quick_settings_profile_source_none)
-}
-
 /**
  * A profile the chooser offers; [name] is null for Stock.
  */
@@ -201,20 +192,19 @@ data class QuickAutoUi(
 )
 
 /**
- * [profileName] is null for Stock. [profileId] is null when nothing was applied this session.
- * [choices] lists what Left, Right and the chooser offer, Stock first. [canUpdate] is true when the
- * active profile is a saved one the edits can be written back to.
+ * [profileName] is null for Stock and for settings changed by hand, which [isCustom] marks.
+ * [profileId] is null when nothing is set. [choices] lists what Left, Right and the chooser offer,
+ * Stock first. [scope] is null outside a game.
  */
 data class QuickTuningUi(
     val profileId: String?,
     val profileName: String?,
-    val source: QuickTuningSource,
-    val edited: Boolean,
+    val isCustom: Boolean,
     val cpuLimits: List<ClockLimitRow>,
     val gpuLimit: ClockLimitRow,
     val choices: List<QuickProfileChoice>,
-    val canUpdate: Boolean,
-    val auto: QuickAutoUi? = null
+    val auto: QuickAutoUi? = null,
+    val scope: TuningScope? = null
 ) {
     val autoOn: Boolean get() = auto?.enabled == true
 
@@ -325,6 +315,12 @@ sealed class QuickSettingsItem(
         "rootAccess", QuickSettingsPage.PERFORMANCE,
         visibleWhen = { it.deviceControlsLocked && it.deviceAccessNeedsRoot }
     )
+    data object TuningAppliesTo : QuickSettingsItem(
+        "tuningAppliesTo", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.PERFORMANCE,
+        visibleWhen = { it.deviceSettingsSupported && it.tuning?.scope != null },
+        needsDeviceAccess = true
+    )
+
     data object Profile : QuickSettingsItem(
         "profile", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.PERFORMANCE,
         visibleWhen = { it.deviceSettingsSupported && it.tuning != null },
@@ -487,7 +483,7 @@ sealed class QuickSettingsItem(
                 HardwareStats,
                 DeviceAccess,
                 RootAccess,
-                PerformanceHeader, Profile, AutoTuning, Performance, Refresh,
+                PerformanceHeader, TuningAppliesTo, Profile, AutoTuning, Performance, Refresh,
                 LimitsHeader, AutoTarget, AutoStatus, *CpuLimits.toTypedArray(), GpuLimit,
                 FanHeader, Fan, FanSpeed,
                 OverlayHeader, OverlayEnabled, OverlayCustomize,

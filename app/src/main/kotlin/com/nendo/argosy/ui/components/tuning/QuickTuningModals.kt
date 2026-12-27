@@ -2,12 +2,6 @@ package com.nendo.argosy.ui.components.tuning
 
 import android.content.res.Resources
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,7 +13,6 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.model.PerformanceProfile
-import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.ui.components.QuickOption
 import com.nendo.argosy.ui.components.QuickOptionsModal
 import com.nendo.argosy.ui.components.QuickProfileChoice
@@ -36,7 +29,6 @@ import java.util.Locale
 @Composable
 fun QuickTuningModals(controller: QuickTuningController, tuning: QuickTuningUi?) {
     val sheet by controller.sheet.collectAsState()
-    val targets by controller.saveTargets.collectAsState()
     if (tuning == null) return
     when (val current = sheet) {
         null -> Unit
@@ -63,72 +55,7 @@ fun QuickTuningModals(controller: QuickTuningController, tuning: QuickTuningUi?)
             )
         }
 
-        QuickTuningSheet.SaveChoice -> QuickOptionsModal(
-            title = stringResource(R.string.ui_quick_settings_tuning_save_title),
-            options = listOf(
-                QuickOption(
-                    label = stringResource(R.string.ui_quick_settings_tuning_save_update, tuning.profileName.orEmpty()),
-                    icon = Icons.Default.Save,
-                    onSelect = controller::update
-                ),
-                QuickOption(
-                    label = stringResource(R.string.ui_quick_settings_tuning_save_new),
-                    icon = Icons.Default.Add,
-                    onSelect = { controller.startNaming(tuning) }
-                )
-            ),
-            onDismiss = controller::dismiss
-        )
-
         is QuickTuningSheet.Naming -> NamingModal(controller, current)
-
-        QuickTuningSheet.Assign -> {
-            val scope = targets?.scope
-            QuickOptionsModal(
-                title = stringResource(R.string.ui_quick_settings_tuning_assign_title),
-                options = listOfNotNull(
-                    QuickOption(
-                        label = stringResource(R.string.ui_quick_settings_tuning_assign_game),
-                        icon = Icons.Default.SportsEsports,
-                        onSelect = { controller.assign(ProfileTier.GAME) },
-                        subtext = targets?.gameTitle
-                    ),
-                    scope?.coreId?.let {
-                        QuickOption(
-                            label = stringResource(R.string.ui_quick_settings_tuning_assign_core, targets?.coreName ?: it),
-                            icon = Icons.Default.Memory,
-                            onSelect = { controller.assign(ProfileTier.CORE) }
-                        )
-                    },
-                    scope?.emulatorId?.let {
-                        QuickOption(
-                            label = stringResource(
-                                R.string.ui_quick_settings_tuning_assign_emulator,
-                                targets?.emulatorName ?: it
-                            ),
-                            icon = Icons.Default.Memory,
-                            onSelect = { controller.assign(ProfileTier.EMULATOR) }
-                        )
-                    },
-                    scope?.platformSlug?.let {
-                        QuickOption(
-                            label = stringResource(
-                                R.string.ui_quick_settings_tuning_assign_platform,
-                                targets?.platformName ?: it
-                            ),
-                            icon = Icons.Default.Category,
-                            onSelect = { controller.assign(ProfileTier.PLATFORM) }
-                        )
-                    },
-                    QuickOption(
-                        label = stringResource(R.string.ui_quick_settings_tuning_assign_none),
-                        icon = Icons.Default.Block,
-                        onSelect = { controller.assign(null) }
-                    )
-                ),
-                onDismiss = controller::dismiss
-            )
-        }
     }
 }
 

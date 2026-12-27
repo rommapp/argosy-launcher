@@ -39,8 +39,8 @@ internal object SlotProtocol {
     const val TUNING_PICK = "pick"
     const val TUNING_SET_LIMITS = "setLimits"
     const val TUNING_SAVE_AS_NEW = "saveAsNew"
-    const val TUNING_UPDATE_ACTIVE = "updateActive"
-    const val TUNING_ASSIGN_ACTIVE = "assignActive"
+    const val TUNING_SET_THIS_GAME = "setThisGame"
+    const val TUNING_SAVE_DEVICE = "saveDevice"
     const val TUNING_SET_AUTO = "setAuto"
     const val TUNING_SET_AUTO_TARGET = "setAutoTarget"
 
@@ -75,7 +75,6 @@ internal object SlotProtocol {
     const val KEY_PROFILE_ID = "profileId"
     const val KEY_LIMITS = "limits"
     const val KEY_NAME = "name"
-    const val KEY_TIER = "tier"
     const val KEY_ENABLED = "enabled"
     const val KEY_FPS = "fps"
     const val KEY_OK = "ok"

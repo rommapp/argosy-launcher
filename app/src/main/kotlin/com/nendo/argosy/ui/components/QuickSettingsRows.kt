@@ -196,7 +196,6 @@ internal fun QuickProfileRow(
     label: String,
     valueText: String,
     detail: String,
-    detailAccent: Boolean,
     isFocused: Boolean,
     onClick: () -> Unit,
     enabled: Boolean,
@@ -211,7 +210,12 @@ internal fun QuickProfileRow(
             leading = { QuickRowIcon(icon, isFocused) }
         ) {
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
-            if (saveLabel != null) {
+            QuickValueText(valueText, isFocused)
+        }
+        SecondLine {
+            if (saveLabel == null) {
+                QuickSupportingText(text = detail, maxLines = 1)
+            } else {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.clickableNoFocus(enabled = enabled, onClick = onSave)
@@ -225,16 +229,7 @@ internal fun QuickProfileRow(
                         maxLines = 1
                     )
                 }
-            } else {
-                QuickValueText(valueText, isFocused)
             }
-        }
-        SecondLine {
-            QuickSupportingText(
-                text = detail,
-                maxLines = 1,
-                color = if (detailAccent) theme.accentInk else rowSupportingColor()
-            )
         }
     }
 }

@@ -273,15 +273,23 @@ private fun profileName(id: String, state: PerGameSettingsState): String =
     if (id == PerformanceProfile.STOCK_ID) {
         stringResource(R.string.gamedetail_per_game_profile_stock)
     } else {
-        state.profileChoices.firstOrNull { it.id == id }?.name
-            ?: stringResource(R.string.gamedetail_per_game_profile_unavailable)
+        state.profileChoices.firstOrNull { it.id == id }?.name ?: stringResource(
+            if (PerformanceProfile.isOwnId(id)) {
+                R.string.ui_quick_settings_profile_custom
+            } else {
+                R.string.gamedetail_per_game_profile_unavailable
+            }
+        )
     }
 
 @Composable
 private fun profileValueLabel(id: String?, state: PerGameSettingsState): String {
     if (id != null) return profileName(id, state)
     val inherited = state.inheritedProfile
-    val name = inherited.profileName ?: stringResource(R.string.gamedetail_per_game_profile_stock)
+    val name = when {
+        inherited.isCustom -> stringResource(R.string.ui_quick_settings_profile_custom)
+        else -> inherited.profileName ?: stringResource(R.string.gamedetail_per_game_profile_stock)
+    }
     val scope = inherited.scopeName.orEmpty()
     val source = when (inherited.tier) {
         ProfileTier.CORE -> stringResource(R.string.gamedetail_per_game_profile_from_core, name, scope)

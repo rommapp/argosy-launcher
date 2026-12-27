@@ -72,7 +72,12 @@ data class PerGameProfileChoice(val id: String, val name: String)
  * What a game without its own profile would run: [profileName] null is Stock, a null [tier] means
  * nothing below the game assigns one. [scopeName] names the core, emulator or platform.
  */
-data class PerGameInheritedProfile(val profileName: String?, val tier: ProfileTier?, val scopeName: String?)
+data class PerGameInheritedProfile(
+    val profileName: String?,
+    val tier: ProfileTier?,
+    val scopeName: String?,
+    val isCustom: Boolean = false
+)
 
 data class PerGameSettingsState(
     val visible: Boolean = false,
@@ -397,7 +402,8 @@ class PerGameSettingsDelegate @Inject constructor(
             inherited = PerGameInheritedProfile(
                 profileName = inherited?.profile?.name,
                 tier = inherited?.tier,
-                scopeName = inherited?.tier?.let(scopeNames::get)
+                scopeName = inherited?.tier?.let(scopeNames::get),
+                isCustom = inherited?.profile?.isOwn == true
             )
         )
     }

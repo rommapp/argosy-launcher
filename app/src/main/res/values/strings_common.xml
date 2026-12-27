@@ -1661,23 +1661,14 @@
     <string name="ui_quick_settings_profile">Profile</string>
     <!-- The built-in performance profile that leaves every clock at the device's factory maximum. -->
     <string name="ui_quick_settings_profile_stock">Stock</string>
-    <!-- Detail under the profile name: the live limits differ from the profile's stored ones. Adjective. -->
-    <string name="ui_quick_settings_profile_edited">Edited</string>
-    <!-- Detail under the profile name: the profile is assigned to this game. -->
-    <string name="ui_quick_settings_profile_source_game">This game</string>
-    <!-- Detail under the profile name: assigned to the emulation core the game runs on, not a
-         CPU core. -->
-    <string name="ui_quick_settings_profile_source_core">From core</string>
-    <!-- Detail under the profile name: assigned to the emulator the game runs on. -->
-    <string name="ui_quick_settings_profile_source_emulator">From emulator</string>
-    <!-- Detail under the profile name: assigned to the game's platform. -->
-    <string name="ui_quick_settings_profile_source_platform">From platform</string>
-    <!-- Detail under the profile name: the default profile from Settings. Noun. -->
-    <string name="ui_quick_settings_profile_source_default">Default</string>
-    <!-- Detail under the profile name: chosen in this panel, not assigned to anything. -->
-    <string name="ui_quick_settings_profile_source_picked">Picked here</string>
-    <!-- Detail under the profile name: no profile is in effect. -->
-    <string name="ui_quick_settings_profile_source_none">Nothing applied</string>
+    <!-- Shown as the profile name when the player changed the settings by hand. Adjective. -->
+    <string name="ui_quick_settings_profile_custom">Custom</string>
+    <!-- Detail under the profile name: every change on this page is stored at once. -->
+    <string name="ui_quick_settings_profile_autosave">Changes save right away</string>
+    <!-- Row label: which games the performance settings on this page are for. -->
+    <string name="ui_quick_settings_tuning_scope">Applies to</string>
+    <string name="ui_quick_settings_tuning_scope_all">All games</string>
+    <string name="ui_quick_settings_tuning_scope_game">This game</string>
     <!-- CPU cores, e.g. "Cores 0-2". -->
     <string name="ui_quick_settings_limit_cores">Cores %1$d-%2$d</string>
     <!-- One CPU core of the device, not an emulation core, e.g. "Core 3". %1$d is the core number. -->
@@ -1711,26 +1702,13 @@
     <string name="ui_quick_settings_auto_waiting">Waiting for the game</string>
     <!-- Row label. Noun: what automatic tuning is doing right now; the readout sits on the line below. -->
     <string name="ui_quick_settings_auto_status">Status</string>
-    <!-- Title. "Save" is a verb: keep the edited performance limits, not a game save. -->
-    <string name="ui_quick_settings_tuning_save_title">Save changes</string>
-    <!-- %1$s is the profile's name. -->
-    <string name="ui_quick_settings_tuning_save_update">Update %1$s</string>
-    <!-- "Save" is a verb: stores the edited performance limits as a new profile, not a game save. -->
-    <string name="ui_quick_settings_tuning_save_new">Save as new profile</string>
-    <!-- Verb: saves the edited performance limits. -->
-    <string name="ui_quick_settings_tuning_save_chip">Save</string>
+    <!-- "Save" is a verb: gives the current performance settings a name so other games can use them. Not a game save. -->
+    <string name="ui_quick_settings_tuning_save_new">Save as profile</string>
     <string name="ui_quick_settings_tuning_name_title">Name this profile</string>
     <string name="ui_quick_settings_tuning_name_label">Profile name</string>
     <!-- Verb: saves the new performance profile. -->
     <string name="ui_quick_settings_tuning_name_confirm">Save</string>
     <string name="ui_quick_settings_tuning_name_cancel">Cancel</string>
-    <string name="ui_quick_settings_tuning_assign_title">Use it for</string>
-    <string name="ui_quick_settings_tuning_assign_game">This game</string>
-    <!-- Option under "Use it for": the emulation core that runs this game, not a CPU core. %1$s is the core's name, e.g. "Core: mGBA". -->
-    <string name="ui_quick_settings_tuning_assign_core">Core: %1$s</string>
-    <string name="ui_quick_settings_tuning_assign_emulator">Emulator: %1$s</string>
-    <string name="ui_quick_settings_tuning_assign_platform">Platform: %1$s</string>
-    <string name="ui_quick_settings_tuning_assign_none">Don\'t assign</string>
     <!-- Section heading on the Performance page over the stats overlay row. Noun. Shown in
          capitals. -->
     <string name="ui_quick_settings_group_overlay">Overlay</string>

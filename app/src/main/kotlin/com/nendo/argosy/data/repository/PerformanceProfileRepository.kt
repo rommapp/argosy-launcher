@@ -10,6 +10,7 @@ import com.nendo.argosy.data.model.ProfileScope
 import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.data.model.ResolvedProfile
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,8 +23,17 @@ class PerformanceProfileRepository internal constructor(
     @Inject
     constructor(dao: PerformanceProfileDao) : this(dao, System::currentTimeMillis)
 
+    /**
+     * The named profiles. Settings kept for one game or scope are left out.
+     */
     val profiles: Flow<List<PerformanceProfile>> =
-        dao.observeProfiles().map { rows -> rows.map { it.toModel() } }
+        dao.observeProfiles().map { rows -> rows.map { it.toModel() }.filterNot { it.isOwn } }
+
+    /**
+     * What games with nothing more specific use, or null when nothing is set for all games.
+     */
+    fun observeDefault(usable: (PerformanceProfile) -> Boolean): Flow<ResolvedProfile?> =
+        combine(dao.observeProfiles(), dao.observeAssignments()) { _, _ -> resolveDefault(usable) }
 
     fun observeAssignment(tier: ProfileTier, scopeKey: String): Flow<String?> =
         dao.observeAssignments().map { rows ->
@@ -85,6 +95,9 @@ class PerformanceProfileRepository internal constructor(
     suspend fun resolveBelowGame(scope: ProfileScope, usable: (PerformanceProfile) -> Boolean): ResolvedProfile? =
         resolveFrom(scopeKeys(scope).filterNot { it.first == ProfileTier.GAME }, usable)
 
+    suspend fun resolveDefault(usable: (PerformanceProfile) -> Boolean): ResolvedProfile? =
+        resolveFrom(listOf(ProfileTier.DEFAULT to DEFAULT_SCOPE_KEY), usable)
+
     private suspend fun resolveFrom(
         keys: List<Pair<ProfileTier, String>>,
         usable: (PerformanceProfile) -> Boolean
@@ -100,16 +113,11 @@ class PerformanceProfileRepository internal constructor(
         return null
     }
 
-    private fun scopeKeys(scope: ProfileScope): List<Pair<ProfileTier, String>> = listOfNotNull(
-        ProfileTier.GAME to scope.gameId.toString(),
-        scope.coreId?.let { ProfileTier.CORE to it },
-        scope.emulatorId?.let { ProfileTier.EMULATOR to it },
-        scope.platformSlug?.let { ProfileTier.PLATFORM to it },
-        ProfileTier.DEFAULT to DEFAULT_SCOPE_KEY
-    )
+    private fun scopeKeys(scope: ProfileScope): List<Pair<ProfileTier, String>> =
+        ProfileTier.entries.mapNotNull { tier -> scope.keyOf(tier)?.let { tier to it } }
 
     companion object {
-        const val DEFAULT_SCOPE_KEY = ""
+        const val DEFAULT_SCOPE_KEY = ProfileScope.DEFAULT_KEY
         private const val LIST_SEPARATOR = " "
 
         private fun PerformanceProfileEntity.toModel() = PerformanceProfile(

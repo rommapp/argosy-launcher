@@ -84,7 +84,11 @@ class DeviceTuning @Inject constructor(
 
     override suspend fun applyProfile(profile: PerformanceProfile): Boolean {
         writeBase(profile.performanceMode, profile.fanMode, profile.fanDuty)
-        if (backend?.controlsRefreshRate == true) profile.refreshRateHz?.let { refreshController.setRateHz(it) }
+        if (backend?.controlsRefreshRate == true) {
+            profile.refreshRateHz?.let { hz ->
+                refreshController.setRateHz(hz.takeIf { it != PerformanceProfile.REFRESH_SYSTEM })
+            }
+        }
         return clockLimits.apply(profile.limits)
     }
 

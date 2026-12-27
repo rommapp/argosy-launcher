@@ -579,7 +579,7 @@ class QuickSettingsController(
         if (!state.value.deviceSettingsEnabled) return
         device.update { it.copy(fanMode = mode) }
         scope.launch(deviceDispatcher) {
-            if (!AynFanSettings.setMode(mode.value)) readDeviceSettings()
+            if (AynFanSettings.setMode(mode.value)) saveForTuningScope() else readDeviceSettings()
         }
     }
 
@@ -588,7 +588,18 @@ class QuickSettingsController(
         val clamped = clampFanDuty(duty)
         device.update { it.copy(fanSpeed = clamped) }
         scope.launch(deviceDispatcher) {
-            if (!AynFanSettings.setDuty(clamped)) readDeviceSettings()
+            if (AynFanSettings.setDuty(clamped)) saveForTuningScope() else readDeviceSettings()
+        }
+    }
+
+    private suspend fun saveForTuningScope() {
+        if (state.value.tuning != null) tuningControls.saveDeviceSettings()
+    }
+
+    fun setTuningThisGame(enabled: Boolean) {
+        if (!state.value.deviceSettingsEnabled) return
+        scope.launch {
+            if (tuningControls.setThisGame(enabled)) withContext(deviceDispatcher) { readDeviceSettings() }
         }
     }
 
@@ -596,7 +607,7 @@ class QuickSettingsController(
         if (!state.value.deviceSettingsEnabled) return
         device.update { it.copy(refreshRateHz = hz) }
         scope.launch(deviceDispatcher) {
-            if (!refreshController.setRateHz(hz)) readDeviceSettings()
+            if (refreshController.setRateHz(hz)) saveForTuningScope() else readDeviceSettings()
         }
     }
 
@@ -705,12 +716,12 @@ class QuickSettingsController(
 
     fun openProfileSave() {
         val snapshot = state.value
-        val tuning = snapshot.tuning?.takeIf { it.edited } ?: return
+        val tuning = snapshot.tuning?.takeIf { it.isCustom } ?: return
         if (snapshot.deviceSettingsEnabled) tuningSheets.openSave(tuning)
     }
 
     private fun saveFromPage(): InputResult {
-        if (overlayPageShown || _page.value != QuickSettingsPage.PERFORMANCE || state.value.tuning?.edited != true) {
+        if (overlayPageShown || _page.value != QuickSettingsPage.PERFORMANCE || state.value.tuning?.isCustom != true) {
             return InputResult.UNHANDLED
         }
         openProfileSave()
@@ -786,8 +797,12 @@ class QuickSettingsController(
             QuickSettingsItem.Fan ->
                 stepOption(FanMode.entries, snapshot.fanMode, delta, ::setFanMode)
             QuickSettingsItem.FanSpeed -> stepFanSpeed(snapshot, delta)
+            QuickSettingsItem.TuningAppliesTo -> snapshot.tuning?.scope?.let { scope ->
+                stepOption(listOf(false, true), scope.thisGame, delta, ::setTuningThisGame)
+            } ?: InputResult.UNHANDLED
             QuickSettingsItem.Profile -> snapshot.tuning?.let { tuning ->
-                stepOption(tuning.pickOrder, tuning.profileId ?: PerformanceProfile.STOCK_ID, delta, ::pickProfile)
+                val current = tuning.profileId?.takeIf { it in tuning.pickOrder } ?: PerformanceProfile.STOCK_ID
+                stepOption(tuning.pickOrder, current, delta, ::pickProfile)
             } ?: InputResult.UNHANDLED
             is QuickSettingsItem.CpuLimit, QuickSettingsItem.GpuLimit -> stepLimit(snapshot, item, delta)
             QuickSettingsItem.AutoTarget -> stepAutoTarget(snapshot, delta)

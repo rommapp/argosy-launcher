@@ -496,22 +496,38 @@ private fun QuickSettingsItemRow(
             }
         )
 
+        QuickSettingsItem.TuningAppliesTo -> state.tuning?.scope?.let { scope ->
+            QuickSegmentedRow(
+                icon = Icons.Default.SportsEsports,
+                label = stringResource(R.string.ui_quick_settings_tuning_scope),
+                options = listOf(
+                    scope.sharedName ?: stringResource(R.string.ui_quick_settings_tuning_scope_all),
+                    stringResource(R.string.ui_quick_settings_tuning_scope_game)
+                ),
+                selectedIndex = if (scope.thisGame) 1 else 0,
+                isFocused = isFocused,
+                onFocus = focus,
+                onSelect = { controller.setTuningThisGame(it == 1) },
+                inline = false,
+                enabled = enabled
+            )
+        }
+
         QuickSettingsItem.Profile -> state.tuning?.let { tuning ->
             QuickProfileRow(
                 icon = Icons.Default.Tune,
                 label = stringResource(R.string.ui_quick_settings_profile),
-                valueText = tuning.profileName ?: stringResource(R.string.ui_quick_settings_profile_stock),
-                detail = stringResource(
-                    if (tuning.edited) R.string.ui_quick_settings_profile_edited else tuning.source.labelRes
+                valueText = tuning.profileName ?: stringResource(
+                    if (tuning.isCustom) R.string.ui_quick_settings_profile_custom else R.string.ui_quick_settings_profile_stock
                 ),
-                detailAccent = tuning.edited,
+                detail = stringResource(R.string.ui_quick_settings_profile_autosave),
                 isFocused = isFocused,
                 onClick = {
                     focus()
                     controller.openProfileChooser()
                 },
                 enabled = enabled,
-                saveLabel = if (tuning.edited) stringResource(R.string.ui_quick_settings_tuning_save_chip) else null,
+                saveLabel = if (tuning.isCustom) stringResource(R.string.ui_quick_settings_tuning_save_new) else null,
                 onSave = controller::openProfileSave
             )
         }

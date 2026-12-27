@@ -225,8 +225,7 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
         val name = firstFreeProfileName(profiles.map { it.name }.toSet(), profiles.size + 1) {
             context.getString(R.string.settings_perf_profiles_new_name, it)
         }
-        if (!session.saveAsNew(name)) return null
-        return session.active.value?.profileId
+        return session.createProfile(name)
     }
 
     /**
@@ -241,7 +240,7 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
             profile to steps
         } ?: return false
         val (profile, steps) = loaded
-        if (!session.pick(profileId)) return false
+        if (!session.preview(profileId)) return false
         val rows = clockLimitRows(profile.cpuMaxKhz, profile.gpuMaxHz, steps)
         _state.update {
             it.copy(editor = PerformanceProfileEditorState(profile.id, profile.name, rows, rows.map { row -> row.index }))
@@ -275,7 +274,7 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
             if (limits != editor.limits) written = limits.toClockLimits()
             state.copy(editor = editor.copy(limits = limits))
         }
-        written?.let { scope.launch { session.setLimits(it) } }
+        written?.let { scope.launch { session.previewLimits(it) } }
         return moved
     }
 
@@ -291,7 +290,7 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
                     repository.saveProfile(it.copy(cpuMaxKhz = limits.cpuMaxKhz, gpuMaxHz = limits.gpuMaxHz))
                 }
             }
-            if (_state.value.editor?.limits?.map { it.index } == indices) session.pick(editor.profileId)
+            if (_state.value.editor?.limits?.map { it.index } == indices) session.preview(editor.profileId)
             _state.update { state ->
                 val current = state.editor?.takeIf { it.profileId == editor.profileId } ?: return@update state
                 state.copy(editor = current.copy(saving = false, savedIndices = indices))
@@ -310,12 +309,12 @@ class PerformanceProfilesSettingsDelegate @Inject constructor(
     suspend fun discardEdits() {
         val id = _state.value.editor?.profileId ?: return
         keepEditing()
-        session.pick(id)
+        session.preview(id)
     }
 
     fun closeEditor(scope: CoroutineScope) {
         _state.update { it.copy(editor = null) }
-        scope.launch { session.restoreIfIdle() }
+        scope.launch { session.endPreview() }
     }
 
     private fun PerformanceProfile.toRow(usable: Boolean) = PerformanceProfileRow(

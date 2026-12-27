@@ -2,7 +2,6 @@ package com.nendo.argosy.libretro.slot
 
 import android.os.Bundle
 import androidx.core.os.bundleOf
-import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.hardware.ClockLimits
 import com.nendo.argosy.hardware.PerformanceTuningControls
 import com.nendo.argosy.hardware.SaveTargets
@@ -29,10 +28,10 @@ class SlotTuningControls(private val link: RemoteGameSessionLink) : PerformanceT
     override suspend fun saveAsNew(name: String) =
         call(SlotProtocol.TUNING_SAVE_AS_NEW, bundleOf(SlotProtocol.KEY_NAME to name))
 
-    override suspend fun updateActive() = call(SlotProtocol.TUNING_UPDATE_ACTIVE, Bundle())
+    override suspend fun setThisGame(enabled: Boolean) =
+        call(SlotProtocol.TUNING_SET_THIS_GAME, bundleOf(SlotProtocol.KEY_ENABLED to enabled))
 
-    override suspend fun assignActive(tier: ProfileTier) =
-        call(SlotProtocol.TUNING_ASSIGN_ACTIVE, bundleOf(SlotProtocol.KEY_TIER to tier.token))
+    override suspend fun saveDeviceSettings() = call(SlotProtocol.TUNING_SAVE_DEVICE, Bundle())
 
     override suspend fun setAuto(enabled: Boolean) =
         call(SlotProtocol.TUNING_SET_AUTO, bundleOf(SlotProtocol.KEY_ENABLED to enabled))

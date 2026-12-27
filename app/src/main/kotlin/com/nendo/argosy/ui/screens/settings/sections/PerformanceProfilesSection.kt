@@ -197,7 +197,11 @@ fun PerformanceProfilesSection(uiState: SettingsUiState, viewModel: SettingsView
                 CyclePreference(
                     title = stringResource(R.string.settings_perf_profiles_default_title),
                     subtitle = stringResource(R.string.settings_perf_profiles_default_subtitle),
-                    value = defaultChoiceLabel(state.defaultProfileId, state, noneLabel, stockLabel),
+                    value = if (state.defaultProfileId?.let(PerformanceProfile::isOwnId) == true) {
+                        stringResource(R.string.ui_quick_settings_profile_custom)
+                    } else {
+                        defaultChoiceLabel(state.defaultProfileId, state, noneLabel, stockLabel)
+                    },
                     isFocused = isFocused(item),
                     options = choiceLabels,
                     onSelect = { viewModel.selectPerformanceDefault(it) },

@@ -12,17 +12,11 @@ import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.data.model.ResolvedProfile
 import com.nendo.argosy.data.preferences.PerformancePreferencesRepository
 import com.nendo.argosy.data.preferences.TuningRestorePoint
+import com.nendo.argosy.data.repository.FakePerformanceProfileDao
 import com.nendo.argosy.data.repository.PerformanceProfileRepository
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.slot
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.TestScope
@@ -94,7 +88,6 @@ class PerformanceProfileSessionTest {
         val preferences: PerformancePreferencesRepository,
         val device: FakeDevice,
         val session: PerformanceProfileSession,
-        val scopes: MutableList<ProfileScope>,
         val profiles: PerformanceProfileRepository
     )
 
@@ -113,16 +106,10 @@ class PerformanceProfileSessionTest {
         val preferences = PerformancePreferencesRepository(store)
         preferences.setPerformanceTuning(tuning)
         preferences.setTuningRestorePoint(restorePoint)
-        val scopes = mutableListOf<ProfileScope>()
-        val scopeSlot = slot<ProfileScope>()
-        val profiles = mockk<PerformanceProfileRepository> {
-            coEvery { resolve(capture(scopeSlot), any()) } answers { scopes += scopeSlot.captured; resolved }
-            coEvery { getProfile(any()) } answers { quiet.takeIf { it.id == firstArg<String>() } }
-            every { this@mockk.profiles } returns flowOf(listOf(quiet))
-            var stored = autoState
-            coEvery { getAutoTuning(any()) } answers { stored }
-            coEvery { saveAutoTuning(any()) } answers { stored = firstArg() }
-        }
+        val profiles = PerformanceProfileRepository(FakePerformanceProfileDao()) { 1_000L }
+        profiles.saveProfile(quiet)
+        autoState?.let { profiles.saveAutoTuning(it) }
+        resolved?.let { profiles.assign(it.tier!!, ProfileScope(7, "psx", null, null).keyOf(it.tier!!)!!, it.profileId) }
         val sessions = MutableStateFlow(initial)
         val session = PerformanceProfileSession(
             sessions,
@@ -145,7 +132,7 @@ class PerformanceProfileSessionTest {
         )
         session.start(backgroundScope)
         runCurrent()
-        return Fixture(sessions, preferences, device, session, scopes, profiles)
+        return Fixture(sessions, preferences, device, session, profiles)
     }
 
     private fun game(start: Long = 1, pkg: String = "org.duckstation.duckstation", core: String? = null) =
@@ -183,16 +170,15 @@ class PerformanceProfileSessionTest {
         assertEquals(true, f.session.setAuto(true))
         runCurrent()
         assertEquals("limits [1459200, 2054400, 2342400] 401000000", f.device.writes.last())
-        assertEquals(true, f.profiles.getAutoTuning(7)?.enabled)
+        assertEquals(60, f.session.active.value?.profile?.autoTargetFps)
         advanceTimeBy(15_000)
         assertEquals("limits [1459200, 2054400, 2342400] 220000000", f.device.writes.last())
 
         assertEquals(true, f.session.setAuto(false))
         runCurrent()
         assertEquals("limits [1459200, 2054400, 2342400] 401000000", f.device.writes.last())
-        val stored = f.profiles.getAutoTuning(7)
-        assertEquals(false, stored?.enabled)
-        assertEquals(60, stored?.targetFps)
+        assertNull(f.session.active.value?.profile?.autoTargetFps)
+        assertEquals(60, f.profiles.getAutoTuning(7)?.targetFps)
     }
 
     @Test
@@ -297,8 +283,6 @@ class PerformanceProfileSessionTest {
     @Test
     fun `saving with Auto on keeps the ceiling and the target, not the clocks Auto is holding`() = runTest {
         val f = fixture(device = autoFixtureDevice(), sampler = SteadySampler())
-        val saved = slot<PerformanceProfile>()
-        coEvery { f.profiles.saveProfile(capture(saved)) } answers { }
         f.sessions.value = game()
         runCurrent()
         f.session.setAuto(true)
@@ -308,9 +292,10 @@ class PerformanceProfileSessionTest {
 
         f.session.saveAsNew("Auto 60")
 
-        assertEquals(quiet.cpuMaxKhz, saved.captured.cpuMaxKhz)
-        assertEquals(quiet.gpuMaxHz, saved.captured.gpuMaxHz)
-        assertEquals(60, saved.captured.autoTargetFps)
+        val saved = f.profiles.getProfile("user:new")
+        assertEquals(quiet.cpuMaxKhz, saved?.cpuMaxKhz)
+        assertEquals(quiet.gpuMaxHz, saved?.gpuMaxHz)
+        assertEquals(60, saved?.autoTargetFps)
     }
 
     @Test
@@ -337,18 +322,11 @@ class PerformanceProfileSessionTest {
 
         f.sessions.value = game(core = "swanstation", pkg = "com.nendo.argosy.builtin")
         runCurrent()
-        f.sessions.value = null
-        runCurrent()
+        assertEquals(ProfileScope(7, "psx", "swanstation", null), f.session.saveTargets.value?.scope)
+
         f.sessions.value = game(start = 2)
         runCurrent()
-
-        assertEquals(
-            listOf(
-                ProfileScope(7, "psx", "swanstation", null),
-                ProfileScope(7, "psx", null, "duckstation")
-            ),
-            f.scopes
-        )
+        assertEquals(ProfileScope(7, "psx", null, "duckstation"), f.session.saveTargets.value?.scope)
     }
 
     @Test
@@ -424,7 +402,7 @@ class PerformanceProfileSessionTest {
     }
 
     @Test
-    fun `a live edit keeps the active profile, records a restore point and ends with the session`() = runTest {
+    fun `a live edit saves the game's own settings, leaves the preset alone and ends with the session`() = runTest {
         val f = fixture()
         f.sessions.value = game()
         runCurrent()
@@ -432,107 +410,132 @@ class PerformanceProfileSessionTest {
 
         assertEquals(true, f.session.setLimits(edited))
         assertEquals(edited, f.session.live.value)
-        assertEquals("quiet", f.session.active.value?.profileId)
+        assertEquals(edited, f.session.active.value?.profile?.limits)
+        assertEquals(quiet, f.profiles.getProfile("quiet"))
 
         f.sessions.value = null
         runCurrent()
         assertNull(f.session.live.value)
         assertEquals("restore $before", f.device.writes.last())
-    }
 
-    @Test
-    fun `saving live edits as new captures the base and assigning keys the running session`() = runTest {
-        val f = fixture(resolved = null)
-        val saved = slot<PerformanceProfile>()
-        coEvery { f.profiles.saveProfile(capture(saved)) } returns Unit
-        coEvery { f.profiles.assign(any(), any(), any()) } returns Unit
-        f.sessions.value = game(core = "swanstation", pkg = "com.nendo.argosy.builtin")
+        f.sessions.value = game(start = 2)
         runCurrent()
-        val edited = ClockLimits(listOf(1_459_200, 2_054_400, 2_092_800), 401_000_000)
-        f.session.setLimits(edited)
-
-        assertEquals(true, f.session.saveAsNew("Quiet DinoCity"))
-        assertEquals(true, f.session.assignActive(ProfileTier.CORE))
-
-        assertEquals(
-            PerformanceProfile(
-                "user:new", "Quiet DinoCity", "kalama", "Retroid Pocket 6", edited.cpuMaxKhz, edited.gpuMaxHz,
-                performanceMode = "HIGH", fanMode = 0, fanDuty = 25_000, refreshRateHz = 120
-            ),
-            saved.captured
-        )
-        io.mockk.coVerify { f.profiles.assign(ProfileTier.CORE, "swanstation", "user:new") }
-        assertEquals(ResolvedProfile(ProfileTier.CORE, "user:new", saved.captured), f.session.active.value)
-        assertEquals(false, f.session.assignActive(ProfileTier.EMULATOR))
+        assertEquals(edited, f.session.live.value)
     }
 
+    private val low = ClockLimits(listOf(1_036_800, 1_420_800, 1_536_000), 220_000_000)
+
+    private fun other(start: Long) =
+        ActiveSession(gameId = 8, startTime = Instant.ofEpochSecond(start), emulatorPackage = "org.duckstation.duckstation")
+
     @Test
-    fun `a pick made while an assignment saves keeps the new pick`() = runTest {
-        val f = fixture()
+    fun `a game remembers This Game or All Games and gets its own settings back`() = runTest {
+        val f = fixture(resolved = ResolvedProfile(ProfileTier.DEFAULT, "quiet", quiet))
         f.sessions.value = game()
         runCurrent()
-        assertEquals("quiet", f.session.active.value?.profileId)
-        val saving = CompletableDeferred<Unit>()
-        coEvery { f.profiles.assign(any(), any(), any()) } coAnswers { saving.await() }
+        assertEquals(ProfileTier.DEFAULT, f.session.active.value?.tier)
 
-        val assigning = async { f.session.assignActive(ProfileTier.PLATFORM) }
-        runCurrent()
-        assertEquals(true, f.session.pick(PerformanceProfile.STOCK_ID))
-        saving.complete(Unit)
+        f.session.setThisGame(true)
+        f.session.setLimits(low)
+        f.session.setThisGame(false)
+        assertEquals(quiet.limits, f.session.live.value)
 
-        assertEquals(true, assigning.await())
-        assertEquals(ResolvedProfile(null, PerformanceProfile.STOCK_ID, null), f.session.active.value)
-    }
-
-    @Test
-    fun `a pick made while an update saves keeps the new pick`() = runTest {
-        val f = fixture()
-        f.sessions.value = game()
-        runCurrent()
-        assertEquals("quiet", f.session.active.value?.profileId)
-        val saving = CompletableDeferred<Unit>()
-        coEvery { f.profiles.saveProfile(any()) } coAnswers { saving.await() }
-
-        val updating = async { f.session.updateActive() }
-        runCurrent()
-        assertEquals(true, f.session.pick(PerformanceProfile.STOCK_ID))
-        saving.complete(Unit)
-
-        assertEquals(true, updating.await())
-        assertEquals(ResolvedProfile(null, PerformanceProfile.STOCK_ID, null), f.session.active.value)
-    }
-
-    @Test
-    fun `a session that ends while a new profile saves leaves nothing active`() = runTest {
-        val f = fixture()
-        f.sessions.value = game()
-        runCurrent()
-        val saving = CompletableDeferred<Unit>()
-        coEvery { f.profiles.saveProfile(any()) } coAnswers { saving.await() }
-
-        val saved = async { f.session.saveAsNew("Late") }
-        runCurrent()
         f.sessions.value = null
         runCurrent()
-        assertEquals(null, f.session.active.value)
-        saving.complete(Unit)
+        f.sessions.value = game(start = 2)
+        runCurrent()
+        assertEquals(quiet.limits, f.session.live.value)
 
-        assertEquals(true, saved.await())
-        assertEquals(null, f.session.active.value)
+        f.session.setThisGame(true)
+        assertEquals(low, f.session.live.value)
+        f.sessions.value = null
+        runCurrent()
+        f.sessions.value = game(start = 3)
+        runCurrent()
+        assertEquals(low, f.session.live.value)
+    }
+
+    @Test
+    fun `a game without its own settings drops the last game's, even with no gap between them`() = runTest {
+        val f = fixture()
+        f.sessions.value = game()
+        runCurrent()
+        f.sessions.value = other(start = 2)
+        runCurrent()
+
+        assertEquals(listOf("profile quiet", "restore $before"), f.device.writes)
+        assertNull(f.session.active.value)
+    }
+
+    @Test
+    fun `a change under All Games reaches the next game and not one with its own settings`() = runTest {
+        val f = fixture()
+        f.sessions.value = other(start = 1)
+        runCurrent()
+        f.session.setLimits(low)
+        f.sessions.value = game(start = 2)
+        runCurrent()
+        assertEquals(quiet.limits, f.session.live.value)
+
+        f.sessions.value = other(start = 3)
+        runCurrent()
+        assertEquals(low, f.session.live.value)
+        assertEquals(listOf(quiet), f.profiles.profiles.first())
+    }
+
+    @Test
+    fun `a preset used by one game comes back when it returns to This Game`() = runTest {
+        val f = fixture()
+        f.sessions.value = game()
+        runCurrent()
+        f.session.setThisGame(false)
+        assertNull(f.session.active.value)
+
+        f.session.setThisGame(true)
+        assertEquals("quiet", f.session.active.value?.profileId)
+    }
+
+    @Test
+    fun `a fan change is kept for This Game and becomes the device's own under All Games`() = runTest {
+        val f = fixture()
+        f.sessions.value = game()
+        runCurrent()
+        val fast = TuningRestorePoint("HIGH", 4, 30_000, 120)
+        f.device.live = fast
+        f.session.saveDeviceSettings()
+        assertEquals(4, f.session.active.value?.profile?.fanMode)
+        assertEquals(before, f.preferences.getTuningRestorePoint())
+
+        f.session.setThisGame(false)
+        f.session.saveDeviceSettings()
+        assertEquals(fast, f.preferences.getTuningRestorePoint())
+    }
+    @Test
+    fun `saving as a named profile captures the device's settings and uses it for the scope`() = runTest {
+        val f = fixture()
+        f.sessions.value = game()
+        runCurrent()
+        f.session.setLimits(low)
+
+        assertEquals(true, f.session.saveAsNew("Quiet DinoCity"))
+
+        val saved = PerformanceProfile(
+            "user:new", "Quiet DinoCity", "kalama", "Retroid Pocket 6", low.cpuMaxKhz, low.gpuMaxHz,
+            performanceMode = "HIGH", fanMode = 0, fanDuty = 25_000, refreshRateHz = 120
+        )
+        assertEquals(ResolvedProfile(ProfileTier.GAME, "user:new", saved), f.session.active.value)
+        assertEquals("user:new", f.profiles.getAssignment(ProfileTier.GAME, "7"))
     }
 
     @Test
     fun `a device that cannot tune saves nothing as new`() = runTest {
         val f = fixture(resolved = null, device = FakeDevice(before, canTune = false))
-        coEvery { f.profiles.saveProfile(any()) } returns Unit
         f.sessions.value = game()
         runCurrent()
-        val activeBefore = f.session.active.value
 
         assertEquals(false, f.session.saveAsNew("x"))
-
-        io.mockk.coVerify(exactly = 0) { f.profiles.saveProfile(any()) }
-        assertEquals(activeBefore, f.session.active.value)
+        assertNull(f.profiles.getProfile("user:new"))
+        assertNull(f.session.active.value)
     }
 
     @Test
@@ -554,7 +557,7 @@ class PerformanceProfileSessionTest {
         val f = fixture(resolved = null)
 
         assertEquals(true, f.session.pick("quiet"))
-        assertEquals(ResolvedProfile(null, "quiet", quiet), f.session.active.value)
+        assertEquals(ResolvedProfile(ProfileTier.DEFAULT, "quiet", quiet), f.session.active.value)
         assertEquals(before, f.preferences.getTuningRestorePoint())
 
         assertEquals(true, f.session.pick(PerformanceProfile.STOCK_ID))

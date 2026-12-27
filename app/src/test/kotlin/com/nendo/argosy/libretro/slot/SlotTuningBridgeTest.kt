@@ -4,6 +4,7 @@ import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileScope
 import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.data.model.ResolvedProfile
+import com.nendo.argosy.data.model.TuningScope
 import com.nendo.argosy.hardware.AutoPanel
 import com.nendo.argosy.hardware.ClockLimits
 import com.nendo.argosy.hardware.ClockSteps
@@ -45,7 +46,8 @@ class SlotTuningBridgeTest {
             targetFps = 60,
             status = AutoTuningStatus(holding = true, fps = 59.6, cpuKhz = listOf(1_200_000, null), gpuHz = 400_000_000L, refreshHz = 120),
             contentFps = 60
-        )
+        ),
+        scope = TuningScope(thisGame = true, sharedTier = ProfileTier.PLATFORM, sharedName = "PlayStation")
     )
 
     @Test
@@ -73,8 +75,8 @@ class SlotTuningBridgeTest {
             coEvery { setLimits(any()) } returns true
             coEvery { pick(any()) } returns true
             coEvery { saveAsNew(any()) } returns true
-            coEvery { updateActive() } returns true
-            coEvery { assignActive(any()) } returns true
+            coEvery { setThisGame(any()) } returns true
+            coEvery { saveDeviceSettings() } returns true
         }
 
         assertTrue(TuningCall(SlotProtocol.TUNING_SET_AUTO, enabled = true).runOn(controls))
@@ -82,24 +84,23 @@ class SlotTuningBridgeTest {
         assertTrue(TuningCall(SlotProtocol.TUNING_SET_LIMITS, limitsJson = TuningWire.limits(panel.live).toString()).runOn(controls))
         assertTrue(TuningCall(SlotProtocol.TUNING_PICK, profileId = "user:2").runOn(controls))
         assertTrue(TuningCall(SlotProtocol.TUNING_SAVE_AS_NEW, name = "Mine").runOn(controls))
-        assertTrue(TuningCall(SlotProtocol.TUNING_UPDATE_ACTIVE).runOn(controls))
-        assertTrue(TuningCall(SlotProtocol.TUNING_ASSIGN_ACTIVE, tierToken = "core").runOn(controls))
+        assertTrue(TuningCall(SlotProtocol.TUNING_SET_THIS_GAME, enabled = true).runOn(controls))
+        assertTrue(TuningCall(SlotProtocol.TUNING_SAVE_DEVICE).runOn(controls))
 
         coVerify { controls.setAuto(true) }
         coVerify { controls.setAutoTarget(45) }
         coVerify { controls.setLimits(panel.live) }
         coVerify { controls.pick("user:2") }
         coVerify { controls.saveAsNew("Mine") }
-        coVerify { controls.updateActive() }
-        coVerify { controls.assignActive(ProfileTier.CORE) }
+        coVerify { controls.setThisGame(true) }
+        coVerify { controls.saveDeviceSettings() }
     }
 
     @Test
-    fun `an unknown call or tier changes nothing`() = runTest {
+    fun `an unknown call changes nothing`() = runTest {
         val controls: PerformanceTuningControls = mockk()
 
         assertFalse(TuningCall("reboot").runOn(controls))
-        assertFalse(TuningCall(SlotProtocol.TUNING_ASSIGN_ACTIVE, tierToken = "galaxy").runOn(controls))
         assertFalse(TuningCall(SlotProtocol.TUNING_PICK).runOn(controls))
     }
 }

@@ -1,13 +1,10 @@
 package com.nendo.argosy.ui.components.tuning
 
 import com.nendo.argosy.data.model.PerformanceProfile
-import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.hardware.PerformanceTuningControls
-import com.nendo.argosy.hardware.SaveTargets
 import com.nendo.argosy.hardware.TuningPanel
 import com.nendo.argosy.ui.components.QuickAutoUi
 import com.nendo.argosy.ui.components.QuickProfileChoice
-import com.nendo.argosy.ui.components.QuickTuningSource
 import com.nendo.argosy.ui.components.QuickTuningUi
 import com.nendo.argosy.ui.components.TEXT_ENTRY_CANCEL_BUTTON
 import com.nendo.argosy.ui.components.TextEntryFocus
@@ -21,36 +18,23 @@ import kotlinx.coroutines.launch
 
 sealed interface QuickTuningSheet {
     data object Chooser : QuickTuningSheet
-    data object SaveChoice : QuickTuningSheet
     data class Naming(
         val text: String,
         val focus: TextEntryFocus = TextEntryFocus(row = TextEntryRow.BUTTONS)
     ) : QuickTuningSheet
-    data object Assign : QuickTuningSheet
 }
 
 internal fun TuningPanel.toQuickUi(): QuickTuningUi {
-    val activeProfile = active
+    val profile = active?.profile
     return QuickTuningUi(
-        profileId = activeProfile?.profileId,
-        profileName = activeProfile?.profile?.name,
-        source = when {
-            activeProfile == null -> QuickTuningSource.NONE
-            else -> when (activeProfile.tier) {
-                ProfileTier.GAME -> QuickTuningSource.GAME
-                ProfileTier.CORE -> QuickTuningSource.CORE
-                ProfileTier.EMULATOR -> QuickTuningSource.EMULATOR
-                ProfileTier.PLATFORM -> QuickTuningSource.PLATFORM
-                ProfileTier.DEFAULT -> QuickTuningSource.DEFAULT
-                null -> QuickTuningSource.PICKED
-            }
-        },
-        edited = edited,
+        profileId = active?.profileId,
+        profileName = profile?.takeUnless { it.isOwn }?.name,
+        isCustom = profile?.isOwn == true,
+        scope = scope,
         cpuLimits = cpuLimitRows(live.cpuMaxKhz, steps),
         gpuLimit = gpuLimitRow(live.gpuMaxHz, steps),
         choices = listOf(QuickProfileChoice(PerformanceProfile.STOCK_ID, null, stock.cpuMaxKhz, stock.gpuMaxHz)) +
             profiles.map { QuickProfileChoice(it.id, it.name, it.cpuMaxKhz, it.gpuMaxHz, it.autoTargetFps) },
-        canUpdate = activeProfile?.profile != null,
         auto = auto?.let {
             QuickAutoUi(
                 enabled = it.enabled,
@@ -66,8 +50,7 @@ internal fun TuningPanel.toQuickUi(): QuickTuningUi {
 }
 
 /**
- * The quick panel's profile chooser, two-step Save (update or save as new, then which tier of the
- * running session to assign it to) and live limit writes.
+ * The quick panel's profile chooser, naming a new profile, and limit writes.
  */
 class QuickTuningController(
     private val controls: PerformanceTuningControls,
@@ -76,8 +59,6 @@ class QuickTuningController(
 ) {
     private val _sheet = MutableStateFlow<QuickTuningSheet?>(null)
     val sheet: StateFlow<QuickTuningSheet?> = _sheet.asStateFlow()
-
-    val saveTargets: StateFlow<SaveTargets?> = controls.saveTargets
 
     fun openChooser() {
         _sheet.value = QuickTuningSheet.Chooser
@@ -89,15 +70,9 @@ class QuickTuningController(
     }
 
     fun openSave(tuning: QuickTuningUi) {
-        _sheet.value = if (tuning.canUpdate) QuickTuningSheet.SaveChoice else naming(tuning)
-    }
-
-    fun startNaming(tuning: QuickTuningUi) {
-        _sheet.value = naming(tuning)
-    }
-
-    fun update() {
-        scope.launch { if (controls.updateActive()) afterSave() else dismiss() }
+        _sheet.value = QuickTuningSheet.Naming(
+            text = controls.saveTargets.value?.gameTitle ?: tuning.profileName.orEmpty()
+        )
     }
 
     fun setName(text: String) {
@@ -127,12 +102,8 @@ class QuickTuningController(
         val naming = _sheet.value as? QuickTuningSheet.Naming ?: return
         val name = naming.text.trim()
         if (name.isEmpty()) return
-        scope.launch { if (controls.saveAsNew(name)) afterSave() else dismiss() }
-    }
-
-    fun assign(tier: ProfileTier?) {
-        _sheet.value = null
-        if (tier != null) scope.launch { controls.assignActive(tier) }
+        dismiss()
+        scope.launch { controls.saveAsNew(name) }
     }
 
     fun dismiss() {
@@ -174,12 +145,5 @@ class QuickTuningController(
 
     private fun writeLimits(tuning: QuickTuningUi, limits: List<ClockLimitRow>) {
         if (limits != tuning.limits) scope.launch { controls.setLimits(limits.toClockLimits()) }
-    }
-
-    private fun naming(tuning: QuickTuningUi) =
-        QuickTuningSheet.Naming(text = controls.saveTargets.value?.gameTitle ?: tuning.profileName.orEmpty())
-
-    private fun afterSave() {
-        _sheet.value = if (controls.saveTargets.value != null) QuickTuningSheet.Assign else null
     }
 }

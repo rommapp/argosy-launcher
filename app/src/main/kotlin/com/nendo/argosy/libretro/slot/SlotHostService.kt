@@ -14,7 +14,6 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.TaskSnapshots
-import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.hardware.PerformanceProfileSession
 import com.nendo.argosy.hardware.PerformanceTuningControls
 import com.nendo.argosy.hardware.SaveTargets
@@ -337,7 +336,6 @@ private suspend fun runTuningCall(controls: PerformanceTuningControls, data: Bun
         profileId = data.getString(SlotProtocol.KEY_PROFILE_ID),
         limitsJson = data.getString(SlotProtocol.KEY_LIMITS),
         name = data.getString(SlotProtocol.KEY_NAME),
-        tierToken = data.getString(SlotProtocol.KEY_TIER),
         enabled = data.getBoolean(SlotProtocol.KEY_ENABLED),
         fps = data.getInt(SlotProtocol.KEY_FPS)
     ).runOn(controls)
@@ -347,7 +345,6 @@ internal data class TuningCall(
     val profileId: String? = null,
     val limitsJson: String? = null,
     val name: String? = null,
-    val tierToken: String? = null,
     val enabled: Boolean = false,
     val fps: Int = 0
 ) {
@@ -355,9 +352,8 @@ internal data class TuningCall(
         SlotProtocol.TUNING_PICK -> profileId?.let { controls.pick(it) } ?: false
         SlotProtocol.TUNING_SET_LIMITS -> limitsJson?.let { controls.setLimits(TuningWire.limits(JSONObject(it))) } ?: false
         SlotProtocol.TUNING_SAVE_AS_NEW -> name?.let { controls.saveAsNew(it) } ?: false
-        SlotProtocol.TUNING_UPDATE_ACTIVE -> controls.updateActive()
-        SlotProtocol.TUNING_ASSIGN_ACTIVE -> ProfileTier.entries.firstOrNull { it.token == tierToken }
-            ?.let { controls.assignActive(it) } ?: false
+        SlotProtocol.TUNING_SET_THIS_GAME -> controls.setThisGame(enabled)
+        SlotProtocol.TUNING_SAVE_DEVICE -> controls.saveDeviceSettings()
         SlotProtocol.TUNING_SET_AUTO -> controls.setAuto(enabled)
         SlotProtocol.TUNING_SET_AUTO_TARGET -> controls.setAutoTarget(fps)
         else -> false

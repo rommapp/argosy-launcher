@@ -27,17 +27,24 @@ enum class GameButtonAction {
     }
 }
 
+/**
+ * A screen whose lists the button table covers. [MEDIA] lists films and shows, which no collection
+ * holds.
+ */
 enum class GameButtonView(
     val hasFilter: Boolean,
-    val hasViewSettings: Boolean
+    val hasViewSettings: Boolean,
+    val hasCollections: Boolean = true
 ) {
     HOME(hasFilter = false, hasViewSettings = true),
     LIBRARY(hasFilter = true, hasViewSettings = true),
-    COLLECTIONS(hasFilter = true, hasViewSettings = true);
+    COLLECTIONS(hasFilter = true, hasViewSettings = true),
+    MEDIA(hasFilter = true, hasViewSettings = false, hasCollections = false);
 
     val actions: List<GameButtonAction>
         get() = GameButtonAction.entries.filter { action ->
             when (action) {
+                GameButtonAction.ADD_TO_COLLECTION -> hasCollections
                 GameButtonAction.FILTER -> hasFilter
                 GameButtonAction.VIEW_SETTINGS -> hasViewSettings
                 else -> true
@@ -61,12 +68,17 @@ data class GameButtons(
         view?.let { overrides[it]?.get(slot) } ?: inheritedAction(slot, view)
 
     /**
-     * The action [slot] runs in [view] with no override there.
+     * The action [slot] runs in [view] with no override there. An A press bound to Add to
+     * Collection plays where there are no collections.
      */
     fun inheritedAction(slot: GameButtonSlot, view: GameButtonView?): GameButtonAction {
         val action = globalAction(slot)
         val runs = view?.let { action in it.actions } ?: (action !in VIEW_ONLY_ACTIONS)
-        return if (runs) action else GameButtonAction.NOTHING
+        return when {
+            runs -> action
+            slot == A_PRESS && action == GameButtonAction.ADD_TO_COLLECTION -> GameButtonAction.PLAY
+            else -> GameButtonAction.NOTHING
+        }
     }
 
     /**

@@ -1,7 +1,5 @@
 package com.nendo.argosy.ui.gamesview
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -11,44 +9,23 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.BusyIndicator
-import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.IconActionButton
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalArgosyType
-import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
  * The games of one set. The host drives [GamesViewState.focus] through a [GamesViewNavigator].
@@ -150,13 +127,14 @@ fun GamesView(
             )
         }
 
-        val headerTitleRoom = maxWidth * tokens.topTitleInsetStartRatio - tokens.headerInsetStartDp.dp
-        val showsTopTitle = header != null && state.paneAllowed && !paneShown && !state.settings.isList &&
-            focusedGame != null && state.items.isNotEmpty() &&
-            headerTitleRoom >= tokens.topTitleHeaderMinWidthDp.dp
-        if (showsTopTitle && focusedGame != null) {
+        val setTitleRoom = gamesViewSetTitleRoom(maxWidth).takeIf {
+            header != null && state.paneAllowed && !paneShown && !state.settings.isList &&
+                focusedGame != null && state.items.isNotEmpty()
+        }
+        if (setTitleRoom != null && focusedGame != null) {
             GamesViewTopTitle(
-                game = focusedGame,
+                title = focusedGame.title,
+                facts = gamesViewMetaLine(focusedGame),
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(
@@ -172,11 +150,7 @@ fun GamesView(
             GamesViewHeader(
                 header = header,
                 focus = state.focus,
-                titleMaxWidth = if (showsTopTitle) {
-                    headerTitleRoom
-                } else {
-                    Dp.Unspecified
-                },
+                titleMaxWidth = setTitleRoom ?: Dp.Unspecified,
                 onSwitcherClick = callbacks.onSwitcherClick,
                 onActionClick = callbacks.onActionClick,
                 onViewClick = callbacks.onViewClick,
@@ -205,14 +179,6 @@ private fun GamesViewHeader(
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val tokens = ComponentDefaults.GamesView
-    val context = LocalContext.current
-    val iconUri = remember(header.platformSlug) {
-        header.platformSlug?.takeIf { it.isNotBlank() }?.let { PlatformIconAssets.resolveAssetUri(context, it) }
-    }
-    val switcherShape = RoundedCornerShape(Dimens.radiusControl)
     Row(modifier = modifier, verticalAlignment = Alignment.Top) {
         if (onBack != null) {
             IconActionButton(
@@ -222,61 +188,13 @@ private fun GamesViewHeader(
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier
-                    .widthIn(max = titleMaxWidth)
-                    .argosyFocusIndicators(
-                        focused = focus.region == GamesViewRegion.SWITCHER,
-                        indicators = FocusIndicators.ListRow,
-                        shape = switcherShape
-                    )
-                    .clip(switcherShape)
-                    .clickableNoFocus(enabled = header.hasSwitcher, onClick = onSwitcherClick)
-                    .padding(horizontal = Dimens.spacingXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                if (iconUri != null) {
-                    AsyncImage(
-                        model = iconUri,
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(tokens.headerIconDp.dp)
-                    )
-                }
-                Text(
-                    text = header.title,
-                    style = type.screenTitle,
-                    color = theme.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (header.hasSwitcher) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = null,
-                        tint = theme.textSecondary,
-                        modifier = Modifier.size(Dimens.iconSm)
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.widthIn(max = titleMaxWidth).padding(start = Dimens.spacingXs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                Text(
-                    text = header.facts,
-                    style = type.fact,
-                    color = theme.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                header.chips.forEach { chip -> GamesViewChip(text = chip) }
-            }
-        }
+        GamesViewSetTitle(
+            header = header,
+            focused = focus.region == GamesViewRegion.SWITCHER,
+            maxWidth = titleMaxWidth,
+            onSwitcherClick = onSwitcherClick,
+            modifier = Modifier.weight(1f)
+        )
         header.action?.let { action ->
             GamesViewHeaderActionButton(
                 action = action,
@@ -304,55 +222,6 @@ fun GamesViewViewButton(focused: Boolean, onClick: () -> Unit) {
 @Composable
 fun GamesViewHeaderActionButton(action: GamesViewHeaderAction, focused: Boolean, onClick: () -> Unit) {
     ActionButton(label = action.label, onClick = onClick, focused = focused, icon = action.icon)
-}
-
-@Composable
-private fun GamesViewChip(text: String) {
-    val theme = LocalArgosyTheme.current
-    val tokens = ComponentDefaults.GamesView
-    Box(
-        modifier = Modifier
-            .background(
-                theme.accent.copy(alpha = tokens.chipFillAlpha),
-                RoundedCornerShape(Dimens.radiusSmall)
-            )
-            .padding(
-                horizontal = tokens.chipPaddingHorizontalDp.dp,
-                vertical = tokens.chipPaddingVerticalDp.dp
-            )
-    ) {
-        Text(
-            text = text,
-            style = LocalArgosyType.current.caption,
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun GamesViewTopTitle(game: GamesViewGame, modifier: Modifier = Modifier) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = game.title,
-            style = type.sectionTitle.copy(fontWeight = FontWeight.Bold),
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-        Text(
-            text = gamesViewMetaLine(game),
-            style = type.fact,
-            color = theme.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-    }
 }
 
 @Composable

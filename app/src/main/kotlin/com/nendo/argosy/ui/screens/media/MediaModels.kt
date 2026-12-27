@@ -92,7 +92,8 @@ data class MediaMenuContext(
     val canDownloadSeason: Boolean = false,
     val seasonHasDownloads: Boolean = false,
     val canRefreshEpisodes: Boolean = false,
-    val hasLibrary: Boolean = false
+    val hasLibrary: Boolean = false,
+    val canEditButtons: Boolean = false
 )
 
 /**
@@ -111,6 +112,7 @@ fun buildMediaMenu(ctx: MediaMenuContext): List<MediaMenuAction> = buildList {
                 if (ctx.isDownloaded) add(MediaMenuAction.RemoveDownloads)
             }
             add(MediaMenuAction.RefreshLibrary)
+            if (ctx.canEditButtons) add(MediaMenuAction.EditButtons)
         }
         MediaMenuTarget.TITLE -> {
             if (ctx.canStartOver) add(MediaMenuAction.StartOver)
@@ -142,6 +144,7 @@ sealed class MediaMenuAction {
     data object RefreshSeries : MediaMenuAction()
     data object RefreshLibrary : MediaMenuAction()
     data object GoToLibrary : MediaMenuAction()
+    data object EditButtons : MediaMenuAction()
 }
 
 /**

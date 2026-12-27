@@ -139,9 +139,10 @@ fun introTarget(button: InputButton): TourCard? = when (button) {
 }
 
 /**
- * The choices of the Face Buttons view pill in order: the global table, then each view.
+ * The choices of the Face Buttons view pill in order: the global table, then each view of games.
  */
-val TOUR_VIEWS: List<GameButtonView?> = listOf<GameButtonView?>(null) + GameButtonView.entries
+val TOUR_VIEWS: List<GameButtonView?> =
+    listOf<GameButtonView?>(null) + GameButtonView.entries.filter { it != GameButtonView.MEDIA }
 
 /**
  * The cards the counter numbers, in order. The intro is not one of them.

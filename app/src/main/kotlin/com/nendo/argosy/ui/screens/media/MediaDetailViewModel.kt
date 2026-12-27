@@ -429,7 +429,10 @@ class MediaDetailViewModel @Inject constructor(
                 dismissMenu()
                 onNavigateToLibrary(libraryId)
             }
-            MediaMenuAction.OpenDetails, MediaMenuAction.RefreshLibrary, null -> dismissMenu()
+            MediaMenuAction.OpenDetails,
+            MediaMenuAction.RefreshLibrary,
+            MediaMenuAction.EditButtons,
+            null -> dismissMenu()
         }
     }
 

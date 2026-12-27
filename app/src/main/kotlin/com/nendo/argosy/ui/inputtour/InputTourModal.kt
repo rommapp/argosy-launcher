@@ -451,7 +451,7 @@ private fun iconStyleLabel(icons: String): Int = when (icons) {
 
 @StringRes
 private fun viewLabel(view: GameButtonView?): Int = when (view) {
-    null -> R.string.input_tour_view_everywhere
+    null, GameButtonView.MEDIA -> R.string.input_tour_view_everywhere
     GameButtonView.HOME -> R.string.input_tour_view_home
     GameButtonView.LIBRARY -> R.string.input_tour_view_library
     GameButtonView.COLLECTIONS -> R.string.input_tour_view_collections

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Gamepad
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -140,6 +141,7 @@ private val MediaMenuAction.key: String
         MediaMenuAction.RefreshSeries -> "refresh"
         MediaMenuAction.RefreshLibrary -> "refresh_library"
         MediaMenuAction.GoToLibrary -> "library"
+        MediaMenuAction.EditButtons -> "buttons"
     }
 
 internal fun MediaMenuAction.labelFor(menu: MediaMenuState): Int = when (this) {
@@ -174,6 +176,7 @@ internal fun MediaMenuAction.labelFor(menu: MediaMenuState): Int = when (this) {
     }
     MediaMenuAction.RefreshLibrary -> R.string.media_menu_refresh_library
     MediaMenuAction.GoToLibrary -> R.string.media_detail_menu_go_to_library
+    MediaMenuAction.EditButtons -> R.string.media_menu_edit_buttons
 }
 
 private fun MediaMenuAction.iconFor(menu: MediaMenuState): ImageVector = when (this) {
@@ -187,4 +190,5 @@ private fun MediaMenuAction.iconFor(menu: MediaMenuState): ImageVector = when (t
     MediaMenuAction.RemoveDownloads, MediaMenuAction.RemoveSeasonDownloads -> Icons.Default.Delete
     MediaMenuAction.RefreshSeries, MediaMenuAction.RefreshLibrary -> Icons.Default.Refresh
     MediaMenuAction.GoToLibrary -> Icons.Default.VideoLibrary
+    MediaMenuAction.EditButtons -> Icons.Outlined.Gamepad
 }

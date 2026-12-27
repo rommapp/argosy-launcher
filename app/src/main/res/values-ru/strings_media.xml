@@ -151,8 +151,15 @@
     <string name="media_library_shelf_continue_watching">Продолжить просмотр</string>
     <string name="media_library_shelf_next_up">Следующие серии</string>
     <string name="media_library_fact_time_left">осталось %1$s</string>
-    <string name="media_library_hint_details">Подробнее</string>
-    <string name="media_library_hint_filter">Фильтр</string>
+    <plurals name="media_library_title_count">
+        <item quantity="one">%d название</item>
+        <item quantity="few">%d названия</item>
+        <item quantity="many">%d названий</item>
+        <item quantity="other">%d названия</item>
+    </plurals>
+    <string name="media_menu_edit_buttons">Кнопки</string>
+    <string name="game_buttons_view_title_media">Кнопки в медиа</string>
+    <string name="controls_guide_view_media">Медиа</string>
     <string name="media_library_header_filter">Фильтр</string>
     <string name="media_library_header_filter_active">Фильтр (%1$d)</string>
     <string name="media_library_filtered_out_title">Под фильтр ничего не подходит</string>

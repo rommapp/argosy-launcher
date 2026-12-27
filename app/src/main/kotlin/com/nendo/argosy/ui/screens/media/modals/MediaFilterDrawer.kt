@@ -73,7 +73,7 @@ fun MediaFilterDrawer(filter: MediaFilterDelegate) {
     }
 }
 
-private fun mediaFilterValue(context: Context, filters: MediaFilters, category: MediaFilterCategory): String =
+internal fun mediaFilterValue(context: Context, filters: MediaFilters, category: MediaFilterCategory): String =
     when (category) {
         MediaFilterCategory.SORT -> context.getString(filters.sort.option.labelRes)
         MediaFilterCategory.SHOW -> context.getString(filters.show.labelRes)

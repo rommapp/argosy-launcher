@@ -73,4 +73,5 @@ private fun viewLabelRes(view: GameButtonView): Int = when (view) {
     GameButtonView.HOME -> R.string.controls_guide_view_home
     GameButtonView.LIBRARY -> R.string.controls_guide_view_library
     GameButtonView.COLLECTIONS -> R.string.controls_guide_view_collections
+    GameButtonView.MEDIA -> R.string.controls_guide_view_media
 }

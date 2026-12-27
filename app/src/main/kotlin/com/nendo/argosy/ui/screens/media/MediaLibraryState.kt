@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.media
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.data.repository.MediaTransferProgress
 import com.nendo.argosy.ui.gamesview.GAMES_VIEW_MIN_JUMP_LABELS
+import com.nendo.argosy.ui.gamesview.GamesViewDensity
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.gamesview.gamesViewLaneMove
 
@@ -22,7 +23,17 @@ enum class MediaLibraryView { UP_NEXT, POSTERS }
 
 enum class MediaLibraryZone { HEADER, JUMP_LIST, CONTENT }
 
-enum class MediaHeaderButton { FILTER, SEARCH }
+enum class MediaHeaderButton { SWITCHER, FILTER, SEARCH }
+
+/**
+ * How large a library's posters are and whether titles sit under them, as set for Home's Auto Grid.
+ * [namesFocused] is false where the page names the focused title itself.
+ */
+data class MediaGridLook(
+    val density: GamesViewDensity = GamesViewDensity.LARGE,
+    val showTitles: Boolean = true,
+    val namesFocused: Boolean = true
+)
 
 enum class MediaShelfKind { CONTINUE_WATCHING, NEXT_UP }
 
@@ -69,17 +80,19 @@ data class MediaSearchUi(
 }
 
 /**
- * The media library. [selectedTabKey] is null until the player picks a tab, which shows the first
- * one. Header stops are the tabs in order and then [headerButtons]. [items] is the open library's
- * titles as its [filters] list them, with [sections] naming the groups of the sort. [search] is
- * null while the tabs are showing.
+ * The media library. [selectedTabKey] is null until the player picks a library, which shows the
+ * first one. [headerButton] is the header stop last focused. [items] is the open library's titles
+ * as its [filters] list them, with [sections] naming the groups of the sort. [search] is null while
+ * a library is showing.
  */
 data class MediaLibraryUiState(
     val libraries: List<MediaLibraryUi> = emptyList(),
     val shelves: List<MediaShelfUi> = emptyList(),
     val selectedTabKey: String? = null,
     val zone: MediaLibraryZone = MediaLibraryZone.CONTENT,
-    val headerIndex: Int = 0,
+    val headerButton: MediaHeaderButton = MediaHeaderButton.SWITCHER,
+    val isSwitcherOpen: Boolean = false,
+    val look: MediaGridLook = MediaGridLook(),
     val shelfIndex: Int = 0,
     val items: List<MediaItemUi> = emptyList(),
     val sections: List<MediaSectionStart> = emptyList(),
@@ -110,12 +123,26 @@ data class MediaLibraryUiState(
         get() = if (selectedTab == MediaLibraryTab.UpNext) MediaLibraryView.UP_NEXT else MediaLibraryView.POSTERS
 
     val headerButtons: List<MediaHeaderButton>
-        get() = MediaHeaderButton.entries.filter { it != MediaHeaderButton.FILTER || selectedLibrary != null }
+        get() = MediaHeaderButton.entries.filter { button ->
+            when (button) {
+                MediaHeaderButton.SWITCHER -> tabs.size > 1
+                MediaHeaderButton.FILTER -> selectedLibrary != null
+                MediaHeaderButton.SEARCH -> true
+            }
+        }
 
     val focusedHeaderButton: MediaHeaderButton?
-        get() = if (zone == MediaLibraryZone.HEADER) headerButtonAt(headerIndex) else null
+        get() {
+            if (zone != MediaLibraryZone.HEADER) return null
+            val buttons = headerButtons
+            return headerButton.takeIf { it in buttons } ?: buttons.first()
+        }
 
-    fun headerButtonAt(stop: Int): MediaHeaderButton? = headerButtons.getOrNull(stop - tabs.size)
+    /**
+     * The header stop [delta] places along from the focused one, or null at either end.
+     */
+    fun headerStop(delta: Int): MediaHeaderButton? =
+        focusedHeaderButton?.let { headerButtons.getOrNull(headerButtons.indexOf(it) + delta) }
 
     val showsJumpList: Boolean
         get() = view == MediaLibraryView.POSTERS && sections.size >= GAMES_VIEW_MIN_JUMP_LABELS

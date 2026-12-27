@@ -155,6 +155,7 @@ object SettingsBackupKeys {
         SettingsBackupKey("game_buttons_home", SettingsBackupType.STRING),
         SettingsBackupKey("game_buttons_library", SettingsBackupType.STRING),
         SettingsBackupKey("game_buttons_collections", SettingsBackupType.STRING),
+        SettingsBackupKey("game_buttons_media", SettingsBackupType.STRING),
         SettingsBackupKey("open_navigation_key", SettingsBackupType.INT),
         SettingsBackupKey("open_quick_panel_key", SettingsBackupType.INT),
         SettingsBackupKey("quick_panel_in_emulators", SettingsBackupType.BOOLEAN),

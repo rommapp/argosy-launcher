@@ -49,16 +49,24 @@ class MediaItemMenu @Inject constructor(
     private lateinit var scope: CoroutineScope
     private var onChanged: () -> Unit = {}
     private var onRefreshLibrary: () -> Unit = {}
+    private var onEditButtons: (() -> Unit)? = null
     private var item: MediaItemUi? = null
     private var startOverItemId: String? = null
 
     /**
-     * [onChanged] runs after a watched or favorite mark is stored.
+     * [onChanged] runs after a watched or favorite mark is stored. A null [onEditButtons] leaves the
+     * Buttons row out.
      */
-    fun bind(scope: CoroutineScope, onChanged: () -> Unit, onRefreshLibrary: () -> Unit) {
+    fun bind(
+        scope: CoroutineScope,
+        onChanged: () -> Unit,
+        onRefreshLibrary: () -> Unit,
+        onEditButtons: (() -> Unit)? = null
+    ) {
         this.scope = scope
         this.onChanged = onChanged
         this.onRefreshLibrary = onRefreshLibrary
+        this.onEditButtons = onEditButtons
     }
 
     /**
@@ -99,7 +107,8 @@ class MediaItemMenu @Inject constructor(
                         hasItem = target != null,
                         isSeries = target?.isSeries == true,
                         isDownloaded = target?.isDownloaded == true,
-                        canStartOver = startOverItemId != null
+                        canStartOver = startOverItemId != null,
+                        canEditButtons = onEditButtons != null
                     )
                 ),
                 targetPlayed = target?.played == true,
@@ -134,6 +143,7 @@ class MediaItemMenu @Inject constructor(
             MediaMenuAction.Download -> target?.let(::openDownload)
             MediaMenuAction.RemoveDownloads -> target?.let(::openRemoval)
             MediaMenuAction.RefreshLibrary -> onRefreshLibrary()
+            MediaMenuAction.EditButtons -> onEditButtons?.invoke()
             MediaMenuAction.DownloadSeason,
             MediaMenuAction.RemoveSeasonDownloads,
             MediaMenuAction.RefreshSeries,

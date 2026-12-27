@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.media.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,8 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -37,9 +35,9 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.boxArtFrame
+import com.nendo.argosy.ui.components.materialColor
 import com.nendo.argosy.ui.screens.media.MediaBackdropSettings
 import com.nendo.argosy.ui.screens.media.MediaItemUi
 import com.nendo.argosy.ui.screens.media.MediaShelfKind
@@ -50,10 +48,10 @@ import com.nendo.argosy.ui.screens.media.runtimeLabel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.fadedBy
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 private const val FACT_SEPARATOR = " · "
@@ -62,100 +60,15 @@ private val Tokens = ComponentDefaults.MediaLibrary
 fun mediaLibraryIsCompact(height: Dp): Boolean = height < Tokens.compactMaxHeightDp.dp
 
 /**
- * The focused item's art across the top of a library view, fading into the backdrop on the leading
- * side and along its bottom edge.
+ * The focused item's art across the page, dimmed as Home dims a game's behind its grid.
  */
 @Composable
 fun MediaLibraryArt(imageUrl: String, settings: MediaBackdropSettings, modifier: Modifier = Modifier) {
-    MediaBackdrop(
-        imageUrl = imageUrl,
-        settings = settings,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(Tokens.artHeightDp.dp)
-            .fadedBy(LeadingArtFade, BottomArtFade)
-    )
-}
-
-private val LeadingArtFade = Brush.horizontalGradient(
-    0f to Color.Transparent,
-    Tokens.artScrimStartRatio to Color.Transparent,
-    Tokens.artScrimMidRatio to Color.Black.copy(alpha = 1f - Tokens.artScrimMidAlpha),
-    1f to Color.Black.copy(alpha = 1f - Tokens.artScrimEndAlpha)
-)
-
-private val BottomArtFade = Brush.verticalGradient(
-    Tokens.artFadeStartRatio to Color.Black,
-    1f to Color.Transparent
-)
-
-/**
- * The focused item named above a library view: its show for an episode, its title, one line of
- * facts and two lines of overview. [compact] keeps only as much of the overview as a short screen
- * has room for.
- */
-@Composable
-fun MediaLibraryLead(item: MediaItemUi?, modifier: Modifier = Modifier, compact: Boolean = false) {
-    Column(
-        modifier = modifier
-            .padding(start = Tokens.edgeDp.dp, top = (if (compact) Tokens.leadTopCompactDp else Tokens.leadTopDp).dp)
-            .width(Tokens.leadWidthDp.dp)
-            .height((if (compact) Tokens.leadHeightCompactDp else Tokens.leadHeightDp).dp)
-    ) {
-        if (item != null) {
-            val overviewLines = when {
-                !compact -> 2
-                item.seriesId != null -> 0
-                else -> 1
-            }
-            MediaLeadText(item = item, overviewLines = overviewLines)
-        }
-    }
-}
-
-@Composable
-private fun MediaLeadText(item: MediaItemUi, overviewLines: Int) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    Column {
-        val kicker = item.seriesName?.takeIf { item.seriesId != null }
-        if (kicker != null) {
-            Text(
-                text = kicker,
-                style = type.fact.copy(fontWeight = FontWeight.SemiBold),
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        GameTitle(
-            title = item.title,
-            titleStyle = type.hero,
-            titleColor = theme.textPrimary,
-            adaptiveSize = true,
-            maxLines = 1
-        )
-        val facts = mediaItemFacts(item)
-        if (facts.isNotEmpty()) {
-            Text(
-                text = facts,
-                style = type.fact,
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = Dimens.spacingSm)
-            )
-        }
-        item.overview?.takeIf { overviewLines > 0 }?.let { overview ->
-            Text(
-                text = overview,
-                style = type.body,
-                color = theme.textSecondary,
-                maxLines = overviewLines,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = Dimens.spacingSm)
-            )
-        }
+    if (imageUrl.isBlank()) return
+    val dim = materialColor(SurfaceRole.CANVAS).copy(alpha = ComponentDefaults.GamesView.homeArtScrimAlpha)
+    Box(modifier = modifier.fillMaxSize()) {
+        MediaBackdrop(imageUrl = imageUrl, settings = settings, modifier = Modifier.fillMaxSize())
+        Box(modifier = Modifier.fillMaxSize().background(dim))
     }
 }
 

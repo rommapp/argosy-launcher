@@ -94,4 +94,5 @@ val GameButtonView.buttonsTitleRes: Int
         GameButtonView.HOME -> R.string.game_buttons_view_title_home
         GameButtonView.LIBRARY -> R.string.game_buttons_view_title_library
         GameButtonView.COLLECTIONS -> R.string.game_buttons_view_title_collections
+        GameButtonView.MEDIA -> R.string.game_buttons_view_title_media
     }

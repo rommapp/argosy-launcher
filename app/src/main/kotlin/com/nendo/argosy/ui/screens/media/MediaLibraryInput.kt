@@ -1,15 +1,20 @@
 package com.nendo.argosy.ui.screens.media
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.model.GameButtonAction
 import com.nendo.argosy.ui.components.filter.FilterPanelPress
 import com.nendo.argosy.ui.dualscreen.selectSwapsRoles
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.GamepadEvent
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.holdPress
 
 /**
  * Buttons on the media library. An open filter drawer takes every press, then search, then the
- * tabs.
+ * library in view. What a button does to a title comes from the player's button table.
  */
 class MediaLibraryInputHandler(
     private val viewModel: MediaLibraryViewModel,
@@ -56,11 +61,7 @@ class MediaLibraryInputHandler(
             }
             current.search == null && current.zone != MediaLibraryZone.CONTENT ->
                 current.focusedHeaderButton?.let(::pressHeaderButton) ?: result(viewModel.enterContent())
-            else -> {
-                val item = current.focusedItem ?: return boundary
-                viewModel.play(item, onPlay, onItemSelect)
-                InputResult.HANDLED
-            }
+            else -> press(GamePress.CONFIRM)
         }
     }
 
@@ -69,12 +70,52 @@ class MediaLibraryInputHandler(
         return InputResult.HANDLED
     }
 
+    /**
+     * Runs what [press] does to the focused title. Search and Filter need no title.
+     */
+    fun press(press: GamePress): InputResult {
+        val item = state.takeIf { it.holdsItemFocus }?.focusedItem
+        return when (viewModel.buttons.actionFor(press)) {
+            GameButtonAction.SEARCH -> openSearch()
+            GameButtonAction.FILTER -> openFilter()
+            GameButtonAction.OPTIONS -> openMenu()
+            GameButtonAction.PLAY -> onItem(item) { viewModel.play(it, onPlay, onItemSelect) }
+            GameButtonAction.DETAILS -> onItem(item) { onItemSelect(it.detailItemId) }
+            GameButtonAction.FAVORITE -> onItem(item, viewModel::toggleFavorite)
+            GameButtonAction.ADD_TO_COLLECTION,
+            GameButtonAction.VIEW_SETTINGS,
+            GameButtonAction.NOTHING -> boundary
+        }
+    }
+
+    private fun onItem(item: MediaItemUi?, run: (MediaItemUi) -> Unit): InputResult {
+        if (item == null) return boundary
+        run(item)
+        return InputResult.HANDLED
+    }
+
+    private fun openSearch(): InputResult {
+        if (state.search == null) viewModel.search.open() else viewModel.search.openKeyboard()
+        return InputResult.HANDLED
+    }
+
+    private fun openFilter(): InputResult {
+        if (state.search != null || !viewModel.openFilter()) return boundary
+        return InputResult.handled(SoundType.OPEN_MODAL)
+    }
+
+    private fun openMenu(): InputResult {
+        if (state.search?.onField == true) return boundary
+        viewModel.openMenu()
+        return InputResult.HANDLED
+    }
+
     override fun onBack(): InputResult {
         val current = state
         when {
             filtering -> viewModel.filter.press(FilterPanelPress.BACK)
             current.search != null -> viewModel.search.close()
-            current.zone == MediaLibraryZone.JUMP_LIST -> viewModel.enterContent()
+            current.zone != MediaLibraryZone.CONTENT && viewModel.enterContent() -> Unit
             else -> onExit()
         }
         return InputResult.HANDLED
@@ -87,36 +128,31 @@ class MediaLibraryInputHandler(
     }
 
     override fun onSecondaryAction(): InputResult {
-        if (filtering) {
-            viewModel.filter.resetCategory()
-            return InputResult.HANDLED
-        }
-        val item = state.takeIf { it.holdsItemFocus }?.focusedItem ?: return boundary
-        onItemSelect(item.detailItemId)
+        if (!filtering) return press(GamePress.Y)
+        viewModel.filter.resetCategory()
         return InputResult.HANDLED
     }
 
     override fun onContextMenu(): InputResult {
-        if (filtering) {
-            viewModel.filter.close()
-            return InputResult.HANDLED
-        }
-        if (state.search != null || !viewModel.openFilter()) return boundary
-        return InputResult.handled(SoundType.OPEN_MODAL)
-    }
-
-    override fun onSelect(): InputResult {
-        if (filtering) return InputResult.HANDLED
-        if (selectSwapsRoles()) return InputResult.UNHANDLED
-        return openMenu()
-    }
-
-    override fun onLongConfirm(): InputResult = if (filtering) InputResult.HANDLED else openMenu()
-
-    private fun openMenu(): InputResult {
-        if (state.search?.onField == true) return boundary
-        viewModel.openMenu()
+        if (!filtering) return press(GamePress.X)
+        viewModel.filter.close()
         return InputResult.HANDLED
+    }
+
+    override fun onLongSecondaryAction(): InputResult = held(GamePress.HOLD_Y)
+
+    override fun onLongContextMenu(): InputResult = held(GamePress.HOLD_X)
+
+    override fun onLongConfirm(): InputResult = held(holdPress(InputDispatcher.currentConfirmSource))
+
+    private fun held(press: GamePress): InputResult = if (filtering) InputResult.HANDLED else press(press)
+
+    override fun armsHold(event: GamepadEvent): Boolean = !filtering && viewModel.buttons.armsHold(event)
+
+    override fun onSelect(): InputResult = when {
+        filtering -> InputResult.HANDLED
+        selectSwapsRoles() -> InputResult.UNHANDLED
+        else -> press(GamePress.SELECT)
     }
 
     override fun onLongSelect(): InputResult = heldByFilter()

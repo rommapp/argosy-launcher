@@ -118,9 +118,32 @@ class MediaMenuAndLibraryStateTest {
         assertEquals(MediaLibraryView.POSTERS, bare.view)
         assertEquals(listOf(UP_NEXT_TAB_KEY, "movies", "shows"), withShelf.tabs.map { it.key })
         assertEquals(MediaLibraryView.UP_NEXT, withShelf.view)
-        assertEquals(listOf(MediaHeaderButton.SEARCH), withShelf.headerButtons)
-        assertEquals(listOf(MediaHeaderButton.FILTER, MediaHeaderButton.SEARCH), bare.headerButtons)
-        assertEquals(MediaHeaderButton.SEARCH, withShelf.headerButtonAt(3))
+        assertEquals(listOf(MediaHeaderButton.SWITCHER, MediaHeaderButton.SEARCH), withShelf.headerButtons)
+        assertEquals(MediaHeaderButton.entries.toList(), bare.headerButtons)
+    }
+
+    @Test
+    fun `the d-pad walks the header stops and stays in the same library`() {
+        val state = MediaLibraryUiState(
+            libraries = listOf(movies, shows),
+            selectedTabKey = "shows",
+            zone = MediaLibraryZone.HEADER
+        )
+
+        assertEquals(MediaHeaderButton.SWITCHER, state.focusedHeaderButton)
+        assertEquals(null, state.headerStop(-1))
+        assertEquals(MediaHeaderButton.FILTER, state.headerStop(1))
+        val onSearch = state.copy(headerButton = MediaHeaderButton.SEARCH)
+        assertEquals(null, onSearch.headerStop(1))
+        assertEquals(shows, onSearch.selectedLibrary)
+    }
+
+    @Test
+    fun `a single library has no switcher, and a stop that went away falls back to the first`() {
+        val state = MediaLibraryUiState(libraries = listOf(movies), zone = MediaLibraryZone.HEADER)
+
+        assertEquals(listOf(MediaHeaderButton.FILTER, MediaHeaderButton.SEARCH), state.headerButtons)
+        assertEquals(MediaHeaderButton.FILTER, state.focusedHeaderButton)
     }
 
     @Test

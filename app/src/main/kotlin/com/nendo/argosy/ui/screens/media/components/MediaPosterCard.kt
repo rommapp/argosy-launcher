@@ -5,14 +5,13 @@ import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -23,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -38,6 +38,7 @@ import com.nendo.argosy.ui.common.alwaysCrossfade
 import com.nendo.argosy.ui.components.boxArtFrame
 import com.nendo.argosy.ui.components.boxart.UnbadgedBoxArtBorder
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.screens.media.MediaGridLook
 import com.nendo.argosy.ui.screens.media.MediaItemUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -45,33 +46,30 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 /**
- * One movie or series in the browse grid. Long press mirrors the gamepad's hold-confirm, so the
- * resume prompt is reachable without a controller.
+ * One film or show in the poster grid, as wide as its column.
  */
 @Composable
 fun MediaPosterCard(
     item: MediaItemUi,
     isFocused: Boolean,
+    look: MediaGridLook,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    scaleOverride: Float? = null,
-    onPosterLoaded: ((itemId: String, bitmap: Bitmap) -> Unit)? = null
+    onPosterLoaded: (itemId: String, bitmap: Bitmap) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
     Column(
         modifier = modifier
-            .width(Dimens.mediaPosterWidth)
-            .clickableNoFocus(onClick = onClick, onLongClick = onLongClick),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .fillMaxWidth()
+            .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
     ) {
         Box(
             modifier = Modifier
-                .width(Dimens.mediaPosterWidth)
-                .height(Dimens.mediaPosterHeight)
+                .fillMaxWidth()
+                .aspectRatio(Dimens.mediaPosterWidth / Dimens.mediaPosterHeight)
                 .boxArtFrame(
                     isFocused = isFocused,
-                    scaleOverride = scaleOverride,
                     artworkGradient = item.gradientColors,
                     background = SolidColor(theme.surfaceRaised)
                 )
@@ -91,7 +89,7 @@ fun MediaPosterCard(
                 modifier = Modifier.fillMaxSize(),
                 onSuccess = { state ->
                     val bitmap = (state.result.drawable as? BitmapDrawable)?.bitmap
-                    if (bitmap != null) onPosterLoaded?.invoke(item.itemId, bitmap)
+                    if (bitmap != null) onPosterLoaded(item.itemId, bitmap)
                 }
             )
             if (item.posterUrl.isBlank()) {
@@ -118,24 +116,21 @@ fun MediaPosterCard(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        val type = LocalArgosyType.current
-        Text(
-            text = item.title,
-            style = type.body.copy(fontWeight = if (isFocused) FontWeight.Bold else FontWeight.SemiBold),
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Text(
-            text = item.year?.toString().orEmpty(),
-            style = type.fact,
-            color = if (isFocused) theme.textSecondary else theme.textFaint,
-            minLines = 1,
-            maxLines = 1,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (look.showTitles) {
+            val frame = ComponentDefaults.GamesView
+            Text(
+                text = item.title,
+                style = LocalArgosyType.current.caption.copy(fontWeight = FontWeight.SemiBold),
+                color = if (isFocused) theme.textPrimary else theme.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(frame.tileTitleHeightDp.dp)
+                    .padding(top = frame.tileTitlePaddingTopDp.dp)
+                    .alpha(if (isFocused && !look.namesFocused) 0f else 1f)
+            )
+        }
     }
 }
 

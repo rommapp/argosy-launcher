@@ -519,18 +519,7 @@ object ComponentDefaults {
     object MediaLibrary {
         const val edgeDp = 40
         const val searchFieldWidthDp = 360
-        const val compactMaxHeightDp = 760
-        const val leadTopDp = 26
-        const val leadTopCompactDp = 14
-        const val leadHeightDp = 150
-        const val leadHeightCompactDp = 128
-        const val leadWidthDp = 560
-        const val artHeightDp = 420
-        const val artScrimStartRatio = 0.3f
-        const val artScrimMidRatio = 0.62f
-        const val artScrimMidAlpha = 0.55f
-        const val artScrimEndAlpha = 0.35f
-        const val artFadeStartRatio = 0.48f
+        const val compactMaxHeightDp = 660
         const val shelfCardWidthDp = 276
         const val shelfCardHeightDp = 155
         const val shelfCardWidthCompactDp = 213

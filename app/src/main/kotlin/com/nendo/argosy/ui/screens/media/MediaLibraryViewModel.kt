@@ -13,6 +13,8 @@ import com.nendo.argosy.domain.usecase.media.ResolveMediaPlayTargetUseCase
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.gamesview.gamesViewLaneMove
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
+import com.nendo.argosy.ui.screens.home.games.toGamesViewSettings
+import com.nendo.argosy.ui.screens.media.delegates.MediaButtons
 import com.nendo.argosy.ui.screens.media.delegates.MediaFilterDelegate
 import com.nendo.argosy.ui.screens.media.delegates.MediaItemMenu
 import com.nendo.argosy.ui.screens.media.delegates.MediaSearchDelegate
@@ -41,6 +43,7 @@ class MediaLibraryViewModel @Inject constructor(
     val filter: MediaFilterDelegate,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
     private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
+    val buttons: MediaButtons,
     private val quickNavigation: com.nendo.argosy.data.preferences.QuickNavigationSource,
     displayPreferencesRepository: com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 ) : ViewModel() {
@@ -61,8 +64,15 @@ class MediaLibraryViewModel @Inject constructor(
 
     val quickNavigationEnabled: StateFlow<Boolean> get() = quickNavigation.enabled
 
+    val buttonOverrides = buttons.overrides(viewModelScope)
+
     init {
-        itemMenu.bind(viewModelScope, onChanged = ::refreshWatchState, onRefreshLibrary = ::refresh)
+        itemMenu.bind(
+            viewModelScope,
+            onChanged = ::refreshWatchState,
+            onRefreshLibrary = ::refresh,
+            onEditButtons = buttonOverrides::open
+        )
         observeSignInState()
         observeLibraries()
         observeShelves()
@@ -78,6 +88,8 @@ class MediaLibraryViewModel @Inject constructor(
                     saturation = prefs.backgroundSaturation,
                     opacity = prefs.backgroundOpacity
                 )
+                val grid = prefs.homeLayout.autoGrid.toGamesViewSettings(boxArt3d = false)
+                _uiState.update { it.copy(look = MediaGridLook(grid.density, grid.showTitles)) }
             }
         }
     }
@@ -224,10 +236,7 @@ class MediaLibraryViewModel @Inject constructor(
         _uiState.update { if (it.columnsCount == columns) it else it.copy(columnsCount = columns) }
     }
 
-    /**
-     * Shows the tab at [index] of the header strip, wrapping.
-     */
-    fun selectTab(index: Int) {
+    private fun selectTab(index: Int) {
         val state = _uiState.value
         if (state.tabs.isEmpty()) return
         val target = state.tabs[index.mod(state.tabs.size)]
@@ -264,24 +273,22 @@ class MediaLibraryViewModel @Inject constructor(
         val state = _uiState.value
         if (state.tabs.size < 2) return
         selectTab(state.selectedTabIndex + direction)
-        _uiState.update {
-            when (it.zone) {
-                MediaLibraryZone.HEADER -> it.copy(headerIndex = it.selectedTabIndex)
-                MediaLibraryZone.JUMP_LIST -> it.copy(zone = MediaLibraryZone.CONTENT)
-                MediaLibraryZone.CONTENT -> it
-            }
-        }
+        leaveJumpList()
     }
 
     /**
-     * A tap on a header stop: a tab is shown and a button is pressed.
+     * Shows the library picked from the list and puts focus on its titles.
      */
-    fun tapHeader(index: Int) {
-        val state = _uiState.value
-        val button = state.headerButtonAt(index)
-        if (index < state.tabs.size) selectTab(index)
-        _uiState.update { it.copy(zone = MediaLibraryZone.HEADER, headerIndex = index) }
-        button?.let(::pressHeaderButton)
+    fun chooseTab(key: String) {
+        val index = _uiState.value.tabs.indexOfFirst { it.key == key }
+        if (index >= 0) selectTab(index)
+        _uiState.update { it.copy(isSwitcherOpen = false, zone = MediaLibraryZone.CONTENT) }
+    }
+
+    fun closeSwitcher() = _uiState.update { it.copy(isSwitcherOpen = false) }
+
+    private fun leaveJumpList() = _uiState.update {
+        if (it.zone == MediaLibraryZone.JUMP_LIST) it.copy(zone = MediaLibraryZone.CONTENT) else it
     }
 
     /**
@@ -289,30 +296,26 @@ class MediaLibraryViewModel @Inject constructor(
      */
     fun openFilter(): Boolean {
         if (!filter.open()) return false
-        _uiState.update {
-            if (it.zone == MediaLibraryZone.JUMP_LIST) it.copy(zone = MediaLibraryZone.CONTENT) else it
-        }
+        leaveJumpList()
         return true
     }
 
     fun pressHeaderButton(button: MediaHeaderButton) {
         when (button) {
+            MediaHeaderButton.SWITCHER -> _uiState.update { it.copy(isSwitcherOpen = it.tabs.size > 1) }
             MediaHeaderButton.FILTER -> openFilter()
             MediaHeaderButton.SEARCH -> search.open()
         }
     }
 
     private fun moveHeader(dx: Int): Boolean {
-        val state = _uiState.value
-        val target = state.headerIndex + dx
-        if (target < 0 || target >= state.tabs.size + state.headerButtons.size) return false
-        if (target < state.tabs.size) selectTab(target)
-        _uiState.update { it.copy(headerIndex = target) }
+        val target = _uiState.value.headerStop(dx) ?: return false
+        _uiState.update { it.copy(headerButton = target) }
         return true
     }
 
     private fun enterHeader() {
-        _uiState.update { it.copy(zone = MediaLibraryZone.HEADER, headerIndex = it.selectedTabIndex) }
+        _uiState.update { it.copy(zone = MediaLibraryZone.HEADER, headerButton = it.headerButtons.first()) }
     }
 
     fun enterContent(): Boolean {
@@ -480,6 +483,13 @@ class MediaLibraryViewModel @Inject constructor(
                 is MediaPlayTarget.Play -> onPlay(target.itemId)
                 is MediaPlayTarget.OpenDetail -> onOpenDetails(target.itemId)
             }
+        }
+    }
+
+    fun toggleFavorite(item: MediaItemUi) {
+        viewModelScope.launch {
+            mediaRepository.setFavorite(item.itemId, !item.isFavorite)
+            refreshWatchState()
         }
     }
 

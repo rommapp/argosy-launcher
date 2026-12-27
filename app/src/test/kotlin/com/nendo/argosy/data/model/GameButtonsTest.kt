@@ -7,8 +7,10 @@ import com.nendo.argosy.data.model.GameButtons.Companion.X_PRESS
 import com.nendo.argosy.data.model.GameButtons.Companion.Y_PRESS
 import com.nendo.argosy.data.preferences.GameConfirmAction
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GameButtonsTest {
@@ -158,12 +160,29 @@ class GameButtonsTest {
     }
 
     @Test
-    fun `global view settings run in every view and do nothing in a list without one`() {
+    fun `global view settings run in every view of games and do nothing elsewhere`() {
         val buttons = GameButtons().withGlobal(Y_PRESS, GameButtonAction.VIEW_SETTINGS)!!
-        GameButtonView.entries.forEach {
+        listOf(GameButtonView.HOME, GameButtonView.LIBRARY, GameButtonView.COLLECTIONS).forEach {
             assertEquals(GameButtonAction.VIEW_SETTINGS, buttons.actionFor(Y_PRESS, it))
         }
+        assertEquals(GameButtonAction.NOTHING, buttons.actionFor(Y_PRESS, GameButtonView.MEDIA))
         assertEquals(GameButtonAction.NOTHING, buttons.actionFor(Y_PRESS, null))
+    }
+
+    @Test
+    fun `an A press that adds games to a collection is kept, and plays a film`() {
+        val buttons = GameButtons().withGlobal(A_PRESS, GameButtonAction.ADD_TO_COLLECTION)!!
+        assertEquals(buttons, GameButtons.decode(buttons.encodeGlobal(), noOverrides, null))
+        assertEquals(GameButtonAction.ADD_TO_COLLECTION, buttons.actionFor(A_PRESS, GameButtonView.HOME))
+        assertEquals(GameButtonAction.PLAY, buttons.actionFor(A_PRESS, GameButtonView.MEDIA))
+    }
+
+    @Test
+    fun `media offers filter and search but nothing about collections or views`() {
+        val offered = GameButtonView.MEDIA.actions
+        assertTrue(offered.containsAll(listOf(GameButtonAction.FILTER, GameButtonAction.SEARCH)))
+        assertFalse(GameButtonAction.ADD_TO_COLLECTION in offered)
+        assertFalse(GameButtonAction.VIEW_SETTINGS in offered)
     }
 
     @Test

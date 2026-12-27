@@ -161,8 +161,13 @@
     <string name="media_library_shelf_continue_watching">देखना जारी रखें</string>
     <string name="media_library_shelf_next_up">अगले एपिसोड</string>
     <string name="media_library_fact_time_left">%1$s बाकी</string>
-    <string name="media_library_hint_details">विवरण</string>
-    <string name="media_library_hint_filter">फ़िल्टर</string>
+    <plurals name="media_library_title_count">
+        <item quantity="one">%d शीर्षक</item>
+        <item quantity="other">%d शीर्षक</item>
+    </plurals>
+    <string name="media_menu_edit_buttons">बटन</string>
+    <string name="game_buttons_view_title_media">मीडिया के बटन</string>
+    <string name="controls_guide_view_media">मीडिया</string>
     <string name="media_library_header_filter">फ़िल्टर</string>
     <string name="media_library_header_filter_active">फ़िल्टर (%1$d)</string>
     <string name="media_library_filtered_out_title">फ़िल्टर से कुछ मेल नहीं खाता</string>

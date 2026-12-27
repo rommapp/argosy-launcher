@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.media
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,20 +25,26 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
+import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.ui.components.FooterHints
-import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.withNavBarClearance
+import com.nendo.argosy.ui.gamebuttons.GameButtonOverridesPanel
+import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
 import com.nendo.argosy.ui.gamesview.GamesViewJumpList
 import com.nendo.argosy.ui.gamesview.gamesViewJumpListWidth
+import com.nendo.argosy.ui.gamesview.gamesViewSetTitleRoom
+import com.nendo.argosy.ui.input.GamePress
+import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.screens.media.components.MediaEmptyState
 import com.nendo.argosy.ui.screens.media.components.MediaErrorState
+import com.nendo.argosy.ui.screens.media.components.MediaGridActions
 import com.nendo.argosy.ui.screens.media.components.MediaLibraryArt
 import com.nendo.argosy.ui.screens.media.components.MediaLibraryHeader
-import com.nendo.argosy.ui.screens.media.components.MediaLibraryLead
 import com.nendo.argosy.ui.screens.media.components.MediaLibrarySkeleton
+import com.nendo.argosy.ui.screens.media.components.MediaLibrarySwitcher
 import com.nendo.argosy.ui.screens.media.components.MediaMessageState
 import com.nendo.argosy.ui.screens.media.components.MediaPosterGrid
 import com.nendo.argosy.ui.screens.media.components.MediaSearchHeader
@@ -53,10 +58,8 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 
 /**
- * The media library: an Up Next tab of shelves ahead of one tab per server library, each a grid of
- * posters, and a search over all of them. The focused item's art and facts lead every view. Confirm
- * plays the focused item, the top face button opens its details, the left one the filter, and
- * Select opens Options.
+ * The media library: Up Next and each server library behind the name at the top, and a search over
+ * all of them. A library is a poster grid that looks and moves like Home's Auto Grid.
  */
 @Composable
 fun MediaLibraryScreen(
@@ -100,32 +103,30 @@ fun MediaLibraryScreen(
         }
     }
 
-    val focusedItem = uiState.focusedItem
-    val playItem: (MediaItemUi) -> Unit = { item ->
-        viewModel.play(item, onPlay = { itemId -> onPlay(itemId, false) }, onOpenDetails = onItemSelect)
-    }
-
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val pageWidth = maxWidth
         val compact = mediaLibraryIsCompact(maxHeight)
-        MediaLibraryArt(imageUrl = focusedItem?.backdropUrl.orEmpty(), settings = backdropSettings)
-        Column(modifier = Modifier.fillMaxSize()) {
+        MediaLibraryArt(imageUrl = uiState.focusedItem?.backdropUrl.orEmpty(), settings = backdropSettings)
+        Box(modifier = Modifier.fillMaxSize().padding(top = ComponentDefaults.GamesView.contentTopDp.dp)) {
             val search = uiState.search
             if (search != null) {
-                MediaSearchHeader(search = search, delegate = viewModel.search)
+                MediaSearchResults(search = search, look = uiState.look, viewModel = viewModel, onPress = inputHandler::press)
             } else {
-                MediaLibraryHeader(state = uiState, onStop = viewModel::tapHeader)
-            }
-            MediaLibraryLead(item = focusedItem, compact = compact)
-            Box(modifier = Modifier.fillMaxSize()) {
-                if (search != null) {
-                    MediaSearchResults(search = search, viewModel = viewModel, onPlay = playItem)
-                } else {
-                    MediaLibraryContent(uiState = uiState, compact = compact, viewModel = viewModel, onPlay = playItem)
-                }
+                val look = uiState.look.copy(namesFocused = gamesViewSetTitleRoom(pageWidth) == null)
+                MediaLibraryContent(
+                    uiState = uiState.copy(look = look),
+                    compact = compact,
+                    viewModel = viewModel,
+                    onPress = inputHandler::press
+                )
             }
         }
-        MediaLibraryHints(uiState = uiState, viewModel = viewModel, onItemSelect = onItemSelect)
+        uiState.search?.let { MediaSearchHeader(search = it, delegate = viewModel.search) }
+            ?: MediaLibraryHeader(state = uiState, pageWidth = pageWidth, onPress = viewModel::pressHeaderButton)
+        MediaLibraryHints(uiState = uiState, viewModel = viewModel)
     }
+
+    MediaLibrarySwitcher(state = uiState, onChoose = viewModel::chooseTab, onDismiss = viewModel::closeSwitcher)
 
     MediaFilterDrawer(filter = viewModel.filter)
 
@@ -134,35 +135,16 @@ fun MediaLibraryScreen(
         onOpenDetails = onItemSelect,
         onStartOver = { itemId -> onPlay(itemId, true) }
     )
+
+    GameButtonOverridesPanel(viewModel.buttonOverrides)
 }
 
 @Composable
-private fun MediaLibraryHints(
-    uiState: MediaLibraryUiState,
-    viewModel: MediaLibraryViewModel,
-    onItemSelect: (String) -> Unit
-) {
-    val itemMenu by viewModel.itemMenu.state.collectAsState()
+private fun MediaLibraryHints(uiState: MediaLibraryUiState, viewModel: MediaLibraryViewModel) {
     val filter by viewModel.filter.state.collectAsState()
-    if (itemMenu.isOpen || filter.isOpen) return
-    val focusedItem = uiState.focusedItem?.takeIf { uiState.holdsItemFocus }
-    val details = stringResource(R.string.media_library_hint_details)
-    val filterLabel = stringResource(R.string.media_library_hint_filter)
-    val hints = buildList {
-        if (uiState.search == null && uiState.selectedLibrary != null) add(InputButton.X to filterLabel)
-        if (focusedItem != null) add(InputButton.Y to details)
-    }
-    if (hints.isEmpty()) return
-    FooterHints(
-        hints = hints,
-        onHintClick = { button ->
-            when (button) {
-                InputButton.X -> viewModel.openFilter()
-                InputButton.Y -> focusedItem?.let { onItemSelect(it.detailItemId) }
-                else -> Unit
-            }
-        }
-    )
+    val item = uiState.focusedItem?.takeIf { uiState.holdsItemFocus && !filter.isOpen } ?: return
+    val hints = cornerGameButtonHints(GameButtonView.MEDIA, item.isFavorite)
+    if (hints.isNotEmpty()) FooterHints(hints = hints, onHintClick = LocalHintTapDispatch.current)
 }
 
 @Composable
@@ -170,7 +152,7 @@ private fun MediaLibraryContent(
     uiState: MediaLibraryUiState,
     compact: Boolean,
     viewModel: MediaLibraryViewModel,
-    onPlay: (MediaItemUi) -> Unit
+    onPress: (GamePress) -> Unit
 ) {
     when {
         !uiState.isSignedIn -> MediaSignedOutState()
@@ -179,11 +161,11 @@ private fun MediaLibraryContent(
             focusedShelf = if (uiState.zone == MediaLibraryZone.CONTENT) uiState.shelfIndex else -1,
             onCardClick = { shelf, index ->
                 viewModel.focusShelfItem(shelf, index)
-                uiState.shelves.getOrNull(shelf)?.items?.getOrNull(index)?.let(onPlay)
+                onPress(GamePress.TOUCH_TAP)
             },
             onCardLongClick = { shelf, index ->
                 viewModel.focusShelfItem(shelf, index)
-                viewModel.openMenu()
+                onPress(GamePress.TOUCH_LONG_PRESS)
             },
             contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.spacingXl)),
             compact = compact
@@ -197,7 +179,7 @@ private fun MediaLibraryContent(
             message = null
         )
         uiState.isEmpty -> MediaEmptyState()
-        else -> MediaLibraryPosters(uiState = uiState, viewModel = viewModel, onPlay = onPlay)
+        else -> MediaLibraryPosters(uiState = uiState, viewModel = viewModel, onPress = onPress)
     }
 }
 
@@ -205,11 +187,11 @@ private fun MediaLibraryContent(
 private fun MediaLibraryPosters(
     uiState: MediaLibraryUiState,
     viewModel: MediaLibraryViewModel,
-    onPlay: (MediaItemUi) -> Unit
+    onPress: (GamePress) -> Unit
 ) {
     val gridState = rememberLazyGridState()
     val reduced = reducedMotion()
-    LaunchedEffect(uiState.focusedIndex, uiState.selectedTabIndex, uiState.filters) {
+    LaunchedEffect(uiState.focusedIndex, uiState.selectedTabIndex, uiState.filters, uiState.columnsCount) {
         if (uiState.items.isNotEmpty()) {
             gridState.animateScrollToItemCentered(
                 uiState.focusedIndex.coerceIn(0, uiState.items.lastIndex),
@@ -218,35 +200,34 @@ private fun MediaLibraryPosters(
             )
         }
     }
-    val edge = ComponentDefaults.MediaLibrary.edgeDp.dp
     val frame = ComponentDefaults.GamesView
     val labels = remember(uiState.sections) { uiState.sections.map { it.label } }
     val jumpWidth = gamesViewJumpListWidth(labels)
     val start = if (uiState.showsJumpList) {
-        maxOf(edge, frame.jumpListInsetStartDp.dp + jumpWidth + Dimens.spacingSm)
+        frame.jumpListInsetStartDp.dp + jumpWidth + Dimens.spacingSm
     } else {
-        edge
+        frame.edgeInsetDp.dp
     }
     MediaPosterGrid(
         items = uiState.items,
         focusedIndex = if (uiState.zone == MediaLibraryZone.CONTENT) uiState.focusedIndex else -1,
         gridState = gridState,
-        contentPadding = PaddingValues(
-            start = start,
-            end = edge,
-            top = Dimens.spacingMd,
-            bottom = withNavBarClearance(Dimens.spacingXl)
-        ),
-        onColumnsChanged = viewModel::setColumnsCount,
-        onItemClick = { index ->
-            viewModel.setFocusedIndex(index)
-            uiState.items.getOrNull(index)?.let(onPlay)
+        look = uiState.look,
+        actions = remember(viewModel, onPress) {
+            MediaGridActions(
+                onColumnsChanged = viewModel::setColumnsCount,
+                onItemClick = { index ->
+                    viewModel.setFocusedIndex(index)
+                    onPress(GamePress.TOUCH_TAP)
+                },
+                onItemLongClick = { index ->
+                    viewModel.setFocusedIndex(index)
+                    onPress(GamePress.TOUCH_LONG_PRESS)
+                },
+                onPosterLoaded = viewModel::onPosterLoaded
+            )
         },
-        onItemLongClick = { index ->
-            viewModel.setFocusedIndex(index)
-            viewModel.openMenu()
-        },
-        onPosterLoaded = viewModel::onPosterLoaded
+        modifier = Modifier.padding(start = start, end = frame.edgeInsetDp.dp)
     )
     if (uiState.showsJumpList) {
         GamesViewJumpList(
@@ -255,7 +236,11 @@ private fun MediaLibraryPosters(
             focusedIndex = uiState.sectionIndex.takeIf { uiState.zone == MediaLibraryZone.JUMP_LIST },
             onLabelClick = viewModel::tapSection,
             modifier = Modifier
-                .padding(start = frame.jumpListInsetStartDp.dp, bottom = frame.jumpListInsetBottomDp.dp)
+                .padding(
+                    start = frame.jumpListInsetStartDp.dp,
+                    top = frame.contentPaddingDp.dp,
+                    bottom = frame.jumpListInsetBottomDp.dp
+                )
                 .width(jumpWidth)
                 .fillMaxHeight()
         )
@@ -265,8 +250,9 @@ private fun MediaLibraryPosters(
 @Composable
 private fun MediaSearchResults(
     search: MediaSearchUi,
+    look: MediaGridLook,
     viewModel: MediaLibraryViewModel,
-    onPlay: (MediaItemUi) -> Unit
+    onPress: (GamePress) -> Unit
 ) {
     when {
         search.status == MediaSearchStatus.IDLE -> Unit
@@ -282,27 +268,26 @@ private fun MediaSearchResults(
             LaunchedEffect(search.focusedIndex, search.query) {
                 gridState.animateScrollToItemCentered(search.focusedIndex, reduced)
             }
-            val edge = ComponentDefaults.MediaLibrary.edgeDp.dp
             MediaPosterGrid(
                 items = search.items,
                 focusedIndex = if (search.onField) -1 else search.focusedIndex,
                 gridState = gridState,
-                contentPadding = PaddingValues(
-                    start = edge,
-                    end = edge,
-                    top = Dimens.spacingMd,
-                    bottom = withNavBarClearance(Dimens.spacingXl)
-                ),
-                onColumnsChanged = viewModel::setColumnsCount,
-                onItemClick = { index ->
-                    viewModel.search.focus(index)
-                    search.items.getOrNull(index)?.let(onPlay)
+                look = look.copy(showTitles = true),
+                actions = remember(viewModel, onPress) {
+                    MediaGridActions(
+                        onColumnsChanged = viewModel::setColumnsCount,
+                        onItemClick = { index ->
+                            viewModel.search.focus(index)
+                            onPress(GamePress.TOUCH_TAP)
+                        },
+                        onItemLongClick = { index ->
+                            viewModel.search.focus(index)
+                            onPress(GamePress.TOUCH_LONG_PRESS)
+                        },
+                        onPosterLoaded = viewModel::onPosterLoaded
+                    )
                 },
-                onItemLongClick = { index ->
-                    viewModel.search.focus(index)
-                    viewModel.openMenu()
-                },
-                onPosterLoaded = viewModel::onPosterLoaded
+                modifier = Modifier.padding(horizontal = ComponentDefaults.GamesView.edgeInsetDp.dp)
             )
         }
     }

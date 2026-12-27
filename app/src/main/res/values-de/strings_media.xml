@@ -143,8 +143,13 @@
     <string name="media_library_shelf_continue_watching">Weiterschauen</string>
     <string name="media_library_shelf_next_up">Nächste Folgen</string>
     <string name="media_library_fact_time_left">noch %1$s</string>
-    <string name="media_library_hint_details">Details</string>
-    <string name="media_library_hint_filter">Filtern</string>
+    <plurals name="media_library_title_count">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <string name="media_menu_edit_buttons">Tasten</string>
+    <string name="game_buttons_view_title_media">Tasten in Medien</string>
+    <string name="controls_guide_view_media">Medien</string>
     <string name="media_library_header_filter">Filtern</string>
     <string name="media_library_header_filter_active">Filtern (%1$d)</string>
     <string name="media_library_filtered_out_title">Kein Titel passt zum Filter</string>

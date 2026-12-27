@@ -139,8 +139,12 @@
     <string name="media_library_shelf_continue_watching">繼續觀看</string>
     <string name="media_library_shelf_next_up">即將播放</string>
     <string name="media_library_fact_time_left">剩餘%1$s</string>
-    <string name="media_library_hint_details">詳細資料</string>
-    <string name="media_library_hint_filter">篩選</string>
+    <plurals name="media_library_title_count">
+        <item quantity="other">%d 部作品</item>
+    </plurals>
+    <string name="media_menu_edit_buttons">按鍵</string>
+    <string name="game_buttons_view_title_media">媒體按鍵</string>
+    <string name="controls_guide_view_media">媒體</string>
     <string name="media_library_header_filter">篩選</string>
     <string name="media_library_header_filter_active">篩選 (%1$d)</string>
     <string name="media_library_filtered_out_title">沒有符合篩選條件的內容</string>

@@ -328,11 +328,19 @@
     <!-- Part of a fact line: how much of a title is still to play. %1$s is a length of time such
          as 1h 27m. -->
     <string name="media_library_fact_time_left">%1$s left</string>
-    <!-- Corner hint in the media library. Noun, plural: opens the page describing the focused
-         title. -->
-    <string name="media_library_hint_details">Details</string>
-    <!-- Corner hint in a library of films or shows. Verb: opens the filter panel. -->
-    <string name="media_library_hint_filter">Filter</string>
+    <!-- Under a library's name: how many films or shows it lists. -->
+    <plurals name="media_library_title_count">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <!-- Menu row in the media library: opens the page that sets what the gamepad buttons do there.
+         Noun, plural: buttons on a gamepad. -->
+    <string name="media_menu_edit_buttons">Buttons</string>
+    <!-- Title of the page that sets what the gamepad buttons do to a film or show. -->
+    <string name="game_buttons_view_title_media">Media Buttons</string>
+    <!-- Choice on the Controls page: show what the buttons do in the media library. The name of
+         that screen. -->
+    <string name="controls_guide_view_media">Media</string>
     <!-- Button in the media library's header. Verb: opens the filter panel. -->
     <string name="media_library_header_filter">Filter</string>
     <!-- The same button while filters are on. %1$d is how many. -->

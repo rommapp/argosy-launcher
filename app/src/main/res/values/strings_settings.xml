@@ -764,9 +764,9 @@
     <!-- Shown under "Search" in the list of actions: the two places where the button does nothing.
          The quick menu is the menu the left stick button opens. -->
     <string name="game_buttons_scope_search">Not in the quick menu or on the search page</string>
-    <!-- Shown under "Filter" in the list of actions. Library is a screen. "Inside a collection"
-         means after opening one collection of games. -->
-    <string name="game_buttons_scope_filter">Only in the Library and inside a collection</string>
+    <!-- Shown under "Filter" in the list of actions. Library and Media are screens. "Inside a
+         collection" means after opening one collection of games. -->
+    <string name="game_buttons_scope_filter">Only in the Library, Media and inside a collection</string>
     <!-- Shown under "View Settings" in the list of actions. Home, Library and Collections are
          screens. -->
     <string name="game_buttons_scope_view_settings">Home, Library and Collections only</string>

@@ -105,7 +105,8 @@ class ControlsPreferencesRepository @Inject constructor(
         val GAME_BUTTON_OVERRIDES = mapOf(
             GameButtonView.HOME to stringPreferencesKey("game_buttons_home"),
             GameButtonView.LIBRARY to stringPreferencesKey("game_buttons_library"),
-            GameButtonView.COLLECTIONS to stringPreferencesKey("game_buttons_collections")
+            GameButtonView.COLLECTIONS to stringPreferencesKey("game_buttons_collections"),
+            GameButtonView.MEDIA to stringPreferencesKey("game_buttons_media")
         )
         val OPEN_NAVIGATION_KEY = intPreferencesKey("open_navigation_key")
         val OPEN_QUICK_PANEL_KEY = intPreferencesKey("open_quick_panel_key")

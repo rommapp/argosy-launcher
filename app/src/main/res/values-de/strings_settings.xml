@@ -346,6 +346,8 @@
     <string name="game_buttons_action_favorite">Favorit</string>
     <string name="game_buttons_action_unfavorite">Favorit entfernen</string>
     <string name="game_buttons_action_add_to_collection">Zur Sammlung hinzufügen</string>
+    <string name="game_buttons_action_search">Suchen</string>
+    <string name="game_buttons_scope_search">Außer im Schnellmenü und auf der Suchseite</string>
     <string name="game_buttons_action_filter">Filter</string>
     <string name="game_buttons_action_view_settings">Ansichtseinstellungen</string>
     <string name="game_buttons_action_nothing">Nichts</string>

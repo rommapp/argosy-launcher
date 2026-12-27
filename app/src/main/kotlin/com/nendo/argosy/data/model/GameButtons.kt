@@ -20,7 +20,7 @@ data class GameButtonSlot(val button: GameButton, val gesture: GameButtonGesture
 }
 
 enum class GameButtonAction {
-    PLAY, DETAILS, OPTIONS, FAVORITE, ADD_TO_COLLECTION, FILTER, VIEW_SETTINGS, NOTHING;
+    PLAY, DETAILS, OPTIONS, FAVORITE, ADD_TO_COLLECTION, SEARCH, FILTER, VIEW_SETTINGS, NOTHING;
 
     companion object {
         fun fromString(value: String?): GameButtonAction? = entries.find { it.name == value }
@@ -108,7 +108,8 @@ data class GameButtons(
         val Y_HOLD = GameButtonSlot(GameButton.Y, GameButtonGesture.HOLD)
         val SELECT_PRESS = GameButtonSlot(GameButton.SELECT, GameButtonGesture.PRESS)
 
-        val VIEW_ONLY_ACTIONS = setOf(GameButtonAction.FILTER, GameButtonAction.VIEW_SETTINGS)
+        val VIEW_ONLY_ACTIONS =
+            setOf(GameButtonAction.SEARCH, GameButtonAction.FILTER, GameButtonAction.VIEW_SETTINGS)
 
         val DEFAULT_GLOBAL: Map<GameButtonSlot, GameButtonAction> =
             GameButtonSlot.ALL.associateWith { GameButtonAction.NOTHING } + mapOf(

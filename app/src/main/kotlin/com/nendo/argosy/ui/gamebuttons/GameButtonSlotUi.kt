@@ -63,6 +63,7 @@ fun gameButtonRefusalRes(slot: GameButtonSlot, action: GameButtonAction?): Int =
  */
 @StringRes
 fun gameButtonScopeRes(action: GameButtonAction): Int? = when (action) {
+    GameButtonAction.SEARCH -> R.string.game_buttons_scope_search
     GameButtonAction.FILTER -> R.string.game_buttons_scope_filter
     GameButtonAction.VIEW_SETTINGS -> R.string.game_buttons_scope_view_settings
     else -> null

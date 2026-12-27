@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.components.LetterJumpOverlay
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.gamesview.GamesViewHeaderAction
 import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.navigation.LocalOpenSearch
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
@@ -57,7 +58,10 @@ fun VirtualCategoryScreen(
     viewModel: VirtualCategoryViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current
-    val hooks = remember(onGameClick, onGamePlay) { viewModel.gameHooks(onGameClick, onGamePlay) }
+    val openSearch = LocalOpenSearch.current
+    val hooks = remember(onGameClick, onGamePlay, openSearch) {
+        viewModel.gameHooks(onGameClick, onGamePlay, onSearch = { openSearch(null) })
+    }
     val inputHandler = remember(onBack, hooks) { viewModel.createInputHandler(onBack = onBack, hooks = hooks) }
 
     LaunchedEffect(viewModel) { viewModel.followFocusLeds() }

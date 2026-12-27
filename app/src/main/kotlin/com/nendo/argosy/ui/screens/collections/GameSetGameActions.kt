@@ -94,7 +94,8 @@ class GameSetGameHooks(
     val onGameSelect: (Long) -> Unit,
     val onGamePlay: PlayGameRoute,
     val onFilter: (() -> Unit)? = null,
-    val onRemoveFromCollection: ((Long) -> Unit)? = null
+    val onRemoveFromCollection: ((Long) -> Unit)? = null,
+    val onSearch: (() -> Unit)? = null
 )
 
 /**
@@ -162,7 +163,8 @@ class GameSetGameActions private constructor(
             GameButtonAction.ADD_TO_COLLECTION -> InputResult.handled(SoundType.SILENT).also {
                 collectionPicker.show(gameId)
             }
-            GameButtonAction.FILTER -> openFilter(hooks)
+            GameButtonAction.SEARCH -> runHook(hooks.onSearch)
+            GameButtonAction.FILTER -> runHook(hooks.onFilter)
             GameButtonAction.VIEW_SETTINGS -> openViewSettings()
             GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)
         }
@@ -171,9 +173,9 @@ class GameSetGameActions private constructor(
     fun armsHold(event: GamepadEvent): Boolean =
         !hasOverlay && armsFaceHold(deps.preferencesRepository.gameButtons, GameButtonView.COLLECTIONS, event)
 
-    private fun openFilter(hooks: GameSetGameHooks): InputResult {
-        val onFilter = hooks.onFilter ?: return InputResult.handled(SoundType.BOUNDARY)
-        onFilter()
+    private fun runHook(hook: (() -> Unit)?): InputResult {
+        if (hook == null) return InputResult.handled(SoundType.BOUNDARY)
+        hook()
         return InputResult.HANDLED
     }
 

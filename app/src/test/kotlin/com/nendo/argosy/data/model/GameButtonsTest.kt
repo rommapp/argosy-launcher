@@ -167,6 +167,15 @@ class GameButtonsTest {
     }
 
     @Test
+    fun `a global search runs in every view and does nothing in search or the quick menu`() {
+        val buttons = GameButtons().withGlobal(Y_PRESS, GameButtonAction.SEARCH)!!
+        GameButtonView.entries.forEach {
+            assertEquals(GameButtonAction.SEARCH, buttons.actionFor(Y_PRESS, it))
+        }
+        assertEquals(GameButtonAction.NOTHING, buttons.actionFor(Y_PRESS, null))
+    }
+
+    @Test
     fun `A press and the last options slot refuse a global view-only action`() {
         GameButtons.VIEW_ONLY_ACTIONS.forEach {
             assertNull(GameButtons().withGlobal(A_PRESS, it))

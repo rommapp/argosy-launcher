@@ -161,6 +161,7 @@ class QuickMenuInputHandler(
                 InputResult.HANDLED
             }
             GameButtonAction.ADD_TO_COLLECTION,
+            GameButtonAction.SEARCH,
             GameButtonAction.FILTER,
             GameButtonAction.VIEW_SETTINGS,
             GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)

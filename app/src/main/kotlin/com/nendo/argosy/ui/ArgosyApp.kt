@@ -1110,6 +1110,7 @@ fun ArgosyApp(
         LocalGamepadInputHandler provides viewModel.gamepadInputHandler,
         LocalButtonGlyphs provides uiState.buttonGlyphs,
         com.nendo.argosy.ui.gamebuttons.LocalGameButtons provides uiState.gameButtons,
+        com.nendo.argosy.ui.navigation.LocalOpenSearch provides searchFromQuickMenu,
         LocalFooterHost provides footerHostController,
         LocalFrostedBackdrop provides frostedBackdrop,
         com.nendo.argosy.ui.components.LocalOverlayGlass provides overlayGlass,

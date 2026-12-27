@@ -336,6 +336,8 @@
     <string name="game_buttons_action_favorite">पसंदीदा</string>
     <string name="game_buttons_action_unfavorite">पसंदीदा हटाएं</string>
     <string name="game_buttons_action_add_to_collection">संग्रह में जोड़ें</string>
+    <string name="game_buttons_action_search">खोजें</string>
+    <string name="game_buttons_scope_search">क्विक मेन्यू और खोज पेज पर नहीं</string>
     <string name="game_buttons_action_filter">फ़िल्टर</string>
     <string name="game_buttons_action_view_settings">व्यू सेटिंग्स</string>
     <string name="game_buttons_action_nothing">कुछ नहीं</string>

@@ -411,11 +411,12 @@ class CollectionDetailViewModel @Inject constructor(
         if (!browser.filter.value.showFilterMenu) browser.toggleFilterMenu()
     }
 
-    fun gameHooks(onGameSelect: (Long) -> Unit, onGamePlay: PlayGameRoute) = GameSetGameHooks(
+    fun gameHooks(onGameSelect: (Long) -> Unit, onGamePlay: PlayGameRoute, onSearch: () -> Unit) = GameSetGameHooks(
         onGameSelect = onGameSelect,
         onGamePlay = onGamePlay,
         onFilter = ::openFilter,
-        onRemoveFromCollection = ::requestRemoveGame
+        onRemoveFromCollection = ::requestRemoveGame,
+        onSearch = onSearch
     )
 
     private val inputScreen = object : GameSetInputScreen {

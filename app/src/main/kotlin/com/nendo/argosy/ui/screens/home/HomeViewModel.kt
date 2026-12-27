@@ -2794,6 +2794,10 @@ class HomeViewModel @Inject constructor(
         HomeLayoutKind.COLUMNS -> gamesLayout.openSettings()
     }
 
+    override fun openGameSearch() {
+        viewModelScope.launch { _events.emit(HomeEvent.OpenSearch) }
+    }
+
     override fun resumeDownload(gameId: Long) = downloadDelegate.resumeDownload(gameId)
 
     override fun navigateToLibrary(platformId: Long?, sourceFilter: String?) {

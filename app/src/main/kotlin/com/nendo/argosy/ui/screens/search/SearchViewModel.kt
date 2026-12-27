@@ -483,6 +483,7 @@ class SearchViewModel @Inject constructor(
                 collectionPicker.show(game.gameId)
                 InputResult.handled(SoundType.SILENT)
             }
+            GameButtonAction.SEARCH,
             GameButtonAction.FILTER,
             GameButtonAction.VIEW_SETTINGS,
             GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)

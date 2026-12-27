@@ -496,11 +496,8 @@ class CollectionsViewModel @Inject constructor(
         onBack: () -> Unit,
         onCollectionClick: (Long) -> Unit,
         onCategoryClick: (String, String) -> Unit,
-        onGameSelect: (Long) -> Unit,
-        onGamePlay: PlayGameRoute
-    ): InputHandler = gameActions.routeInput(
-        shelvesInput(onBack, onCollectionClick, onCategoryClick, GameSetGameHooks(onGameSelect, onGamePlay))
-    )
+        hooks: GameSetGameHooks
+    ): InputHandler = gameActions.routeInput(shelvesInput(onBack, onCollectionClick, onCategoryClick, hooks))
 
     private fun shelvesInput(
         onBack: () -> Unit,

@@ -208,6 +208,17 @@ class HomeGameConfirmInputTest {
     }
 
     @Test
+    fun `search on a face button opens the game search`() {
+        val buttons = checkNotNull(PLAY_ON_A.withGlobal(GameButtons.X_PRESS, GameButtonAction.SEARCH))
+        val press = pressed(rowLayouts.getValue(HomeLayoutKind.AUTO_GRID), buttons)
+
+        assertTrue(press.handler.onContextMenu().handled)
+
+        verify(exactly = 1) { press.actions.openGameSearch() }
+        verify(exactly = 0) { press.actions.toggleFavoriteGame(any()) }
+    }
+
+    @Test
     fun `a long press opens options even when the last confirm came from a gamepad`() {
         val press = pressed(rowLayouts.getValue(HomeLayoutKind.CAROUSEL), PLAY_ON_A)
 

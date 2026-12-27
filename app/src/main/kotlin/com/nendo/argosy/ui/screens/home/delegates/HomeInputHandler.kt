@@ -190,6 +190,8 @@ interface HomeInputActions {
      * Settings panel on every other layout.
      */
     fun openViewSettings()
+
+    fun openGameSearch()
 }
 
 class HomeInputHandler(
@@ -532,6 +534,10 @@ class HomeInputHandler(
         GameButtonAction.VIEW_SETTINGS -> {
             actions.openViewSettings()
             InputResult.handled(SoundType.OPEN_MODAL)
+        }
+        GameButtonAction.SEARCH -> {
+            actions.openGameSearch()
+            InputResult.HANDLED
         }
         GameButtonAction.FILTER, GameButtonAction.NOTHING -> InputResult.handled(SoundType.BOUNDARY)
     }

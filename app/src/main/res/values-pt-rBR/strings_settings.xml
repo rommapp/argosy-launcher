@@ -577,6 +577,8 @@
     <string name="game_buttons_action_favorite">Favorito</string>
     <string name="game_buttons_action_unfavorite">Desfavoritar</string>
     <string name="game_buttons_action_add_to_collection">Adicionar à Coleção</string>
+    <string name="game_buttons_action_search">Buscar</string>
+    <string name="game_buttons_scope_search">Exceto no menu rápido e na página de busca</string>
     <string name="game_buttons_action_filter">Filtrar</string>
     <string name="game_buttons_action_view_settings">Configurações de Exibição</string>
     <string name="game_buttons_action_nothing">Nada</string>

@@ -60,6 +60,7 @@ import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.MemcardPickerInputHandler
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.input.VariantPickerInputHandler
+import com.nendo.argosy.ui.navigation.LocalOpenSearch
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
@@ -114,6 +115,7 @@ fun LibraryScreen(
             searchFieldFocus.requestFocus()
         }
     )
+    val openSearch by rememberUpdatedState(LocalOpenSearch.current)
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
@@ -125,6 +127,7 @@ fun LibraryScreen(
                     }
                 }
                 LibraryEvent.OpenSearchKeyboard -> searchKeyboardOpen = true
+                LibraryEvent.OpenSearch -> openSearch(null)
             }
         }
     }

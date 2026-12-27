@@ -225,6 +225,7 @@ fun HomeScreen(
     }
 
     val context = LocalContext.current
+    val openSearch by rememberUpdatedState(com.nendo.argosy.ui.navigation.LocalOpenSearch.current)
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
@@ -247,6 +248,7 @@ fun HomeScreen(
                 is HomeEvent.NavigateToCollections -> onNavigateToCollections(event.collectionId)
                 is HomeEvent.NavigateToSettings -> onNavigateToSettings(event.section)
                 HomeEvent.NavigateToApps -> onNavigateToApps()
+                HomeEvent.OpenSearch -> openSearch(null)
                 is HomeEvent.PlayMedia -> onPlayMedia(event.itemId, event.startOver)
                 is HomeEvent.NavigateToMediaDetail -> onMediaSelect(event.itemId)
                 is HomeEvent.OpenGameAchievements -> onOpenGameAchievements(event.gameId, event.achievementRaId)

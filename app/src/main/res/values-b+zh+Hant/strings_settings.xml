@@ -323,6 +323,8 @@
     <string name="game_buttons_action_favorite">我的最愛</string>
     <string name="game_buttons_action_unfavorite">取消最愛</string>
     <string name="game_buttons_action_add_to_collection">加入收藏集</string>
+    <string name="game_buttons_action_search">搜尋</string>
+    <string name="game_buttons_scope_search">在快速選單和搜尋頁面中無效</string>
     <string name="game_buttons_action_filter">篩選</string>
     <string name="game_buttons_action_view_settings">檢視設定</string>
     <string name="game_buttons_action_nothing">無</string>

@@ -1513,6 +1513,9 @@ class LibraryViewModel @Inject constructor(
             GameButtonAction.FAVORITE -> InputResult.HANDLED.also { toggleFavorite(game.id) }
             GameButtonAction.ADD_TO_COLLECTION ->
                 InputResult.handled(SoundType.OPEN_MODAL).also { showAddToCollectionModal(game.id) }
+            GameButtonAction.SEARCH -> InputResult.HANDLED.also {
+                viewModelScope.launch { _events.emit(LibraryEvent.OpenSearch) }
+            }
             GameButtonAction.FILTER -> InputResult.HANDLED.also {
                 gamesNavigator.focusGames()
                 toggleFilterMenu()

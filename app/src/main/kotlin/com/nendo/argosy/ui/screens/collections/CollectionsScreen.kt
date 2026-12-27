@@ -78,6 +78,7 @@ import com.nendo.argosy.ui.gamesview.GamesViewJumpList
 import com.nendo.argosy.ui.gamesview.GamesViewViewButton
 import com.nendo.argosy.ui.input.GamePress
 import com.nendo.argosy.ui.input.LocalInputDispatcher
+import com.nendo.argosy.ui.navigation.LocalOpenSearch
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -127,13 +128,16 @@ fun CollectionsScreen(
     viewModel: CollectionsViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onBack, onCollectionClick, onVirtualCategoryClick, onGameSelect, onGamePlay) {
+    val openSearch = LocalOpenSearch.current
+    val gameHooks = remember(onGameSelect, onGamePlay, openSearch) {
+        GameSetGameHooks(onGameSelect, onGamePlay, onSearch = { openSearch(null) })
+    }
+    val inputHandler = remember(onBack, onCollectionClick, onVirtualCategoryClick, gameHooks) {
         viewModel.createInputHandler(
             onBack = onBack,
             onCollectionClick = onCollectionClick,
             onCategoryClick = onVirtualCategoryClick,
-            onGameSelect = onGameSelect,
-            onGamePlay = onGamePlay
+            hooks = gameHooks
         )
     }
 
@@ -180,7 +184,6 @@ fun CollectionsScreen(
         uiState.tabs.map { PageTab(it.name, context.getString(it.labelRes), uiState.countOf(it)) }
     }
     val jumpStarts = remember(uiState.genres, uiState.gameModes, uiState.series, tab) { uiState.jumpStarts }
-    val gameHooks = remember(onGameSelect, onGamePlay) { GameSetGameHooks(onGameSelect, onGamePlay) }
     val actions = remember(viewModel, onCollectionClick, onVirtualCategoryClick, gameHooks) {
         ShelfActions(
             onShelfClick = { index ->

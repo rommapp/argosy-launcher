@@ -297,4 +297,5 @@ fun GamesViewDensity.toGridDensity(): GridDensity = when (this) {
 sealed class LibraryEvent {
     data class LaunchIntent(val intent: Intent) : LibraryEvent()
     data object OpenSearchKeyboard : LibraryEvent()
+    data object OpenSearch : LibraryEvent()
 }

@@ -12,6 +12,7 @@ val GameButtonAction.labelRes: Int
         GameButtonAction.OPTIONS -> R.string.game_buttons_action_options
         GameButtonAction.FAVORITE -> R.string.game_buttons_action_favorite
         GameButtonAction.ADD_TO_COLLECTION -> R.string.game_buttons_action_add_to_collection
+        GameButtonAction.SEARCH -> R.string.game_buttons_action_search
         GameButtonAction.FILTER -> R.string.game_buttons_action_filter
         GameButtonAction.VIEW_SETTINGS -> R.string.game_buttons_action_view_settings
         GameButtonAction.NOTHING -> R.string.game_buttons_action_nothing

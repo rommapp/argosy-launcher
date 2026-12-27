@@ -1,0 +1,11 @@
+- Search and Filter on any gamepad button
+- Redesigned Media library
+- Film details and episode list on the second screen
+- Search and Filter buttons in the Library
+- Faster artwork downloads
+- Tell friends when you finish or 100% a game
+- Fix per-game performance settings not sticking
+- Fix stick lights freezing after sleep
+- Fix Odin 3 and Portal resets during games
+- Fix nonstop Jellyfin requests on dual-screen devices
+- Fix friends stuck showing a game they closed

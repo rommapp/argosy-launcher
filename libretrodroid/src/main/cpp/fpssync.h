@@ -33,6 +33,8 @@ public:
 
     void reset();
     unsigned advanceFrames();
+    unsigned advanceFrames(TimePoint now);
+    TimePoint waitTarget() const { return lastFrame; }
     void wait();
     double getTimeStretchFactor();
     void setBlackFrameInsertion(bool enabled);
@@ -41,6 +43,8 @@ private:
     double gameRefreshRate() const;
     bool matchesScreen() const;
     bool shouldUseVSync() const;
+    bool screenSetsPace() const;
+    Duration screenPacedInterval() const;
 
     double screenRefreshRate;
     double contentRefreshRate;
@@ -48,9 +52,11 @@ private:
     bool forceSoftwareTiming;
     bool blackFrameInsertion = false;
     const double FPS_TOLERANCE = 5;
+    const double SCREEN_PACED_MAX_SPEED_CHANGE = 0.015;
+    const double SCREEN_PACED_MARGIN = 0.998;
 
     const TimePoint MIN_TIME = TimePoint::min();
-    void start();
+    void start(TimePoint now);
 
     TimePoint lastFrame = MIN_TIME;
     Duration sampleInterval;

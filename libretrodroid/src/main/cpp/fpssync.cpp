@@ -15,6 +15,7 @@
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <algorithm>
 #include <cmath>
 #include "fpssync.h"
 #ifdef HOST_BUILD
@@ -26,19 +27,24 @@
 namespace libretrodroid {
 
 unsigned FPSSync::advanceFrames() {
+    return advanceFrames(std::chrono::steady_clock::now());
+}
+
+unsigned FPSSync::advanceFrames(TimePoint now) {
     if (lastFrame == MIN_TIME) {
-        start();
+        start(now);
+    }
+
+    if (screenSetsPace()) {
+        lastFrame = std::max(lastFrame + screenPacedInterval(), now);
+        return 1;
     }
 
     if (useVSync) {
-        // Always advance lastFrame so wait() has a valid target,
-        // even when vsync is nominally active. This provides a
-        // backstop on devices where eglSwapBuffers doesn't block.
         lastFrame = lastFrame + sampleInterval;
         return 1;
     }
 
-    auto now = std::chrono::steady_clock::now();
     auto frames = std::max((now - lastFrame) / sampleInterval, (long long) 1);
     lastFrame = lastFrame + sampleInterval * frames;
 
@@ -66,9 +72,18 @@ bool FPSSync::shouldUseVSync() const {
     return !forceSoftwareTiming && (blackFrameInsertion || matchesScreen());
 }
 
-void FPSSync::start() {
+bool FPSSync::screenSetsPace() const {
+    double speedChange = std::abs(gameRefreshRate() / contentRefreshRate - 1.0);
+    return useVSync && speedChange < SCREEN_PACED_MAX_SPEED_CHANGE;
+}
+
+Duration FPSSync::screenPacedInterval() const {
+    return Duration((long) (1000000.0 / gameRefreshRate() * SCREEN_PACED_MARGIN));
+}
+
+void FPSSync::start(TimePoint now) {
     LOGI("Starting game with fps %f on a screen with refresh rate %f. Using vsync: %d", contentRefreshRate, screenRefreshRate, useVSync);
-    lastFrame = std::chrono::steady_clock::now();
+    lastFrame = now;
 }
 
 void FPSSync::reset() {

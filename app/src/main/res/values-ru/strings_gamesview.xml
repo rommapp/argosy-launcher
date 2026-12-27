@@ -2,6 +2,8 @@
 <resources>
     <string name="gamesview_header_back">Назад</string>
     <string name="gamesview_view_button">Вид</string>
+    <string name="gamesview_header_search">Поиск</string>
+    <string name="gamesview_header_filter">Фильтр</string>
     <string name="gamesview_row_cd_favorite">Избранное</string>
     <string name="gamesview_row_cd_downloaded">Загружено</string>
     <string name="gamesview_row_download_progress">%1$d%%</string>

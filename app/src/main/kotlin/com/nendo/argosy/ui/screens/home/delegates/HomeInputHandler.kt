@@ -815,6 +815,8 @@ class HomeInputHandler(
             InputResult.handled(SoundType.SECTION_CHANGE)
         }
         GamesViewConfirm.GAME,
+        GamesViewConfirm.SEARCH,
+        GamesViewConfirm.FILTER,
         GamesViewConfirm.ACTION,
         GamesViewConfirm.VIEW,
         GamesViewConfirm.CONSUMED -> InputResult.HANDLED

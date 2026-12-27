@@ -2,6 +2,8 @@
 <resources>
     <string name="gamesview_header_back">वापस</string>
     <string name="gamesview_view_button">व्यू</string>
+    <string name="gamesview_header_search">खोजें</string>
+    <string name="gamesview_header_filter">फ़िल्टर</string>
     <string name="gamesview_row_cd_favorite">पसंदीदा</string>
     <string name="gamesview_row_cd_downloaded">डाउनलोड हो गया</string>
     <string name="gamesview_row_download_progress">%1$d%%</string>

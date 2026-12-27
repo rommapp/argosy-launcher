@@ -80,7 +80,8 @@ data class GamesViewHeaderAction(val label: String, val icon: ImageVector)
 /**
  * The header of a set. [facts] is the line under the set name and [chips] the filters in effect.
  * [platformSlug] is null for a set with no platform icon. [hasViewButton] is false on a host whose
- * choices open from elsewhere, as Home's do from the Options menu.
+ * choices open from elsewhere, as Home's do from the Options menu. [filters] is null on a host
+ * without Search and Filter buttons.
  */
 data class GamesViewHeaderUi(
     val title: String,
@@ -89,7 +90,8 @@ data class GamesViewHeaderUi(
     val chips: List<String> = emptyList(),
     val hasSwitcher: Boolean = false,
     val hasViewButton: Boolean = true,
-    val action: GamesViewHeaderAction? = null
+    val action: GamesViewHeaderAction? = null,
+    val filters: GamesViewHeaderFilters? = null
 )
 
 /**
@@ -105,7 +107,7 @@ data class GamesViewDetails(
     val saveState: SaveListState? = null
 )
 
-enum class GamesViewRegion { GAMES, JUMP_LIST, SWITCHER, ACTION_BUTTON, VIEW_BUTTON }
+enum class GamesViewRegion { GAMES, JUMP_LIST, SWITCHER, SEARCH_BUTTON, FILTER_BUTTON, ACTION_BUTTON, VIEW_BUTTON }
 
 data class GamesViewFocus(
     val region: GamesViewRegion = GamesViewRegion.GAMES,
@@ -168,6 +170,8 @@ class GamesViewCallbacks(
     val onViewClick: () -> Unit,
     val onColumnsChange: (Int) -> Unit,
     val onActionClick: () -> Unit = {},
+    val onSearchClick: () -> Unit = {},
+    val onFilterClick: () -> Unit = {},
     val onBack: (() -> Unit)? = null,
     val onTouchDown: () -> Unit = {},
     val onCoverLoadFailed: ((Long, String) -> Unit)? = null,

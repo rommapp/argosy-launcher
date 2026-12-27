@@ -1528,6 +1528,8 @@ object ComponentDefaults {
         const val headerInsetStartDp = 40
         const val headerInsetTopDp = 20
         const val headerIconDp = 31
+        const val searchTermMaxWidthDp = 140
+        const val filterLabelsMinWidthDp = 760
         const val contentTopDp = 97
         const val contentPaddingDp = 13
         const val contentBottomDp = 38

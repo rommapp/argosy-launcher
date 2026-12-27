@@ -2,15 +2,14 @@ package com.nendo.argosy.ui.gamesview
 
 enum class GamesViewDirection { UP, DOWN, LEFT, RIGHT }
 
-enum class GamesViewConfirm { GAME, SWITCHER, ACTION, VIEW, CONSUMED }
+enum class GamesViewConfirm { GAME, SWITCHER, SEARCH, FILTER, ACTION, VIEW, CONSUMED }
 
 const val GAMES_VIEW_MIN_JUMP_LABELS = 2
 
 /**
  * What the navigator reads and drives on the screen that owns a games view. [moveGames] moves
  * focus among the games and returns false at an edge; [jumpTo] moves it to the first game of a
- * jump label. [hasViewButton] is false on a host whose header draws no View button, and
- * [hasActionButton] is true on a host whose header draws a [GamesViewHeaderAction].
+ * jump label. The `has` flags say which stops the host's header draws.
  */
 interface GamesViewNavHost {
     var focus: GamesViewFocus
@@ -19,6 +18,7 @@ interface GamesViewNavHost {
     val hasSwitcher: Boolean
     val hasViewButton: Boolean get() = true
     val hasActionButton: Boolean get() = false
+    val hasFilterButtons: Boolean get() = false
     fun moveGames(direction: GamesViewDirection): Boolean
     fun jumpTo(label: String)
 }
@@ -35,6 +35,10 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
     private val headerStops: List<GamesViewRegion>
         get() = buildList {
             if (host.hasSwitcher) add(GamesViewRegion.SWITCHER)
+            if (host.hasFilterButtons) {
+                add(GamesViewRegion.SEARCH_BUTTON)
+                add(GamesViewRegion.FILTER_BUTTON)
+            }
             if (host.hasActionButton) add(GamesViewRegion.ACTION_BUTTON)
             if (host.hasViewButton) add(GamesViewRegion.VIEW_BUTTON)
         }
@@ -47,6 +51,8 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
         GamesViewRegion.GAMES -> moveFromGames(direction)
         GamesViewRegion.JUMP_LIST -> moveOnJumpList(direction)
         GamesViewRegion.SWITCHER,
+        GamesViewRegion.SEARCH_BUTTON,
+        GamesViewRegion.FILTER_BUTTON,
         GamesViewRegion.ACTION_BUTTON,
         GamesViewRegion.VIEW_BUTTON -> moveOnHeader(direction)
     }
@@ -54,6 +60,8 @@ class GamesViewNavigator(private val host: GamesViewNavHost) {
     fun confirm(): GamesViewConfirm = when (host.focus.region) {
         GamesViewRegion.GAMES -> GamesViewConfirm.GAME
         GamesViewRegion.SWITCHER -> GamesViewConfirm.SWITCHER
+        GamesViewRegion.SEARCH_BUTTON -> GamesViewConfirm.SEARCH
+        GamesViewRegion.FILTER_BUTTON -> GamesViewConfirm.FILTER
         GamesViewRegion.ACTION_BUTTON -> GamesViewConfirm.ACTION
         GamesViewRegion.VIEW_BUTTON -> GamesViewConfirm.VIEW
         GamesViewRegion.JUMP_LIST -> {

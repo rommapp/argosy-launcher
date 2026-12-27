@@ -173,13 +173,33 @@ class LibraryJumpListTest {
     }
 
     @Test
+    fun `the header's Filter opens the drawer, and Search opens it on the search`() = runTest(dispatcher) {
+        val (viewModel, handler) = loaded(LibraryLayout.LIST)
+        handler.onUp()
+        handler.onRight()
+        assertEquals(GamesViewRegion.SEARCH_BUTTON, viewModel.uiState.value.gamesFocus.region)
+        handler.onConfirm()
+        assertTrue(viewModel.uiState.value.showFilterMenu)
+        assertEquals(FilterCategory.SEARCH, viewModel.uiState.value.currentFilterCategory)
+        viewModel.closeFilterMenu()
+        assertFalse(viewModel.uiState.value.isPlatformGrid)
+
+        handler.onUp()
+        handler.onRight()
+        handler.onRight()
+        handler.onConfirm()
+        assertTrue(viewModel.uiState.value.showFilterMenu)
+        assertEquals(FilterCategory.SORT, viewModel.uiState.value.currentFilterCategory)
+    }
+
+    @Test
     fun `up from the top row reaches the switcher and the view button`() = runTest(dispatcher) {
         val (viewModel, handler) = loaded(LibraryLayout.LIST)
 
         assertTrue(handler.onUp().handled)
         assertEquals(GamesViewRegion.SWITCHER, viewModel.uiState.value.gamesFocus.region)
 
-        handler.onRight()
+        repeat(3) { handler.onRight() }
         assertEquals(GamesViewRegion.VIEW_BUTTON, viewModel.uiState.value.gamesFocus.region)
         assertTrue(handler.onConfirm().handled)
         assertTrue(viewModel.viewSettings.isOpen)

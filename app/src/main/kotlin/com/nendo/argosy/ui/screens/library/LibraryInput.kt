@@ -4,6 +4,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.filter.FilterPanelPress
 import com.nendo.argosy.ui.gamesview.GamesViewConfirm
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.GamePress
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputDispatcher
@@ -86,7 +87,12 @@ internal class LibraryInputHandler(
                 InputResult.handled(SoundType.SELECT)
             }
             current.isPlatformGrid -> {
-                viewModel.openLandingCell(current.platformGridFocusedIndex, onMediaLibrarySelect)
+                val headerStop = current.landingHeaderStop
+                if (headerStop != null) {
+                    viewModel.openFilterFrom(headerStop)
+                } else {
+                    viewModel.openLandingCell(current.platformGridFocusedIndex, onMediaLibrarySelect)
+                }
                 InputResult.HANDLED
             }
             current.showAddToCollectionModal -> {
@@ -106,6 +112,14 @@ internal class LibraryInputHandler(
                 GamesViewConfirm.GAME -> viewModel.pressGame(GamePress.CONFIRM, onGameSelect)
                 GamesViewConfirm.SWITCHER -> {
                     viewModel.openSetSwitcher()
+                    InputResult.HANDLED
+                }
+                GamesViewConfirm.SEARCH -> {
+                    viewModel.openFilterFrom(GamesViewRegion.SEARCH_BUTTON)
+                    InputResult.HANDLED
+                }
+                GamesViewConfirm.FILTER -> {
+                    viewModel.openFilterFrom(GamesViewRegion.FILTER_BUTTON)
                     InputResult.HANDLED
                 }
                 GamesViewConfirm.VIEW -> {
@@ -140,6 +154,7 @@ internal class LibraryInputHandler(
                 viewModel.toggleQuickMenu()
                 InputResult.HANDLED
             }
+            current.isPlatformGrid && viewModel.leaveLandingHeader() -> InputResult.HANDLED
             !current.isPlatformGrid && viewModel.gamesNavigator.back() -> InputResult.HANDLED
             current.canReturnToPlatformGrid && !current.isPlatformGrid -> {
                 viewModel.returnToPlatformGrid()

@@ -53,6 +53,9 @@ import com.nendo.argosy.ui.components.GridFocusedScroll
 import com.nendo.argosy.ui.components.pageCardFill
 import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.components.withNavBarClearance
+import com.nendo.argosy.ui.gamesview.GamesViewFilterButtons
+import com.nendo.argosy.ui.gamesview.GamesViewHeaderFilters
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
@@ -74,12 +77,16 @@ fun landingColumns(contentWidthDp: Float): Int {
     return fit.coerceAtLeast(MIN_LANDING_COLUMNS)
 }
 
+internal data class LibraryLandingHeader(val filters: GamesViewHeaderFilters, val focusedStop: GamesViewRegion?)
+
 @Composable
 internal fun LibraryLanding(
     cells: List<LibraryCellUi>,
     platformCount: Int,
     mediaLibraryCount: Int,
     focusedIndex: Int,
+    header: LibraryLandingHeader,
+    onHeaderClick: (GamesViewRegion) -> Unit,
     heldIndex: Int?,
     gridState: LazyGridState,
     onColumnsChange: (Int) -> Unit,
@@ -141,6 +148,23 @@ internal fun LibraryLanding(
                 text = landingCountLine(platformCount = platformCount, mediaLibraryCount = mediaLibraryCount),
                 style = type.fact,
                 color = theme.textSecondary
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(
+                    top = ComponentDefaults.GamesView.headerInsetTopDp.dp,
+                    end = ComponentDefaults.GamesView.headerInsetStartDp.dp
+                )
+        ) {
+            GamesViewFilterButtons(
+                filters = header.filters,
+                focusedRegion = header.focusedStop,
+                labelled = true,
+                onSearchClick = { onHeaderClick(GamesViewRegion.SEARCH_BUTTON) },
+                onFilterClick = { onHeaderClick(GamesViewRegion.FILTER_BUTTON) }
             )
         }
     }

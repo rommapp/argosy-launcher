@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.gamesview
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,8 +16,14 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -131,6 +138,9 @@ fun GamesView(
             header != null && state.paneAllowed && !paneShown && !state.settings.isList &&
                 focusedGame != null && state.items.isNotEmpty()
         }
+        var buttonsWidthPx by remember { mutableIntStateOf(0) }
+        val buttonsEnd = with(LocalDensity.current) { buttonsWidthPx.toDp() } +
+            tokens.headerInsetStartDp.dp + Dimens.spacingSm
         if (setTitleRoom != null && focusedGame != null) {
             GamesViewTopTitle(
                 title = focusedGame.title,
@@ -139,7 +149,7 @@ fun GamesView(
                     .align(Alignment.TopStart)
                     .padding(
                         start = maxWidth * tokens.topTitleInsetStartRatio,
-                        end = maxOf(maxWidth * tokens.topTitleInsetEndRatio, topEndReserved),
+                        end = maxOf(maxWidth * tokens.topTitleInsetEndRatio, topEndReserved, buttonsEnd),
                         top = tokens.headerInsetTopDp.dp
                     )
                     .fillMaxWidth()
@@ -151,10 +161,9 @@ fun GamesView(
                 header = header,
                 focus = state.focus,
                 titleMaxWidth = setTitleRoom ?: Dp.Unspecified,
-                onSwitcherClick = callbacks.onSwitcherClick,
-                onActionClick = callbacks.onActionClick,
-                onViewClick = callbacks.onViewClick,
-                onBack = callbacks.onBack,
+                filtersLabelled = setTitleRoom == null && maxWidth >= tokens.filterLabelsMinWidthDp.dp,
+                callbacks = callbacks,
+                onButtonsWidth = { buttonsWidthPx = it },
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .fillMaxWidth()
@@ -173,18 +182,17 @@ private fun GamesViewHeader(
     header: GamesViewHeaderUi,
     focus: GamesViewFocus,
     titleMaxWidth: Dp,
-    onSwitcherClick: () -> Unit,
-    onActionClick: () -> Unit,
-    onViewClick: () -> Unit,
-    onBack: (() -> Unit)?,
+    filtersLabelled: Boolean,
+    callbacks: GamesViewCallbacks,
+    onButtonsWidth: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(modifier = modifier, verticalAlignment = Alignment.Top) {
-        if (onBack != null) {
+        if (callbacks.onBack != null) {
             IconActionButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.gamesview_header_back),
-                onClick = onBack
+                onClick = callbacks.onBack
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
         }
@@ -192,19 +200,35 @@ private fun GamesViewHeader(
             header = header,
             focused = focus.region == GamesViewRegion.SWITCHER,
             maxWidth = titleMaxWidth,
-            onSwitcherClick = onSwitcherClick,
+            onSwitcherClick = callbacks.onSwitcherClick,
             modifier = Modifier.weight(1f)
         )
-        header.action?.let { action ->
-            GamesViewHeaderActionButton(
-                action = action,
-                focused = focus.region == GamesViewRegion.ACTION_BUTTON,
-                onClick = onActionClick
-            )
-            if (header.hasViewButton) Spacer(modifier = Modifier.width(Dimens.spacingSm))
-        }
-        if (header.hasViewButton) {
-            GamesViewViewButton(focused = focus.region == GamesViewRegion.VIEW_BUTTON, onClick = onViewClick)
+        Row(
+            modifier = Modifier.onSizeChanged { onButtonsWidth(it.width) },
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        ) {
+            header.filters?.let { filters ->
+                GamesViewFilterButtons(
+                    filters = filters,
+                    focusedRegion = focus.region,
+                    labelled = filtersLabelled,
+                    onSearchClick = callbacks.onSearchClick,
+                    onFilterClick = callbacks.onFilterClick
+                )
+            }
+            header.action?.let { action ->
+                GamesViewHeaderActionButton(
+                    action = action,
+                    focused = focus.region == GamesViewRegion.ACTION_BUTTON,
+                    onClick = callbacks.onActionClick
+                )
+            }
+            if (header.hasViewButton) {
+                GamesViewViewButton(
+                    focused = focus.region == GamesViewRegion.VIEW_BUTTON,
+                    onClick = callbacks.onViewClick
+                )
+            }
         }
     }
 }

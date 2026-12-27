@@ -228,6 +228,7 @@ class LibraryViewModel @Inject constructor(
         override val jumpLabels: List<String> get() = _uiState.value.sectionLabels
         override val currentJumpLabel: String get() = _uiState.value.currentSectionLabel
         override val hasSwitcher: Boolean get() = true
+        override val hasFilterButtons: Boolean get() = true
         override fun moveGames(direction: GamesViewDirection): Boolean = moveFocus(direction.toFocusMove())
         override fun jumpTo(label: String) = jumpToSection(label)
     }
@@ -1107,31 +1108,24 @@ class LibraryViewModel @Inject constructor(
     }
 
     /**
-     * Moves the cursor on the platform landing, wrapping top to bottom. Left from the first
-     * column reports no move, which the app reads as "open the drawer".
+     * Moves the cursor on the platform landing. Up from the top row reaches Search and Filter, and
+     * Down past the last row wraps to the first. Left from the first column or from Search reports
+     * no move, which the app reads as "open the drawer".
      */
     fun movePlatformGridFocus(direction: FocusMove): Boolean {
-        val state = _uiState.value
-        val total = state.platformCells.size
-        if (total == 0) return false
-
-        val cols = state.platformGridColumns
-        val current = state.platformGridFocusedIndex
-        val column = current % cols
-
-        val target = when (direction) {
-            FocusMove.LEFT -> if (column > 0) current - 1 else return false
-            FocusMove.RIGHT -> if (column < cols - 1 && current + 1 < total) current + 1 else current
-            FocusMove.UP, FocusMove.DOWN -> {
-                val rows = (total + cols - 1) / cols
-                val delta = if (direction == FocusMove.DOWN) 1 else -1
-                val nextRow = (current / cols + delta).mod(rows)
-                (nextRow * cols + column).coerceAtMost(total - 1)
-            }
+        val moved = _uiState.value.landingMoved(direction) ?: return false
+        _uiState.update {
+            it.copy(
+                platformGridFocusedIndex = moved.platformGridFocusedIndex,
+                landingHeaderStop = moved.landingHeaderStop
+            )
         }
+        return true
+    }
 
-        if (target == current) return true
-        _uiState.update { it.copy(platformGridFocusedIndex = target) }
+    fun leaveLandingHeader(): Boolean {
+        if (_uiState.value.landingHeaderStop == null) return false
+        _uiState.update { it.copy(landingHeaderStop = null) }
         return true
     }
 
@@ -1244,6 +1238,7 @@ class LibraryViewModel @Inject constructor(
             it.copy(
                 view = LibraryView.GAMES,
                 canReturnToPlatformGrid = true,
+                landingHeaderStop = null,
                 platformGridFocusedIndex = index,
                 currentPlatformIndex = platformIndex,
                 focusedIndex = 0,
@@ -1339,6 +1334,30 @@ class LibraryViewModel @Inject constructor(
         if (!_uiState.value.showFilterMenu) return
         rememberSearchQuery()
         toggleFilterMenu()
+        if (filteringFromLanding && _uiState.value.activeFilters.activeCount == 0) returnToPlatformGrid()
+        filteringFromLanding = false
+    }
+
+    private var filteringFromLanding = false
+
+    /**
+     * Opens the filter drawer for the header's Search or Filter button. From the platform landing
+     * it opens over All Games, and goes back to the landing if nothing is filtered when it closes.
+     */
+    fun openFilterFrom(button: GamesViewRegion) {
+        val landing = _uiState.value
+        if (landing.isPlatformGrid) {
+            openLandingCell(landing.platformCells.indexOfFirst { it.isAllGames }) {}
+            if (_uiState.value.isPlatformGrid) return
+            _uiState.update { it.copy(platformGridFocusedIndex = landing.platformGridFocusedIndex) }
+            filteringFromLanding = true
+        }
+        gamesNavigator.focusGames()
+        if (!_uiState.value.showFilterMenu) toggleFilterMenu()
+        if (button == GamesViewRegion.SEARCH_BUTTON) {
+            setFilterCategory(FilterCategory.SEARCH)
+            openFilterSearchKeyboard()
+        }
     }
 
     private fun rememberSearchQuery() {

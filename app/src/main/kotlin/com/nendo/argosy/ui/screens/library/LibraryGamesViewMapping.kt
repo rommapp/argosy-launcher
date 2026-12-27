@@ -40,7 +40,8 @@ fun List<LibraryGridItem>.toGamesViewItems(): List<GamesViewItem> = map { item -
 fun ActiveFilters.headerChips(): List<String> {
     val context = LocalContext.current
     return remember(this, context) {
-        entries.filter { it.category != FilterCategory.SORT }.map { it.valueText(context) }
+        entries.filter { it.category != FilterCategory.SORT && it.category != FilterCategory.SEARCH }
+            .map { it.valueText(context) }
     }
 }
 

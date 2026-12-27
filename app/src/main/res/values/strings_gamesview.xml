@@ -14,6 +14,10 @@
     <string name="gamesview_header_back">Back</string>
     <!-- Button at the end of the games view header. Noun: opens the choices for how the games are shown. -->
     <string name="gamesview_view_button">View</string>
+    <!-- Header button that searches the games in view. Verb. The search text replaces it once there is one. -->
+    <string name="gamesview_header_search">Search</string>
+    <!-- Header button that opens the filters for the games in view. Verb. -->
+    <string name="gamesview_header_filter">Filter</string>
 
     <!-- Screen reader text for the heart on a list row of a favourite game. -->
     <string name="gamesview_row_cd_favorite">Favorite</string>

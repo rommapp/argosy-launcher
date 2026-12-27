@@ -21,6 +21,7 @@ import com.nendo.argosy.ui.components.activeFilterSummary
 import com.nendo.argosy.ui.gamesview.GamesViewDensity
 import com.nendo.argosy.ui.gamesview.GamesViewDetails
 import com.nendo.argosy.ui.gamesview.GamesViewFocus
+import com.nendo.argosy.ui.gamesview.GamesViewHeaderFilters
 import com.nendo.argosy.ui.gamesview.GamesViewLayout
 import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.gamesview.GamesViewSettings
@@ -89,6 +90,17 @@ data class ActiveFilters(
     val activeCount: Int
         get() = entries.sumOf { it.count }
 
+    /**
+     * What the header's Search and Filter buttons show. The sort isn't counted.
+     */
+    val headerFilters: GamesViewHeaderFilters
+        get() = GamesViewHeaderFilters(
+            searchTerm = searchQuery,
+            activeCount = entries
+                .filter { it.category != FilterCategory.SEARCH && it.category != FilterCategory.SORT }
+                .sumOf { it.count }
+        )
+
     fun isActive(category: FilterCategory): Boolean = entries.any { it.category == category }
 
     fun summary(context: Context): String =
@@ -155,6 +167,7 @@ data class LibraryUiState(
     val view: LibraryView = LibraryView.PLATFORM_GRID,
     val platformCells: List<LibraryCellUi> = emptyList(),
     val platformGridFocusedIndex: Int = 0,
+    val landingHeaderStop: GamesViewRegion? = null,
     val platformReorder: ListReorder<LibraryCellUi>? = null,
     val canReturnToPlatformGrid: Boolean = false,
     val platforms: List<HomePlatformUi> = emptyList(),
@@ -223,7 +236,7 @@ data class LibraryUiState(
         get() = platformReorder != null
 
     val focusedPlatformCell: LibraryCellUi?
-        get() = platformCells.getOrNull(platformGridFocusedIndex)?.takeIf { it.isPlatform }
+        get() = platformCells.getOrNull(platformGridFocusedIndex)?.takeIf { it.isPlatform && landingHeaderStop == null }
 
     val platformGridColumns: Int
         get() = landingColumns.coerceAtLeast(1)

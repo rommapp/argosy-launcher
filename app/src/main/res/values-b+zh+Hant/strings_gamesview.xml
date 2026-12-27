@@ -2,6 +2,8 @@
 <resources>
     <string name="gamesview_header_back">返回</string>
     <string name="gamesview_view_button">檢視</string>
+    <string name="gamesview_header_search">搜尋</string>
+    <string name="gamesview_header_filter">篩選</string>
     <string name="gamesview_row_cd_favorite">最愛</string>
     <string name="gamesview_row_cd_downloaded">已下載</string>
     <string name="gamesview_row_download_progress">%1$d%%</string>

@@ -2,6 +2,8 @@
 <resources>
     <string name="gamesview_header_back">Atrás</string>
     <string name="gamesview_view_button">Vista</string>
+    <string name="gamesview_header_search">Buscar</string>
+    <string name="gamesview_header_filter">Filtrar</string>
     <string name="gamesview_row_cd_favorite">Favorito</string>
     <string name="gamesview_row_cd_downloaded">Descargado</string>
     <string name="gamesview_row_download_progress">%1$d%%</string>

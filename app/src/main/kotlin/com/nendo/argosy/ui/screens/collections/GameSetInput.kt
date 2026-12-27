@@ -84,7 +84,10 @@ internal fun gameSetInput(
                 InputResult.handled(SoundType.OPEN_MODAL)
             }
             GamesViewConfirm.VIEW -> actions.openViewSettings()
-            GamesViewConfirm.SWITCHER, GamesViewConfirm.CONSUMED -> InputResult.HANDLED
+            GamesViewConfirm.SWITCHER,
+            GamesViewConfirm.SEARCH,
+            GamesViewConfirm.FILTER,
+            GamesViewConfirm.CONSUMED -> InputResult.HANDLED
         }
     }
 

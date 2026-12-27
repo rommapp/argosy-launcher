@@ -52,6 +52,7 @@ import com.nendo.argosy.ui.gamesview.GamesView
 import com.nendo.argosy.ui.gamesview.GamesViewCallbacks
 import com.nendo.argosy.ui.gamesview.GamesViewEmptyState
 import com.nendo.argosy.ui.gamesview.GamesViewHeaderUi
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.gamesview.GamesViewRows
 import com.nendo.argosy.ui.gamesview.GamesViewSettingsPanel
 import com.nendo.argosy.ui.gamesview.GamesViewState
@@ -306,7 +307,9 @@ private fun LibraryLandingHost(
         cells = uiState.platformCells,
         platformCount = uiState.platformCellCount,
         mediaLibraryCount = uiState.mediaCellCount,
-        focusedIndex = uiState.platformGridFocusedIndex,
+        focusedIndex = if (uiState.landingHeaderStop == null) uiState.platformGridFocusedIndex else -1,
+        header = LibraryLandingHeader(uiState.activeFilters.headerFilters, uiState.landingHeaderStop),
+        onHeaderClick = viewModel::openFilterFrom,
         heldIndex = uiState.platformReorder?.let { reorder ->
             uiState.platformCells.indexOfFirst { it.isPlatform } + reorder.heldIndex
         },
@@ -353,6 +356,8 @@ private fun LibraryGamesHost(
             onJumpLabelClick = { viewModel.tapJumpLabel(it) },
             onSwitcherClick = { viewModel.openSetSwitcher() },
             onViewClick = { viewModel.openViewSettings() },
+            onSearchClick = { viewModel.openFilterFrom(GamesViewRegion.SEARCH_BUTTON) },
+            onFilterClick = { viewModel.openFilterFrom(GamesViewRegion.FILTER_BUTTON) },
             onColumnsChange = viewModel::updateGridColumns,
             onBack = if (offersBack) {
                 { currentOnBack?.invoke() }
@@ -372,7 +377,8 @@ private fun LibraryGamesHost(
                 facts = facts,
                 platformSlug = uiState.currentPlatform?.slug,
                 chips = uiState.activeFilters.headerChips(),
-                hasSwitcher = uiState.platforms.isNotEmpty()
+                hasSwitcher = uiState.platforms.isNotEmpty(),
+                filters = uiState.activeFilters.headerFilters
             ),
             items = items,
             jumpLabels = uiState.sectionLabels,

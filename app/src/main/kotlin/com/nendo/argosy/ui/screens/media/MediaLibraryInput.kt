@@ -36,7 +36,7 @@ class MediaLibraryInputHandler(
         return when {
             filtering -> filterPress(press)
             before.search != null -> result(viewModel.search.move(direction))
-            !viewModel.move(direction) -> boundary
+            !viewModel.move(direction, loops = !InputDispatcher.currentIsRepeat) -> boundary
             before.zone == MediaLibraryZone.JUMP_LIST && state.focusedIndex != before.focusedIndex ->
                 InputResult.handled(SoundType.SECTION_CHANGE)
             else -> InputResult.HANDLED

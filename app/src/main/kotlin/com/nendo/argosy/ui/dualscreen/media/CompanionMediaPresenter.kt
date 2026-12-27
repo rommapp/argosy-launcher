@@ -10,15 +10,18 @@ import com.nendo.argosy.ui.screens.media.MediaSeasonUi
 import com.nendo.argosy.ui.screens.media.toCastUi
 import com.nendo.argosy.ui.screens.media.toMediaItemUi
 import com.nendo.argosy.util.Logger
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * What the presentation screen's media panel shows for the title the player has open. An episode
@@ -60,7 +63,7 @@ internal class CompanionMediaPresenter(private val manager: DualScreenManager) {
 
     suspend fun follow(itemId: String) {
         selectedSeasonId.value = null
-        repository.observeItem(itemId).collectLatest { entity ->
+        repository.observeItem(itemId).distinctUntilChangedBy { it?.withoutSyncMarks() }.collectLatest { entity ->
             val seasonId = entity?.parentId
             when {
                 entity == null -> _state.update { it.copy(isLoading = false) }
@@ -89,25 +92,29 @@ internal class CompanionMediaPresenter(private val manager: DualScreenManager) {
         combine(seasonsSource, selectedSeasonId) { seasons, chosen ->
             seasons to (chosen ?: playingSeasonId)
         }.collectLatest { (seasons, activeSeasonId) ->
-            fetchSeasonEpisodesOnce(seriesId, activeSeasonId)
-            episodesFor(activeSeasonId).collectLatest { episodes ->
-                val nowPlaying = playing.toUi(repository.getUserData(playing.itemId))
-                _state.update { state ->
-                    state.copy(
-                        nowPlaying = nowPlaying,
-                        overview = playing.overview,
-                        cast = emptyList(),
-                        related = emptyList(),
-                        seasons = seasons,
-                        selectedSeasonIndex = seasons.indexOfFirst { it.itemId == activeSeasonId },
-                        episodes = episodes,
-                        nowPlayingEpisodeId = playing.itemId,
-                        isLoading = false
-                    )
+            coroutineScope {
+                launch { fetchSeasonEpisodesOnce(seriesId, activeSeasonId) }
+                episodesFor(activeSeasonId).collectLatest { episodes ->
+                    val nowPlaying = playing.toUi(repository.getUserData(playing.itemId))
+                    _state.update { state ->
+                        state.copy(
+                            nowPlaying = nowPlaying,
+                            overview = playing.overview,
+                            cast = emptyList(),
+                            related = emptyList(),
+                            seasons = seasons,
+                            selectedSeasonIndex = seasons.indexOfFirst { it.itemId == activeSeasonId },
+                            episodes = episodes,
+                            nowPlayingEpisodeId = playing.itemId,
+                            isLoading = false
+                        )
+                    }
                 }
             }
         }
     }
+
+    private fun MediaItemEntity.withoutSyncMarks(): MediaItemEntity = copy(lastSyncedAt = null, gradientColors = null)
 
     private suspend fun fetchSeasonEpisodesOnce(seriesId: String?, seasonId: String) {
         val seriesDelegate = seriesDelegate ?: return

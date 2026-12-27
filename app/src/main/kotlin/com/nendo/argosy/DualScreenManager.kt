@@ -1277,6 +1277,13 @@ class DualScreenManager(
      */
     val mediaPanelItemId: StateFlow<String?> = _mediaPanelItemId
 
+    /**
+     * Ends the hold on [mediaPanelItemId] at once, for a player window that is going away.
+     */
+    fun closeMediaPanel() {
+        _mediaPanelItemId.value = null
+    }
+
     private val _mediaPlayerDisplay = MutableStateFlow<Int?>(null)
 
     /**

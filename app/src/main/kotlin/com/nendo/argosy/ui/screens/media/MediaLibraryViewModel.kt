@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.screens.media.delegates.MediaButtons
 import com.nendo.argosy.ui.screens.media.delegates.MediaFilterDelegate
 import com.nendo.argosy.ui.screens.media.delegates.MediaItemMenu
 import com.nendo.argosy.ui.screens.media.delegates.MediaSearchDelegate
+import com.nendo.argosy.ui.screens.media.delegates.MediaShelvesDelegate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +52,7 @@ class MediaLibraryViewModel @Inject constructor(
     private val companionOwner = com.nendo.argosy.ui.dualscreen.SlotOwner.of("media.library", this)
     private var isDescribing = false
 
-    private val _uiState = MutableStateFlow(MediaLibraryUiState())
+    private val _uiState = MutableStateFlow(MediaLibraryUiState(shelvesLoaded = false))
     val uiState: StateFlow<MediaLibraryUiState> = _uiState.asStateFlow()
 
     private val _backdropSettings = MutableStateFlow(MediaBackdropSettings())
@@ -61,6 +62,8 @@ class MediaLibraryViewModel @Inject constructor(
     private val loadedItems = MutableStateFlow<List<MediaItemUi>?>(null)
 
     val search = MediaSearchDelegate(viewModelScope, _uiState, ::findItems)
+
+    private val landing = MediaShelvesDelegate(mediaRepository, availabilityVerifier.availability, ::toItems)
 
     val quickNavigationEnabled: StateFlow<Boolean> get() = quickNavigation.enabled
 
@@ -120,52 +123,19 @@ class MediaLibraryViewModel @Inject constructor(
         val libraryId = state.selectedLibrary?.libraryId
         filter.showLibrary(libraryId)
         openLibrary.update { it.copy(libraryId = libraryId) }
-        if (state.view == MediaLibraryView.UP_NEXT && state.isLoading) {
+        if (state.view == MediaLibraryView.UP_NEXT && state.shelvesLoaded && state.isLoading) {
             _uiState.update { it.copy(isLoading = false) }
         }
     }
 
     private fun observeShelves() {
         viewModelScope.launch {
-            combine(
-                mediaRepository.observeContinueWatching(),
-                mediaRepository.observeNextUp(),
-                availabilityVerifier.availability
-            ) { continuing, nextUp, verified -> Triple(continuing, nextUp, verified) }
-                .map { (continuing, nextUp, verified) ->
-                    listOf(
-                        MediaShelfKind.CONTINUE_WATCHING to continuing,
-                        MediaShelfKind.NEXT_UP to nextUp
-                    ).mapNotNull { (kind, entities) -> shelfOf(kind, entities, verified) }
-                }
-                .flowOn(Dispatchers.Default)
-                .collect { shelves ->
-                    _uiState.update { state ->
-                        val kept = shelves.map { shelf ->
-                            val previous = state.shelves.firstOrNull { it.kind == shelf.kind }?.focusedIndex ?: 0
-                            shelf.copy(focusedIndex = previous.coerceIn(0, shelf.items.lastIndex))
-                        }
-                        state.copy(
-                            shelves = kept,
-                            shelfIndex = state.shelfIndex.coerceIn(0, (kept.size - 1).coerceAtLeast(0))
-                        )
-                    }
-                    syncSelectedLibrary()
-                }
+            landing.shelves.collect { shelves ->
+                val gradients = gradientExtractionDelegate.mediaGradients.value
+                _uiState.update { it.withShelves(shelves).withGradients(gradients) }
+                syncSelectedLibrary()
+            }
         }
-    }
-
-    private suspend fun shelfOf(
-        kind: MediaShelfKind,
-        entities: List<MediaItemEntity>,
-        verified: Map<String, com.nendo.argosy.data.media.MediaAvailability>
-    ): MediaShelfUi? {
-        if (entities.isEmpty()) return null
-        val userData = mediaRepository.getUserDataFor(entities.map { it.itemId })
-        return MediaShelfUi(
-            kind = kind,
-            items = entities.map { it.toMediaItemUi(mediaRepository, userData[it.itemId], verified) }
-        )
     }
 
     private fun observeItems() {
@@ -326,12 +296,12 @@ class MediaLibraryViewModel @Inject constructor(
 
     fun focusShelfItem(shelfIndex: Int, itemIndex: Int) {
         _uiState.update { state ->
-            val shelf = state.shelves.getOrNull(shelfIndex) ?: return@update state
+            if (shelfIndex !in state.shelves.indices) return@update state
             state.copy(
                 zone = MediaLibraryZone.CONTENT,
                 shelfIndex = shelfIndex,
-                shelves = state.shelves.map {
-                    if (it.kind == shelf.kind) it.copy(focusedIndex = itemIndex.coerceIn(0, it.items.lastIndex)) else it
+                shelves = state.shelves.mapIndexed { index, shelf ->
+                    if (index == shelfIndex) shelf.copy(focusedIndex = itemIndex.coerceIn(0, shelf.items.lastIndex)) else shelf
                 }
             )
         }
@@ -344,9 +314,10 @@ class MediaLibraryViewModel @Inject constructor(
     }
 
     /**
-     * One d-pad step among the header, the jump list and the titles. False when nothing moved.
+     * One d-pad step among the header, the jump list and the titles. A row on the landing page
+     * comes around at its ends if [loops]. False when nothing moved.
      */
-    fun move(direction: GamesViewDirection): Boolean {
+    fun move(direction: GamesViewDirection, loops: Boolean): Boolean {
         val state = _uiState.value
         val dx = when (direction) {
             GamesViewDirection.LEFT -> -1
@@ -361,7 +332,7 @@ class MediaLibraryViewModel @Inject constructor(
         return when {
             state.zone == MediaLibraryZone.HEADER -> if (dx != 0) moveHeader(dx) else dy > 0 && enterContent()
             state.zone == MediaLibraryZone.JUMP_LIST -> if (dy != 0) moveToSection(dy) else dx > 0 && enterContent()
-            state.view == MediaLibraryView.UP_NEXT -> moveOnShelves(state, dx, dy)
+            state.view == MediaLibraryView.UP_NEXT -> moveOnShelves(state, dx, dy, loops)
             else -> moveOnGrid(state, direction)
         }
     }
@@ -386,7 +357,7 @@ class MediaLibraryViewModel @Inject constructor(
         return true
     }
 
-    private fun moveOnShelves(state: MediaLibraryUiState, dx: Int, dy: Int): Boolean {
+    private fun moveOnShelves(state: MediaLibraryUiState, dx: Int, dy: Int, loops: Boolean): Boolean {
         if (dy != 0) {
             val target = state.shelfIndex + dy
             if (target < 0) { enterHeader(); return true }
@@ -394,10 +365,8 @@ class MediaLibraryViewModel @Inject constructor(
             _uiState.update { it.copy(shelfIndex = target) }
             return true
         }
-        val shelf = state.focusedShelf ?: return false
-        val target = shelf.focusedIndex + dx
-        if (target !in shelf.items.indices) return false
-        focusShelfItem(state.shelfIndex, target)
+        val stepped = state.focusedShelf?.stepped(dx, loops) ?: return false
+        focusShelfItem(state.shelfIndex, stepped.focusedIndex)
         return true
     }
 
@@ -424,6 +393,7 @@ class MediaLibraryViewModel @Inject constructor(
      */
     fun refreshWatchState() {
         openLibrary.update { it.reopenedAs(it.libraryId) }
+        landing.refreshWatchState()
         search.refresh()
     }
 

@@ -185,7 +185,19 @@ class PlayerActivity : ComponentActivity() {
     override fun onStop() {
         wasStopped = true
         viewModel.onEnteredBackground()
+        releaseMediaPanel()
         super.onStop()
+    }
+
+    override fun finish() {
+        releaseMediaPanel()
+        super.finish()
+    }
+
+    private fun releaseMediaPanel() {
+        val dsm = DualScreenManagerHolder.instance ?: return
+        val takenOver = dsm.mediaPlayerKeyDispatcher?.let { it !== forwardedKeyDispatcher } ?: false
+        if (!takenOver) dsm.closeMediaPanel()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -346,7 +358,9 @@ class PlayerActivity : ComponentActivity() {
         val dsm = DualScreenManagerHolder.instance ?: return
         lifecycleScope.launch {
             dsm.mediaPlayback.collect { playback ->
-                if (playback != null) reportDisplay()
+                if (playback == null) return@collect
+                reportDisplay()
+                registerInputForwarding()
             }
         }
     }

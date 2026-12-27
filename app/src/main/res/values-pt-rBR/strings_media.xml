@@ -145,6 +145,11 @@
     <string name="media_library_tab_up_next">A seguir</string>
     <string name="media_library_shelf_continue_watching">Continuar assistindo</string>
     <string name="media_library_shelf_next_up">Próximos episódios</string>
+    <string name="media_library_shelf_favorites">Favoritos</string>
+    <string name="media_library_shelf_recently_added">Adicionados recentemente</string>
+    <string name="media_library_shelf_highly_rated">Mais bem avaliados</string>
+    <string name="media_library_shelf_short_films">Filmes com menos de 90 minutos</string>
+    <string name="media_library_shelf_watch_again">Assistir de novo</string>
     <string name="media_library_fact_time_left">%1$s restantes</string>
     <plurals name="media_library_title_count">
         <item quantity="one">%d título</item>

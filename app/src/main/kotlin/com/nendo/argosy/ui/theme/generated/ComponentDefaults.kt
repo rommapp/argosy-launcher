@@ -524,6 +524,8 @@ object ComponentDefaults {
         const val shelfCardHeightDp = 155
         const val shelfCardWidthCompactDp = 213
         const val shelfCardHeightCompactDp = 120
+        const val shelfPosterWidthDp = 144
+        const val shelfPosterWidthCompactDp = 112
         const val shelfGapDp = 14
         const val shelfHeaderHeightDp = 26
     }

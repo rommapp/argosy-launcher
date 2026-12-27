@@ -13,6 +13,8 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import com.nendo.argosy.core.input.HomeKeys
+import com.nendo.argosy.ui.dualscreen.media.LauncherWithMediaPanel
+import com.nendo.argosy.ui.dualscreen.media.mediaPanelTakesPresses
 import com.nendo.argosy.ui.util.launcherContent
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.focus.focusRequester
@@ -202,9 +204,9 @@ class SecondaryHomeActivity :
                     androidx.compose.animation.core.tween(handoffMs)
                 )
             ) {
-                com.nendo.argosy.ui.ArgosyApp(
-                    onStartupComplete = { dsm.stopStartupGuard() }
-                )
+                LauncherWithMediaPanel(dsm) {
+                    com.nendo.argosy.ui.ArgosyApp(onStartupComplete = { dsm.stopStartupGuard() })
+                }
             }
             androidx.compose.animation.AnimatedVisibility(
                 visible = !launcherShown,
@@ -412,11 +414,8 @@ class SecondaryHomeActivity :
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         if (yieldsKeysToMediaPlayer()) {
-            val forward = dsm.mediaPlayerKeyDispatcher
-            if (forward != null) {
-                if (forward(event)) return true
-                return super.dispatchKeyEvent(event)
-            }
+            val forward = dsm.mediaPlayerKeyDispatcher ?: return true
+            return forward(event) || super.dispatchKeyEvent(event)
         }
         if (::dsm.isInitialized && !dsm.companionHoldsPrimary.value) {
             handBackToPrimaryScreen()
@@ -435,6 +434,11 @@ class SecondaryHomeActivity :
     override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean {
         if (pointerGuard.consumes(event)) return true
         val isJoystick = event.isFromSource(android.view.InputDevice.SOURCE_CLASS_JOYSTICK)
+        if (yieldsKeysToMediaPlayer()) {
+            gamepadInputHandler.resetStickMotion()
+            val taken = dsm.mediaPlayerMotionDispatcher?.invoke(event) ?: false
+            return taken || super.dispatchGenericMotionEvent(event)
+        }
         if (isJoystick && ::dsm.isInitialized && !dsm.companionHoldsPrimary.value) {
             gamepadInputHandler.resetStickMotion()
             handBackToPrimaryScreen()
@@ -443,13 +447,6 @@ class SecondaryHomeActivity :
         if (isJoystick && ::dsm.isInitialized && !dsm.claimInput(event)) {
             android.util.Log.d("SecondaryHome", "Joystick motion already handled by the primary display, dropped")
             return true
-        }
-        if (yieldsKeysToMediaPlayer()) {
-            val forward = dsm.mediaPlayerMotionDispatcher
-            if (forward != null && forward(event)) {
-                gamepadInputHandler.resetStickMotion()
-                return true
-            }
         }
         if (isJoystick) launcherTriggers.onMotion(event, ::dispatchKeyEvent)
         if (gamepadInputHandler.processStickMotion(event, steerRightStick = true, ::deliverStickEvent)) return true
@@ -471,25 +468,10 @@ class SecondaryHomeActivity :
         dsm.onRefocusUpper()
     }
 
-    /**
-     * Whether the pad belongs to the video player right now. The yield happens only while the
-     * media panel is the surface this display is showing, decided by the same predicate the
-     * renderer asks, so any other screen the companion draws keeps its own controller input.
-     * While the panel is up over a live playback the panel is touch-only, and every key and
-     * trigger this window receives is handed to the player's own dispatch instead of being
-     * interpreted here. The claim is the player's to make: claiming before forwarding would make
-     * the player's copy of the same physical press look like a duplicate and get dropped. A locked player is the deliberate inversion: the viewer asked for the film to run
-     * untouched, so the pad stays here and drives the panel until the lock is released.
-     */
-    private fun yieldsKeysToMediaPlayer(): Boolean {
-        if (!::dsm.isInitialized) return false
-        if (dsm.mediaPlayerControlsLocked.value) return false
-        if (!mediaPanelIsSurfaceNow()) return false
-        if (dsm.mediaPlayback.value == null) return false
-        return true
-    }
-
-    private fun mediaPanelIsSurfaceNow(): Boolean = false
+    private fun yieldsKeysToMediaPlayer(): Boolean = ::dsm.isInitialized && dsm.mediaPanelTakesPresses(
+        hereDisplayId = window.decorView.display?.displayId,
+        hostsLauncher = !dsm.isRolesSwapped.value
+    )
 
     override fun onForegroundChanged(isForeground: Boolean) {
         if (isForeground && isGameActive && !sessionKeepsItsScreen()) onSessionEnded()
@@ -519,14 +501,6 @@ class SecondaryHomeActivity :
         isInitialized = true
     }
 
-    /**
-     * Keys the primary display forwarded keep the media-player yield the directly-delivered ones
-     * get: while the panel fronts a live playback they are rebuilt as key events and handed to the
-     * player's dispatch. The rebuild carries fresh timestamps because the source event was already
-     * claimed by the forwarding activity, and the player's own claim would otherwise read the copy
-     * as a duplicate and drop it. With no player dispatch registered the key falls through to the
-     * companion's own routing instead of vanishing.
-     */
     @android.annotation.SuppressLint("RestrictedApi")
     override fun onForwardKey(
         keyCode: Int,
@@ -535,11 +509,8 @@ class SecondaryHomeActivity :
         deviceId: Int
     ) {
         if (yieldsKeysToMediaPlayer()) {
-            val forward = dsm.mediaPlayerKeyDispatcher
-            if (forward != null) {
-                forward(forwardedKeyEvent(keyCode, action, repeatCount, deviceId))
-                return
-            }
+            dsm.mediaPlayerKeyDispatcher?.invoke(forwardedKeyEvent(keyCode, action, repeatCount, deviceId))
+            return
         }
         val forwarded = forwardedKeyEvent(keyCode, action, repeatCount, deviceId)
         if (gamepadInputHandler.handleKeyEvent(forwarded)) return

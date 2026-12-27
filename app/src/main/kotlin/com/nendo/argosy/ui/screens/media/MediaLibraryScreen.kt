@@ -48,6 +48,8 @@ import com.nendo.argosy.ui.screens.media.components.MediaLibrarySwitcher
 import com.nendo.argosy.ui.screens.media.components.MediaMessageState
 import com.nendo.argosy.ui.screens.media.components.MediaPosterGrid
 import com.nendo.argosy.ui.screens.media.components.MediaSearchHeader
+import com.nendo.argosy.ui.screens.media.components.MediaShelfActions
+import com.nendo.argosy.ui.screens.media.components.MediaShelfLayout
 import com.nendo.argosy.ui.screens.media.components.MediaSignedOutState
 import com.nendo.argosy.ui.screens.media.components.MediaUpNextShelves
 import com.nendo.argosy.ui.screens.media.components.mediaLibraryIsCompact
@@ -156,19 +158,25 @@ private fun MediaLibraryContent(
 ) {
     when {
         !uiState.isSignedIn -> MediaSignedOutState()
+        uiState.view == MediaLibraryView.UP_NEXT && !uiState.shelvesLoaded -> MediaLibrarySkeleton()
         uiState.view == MediaLibraryView.UP_NEXT -> MediaUpNextShelves(
             shelves = uiState.shelves,
             focusedShelf = if (uiState.zone == MediaLibraryZone.CONTENT) uiState.shelfIndex else -1,
-            onCardClick = { shelf, index ->
-                viewModel.focusShelfItem(shelf, index)
-                onPress(GamePress.TOUCH_TAP)
-            },
-            onCardLongClick = { shelf, index ->
-                viewModel.focusShelfItem(shelf, index)
-                onPress(GamePress.TOUCH_LONG_PRESS)
+            actions = remember(viewModel, onPress) {
+                MediaShelfActions(
+                    onCardClick = { shelf, index ->
+                        viewModel.focusShelfItem(shelf, index)
+                        onPress(GamePress.TOUCH_TAP)
+                    },
+                    onCardLongClick = { shelf, index ->
+                        viewModel.focusShelfItem(shelf, index)
+                        onPress(GamePress.TOUCH_LONG_PRESS)
+                    },
+                    onPosterLoaded = viewModel::onPosterLoaded
+                )
             },
             contentPadding = PaddingValues(bottom = withNavBarClearance(Dimens.spacingXl)),
-            compact = compact
+            layout = MediaShelfLayout(compact, uiState.look.copy(showTitles = true))
         )
         uiState.isLoading -> MediaLibrarySkeleton()
         uiState.errorMessage != null && uiState.items.isEmpty() ->

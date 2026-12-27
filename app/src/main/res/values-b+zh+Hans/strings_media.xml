@@ -138,6 +138,11 @@
     <string name="media_library_tab_up_next">接下来</string>
     <string name="media_library_shelf_continue_watching">继续观看</string>
     <string name="media_library_shelf_next_up">即将播放</string>
+    <string name="media_library_shelf_favorites">收藏</string>
+    <string name="media_library_shelf_recently_added">最近添加</string>
+    <string name="media_library_shelf_highly_rated">高分佳作</string>
+    <string name="media_library_shelf_short_films">90 分钟以内的电影</string>
+    <string name="media_library_shelf_watch_again">再看一遍</string>
     <string name="media_library_fact_time_left">剩余%1$s</string>
     <plurals name="media_library_title_count">
         <item quantity="other">%d 部作品</item>

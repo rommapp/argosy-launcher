@@ -1,63 +1,28 @@
 package com.nendo.argosy.ui.screens.media.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.nendo.argosy.R
-import com.nendo.argosy.ui.components.FocusedScroll
-import com.nendo.argosy.ui.components.animateScrollToItemCentered
-import com.nendo.argosy.ui.components.boxArtFrame
 import com.nendo.argosy.ui.components.materialColor
 import com.nendo.argosy.ui.screens.media.MediaBackdropSettings
 import com.nendo.argosy.ui.screens.media.MediaItemUi
-import com.nendo.argosy.ui.screens.media.MediaShelfKind
-import com.nendo.argosy.ui.screens.media.MediaShelfUi
 import com.nendo.argosy.ui.screens.media.episodeLabel
 import com.nendo.argosy.ui.screens.media.formatRuntime
 import com.nendo.argosy.ui.screens.media.runtimeLabel
-import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.ui.theme.reducedMotion
-import com.nendo.argosy.ui.util.clickableNoFocus
-import com.nendo.argosy.ui.util.scrollEdgeFade
 
-private const val FACT_SEPARATOR = " · "
-private val Tokens = ComponentDefaults.MediaLibrary
+internal const val MEDIA_FACT_SEPARATOR = " · "
 
-fun mediaLibraryIsCompact(height: Dp): Boolean = height < Tokens.compactMaxHeightDp.dp
+fun mediaLibraryIsCompact(height: Dp): Boolean = height < ComponentDefaults.MediaLibrary.compactMaxHeightDp.dp
 
 /**
  * The focused item's art across the page, dimmed as Home dims a game's behind its grid.
@@ -89,170 +54,5 @@ fun mediaItemFacts(item: MediaItemUi): String {
         item.runtimeLabel(context),
         seasons,
         left
-    ).joinToString(FACT_SEPARATOR)
-}
-
-/**
- * The Up Next shelves: Continue Watching and Next Up as rows of wide cards. [focusedShelf] is
- * negative while focus is in the header.
- */
-@Composable
-fun MediaUpNextShelves(
-    shelves: List<MediaShelfUi>,
-    focusedShelf: Int,
-    onCardClick: (shelf: Int, index: Int) -> Unit,
-    onCardLongClick: (shelf: Int, index: Int) -> Unit,
-    contentPadding: PaddingValues,
-    compact: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val cardSize = if (compact) {
-        DpSize(Tokens.shelfCardWidthCompactDp.dp, Tokens.shelfCardHeightCompactDp.dp)
-    } else {
-        DpSize(Tokens.shelfCardWidthDp.dp, Tokens.shelfCardHeightDp.dp)
-    }
-    val listState = rememberLazyListState()
-    FocusedScroll(listState = listState, focusedIndex = focusedShelf)
-    LazyColumn(
-        state = listState,
-        modifier = modifier
-            .fillMaxSize()
-            .scrollEdgeFade(listState),
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(Tokens.shelfGapDp.dp)
-    ) {
-        itemsIndexed(shelves, key = { _, shelf -> shelf.kind.name }) { index, shelf ->
-            MediaShelf(
-                shelf = shelf,
-                cardSize = cardSize,
-                isFocused = index == focusedShelf,
-                onCardClick = { card -> onCardClick(index, card) },
-                onCardLongClick = { card -> onCardLongClick(index, card) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun MediaShelf(
-    shelf: MediaShelfUi,
-    cardSize: DpSize,
-    isFocused: Boolean,
-    onCardClick: (Int) -> Unit,
-    onCardLongClick: (Int) -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val listState = rememberLazyListState()
-    val reduced = reducedMotion()
-    LaunchedEffect(shelf.focusedIndex, shelf.items.size) {
-        if (shelf.items.isNotEmpty()) {
-            listState.animateScrollToItemCentered(shelf.focusedIndex.coerceIn(0, shelf.items.lastIndex), reduced)
-        }
-    }
-    Column {
-        Row(
-            modifier = Modifier
-                .height(Tokens.shelfHeaderHeightDp.dp)
-                .padding(horizontal = Tokens.edgeDp.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            Text(
-                text = stringResource(
-                    when (shelf.kind) {
-                        MediaShelfKind.CONTINUE_WATCHING -> R.string.media_library_shelf_continue_watching
-                        MediaShelfKind.NEXT_UP -> R.string.media_library_shelf_next_up
-                    }
-                ),
-                style = type.body.copy(fontWeight = FontWeight.Bold),
-                color = theme.textPrimary,
-                maxLines = 1
-            )
-            Text(
-                text = shelf.items.size.toString(),
-                style = type.fact,
-                color = theme.textFaint,
-                maxLines = 1
-            )
-        }
-        Spacer(modifier = Modifier.height(Dimens.spacingSm))
-        LazyRow(
-            state = listState,
-            modifier = Modifier.scrollEdgeFade(listState, orientation = Orientation.Horizontal),
-            contentPadding = PaddingValues(horizontal = Tokens.edgeDp.dp, vertical = Dimens.spacingSm),
-            horizontalArrangement = Arrangement.spacedBy(Tokens.shelfGapDp.dp)
-        ) {
-            itemsIndexed(shelf.items, key = { _, item -> item.itemId }) { index, item ->
-                MediaShelfCard(
-                    item = item,
-                    size = cardSize,
-                    isFocused = isFocused && index == shelf.focusedIndex,
-                    onClick = { onCardClick(index) },
-                    onLongClick = { onCardLongClick(index) }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MediaShelfCard(
-    item: MediaItemUi,
-    size: DpSize,
-    isFocused: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val context = LocalContext.current
-    val episode = item.episodeLabel(context)
-    Column(
-        modifier = Modifier
-            .width(size.width)
-            .clickableNoFocus(onClick = onClick, onLongClick = onLongClick)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(size)
-                .boxArtFrame(isFocused = isFocused, background = SolidColor(theme.surfaceRaised))
-        ) {
-            AsyncImage(
-                model = item.thumbUrl.ifBlank { item.backdropUrl },
-                contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-            MediaTileBadges(
-                item = item,
-                modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.spacingXs)
-            )
-            if (item.progressFraction > 0f) {
-                MediaProgressBar(
-                    fraction = item.progressFraction,
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
-            }
-        }
-        Text(
-            text = item.seriesName?.takeIf { episode != null } ?: item.title,
-            style = type.body.copy(fontWeight = if (isFocused) FontWeight.Bold else FontWeight.SemiBold),
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = Dimens.spacingSm)
-        )
-        Text(
-            text = if (episode != null) {
-                listOf(episode, item.title).joinToString(FACT_SEPARATOR)
-            } else {
-                mediaItemFacts(item)
-            },
-            style = type.fact,
-            color = if (isFocused) theme.textSecondary else theme.textFaint,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-    }
+    ).joinToString(MEDIA_FACT_SEPARATOR)
 }

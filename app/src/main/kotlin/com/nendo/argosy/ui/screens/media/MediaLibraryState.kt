@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.screens.media
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.R
 import com.nendo.argosy.data.repository.MediaTransferProgress
 import com.nendo.argosy.ui.gamesview.GAMES_VIEW_MIN_JUMP_LABELS
 import com.nendo.argosy.ui.gamesview.GamesViewDensity
@@ -35,14 +37,57 @@ data class MediaGridLook(
     val namesFocused: Boolean = true
 )
 
-enum class MediaShelfKind { CONTINUE_WATCHING, NEXT_UP }
+/**
+ * A kind of row on the landing page. [isWide] rows show episode stills, the others posters, and
+ * [showsCount] marks the ones that list everything they stand for. A genre row has no label of its
+ * own.
+ */
+enum class MediaShelfKind(
+    @StringRes val labelRes: Int?,
+    val isWide: Boolean = false,
+    val showsCount: Boolean = false
+) {
+    CONTINUE_WATCHING(R.string.media_library_shelf_continue_watching, isWide = true, showsCount = true),
+    NEXT_UP(R.string.media_library_shelf_next_up, isWide = true, showsCount = true),
+    FAVORITES(R.string.media_library_shelf_favorites, showsCount = true),
+    GENRE(null),
+    RECENTLY_ADDED(R.string.media_library_shelf_recently_added),
+    HIGHLY_RATED(R.string.media_library_shelf_highly_rated),
+    SHORT_FILMS(R.string.media_library_shelf_short_films),
+    WATCH_AGAIN(R.string.media_library_shelf_watch_again)
+}
 
 data class MediaShelfUi(
     val kind: MediaShelfKind,
     val items: List<MediaItemUi>,
-    val focusedIndex: Int = 0
+    val focusedIndex: Int = 0,
+    val genre: String? = null
 ) {
+    val key: String get() = kind.name + genre.orEmpty()
+
     val focusedItem: MediaItemUi? get() = items.getOrNull(focusedIndex)
+
+    /**
+     * The row after one step sideways, or null when it can't move. Past either end it comes around
+     * to the other one if [loops].
+     */
+    fun stepped(delta: Int, loops: Boolean): MediaShelfUi? {
+        val target = focusedIndex + delta
+        return when {
+            target in items.indices -> copy(focusedIndex = target)
+            loops && items.size > 1 -> copy(focusedIndex = target.mod(items.size))
+            else -> null
+        }
+    }
+
+    /**
+     * This row with focus where [previous] had it: at its start, or on the same title.
+     */
+    fun focusedLike(previous: MediaShelfUi?): MediaShelfUi {
+        if (previous == null || previous.focusedIndex == 0) return this
+        val same = items.indexOfFirst { it.itemId == previous.focusedItem?.itemId }
+        return copy(focusedIndex = if (same >= 0) same else previous.focusedIndex.coerceIn(0, items.lastIndex))
+    }
 }
 
 enum class MediaSearchStatus { IDLE, LOADING, READY }
@@ -83,11 +128,12 @@ data class MediaSearchUi(
  * The media library. [selectedTabKey] is null until the player picks a library, which shows the
  * first one. [headerButton] is the header stop last focused. [items] is the open library's titles
  * as its [filters] list them, with [sections] naming the groups of the sort. [search] is null while
- * a library is showing.
+ * a library is showing. Until [shelvesLoaded] the landing page holds its place with no rows.
  */
 data class MediaLibraryUiState(
     val libraries: List<MediaLibraryUi> = emptyList(),
     val shelves: List<MediaShelfUi> = emptyList(),
+    val shelvesLoaded: Boolean = true,
     val selectedTabKey: String? = null,
     val zone: MediaLibraryZone = MediaLibraryZone.CONTENT,
     val headerButton: MediaHeaderButton = MediaHeaderButton.SWITCHER,
@@ -109,7 +155,7 @@ data class MediaLibraryUiState(
 ) {
     val tabs: List<MediaLibraryTab>
         get() = buildList {
-            if (shelves.isNotEmpty()) add(MediaLibraryTab.UpNext)
+            if (shelves.isNotEmpty() || !shelvesLoaded && libraries.isNotEmpty()) add(MediaLibraryTab.UpNext)
             libraries.forEach { add(MediaLibraryTab.Library(it)) }
         }
 
@@ -192,8 +238,29 @@ data class MediaLibraryUiState(
         return if (losesJumpList) next.copy(zone = MediaLibraryZone.CONTENT) else next
     }
 
+    /**
+     * The state with [rows] on the landing page, or without its rows when null. Focus stays on the
+     * row and title it was on, or at the top if it hadn't left it.
+     */
+    fun withShelves(rows: List<MediaShelfUi>?): MediaLibraryUiState {
+        if (rows == null) return copy(shelves = emptyList(), shelvesLoaded = false, shelfIndex = 0)
+        val atTop = shelfIndex == 0 && (focusedShelf?.focusedIndex ?: 0) == 0
+        val kept = rows.map { row -> row.focusedLike(shelves.firstOrNull { it.key == row.key }) }
+        val same = kept.indexOfFirst { it.key == focusedShelf?.key }
+        return copy(
+            shelves = kept,
+            shelvesLoaded = true,
+            shelfIndex = when {
+                atTop -> 0
+                same >= 0 -> same
+                else -> shelfIndex.coerceIn(0, (kept.size - 1).coerceAtLeast(0))
+            }
+        )
+    }
+
     fun withGradients(gradients: Map<String, Pair<Color, Color>>): MediaLibraryUiState = copy(
         items = items.map { it.withGradient(gradients) },
+        shelves = shelves.map { shelf -> shelf.copy(items = shelf.items.map { it.withGradient(gradients) }) },
         search = search?.let { found -> found.copy(items = found.items.map { it.withGradient(gradients) }) }
     )
 

@@ -325,6 +325,16 @@
     <string name="media_library_shelf_continue_watching">Continue Watching</string>
     <!-- Heading over the shelf of episodes that follow ones already watched. Noun phrase. -->
     <string name="media_library_shelf_next_up">Next Up</string>
+    <!-- Heading over the row of films and shows marked as favorites. Noun. -->
+    <string name="media_library_shelf_favorites">Favorites</string>
+    <!-- Heading over the row of unwatched films and shows that joined the server last. -->
+    <string name="media_library_shelf_recently_added">Recently Added</string>
+    <!-- Heading over a row of unwatched films and shows with high review scores. -->
+    <string name="media_library_shelf_highly_rated">Highly Rated</string>
+    <!-- Heading over a row of unwatched films shorter than an hour and a half. -->
+    <string name="media_library_shelf_short_films">Films Under 90 Minutes</string>
+    <!-- Heading over a row of films and shows already watched. Imperative. -->
+    <string name="media_library_shelf_watch_again">Watch Again</string>
     <!-- Part of a fact line: how much of a title is still to play. %1$s is a length of time such
          as 1h 27m. -->
     <string name="media_library_fact_time_left">%1$s left</string>

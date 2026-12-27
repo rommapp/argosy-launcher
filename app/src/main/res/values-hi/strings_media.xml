@@ -160,6 +160,11 @@
     <string name="media_library_tab_up_next">आगे</string>
     <string name="media_library_shelf_continue_watching">देखना जारी रखें</string>
     <string name="media_library_shelf_next_up">अगले एपिसोड</string>
+    <string name="media_library_shelf_favorites">पसंदीदा</string>
+    <string name="media_library_shelf_recently_added">हाल में जोड़े गए</string>
+    <string name="media_library_shelf_highly_rated">ऊँची रेटिंग वाले</string>
+    <string name="media_library_shelf_short_films">90 मिनट से छोटी फ़िल्में</string>
+    <string name="media_library_shelf_watch_again">फिर से देखें</string>
     <string name="media_library_fact_time_left">%1$s बाकी</string>
     <plurals name="media_library_title_count">
         <item quantity="one">%d शीर्षक</item>

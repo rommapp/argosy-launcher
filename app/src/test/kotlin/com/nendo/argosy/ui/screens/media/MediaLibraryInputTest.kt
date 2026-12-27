@@ -65,7 +65,7 @@ class MediaLibraryInputTest {
         }
 
         verify(exactly = 0) {
-            viewModel.move(any())
+            viewModel.move(any(), any())
             viewModel.openMenu()
             viewModel.toggleFavorite(any())
             viewModel.cycleTab(any())

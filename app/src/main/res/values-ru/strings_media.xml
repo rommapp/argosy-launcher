@@ -150,6 +150,11 @@
     <string name="media_library_tab_up_next">Далее</string>
     <string name="media_library_shelf_continue_watching">Продолжить просмотр</string>
     <string name="media_library_shelf_next_up">Следующие серии</string>
+    <string name="media_library_shelf_favorites">Избранное</string>
+    <string name="media_library_shelf_recently_added">Недавно добавленные</string>
+    <string name="media_library_shelf_highly_rated">С высоким рейтингом</string>
+    <string name="media_library_shelf_short_films">Фильмы короче 90 минут</string>
+    <string name="media_library_shelf_watch_again">Посмотреть ещё раз</string>
     <string name="media_library_fact_time_left">осталось %1$s</string>
     <plurals name="media_library_title_count">
         <item quantity="one">%d название</item>

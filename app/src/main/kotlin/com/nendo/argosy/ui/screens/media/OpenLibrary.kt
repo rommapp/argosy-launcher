@@ -22,7 +22,7 @@ internal fun Flow<OpenLibrary>.items(
             open.libraryId?.let(observeLibrary)?.distinctUntilChanged(::sameApartFromGradients) ?: emptyFlow()
         }
 
-private fun sameApartFromGradients(old: List<MediaItemEntity>, new: List<MediaItemEntity>): Boolean =
+internal fun sameApartFromGradients(old: List<MediaItemEntity>, new: List<MediaItemEntity>): Boolean =
     old.size == new.size && old.indices.all { i ->
         old[i] == new[i] || old[i].copy(gradientColors = null) == new[i].copy(gradientColors = null)
     }

@@ -11,12 +11,16 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CompanionMediaPresenterTest {
@@ -67,6 +71,39 @@ class CompanionMediaPresenterTest {
 
             coVerify(exactly = 2) { seriesDelegate.refreshEpisodes(SERIES, SEASON_TWO) }
         }
+
+    @Test
+    fun `storing the fetched season doesn't fetch it again`() = runTest(UnconfinedTestDispatcher()) {
+        val stored = MutableStateFlow(playing)
+        every { repository.observeItem(EPISODE) } returns stored
+        coEvery { repository.getUserData(any()) } returns null
+        every { seriesDelegate.seasonsFlow(SERIES) } returns flowOf(listOf(season(SEASON_ONE, 1)))
+        every { seriesDelegate.episodesFlow(any(), any()) } returns flowOf(emptyList())
+        var fetches = 0
+        coEvery { seriesDelegate.refreshEpisodes(SERIES, SEASON_ONE) } coAnswers {
+            fetches++
+            if (fetches < 5) stored.value = playing.copy(lastSyncedAt = Instant.ofEpochSecond(fetches.toLong()))
+            yield()
+            null
+        }
+        backgroundScope.launch { CompanionMediaPresenter(manager).follow(EPISODE) }
+
+        assertEquals(1, fetches)
+    }
+
+    @Test
+    fun `stored episodes show while the season is still being fetched`() = runTest(UnconfinedTestDispatcher()) {
+        every { repository.observeItem(EPISODE) } returns flowOf(playing)
+        coEvery { repository.getUserData(any()) } returns null
+        every { seriesDelegate.seasonsFlow(SERIES) } returns flowOf(listOf(season(SEASON_ONE, 1)))
+        every { seriesDelegate.episodesFlow(any(), any()) } returns flowOf(listOf(mockk(relaxed = true)))
+        coEvery { seriesDelegate.refreshEpisodes(SERIES, SEASON_ONE) } coAnswers { seasonTwoNeverReturns.await() }
+        val presenter = CompanionMediaPresenter(manager)
+        backgroundScope.launch { presenter.follow(EPISODE) }
+
+        assertEquals(1, presenter.state.value.episodes.size)
+        assertFalse(presenter.state.value.isLoading)
+    }
 
     private fun season(id: String, number: Int) = MediaSeasonUi(
         itemId = id,

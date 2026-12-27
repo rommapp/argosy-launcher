@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.nendo.argosy.ui.dualscreen.media.LauncherWithMediaPanel
+import com.nendo.argosy.ui.dualscreen.media.mediaPanelTakesPresses
 import com.nendo.argosy.ui.dualscreen.onDisplay
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -383,9 +385,9 @@ class ArgosyActivity : ComponentActivity() {
                             }
                         }
                     } else {
-                        ArgosyApp(
-                            onStartupComplete = { dualScreenManager.stopStartupGuard() }
-                        )
+                        LauncherWithMediaPanel(dualScreenManager) {
+                            ArgosyApp(onStartupComplete = { dualScreenManager.stopStartupGuard() })
+                        }
                     }
                 }
             }
@@ -486,6 +488,10 @@ class ArgosyActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
+        if (pressesGoToMediaPlayer()) {
+            val forward = dualScreenManager.mediaPlayerKeyDispatcher ?: return true
+            return forward(event) || super.dispatchKeyEvent(event)
+        }
         if (!dualScreenManager.claimInput(event)) return true
         if (gamepadInputHandler.releaseIfRemoved(event.deviceId)) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
@@ -577,8 +583,18 @@ class ArgosyActivity : ComponentActivity() {
         window.attributes.screenBrightness !=
             android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 
+    private fun pressesGoToMediaPlayer(): Boolean = dualScreenManager.mediaPanelTakesPresses(
+        hereDisplayId = window.decorView.display?.displayId,
+        hostsLauncher = !dualScreenManager.companionHoldsPrimary.value
+    )
+
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
         if (pointerGuard.consumes(event)) return true
+        if (pressesGoToMediaPlayer()) {
+            gamepadInputHandler.resetStickMotion()
+            val taken = dualScreenManager.mediaPlayerMotionDispatcher?.invoke(event) ?: false
+            return taken || super.dispatchGenericMotionEvent(event)
+        }
         if (!dualScreenManager.claimInput(event)) return true
         if (dualScreenManager.swappedIsGameActive.value && !isOverlayFocused && isGameOnOtherDisplay()) {
             gamepadInputHandler.resetStickMotion()

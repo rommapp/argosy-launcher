@@ -17,6 +17,7 @@ import com.nendo.argosy.data.storage.VolumeProbe
 import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameScreenshotDao
+import com.nendo.argosy.data.local.dao.PendingArt
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.dao.clearCached
 import com.nendo.argosy.data.local.dao.clearCachedPathsChunked
@@ -29,6 +30,7 @@ import com.nendo.argosy.data.remote.playstore.PlayStoreImage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.channels.Channel
@@ -316,30 +318,57 @@ class ImageCacheManager @Inject constructor(
     private val _screenshotProgress = kotlinx.coroutines.flow.MutableStateFlow(ImageCacheProgress())
     val screenshotProgress: kotlinx.coroutines.flow.StateFlow<ImageCacheProgress> = _screenshotProgress
 
-    @Volatile private var isPaused = false
-    @Volatile private var heldForPlay = false
-
-    private val isHeld: Boolean get() = isPaused || heldForPlay
+    @Volatile private var isHeld = false
 
     /**
-     * Holds background caching while a game is being played, independent of the pause a screen
-     * takes with [pauseBackgroundCaching].
+     * Holds background caching while a game is being played.
      */
     fun holdForPlay(held: Boolean) {
-        if (heldForPlay == held) return
-        heldForPlay = held
+        if (isHeld == held) return
+        isHeld = held
         Log.d(TAG, "Background caching ${if (held) "held for play" else "released after play"}")
     }
 
-    fun pauseBackgroundCaching() {
-        isPaused = true
-        Log.d(TAG, "Background caching paused")
+    /**
+     * Downloads the pending art of the game on screen ahead of everything already queued. Box
+     * spine and back scans are left out unless [includeBoxFaces].
+     */
+    fun cacheArtFirst(gameId: Long, includeBoxFaces: Boolean) {
+        if (isHeld) return
+        scope.launch {
+            gameArtDao.getPendingForGame(gameId)
+                .filter { includeBoxFaces || it.slot !in BOX_FACE_SLOT_NAMES }
+                .filterNot { canBackfillCachedFromUrl(it.cachedPath, it.cachedFromUrl, it.sourceUrl) }
+                .forEach { cacheNow(it) }
+        }
     }
 
-    fun resumeBackgroundCaching() {
-        isPaused = false
-        Log.d(TAG, "Background caching resumed")
+    private suspend fun cacheNow(art: PendingArt) {
+        val rommId = art.rommId ?: return
+        val slot = ArtSlot.entries.firstOrNull { it.name == art.slot } ?: return
+        val request = ImageCacheRequest(listOf(art.sourceUrl), rommId, slot.imageType, art.title)
+        try {
+            when (slot) {
+                ArtSlot.COVER -> processCoverRequest(request.copy(revalidateFrom = art.cachedPath))
+                ArtSlot.BACKGROUND -> processRequest(request.copy(revalidateFrom = art.cachedPath))
+                ArtSlot.LOGO, ArtSlot.BOX_3D, ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> processBoxFaceRequest(request)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to cache ${art.slot} of game ${art.gameId} first: ${e.message}")
+        }
     }
+
+    private val ArtSlot.imageType: ImageType
+        get() = when (this) {
+            ArtSlot.COVER -> ImageType.COVER
+            ArtSlot.BACKGROUND -> ImageType.BACKGROUND
+            ArtSlot.LOGO -> ImageType.LOGO
+            ArtSlot.BOX_3D -> ImageType.BOX_3D
+            ArtSlot.BOX_SPINE -> ImageType.BOX_SPINE
+            ArtSlot.BOX_BACK -> ImageType.BOX_BACK
+        }
 
     fun queueBackgroundCache(url: String, rommId: Long, gameTitle: String = "") =
         queueBackgroundCache(listOf(url), rommId, gameTitle)

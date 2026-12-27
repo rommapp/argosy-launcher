@@ -292,7 +292,6 @@ class GameDetailViewModel @Inject constructor(
         isDescribing = false
         if (moreOptionsDelegate.state.value.showMoreOptions) showLaunchDisplayNumbers(false)
         releaseCompanionSlot()
-        imageCacheManager.resumeBackgroundCaching()
         gameThemeAudio.exit(currentGameId)
         saveManagement.saveChannelDelegate.closeFor(currentGameId)
     }
@@ -708,7 +707,6 @@ class GameDetailViewModel @Inject constructor(
         steamLauncherRefreshVersion++
         currentGameId = gameId
         pageLoadTime = System.currentTimeMillis()
-        imageCacheManager.pauseBackgroundCaching()
         gameThemeAudio.enter(gameId)
         loadPlayHistory(gameId)
         steamBackupsDelegate.bind(viewModelScope, gameId)
@@ -726,6 +724,7 @@ class GameDetailViewModel @Inject constructor(
             val platformDefaultConfig = emulatorConfigDao.getDefaultForPlatform(game.platformId)
 
             val prefs = preferencesRepository.userPreferences.first()
+            imageCacheManager.cacheArtFirst(gameId, includeBoxFaces = prefs.sync.boxArtCacheEnabled)
 
             val emulatorDef = emulatorResolver.resolveEmulatorForGame(gameId, game.platformId, game.platformSlug)
             val emulatorName = emulatorDef?.displayName

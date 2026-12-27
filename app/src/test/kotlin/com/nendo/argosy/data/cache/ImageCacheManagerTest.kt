@@ -7,6 +7,7 @@ import com.nendo.argosy.data.local.dao.AchievementDao
 import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameScreenshotDao
+import com.nendo.argosy.data.local.dao.PendingArt
 import com.nendo.argosy.data.local.dao.PendingScreenshot
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.GameArtEntity
@@ -22,6 +23,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -53,6 +55,7 @@ class ImageCacheManagerTest {
     private lateinit var achievementDao: AchievementDao
     private lateinit var volumeHealth: StorageVolumeHealth
     private lateinit var fileAccessLayer: FileAccessLayer
+    private val artworkFetcher = mockk<ArtworkFetcher> { every { open(any()) } throws java.io.IOException("offline") }
     private lateinit var imageCacheManager: ImageCacheManager
     private lateinit var defaultCacheDir: File
     private lateinit var legacyCacheDir: File
@@ -81,7 +84,7 @@ class ImageCacheManagerTest {
             achievementDao,
             volumeHealth,
             fileAccessLayer,
-            mockk(relaxed = true)
+            artworkFetcher
         )
     }
 
@@ -165,6 +168,58 @@ class ImageCacheManagerTest {
         imageCacheManager.queueArtIfStale(7L, ArtSlot.BOX_SPINE, listOf(oldUrl), 42L, null, "Game")
 
         coVerify(exactly = 0) { gameArtDao.updateCached(any(), any(), any(), any()) }
+    }
+
+    private val spineUrl = "https://romm.example/assets/romm/resources/roms/1/42/box2d_side/box2d_side.png"
+    private val logoUrl = "https://romm.example/assets/romm/resources/roms/1/42/logo/logo.png"
+
+    private fun pending(slot: ArtSlot, url: String) = PendingArt(7L, slot.name, url, null, null, 42L, null, "Game")
+
+    @Test
+    fun `the game on screen gets its missing art ahead of a long queue`() {
+        val opened = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val firstStarted = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        every { artworkFetcher.open(any()) } answers {
+            opened += firstArg<String>()
+            firstStarted.countDown()
+            release.await(5, java.util.concurrent.TimeUnit.SECONDS)
+            throw java.io.IOException("offline")
+        }
+        coEvery { gameDao.getByRommId(any()) } returns null
+        coEvery { gameArtDao.getPendingForGame(7L) } returns listOf(pending(ArtSlot.BOX_SPINE, spineUrl))
+        repeat(50) { imageCacheManager.queueCoverCache("https://romm.example/cover/$it.png", 100L + it) }
+        assertTrue(firstStarted.await(5, java.util.concurrent.TimeUnit.SECONDS))
+
+        imageCacheManager.cacheArtFirst(7L, includeBoxFaces = true)
+        release.countDown()
+
+        verify(timeout = 5_000) { artworkFetcher.open("https://romm.example/cover/49.png") }
+        assertTrue("spine was number ${opened.indexOf(spineUrl)}", opened.indexOf(spineUrl) in 1..5)
+    }
+
+    @Test
+    fun `box scans stay out while the box art cache is off`() {
+        coEvery { gameArtDao.getPendingForGame(7L) } returns listOf(
+            pending(ArtSlot.BOX_SPINE, spineUrl),
+            pending(ArtSlot.LOGO, logoUrl)
+        )
+
+        imageCacheManager.cacheArtFirst(7L, includeBoxFaces = false)
+
+        verify(timeout = 5_000) { artworkFetcher.open(logoUrl) }
+        verify(exactly = 0) { artworkFetcher.open(spineUrl) }
+    }
+
+    @Test
+    fun `nothing is downloaded first while a game is played`() {
+        coEvery { gameArtDao.getPendingForGame(7L) } returns listOf(pending(ArtSlot.LOGO, logoUrl))
+        imageCacheManager.holdForPlay(true)
+
+        imageCacheManager.cacheArtFirst(7L, includeBoxFaces = true)
+        Thread.sleep(200)
+
+        verify(exactly = 0) { artworkFetcher.open(any()) }
     }
 
     @Test

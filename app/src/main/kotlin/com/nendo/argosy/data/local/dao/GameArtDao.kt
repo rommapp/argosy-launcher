@@ -187,6 +187,18 @@ interface GameArtDao {
 
     @Query(
         """
+        SELECT art.gameId, art.slot, art.sourceUrl, art.cachedPath, art.cachedFromUrl,
+               games.rommId, games.steamAppId, games.title
+        FROM game_art art
+        INNER JOIN games ON games.id = art.gameId
+        WHERE art.gameId = :gameId AND art.sourceUrl IS NOT NULL
+          AND (art.cachedPath IS NULL OR art.cachedFromUrl IS NOT art.sourceUrl)
+        """
+    )
+    suspend fun getPendingForGame(gameId: Long): List<PendingArt>
+
+    @Query(
+        """
         SELECT art.gameId AS gameId, $RESOLVED_ART_SQL AS coverPath FROM game_art art
         INNER JOIN games ON games.id = art.gameId
         WHERE art.slot = 'COVER' AND $RESOLVED_ART_SQL LIKE '/%' AND art.gradientColors IS NULL

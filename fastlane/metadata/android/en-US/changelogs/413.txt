@@ -1,0 +1,9 @@
+- Earn new milestones in Argosy Social based on what and how you play
+- GBA DS app support for Game Boy and GBA
+- Better layouts on small screens
+- Netplay and accurate play time in other emulators now require elevated access
+- Notice for ROM versions RetroAchievements doesn't support
+- More readable notices
+- Fix stutter every few seconds in built-in games
+- Fix Home layout resetting after signing out and back in
+- Fix video player text too dark in light theme

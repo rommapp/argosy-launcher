@@ -439,7 +439,7 @@ internal fun PostText(lines: PostLines, modifier: Modifier = Modifier, bodyMaxLi
             Text(text = lines.body, style = type.body, color = theme.textSecondary, maxLines = bodyMaxLines, overflow = TextOverflow.Ellipsis)
         }
         if (lines.fact != null) {
-            Text(text = lines.fact, style = type.fact, color = theme.textFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = lines.fact, style = type.fact, color = theme.textFaint, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

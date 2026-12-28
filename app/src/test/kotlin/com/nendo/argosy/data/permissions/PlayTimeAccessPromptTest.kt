@@ -3,13 +3,16 @@ package com.nendo.argosy.data.permissions
 import com.nendo.argosy.data.emulator.ActiveSession
 import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.emulator.PlaySessionTracker
-import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import com.nendo.argosy.domain.model.PermissionSheetKind
 import com.nendo.argosy.domain.model.PermissionSheetRequest
 import com.nendo.argosy.domain.model.PermissionSnapshot
+import com.nendo.argosy.domain.model.SetupFacts
+import com.nendo.argosy.domain.model.SetupItem
+import com.nendo.argosy.domain.model.SetupState
+import com.nendo.argosy.domain.setup.SetupRouter
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -33,7 +36,10 @@ import org.junit.Test
 class PlayTimeAccessPromptTest {
 
     private var told = false
-    private var declined = true
+    private var setupFacts = SetupFacts(
+        libraryLocal = true, allFilesAccess = true, usageAccess = false, usageAccessGrantable = true,
+        usageAccessDeclined = true, notifications = true, romFolderPresent = true, romFolderConfirmed = true, flowFinished = true
+    )
     private var access = PermissionAvailability.MISSING
     private val launching = MutableStateFlow(false)
     private val playing = MutableStateFlow<ActiveSession?>(null)
@@ -47,10 +53,10 @@ class PlayTimeAccessPromptTest {
         registry = registry,
         sheets = sheets,
         appPreferences = mockk<AppPreferencesRepository> {
-            every { preferences } answers { flowOf(AppPreferences(usageAccessDeclined = declined)) }
             coEvery { wasPlayTimeAccessTold() } answers { told }
             coEvery { markPlayTimeAccessTold() } answers { told = true }
         },
+        setupState = { mockk { every { needsSetup } answers { flowOf(SetupRouter.needsSetup(setupFacts)) } } },
         tracker = mockk<PlaySessionTracker> {
             every { activeSession } returns playing
             every { sessionEnding } returns MutableStateFlow(false)
@@ -91,13 +97,21 @@ class PlayTimeAccessPromptTest {
     }
 
     @Test
-    fun `nothing is offered while the setup page is still asking for usage access`() = runTest {
+    fun `somebody who set Argosy up long ago and never chose hears of it, from setup or from the sheet`() = runTest {
         sheets.attachHost()
-        declined = false
+        setupFacts = setupFacts.copy(usageAccessDeclined = false)
+        assertTrue(SetupRouter.needsSetup(setupFacts))
+        assertEquals(SetupState.Incomplete(SetupItem.USAGE_ACCESS), SetupRouter.derive(setupFacts))
         prompt.offerOnce()
-
         assertNull(sheets.request.value)
         assertFalse(told)
+
+        setupFacts = setupFacts.copy(usageAccess = true)
+        val offer = launch { prompt.offerOnce() }
+        advanceTimeBy(2_000)
+        assertEquals(PermissionSheetKind.PLAY_TIME, shownSheet().kind)
+        sheets.answer(false)
+        offer.join()
     }
 
     @Test

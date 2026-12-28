@@ -8,12 +8,15 @@ import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
+import com.nendo.argosy.data.emulator.background.KeepAlivePolicy
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionSheetKind
 import com.nendo.argosy.domain.model.PermissionSheetRequest
+import com.nendo.argosy.domain.model.PermissionSnapshot
 import com.nendo.argosy.domain.permissions.PermissionChanges
+import com.nendo.argosy.domain.permissions.PermissionRecord
 import com.nendo.argosy.domain.permissions.PermissionReview
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.SafeCoroutineScope
@@ -42,7 +45,8 @@ class PermissionWatch @Inject constructor(
     private val syncPreferences: SyncPreferencesRepository,
     private val notificationManager: NotificationManager,
     private val sheets: PermissionSheetController,
-    private val playTimeAccessPrompt: dagger.Lazy<PlayTimeAccessPrompt>
+    private val playTimeAccessPrompt: dagger.Lazy<PlayTimeAccessPrompt>,
+    private val keepAlivePolicy: dagger.Lazy<KeepAlivePolicy>
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, TAG)
     private val reviewLock = Mutex()
@@ -67,7 +71,14 @@ class PermissionWatch @Inject constructor(
         expected.update { it + permission }
     }
 
+    /**
+     * Whether the launch goes on. On root, usage access the player never turned off is granted
+     * first, so the game about to start has its play time measured.
+     */
     suspend fun clearForLaunch(): Boolean {
+        guarded("usage access on root") {
+            withContext(Dispatchers.IO) { keepAlivePolicy.get().grantUsageAccessOnRootUnlessDeclined() }
+        }
         val review = guarded("launch review") {
             reviewLock.withLock { review().also { appPreferences.setPermissionRecord(it.record) } }
         } ?: return true
@@ -94,8 +105,10 @@ class PermissionWatch @Inject constructor(
     private suspend fun review(): PermissionReview {
         val current = withContext(Dispatchers.IO) { registry.snapshot() }
         val saveSyncEnabled = syncPreferences.preferences.first().saveSyncEnabled
+        val record = appPreferences.permissionRecord()
+        noteUsageAccessTurnedOff(record, current)
         val review = PermissionChanges.review(
-            record = appPreferences.permissionRecord(),
+            record = record,
             current = current,
             saveSyncEnabled = saveSyncEnabled,
             expected = expected.getAndUpdate { emptySet() }
@@ -105,6 +118,13 @@ class PermissionWatch @Inject constructor(
             review.revoked.firstOrNull { it.syncRequired }?.let(::postSaveSyncOffNotice)
         }
         return review
+    }
+
+    private suspend fun noteUsageAccessTurnedOff(record: PermissionRecord, current: PermissionSnapshot) {
+        val isOn = current.isGranted(ArgosyPermission.USAGE_ACCESS)
+        val wasOn = ArgosyPermission.USAGE_ACCESS in record.acknowledged.orEmpty()
+        if (!isOn && !wasOn) return
+        if (appPreferences.wasUsageAccessTurnedOff() == isOn) appPreferences.setUsageAccessTurnedOff(!isOn)
     }
 
     private fun postSaveSyncOffNotice(permission: ArgosyPermission) {

@@ -116,6 +116,7 @@ class AppPreferencesRepository @Inject constructor(
         val PERMISSIONS_ACKNOWLEDGED = stringPreferencesKey("permissions_acknowledged")
         val PERMISSIONS_REVOCATIONS_NOTICED = stringPreferencesKey("permissions_revocations_noticed")
         val PLAY_TIME_ACCESS_TOLD = booleanPreferencesKey("play_time_access_told")
+        val USAGE_ACCESS_TURNED_OFF = booleanPreferencesKey("usage_access_turned_off")
     }
 
     val preferences: Flow<AppPreferences> = dataStore.data.map { prefs ->
@@ -242,6 +243,12 @@ class AppPreferencesRepository @Inject constructor(
 
     suspend fun markPlayTimeAccessTold() {
         dataStore.edit { it[Keys.PLAY_TIME_ACCESS_TOLD] = true }
+    }
+
+    suspend fun wasUsageAccessTurnedOff(): Boolean = dataStore.data.first()[Keys.USAGE_ACCESS_TURNED_OFF] ?: false
+
+    suspend fun setUsageAccessTurnedOff(turnedOff: Boolean) {
+        dataStore.edit { it[Keys.USAGE_ACCESS_TURNED_OFF] = turnedOff }
     }
 
     /**

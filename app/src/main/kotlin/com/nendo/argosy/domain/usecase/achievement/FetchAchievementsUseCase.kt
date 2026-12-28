@@ -8,7 +8,6 @@ import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.repository.RAPatchFetchResult
 import com.nendo.argosy.data.repository.RaMetadataSource
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
-import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toAchievementDefinition
 import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toAchievementDefinitions
 import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toEarnedByRaId
 import com.nendo.argosy.data.repository.RetroAchievementsRepository.Companion.toRommEarnedByBadgeId
@@ -71,7 +70,7 @@ class FetchAchievementsUseCase @Inject constructor(
                 val counts = raRepository.syncAchievementsForGame(
                     gameId = gameId,
                     gameRaId = rom.raId,
-                    definitions = apiAchievements.map { it.toAchievementDefinition() },
+                    definitions = apiAchievements.toAchievementDefinitions(),
                     rommEarnedById = rommEarnedByBadgeId
                 ) ?: return null
 

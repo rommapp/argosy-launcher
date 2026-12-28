@@ -54,6 +54,18 @@ class GameIdsTest {
     }
 
     @Test
+    fun `an unsupported ROM version goes by the id of its game`() {
+        val rom = game("snes", GameSource.ROMM_SYNCED)
+
+        listOf(1_000_000_228L, 1_100_000_228L, 1_200_000_228L).forEach { id ->
+            assertEquals(
+                mapOf("ra_game_id" to 228L),
+                GameIds.of(rom.copy(verifiedRaId = id, raIdVerified = true)).toWire()
+            )
+        }
+    }
+
+    @Test
     fun `ids come back unchanged from a queued message`() {
         val all = GameIds(androidPackage = "com.example", steamAppId = 620L, raGameId = 228L)
 

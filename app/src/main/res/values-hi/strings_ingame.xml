@@ -98,6 +98,7 @@
     <string name="ingame_raconnect_hardcore">हार्डकोर मोड</string>
     <string name="ingame_raconnect_casual">कैज़ुअल मोड</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements उपलब्ध नहीं</string>
+    <string name="ingame_raconnect_version_unsupported">यह ROM वर्शन समर्थित नहीं है</string>
     <string name="ingame_ra_unlock_unlocked">अनलॉक</string>
     <string name="ingame_ra_unlock_hardcore">हार्डकोर</string>
     <plurals name="ingame_ra_unlock_points">

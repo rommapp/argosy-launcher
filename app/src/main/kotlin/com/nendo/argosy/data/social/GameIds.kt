@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.social
 
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.remote.ra.RAGameVersion
 import org.json.JSONObject
 
 /**
@@ -28,7 +29,7 @@ data class GameIds(
         fun of(game: GameEntity): GameIds = GameIds(
             androidPackage = game.packageName?.takeIf { game.isAndroidEntry && it.isNotBlank() },
             steamAppId = game.steamAppId?.takeIf { it > 0 },
-            raGameId = (game.effectiveRaId ?: game.raId)?.takeIf { it > 0 }
+            raGameId = (game.effectiveRaId ?: game.raId)?.takeIf { it > 0 }?.let(RAGameVersion::gameIdOf)
         )
 
         fun fromWire(json: JSONObject): GameIds = GameIds(

@@ -102,6 +102,7 @@
     <string name="ingame_raconnect_hardcore">Режим Хардкор</string>
     <string name="ingame_raconnect_casual">Казуальный режим</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements недоступны</string>
+    <string name="ingame_raconnect_version_unsupported">Версия ROM не поддерживается</string>
     <string name="ingame_ra_unlock_unlocked">Открыто</string>
     <string name="ingame_ra_unlock_hardcore">Хардкор</string>
     <plurals name="ingame_ra_unlock_points">

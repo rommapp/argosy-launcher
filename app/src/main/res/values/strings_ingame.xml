@@ -225,6 +225,9 @@
          achievement service (signed out, unknown game, or no answer). The second line then
          says the session is running in the relaxed mode. -->
     <string name="ingame_raconnect_unavailable_title">RetroAchievements Unavailable</string>
+    <!-- Second line of that banner when the achievement service knows the game but not this
+         release or revision of it. "ROM" is the game file; leave it untranslated. -->
+    <string name="ingame_raconnect_version_unsupported">ROM version not supported</string>
     <!-- Tail of that banner's second line. %1$d is how many achievements this game has
          already given up, %2$d how many it holds in total. -->
     <string name="ingame_raconnect_earned">%1$d/%2$d earned</string>

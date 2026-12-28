@@ -8,6 +8,7 @@ import com.nendo.argosy.data.remote.ra.RAPatchData
 import com.nendo.argosy.data.remote.ra.RAWebAchievementProgress
 import com.nendo.argosy.data.remote.ra.RAWebAchievements
 import com.nendo.argosy.data.remote.ra.RAWebGameProgress
+import com.nendo.argosy.data.remote.romm.RomMAchievement
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameUserOverlayWriter
 import com.nendo.argosy.data.repository.RAPatchFetchResult
@@ -141,6 +142,15 @@ class FetchAchievementsUseCaseTest {
         assertEquals("progression", only.type)
         assertTrue(earned.captured.isEmpty())
         coVerify(exactly = 0) { raRepository.fetchPatchData(any()) }
+    }
+
+    @Test
+    fun `RomM mapping drops warning entries`() {
+        val listed = listOf(1L, 101000000L, 101000001L).map { id ->
+            RomMAchievement(id, "b$id", "Title $id", null, 5, null, null, null)
+        }
+
+        assertEquals(listOf(1L), listed.toAchievementDefinitions().map { it.raId })
     }
 
     @Test

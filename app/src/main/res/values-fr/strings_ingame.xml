@@ -100,6 +100,7 @@
     <string name="ingame_raconnect_hardcore">Mode Hardcore</string>
     <string name="ingame_raconnect_casual">Mode Casual</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements indisponible</string>
+    <string name="ingame_raconnect_version_unsupported">Version de la ROM non prise en charge</string>
     <string name="ingame_ra_unlock_unlocked">Succès</string>
     <string name="ingame_ra_unlock_hardcore">Hardcore</string>
     <plurals name="ingame_ra_unlock_points">

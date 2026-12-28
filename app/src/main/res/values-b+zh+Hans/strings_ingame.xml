@@ -96,6 +96,7 @@
     <string name="ingame_raconnect_hardcore">硬核模式</string>
     <string name="ingame_raconnect_casual">休闲模式</string>
     <string name="ingame_raconnect_unavailable_title">RetroAchievements不可用</string>
+    <string name="ingame_raconnect_version_unsupported">不支持此ROM版本</string>
     <string name="ingame_ra_unlock_unlocked">已解锁</string>
     <string name="ingame_ra_unlock_hardcore">硬核</string>
     <plurals name="ingame_ra_unlock_points">

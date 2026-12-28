@@ -10,23 +10,15 @@ import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.LaunchProgressTracker
 import com.nendo.argosy.data.emulator.LaunchResult
 import com.nendo.argosy.data.emulator.PlaySessionTracker
-import com.nendo.argosy.data.emulator.SavePathRegistry
-import com.nendo.argosy.data.emulator.SessionEndResult
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.HardcoreResolutionChoice
 import com.nendo.argosy.data.sync.SaveVersion
-import com.nendo.argosy.domain.model.LaunchPromptOption
-import com.nendo.argosy.domain.model.LaunchStep
-import com.nendo.argosy.domain.model.SnapshotConflictChoice
 import com.nendo.argosy.domain.model.SyncProgress
 import com.nendo.argosy.domain.model.SyncState
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import com.nendo.argosy.domain.usecase.game.LaunchSaveAnswer
-import com.nendo.argosy.domain.usecase.game.LaunchWithSyncUseCase
-import com.nendo.argosy.domain.usecase.game.LocalModifiedChoice
-import com.nendo.argosy.domain.usecase.game.ResolveLaunchSaveConflictUseCase
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.HapticPattern
 import com.nendo.argosy.libretro.LaunchMode
@@ -46,12 +38,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -94,7 +81,8 @@ class GameLaunchDelegate @Inject constructor(
     private val syncPreferencesRepository: SyncPreferencesRepository,
     private val builtinEmulatorPreferencesRepository: BuiltinEmulatorPreferencesRepository,
     private val launchGameUseCase: LaunchGameUseCase,
-    private val launchWithSyncUseCase: LaunchWithSyncUseCase,
+    private val launchSaveStep: LaunchSaveStep,
+    private val runningSessionEnd: RunningSessionEnd,
     private val playSessionTracker: PlaySessionTracker,
     private val gameLauncher: GameLauncher,
     private val hapticManager: HapticFeedbackManager,
@@ -107,41 +95,16 @@ class GameLaunchDelegate @Inject constructor(
     private val getUnifiedSavesUseCase: com.nendo.argosy.domain.usecase.save.GetUnifiedSavesUseCase,
     private val launchProgressTracker: LaunchProgressTracker,
     private val launchHandoff: LaunchHandoff,
-    private val resolveLaunchSaveConflict: ResolveLaunchSaveConflictUseCase,
     private val connectedControllerTracker: com.nendo.argosy.core.input.ConnectedControllerTracker,
     private val preLaunchRecapStep: PreLaunchRecapStep,
     private val backgroundGameLaunch: BackgroundGameLaunch,
     private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch,
     private val romMRepository: com.nendo.argosy.data.remote.romm.RomMRepository,
     private val gameScreenMemory: GameScreenMemory,
-    private val emulatorSetupCheck: com.nendo.argosy.data.emulator.EmulatorSetupCheck,
-    private val launchLedColors: LaunchLedColors,
-    private val saveFolderMismatchCheck: com.nendo.argosy.data.emulator.savepath.SaveFolderMismatchCheck
+    private val launchLedColors: LaunchLedColors
 ) {
     companion object {
-        private const val EMULATOR_KILL_DELAY_MS = 500L
-        private val HARDCORE_CONFLICT_OPTIONS = listOf(
-            LaunchPromptOption.KEEP_HARDCORE,
-            LaunchPromptOption.DOWNGRADE_TO_CASUAL,
-            LaunchPromptOption.SKIP_HARDCORE_SAVE
-        )
-        private val LOCAL_MODIFIED_OPTIONS = listOf(
-            LaunchPromptOption.APPLY_LOCAL,
-            LaunchPromptOption.RESTORE_SERVER
-        )
-        private val RESTORE_FAILED_OPTIONS = listOf(
-            LaunchPromptOption.RESTORE_SERVER,
-            LaunchPromptOption.LAUNCH_WITHOUT_SYNC
-        )
-        private val NO_EMULATOR_USER_OPTIONS = listOf(
-            LaunchPromptOption.LAUNCH_WITHOUT_SYNC
-        )
-        private val SNAPSHOT_CONFLICT_OPTIONS = listOf(
-            LaunchPromptOption.KEEP_MINE,
-            LaunchPromptOption.TAKE_THEIRS,
-            LaunchPromptOption.BRANCH_LOCAL,
-            LaunchPromptOption.REVERT_LOCAL
-        )
+        private const val EMULATOR_KILL_DELAY_MS = RunningSessionEnd.EMULATOR_KILL_DELAY_MS
     }
 
     /**
@@ -180,10 +143,7 @@ class GameLaunchDelegate @Inject constructor(
 
     val syncOverlayState: StateFlow<SyncOverlayState?> = sessionEndCoordinator.syncOverlayState
 
-    val sessionEndRunning: Flow<Boolean> = combine(
-        sessionEndCoordinator.sessionEndRunning,
-        playSessionTracker.sessionEnding
-    ) { coordinating, ending -> coordinating || ending }
+    val sessionEndRunning: Flow<Boolean> = runningSessionEnd.running
 
     private val _discPickerState = MutableStateFlow<DiscPickerState?>(null)
     val discPickerState: StateFlow<DiscPickerState?> = _discPickerState.asStateFlow()
@@ -196,62 +156,9 @@ class GameLaunchDelegate @Inject constructor(
 
     val isSyncing: Boolean get() = syncOverlayState.value != null
 
-    private val isSessionEnding: Boolean
-        get() = sessionEndCoordinator.sessionEndRunning.value || playSessionTracker.sessionEnding.value
-
-    val isSessionEndBusy: Boolean get() = isSyncing || isSessionEnding
+    val isSessionEndBusy: Boolean get() = isSyncing || runningSessionEnd.isRunning
 
     private var _onLaunchFailed: (() -> Unit)? = null
-
-    private suspend fun emulatorSetUpOrPlayAnyway(
-        ticket: LaunchProgressTracker.Ticket,
-        emulatorId: String?,
-        emulatorPackage: String?,
-        game: com.nendo.argosy.data.local.entity.GameEntity
-    ): Boolean {
-        val missing = emulatorSetupCheck.missing(
-            emulatorId, emulatorPackage, game.localPath, game.platformId, game.platformSlug
-        ) ?: return true
-        val emulatorName = emulatorNameFor(emulatorId ?: return true, emulatorPackage) ?: return true
-        val question = LaunchStep.EmulatorSetup(
-            kind = missing.question,
-            emulatorName = emulatorName,
-            folder = missing.folder,
-            options = listOf(LaunchPromptOption.START_GAME)
-        )
-        return ticket.askEmulatorSetup(question)
-    }
-
-    private fun emulatorNameFor(emulatorId: String, emulatorPackage: String?): String? =
-        emulatorPackage?.let(emulatorResolver::displayNameFor) ?: EmulatorRegistry.getById(emulatorId)?.displayName
-
-    private suspend fun saveFolderSettled(
-        ticket: LaunchProgressTracker.Ticket,
-        platformSlug: String,
-        emulatorId: String?,
-        emulatorPackage: String?
-    ): Boolean {
-        if (emulatorId == null) return true
-        val mismatch = saveFolderMismatchCheck.find(platformSlug, emulatorId, emulatorPackage) ?: return true
-        val emulatorName = emulatorNameFor(emulatorId, emulatorPackage) ?: return true
-        val question = LaunchStep.SaveFolderMismatch(
-            emulatorName = emulatorName,
-            chosenFolder = mismatch.chosenFolder,
-            reportedFolder = mismatch.reportedFolder,
-            options = listOf(LaunchPromptOption.USE_EMULATOR_SAVE_FOLDER, LaunchPromptOption.KEEP_CHOSEN_SAVE_FOLDER)
-        )
-        return when (ticket.askSaveFolder(question)) {
-            LaunchPromptOption.USE_EMULATOR_SAVE_FOLDER -> {
-                saveFolderMismatchCheck.useReported(mismatch)
-                true
-            }
-            LaunchPromptOption.KEEP_CHOSEN_SAVE_FOLDER -> {
-                saveFolderMismatchCheck.keepChosen(mismatch)
-                true
-            }
-            else -> false
-        }
-    }
 
     private suspend fun emulatorClearedForLaunch(
         ticket: LaunchProgressTracker.Ticket,
@@ -282,84 +189,6 @@ class GameLaunchDelegate @Inject constructor(
         gameLauncher.forceStopEmulator(emulatorPackage)
         delay(EMULATOR_KILL_DELAY_MS)
         return true
-    }
-
-    private suspend fun evictSessionReturningStopped(
-        session: com.nendo.argosy.data.emulator.ActiveSession,
-        endBehindSwitch: Boolean = false
-    ): String? {
-        if (session.isStream) {
-            playSessionTracker.endSession()
-            return null
-        }
-        if (endBehindSwitch && backgroundGameLaunch.keepsAlive(session.emulatorPackage)) {
-            endSessionBehindSwitch(session)
-            backgroundGameLaunch.remember(session)
-            return null
-        }
-        endSessionAndAwaitConflictAnswer()
-        if (backgroundGameLaunch.keepsAlive(session.emulatorPackage)) {
-            backgroundGameLaunch.remember(session)
-            return null
-        }
-        gameLauncher.forceStopEmulator(session.emulatorPackage)
-        delay(EMULATOR_KILL_DELAY_MS)
-        return session.emulatorPackage
-    }
-
-    private suspend fun endSessionBehindSwitch(session: com.nendo.argosy.data.emulator.ActiveSession) {
-        val ending = playSessionTracker.endSessionInBackground()
-        merge(
-            playSessionTracker.activeSession.filter { it == null || it.startTime != session.startTime }.map { },
-            flow { ending.join(); emit(Unit) }
-        ).first()
-    }
-
-    private suspend fun endSessionAndAwaitConflictAnswer(): SessionEndResult {
-        val result = playSessionTracker.endSession()
-        playSessionTracker.pendingSessionConflict.first { it == null }
-        return result
-    }
-
-    private suspend fun askHardcore(
-        ticket: LaunchProgressTracker.Ticket,
-        conflict: SyncProgress.HardcoreConflict
-    ): LaunchSaveAnswer? {
-        val choice = when (ticket.ask(conflict, HARDCORE_CONFLICT_OPTIONS)) {
-            LaunchPromptOption.KEEP_HARDCORE -> HardcoreResolutionChoice.KEEP_HARDCORE
-            LaunchPromptOption.DOWNGRADE_TO_CASUAL -> HardcoreResolutionChoice.DOWNGRADE_TO_CASUAL
-            LaunchPromptOption.SKIP_HARDCORE_SAVE -> HardcoreResolutionChoice.KEEP_LOCAL
-            else -> return null
-        }
-        return LaunchSaveAnswer.Hardcore(conflict, choice)
-    }
-
-    private suspend fun askLocalModified(
-        ticket: LaunchProgressTracker.Ticket,
-        conflict: SyncProgress.LocalModified
-    ): LaunchSaveAnswer? {
-        if (conflict.snapshotConflict) {
-            val choice = when (ticket.ask(conflict, SNAPSHOT_CONFLICT_OPTIONS)) {
-                LaunchPromptOption.KEEP_MINE -> SnapshotConflictChoice.MINE
-                LaunchPromptOption.TAKE_THEIRS -> SnapshotConflictChoice.THEIRS
-                LaunchPromptOption.BRANCH_LOCAL -> SnapshotConflictChoice.BRANCH
-                LaunchPromptOption.REVERT_LOCAL -> SnapshotConflictChoice.REVERT
-                else -> return null
-            }
-            return LaunchSaveAnswer.Snapshot(conflict, choice)
-        }
-        val options = when {
-            conflict.noEmulatorUser -> NO_EMULATOR_USER_OPTIONS
-            conflict.restoreFailed -> RESTORE_FAILED_OPTIONS
-            else -> LOCAL_MODIFIED_OPTIONS
-        }
-        val choice = when (ticket.ask(conflict, options)) {
-            LaunchPromptOption.APPLY_LOCAL -> LocalModifiedChoice.KEEP_LOCAL
-            LaunchPromptOption.RESTORE_SERVER -> LocalModifiedChoice.RESTORE_SELECTED
-            LaunchPromptOption.LAUNCH_WITHOUT_SYNC -> LocalModifiedChoice.LAUNCH_WITHOUT_SYNC
-            else -> return null
-        }
-        return LaunchSaveAnswer.LocalModified(conflict, choice)
     }
 
     suspend fun rememberScreen(gameId: Long, displayId: Int) = gameScreenMemory.remember(gameId, displayId)
@@ -401,19 +230,9 @@ class GameLaunchDelegate @Inject constructor(
                     return@launch
                 }
                 launchLedColors.holdFor(gameId)
-                if (isSessionEnding || playSessionTracker.pendingSessionConflict.value != null) {
-                    ticket.step(LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave(request.channelName)))
-                    combine(
-                        sessionEndRunning,
-                        playSessionTracker.pendingSessionConflict,
-                        launchProgressTracker.progress
-                    ) { running, conflict, shown ->
-                        (!running && conflict == null) || shown == null
-                    }.first { it }
-                    if (ticket.isCancelled || isSyncing) {
-                        onLaunchFailed()
-                        return@launch
-                    }
+                if (!runningSessionEnd.awaitLast(ticket, request.channelName)) {
+                    onLaunchFailed()
+                    return@launch
                 }
 
                 val activeSession = playSessionTracker.activeSession.value
@@ -449,14 +268,14 @@ class GameLaunchDelegate @Inject constructor(
 
                 if (sessionRequiresKill) {
                     android.util.Log.d("GameLaunchDelegate", "Session requires emulator kill, ending before fresh launch")
-                    endSessionAndAwaitConflictAnswer()
+                    runningSessionEnd.endAndAwaitConflictAnswer()
                     delay(EMULATOR_KILL_DELAY_MS)
                 }
 
                 var stoppedPackage: String? = null
                 if (!canResume && activeSession != null && !sessionRequiresKill) {
                     android.util.Log.d("GameLaunchDelegate", "Evicting stale session for game ${activeSession.gameId} in ${activeSession.emulatorPackage}")
-                    stoppedPackage = evictSessionReturningStopped(activeSession, endBehindSwitch = liveInBackground != null)
+                    stoppedPackage = runningSessionEnd.evictReturningStopped(activeSession,endBehindSwitch = liveInBackground != null)
                 }
                 if (evictsOwnSessionAlive) {
                     liveInBackground = backgroundGameLaunch.findLive(gameId, resolvedVariantId, emulatorPackage)
@@ -481,7 +300,6 @@ class GameLaunchDelegate @Inject constructor(
                     }
                 }
 
-                val emulatorId = emulatorPackage?.let { emulatorResolver.resolveEmulatorId(it) }
                 if (emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE &&
                     !backgroundGameLaunch.closeSlotHolding(gameId, resolvedVariantId)
                 ) {
@@ -502,45 +320,12 @@ class GameLaunchDelegate @Inject constructor(
                 }
                 val prefs = syncPreferencesRepository.preferences.first()
                 val saveVersion = launchVersions.saveVersionOf(gameId, resolvedVariantId)
-                val canSync = !saveVersion.isUnknownToRomM && game.isServerBacked && emulatorId != null &&
-                    SavePathRegistry.canSyncWithSettings(emulatorId, prefs.saveSyncEnabled, game.platformSlug)
-                android.util.Log.d("GameLaunchDelegate", "launchGame: emulatorPackage=$emulatorPackage, emulatorId=$emulatorId, canSync=$canSync")
-
-                if (canSync && !emulatorSetUpOrPlayAnyway(ticket, emulatorId, emulatorPackage, game)) {
-                    onLaunchFailed()
-                    return@launch
-                }
-
-                if (canSync && !saveFolderSettled(ticket, game.platformSlug, emulatorId, emulatorPackage)) {
-                    onLaunchFailed()
-                    return@launch
-                }
-
-                if (canSync) {
-                    ticket.step(LaunchStep.Save(SyncProgress.PreLaunch.CheckingSave(request.channelName)))
-                }
-
-                val answers = mutableListOf<LaunchSaveAnswer>()
-                launchWithSyncUseCase.invokeWithProgress(saveVersion, request.channelName, skipPreLaunchSync).collect { progress ->
-                    if (canSync && progress != SyncProgress.Skipped && progress != SyncProgress.Idle) {
-                        when (progress) {
-                            is SyncProgress.HardcoreConflict -> askHardcore(ticket, progress)?.let(answers::add)
-                            is SyncProgress.LocalModified -> askLocalModified(ticket, progress)?.let(answers::add)
-                            else -> ticket.step(LaunchStep.Save(progress))
-                        }
-                    }
-                }
-                if (ticket.isCancelled) {
-                    onLaunchFailed()
-                    return@launch
-                }
-
-                answers.forEach { answer ->
-                    android.util.Log.d("GameLaunchDelegate", "Save conflict answered: $answer")
-                    resolveLaunchSaveConflict(saveVersion, emulatorId, answer)
-                }
-
-                if (ticket.isCancelled) {
+                val answers = launchSaveStep.run(
+                    ticket,
+                    LaunchSaveStep.Target(
+                        game, saveVersion, emulatorPackage, prefs.saveSyncEnabled, request.channelName, skipPreLaunchSync
+                    )
+                ) ?: run {
                     onLaunchFailed()
                     return@launch
                 }
@@ -832,7 +617,7 @@ class GameLaunchDelegate @Inject constructor(
                 val activeSession = playSessionTracker.activeSession.value
                 val stoppedPackage = activeSession?.let {
                     android.util.Log.d("GameLaunchDelegate", "launchFresh: ending session for game ${it.gameId} before fresh launch")
-                    evictSessionReturningStopped(it)
+                    runningSessionEnd.evictReturningStopped(it)
                 }
                 val emulatorPackage = game?.let {
                     emulatorResolver.getEmulatorPackageForGame(it.id, it.platformId, it.platformSlug)

@@ -128,20 +128,25 @@ class GameLaunchVersionTest {
 
     private fun TestScope.tracker() = LaunchProgressTracker(backgroundScope)
 
+    private val resolver = mockk<EmulatorResolver>(relaxed = true) {
+        coEvery { getEmulatorPackageForGame(any(), any(), any()) } returns EmulatorRegistry.BUILTIN_PACKAGE
+        every { resolveEmulatorId(any()) } returns EmulatorRegistry.BUILTIN_ID
+    }
+
     private fun delegate(tracker: LaunchProgressTracker) = GameLaunchDelegate(
         slotRegistry = SlotRegistry(),
         application = mockk(relaxed = true),
         gameRepository = gameRepository,
-        emulatorResolver = mockk<EmulatorResolver>(relaxed = true) {
-            coEvery { getEmulatorPackageForGame(any(), any(), any()) } returns EmulatorRegistry.BUILTIN_PACKAGE
-            every { resolveEmulatorId(any()) } returns EmulatorRegistry.BUILTIN_ID
-        },
+        emulatorResolver = resolver,
         syncPreferencesRepository = mockk(relaxed = true) {
             every { preferences } returns flowOf(SyncPreferences(saveSyncEnabled = true, secureSaves = true))
         },
         builtinEmulatorPreferencesRepository = builtinPreferences,
         launchGameUseCase = launchGameUseCase,
-        launchWithSyncUseCase = launchWithSync,
+        launchSaveStep = LaunchSaveStep(
+            resolver, mockk(relaxed = true), mockk(relaxed = true), launchWithSync, mockk(relaxed = true)
+        ),
+        runningSessionEnd = RunningSessionEnd(sessionEndCoordinator, playSessionTracker, tracker, background, gameLauncher),
         playSessionTracker = playSessionTracker,
         gameLauncher = gameLauncher,
         hapticManager = mockk(relaxed = true),
@@ -154,16 +159,13 @@ class GameLaunchVersionTest {
         getUnifiedSavesUseCase = unifiedSaves,
         launchProgressTracker = tracker,
         launchHandoff = mockk(relaxed = true),
-        resolveLaunchSaveConflict = mockk(relaxed = true),
         connectedControllerTracker = mockk(relaxed = true),
         preLaunchRecapStep = recap,
         backgroundGameLaunch = background,
         permissionWatch = mockk { coEvery { clearForLaunch() } returns true },
         romMRepository = mockk(relaxed = true),
         gameScreenMemory = mockk(relaxed = true),
-        emulatorSetupCheck = mockk(relaxed = true),
-        launchLedColors = mockk(relaxed = true),
-        saveFolderMismatchCheck = mockk(relaxed = true)
+        launchLedColors = mockk(relaxed = true)
     )
 
     private fun TestScope.launch(

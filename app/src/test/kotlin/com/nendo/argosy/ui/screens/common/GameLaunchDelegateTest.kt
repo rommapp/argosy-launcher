@@ -134,7 +134,18 @@ class GameLaunchDelegateTest {
         syncPreferencesRepository = preferences,
         builtinEmulatorPreferencesRepository = builtinPreferences,
         launchGameUseCase = launchGameUseCase,
-        launchWithSyncUseCase = mockk(relaxed = true),
+        launchSaveStep = LaunchSaveStep(
+            emulatorResolver = emulatorResolver,
+            emulatorSetupCheck = com.nendo.argosy.data.emulator.EmulatorSetupCheck(
+                fileAccess,
+                mockk { coEvery { treesHeldBy(any()) } returns treeGrants },
+                mockk { coEvery { romRootsForPlatform(any(), any()) } returns platformRoots }
+            ),
+            saveFolderMismatchCheck = mockk { coEvery { find(any(), any(), any()) } returns null },
+            launchWithSyncUseCase = mockk(relaxed = true),
+            resolveLaunchSaveConflict = mockk(relaxed = true)
+        ),
+        runningSessionEnd = RunningSessionEnd(sessionEndCoordinator, playSessionTracker, tracker, background, gameLauncher),
         playSessionTracker = playSessionTracker,
         gameLauncher = gameLauncher,
         hapticManager = mockk(relaxed = true),
@@ -150,20 +161,13 @@ class GameLaunchDelegateTest {
             tracker, mockk(relaxed = true), router, playSessionTracker, mockk(relaxed = true),
             com.nendo.argosy.ui.components.launch.LaunchHeroOrigins(), holdMs, { null }
         ),
-        resolveLaunchSaveConflict = mockk(relaxed = true),
         connectedControllerTracker = connectedControllerTracker,
         preLaunchRecapStep = preLaunchRecapStep,
         backgroundGameLaunch = background,
         permissionWatch = permissionWatch,
         romMRepository = mockk(relaxed = true),
         gameScreenMemory = mockk(relaxed = true),
-        emulatorSetupCheck = com.nendo.argosy.data.emulator.EmulatorSetupCheck(
-            fileAccess,
-            mockk { coEvery { treesHeldBy(any()) } returns treeGrants },
-            mockk { coEvery { romRootsForPlatform(any(), any()) } returns platformRoots }
-        ),
-        launchLedColors = mockk(relaxed = true),
-        saveFolderMismatchCheck = mockk { coEvery { find(any(), any(), any()) } returns null }
+        launchLedColors = mockk(relaxed = true)
     )
 
     @Test

@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,8 +48,10 @@ import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.GameTitle
+import com.nendo.argosy.ui.components.WholeGameTitle
 import com.nendo.argosy.ui.components.gamelist.GameCoverImage
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.screens.home.carousel.homeTitleComesFirst
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -118,13 +121,7 @@ private fun PaneBody(
                     )
                     Spacer(modifier = Modifier.height(Dimens.spacingXs))
                 }
-                GameTitle(
-                    title = game.title,
-                    titleStyle = type.hero,
-                    titleColor = theme.textPrimary,
-                    maxLines = 2,
-                    adaptiveSize = true
-                )
+                PaneTitle(game.title)
             }
             if (showCover) PaneCover(game)
         }
@@ -148,6 +145,29 @@ private fun PaneBody(
             Spacer(modifier = Modifier.height(tokens.paneBlockGapDp.dp))
             facts.forEach { fact -> PaneFactRow(fact) }
         }
+    }
+}
+
+@Composable
+private fun PaneTitle(title: String) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val screen = LocalConfiguration.current
+    if (homeTitleComesFirst(screen.screenWidthDp.toFloat(), screen.screenHeightDp.toFloat())) {
+        WholeGameTitle(
+            title = title,
+            styles = listOf(type.hero, type.screenTitle, type.sectionTitle),
+            color = theme.textPrimary,
+            maxHeight = ComponentDefaults.GamesView.paneTitleMaxHeightDp.dp
+        )
+    } else {
+        GameTitle(
+            title = title,
+            titleStyle = type.hero,
+            titleColor = theme.textPrimary,
+            maxLines = 2,
+            adaptiveSize = true
+        )
     }
 }
 

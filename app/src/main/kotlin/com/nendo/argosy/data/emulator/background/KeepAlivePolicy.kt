@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.EmulatorResolver
+import com.nendo.argosy.data.permissions.isUsageAccessOffByChoice
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.PermissionHelper
@@ -62,11 +63,11 @@ class KeepAlivePolicy @Inject constructor(
     }
 
     /**
-     * [grantUsageAccessOnRoot] at startup, unless the player chose in setup to continue without
-     * Usage Access.
+     * [grantUsageAccessOnRoot] at startup and before a game launches, unless the player chose to do
+     * without Usage Access.
      */
     suspend fun grantUsageAccessOnRootUnlessDeclined() {
-        if (appPreferences.preferences.first().usageAccessDeclined) return
+        if (permissionHelper.hasUsageStatsPermission(application) || appPreferences.isUsageAccessOffByChoice()) return
         grantUsageAccessOnRoot()
     }
 

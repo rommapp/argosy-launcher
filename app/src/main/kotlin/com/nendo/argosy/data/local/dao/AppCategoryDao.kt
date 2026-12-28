@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.nendo.argosy.data.local.entity.AppCategoryEntity
 
 @Dao
@@ -14,6 +15,19 @@ interface AppCategoryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: AppCategoryEntity)
+
+    @Query("UPDATE app_category_cache SET category = :category, fetchedAt = :fetchedAt WHERE packageName = :packageName")
+    suspend fun updateCategory(packageName: String, category: String, fetchedAt: Long): Int
+
+    /**
+     * Keeps the store's [category] for [packageName]. A stored game flag stays as it is, and a new
+     * row is not marked as something other than a game, which would hold it back from RomM matching.
+     */
+    @Transaction
+    suspend fun rememberCategory(packageName: String, category: String, fetchedAt: Long) {
+        if (updateCategory(packageName, category, fetchedAt) > 0) return
+        insert(AppCategoryEntity(packageName = packageName, category = category, isGame = true, fetchedAt = fetchedAt))
+    }
 
     @Query("SELECT * FROM app_category_cache WHERE isGame = 1")
     suspend fun getAllGames(): List<AppCategoryEntity>

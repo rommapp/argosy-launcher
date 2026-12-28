@@ -123,7 +123,8 @@ class SettingsBackupKeysTest {
     )
 
     private val recordedPermissionState = setOf(
-        "permissions_acknowledged", "permissions_revocations_noticed"
+        "permissions_acknowledged", "permissions_revocations_noticed", "play_time_access_told",
+        "usage_access_turned_off"
     )
 
     private val serverFeatureChoices = setOf("romm_not_on_device_action")

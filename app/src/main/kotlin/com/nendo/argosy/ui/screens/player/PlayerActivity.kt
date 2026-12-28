@@ -25,7 +25,7 @@ import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.buttonGlyphs
 import com.nendo.argosy.ui.input.gamepadEventFor
-import com.nendo.argosy.ui.theme.ALauncherTheme
+import com.nendo.argosy.ui.theme.ArgosyDarkTheme
 import com.nendo.argosy.util.DisplayAffinityHelper
 import com.nendo.argosy.util.hideSystemBars
 import com.nendo.argosy.util.installImmersiveMode
@@ -118,7 +118,7 @@ class PlayerActivity : ComponentActivity() {
         observePlaybackDisplay()
 
         setContent {
-            ALauncherTheme {
+            ArgosyDarkTheme {
                 CompositionLocalProvider(LocalButtonGlyphs provides glyphs) {
                     PlayerScreen(viewModel)
                 }

@@ -117,6 +117,7 @@ fun CodeEntryField(
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
+                                .weight(1f, fill = false)
                                 .size(
                                     width = ComponentDefaults.PairingCode.cellWidthDp.dp,
                                     height = ComponentDefaults.PairingCode.cellHeightDp.dp

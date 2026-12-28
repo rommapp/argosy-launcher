@@ -190,4 +190,9 @@ object AccountScopedPreferenceKeys {
         if (name.startsWith("social_")) name.replaceFirst("social_", "social_test_") else "test_$name"
 
     fun isPerAccount(key: Preferences.Key<*>): Boolean = key.name in PER_ACCOUNT
+
+    /**
+     * Whether [key] is a look or notification choice, which names no account and holds no login.
+     */
+    fun isDeviceChoice(key: Preferences.Key<*>): Boolean = key.name in INTERFACE || key.name in NOTIFICATIONS
 }

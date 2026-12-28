@@ -42,6 +42,10 @@
     <string name="permissions_sheet_sync_allow_usage">इस्तेमाल के ऐक्सेस की अनुमति दें</string>
     <string name="permissions_sheet_sync_allow_notifications">सूचनाओं की अनुमति दें</string>
     <string name="permissions_sheet_sync_turn_on">सेव सिंक चालू करें</string>
+    <string name="permissions_sheet_playtime_title">खेलने का समय नहीं गिना गया</string>
+    <string name="permissions_sheet_playtime_body">दूसरे एमुलेटर और Android गेम में खेलने का समय गिनने के लिए Argosy को इस्तेमाल का ऐक्सेस चाहिए।</string>
+    <string name="permissions_sheet_playtime_later">अभी नहीं</string>
+    <string name="permissions_sheet_playtime_done">हो गया</string>
     <string name="permissions_sheet_row_allow">अनुमति दें</string>
 
     <string name="notif_permissions_sync_off_title">सेव सिंक बंद है</string>

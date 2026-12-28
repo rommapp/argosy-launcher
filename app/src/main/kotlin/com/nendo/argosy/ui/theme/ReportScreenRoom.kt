@@ -1,15 +1,18 @@
 package com.nendo.argosy.ui.theme
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import com.nendo.argosy.data.preferences.ScreenRoom
 
 /**
- * Tells [report] what the screen this composes on has room for, ahead of the content below it. It
- * belongs at the root of the surface that draws Home.
+ * Tells [report] what the screen this composes on has room for, ahead of the content below it, and
+ * [withdraw] when it stops composing. It belongs at the root of the surface that draws Home.
  */
 @Composable
-fun ReportScreenRoom(report: (ScreenRoom) -> Unit) {
+fun ReportScreenRoom(report: (reporter: Any, ScreenRoom) -> Unit, withdraw: (reporter: Any) -> Unit) {
+    val reporter = remember { Any() }
     val room = LocalCanvasScale.current?.let { ScreenRoom(it.largestStep) } ?: ScreenRoom()
-    remember(room) { room.also(report) }
+    remember(room) { room.also { report(reporter, it) } }
+    DisposableEffect(reporter) { onDispose { withdraw(reporter) } }
 }

@@ -134,7 +134,7 @@ private fun AlertRow(notification: SocialNotification, focused: Boolean, onClick
                 text = formatNotificationText(notification),
                 style = type.body.copy(fontWeight = if (notification.isUnread) FontWeight.SemiBold else FontWeight.Normal),
                 color = if (notification.isUnread) theme.textPrimary else theme.textSecondary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )

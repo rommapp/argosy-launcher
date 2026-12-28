@@ -2,6 +2,7 @@ package com.nendo.argosy.data.scanner
 
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.cache.recordArtSource
+import com.nendo.argosy.data.local.dao.AppCategoryDao
 import com.nendo.argosy.data.local.dao.GameArtDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.GameScreenshotDao
@@ -13,6 +14,7 @@ import javax.inject.Singleton
 @Singleton
 class AndroidAppMetadataFetcher @Inject constructor(
     private val playStoreService: PlayStoreService,
+    private val appCategoryDao: AppCategoryDao,
     private val gameDao: GameDao,
     private val gameArtDao: GameArtDao,
     private val gameScreenshotDao: GameScreenshotDao,
@@ -20,13 +22,16 @@ class AndroidAppMetadataFetcher @Inject constructor(
 ) {
     /**
      * Fills [gameId] from its Play Store page: text fields, background, screenshots and a cover,
-     * which falls back to the installed app's icon when the page has none that loads. True when the
-     * page was found.
+     * which falls back to the installed app's icon when the page has none that loads. Keeps the
+     * store's category for the package too. True when the page was found.
      */
     suspend fun fetch(gameId: Long, packageName: String): Boolean {
         val details = runCatching { playStoreService.getAppDetails(packageName).getOrNull() }
             .getOrNull()
 
+        details?.category?.takeIf { it.isNotBlank() }?.let { category ->
+            runCatching { appCategoryDao.rememberCategory(packageName, category, System.currentTimeMillis()) }
+        }
         if (details != null) {
             runCatching {
                 gameDao.getById(gameId)?.let { game ->

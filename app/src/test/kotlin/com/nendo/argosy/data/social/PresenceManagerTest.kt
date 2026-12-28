@@ -55,8 +55,6 @@ class PresenceManagerTest {
         every { social.hostsVisibleRoom } returns MutableStateFlow(hostsVisibleRoom)
         every { social.serviceConnectionState } returns
             MutableStateFlow<ArgosSocialService.ConnectionState>(ArgosSocialService.ConnectionState.Connected)
-        every { social.sendPresence(any(), any(), any(), any(), any(), any()) } returns true
-        val session = ActiveSession(gameId = GAME_ID, startTime = Instant.EPOCH, emulatorPackage = "emulator")
         val game = GameEntity(
             id = GAME_ID,
             platformId = 1L,
@@ -69,6 +67,12 @@ class PresenceManagerTest {
             raId = RA_ID,
             source = GameSource.ROMM_SYNCED
         )
+        start(game)
+    }
+
+    private fun start(game: GameEntity, facts: AndroidEntryFacts = AndroidEntryFacts.NONE) {
+        every { social.sendPresence(any(), any(), any(), any(), any(), any(), any()) } returns true
+        val session = ActiveSession(gameId = GAME_ID, startTime = Instant.EPOCH, emulatorPackage = "emulator")
         PresenceManager(
             playerPresence = mockk(relaxed = true) { every { present } returns MutableStateFlow(true) },
             socialRepository = social,
@@ -89,8 +93,30 @@ class PresenceManagerTest {
             mediaItemDao = mockk(),
             externalNetplayDetector = mockk<ExternalNetplayDetector> {
                 every { current } returns MutableStateFlow<ExternalNetplay?>(null)
-            }
+            },
+            androidEntryFacts = mockk { coEvery { of(game) } returns facts }
         )
+    }
+
+    @Test
+    fun `an Android app's presence says what is known of it`() {
+        every { social.privateGames.marks } returns MutableStateFlow(PrivateGameMarks())
+        every { social.hostsVisibleRoom } returns MutableStateFlow(false)
+        every { social.serviceConnectionState } returns
+            MutableStateFlow<ArgosSocialService.ConnectionState>(ArgosSocialService.ConnectionState.Connected)
+        val facts = AndroidEntryFacts("communication", hasImage = false)
+        val app = GameEntity(
+            id = GAME_ID, platformId = 1L, platformSlug = "android", title = TITLE, sortTitle = TITLE, localPath = null,
+            rommId = null, igdbId = null, source = GameSource.ANDROID_APP, packageName = "com.android.chrome"
+        )
+
+        start(app, facts)
+
+        verify(timeout = TIMEOUT_MS) {
+            social.sendPresence(
+                PresenceStatus.IN_GAME, null, TITLE, null, null, GameIds(androidPackage = "com.android.chrome"), facts
+            )
+        }
     }
 
     private fun verifyGameShown() {
@@ -111,7 +137,7 @@ class PresenceManagerTest {
         verify(timeout = TIMEOUT_MS) {
             social.sendPresence(PresenceStatus.ONLINE, null, null, null, null, GameIds.NONE)
         }
-        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any(), any()) }
+        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any(), any(), any()) }
     }
 
     @Test
@@ -120,7 +146,7 @@ class PresenceManagerTest {
         verify(timeout = TIMEOUT_MS) {
             social.sendPresence(PresenceStatus.ONLINE, null, null, null, null, GameIds.NONE)
         }
-        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any(), any()) }
+        verify(exactly = 0) { social.sendPresence(PresenceStatus.IN_GAME, any(), any(), any(), any(), any(), any()) }
     }
 
     @Test

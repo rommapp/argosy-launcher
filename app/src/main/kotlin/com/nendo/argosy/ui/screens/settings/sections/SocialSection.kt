@@ -56,6 +56,7 @@ import com.nendo.argosy.ui.screens.settings.SocialAuthStatus
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.isShortScreen
 
 private const val SOCIAL_LINK_HOST = "argosy.dev"
 
@@ -203,7 +204,7 @@ private fun AwaitingAuthContent(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.weight(0.3f),
+            modifier = Modifier.weight(if (isShortScreen()) 0.6f else 0.3f),
             contentAlignment = Alignment.Center
         ) {
             if (qrUrl != null) {

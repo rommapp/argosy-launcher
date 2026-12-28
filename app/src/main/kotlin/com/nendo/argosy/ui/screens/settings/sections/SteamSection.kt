@@ -95,6 +95,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsLayout
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.isShortScreen
 
 private const val GN_PACKAGE = "app.gamenative"
 
@@ -554,7 +555,8 @@ private fun GnNotInstalledContent(
         Text(
             text = stringResource(R.string.settings_steam_gn_required_title),
             style = type.sectionTitle,
-            color = theme.textPrimary
+            color = theme.textPrimary,
+            textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
@@ -659,7 +661,7 @@ private fun QrAuthContent(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.weight(0.3f),
+            modifier = Modifier.weight(if (isShortScreen()) 0.6f else 0.3f),
             contentAlignment = Alignment.Center
         ) {
             QrCodeImage(

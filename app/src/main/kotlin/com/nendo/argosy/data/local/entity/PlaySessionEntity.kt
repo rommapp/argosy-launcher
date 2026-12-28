@@ -62,7 +62,13 @@ data class PlaySessionEntity(
      * recorded here is counted when it ends and never carries this flag.
      */
     @ColumnInfo(defaultValue = "0")
-    val foldedIntoTotal: Boolean = false
+    val foldedIntoTotal: Boolean = false,
+    /**
+     * Whether the play time was measured from start to end. False for a recovered session, for one
+     * that lacked usage access at any point, and for one recorded on another device.
+     */
+    @ColumnInfo(defaultValue = "0")
+    val playTimeMeasured: Boolean = false
 ) {
     companion object {
         const val ROMM_SESSION_ID_UNKNOWN = -1L

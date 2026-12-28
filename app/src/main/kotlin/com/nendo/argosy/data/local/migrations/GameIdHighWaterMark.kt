@@ -13,6 +13,7 @@ object GameIdHighWaterMark {
         "save_cache",
         "state_cache",
         "play_sessions",
+        "game_runs",
         "home_tiles",
         "save_sync",
         "save_channels",

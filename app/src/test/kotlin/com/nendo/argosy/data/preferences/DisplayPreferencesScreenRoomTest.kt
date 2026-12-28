@@ -38,11 +38,11 @@ class DisplayPreferencesScreenRoomTest {
         val repository = repository()
         repository.setHomeLayout(HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS))
 
-        repository.reportScreenRoom(small)
+        repository.reportScreenRoom("screen", small)
         assertEquals(HomeLayoutKind.AUTO_GRID, repository.layout().selected)
 
         repository.setHomeLayout(repository.layout().copy(boxArt3d = true))
-        repository.reportScreenRoom(ScreenRoom())
+        repository.reportScreenRoom("screen", ScreenRoom())
         assertEquals(HomeLayoutKind.COLUMNS, repository.layout().selected)
     }
 
@@ -51,10 +51,35 @@ class DisplayPreferencesScreenRoomTest {
         val repository = repository()
         repository.setUiScaleStep(UiScaleStep.EXTRA_LARGE)
 
-        repository.reportScreenRoom(small)
+        repository.reportScreenRoom("screen", small)
         val shown = repository.preferences.first()
 
         assertEquals(UiScaleStep.EXTRA_LARGE, shown.uiScaleStep)
         assertEquals(UiScaleStep.LARGE, shown.largestUiScale)
+    }
+
+    @Test
+    fun `when Home leaves the big screen, the small one still drawing it counts again`() = runTest {
+        val repository = repository()
+        repository.reportScreenRoom("small", small)
+        repository.reportScreenRoom("big", ScreenRoom())
+        assertEquals(ScreenRoom(), repository.room.value)
+
+        repository.withdrawScreenRoom("big")
+        assertEquals(small, repository.room.value)
+
+        repository.withdrawScreenRoom("small")
+        assertEquals(small, repository.room.value)
+    }
+
+    @Test
+    fun `a screen that stops drawing Home after the move changes nothing`() = runTest {
+        val repository = repository()
+        repository.reportScreenRoom("small", small)
+        repository.reportScreenRoom("big", ScreenRoom())
+
+        repository.withdrawScreenRoom("small")
+
+        assertEquals(ScreenRoom(), repository.room.value)
     }
 }

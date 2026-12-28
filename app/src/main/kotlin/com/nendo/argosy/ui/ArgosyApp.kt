@@ -152,7 +152,7 @@ fun ArgosyApp(
     musicPlayerViewModel: MusicPlayerViewModel = launcherViewModel(),
     onStartupComplete: () -> Unit = {}
 ) {
-    ReportScreenRoom(viewModel::reportScreenRoom)
+    ReportScreenRoom(viewModel::reportScreenRoom, viewModel::withdrawScreenRoom)
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route

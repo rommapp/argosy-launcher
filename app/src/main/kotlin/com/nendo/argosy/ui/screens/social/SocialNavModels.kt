@@ -212,14 +212,22 @@ fun normalizeProfileFocus(focus: ProfileFocus, actionCount: Int, stops: List<Pro
         shelfIndex = focus.shelfIndex.coerceIn(0, (shelfCount - 1).coerceAtLeast(0))
     )
 
+/**
+ * Moves focus on a profile. [actionsOnTop] is the layout with the actions in a row above the
+ * history, where Up and Down cross between the two.
+ */
 fun profileNavigate(
     focus: ProfileFocus,
     direction: NavDirection,
     actionCount: Int,
     stops: List<ProfileStop>,
-    shelfCount: Int
+    shelfCount: Int,
+    actionsOnTop: Boolean = false
 ): ProfileNavResult {
     val current = normalizeProfileFocus(focus, actionCount, stops, shelfCount)
+    if (actionsOnTop) {
+        actionsOnTopMove(current, direction, actionCount, stops)?.let { return it }
+    }
     if (current.onActions) {
         return when (direction) {
             NavDirection.UP ->
@@ -247,6 +255,33 @@ fun profileNavigate(
         NavDirection.RIGHT ->
             if (onShelf) ProfileNavResult(current.copy(shelfIndex = (current.shelfIndex + 1).coerceAtMost((shelfCount - 1).coerceAtLeast(0))))
             else ProfileNavResult(current)
+    }
+}
+
+private fun actionsOnTopMove(
+    current: ProfileFocus,
+    direction: NavDirection,
+    actionCount: Int,
+    stops: List<ProfileStop>
+): ProfileNavResult? {
+    if (!current.onActions) {
+        val crossesUp = direction == NavDirection.UP && current.stopIndex == 0 && actionCount > 0
+        val alongShelf = stops.getOrNull(current.stopIndex) == ProfileStop.Shelf && current.shelfIndex > 0
+        val leavesStart = direction == NavDirection.LEFT && !alongShelf
+        return when {
+            crossesUp -> ProfileNavResult(current.copy(onActions = true, actionIndex = 0))
+            leavesStart -> ProfileNavResult(current, exit = NavDirection.LEFT)
+            else -> null
+        }
+    }
+    return when (direction) {
+        NavDirection.UP -> ProfileNavResult(current, exit = NavDirection.UP)
+        NavDirection.DOWN -> ProfileNavResult(if (stops.isNotEmpty()) current.copy(onActions = false) else current)
+        NavDirection.LEFT ->
+            if (current.actionIndex > 0) ProfileNavResult(current.copy(actionIndex = current.actionIndex - 1))
+            else ProfileNavResult(current, exit = NavDirection.LEFT)
+        NavDirection.RIGHT ->
+            ProfileNavResult(current.copy(actionIndex = (current.actionIndex + 1).coerceAtMost(actionCount - 1)))
     }
 }
 

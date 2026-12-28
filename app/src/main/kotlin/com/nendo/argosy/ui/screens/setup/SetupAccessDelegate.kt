@@ -79,7 +79,10 @@ class SetupAccessDelegate @Inject constructor(
         refresh()
         if (!probed || permissionsRootRun || !_state.value.rootRoute) return
         permissionsRootRun = true
-        runOnRoot(SETUP_REQUIRED_PERMISSIONS.toSet(), markGranted = true)
+        scope.launch {
+            val leftOff = if (setupStateRepository.isUsageAccessOffByChoice()) setOf(ArgosyPermission.USAGE_ACCESS) else emptySet()
+            runOnRoot(SETUP_REQUIRED_PERMISSIONS.toSet() - leftOff, markGranted = true)
+        }
     }
 
     fun enterAccessibility() {

@@ -5,8 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.Intent
 import com.nendo.argosy.data.preferences.PersistedSession
 import com.nendo.argosy.data.preferences.SessionPreferencesRepository
-import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.sync.SaveRecoveryGate
 import com.nendo.argosy.util.PermissionHelper
 import com.nendo.argosy.util.ProcessUptime
@@ -37,9 +35,6 @@ class PlaySessionTrackerPlayClockTest {
 
     private suspend fun trackerWithLiveSession(): PlaySessionTracker {
         every { application.registerReceiver(capture(receiver), any()) } returns null
-        val syncPreferences = mockk<SyncPreferencesRepository> {
-            every { preferences } returns kotlinx.coroutines.flow.flowOf(SyncPreferences())
-        }
         val uptime = mockk<ProcessUptime> { every { sinceStartMs() } returns ProcessUptime.VERDICT_GRACE_MS }
         coEvery { sessionPreferences.getPersistedSession() } returns
             PersistedSession(gameId = 7L, emulatorPackage = "test.emulator", startTime = start, coreName = null, isHardcore = false)
@@ -47,14 +42,13 @@ class PlaySessionTrackerPlayClockTest {
         val tracker = PlaySessionTracker(
             application = application,
             gameDao = mockk(relaxed = true),
-            overlayWriter = mockk(relaxed = true),
             sessionVersions = mockk(relaxed = true),
-            playSessionDao = mockk(relaxed = true),
+            playTimeMeter = mockk(relaxed = true),
+            playSessionRecorder = mockk(relaxed = true),
             syncStatesOnSessionEndUseCase = lazyMock(),
             saveSyncRepository = lazyMock(),
             romMRepository = lazyMock(),
             sessionPreferences = sessionPreferences,
-            syncPreferencesRepository = syncPreferences,
             permissionHelper = permissionHelper,
             gameUpdateBus = mockk(relaxed = true),
             emulatorResolver = mockk(relaxed = true),
@@ -65,7 +59,6 @@ class PlaySessionTrackerPlayClockTest {
             savePathAuthority = mockk(relaxed = true),
             sessionSaveFinalizer = mockk(relaxed = true),
             sessionEndNotices = mockk(relaxed = true),
-            sessionRecapFactsRecorder = mockk(relaxed = true),
             sessionScreenshotScanner = mockk(relaxed = true),
             streamClaimReleaser = lazyMock(),
             processUptime = uptime

@@ -178,6 +178,7 @@ private enum class ActivityLine { STRIP, UNPLAYED, IDLE, NONE }
 
 private fun activityLine(game: HomeGameUi, progress: ColumnsGameProgress): ActivityLine = when {
     progress.playedInWindow -> ActivityLine.STRIP
+    progress.playedUncounted -> ActivityLine.NONE
     game.lastPlayedAt == null && progress.lastPlayedAt == null -> ActivityLine.UNPLAYED
     else -> ActivityLine.IDLE
 }

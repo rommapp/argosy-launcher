@@ -46,6 +46,7 @@ import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.screens.social.milestones.ProfileMilestones
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,6 +67,7 @@ data class UserProfileUiState(
     val profile: UserProfileData? = null,
     val isLoading: Boolean = true,
     val focus: ProfileFocus = ProfileFocus(),
+    val actionsOnTop: Boolean = false,
     val posts: List<FeedEventDto> = emptyList(),
     val error: String? = null,
     val localIgdbIds: Set<Int> = emptySet(),
@@ -183,6 +185,10 @@ class UserProfileViewModel @Inject constructor(
         }
     }
 
+    fun setActionsOnTop(onTop: Boolean) {
+        _uiState.update { it.copy(actionsOnTop = onTop) }
+    }
+
     fun setFocus(focus: ProfileFocus) {
         _uiState.update { it.copy(focus = focus) }
     }
@@ -194,7 +200,8 @@ class UserProfileViewModel @Inject constructor(
                 direction = direction,
                 actionCount = state.actionCount,
                 stops = state.stops,
-                shelfCount = state.profile?.mostPlayed?.size ?: 0
+                shelfCount = state.profile?.mostPlayed?.size ?: 0,
+                actionsOnTop = state.actionsOnTop
             )
             state.copy(focus = result.focus)
         }
@@ -327,6 +334,8 @@ fun UserProfileScreen(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
         val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
+        val actionsOnTop = isShortScreen()
+        LaunchedEffect(actionsOnTop) { viewModel.setActionsOnTop(actionsOnTop) }
         Column(
             modifier = Modifier
                 .fillMaxSize()

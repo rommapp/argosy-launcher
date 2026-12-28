@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.QrCodeWithOverlay
@@ -141,9 +143,17 @@ private fun AddressView(state: SetupUiState, viewModel: SetupViewModel) {
 
 @Composable
 private fun ApproveView(state: SetupUiState) {
+    BoxWithConstraints {
+        val setup = ComponentDefaults.Setup
+        val narrow = maxWidth < setup.fullQrMinWidthDp.dp
+        ApproveDetails(state = state, qrSize = (if (narrow) setup.shortQrSizeDp else setup.qrSizeDp).dp)
+    }
+}
+
+@Composable
+private fun ApproveDetails(state: SetupUiState, qrSize: Dp) {
     val theme = LocalArgosyTheme.current
     val signIn = state.signIn
-    val qrSize = ComponentDefaults.Setup.qrSizeDp.dp
     val qrDescription = stringResource(R.string.setup_library_approve_qr_desc)
     Row(
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg),

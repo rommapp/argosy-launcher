@@ -6,18 +6,13 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.local.dao.PlaySessionDao
-import com.nendo.argosy.data.local.entity.PlaySessionEntity
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.util.Logger
 import com.nendo.argosy.data.preferences.PersistedSession
 import com.nendo.argosy.data.preferences.SessionStateStore
 import com.nendo.argosy.data.preferences.SessionPreferencesRepository
-import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
@@ -57,6 +52,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.Duration
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -102,14 +98,13 @@ data class SaveConflictEvent(
 class PlaySessionTracker @Inject constructor(
     private val application: Application,
     private val gameDao: GameDao,
-    private val overlayWriter: com.nendo.argosy.data.repository.GameUserOverlayWriter,
     private val sessionVersions: SessionVersions,
-    private val playSessionDao: PlaySessionDao,
+    private val playTimeMeter: PlayTimeMeter,
+    private val playSessionRecorder: PlaySessionRecorder,
     private val syncStatesOnSessionEndUseCase: dagger.Lazy<SyncStatesOnSessionEndUseCase>,
     private val saveSyncRepository: dagger.Lazy<SaveSyncRepository>,
     private val romMRepository: dagger.Lazy<RomMRepository>,
     private val sessionPreferences: SessionPreferencesRepository,
-    private val syncPreferencesRepository: SyncPreferencesRepository,
     private val permissionHelper: PermissionHelper,
     private val gameUpdateBus: GameUpdateBus,
     private val emulatorResolver: EmulatorResolver,
@@ -120,7 +115,6 @@ class PlaySessionTracker @Inject constructor(
     private val savePathAuthority: com.nendo.argosy.data.emulator.savepath.SavePathAuthority,
     private val sessionSaveFinalizer: SessionSaveFinalizer,
     private val sessionEndNotices: SessionEndNotices,
-    private val sessionRecapFactsRecorder: SessionRecapFactsRecorder,
     private val sessionScreenshotScanner: SessionScreenshotScanner,
     private val streamClaimReleaser: dagger.Lazy<StreamClaimReleaser>,
     private val processUptime: ProcessUptime
@@ -244,13 +238,19 @@ class PlaySessionTracker @Inject constructor(
     private var marathonSegmentDuration: Duration = Duration.ZERO
     private var longestMarathonSegment: Duration = Duration.ZERO
 
-    private val builtInClock = ForegroundClock()
+    private val _uncountedSessions = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    fun onBuiltInGameResumed() = builtInClock.resume()
+    /**
+     * Emits when an external emulator's or Android game's session ends without its play time, which
+     * Argosy can't measure without usage access. No replay.
+     */
+    val uncountedSessions: SharedFlow<Unit> = _uncountedSessions.asSharedFlow()
 
-    fun onBuiltInGamePaused() = builtInClock.pause()
+    fun onBuiltInGameResumed() = playTimeMeter.onBuiltInResumed()
 
-    fun onSpectatingChanged(spectating: Boolean) = builtInClock.setSpectating(spectating)
+    fun onBuiltInGamePaused() = playTimeMeter.onBuiltInPaused()
+
+    fun onSpectatingChanged(spectating: Boolean) = playTimeMeter.onSpectatingChanged(spectating)
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -279,65 +279,18 @@ class PlaySessionTracker @Inject constructor(
         GameSessionService.rewatch(application, watch.watchPaths, watch.savePath)
     }
 
-    private suspend fun insertPlaySessionIfAbsent(entity: PlaySessionEntity): Long? {
-        if (playSessionDao.existsByGameAndStart(entity.gameId, entity.startTime)) {
-            Logger.debug(TAG, "[SaveSync] SESSION gameId=${entity.gameId} | Play session already recorded for startTime=${entity.startTime}, skipping duplicate")
-            return null
+    private suspend fun recordOrphanedPlaySession(orphaned: PersistedSession, closedAt: Instant) {
+        val playTime = playTimeMeter.measureRecovered(orphaned.startTime, orphaned.emulatorPackage)
+            ?.takeIf { it.totalMs >= MIN_PLAY_SECONDS_FOR_COMPLETION * 1000L }
+        val record = playSessionRecorder.record(
+            FinishedSession(orphaned.gameId, orphaned.emulatorPackage, orphaned.startTime, closedAt), playTime
+        )
+        Logger.info(TAG, "[SaveSync] ORPHAN gameId=${orphaned.gameId} | Play session record=$record | playTime=$playTime")
+        if (record == SessionRecord.RECORDED && playTime != null) {
+            playSessionRecorder.addPlayTime(orphaned.gameId, playTime.activeMs)
         }
-        return playSessionDao.insert(entity)
-    }
-
-    private suspend fun recordOrphanedPlaySession(orphaned: PersistedSession, endTime: Instant): Boolean {
-        val totalMs = Duration.between(orphaned.startTime, endTime).toMillis()
-        val (activePlayMs, standbyMs) = resolveActivePlayTime(orphaned.emulatorPackage, orphaned.startTime, endTime, totalMs)
-        return try {
-            val game = gameDao.getById(orphaned.gameId)
-            val prefs = syncPreferencesRepository.preferences.first()
-            val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
-            val recapFacts = sessionRecapFactsRecorder.factsFor(game, orphaned.emulatorPackage, orphaned.startTime, endTime)
-            val sessionId = insertPlaySessionIfAbsent(
-                PlaySessionEntity(
-                    userId = prefs.socialUserId,
-                    ownerUserId = prefs.rommUserId,
-                    gameId = orphaned.gameId,
-                    igdbId = game?.igdbId,
-                    gameTitle = game?.title ?: "Unknown",
-                    platformSlug = game?.platformSlug ?: "unknown",
-                    startTime = orphaned.startTime,
-                    endTime = endTime,
-                    continued = false,
-                    deviceId = deviceId,
-                    deviceManufacturer = Build.MANUFACTURER,
-                    deviceModel = Build.MODEL,
-                    activePlayMs = activePlayMs,
-                    standbyMs = standbyMs,
-                    raGameId = recapFacts.raGameId,
-                    richPresence = recapFacts.richPresence,
-                    richPresenceAt = recapFacts.richPresenceAt
-                )
-            )
-            if (sessionId != null) {
-                sessionRecapFactsRecorder.onSessionRecorded(
-                    scope, sessionId, orphaned.gameId, orphaned.emulatorPackage, recapFacts, orphaned.startTime, endTime
-                )
-                Logger.info(TAG, "[SaveSync] ORPHAN gameId=${orphaned.gameId} | Play session entity created | activePlayMs=$activePlayMs, standbyMs=$standbyMs")
-                socialRepository.get().syncPlaySessions()
-                reconcileAchievementsInBackground(orphaned.gameId)
-                recordPlayTime(
-                    ActiveSession(
-                        gameId = orphaned.gameId,
-                        startTime = orphaned.startTime,
-                        emulatorPackage = orphaned.emulatorPackage,
-                        coreName = orphaned.coreName,
-                        isHardcore = orphaned.isHardcore
-                    ),
-                    Duration.ofMillis(activePlayMs)
-                )
-            }
-            sessionId != null
-        } catch (e: Exception) {
-            Logger.error(TAG, "[SaveSync] ORPHAN gameId=${orphaned.gameId} | Failed to create play session entity", e)
-            false
+        if (record == SessionRecord.RECORDED || record == SessionRecord.NOT_MEASURED) {
+            reconcileAchievementsInBackground(orphaned.gameId)
         }
     }
 
@@ -438,6 +391,7 @@ class PlaySessionTracker @Inject constructor(
         lastScreenOffTime = null
         marathonSegmentDuration = Duration.ZERO
         longestMarathonSegment = Duration.ZERO
+        playTimeMeter.resume(persisted.startTime, persisted.emulatorPackage)
 
         _activeSession.value = ActiveSession(
             gameId = persisted.gameId,
@@ -513,39 +467,11 @@ class PlaySessionTracker @Inject constructor(
     }
 
     /**
-     * Active play time of [session] up to [now], measured as it will be when the session ends.
-     * Reads the system's usage records, so it blocks.
+     * The play time of [session] so far, exactly what would be recorded if it ended now, or null
+     * while it can't be measured. Reads the system's usage records, so it blocks.
      */
-    fun activePlayMsSoFar(session: ActiveSession, now: Instant): Long {
-        val totalMs = Duration.between(session.startTime, now).toMillis()
-        return resolveActivePlayTime(
-            session.emulatorPackage, session.startTime, now, totalMs, builtInForegroundMs(session)
-        ).first
-    }
-
-    private fun builtInForegroundMs(session: ActiveSession): Long? =
-        builtInClock.elapsedMs().takeIf { session.emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE }
-
-    private fun resolveActivePlayTime(
-        emulatorPackage: String,
-        startTime: Instant,
-        endTime: Instant,
-        totalMs: Long,
-        builtInForegroundMs: Long? = null
-    ): Pair<Long, Long> {
-        val statsPackage = if (emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE) {
-            application.packageName
-        } else {
-            emulatorPackage
-        }
-        val durations = permissionHelper.getSessionDurations(
-            application,
-            statsPackage,
-            startTime.toEpochMilli(),
-            endTime.toEpochMilli()
-        )
-        return splitActivePlayTime(totalMs, builtInForegroundMs ?: durations.foregroundMs, durations.screenOnMs)
-    }
+    fun playTimeSoFar(session: ActiveSession): PlayTime? =
+        playTimeMeter.measure(session.startTime, session.emulatorPackage)
 
     private fun registerScreenReceiver() {
         val filter = IntentFilter().apply {
@@ -625,10 +551,10 @@ class PlaySessionTracker @Inject constructor(
         lastScreenOffTime = null
         marathonSegmentDuration = Duration.ZERO
         longestMarathonSegment = Duration.ZERO
-        builtInClock.reset(running = emulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE)
 
-        val startTime = Instant.now()
-        sessionRecapFactsRecorder.onSessionStarted(scope, gameId, emulatorPackage, startTime)
+        val startTime = Instant.now().truncatedTo(ChronoUnit.MILLIS)
+        playTimeMeter.start(startTime, emulatorPackage)
+        playSessionRecorder.onSessionStarted(gameId, emulatorPackage, startTime)
         _activeSession.value = ActiveSession(
             gameId = gameId,
             startTime = startTime,
@@ -915,14 +841,16 @@ class PlaySessionTracker @Inject constructor(
             }
 
             val sessionDuration = Duration.between(session.startTime, endTime)
-            val totalMs = sessionDuration.toMillis()
-            val (activePlayMs, standbyMs) = resolveActivePlayTime(
-                session.emulatorPackage, session.startTime, endTime, totalMs, builtInForegroundMs(session)
-            )
-            Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, activePlayMs=$activePlayMs, standbyMs=$standbyMs, emulator=${session.emulatorPackage}")
-            val playedDuration = if (session.isNetplayGuest) Duration.ofMillis(activePlayMs) else sessionDuration
+            val playTime = playTimeSoFar(session)
+            playTimeMeter.stop(session.startTime)
+            Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, playTime=$playTime, emulator=${session.emulatorPackage}")
+            val guestPlayed = playTime?.takeIf { session.isNetplayGuest }?.let { Duration.ofMillis(it.activeMs) }
+            val playedDuration = guestPlayed ?: sessionDuration
             if (!isTooShortToCount(playedDuration, sawSaveActivity())) {
-                recordPlaySession(session, endTime, activePlayMs, standbyMs)
+                val finished = FinishedSession(session.gameId, session.emulatorPackage, session.startTime, endTime)
+                val record = playSessionRecorder.record(finished, playTime)
+                val isExternal = session.emulatorPackage != EmulatorRegistry.BUILTIN_PACKAGE
+                if (isExternal && record == SessionRecord.NOT_MEASURED) _uncountedSessions.tryEmit(Unit)
             }
             reconcileAchievementsInBackground(session.gameId)
             queueSessionScreenshots(session.gameId, session.emulatorPackage, session.startTime, endTime, "SESSION")
@@ -951,7 +879,7 @@ class PlaySessionTracker @Inject constructor(
             val outcome = try {
                 val saveOutcome = coroutineScope {
                     async {
-                        recordPlayTime(session, Duration.ofMillis(activePlayMs))
+                        if (playTime != null) playSessionRecorder.addPlayTime(session.gameId, playTime.activeMs)
                         markGameIncompleteIfNeeded(session, playedDuration)
                         if (effectiveSkipSaveSync) {
                             SessionSaveOutcome.Exempt
@@ -997,63 +925,6 @@ class PlaySessionTracker @Inject constructor(
             if (stopServiceAfterSync) GameSessionService.stop(application)
             saveRecoveryGate.releaseSessionEnd()
         }
-    }
-
-    private suspend fun recordPlaySession(session: ActiveSession, endTime: Instant, activePlayMs: Long, standbyMs: Long) {
-        try {
-            val game = gameDao.getById(session.gameId)
-            val prefs = syncPreferencesRepository.preferences.first()
-            val deviceId = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
-            val recapFacts = sessionRecapFactsRecorder.factsFor(game, session.emulatorPackage, session.startTime, endTime)
-            val sessionId = insertPlaySessionIfAbsent(
-                PlaySessionEntity(
-                    userId = prefs.socialUserId,
-                    ownerUserId = prefs.rommUserId,
-                    gameId = session.gameId,
-                    igdbId = game?.igdbId,
-                    gameTitle = game?.title ?: "Unknown",
-                    platformSlug = game?.platformSlug ?: "unknown",
-                    startTime = session.startTime,
-                    endTime = endTime,
-                    continued = false,
-                    deviceId = deviceId,
-                    deviceManufacturer = Build.MANUFACTURER,
-                    deviceModel = Build.MODEL,
-                    activePlayMs = activePlayMs,
-                    standbyMs = standbyMs,
-                    raGameId = recapFacts.raGameId,
-                    richPresence = recapFacts.richPresence,
-                    richPresenceAt = recapFacts.richPresenceAt
-                )
-            )
-            if (sessionId != null) {
-                sessionRecapFactsRecorder.onSessionRecorded(
-                    scope, sessionId, session.gameId, session.emulatorPackage, recapFacts, session.startTime, endTime
-                )
-                Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Play session entity created | activePlayMs=$activePlayMs, standbyMs=$standbyMs")
-                socialRepository.get().syncPlaySessions()
-            }
-        } catch (e: Exception) {
-            Logger.error(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Failed to create play session entity", e)
-        }
-    }
-
-    private suspend fun recordPlayTime(session: ActiveSession, screenOnDuration: Duration) {
-        val seconds = screenOnDuration.toMillis() / 1000
-        val minutes = ((seconds + 30) / 60).toInt()
-        if (minutes <= 0) {
-            Logger.debug(TAG, "Session too short to record: ${seconds}s")
-            return
-        }
-
-        overlayWriter.addPlayTime(session.gameId, minutes)
-        gameDao.getById(session.gameId)?.let { updatedGame ->
-            gameUpdateBus.emit(GameUpdateBus.GameUpdate(
-                gameId = session.gameId,
-                playTimeMinutes = updatedGame.playTimeMinutes
-            ))
-        }
-        Logger.debug(TAG, "Added $minutes minutes of active play time for game ${session.gameId} (${seconds}s)")
     }
 
     private suspend fun markGameIncompleteIfNeeded(session: ActiveSession, sessionDuration: Duration) {
@@ -1189,7 +1060,9 @@ class PlaySessionTracker @Inject constructor(
             holdMs = holdMs,
             onExpired = onExpired
         )
-        if (started) Logger.info(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Game left the front, holding the session open")
+        if (!started) return
+        playTimeMeter.onGameAway()
+        Logger.info(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Game left the front, holding the session open")
     }
 
     /**
@@ -1200,6 +1073,7 @@ class PlaySessionTracker @Inject constructor(
     fun onGameReturned() {
         if (!backgroundGrace.isHolding) return
         backgroundGrace.clear()
+        playTimeMeter.onGameBack()
         Logger.info(TAG, "[SaveSync] SESSION gameId=${_activeSession.value?.gameId} | Game back in front, session continues")
     }
 
@@ -1226,6 +1100,7 @@ class PlaySessionTracker @Inject constructor(
         val endTime = sessionEndTime(session)
         backgroundGrace.clear()
         _activeSession.value = null
+        playTimeMeter.stop(session.startTime)
         GameSessionService.stop(application)
         Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Cancelled (no save backup)")
         scope.launch {

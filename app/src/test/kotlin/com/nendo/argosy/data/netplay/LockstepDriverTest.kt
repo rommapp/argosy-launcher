@@ -3,6 +3,7 @@ package com.nendo.argosy.data.netplay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -140,6 +141,10 @@ class LockstepDriverTest {
             host.driver.relink(wires[0])
             guest.driver.relink(wires[1])
         }
+
+        fun isGuestLinkClosed() = wires[1].isClosed
+
+        fun cancel() = scope.cancel()
 
         fun assertSame(atLeast: Int) {
             val frames = minOf(host.game.history.size, guest.game.history.size)
@@ -341,6 +346,42 @@ class LockstepDriverTest {
         assertFalse(match.guest.wire.isClosed)
         match.run(50)
         assertTrue(match.guest.wire.isClosed)
+    }
+
+    @Test
+    fun `a player who quits right after a reconnect says goodbye over the new link`() {
+        val match = Match()
+        match.run(400)
+        match.link(accepts = { false })
+        match.run(100)
+        match.relink()
+        match.guest.driver.stop()
+        match.run(20)
+        assertEquals(LockstepDriver.End.LEFT, match.host.end)
+        assertTrue(match.guest.wire.isClosed && match.isGuestLinkClosed())
+    }
+
+    @Test
+    fun `a new link that comes after the match is over is closed`() {
+        val match = Match()
+        match.run(400)
+        match.guest.driver.stop()
+        match.relink()
+        assertTrue(match.isGuestLinkClosed())
+    }
+
+    @Test
+    fun `a match that is cut short during its goodbye closes its link`() {
+        val match = Match()
+        match.run(400)
+        match.link(accepts = { false })
+        match.guest.driver.stop()
+        match.run(10)
+        assertFalse(match.guest.wire.isClosed)
+        match.cancel()
+        assertTrue(match.guest.wire.isClosed)
+        match.host.driver.stop()
+        assertTrue(match.host.wire.isClosed)
     }
 
     @Test

@@ -87,7 +87,9 @@ class LockstepDriver(
     private val inputDelay = side.inputDelay
 
     @Volatile private var peer = RoomPeer(link, scope)
-    @Volatile private var nextLink: RoomLink? = null
+    private val links = Any()
+    private var nextLink: RoomLink? = null
+    private var hasTakenLast = false
     private val snapshots = SnapshotReceiver({ peer.send(it) }) { _, bytes, delay -> onSnapshot(bytes, delay.toInt()) }
     private val agreement = side.saves?.let { SaveAgreement(isHost, it) { packet -> peer.send(packet) } }
     private val period = (NANOS_PER_SECOND / game.framesPerSecond).toLong()
@@ -127,7 +129,7 @@ class LockstepDriver(
     }
 
     private fun advance(now: Long) {
-        nextLink?.let(::changeLink)
+        takeNextLink()?.let(::changeLink)
         handleIncoming()
         if (++ticks % UPKEEP_TICKS == 0L) upkeep(now)
         leavingSince?.let { if (canLeave() || now - it > LEAVE_LIMIT_NANOS) end(End.LEFT) }
@@ -143,15 +145,20 @@ class LockstepDriver(
     }
 
     /**
-     * Carries the match on over [link], from the frame it stopped at.
+     * Carries the match on over [link], from the frame it stopped at. Closes [link] after [stop].
      */
     fun relink(link: RoomLink) {
-        nextLink = link
+        val unused = synchronized(links) { if (hasTakenLast) link else nextLink.also { nextLink = link } }
+        unused?.close()
+    }
+
+    private fun takeNextLink(isLast: Boolean = false): RoomLink? = synchronized(links) {
+        hasTakenLast = hasTakenLast || isLast
+        nextLink.also { nextLink = null }
     }
 
     private fun changeLink(link: RoomLink) {
-        nextLink = null
-        peer.close(saysGoodbye = false)
+        peer.closeNow()
         peer = RoomPeer(link, scope)
         snapshotSentAt = null
         isLinkLost = false
@@ -340,10 +347,13 @@ class LockstepDriver(
      * Returns once no [tick] runs any more, so the saves agreed on are final.
      */
     override fun stop() {
-        synchronized(turn) { hasEnded = true }
-        if (farewell != null) return
-        nextLink?.close()
-        farewell = scope.launch { sayLastWord() }
+        synchronized(turn) {
+            hasEnded = true
+            if (farewell != null) return
+            takeNextLink(isLast = true)?.let(::changeLink)
+            val last = peer
+            farewell = scope.launch { sayLastWord(last) }.also { it.invokeOnCompletion { last.closeNow() } }
+        }
     }
 
     /**
@@ -353,7 +363,7 @@ class LockstepDriver(
         farewell?.join()
     }
 
-    private suspend fun sayLastWord() {
+    private suspend fun sayLastWord(peer: RoomPeer) {
         val word = lastWord()
         if (hasPartnerEnded) {
             repeat(LAST_SENDS) { peer.send(word) }
@@ -371,7 +381,6 @@ class LockstepDriver(
                 telling.cancel()
             }
         }
-        peer.close(saysGoodbye = false)
     }
 
     private fun lastWord(): NetplayPacket = when (ended) {

@@ -65,6 +65,15 @@ internal class RoomPeer(private val link: RoomLink, private val scope: Coroutine
         }
     }
 
+    /**
+     * Closes the link without a goodbye, also once the scope is cancelled.
+     */
+    fun closeNow() {
+        receiveJob.cancel()
+        snapshots.clear()
+        runCatching { link.close() }
+    }
+
     private companion object {
         const val INCOMING_CAPACITY = 1024
     }

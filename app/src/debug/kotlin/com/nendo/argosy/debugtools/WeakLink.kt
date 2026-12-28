@@ -23,7 +23,7 @@ internal class Weakness(val roundTripMs: Int, val swingMs: Int, private val loss
             if (random.nextInt(100) < lossPercent) return
             scope.launch {
                 delay(roundTripMs / 2L + random.nextInt(swingMs + 1))
-                link.send(packet)
+                runCatching { link.send(packet) }
             }
         }
     }

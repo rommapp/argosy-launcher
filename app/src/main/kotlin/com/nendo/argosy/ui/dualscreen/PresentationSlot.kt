@@ -91,6 +91,10 @@ sealed interface PresentationSlot {
         val state: com.nendo.argosy.ui.screens.nowplaying.NowPlayingStageState
     ) : PresentationSlot
 
+    data class MilestoneInFocus(
+        val details: com.nendo.argosy.ui.screens.social.milestones.MilestoneDetails
+    ) : PresentationSlot
+
     data class MusicShowcase(
         val state: com.nendo.argosy.ui.screens.music.MusicShowcaseState
     ) : PresentationSlot

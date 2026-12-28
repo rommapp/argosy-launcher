@@ -457,26 +457,11 @@ fun NavGraph(
             SocialScreen(
                 onBack = navigateToDefault,
                 onDrawerToggle = onDrawerToggle,
-                onOpenEventDetail = { eventId ->
-                    navController.navigate(Screen.SocialEventDetail.createRoute(eventId))
-                },
-                onCreatePost = {
-                    navController.navigate(Screen.PostEditor.route)
-                },
-                onViewProfile = { userId ->
-                    navController.navigate(Screen.UserProfile.createRoute(userId))
-                },
-                onNavigateToGameDetail = { gameId ->
-                    navController.navigate(Screen.GameDetail.createRoute(gameId.toLong()))
-                },
-                onNavigateToSocialSettings = {
-                    navController.navigate(Screen.Settings.createRoute(section = "social"))
-                },
-                onNavigateToAvatarEditor = {
-                    navController.navigate(Screen.AvatarDoodle.route)
-                }
+                navigation = remember(navController) { navController.socialNavigation() }
             )
         }
+
+        milestonesPage(navController)
 
         composable(
             route = Screen.UserProfile.route,
@@ -491,7 +476,8 @@ fun NavGraph(
                 },
                 onOpenPost = { eventId ->
                     navController.navigate(Screen.SocialEventDetail.createRoute(eventId))
-                }
+                },
+                onOpenMilestones = { navController.navigate(Screen.Milestones.createRoute(userId)) }
             )
         }
 

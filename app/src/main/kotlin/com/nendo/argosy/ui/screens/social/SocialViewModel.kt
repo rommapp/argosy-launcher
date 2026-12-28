@@ -24,6 +24,8 @@ import com.nendo.argosy.data.social.SocialNotification
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.data.social.UserProfileData
+import com.nendo.argosy.data.social.milestones.MilestoneRepository
+import com.nendo.argosy.data.social.milestones.OwnMilestones
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.ui.input.InputHandler
@@ -81,6 +83,7 @@ data class SocialUiState(
     val profileFocus: ProfileFocus = ProfileFocus(),
     val userProfile: UserProfileData? = null,
     val isLoadingProfile: Boolean = false,
+    val milestones: OwnMilestones? = null,
     val localIgdbIds: Set<Int> = emptySet(),
     val isLoading: Boolean = false,
     val hasMore: Boolean = false,
@@ -123,6 +126,9 @@ data class SocialUiState(
 
     val connectedUser: SocialUser?
         get() = (connectionState as? SocialConnectionState.Connected)?.user
+
+    val showsOfflineProfile: Boolean
+        get() = selectedTab == SocialTab.PROFILE && !isConnected && userProfile != null && milestones != null
 
     val activeFeedEvents: List<FeedEventDto>
         get() = if (feedMode == FeedMode.COMMUNITY) communityEvents else events
@@ -174,13 +180,14 @@ data class SocialUiState(
         }.orEmpty()
 
     val ownPosts: List<FeedEventDto>
-        get() = connectedUser?.id?.let { id -> events.filter { it.userId == id } }.orEmpty()
+        get() = (connectedUser ?: userProfile?.user)?.id?.let { id -> events.filter { it.userId == id } }.orEmpty()
 
     val profileStopList: List<ProfileStop>
         get() = profileStops(
             mostPlayedCount = userProfile?.mostPlayed?.size ?: 0,
             hasGraph = userProfile?.dailyPlaytime?.any { it.hours > 0 } == true,
-            postCount = ownPosts.size
+            postCount = ownPosts.size,
+            hasMilestones = milestones != null
         )
 }
 
@@ -198,7 +205,8 @@ class SocialViewModel @Inject constructor(
     private val launchGameUseCase: LaunchGameUseCase,
     private val gameStartRouter: com.nendo.argosy.ui.screens.common.GameStartRouter,
     val notificationManager: NotificationManager,
-    private val quickNavigation: QuickNavigationSource
+    private val quickNavigation: QuickNavigationSource,
+    private val milestoneRepository: MilestoneRepository
 ) : ViewModel() {
 
     private val _launchEvents = MutableSharedFlow<SocialLaunchEvent>(extraBufferCapacity = 4)
@@ -377,6 +385,10 @@ class SocialViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            milestoneRepository.own.collect { own -> _uiState.update { it.copy(milestones = own) } }
+        }
+
+        viewModelScope.launch {
             syncPreferencesRepository.preferences.collect { prefs ->
                 _uiState.update {
                     it.copy(
@@ -404,11 +416,10 @@ class SocialViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 socialRepository.userProfile,
-                socialRepository.isLoadingProfile
-            ) { profile, loading ->
-                profile to loading
-            }.collect { (profile, loading) ->
-                val currentUserId = _uiState.value.connectedUser?.id
+                socialRepository.isLoadingProfile,
+                syncPreferencesRepository.preferences.map { it.socialUserId }.distinctUntilChanged(),
+                ::Triple
+            ).collect { (profile, loading, currentUserId) ->
                 val isOwnProfile = profile == null || profile.user.id == currentUserId
                 if (!isOwnProfile) return@collect
                 val igdbIds = if (profile != null && profile != _uiState.value.userProfile) {
@@ -721,36 +732,6 @@ class SocialViewModel @Inject constructor(
         }.toSet()
     }
 
-    fun setSocialOnlineStatus(enabled: Boolean) {
-        viewModelScope.launch {
-            syncPreferencesRepository.setSocialOnlineStatusEnabled(enabled)
-        }
-    }
-
-    fun setSocialShowNowPlaying(enabled: Boolean) {
-        viewModelScope.launch {
-            syncPreferencesRepository.setSocialShowNowPlaying(enabled)
-        }
-    }
-
-    fun setSocialNotifyFriendOnline(enabled: Boolean) {
-        viewModelScope.launch {
-            syncPreferencesRepository.setSocialNotifyFriendOnline(enabled)
-        }
-    }
-
-    fun setSocialNotifyFriendPlaying(enabled: Boolean) {
-        viewModelScope.launch {
-            syncPreferencesRepository.setSocialNotifyFriendPlaying(enabled)
-        }
-    }
-
-    fun setSocialSuppressNotificationsInGame(enabled: Boolean) {
-        viewModelScope.launch {
-            syncPreferencesRepository.setSocialSuppressNotificationsInGame(enabled)
-        }
-    }
-
     fun loadNotifications() {
         socialRepository.requestNotifications()
     }
@@ -859,14 +840,9 @@ class SocialViewModel @Inject constructor(
 
     fun createInputHandler(
         onBack: () -> Unit,
-        onOpenEventDetail: (String) -> Unit,
-        onCreatePost: () -> Unit,
-        onViewProfile: (String) -> Unit,
+        navigation: SocialNavigation,
         onShareScreenshot: () -> Unit,
-        onDrawerToggle: () -> Unit,
-        onNavigateToGameDetail: (Int) -> Unit = {},
-        onNavigateToSocialSettings: () -> Unit = {},
-        onNavigateToAvatarEditor: () -> Unit = {}
+        onDrawerToggle: () -> Unit
     ): InputHandler = object : InputHandler {
 
         private fun focusedUserName(): String? = _uiState.value.focusedEvent?.profileName
@@ -1040,7 +1016,7 @@ class SocialViewModel @Inject constructor(
         private fun confirmModal(): Boolean {
             val state = _uiState.value
             if (state.showAvatarModal) {
-                confirmAvatarModal(onNavigateToAvatarEditor)
+                confirmAvatarModal(navigation.openAvatarEditor)
                 return true
             }
             if (state.showCommunitySearch) {
@@ -1071,9 +1047,9 @@ class SocialViewModel @Inject constructor(
                 )
                 feedOptionsDelegate.hideOptionsModal()
                 when (selectedOption) {
-                    FeedOption.CREATE_POST -> onCreatePost()
+                    FeedOption.CREATE_POST -> navigation.createPost()
                     FeedOption.FIND_COMMUNITIES -> showCommunitySearch()
-                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.profileId?.let { onViewProfile(it) }
+                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.profileId?.let { navigation.openProfile(it) }
                     FeedOption.SHARE_SCREENSHOT -> onShareScreenshot()
                     FeedOption.REPORT_POST -> feedOptionsDelegate.showReportReasonModal()
                     FeedOption.HIDE_POST -> hideCurrentEvent()
@@ -1093,14 +1069,15 @@ class SocialViewModel @Inject constructor(
                 when (focus.actionIndex) {
                     0 -> showAvatarModal()
                     1 -> showFriendCode()
-                    else -> onNavigateToSocialSettings()
+                    else -> navigation.openSettings()
                 }
                 return
             }
             when (val stop = stops.getOrNull(focus.stopIndex)) {
+                ProfileStop.Milestones -> navigation.openMilestones()
                 ProfileStop.Shelf -> state.userProfile?.mostPlayed?.getOrNull(focus.shelfIndex)
-                    ?.let { openMostPlayed(it, onNavigateToGameDetail) }
-                is ProfileStop.Post -> state.ownPosts.getOrNull(stop.index)?.let { onOpenEventDetail(it.id) }
+                    ?.let { openMostPlayed(it, navigation.openGame) }
+                is ProfileStop.Post -> state.ownPosts.getOrNull(stop.index)?.let { navigation.openPost(it.id) }
                 ProfileStop.Graph, null -> {}
             }
         }
@@ -1115,13 +1092,13 @@ class SocialViewModel @Inject constructor(
             when (state.selectedTab) {
                 SocialTab.FEED ->
                     if (state.focusZone == SocialFocusZone.RAIL) {
-                        state.focusedRailItem?.let { activateRailItem(it, onCreatePost, onViewProfile) }
+                        state.focusedRailItem?.let { activateRailItem(it, navigation.createPost, navigation.openProfile) }
                     } else {
-                        state.focusedEvent?.let { onOpenEventDetail(it.id) }
+                        state.focusedEvent?.let { navigation.openPost(it.id) }
                     }
                 SocialTab.FRIENDS ->
                     if (state.focusZone == SocialFocusZone.PEEK) {
-                        peekStopAt(state.peekFocus, state.peekRows)?.let { activatePeekStop(it, onViewProfile) }
+                        peekStopAt(state.peekFocus, state.peekRows)?.let { activatePeekStop(it, navigation.openProfile) }
                     } else {
                         enterPeek()
                     }
@@ -1129,7 +1106,7 @@ class SocialViewModel @Inject constructor(
                     if (state.focusZone == SocialFocusZone.HEADER) {
                         markAllNotificationsRead()
                     } else {
-                        state.focusedNotification?.let { openNotification(it, onOpenEventDetail) }
+                        state.focusedNotification?.let { openNotification(it, navigation.openPost) }
                     }
                 SocialTab.PROFILE -> confirmProfile(state)
             }

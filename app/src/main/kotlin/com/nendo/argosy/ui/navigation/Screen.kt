@@ -92,6 +92,15 @@ sealed class Screen(val route: String) {
     data object UserProfile : Screen("social/profile/{userId}") {
         fun createRoute(userId: String) = "social/profile/$userId"
     }
+
+    /**
+     * Somebody's milestones, or the player's own when no user is named.
+     */
+    data object Milestones : Screen("social/milestones?userId={userId}") {
+        const val ARG_USER_ID = "userId"
+        fun createRoute(userId: String? = null): String =
+            if (userId == null) ROUTE_MILESTONES else "$ROUTE_MILESTONES?$ARG_USER_ID=${android.net.Uri.encode(userId)}"
+    }
     data object Doodle : Screen("doodle")
     data object AvatarDoodle : Screen("doodle/avatar")
     data object PostEditor : Screen("post_editor")
@@ -121,6 +130,7 @@ sealed class Screen(val route: String) {
         const val ROUTE_SOCIAL = "social"
         const val ROUTE_SOCIAL_EVENT_DETAIL = "social/event"
         const val ROUTE_USER_PROFILE = "social/profile"
+        const val ROUTE_MILESTONES = "social/milestones"
         const val ROUTE_DOODLE = "doodle"
         const val ROUTE_POST_EDITOR = "post_editor"
         const val ROUTE_QUAYPASS = "quaypass"

@@ -46,6 +46,9 @@ import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.screens.social.milestones.MilestoneProfileRow
+import com.nendo.argosy.ui.screens.social.milestones.ProfileMilestones
+import com.nendo.argosy.ui.screens.social.milestones.offlineText
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -60,6 +63,8 @@ import kotlin.math.roundToInt
 private const val GRAPH_LABEL_COUNT = 4
 
 data class ProfileAction(val label: String, val icon: ImageVector, val onClick: () -> Unit)
+
+data class ProfileAvatar(val doodle: String? = null, val pngBase64: String? = null)
 
 /**
  * A person's profile in two columns: who they are at the start, their history beside it.
@@ -80,18 +85,19 @@ fun ProfileLayout(
     onOpenGame: (MostPlayedGame) -> Unit,
     onOpenPost: (String) -> Unit,
     modifier: Modifier = Modifier,
-    avatarDoodle: String? = null,
-    avatarPngBase64: String? = null
+    avatar: ProfileAvatar = ProfileAvatar(),
+    milestones: ProfileMilestones? = null
 ) {
     val mostPlayed = profile?.mostPlayed.orEmpty()
     val daily = profile?.dailyPlaytime.orEmpty()
-    val stops = remember(mostPlayed.size, daily, posts.size) {
-        profileStops(mostPlayed.size, daily.any { it.hours > 0 }, posts.size)
+    val stops = remember(mostPlayed.size, daily, posts.size, milestones != null) {
+        profileStops(mostPlayed.size, daily.any { it.hours > 0 }, posts.size, hasMilestones = milestones != null)
     }
     val current = normalizeProfileFocus(focus, actions.size, stops, mostPlayed.size)
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
-    val leadingItems = if (hasPane) 0 else 1
+    val offlineSince = milestones?.offlineSinceMillis
+    val leadingItems = listOf(!hasPane, offlineSince != null).count { it }
 
     LaunchedEffect(current.stopIndex, current.onActions) {
         if (!current.onActions && current.stopIndex in stops.indices) {
@@ -105,8 +111,7 @@ fun ProfileLayout(
             profile = profile,
             actions = actions,
             focusedAction = current.actionIndex.takeIf { focused && current.onActions },
-            avatarDoodle = avatarDoodle,
-            avatarPngBase64 = avatarPngBase64,
+            avatar = avatar,
             modifier = columnModifier
         )
     }
@@ -120,6 +125,15 @@ fun ProfileLayout(
             contentPadding = PaddingValues(bottom = Dimens.spacingXl)
         ) {
             if (!hasPane) item(key = "profile_identity") { identity(Modifier.fillMaxWidth()) }
+            if (offlineSince != null) {
+                item(key = "profile_offline") {
+                    Text(
+                        text = offlineText(offlineSince),
+                        style = LocalArgosyType.current.fact,
+                        color = LocalArgosyTheme.current.textSecondary
+                    )
+                }
+            }
             if (stops.isEmpty()) {
                 item(key = "profile_empty") {
                     Text(
@@ -132,6 +146,17 @@ fun ProfileLayout(
             itemsIndexed(stops, key = { _, stop -> stopKey(stop, posts) }) { index, stop ->
                 val stopFocused = focused && !current.onActions && index == current.stopIndex
                 when (stop) {
+                    ProfileStop.Milestones -> milestones?.let { shown ->
+                        MilestoneProfileRow(
+                            milestones = shown,
+                            focused = stopFocused,
+                            isSmall = !hasPane,
+                            onClick = {
+                                onFocus(current.copy(onActions = false, stopIndex = index))
+                                shown.onOpen()
+                            }
+                        )
+                    }
                     ProfileStop.Shelf -> MostPlayedShelf(
                         games = mostPlayed,
                         focusedIndex = current.shelfIndex.takeIf { stopFocused },
@@ -164,6 +189,7 @@ fun ProfileLayout(
 }
 
 private fun stopKey(stop: ProfileStop, posts: List<FeedEventDto>): String = when (stop) {
+    ProfileStop.Milestones -> "profile_milestones"
     ProfileStop.Shelf -> "profile_shelf"
     ProfileStop.Graph -> "profile_graph"
     is ProfileStop.Post -> "profile_post_${posts.getOrNull(stop.index)?.id ?: stop.index}"
@@ -175,8 +201,7 @@ private fun ProfileIdentity(
     profile: UserProfileData?,
     actions: List<ProfileAction>,
     focusedAction: Int?,
-    avatarDoodle: String?,
-    avatarPngBase64: String?,
+    avatar: ProfileAvatar,
     modifier: Modifier
 ) {
     val theme = LocalArgosyTheme.current
@@ -187,8 +212,8 @@ private fun ProfileIdentity(
             displayName = user.displayName,
             avatarColor = user.avatarColor,
             size = SocialTokens.profileAvatarDp.dp,
-            avatarDoodle = avatarDoodle,
-            avatarPngBase64 = avatarPngBase64,
+            avatarDoodle = avatar.doodle,
+            avatarPngBase64 = avatar.pngBase64,
             avatarUrl = user.avatarUrl,
             userId = user.id
         )

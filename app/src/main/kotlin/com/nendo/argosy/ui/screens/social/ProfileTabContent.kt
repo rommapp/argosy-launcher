@@ -8,21 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.nendo.argosy.R
-import com.nendo.argosy.data.social.MostPlayedGame
+import com.nendo.argosy.ui.screens.social.milestones.ProfileMilestones
 
 @Composable
-fun ProfileTabContent(
+internal fun OwnProfileTab(
     uiState: SocialUiState,
     sideWidth: Dp,
     hasPane: Boolean,
-    onEditAvatar: () -> Unit,
-    onFriendCode: () -> Unit,
-    onSettings: () -> Unit,
-    onFocus: (ProfileFocus) -> Unit,
-    onOpenGame: (MostPlayedGame) -> Unit,
-    onOpenPost: (String) -> Unit
+    navigation: SocialNavigation,
+    viewModel: SocialViewModel
 ) {
-    val user = uiState.connectedUser
+    val user = uiState.connectedUser ?: uiState.userProfile?.user
     if (user == null) {
         SocialMessage(title = stringResource(R.string.social_profiletab_not_connected))
         return
@@ -38,15 +34,23 @@ fun ProfileTabContent(
         focus = uiState.profileFocus,
         focused = uiState.focusZone == SocialFocusZone.CONTENT,
         actions = listOf(
-            ProfileAction(stringResource(R.string.social_profile_edit_avatar), Icons.Default.Brush, onEditAvatar),
-            ProfileAction(stringResource(R.string.social_profile_friend_code), Icons.Default.QrCode2, onFriendCode),
-            ProfileAction(stringResource(R.string.social_profile_settings), Icons.Default.Settings, onSettings)
+            ProfileAction(stringResource(R.string.social_profile_edit_avatar), Icons.Default.Brush, viewModel::showAvatarModal),
+            ProfileAction(stringResource(R.string.social_profile_friend_code), Icons.Default.QrCode2, viewModel::showFriendCode),
+            ProfileAction(stringResource(R.string.social_profile_settings), Icons.Default.Settings, navigation.openSettings)
         ),
         sideWidth = sideWidth,
         hasPane = hasPane,
-        onFocus = onFocus,
-        onOpenGame = onOpenGame,
-        onOpenPost = onOpenPost,
-        avatarDoodle = uiState.activeAvatarDoodle
+        onFocus = viewModel::setProfileFocus,
+        onOpenGame = { viewModel.openMostPlayed(it, navigation.openGame) },
+        onOpenPost = navigation.openPost,
+        avatar = ProfileAvatar(doodle = uiState.activeAvatarDoodle),
+        milestones = uiState.milestones?.let { own ->
+            ProfileMilestones(
+                list = own.list,
+                isOwn = true,
+                offlineSinceMillis = own.updatedAtMillis.takeIf { uiState.showsOfflineProfile },
+                onOpen = navigation.openMilestones
+            )
+        }
     )
 }

@@ -84,6 +84,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.delay
@@ -115,8 +116,17 @@ fun InputTourModal(
 
     val ratio = LocalUiScale.current.aspectRatioClass
     val wide = ratio == AspectRatioClass.WIDE || ratio == AspectRatioClass.ULTRA_WIDE
-    val widthRatio = if (wide) ComponentDefaults.InputTour.widthRatioWide else ComponentDefaults.InputTour.widthRatioNarrow
-    val heightRatio = if (wide) ComponentDefaults.InputTour.heightRatioWide else ComponentDefaults.InputTour.heightRatioNarrow
+    val short = isShortScreen()
+    val widthRatio = when {
+        short -> ComponentDefaults.InputTour.fillRatioShort
+        wide -> ComponentDefaults.InputTour.widthRatioWide
+        else -> ComponentDefaults.InputTour.widthRatioNarrow
+    }
+    val heightRatio = when {
+        short -> ComponentDefaults.InputTour.fillRatioShort
+        wide -> ComponentDefaults.InputTour.heightRatioWide
+        else -> ComponentDefaults.InputTour.heightRatioNarrow
+    }
     val runFooter: (TourFocus) -> Unit = { target ->
         tour.focus(target)
         when (tour.confirm()) {
@@ -134,10 +144,22 @@ fun InputTourModal(
                 modifier = Modifier
                     .width(width)
                     .height(height)
-                    .padding(start = Dimens.spacingXl, end = Dimens.spacingXl, top = Dimens.spacingXl, bottom = Dimens.spacingLg),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingLg),
+                    .then(
+                        if (short) {
+                            Modifier.padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingMd)
+                        } else {
+                            Modifier
+                                .padding(horizontal = Dimens.spacingXl)
+                                .padding(top = Dimens.spacingXl, bottom = Dimens.spacingLg)
+                        }
+                    ),
+                verticalArrangement = Arrangement.spacedBy(if (short) Dimens.spacingSm else Dimens.spacingLg),
             ) {
-                if (state.card != TourCard.INTRO) TourHeader(state.card)
+                when {
+                    state.card == TourCard.INTRO -> Unit
+                    short -> ShortTourHeader(state.card)
+                    else -> TourHeader(state.card)
+                }
                 CardBody(
                     state = state,
                     selectSwap = selectSwap,
@@ -213,13 +235,16 @@ private fun TourHeader(card: TourCard) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Text(
-            text = card.subtitle().orEmpty(),
-            style = type.body,
-            color = theme.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val subtitle = card.subtitle()
+        if (subtitle != null || !isShortScreen()) {
+            Text(
+                text = subtitle.orEmpty(),
+                style = type.body,
+                color = theme.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -277,7 +302,7 @@ private fun CardBody(
 
 @Composable
 private fun isNarrowTour(): Boolean =
-    LocalConfiguration.current.screenWidthDp < ComponentDefaults.InputTour.narrowScreenWidthDp
+    isShortScreen() || LocalConfiguration.current.screenWidthDp < ComponentDefaults.InputTour.narrowScreenWidthDp
 
 private const val CARD_SLIDE_DIVISOR = 50
 
@@ -290,9 +315,10 @@ private fun IntroCard(
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
+    val short = isShortScreen()
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val large = maxWidth >= ComponentDefaults.InputTour.introLargeTextMinWidthDp.dp
-        val showsPad = maxWidth >= ComponentDefaults.InputTour.introPadMinWidthDp.dp
+        val large = !short && maxWidth >= ComponentDefaults.InputTour.introLargeTextMinWidthDp.dp
+        val showsPad = !short && maxWidth >= ComponentDefaults.InputTour.introPadMinWidthDp.dp
         val bodyStyle = if (large) {
             type.body.copy(fontSize = type.sectionTitle.fontSize, lineHeight = type.sectionTitle.lineHeight)
         } else {
@@ -305,7 +331,13 @@ private fun IntroCard(
         ) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(if (large) Dimens.spacingLg else Dimens.spacingMd),
+                verticalArrangement = Arrangement.spacedBy(
+                    when {
+                        large -> Dimens.spacingLg
+                        short -> Dimens.spacingSm
+                        else -> Dimens.spacingMd
+                    }
+                ),
             ) {
                 TourHeader(TourCard.INTRO)
                 GlyphParagraph(
@@ -383,7 +415,7 @@ private fun FaceCard(
     val viewLabels = TOUR_VIEWS.map { stringResource(viewLabel(it)) }
     Column(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
+        verticalArrangement = Arrangement.spacedBy(if (isShortScreen()) Dimens.spacingSm else Dimens.spacingMd),
     ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -406,10 +438,12 @@ private fun FaceCard(
             )
         }
         val figure = Modifier.weight(1f).fillMaxWidth()
-        if (isNarrowTour()) {
-            FaceButtonsList(content = content, padLit = padLit, labelPulse = labelPulse, onPress = onPress, modifier = figure)
-        } else {
-            FaceButtonsFigure(content = content, padLit = padLit, labelPulse = labelPulse, onPress = onPress, modifier = figure)
+        when {
+            isShortScreen() -> FaceButtonsPairs(content = content, labelPulse = labelPulse, onPress = onPress, modifier = figure)
+            isNarrowTour() ->
+                FaceButtonsList(content = content, padLit = padLit, labelPulse = labelPulse, onPress = onPress, modifier = figure)
+            else ->
+                FaceButtonsFigure(content = content, padLit = padLit, labelPulse = labelPulse, onPress = onPress, modifier = figure)
         }
     }
 }
@@ -477,13 +511,15 @@ private fun SplitCard(
             modifier = Modifier.weight(1f).fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd, Alignment.CenterVertically),
         ) {
-            TourPadFigure(
-                window = PAD_WINDOW,
-                taught = content.taught,
-                lit = padLit,
-                onPress = onPress,
-                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-            )
+            if (!isShortScreen()) {
+                TourPadFigure(
+                    window = PAD_WINDOW,
+                    taught = content.taught,
+                    lit = padLit,
+                    onPress = onPress,
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                )
+            }
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                 content.keys.forEach { key ->
                     TourKeyLabel(key = key, pulse = labelPulse, onPress = onPress, large = !isNarrowTour())
@@ -573,7 +609,7 @@ private fun TourFooter(
     onAction: (TourFocus) -> Unit,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val showsDots = !state.isLastCard || maxWidth >= ComponentDefaults.InputTour.footerDotsMinWidthDp.dp
+        val showsDots = !(state.isLastCard || isShortScreen()) || maxWidth >= ComponentDefaults.InputTour.footerDotsMinWidthDp.dp
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -631,7 +667,7 @@ private fun PageDot(card: TourCard, current: Boolean, onClick: () -> Unit) {
 }
 
 @get:StringRes
-private val TourCard.titleRes: Int
+internal val TourCard.titleRes: Int
     get() = when (this) {
         TourCard.INTRO -> R.string.input_tour_intro_title
         TourCard.FACE_BUTTONS -> R.string.input_tour_face_title

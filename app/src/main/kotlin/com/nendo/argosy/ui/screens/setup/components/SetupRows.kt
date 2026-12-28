@@ -241,7 +241,9 @@ fun SetupSummaryRow(icon: ImageVector, label: String, value: String, modifier: M
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = Dimens.menuRowHeight),
+            .heightIn(
+                min = if (LocalSetupStepFrame.current.compact) Dimens.iconMd + Dimens.spacingSm else Dimens.menuRowHeight
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
     ) {

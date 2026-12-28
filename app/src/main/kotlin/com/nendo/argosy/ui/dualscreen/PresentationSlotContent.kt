@@ -251,7 +251,7 @@ private fun PresentationSlotScene(
                 modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg),
                 contentAlignment = Alignment.Center
             ) {
-                HomeLayoutPreview(settings = slot.settings, modifier = Modifier.fillMaxWidth())
+                HomeLayoutPreview(settings = slot.settings)
             }
             is PresentationSlot.Setup ->
                 com.nendo.argosy.ui.screens.setup.components.SetupCompanion(state = slot.state)

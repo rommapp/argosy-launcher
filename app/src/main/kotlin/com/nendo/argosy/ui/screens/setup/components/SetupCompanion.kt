@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +34,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.data.preferences.LibraryLayout
@@ -63,6 +65,7 @@ import com.nendo.argosy.ui.screens.setup.SetupAccessState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 
 /**
@@ -246,16 +249,19 @@ private fun CompanionBody(body: SetupCompanionBody) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
         ) {
-            FullControllerDiagram(
-                reading = body.reading,
-                glyphs = body.glyphs,
-                swapped = body.swapped,
-            )
+            BoxWithConstraints(modifier = Modifier.weight(1f, fill = false)) {
+                FullControllerDiagram(
+                    reading = body.reading,
+                    glyphs = body.glyphs,
+                    swapped = body.swapped,
+                    artWidth = minOf(ComponentDefaults.Setup.padArtWidthDp.dp, maxWidth, fullControllerWidthFor(maxHeight)),
+                )
+            }
             if (body.showsLastPress) {
                 ButtonCheckLastPress(lastPress = body.reading.lastPress, testing = body.testing)
             }
         }
-        is SetupCompanionBody.HomePreview -> HomeLayoutPreview(settings = body.settings, modifier = Modifier.fillMaxWidth())
+        is SetupCompanionBody.HomePreview -> HomeLayoutPreview(settings = body.settings)
         is SetupCompanionBody.LibraryPreview -> LibraryLookPreview(
             layout = body.layout,
             shape = body.shape,

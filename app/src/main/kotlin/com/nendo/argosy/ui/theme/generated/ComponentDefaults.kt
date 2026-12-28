@@ -1608,6 +1608,7 @@ object ComponentDefaults {
         const val tilePlatformHeightDp = 18
         const val paneCoverWidthDp = 120
         const val paneCoverGapDp = 18
+        const val paneTitleMaxHeightDp = 150
     }
 
     object GameSearch {
@@ -1802,6 +1803,8 @@ object ComponentDefaults {
         const val friendsListNarrowWidthDp = 340
         const val friendRowHeightDp = 48
         const val requestRowHeightDp = 56
+        const val requestLabelsMinWidthDp = 400
+        const val shortFocusedShare = 0.7f
         const val peekPaddingDp = 24
         const val peekAvatarDp = 64
         const val peekGameHeightDp = 152
@@ -1823,8 +1826,12 @@ object ComponentDefaults {
         const val postCoverHeightDp = 160
         const val createArtWidthDp = 384
         const val createArtNarrowWidthDp = 300
+        const val createArtShortWidthDp = 150
         const val gameTileHeightDp = 156
         const val gameTileCoverHeightDp = 132
+        const val gameTileShortHeightDp = 56
+        const val gameTileCoverShortHeightDp = 40
+        const val profileAvatarShortDp = 48
     }
 
     object DoodleEditor {
@@ -1848,6 +1855,7 @@ object ComponentDefaults {
         const val chipGrantedFillAlpha = 0.15f
         const val permissionRecheckMs = 1000
         const val qrSizeDp = 180
+        const val shortQrSizeDp = 130
         const val checkExitHoldMs = 1500
         const val checkTestingRowAlpha = 0.38f
         const val sideLeadMinWidthDp = 640
@@ -1872,6 +1880,7 @@ object ComponentDefaults {
         const val heightRatioWide = 0.8f
         const val widthRatioNarrow = 0.86f
         const val heightRatioNarrow = 0.82f
+        const val fillRatioShort = 0.98f
         const val pulsePadMs = 460
         const val pulseLabelMs = 700
         const val demoStepMs = 1100

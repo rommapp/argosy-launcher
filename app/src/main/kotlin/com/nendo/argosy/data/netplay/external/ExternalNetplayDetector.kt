@@ -4,7 +4,6 @@ import android.app.Application
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,17 +22,13 @@ import javax.inject.Singleton
 
 /**
  * Watches the external emulator of the active play session for a running netplay session, while
- * the player shares what they are playing.
- *
- * With root it reads the emulator's own sockets. Without root only a RetroArch host is visible,
- * through the public libretro lobby.
+ * the player shares what they are playing. It reads the emulator's own sockets, which takes root.
  */
 @Singleton
 class ExternalNetplayDetector @Inject constructor(
     private val application: Application,
     private val playSessionTracker: PlaySessionTracker,
-    private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val retroArchLobby: RetroArchLobby
+    private val syncPreferencesRepository: SyncPreferencesRepository
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val debouncer = DetectionDebouncer()
@@ -70,19 +65,10 @@ class ExternalNetplayDetector @Inject constructor(
     }
 
     private suspend fun poll(packageName: String, emulatorId: String) {
-        val uid = runCatching { application.packageManager.getApplicationInfo(packageName, 0).uid }.getOrNull()
-        val useRoot = RootShell.isAvailable && uid != null
-        val isRetroArch = ExternalNetplaySignatures.familyOf(emulatorId) == ExternalNetplaySignatures.RETROARCH_FAMILY
-        if (!useRoot && !isRetroArch) return
-
-        var tick = 0
+        if (!RootShell.isAvailable) return
+        val uid = runCatching { application.packageManager.getApplicationInfo(packageName, 0).uid }.getOrNull() ?: return
         while (true) {
-            if (useRoot) {
-                _current.value = debouncer.observe(detectFromSockets(emulatorId, uid!!))
-            } else if (tick % LOBBY_EVERY_TICKS == 0) {
-                _current.value = debouncer.observe(detectFromLobby(emulatorId))
-            }
-            tick++
+            _current.value = debouncer.observe(detectFromSockets(emulatorId, uid))
             delay(POLL_INTERVAL_MS)
         }
     }
@@ -93,16 +79,7 @@ class ExternalNetplayDetector @Inject constructor(
         return role?.let { ExternalNetplay(emulatorId, it, ExternalNetplaySource.SOCKET) }
     }
 
-    private suspend fun detectFromLobby(emulatorId: String): ExternalNetplay? {
-        val hosting = runCatching { retroArchLobby.isHosting() }
-            .onFailure { Logger.warn(TAG, "lobby check failed: ${it.message}") }
-            .getOrDefault(false)
-        return if (hosting) ExternalNetplay(emulatorId, ExternalNetplayRole.HOST, ExternalNetplaySource.LOBBY) else null
-    }
-
     companion object {
-        private const val TAG = "ExternalNetplayDetector"
         private const val POLL_INTERVAL_MS = 15_000L
-        private const val LOBBY_EVERY_TICKS = 4
     }
 }

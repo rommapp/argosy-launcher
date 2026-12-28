@@ -11,8 +11,7 @@ enum class ExternalNetplayRole(val token: String) {
 }
 
 enum class ExternalNetplaySource(val token: String) {
-    SOCKET("socket"),
-    LOBBY("lobby");
+    SOCKET("socket");
 
     companion object {
         fun fromToken(token: String?): ExternalNetplaySource? = entries.firstOrNull { it.token == token }

@@ -155,10 +155,7 @@ class ExternalNetplayDetectionTest {
     }
 
     @Test
-    fun `lobby host addresses come from each room's fields`() {
-        val body = """[{"fields":{"ip":"203.0.113.7","port":55435}},{"fields":{"ip":""}},{"other":1}]"""
-
-        assertEquals(setOf("203.0.113.7"), RetroArchLobby.hostIps(body))
-        assertEquals(emptySet<String>(), RetroArchLobby.hostIps("not json"))
+    fun `a session another device only found in a public lobby is not shown`() {
+        assertNull(ExternalNetplay.fromWire("retroarch", "host", "lobby"))
     }
 }

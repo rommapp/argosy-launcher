@@ -11,6 +11,7 @@ import com.nendo.argosy.data.netplay.RomHashComputer
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.social.NetplaySession
 import com.nendo.argosy.data.social.NETPLAY_ROOM_VERSION
+import com.nendo.argosy.libretro.CoreUpdateCheck
 import com.nendo.argosy.libretro.LibretroCoreManager
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.NetplayCoreResolution
@@ -28,6 +29,7 @@ import javax.inject.Inject
 class LinkGames @Inject constructor(
     @ApplicationContext private val context: Context,
     private val coreManager: LibretroCoreManager,
+    private val updateCheck: CoreUpdateCheck,
     private val coreHashes: CoreHashCache,
     private val preflight: NetplayPreflightChecker,
     private val games: GameRepository
@@ -38,8 +40,8 @@ class LinkGames @Inject constructor(
     class Checked(val answer: LinkAnswer, val romPath: String? = null)
 
     /**
-     * The core's newest build for a host, or the very build a room uses when [wantedHash] is given.
-     * Null when there is none to be had.
+     * The core's newest build for a host, or the installed one while the newest can't be had. With
+     * [wantedHash] it is the very build a room uses. Null when there is none.
      */
     suspend fun corePath(core: LinkCore, wantedHash: String?): String? = withContext(Dispatchers.IO) {
         if (wantedHash != null) {
@@ -51,9 +53,8 @@ class LinkGames @Inject constructor(
             }
         }
         val info = LibretroCoreRegistry.getCoreById(core.coreId)
-        val hasUpdate = coreManager.getPendingCoreUpdates().any { it.coreInfo.coreId == core.coreId }
         val installed = coreManager.getCorePathForCoreId(core.coreId)
-        if (info != null && (installed == null || hasUpdate)) {
+        if (info != null && (installed == null || updateCheck.hasUpdate(info) == true)) {
             coreManager.downloadCore(info).onFailure { Logger.warn(TAG, "link core ${core.coreId}: ${it.message}") }
         }
         coreManager.getCorePathForCoreId(core.coreId)

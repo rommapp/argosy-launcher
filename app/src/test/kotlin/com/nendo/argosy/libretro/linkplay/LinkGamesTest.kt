@@ -8,16 +8,21 @@ import com.nendo.argosy.data.netplay.LinkAnswer
 import com.nendo.argosy.data.netplay.LinkGameCard
 import com.nendo.argosy.data.netplay.NetplayPreflightChecker
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.libretro.CoreUpdateCheck
+import com.nendo.argosy.libretro.LibretroCoreManager
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 
 class LinkGamesTest {
 
@@ -28,7 +33,39 @@ class LinkGamesTest {
     private val preflight = mockk<NetplayPreflightChecker>()
     private val library = mockk<GameRepository>()
     private val hashes = mockk<CoreHashCache>()
-    private val games by lazy { LinkGames(context, mockk(), hashes, preflight, library) }
+    private val cores = mockk<LibretroCoreManager>()
+    private val updates = mockk<CoreUpdateCheck>()
+    private val games by lazy { LinkGames(context, cores, updates, hashes, preflight, library) }
+
+    private fun hostPath(installed: String?, hasUpdate: Boolean?, download: Result<File>): String? {
+        var path = installed
+        every { cores.getCorePathForCoreId("gpsp") } answers { path }
+        coEvery { updates.hasUpdate(any()) } returns hasUpdate
+        coEvery { cores.downloadCore(any()) } answers { download.also { it.onSuccess { file -> path = file.path } } }
+        return runBlocking { games.corePath(LinkCore.GPSP, wantedHash = null) }
+    }
+
+    @Test
+    fun `a host opens a room with the newest build`() {
+        val newest = Result.success(File("/cores/new.so"))
+        assertEquals("/cores/new.so", hostPath(installed = "/cores/old.so", hasUpdate = true, newest))
+        assertEquals("/cores/new.so", hostPath(installed = null, hasUpdate = null, newest))
+    }
+
+    @Test
+    fun `a host whose core can't be updated opens a room with the one it has`() {
+        val failed = Result.failure<File>(IOException("no connection"))
+        assertEquals("/cores/old.so", hostPath(installed = "/cores/old.so", hasUpdate = true, failed))
+        assertNull(hostPath(installed = null, hasUpdate = null, failed))
+    }
+
+    @Test
+    fun `nothing is downloaded without an update, or when nobody could be asked`() {
+        for (answer in listOf(false, null)) {
+            assertEquals("/cores/old.so", hostPath("/cores/old.so", answer, Result.success(File("/cores/new.so"))))
+        }
+        coVerify(exactly = 0) { cores.downloadCore(any()) }
+    }
 
     @Before
     fun setUp() {

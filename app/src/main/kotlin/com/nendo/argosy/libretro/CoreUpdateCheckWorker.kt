@@ -9,14 +9,11 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.nendo.argosy.data.local.dao.CoreVersionDao
-import com.nendo.argosy.data.local.entity.CoreVersionEntity
 import com.nendo.argosy.util.Logger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Instant
 import java.util.concurrent.TimeUnit
 
 private const val TAG = "CoreUpdateCheck"
@@ -25,8 +22,8 @@ private const val TAG = "CoreUpdateCheck"
 class CoreUpdateCheckWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val coreVersionDao: CoreVersionDao,
-    private val coreManager: LibretroCoreManager
+    private val coreManager: LibretroCoreManager,
+    private val updateCheck: CoreUpdateCheck
 ) : CoroutineWorker(context, params) {
 
     companion object {
@@ -78,30 +75,7 @@ class CoreUpdateCheckWorker @AssistedInject constructor(
                     Logger.warn(TAG, "Core ${coreInfo.displayName} failed integrity check")
                 }
 
-                val latestVersion = coreManager.latestVersion(coreInfo)
-                if (latestVersion == null) {
-                    Logger.warn(TAG, "Failed to check version for ${coreInfo.displayName}")
-                    continue
-                }
-
-                val existing = coreVersionDao.getByCoreId(coreInfo.coreId)
-                val updateAvailable = LibretroCoreManager.isUpdateAvailable(
-                    installedVersion = existing?.installedVersion,
-                    latestVersion = latestVersion,
-                    blockedVersion = existing?.blockedVersion
-                )
-
-                if (updateAvailable) {
-                    updatesFound++
-                    Logger.info(TAG, "Update available for ${coreInfo.displayName}: ${existing?.installedVersion} -> $latestVersion")
-                }
-
-                coreVersionDao.updateVersionCheck(
-                    coreId = coreInfo.coreId,
-                    latestVersion = latestVersion,
-                    checkedAt = Instant.now(),
-                    updateAvailable = updateAvailable
-                )
+                if (updateCheck.hasUpdate(coreInfo) == true) updatesFound++
             }
 
             Logger.info(TAG, "Core update check complete | checked=${downloadedCores.size} | updates=$updatesFound | corrupt=$corruptFound")

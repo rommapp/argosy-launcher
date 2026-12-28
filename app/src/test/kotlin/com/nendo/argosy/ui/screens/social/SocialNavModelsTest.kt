@@ -193,6 +193,24 @@ class SocialNavModelsTest {
     }
 
     @Test
+    fun `with the actions above the history, up and down cross between them`() {
+        val stops = profileStops(mostPlayedCount = 3, hasGraph = true, postCount = 0)
+        fun move(focus: ProfileFocus, direction: NavDirection) = profileNavigate(focus, direction, 3, stops, 3, actionsOnTop = true)
+
+        val actions = move(ProfileFocus(), NavDirection.UP).focus
+        assertTrue(actions.onActions)
+        val second = move(actions, NavDirection.RIGHT).focus
+        assertEquals(1, second.actionIndex)
+        assertEquals(0, move(second, NavDirection.LEFT).focus.actionIndex)
+        assertEquals(NavDirection.UP, move(second, NavDirection.UP).exit)
+        assertFalse(move(second, NavDirection.DOWN).focus.onActions)
+
+        val alongShelf = move(ProfileFocus(), NavDirection.RIGHT).focus
+        assertEquals(0, move(alongShelf, NavDirection.LEFT).focus.shelfIndex)
+        assertEquals(NavDirection.LEFT, move(ProfileFocus(), NavDirection.LEFT).exit)
+    }
+
+    @Test
     fun `profile focus leaves upward from the first stop and stops at the last`() {
         val stops = profileStops(mostPlayedCount = 0, hasGraph = true, postCount = 1)
         assertEquals(NavDirection.UP, profileNavigate(ProfileFocus(), NavDirection.UP, 2, stops, 0).exit)

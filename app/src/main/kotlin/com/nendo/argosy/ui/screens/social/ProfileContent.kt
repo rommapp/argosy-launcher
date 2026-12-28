@@ -45,10 +45,12 @@ import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
@@ -91,11 +93,17 @@ fun ProfileLayout(
     val current = normalizeProfileFocus(focus, actions.size, stops, mostPlayed.size)
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
-    val leadingItems = if (hasPane) 0 else 1
+    val onTop = profileActionsOnTop(hasPane)
+    val inList = !hasPane && !onTop
+    val leadingItems = if (inList) 1 else 0
 
     LaunchedEffect(current.stopIndex, current.onActions) {
-        if (!current.onActions && current.stopIndex in stops.indices) {
-            listState.scrollToItemCentered(current.stopIndex + leadingItems, animate = !reduced)
+        when {
+            current.onActions -> if (inList) {
+                listState.scrollToItem(1, -listState.layoutInfo.viewportSize.height)
+            }
+            current.stopIndex in stops.indices ->
+                listState.scrollToItemCentered(current.stopIndex + leadingItems, animate = !reduced)
         }
     }
 
@@ -111,15 +119,14 @@ fun ProfileLayout(
         )
     }
 
-    Row(modifier = modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(SocialTokens.columnGapDp.dp)) {
-        if (hasPane) identity(Modifier.width(sideWidth))
+    val history: @Composable (Modifier) -> Unit = { listModifier ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).fillMaxHeight().scrollEdgeFade(listState),
+            modifier = listModifier.scrollEdgeFade(listState),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd),
             contentPadding = PaddingValues(bottom = Dimens.spacingXl)
         ) {
-            if (!hasPane) item(key = "profile_identity") { identity(Modifier.fillMaxWidth()) }
+            if (inList) item(key = "profile_identity") { identity(Modifier.fillMaxWidth()) }
             if (stops.isEmpty()) {
                 item(key = "profile_empty") {
                     Text(
@@ -159,6 +166,69 @@ fun ProfileLayout(
                     }
                 }
             }
+            if (onTop) item(key = "profile_facts") { ProfileFacts(profile) }
+        }
+    }
+
+    if (onTop) {
+        Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+            ShortProfileIdentity(
+                user = user,
+                actions = actions,
+                focusedAction = current.actionIndex.takeIf { focused && current.onActions },
+                avatarDoodle = avatarDoodle,
+                avatarPngBase64 = avatarPngBase64
+            )
+            history(Modifier.weight(1f).fillMaxWidth())
+        }
+        return
+    }
+    Row(modifier = modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(SocialTokens.columnGapDp.dp)) {
+        if (hasPane) identity(Modifier.width(sideWidth))
+        history(Modifier.weight(1f).fillMaxHeight())
+    }
+}
+
+@Composable
+internal fun profileActionsOnTop(hasPane: Boolean): Boolean = !hasPane && isShortScreen()
+
+@Composable
+private fun ShortProfileIdentity(
+    user: SocialUser,
+    actions: List<ProfileAction>,
+    focusedAction: Int?,
+    avatarDoodle: String?,
+    avatarPngBase64: String?
+) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+        SocialAvatar(
+            displayName = user.displayName,
+            avatarColor = user.avatarColor,
+            size = SocialTokens.profileAvatarShortDp.dp,
+            avatarDoodle = avatarDoodle,
+            avatarPngBase64 = avatarPngBase64,
+            avatarUrl = user.avatarUrl,
+            userId = user.id
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = user.displayName,
+                style = type.sectionTitle,
+                color = theme.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(text = stringResource(R.string.social_peek_handle, user.username), style = type.fact, color = theme.textFaint, maxLines = 1)
+        }
+        actions.forEachIndexed { index, action ->
+            IconActionButton(
+                icon = action.icon,
+                contentDescription = action.label,
+                focused = focusedAction == index,
+                onClick = action.onClick
+            )
         }
     }
 }
@@ -181,7 +251,6 @@ private fun ProfileIdentity(
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val dash = stringResource(R.string.social_statsgrid_placeholder_dash)
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         SocialAvatar(
             displayName = user.displayName,
@@ -220,14 +289,41 @@ private fun ProfileIdentity(
                 .height(Dimens.borderThin)
                 .background(theme.hairlineLow)
         )
-        val facts = listOf(
-            R.string.social_statsgrid_total_play_time to profile?.let { playTimeText((it.totalPlayHours * MINUTES_PER_HOUR).roundToInt()) },
-            R.string.social_statsgrid_games_played to profile?.gameCount?.toString(),
-            R.string.social_statsgrid_friends to profile?.friendCount?.toString(),
-            R.string.social_statsgrid_top_genre to profile?.topGenre,
-            R.string.social_statsgrid_top_platform to profile?.topPlatform,
-            R.string.social_statsgrid_fav_decade to profile?.favoriteDecade
-        )
+        ProfileFacts(profile)
+        if (actions.isNotEmpty()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingMd),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+            ) {
+                actions.forEachIndexed { index, action ->
+                    ActionButton(
+                        label = action.label,
+                        icon = action.icon,
+                        focused = focusedAction == index,
+                        raised = true,
+                        onClick = action.onClick,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileFacts(profile: UserProfileData?) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    val dash = stringResource(R.string.social_statsgrid_placeholder_dash)
+    val facts = listOf(
+        R.string.social_statsgrid_total_play_time to profile?.let { playTimeText((it.totalPlayHours * MINUTES_PER_HOUR).roundToInt()) },
+        R.string.social_statsgrid_games_played to profile?.gameCount?.toString(),
+        R.string.social_statsgrid_friends to profile?.friendCount?.toString(),
+        R.string.social_statsgrid_top_genre to profile?.topGenre,
+        R.string.social_statsgrid_top_platform to profile?.topPlatform,
+        R.string.social_statsgrid_fav_decade to profile?.favoriteDecade
+    )
+    Column {
         facts.forEach { (labelRes, value) ->
             Row(
                 modifier = Modifier.fillMaxWidth().height(SocialTokens.profileFactRowHeightDp.dp),
@@ -244,23 +340,6 @@ private fun ProfileIdentity(
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     modifier = Modifier.weight(1f)
                 )
-            }
-        }
-        if (actions.isNotEmpty()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(top = Dimens.spacingMd),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-            ) {
-                actions.forEachIndexed { index, action ->
-                    ActionButton(
-                        label = action.label,
-                        icon = action.icon,
-                        focused = focusedAction == index,
-                        raised = true,
-                        onClick = action.onClick,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
             }
         }
     }

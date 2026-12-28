@@ -58,6 +58,7 @@ data class UserProfileUiState(
     val profile: UserProfileData? = null,
     val isLoading: Boolean = true,
     val focus: ProfileFocus = ProfileFocus(),
+    val actionsOnTop: Boolean = false,
     val posts: List<FeedEventDto> = emptyList(),
     val error: String? = null,
     val localIgdbIds: Set<Int> = emptySet(),
@@ -153,6 +154,10 @@ class UserProfileViewModel @Inject constructor(
         }
     }
 
+    fun setActionsOnTop(onTop: Boolean) {
+        _uiState.update { it.copy(actionsOnTop = onTop) }
+    }
+
     fun setFocus(focus: ProfileFocus) {
         _uiState.update { it.copy(focus = focus) }
     }
@@ -164,7 +169,8 @@ class UserProfileViewModel @Inject constructor(
                 direction = direction,
                 actionCount = state.actionCount,
                 stops = state.stops,
-                shelfCount = state.profile?.mostPlayed?.size ?: 0
+                shelfCount = state.profile?.mostPlayed?.size ?: 0,
+                actionsOnTop = state.actionsOnTop
             )
             state.copy(focus = result.focus)
         }
@@ -293,6 +299,8 @@ fun UserProfileScreen(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
         val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
+        val actionsOnTop = profileActionsOnTop(hasPane)
+        LaunchedEffect(actionsOnTop) { viewModel.setActionsOnTop(actionsOnTop) }
         Column(
             modifier = Modifier
                 .fillMaxSize()

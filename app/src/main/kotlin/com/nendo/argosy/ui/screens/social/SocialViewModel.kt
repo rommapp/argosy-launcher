@@ -79,6 +79,7 @@ data class SocialUiState(
     val peekFocus: PeekFocus = PeekFocus(),
     val focusedNotificationIndex: Int = 0,
     val profileFocus: ProfileFocus = ProfileFocus(),
+    val profileActionsOnTop: Boolean = false,
     val userProfile: UserProfileData? = null,
     val isLoadingProfile: Boolean = false,
     val localIgdbIds: Set<Int> = emptySet(),
@@ -693,6 +694,10 @@ class SocialViewModel @Inject constructor(
         }
     }
 
+    fun setProfileActionsOnTop(onTop: Boolean) {
+        _uiState.update { it.copy(profileActionsOnTop = onTop) }
+    }
+
     fun setProfileFocus(focus: ProfileFocus) {
         _uiState.update { it.copy(profileFocus = focus, focusZone = SocialFocusZone.CONTENT) }
     }
@@ -1011,7 +1016,8 @@ class SocialViewModel @Inject constructor(
                 direction = direction,
                 actionCount = PROFILE_ACTION_COUNT,
                 stops = state.profileStopList,
-                shelfCount = state.userProfile?.mostPlayed?.size ?: 0
+                shelfCount = state.userProfile?.mostPlayed?.size ?: 0,
+                actionsOnTop = state.profileActionsOnTop
             )
             return when (result.exit) {
                 NavDirection.UP -> toZone(SocialFocusZone.STRIP)

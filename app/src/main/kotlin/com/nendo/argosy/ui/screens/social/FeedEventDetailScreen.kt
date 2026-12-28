@@ -1,5 +1,8 @@
 package com.nendo.argosy.ui.screens.social
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,7 +84,9 @@ import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.parseInlineMarkdown
@@ -97,6 +102,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val COMMENT_INPUT_MAX_LINES = 4
+private const val EVEN_SHARE = 0.5f
 
 data class FeedEventDetailUiState(
     val event: FeedEventDto? = null,
@@ -411,9 +417,18 @@ fun FeedEventDetailScreen(
                     )
                 }
                 if (stacked) {
+                    val postShare by animateFloatAsState(
+                        targetValue = when {
+                            !isShortScreen() -> EVEN_SHARE
+                            uiState.focus.onComments -> 1f - tokens.shortFocusedShare
+                            else -> tokens.shortFocusedShare
+                        },
+                        animationSpec = if (reducedMotion()) snap() else tween(Motion.durationSlide, easing = Motion.argosyEase),
+                        label = "post-share"
+                    )
                     Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-                        post(Modifier.fillMaxWidth().weight(1f))
-                        comments(Modifier.fillMaxWidth().weight(1f))
+                        post(Modifier.fillMaxWidth().weight(postShare))
+                        comments(Modifier.fillMaxWidth().weight(1f - postShare))
                     }
                 } else {
                     Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(tokens.columnGapDp.dp)) {
@@ -443,6 +458,14 @@ private fun PostBody(
     val lines = postLines(event)
     val doodle = event.doodleData
     val title = event.gameTitle
+    val short = isShortScreen()
+    var opened by remember(event.id) { mutableStateOf(false) }
+    LaunchedEffect(event.id, focus.postStop) {
+        if (short && opened) {
+            scrollState.animateScrollTo(if (focus.postStop == PostPageStop.POSTER) 0 else scrollState.maxValue)
+        }
+        opened = true
+    }
 
     SocialPanel(modifier = modifier) {
         Column(
@@ -451,7 +474,7 @@ private fun PostBody(
                 .scrollEdgeFade(scrollState)
                 .verticalScroll(scrollState)
                 .padding(Dimens.spacingMd),
-            verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+            verticalArrangement = Arrangement.spacedBy(if (short) Dimens.spacingSm else Dimens.spacingMd)
         ) {
             val user = event.user
             PosterLine(
@@ -466,14 +489,16 @@ private fun PostBody(
             }
             if (title != null) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingLg)) {
-                    PostCover(
-                        event = event,
-                        coverHeight = if (doodle != null) ComponentDefaults.Social.feedCoverHeightDp.dp else ComponentDefaults.Social.postCoverHeightDp.dp
-                    )
+                    if (!short) {
+                        PostCover(
+                            event = event,
+                            coverHeight = if (doodle != null) ComponentDefaults.Social.feedCoverHeightDp.dp else ComponentDefaults.Social.postCoverHeightDp.dp
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                         Text(
                             text = title,
-                            style = if (doodle != null) type.row.copy(fontWeight = FontWeight.Bold) else type.screenTitle,
+                            style = if (doodle != null || short) type.row.copy(fontWeight = FontWeight.Bold) else type.screenTitle,
                             color = theme.textPrimary,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
@@ -589,7 +614,11 @@ private fun CommentsColumn(
     val focus = uiState.focus
 
     LaunchedEffect(focus.commentIndex, focus.onComments, uiState.commentKeyboardOpen) {
-        if (focus.onComments) listState.scrollToItemCentered(focus.commentIndex.coerceIn(0, comments.size), animate = !reduced)
+        when {
+            !focus.onComments -> Unit
+            focus.commentIndex <= 0 -> listState.scrollToItem(0)
+            else -> listState.scrollToItemCentered(focus.commentIndex.coerceAtMost(comments.size), animate = !reduced)
+        }
     }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {

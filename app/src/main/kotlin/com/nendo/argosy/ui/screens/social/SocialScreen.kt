@@ -157,6 +157,8 @@ fun SocialScreen(
         val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
         val listWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.friendsListWidthDp.dp else tokens.friendsListNarrowWidthDp.dp
         val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
+        val actionsOnTop = profileActionsOnTop(hasPane)
+        LaunchedEffect(actionsOnTop) { viewModel.setProfileActionsOnTop(actionsOnTop) }
         Column(
             modifier = Modifier
                 .fillMaxSize()

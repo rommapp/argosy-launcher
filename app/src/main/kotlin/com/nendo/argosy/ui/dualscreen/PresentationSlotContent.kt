@@ -150,7 +150,8 @@ private fun PresentationSlotBody(
     val manager = com.nendo.argosy.DualScreenManagerHolder.instance
     val gameDisplayId = manager?.emulatorDisplay?.collectAsState()?.value
     val displayId = ContextCompat.getDisplayOrDefault(LocalContext.current).displayId
-    val dockPinnedHere = manager?.dockOnPresentation?.collectAsState()?.value == true
+    val dockPinnedHere = manager?.dockPlacement?.collectAsState()?.value ==
+        com.nendo.argosy.domain.model.DockPlacement.PRESENTATION
     val primaryOnHome = manager?.primaryOnHome?.collectAsState()?.value == true
     val drawsDock = dockPinnedHere && primaryOnHome &&
         slot !is PresentationSlot.InGame && slot !is PresentationSlot.NavigationMenu &&

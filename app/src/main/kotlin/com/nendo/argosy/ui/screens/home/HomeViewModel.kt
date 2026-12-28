@@ -1033,10 +1033,8 @@ class HomeViewModel @Inject constructor(
     private fun appBarSlotCount(): Int =
         _uiState.value.homeApps.size + 1
 
-    override fun appBarIsDrawn(): Boolean {
-        val manager = DualScreenManagerHolder.instance ?: return false
-        return manager.presentationUp.value && !manager.dockOnPresentation.value
-    }
+    override fun appBarIsDrawn(): Boolean =
+        DualScreenManagerHolder.instance?.dockPlacement?.value == com.nendo.argosy.domain.model.DockPlacement.CONTROL
 
     override fun rowsFollowTriggers(): Boolean =
         DualScreenManagerHolder.instance?.presentationUp?.value == true

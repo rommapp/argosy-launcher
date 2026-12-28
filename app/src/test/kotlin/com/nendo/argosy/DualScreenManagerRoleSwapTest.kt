@@ -6,6 +6,7 @@ import com.nendo.argosy.data.media.MediaPlaybackTracker
 import com.nendo.argosy.data.preferences.DisplayPreferences
 import com.nendo.argosy.data.preferences.DisplayRoleOverride
 import com.nendo.argosy.data.preferences.UserPreferences
+import com.nendo.argosy.domain.model.DockPlacement
 import com.nendo.argosy.domain.model.PresentationStat
 import io.mockk.coEvery
 import io.mockk.every
@@ -516,6 +517,43 @@ class DualScreenManagerRoleSwapTest {
         testScope.testScheduler.runCurrent()
 
         assertTrue(manager.isRolesSwapped.value)
+    }
+
+    @Test
+    fun `waking before the second screen is lit never puts its dock on the control screen, and the menu follows the light`() {
+        var isLit = true
+        val listener = slot<android.hardware.display.DisplayManager.DisplayListener>()
+        val helper = mockk<com.nendo.argosy.util.DisplayAffinityHelper>(relaxed = true) {
+            every { hasSecondaryDisplay } answers { isLit }
+            every { hasPhysicalSecondaryDisplay } answers { isLit }
+            every { getRoleDisplayIds(any()) } answers {
+                (TOP_SCREEN.displayId to LOWER_SCREEN.displayId).takeIf { isLit }
+            }
+            every { registerDisplayListener(capture(listener), any()) } returns Unit
+        }
+        thorWithLayout(primary = TOP_SCREEN, override = DisplayRoleOverride.AUTO, helper = helper, pinnedToPresentation = true)
+        manager.registerReceivers()
+        manager.applyStoredScreenLayout()
+        manager.onCompanionResumed()
+        testScope.testScheduler.runCurrent()
+        assertEquals(DockPlacement.PRESENTATION, manager.dockPlacement.value)
+        assertTrue(manager.navigationMenuOnPresentation.value)
+
+        val placements = mutableListOf<DockPlacement>()
+        testScope.backgroundScope.launch { manager.dockPlacement.collect { placements += it } }
+        isLit = false
+        manager.onCompanionStopped(LOWER_SCREEN.displayId, finishing = false, recreating = false)
+        testScope.testScheduler.runCurrent()
+        manager.onCompanionResumed()
+        testScope.testScheduler.runCurrent()
+        assertFalse(manager.navigationMenuOnPresentation.value)
+
+        isLit = true
+        listener.captured.onDisplayChanged(LOWER_SCREEN.displayId)
+        testScope.testScheduler.runCurrent()
+
+        assertEquals(listOf(DockPlacement.PRESENTATION, DockPlacement.HIDDEN, DockPlacement.PRESENTATION), placements)
+        assertTrue(manager.navigationMenuOnPresentation.value)
     }
 
     @Test
@@ -1242,10 +1280,13 @@ class DualScreenManagerRoleSwapTest {
     private fun thorWithLayout(
         primary: com.nendo.argosy.util.AttachedScreen,
         override: DisplayRoleOverride,
-        attached: () -> List<com.nendo.argosy.util.AttachedScreen> = { listOf(TOP_SCREEN, LOWER_SCREEN) }
+        attached: () -> List<com.nendo.argosy.util.AttachedScreen> = { listOf(TOP_SCREEN, LOWER_SCREEN) },
+        helper: com.nendo.argosy.util.DisplayAffinityHelper =
+            mockk(relaxed = true) { every { getRoleDisplayIds(any()) } returns null },
+        pinnedToPresentation: Boolean = false
     ) {
         val screens = listOf(TOP_SCREEN, LOWER_SCREEN)
-        val layout = com.nendo.argosy.domain.model.ScreenLayout(
+        val roles = com.nendo.argosy.domain.model.ScreenLayout(
             screens.associate {
                 it.key to if (it == primary) {
                     com.nendo.argosy.domain.model.ScreenRole.PRIMARY
@@ -1254,6 +1295,14 @@ class DualScreenManagerRoleSwapTest {
                 }
             }
         )
+        val layout = if (pinnedToPresentation) {
+            roles.copy(
+                navigationMenuPin = com.nendo.argosy.domain.model.NavigationMenuPin.Presentation,
+                dockPin = com.nendo.argosy.domain.model.DockPin.PRESENTATION
+            )
+        } else {
+            roles
+        }
         val layouts = com.nendo.argosy.domain.model.ScreenLayouts().with(
             com.nendo.argosy.domain.model.ScreenLayouts.setKeyOf(screens.map { it.key }),
             layout
@@ -1265,7 +1314,11 @@ class DualScreenManagerRoleSwapTest {
         every { syncPreferencesRepository.preferences } returns
             kotlinx.coroutines.flow.flowOf(UserPreferences().sync)
         every { sessionStateStore.getDisplayRoleOverride() } returns override.name
-        manager = newManager(scope = testScope.backgroundScope, attachedScreens = attached)
+        manager = newManager(
+            scope = testScope.backgroundScope,
+            displayAffinityHelper = helper,
+            attachedScreens = attached
+        )
         manager.setRolesSwapped(false)
     }
 
@@ -1299,6 +1352,7 @@ class DualScreenManagerRoleSwapTest {
         attachedScreens: () -> List<com.nendo.argosy.util.AttachedScreen> = { emptyList() },
         playSessionTracker: com.nendo.argosy.data.emulator.PlaySessionTracker = mockk(relaxed = true) {
             every { gameAway } returns MutableStateFlow(false)
+            every { activeSession } returns MutableStateFlow(null)
         },
         sessionEndCoordinator: com.nendo.argosy.ui.screens.common.SessionEndCoordinator = mockk(relaxed = true),
         launchProgressTracker: com.nendo.argosy.data.emulator.LaunchProgressTracker = mockk {

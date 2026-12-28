@@ -48,16 +48,21 @@ enum class DockPin(val token: String) {
     PRESENTATION(PIN_PRESENTATION_TOKEN);
 
     /**
-     * Whether the dock draws on the presentation screen, given whether the presentation surface is
-     * up and the stable key of the screen holding PRESENTATION right now, or null when none does.
+     * The screen that draws the dock, given whether the presentation surface is up and whether an
+     * attached screen holds PRESENTATION right now.
      */
-    fun drawsOnPresentation(presentationUp: Boolean, presentationScreenKey: String?): Boolean =
-        this == PRESENTATION && presentationUp && presentationScreenKey != null
+    fun placement(presentationUp: Boolean, hasPresentationScreen: Boolean): DockPlacement = when {
+        !presentationUp -> DockPlacement.HIDDEN
+        this == PRESENTATION && hasPresentationScreen -> DockPlacement.PRESENTATION
+        else -> DockPlacement.CONTROL
+    }
 
     companion object {
         fun fromToken(token: String?): DockPin = entries.find { it.token == token } ?: CONTROL
     }
 }
+
+enum class DockPlacement { HIDDEN, CONTROL, PRESENTATION }
 
 /**
  * The screen a screen set draws the navigation menu on. [Panel] names a physical screen by its

@@ -137,6 +137,8 @@ add_library(libretrodroid SHARED
         log.h
         core.h
         core.cpp
+        linkplay/corelibrary.h
+        linkplay/corelibrary.cpp
         linkplay/emulatedclock.h
         linkplay/emulatedclock.cpp
         linkplay/linkedcore.h

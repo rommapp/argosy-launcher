@@ -48,6 +48,17 @@ JNIEXPORT jboolean JNICALL Java_com_swordfish_libretrodroid_LinkedCoreNative_has
     return !core || core->hasStopped();
 }
 
+JNIEXPORT jboolean JNICALL Java_com_swordfish_libretrodroid_LinkedCoreNative_interpretsSome(JNIEnv*, jobject) {
+    auto* core = LinkedCore::current();
+    return core && core->interpretsSome();
+}
+
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LinkedCoreNative_changeOption(
+    JNIEnv* env, jobject, jstring key, jstring value
+) {
+    if (auto* core = LinkedCore::current()) core->changeOption(JniString(env, key).stdString(), JniString(env, value).stdString());
+}
+
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LinkedCoreNative_show(JNIEnv*, jobject, jint console) {
     if (auto* core = LinkedCore::current()) core->show(static_cast<unsigned>(console));
 }

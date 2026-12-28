@@ -4,6 +4,7 @@
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -42,6 +43,17 @@ public:
     bool hasStopped() const { return stopped; }
     void show(unsigned console);
 
+    /**
+     * Whether a copy of the core found no memory for generated code and interprets its game. Both
+     * devices of a match must run the same way.
+     */
+    bool interpretsSome() const;
+
+    /**
+     * Gives both consoles another value for a core option, from the end of the next frame on.
+     */
+    void changeOption(const std::string& key, const std::string& value);
+
     std::vector<uint8_t> exportState();
     bool importState(const uint8_t* data, size_t size);
     uint64_t checksum();
@@ -70,6 +82,8 @@ private:
         uint64_t clockStart = 0;
         std::vector<uint8_t> knownSave;
         bool loaded = false;
+        bool interprets = false;
+        bool hasNewOptions = false;
     };
 
     struct Frontend {
@@ -96,6 +110,7 @@ private:
     Frontend frontend;
     std::unique_ptr<LinkHost> host;
     std::array<Console, LINKED_CONSOLES> consoles;
+    std::map<std::string, std::string> changedOptions;
     unsigned shown;
     int64_t frames = 0;
     int64_t saveChangedAt = -1;

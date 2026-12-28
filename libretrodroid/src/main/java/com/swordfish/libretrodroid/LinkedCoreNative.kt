@@ -10,6 +10,8 @@ data class LinkedGames(val corePath: String, val gamePaths: List<String>, val lo
  * The linked game loaded in the player. Everything but [prepare] belongs on the player's GL thread.
  * A clock start is the moment a cartridge clock began, in seconds since 1970. [frameCount] starts
  * again at [importState], and [lastSaveChange] is the count at the last change to either save, or -1.
+ * [interpretsSome] tells that a copy of the core found no memory for the code it generates, and
+ * [changeOption] takes effect at the end of the next frame.
  */
 object LinkedCoreNative {
     init {
@@ -22,6 +24,8 @@ object LinkedCoreNative {
     private external fun prepare(corePath: String, firstGame: String, secondGame: String, localConsole: Int)
     external fun isConnected(): Boolean
     external fun hasStopped(): Boolean
+    external fun interpretsSome(): Boolean
+    external fun changeOption(key: String, value: String)
     external fun show(console: Int)
     external fun exportState(): ByteArray?
     external fun importState(state: ByteArray): Boolean

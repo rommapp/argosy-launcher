@@ -1,18 +1,18 @@
 #include "linkedcore.h"
 
-#include <android/dlext.h>
-#include <dlfcn.h>
-
 #include <algorithm>
+#include <cstdarg>
+#include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <iterator>
 #include <mutex>
 #include <optional>
-#include <stdexcept>
+#include <utility>
 
 #include "../environment.h"
 #include "../log.h"
+#include "corelibrary.h"
 
 namespace libretrodroid {
 
@@ -22,6 +22,8 @@ constexpr uint32_t kStateMagic = 0x31504C41;
 constexpr size_t kLabelledSizeBytes = 3;
 constexpr int64_t kLeastFrameNanos = 6000000;
 constexpr int64_t kMostFrameNanos = 25000000;
+constexpr int kLoadAttempts = 3;
+constexpr const char* kInterpreterNotice = "falling back to the interpreter";
 
 std::mutex preparedMutex;
 std::optional<LinkedGames> prepared;
@@ -29,16 +31,7 @@ LinkedCore* loadedGame = nullptr;
 
 class SeparateCore : public Core {
 public:
-    explicit SeparateCore(const std::string& path) {
-        android_dlextinfo info {};
-        info.flags = ANDROID_DLEXT_FORCE_LOAD;
-        void* library = android_dlopen_ext(path.c_str(), RTLD_LOCAL | RTLD_LAZY, &info);
-        if (!library) {
-            const char* error = dlerror();
-            throw std::runtime_error(error ? error : "Cannot load the core");
-        }
-        bind(library);
-    }
+    explicit SeparateCore(const std::string& path) { bind(loadSeparateCore(path)); }
 };
 
 class Writer {
@@ -127,6 +120,16 @@ struct LinkedCore::Callbacks {
     static Console& console() { return loadedGame->consoles[N]; }
 
     static bool environment(unsigned command, void* data) { return loadedGame->environment(N, command, data); }
+
+    static void log(retro_log_level level, const char* format, ...) {
+        char text[512];
+        va_list values;
+        va_start(values, format);
+        vsnprintf(text, sizeof text, format, values);
+        va_end(values);
+        if (strstr(text, kInterpreterNotice)) console().interprets = true;
+        Environment::callback_retro_log(level, "%s", text);
+    }
 
     static void video(const void* data, unsigned width, unsigned height, size_t pitch) {
         if (!data) return;
@@ -249,12 +252,18 @@ bool LinkedCore::loadConsole() {
     using Calls = Callbacks<N>;
     auto& console = consoles[N];
     if (!host->addConsole(&Calls::run, nullptr)) return false;
-    console.core = std::make_unique<SeparateCore>(games.corePath);
-    auto& core = *console.core;
 
     LinkHost::Entry entry(*host, N);
-    core.retro_set_environment(&Calls::environment);
-    core.retro_init();
+    for (int attempt = 1;; attempt++) {
+        console.interprets = false;
+        console.core = std::make_unique<SeparateCore>(games.corePath);
+        console.core->retro_set_environment(&Calls::environment);
+        console.core->retro_init();
+        if (!console.interprets || attempt == kLoadAttempts) break;
+        console.core->retro_deinit();
+        console.core.reset();
+    }
+    auto& core = *console.core;
     core.retro_set_video_refresh(&Calls::video);
     core.retro_set_audio_sample(&Calls::sample);
     core.retro_set_audio_sample_batch(&Calls::samples);
@@ -300,6 +309,7 @@ void LinkedCore::unloadGames() {
     }
     host.reset();
     consoles = {};
+    changedOptions.clear();
     if (loadedGame == this) loadedGame = nullptr;
 }
 
@@ -335,6 +345,15 @@ void LinkedCore::expectFrameLike(std::chrono::nanoseconds last) {
     expectedFrameNanos = std::clamp(std::max(withMargin, fading), kLeastFrameNanos, kMostFrameNanos);
 }
 
+bool LinkedCore::interpretsSome() const {
+    return std::any_of(consoles.begin(), consoles.end(), [](const Console& console) { return console.interprets; });
+}
+
+void LinkedCore::changeOption(const std::string& key, const std::string& value) {
+    changedOptions[key] = value;
+    for (auto& console : consoles) console.hasNewOptions = true;
+}
+
 void LinkedCore::show(unsigned console) {
     if (console >= LINKED_CONSOLES || console == shown || !consoles[console].loaded) return;
     shown = console;
@@ -349,15 +368,25 @@ bool LinkedCore::environment(unsigned index, unsigned command, void* data) {
         case RETRO_ENVIRONMENT_GET_CAN_DUPE:
         case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS:
         case RETRO_ENVIRONMENT_GET_LANGUAGE:
-        case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
         case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY:
-        case RETRO_ENVIRONMENT_GET_VARIABLE:
         case RETRO_ENVIRONMENT_SET_PIXEL_FORMAT:
         case RETRO_ENVIRONMENT_SET_VARIABLES:
             return Environment::callback_environment(command, data);
 
+        case RETRO_ENVIRONMENT_GET_VARIABLE: {
+            auto* wanted = static_cast<retro_variable*>(data);
+            const auto found = changedOptions.find(wanted->key);
+            if (found == changedOptions.end()) return Environment::callback_environment(command, data);
+            wanted->value = found->second.c_str();
+            return true;
+        }
+
         case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
-            *static_cast<bool*>(data) = false;
+            *static_cast<bool*>(data) = std::exchange(console.hasNewOptions, false);
+            return true;
+
+        case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
+            static_cast<retro_log_callback*>(data)->log = index == 0 ? &Callbacks<0>::log : &Callbacks<1>::log;
             return true;
 
         case RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE:

@@ -152,6 +152,7 @@ fun SetupScreen(
         val testingButtons = state.page == SetupPage.BUTTON_CHECK && state.buttonCheck.testing
         val showSwap = state.page != SetupPage.PLATFORMS && !testingButtons && swapMode != null && setupSwapAllowed(state)
         val uiScaleStep by viewModel.uiScaleStep.collectAsState()
+        val largestUiScale by viewModel.largestUiScale.collectAsState()
         HintClusterRowWithState(
             hints = if (showSwap && swapMode != null) {
                 listOf(FooterHintItem(InputButton.SELECT, stringResource(setupSwapFooterLabel(swapMode))))
@@ -160,7 +161,7 @@ fun SetupScreen(
             },
             onHintClick = { if (it == InputButton.SELECT) DualScreenManagerHolder.instance?.swapRoles() },
             leadingContent = if (state.loaded && !testingButtons) {
-                { SetupTextSizeControl(current = uiScaleStep, onPick = viewModel::setUiScale) }
+                { SetupTextSizeControl(uiScaleStep, largestUiScale, onPick = viewModel::setUiScale) }
             } else {
                 null
             },

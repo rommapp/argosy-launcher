@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.common.rememberCoverGlowPalette
 import com.nendo.argosy.ui.components.CoverGlowBackdrop
+import com.nendo.argosy.ui.components.shortScreenHintClearance
 import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.carousel.sectionWidthBeforeStatusPill
@@ -131,6 +132,7 @@ internal fun HomeColumnsSurface(
         }
         val bandShown = uiState.columnsConfig.showInfoBand
         val bandHeight = if (maxWidth <= maxHeight) Tokens.bandStackedHeightDp.dp else Tokens.bandHeightDp.dp
+        val bandBottom = maxOf(Tokens.bandBottomDp.dp, shortScreenHintClearance())
         ColumnsStrip(
             state = state,
             metrics = metrics,
@@ -141,7 +143,7 @@ internal fun HomeColumnsSurface(
             downloadIndicatorFor = downloadIndicatorFor,
             modifier = Modifier.matchParentSize(),
             captionFloor = if (bandShown) {
-                Tokens.bandBottomDp.dp + bottomInset + bandHeight + Tokens.captionBandGapDp.dp
+                bandBottom + bottomInset + bandHeight + Tokens.captionBandGapDp.dp
             } else {
                 0.dp
             }
@@ -175,7 +177,7 @@ internal fun HomeColumnsSurface(
                 onCoverLoaded = onCoverLoaded,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(start = edge, end = edge, bottom = Tokens.bandBottomDp.dp + bottomInset)
+                    .padding(start = edge, end = edge, bottom = bandBottom + bottomInset)
                     .fillMaxWidth()
                     .height(if (stacked) Tokens.bandStackedHeightDp.dp else Tokens.bandHeightDp.dp)
                     .graphicsLayer {

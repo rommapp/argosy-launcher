@@ -460,6 +460,9 @@ class ArgosyViewModel @Inject constructor(
         initialValue = DrawerState()
     )
 
+    fun reportScreenRoom(room: com.nendo.argosy.data.preferences.ScreenRoom) =
+        displayPreferencesRepository.reportScreenRoom(room)
+
     val drawerItems: List<DrawerItem>
         get() {
             val pages = navAvailability.state.value.pages()

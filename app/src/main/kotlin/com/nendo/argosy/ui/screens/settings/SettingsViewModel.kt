@@ -373,6 +373,7 @@ class SettingsViewModel @Inject constructor(
         displayDelegate.loadPreviewGame(viewModelScope)
         displayDelegate.observeScreenCapturePermission(viewModelScope)
         displayDelegate.observeDisplayRole(viewModelScope)
+        displayDelegate.observeScreenRoom(viewModelScope)
         displayDelegate.observeDefaultHome(viewModelScope)
         permissionsDelegate.observeLockScreenArt(viewModelScope)
         permissionsDelegate.observePrivilegedAccess(viewModelScope)

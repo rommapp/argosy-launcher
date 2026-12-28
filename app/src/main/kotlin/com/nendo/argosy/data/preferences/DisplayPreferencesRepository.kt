@@ -15,6 +15,8 @@ import com.nendo.argosy.domain.model.ScreenLayouts
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.DisplayAffinityHelper
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -64,6 +66,7 @@ data class DisplayPreferences(
     val libraryDefaultRegions: Set<String> = emptySet(),
     val libraryDefaultPlayers: com.nendo.argosy.domain.model.PlayerCountBucket? = null,
     val uiScaleStep: UiScaleStep = UiScaleStep.DEFAULT,
+    val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,
     val gripReservePercent: Int = 35,
@@ -150,7 +153,8 @@ object RecentNewGamesLimit {
 
 @Singleton
 class DisplayPreferencesRepository @Inject constructor(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
+    private val screenRoom: ScreenRoomStore = ScreenRoomStore()
 ) {
     private object Keys {
         val SHOW_STATUS_CLOCK = booleanPreferencesKey("show_status_clock")
@@ -273,7 +277,18 @@ class DisplayPreferencesRepository @Inject constructor(
         val NEW_BADGE_PLACEMENT = stringPreferencesKey("new_badge_placement")
     }
 
-    val preferences: Flow<DisplayPreferences> = dataStore.data.map { prefs ->
+    /**
+     * [settings] for the screen that draws Home, ahead of the next [preferences] value.
+     */
+    fun homeLayoutOnScreen(
+        settings: com.nendo.argosy.domain.model.HomeLayoutSettings
+    ): com.nendo.argosy.domain.model.HomeLayoutSettings = settings.onScreen(screenRoom.room.value.fitsEveryHomeLayout)
+
+    val room: StateFlow<ScreenRoom> get() = screenRoom.room
+
+    fun reportScreenRoom(room: ScreenRoom) = screenRoom.report(room)
+
+    val preferences: Flow<DisplayPreferences> = combine(dataStore.data, screenRoom.room) { prefs, room ->
         DisplayPreferences(
             showStatusClock = prefs[Keys.SHOW_STATUS_CLOCK] ?: true,
             showStatusBattery = prefs[Keys.SHOW_STATUS_BATTERY] ?: true,
@@ -324,6 +339,7 @@ class DisplayPreferencesRepository @Inject constructor(
                 prefs[Keys.LIBRARY_DEFAULT_PLAYERS]
             ),
             uiScaleStep = UiScaleStep.fromString(prefs[Keys.UI_SCALE_STEP]),
+            largestUiScale = room.largestUiScale,
             reduceAnimations = prefs[Keys.REDUCE_ANIMATIONS] ?: false,
             gripReserveMode = readGripReserveMode(prefs),
             gripReservePercent = (prefs[Keys.GRIP_RESERVE_PERCENT] ?: 35).coerceIn(10, 40),
@@ -336,7 +352,7 @@ class DisplayPreferencesRepository @Inject constructor(
             homeBackground = homeBackgroundIn(prefs),
             homeLayout = com.nendo.argosy.domain.model.HomeLayoutSettings.fromJson(
                 prefs[Keys.HOME_LAYOUT_CONFIG]
-            ),
+            ).onScreen(room.fitsEveryHomeLayout),
             presentationStyle = com.nendo.argosy.domain.model.PresentationStyle.fromJson(
                 prefs[Keys.PRESENTATION_STYLE]
             ),

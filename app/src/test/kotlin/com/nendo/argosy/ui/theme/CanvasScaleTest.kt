@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.theme
 import com.nendo.argosy.data.preferences.UiScaleStep
 import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -97,6 +98,24 @@ class CanvasScaleTest {
             scale(1240, 1080, pocket, UiScaleStep.EXTRA_LARGE),
             tolerance
         )
+    }
+
+    @Test
+    fun `Default is never a short screen on a handheld, and Extra Large always is`() {
+        listOf(
+            Triple(1920, 1080, 6f),
+            Triple(1280, 720, 5f),
+            Triple(1280, 960, 4.5f),
+            Triple(960, 720, 3.5f),
+            Triple(640, 480, 3.5f),
+            Triple(720, 720, 3.45f)
+        ).forEach { (width, height, inches) ->
+            val dpi = dpiOf(width, height, inches)
+            val units = { step: UiScaleStep -> (height / scale(width, height, dpi, step)).toInt() }
+
+            assertFalse("$width x $height at Default", isShortHeight(units(UiScaleStep.DEFAULT)))
+            assertTrue("$width x $height at Extra Large", isShortHeight(units(UiScaleStep.EXTRA_LARGE)))
+        }
     }
 
     @Test

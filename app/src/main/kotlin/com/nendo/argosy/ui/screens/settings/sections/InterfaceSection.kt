@@ -90,9 +90,9 @@ private fun generalGroup() = SettingsGroup(
         SettingsRow.ListChoice(
             key = "uiScale",
             labelRes = R.string.settings_interface_ui_scale_title,
-            options = { UiScaleStep.entries },
+            options = { UiScaleStep.upTo(it.display.largestUiScale) },
             optionLabel = { context, scale -> context.getString(scale.labelRes) },
-            current = { it.display.uiScaleStep },
+            current = { it.display.drawnUiScale },
             step = { vm, places -> vm.displayDelegate.cycleUiScaleStep(vm.viewModelScope, places) },
             select = { vm, scale -> vm.displayDelegate.setUiScaleStep(vm.viewModelScope, scale) }
         ),

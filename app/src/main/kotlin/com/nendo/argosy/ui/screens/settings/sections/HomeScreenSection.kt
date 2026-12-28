@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
@@ -61,6 +62,7 @@ import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundSaturation
 import com.nendo.argosy.ui.screens.settings.routeAdjustHomeArtBlur
 import com.nendo.argosy.ui.screens.settings.routeAdjustHomeLayoutField
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 
 internal val homeScreenSettings = SettingsSectionList(
     groups = listOf(
@@ -254,11 +256,17 @@ private fun companionShowsPreview(): Boolean =
 @Composable
 private fun LayoutPreview(display: DisplayState) {
     if (companionShowsPreview()) return
+    val preview = ComponentDefaults.HomeLayoutPreview
+    val maxHeight = if (isShortScreen()) {
+        LocalConfiguration.current.screenHeightDp.dp * preview.shortScreenHeightRatio
+    } else {
+        preview.maxHeightDp.dp
+    }
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         HomeLayoutPreview(
             settings = display.homeLayout,
             gridDensity = display.gridDensity,
-            modifier = Modifier.heightIn(max = ComponentDefaults.HomeLayoutPreview.maxHeightDp.dp)
+            modifier = Modifier.heightIn(max = maxHeight)
         )
     }
 }
@@ -269,16 +277,16 @@ private fun layoutSelectorRow() = SettingsRow.Custom(
     onConfirm = { _, _ -> InputResult.handled(SoundType.SILENT) },
     onAdjust = { vm, state, direction ->
         val layout = state.display.homeLayout
-        stepOption(HomeLayoutKind.entries, layout.selected, direction) { vm.setHomeLayout(layout.copy(selected = it)) }
+        stepOption(layout.offeredKinds, layout.selected, direction) { vm.setHomeLayout(layout.choosing(it)) }
     },
     content = { uiState, viewModel, isFocused, focusIndex ->
         val layout = uiState.display.homeLayout
         HomeLayoutSelectorRow(
-            selected = layout.selected,
+            settings = layout,
             isFocused = isFocused,
             onSelect = { kind ->
                 viewModel.setFocusIndex(focusIndex)
-                viewModel.setHomeLayout(layout.copy(selected = kind))
+                viewModel.setHomeLayout(layout.choosing(kind))
             }
         )
     }

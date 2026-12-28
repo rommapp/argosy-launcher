@@ -133,7 +133,7 @@ class SetupPersonalizeDelegate @Inject constructor(
     }
 
     fun setHomeLayout(kind: HomeLayoutKind) {
-        val settings = _state.value.look.homeLayout.copy(selected = kind)
+        val settings = _state.value.look.homeLayout.choosing(kind)
         scope.launch { displayPreferencesRepository.setHomeLayout(settings) }
     }
 
@@ -157,7 +157,8 @@ class SetupPersonalizeDelegate @Inject constructor(
             SetupTarget.Backdrop -> stepIn(SETUP_BACKDROPS, look.backdropChoice, direction, ::setBackdrop)
             SetupTarget.ButtonIcons ->
                 stepIn(ControlsSettingsDelegate.ICON_OPTIONS, _state.value.buttonIcons, direction, ::setButtonIcons)
-            SetupTarget.HomeLayout -> stepIn(HomeLayoutKind.entries, look.homeLayout.selected, direction, ::setHomeLayout)
+            SetupTarget.HomeLayout ->
+                stepIn(look.homeLayout.offeredKinds, look.homeLayout.selected, direction, ::setHomeLayout)
             SetupTarget.LibraryLayout -> stepIn(LibraryLayout.entries, look.libraryLayout, direction, ::setLibraryLayout)
             SetupTarget.BoxArtShape -> stepIn(SETUP_BOX_ART_SHAPES, look.boxArtShape, direction, ::setBoxArtShape)
             else -> false

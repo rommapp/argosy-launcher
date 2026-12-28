@@ -833,6 +833,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             videoWallpaperStyle = prefs.display.videoWallpaperStyle,
             videoWallpaperDim = prefs.display.videoWallpaperDim,
             uiScaleStep = prefs.display.uiScaleStep,
+            largestUiScale = prefs.display.largestUiScale,
             reduceAnimations = prefs.display.reduceAnimations,
             gripReserveMode = prefs.display.gripReserveMode,
             gripReservePercent = prefs.display.gripReservePercent,

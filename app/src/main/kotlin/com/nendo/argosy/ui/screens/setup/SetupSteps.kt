@@ -182,10 +182,15 @@ fun setupSwapAllowed(state: SetupUiState): Boolean {
 }
 
 /**
- * The size one step smaller (negative [direction]) or larger than [current], or null at either end.
+ * The size one step smaller (negative [direction]) or larger than [current], or null at either end
+ * of the steps up to [largest].
  */
-fun uiScaleStepped(current: UiScaleStep, direction: Int): UiScaleStep? =
-    UiScaleStep.entries.getOrNull(current.ordinal + direction.coerceIn(-1, 1))?.takeIf { it != current }
+fun uiScaleStepped(
+    current: UiScaleStep,
+    direction: Int,
+    largest: UiScaleStep = UiScaleStep.EXTRA_LARGE
+): UiScaleStep? =
+    UiScaleStep.upTo(largest).getOrNull(current.ordinal + direction.coerceIn(-1, 1))?.takeIf { it != current }
 
 @StringRes
 fun setupSwapFooterLabel(mode: SelectSwapMode): Int = when (mode) {

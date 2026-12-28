@@ -538,19 +538,25 @@ class SetupViewModel @Inject constructor(
 
     fun swapAllowed(): Boolean = setupSwapAllowed(_core.value)
 
+    val largestUiScale: StateFlow<UiScaleStep> = displayPreferencesRepository.preferences
+        .map { it.largestUiScale }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UiScaleStep.EXTRA_LARGE)
+
     val uiScaleStep: StateFlow<UiScaleStep> = displayPreferencesRepository.preferences
-        .map { it.uiScaleStep }
+        .map { minOf(it.uiScaleStep, it.largestUiScale) }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, UiScaleStep.DEFAULT)
 
     fun stepUiScale(direction: Int): InputResult {
         if (_core.value.buttonCheck.testing) return InputResult.HANDLED
-        val next = uiScaleStepped(uiScaleStep.value, direction) ?: return SILENT
+        val next = uiScaleStepped(uiScaleStep.value, direction, largestUiScale.value) ?: return SILENT
         setUiScale(next)
         return InputResult.HANDLED
     }
 
     fun setUiScale(step: UiScaleStep) {
+        if (step == uiScaleStep.value) return
         viewModelScope.launch { displayPreferencesRepository.setUiScaleStep(step) }
     }
 

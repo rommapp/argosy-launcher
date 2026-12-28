@@ -13,5 +13,10 @@ enum class UiScaleStep(val token: String) {
     companion object {
         fun fromString(value: String?): UiScaleStep =
             entries.find { it.token == value } ?: DEFAULT
+
+        /**
+         * The steps offered on a screen with room for steps up to [largest].
+         */
+        fun upTo(largest: UiScaleStep): List<UiScaleStep> = entries.filter { it <= largest }
     }
 }

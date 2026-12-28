@@ -28,6 +28,7 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 @Composable
 fun SetupTextSizeControl(
     current: UiScaleStep,
+    largest: UiScaleStep,
     onPick: (UiScaleStep) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -47,7 +48,7 @@ fun SetupTextSizeControl(
             maxLines = 1,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-            UiScaleStep.entries.forEach { step ->
+            UiScaleStep.upTo(largest).forEach { step ->
                 val selected = step == current
                 Box(
                     modifier = Modifier

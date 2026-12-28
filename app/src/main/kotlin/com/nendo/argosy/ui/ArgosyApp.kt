@@ -111,6 +111,7 @@ import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.navigation.RouteRestore
 import com.nendo.argosy.ui.navigation.concreteRoute
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.theme.ReportScreenRoom
 import com.nendo.argosy.ui.screens.player.PlayerActivity
 import com.nendo.argosy.ui.screens.player.PlayerArgs
 import com.nendo.argosy.core.notification.NotificationHost
@@ -146,6 +147,7 @@ fun ArgosyApp(
     musicPlayerViewModel: MusicPlayerViewModel = launcherViewModel(),
     onStartupComplete: () -> Unit = {}
 ) {
+    ReportScreenRoom(viewModel::reportScreenRoom)
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route

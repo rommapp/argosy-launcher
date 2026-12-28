@@ -371,14 +371,18 @@ class DisplaySettingsDelegate @Inject constructor(
         }
     }
 
+    /**
+     * Stores [step] unless it is the one already drawn, which can stand in for a larger stored one.
+     */
     fun setUiScaleStep(scope: CoroutineScope, step: UiScaleStep) {
+        if (step == _state.value.drawnUiScale) return
         _state.update { it.copy(uiScaleStep = step) }
         scope.launch { displayPreferences.setUiScaleStep(step) }
     }
 
     fun cycleUiScaleStep(scope: CoroutineScope, direction: Int) {
-        val steps = UiScaleStep.entries
-        val next = steps[(steps.indexOf(_state.value.uiScaleStep) + direction).mod(steps.size)]
+        val steps = UiScaleStep.upTo(_state.value.largestUiScale)
+        val next = steps[(steps.indexOf(_state.value.drawnUiScale) + direction).mod(steps.size)]
         setUiScaleStep(scope, next)
     }
 
@@ -1084,6 +1088,19 @@ class DisplaySettingsDelegate @Inject constructor(
         scope.launch {
             screenCaptureManager.hasPermission.collect { hasPermission ->
                 _state.update { it.copy(hasScreenCapturePermission = hasPermission) }
+            }
+        }
+    }
+
+    fun observeScreenRoom(scope: CoroutineScope) {
+        scope.launch {
+            displayPreferences.room.collect { room ->
+                _state.update {
+                    it.copy(
+                        homeLayout = it.homeLayout.onScreen(room.fitsEveryHomeLayout),
+                        largestUiScale = room.largestUiScale
+                    )
+                }
             }
         }
     }

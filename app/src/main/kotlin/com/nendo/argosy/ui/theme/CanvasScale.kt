@@ -18,7 +18,8 @@ val UiScaleStep.canvasFactor: Float
 /**
  * Pixels per canvas unit for a window of [widthPx] by [heightPx]: the shorter side spans the
  * reference canvas height, never below the physical floor for [ydpi]. Other steps scale from
- * [UiScaleStep.DEFAULT]. A [ydpi] that is not a usable reading is replaced by [densityDpi].
+ * [UiScaleStep.DEFAULT], and one past [largestUiScaleStep] draws at that step. A [ydpi] that is
+ * not a usable reading is replaced by [densityDpi].
  */
 fun canvasPxPerUnit(
     widthPx: Int,
@@ -26,7 +27,28 @@ fun canvasPxPerUnit(
     ydpi: Float,
     densityDpi: Int,
     step: UiScaleStep
-): Float {
+): Float = stepPxPerUnit(
+    widthPx,
+    heightPx,
+    ydpi,
+    densityDpi,
+    minOf(step, largestUiScaleStep(widthPx, heightPx, ydpi, densityDpi))
+)
+
+/**
+ * The largest step that leaves both sides of a window their minimum canvas units.
+ * [UiScaleStep.DEFAULT] is always allowed.
+ */
+fun largestUiScaleStep(widthPx: Int, heightPx: Int, ydpi: Float, densityDpi: Int): UiScaleStep =
+    UiScaleStep.entries.last { step ->
+        val pxPerUnit = stepPxPerUnit(widthPx, heightPx, ydpi, densityDpi, step)
+        step <= UiScaleStep.DEFAULT || (
+            minOf(widthPx, heightPx) / pxPerUnit >= ComponentDefaults.Canvas.minShorterSideUnits &&
+                maxOf(widthPx, heightPx) / pxPerUnit >= ComponentDefaults.Canvas.minLongerSideUnits
+            )
+    }
+
+private fun stepPxPerUnit(widthPx: Int, heightPx: Int, ydpi: Float, densityDpi: Int, step: UiScaleStep): Float {
     val shorterSidePx = minOf(widthPx, heightPx).coerceAtLeast(1)
     val base = shorterSidePx / ComponentDefaults.Canvas.referenceHeightUnits.toFloat()
     val floor = canvasFloorPxPerUnit(plausibleYdpi(ydpi, densityDpi))

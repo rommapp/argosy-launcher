@@ -3,7 +3,15 @@ package com.nendo.argosy.domain.model
 import org.json.JSONArray
 import org.json.JSONObject
 
-enum class HomeLayoutKind { CAROUSEL, AUTO_GRID, CUSTOM_GRID, COLUMNS }
+/**
+ * The Home layouts. One that [needsRoom] is left out on a screen too small for it.
+ */
+enum class HomeLayoutKind(val needsRoom: Boolean) {
+    CAROUSEL(needsRoom = true),
+    AUTO_GRID(needsRoom = false),
+    CUSTOM_GRID(needsRoom = false),
+    COLUMNS(needsRoom = true)
+}
 
 enum class HomeScrollAxis { VERTICAL, HORIZONTAL }
 
@@ -309,8 +317,9 @@ data class HomeRailSettings(
 )
 
 /**
- * The selected layout plus every layout's settings, so switching back and forth does not discard
- * what was configured for the layout being left.
+ * The layout in use plus every layout's settings. On a screen without room for the player's own
+ * choice, [keptChoice] holds it and is what gets stored as the selection. [fitsEveryLayout]
+ * describes the screen and is never stored.
  */
 data class HomeLayoutSettings(
     val selected: HomeLayoutKind = HomeLayoutKind.CAROUSEL,
@@ -319,8 +328,37 @@ data class HomeLayoutSettings(
     val customGrid: CustomGridConfig = CustomGridConfig(),
     val columns: ColumnsConfig = ColumnsConfig(),
     val rails: HomeRailSettings = HomeRailSettings(),
-    val boxArt3d: Boolean = false
+    val boxArt3d: Boolean = false,
+    val fitsEveryLayout: Boolean = true,
+    val keptChoice: HomeLayoutKind? = null
 ) {
+    /**
+     * The layouts this screen has room for.
+     */
+    val offeredKinds: List<HomeLayoutKind>
+        get() = HomeLayoutKind.entries.filter { fitsEveryLayout || !it.needsRoom }
+
+    /**
+     * These settings on a screen that [fitsEveryLayout] or not. A choice without room gives way to
+     * the auto grid and comes back on a screen that has room for it.
+     */
+    fun onScreen(fitsEveryLayout: Boolean): HomeLayoutSettings {
+        val choice = keptChoice ?: selected
+        val givesWay = choice.needsRoom && !fitsEveryLayout
+        return copy(
+            selected = if (givesWay) HomeLayoutKind.AUTO_GRID else choice,
+            keptChoice = choice.takeIf { givesWay },
+            fitsEveryLayout = fitsEveryLayout
+        )
+    }
+
+    /**
+     * These settings with [kind] as the player's choice. Choosing the layout already in use keeps
+     * a choice that gave way to it.
+     */
+    fun choosing(kind: HomeLayoutKind): HomeLayoutSettings =
+        if (kind == selected) this else copy(selected = kind, keptChoice = null)
+
     val active: HomeLayoutConfig
         get() = when (selected) {
             HomeLayoutKind.CAROUSEL -> carousel
@@ -351,7 +389,7 @@ data class HomeLayoutSettings(
         get() = gamesCount?.limit
 
     fun toJson(): String = JSONObject().apply {
-        put(KEY_SELECTED, selected.name)
+        put(KEY_SELECTED, (keptChoice ?: selected).name)
         put(KEY_BOX_ART_3D, boxArt3d)
         put(
             KEY_CAROUSEL,

@@ -589,7 +589,7 @@ class HomeViewModel @Inject constructor(
         videoWallpaperDim = prefs.display.videoWallpaperDim,
         columnsConfig = prefs.display.homeLayout.columns,
         showRecommendationsRow = prefs.display.homeLayout.rails.showRecommendations,
-        layoutKind = prefs.display.homeLayout.selected
+        layoutKind = displayPreferencesRepository.homeLayoutOnScreen(prefs.display.homeLayout).selected
     )
 
     private fun saveCurrentState() {

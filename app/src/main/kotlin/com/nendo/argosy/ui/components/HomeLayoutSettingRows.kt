@@ -213,19 +213,21 @@ fun toggleHomeLayoutField(settings: HomeLayoutSettings, field: HomeLayoutSetting
 }
 
 /**
- * The layout selector: a segmented track with one segment per layout. Kept separate from the picker
- * so a settings pane can place it among its own rows with the preview sitting directly above it.
+ * The layout selector: a segmented track with one segment per layout the screen has room for. Kept
+ * separate from the picker so a settings pane can place it among its own rows with the preview
+ * sitting directly above it.
  */
 @Composable
 fun HomeLayoutSelectorRow(
-    selected: HomeLayoutKind,
+    settings: HomeLayoutSettings,
     isFocused: Boolean,
     onSelect: (HomeLayoutKind) -> Unit
 ) {
+    val offered = settings.offeredKinds
     SegmentedControl(
-        options = HomeLayoutKind.entries.map { layoutLabel(it) },
-        selectedIndex = selected.ordinal,
-        onSelect = { onSelect(HomeLayoutKind.entries[it]) },
+        options = offered.map { layoutLabel(it) },
+        selectedIndex = offered.indexOf(settings.selected),
+        onSelect = { onSelect(offered[it]) },
         focused = isFocused,
         modifier = Modifier.fillMaxWidth()
     )

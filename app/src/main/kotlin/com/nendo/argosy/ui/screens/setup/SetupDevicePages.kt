@@ -625,7 +625,7 @@ internal fun HomeLayoutPage(state: SetupUiState, viewModel: SetupViewModel) {
     SetupPageBody(state = state, viewModel = viewModel) {
         LookPreview { HomeLayoutPreview(settings = look.homeLayout) }
         HomeLayoutSelectorRow(
-            selected = look.homeLayout.selected,
+            settings = look.homeLayout,
             isFocused = focusedTarget(state) == SetupTarget.HomeLayout,
             onSelect = viewModel::setHomeLayout,
         )

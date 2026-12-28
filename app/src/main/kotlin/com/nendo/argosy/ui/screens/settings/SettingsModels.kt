@@ -424,6 +424,8 @@ data class DisplayState(
     val videoWallpaperDim: VideoWallpaperDim = VideoWallpaperDim.MEDIUM,
     val uiScaleStep: com.nendo.argosy.data.preferences.UiScaleStep =
         com.nendo.argosy.data.preferences.UiScaleStep.DEFAULT,
+    val largestUiScale: com.nendo.argosy.data.preferences.UiScaleStep =
+        com.nendo.argosy.data.preferences.UiScaleStep.EXTRA_LARGE,
     val reduceAnimations: Boolean = false,
     val gripReserveMode: GripReserveMode = GripReserveMode.OFF,
     val gripReservePercent: Int = GRIP_RESERVE_DEFAULT_PERCENT,
@@ -469,6 +471,12 @@ data class DisplayState(
     val showStatusNetwork: Boolean = false,
     val compactStatusBar: Boolean = false
 ) {
+    /**
+     * The step this screen draws at: the stored one, or the largest it has room for.
+     */
+    val drawnUiScale: com.nendo.argosy.data.preferences.UiScaleStep
+        get() = minOf(uiScaleStep, largestUiScale)
+
     val secondaryDisplayUnsupported: Boolean
         get() = dualScreenEnabled && hasPhysicalSecondaryDisplay && !hasSecondaryDisplay
 

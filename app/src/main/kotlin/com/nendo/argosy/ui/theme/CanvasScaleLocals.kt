@@ -25,12 +25,13 @@ import kotlin.math.roundToInt
 private const val DP_PER_INCH = 160f
 
 /**
- * The canvas scale in force: the density that makes one dp one canvas unit, and the
- * Configuration whose dp sizes are restated in those units.
+ * The canvas scale in force: the density that makes one dp one canvas unit, the Configuration
+ * whose dp sizes are restated in those units, and the largest step the window has room for.
  */
 class CanvasScaleState(
     val density: Density,
-    val configuration: Configuration
+    val configuration: Configuration,
+    val largestStep: UiScaleStep
 )
 
 val LocalCanvasScale = staticCompositionLocalOf<CanvasScaleState?> { null }
@@ -66,7 +67,8 @@ fun ProvideCanvasScale(step: UiScaleStep, content: @Composable () -> Unit) {
         } else {
             CanvasScaleState(
                 density = Density(density = pxPerUnit, fontScale = 1f),
-                configuration = canvasConfiguration(configuration, window, pxPerUnit)
+                configuration = canvasConfiguration(configuration, window, pxPerUnit),
+                largestStep = largestUiScaleStep(window.widthPx, window.heightPx, window.ydpi, window.densityDpi)
             )
         }
     }

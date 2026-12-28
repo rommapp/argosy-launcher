@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_play_option_label">Link Play</string>
+    <string name="link_play_mode_title">開啟 Link Play 房間</string>
+    <string name="link_play_mode_note">兩款遊戲都會從上次在遊戲內儲存的進度開始。</string>
+    <string name="link_play_room_title">正在等待好友</string>
+    <string name="link_play_room_body">一位好友可以加入 %1$s。雙方的裝置上都需要有這兩款遊戲。</string>
+    <string name="link_play_room_invite">邀請好友</string>
+    <string name="link_play_room_close">關閉房間</string>
+    <string name="link_play_step_opening">正在開啟房間...</string>
+    <string name="link_play_step_checking">正在檢查兩款遊戲...</string>
+    <string name="link_play_step_loading">正在啟動兩款遊戲...</string>
+    <string name="link_play_step_saving">正在完成儲存...</string>
+    <string name="link_play_waiting_title">正在等待 %1$s</string>
+    <string name="link_play_waiting_body">遊戲已暫停，等待對方回來。</string>
+    <string name="link_play_waiting_keep">繼續等待</string>
+    <string name="link_play_leave">離開</string>
+    <string name="link_play_menu_body">正在和 %1$s 一起玩。離開前請先在遊戲內儲存。</string>
+    <string name="link_play_menu_continue">繼續</string>
+    <string name="link_play_ended_title">Link Play 已結束</string>
+    <string name="link_play_ended_left">%1$s 已離開。</string>
+    <string name="link_play_ended_you_left">您已離開。</string>
+    <string name="link_play_ended_different">兩邊的遊戲不再一致。</string>
+    <string name="link_play_ended_lost">與 %1$s 的連線已中斷。</string>
+    <string name="link_play_ended_start">兩款遊戲無法一起啟動。</string>
+    <string name="link_play_ended_partner_game_missing">您的裝置上也需要有 %1$s，且版本要與好友的相同。</string>
+    <string name="link_play_ended_own_game_missing">%1$s 沒有您的遊戲，或版本不同。</string>
+    <string name="link_play_ended_core">%1$s 的 %2$s 核心版本不同。請在兩台裝置上更新後再試一次。</string>
+    <string name="link_play_saves_kept">您的存檔包含遊戲儲存的所有內容。</string>
+    <string name="link_play_saves_doubt">遊戲儲存時連線中斷了。等 %1$s 再次上線後，Argosy 會確認哪個存檔有效。在此之前，您會保留先前的存檔。另一個存檔與此遊戲的其他存檔放在一起。</string>
+    <string name="link_play_saves_not_kept">您的存檔暫時無法更新。Argosy 會在下次啟動時重試。</string>
+    <string name="link_play_refused_builtin">Link Play 需要內建模擬器。請先為此遊戲選擇它。</string>
+    <string name="link_play_refused_hardcore">此存檔來自硬核模式，Link Play 無法使用。</string>
+    <string name="link_play_refused_backup">無法備份您的存檔，因此沒有啟動 Link Play。</string>
+    <string name="link_play_refused_core">無法下載 %1$s 核心。請檢查網路連線。</string>
+    <string name="link_play_own_game_title">選擇您的遊戲</string>
+    <string name="link_play_notice_in_history_title">已保留 Link Play 存檔</string>
+    <string name="link_play_notice_in_history_body">您與 %1$s 的最後一次存檔有效，但您之後又繼續玩了。它與此遊戲的其他存檔放在一起。</string>
+    <string name="link_play_notice_counts_title">已加入 Link Play 存檔</string>
+    <string name="link_play_notice_counts_body">您與 %1$s 的最後一次存檔有效，現已用於您的遊戲。</string>
+    <string name="link_play_notice_not_counted_title">Link Play 存檔無效</string>
+    <string name="link_play_notice_not_counted_body">您與 %1$s 的最後一次存檔對雙方都無效。您自己的存檔維持不變。</string>
+    <string name="link_play_notice_unknown_title">Link Play 存檔無法確認</string>
+    <string name="link_play_notice_unknown_body">Argosy 無法確認您與 %1$s 的最後一次存檔是否有效。您自己的存檔維持不變，另一個與此遊戲的其他存檔放在一起。</string>
+    <string name="link_play_restore_uncertain">儲存此存檔時，與 %1$s 的連線中斷了。其中的交換可能沒有在對方那邊完成。</string>
+    <string name="link_play_copy_uncertain">儲存此存檔時，與 %1$s 的連線中斷了。其中的交換可能沒有在對方那邊完成。</string>
+</resources>

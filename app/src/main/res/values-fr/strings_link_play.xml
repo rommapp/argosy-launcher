@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_play_option_label">Link Play</string>
+    <string name="link_play_mode_title">Ouvrir un salon Link Play</string>
+    <string name="link_play_mode_note">Les deux jeux démarrent à partir de leur dernière sauvegarde faite dans le jeu.</string>
+    <string name="link_play_room_title">En attente d\'un ami</string>
+    <string name="link_play_room_body">Un ami peut rejoindre %1$s. Chacun a besoin des deux jeux sur son appareil.</string>
+    <string name="link_play_room_invite">Inviter un ami</string>
+    <string name="link_play_room_close">Fermer le salon</string>
+    <string name="link_play_step_opening">Ouverture du salon...</string>
+    <string name="link_play_step_checking">Vérification des deux jeux...</string>
+    <string name="link_play_step_loading">Démarrage des deux jeux...</string>
+    <string name="link_play_step_saving">Fin de la sauvegarde...</string>
+    <string name="link_play_waiting_title">En attente de %1$s</string>
+    <string name="link_play_waiting_body">Le jeu est en pause jusqu\'à son retour.</string>
+    <string name="link_play_waiting_keep">Continuer d\'attendre</string>
+    <string name="link_play_leave">Quitter</string>
+    <string name="link_play_menu_body">Vous jouez avec %1$s. Sauvegardez dans le jeu avant de partir.</string>
+    <string name="link_play_menu_continue">Continuer</string>
+    <string name="link_play_ended_title">Link Play terminé</string>
+    <string name="link_play_ended_left">%1$s a quitté la partie.</string>
+    <string name="link_play_ended_you_left">Vous avez quitté la partie.</string>
+    <string name="link_play_ended_different">Les deux jeux ne correspondaient plus.</string>
+    <string name="link_play_ended_lost">La connexion avec %1$s a été perdue.</string>
+    <string name="link_play_ended_start">Les jeux n\'ont pas pu démarrer ensemble.</string>
+    <string name="link_play_ended_partner_game_missing">Il vous faut aussi %1$s sur cet appareil, dans la même version que votre ami.</string>
+    <string name="link_play_ended_own_game_missing">%1$s n\'a pas votre jeu, ou en a une autre version.</string>
+    <string name="link_play_ended_core">%1$s a une autre version du cœur %2$s. Mettez-le à jour sur les deux appareils, puis réessayez.</string>
+    <string name="link_play_saves_kept">Votre sauvegarde contient tout ce que le jeu a enregistré.</string>
+    <string name="link_play_saves_doubt">La connexion a été coupée pendant que le jeu sauvegardait. Argosy saura quelle sauvegarde compte quand %1$s sera de nouveau en ligne. D\'ici là, vous gardez votre sauvegarde d\'avant. L\'autre se trouve avec les sauvegardes de ce jeu.</string>
+    <string name="link_play_saves_not_kept">Votre sauvegarde n\'a pas encore pu être mise à jour. Argosy réessaiera à son prochain démarrage.</string>
+    <string name="link_play_refused_builtin">Link Play a besoin de l\'émulateur intégré. Choisissez-le d\'abord pour ce jeu.</string>
+    <string name="link_play_refused_hardcore">Cette sauvegarde vient du mode hardcore, que Link Play ne peut pas utiliser.</string>
+    <string name="link_play_refused_backup">Votre sauvegarde n\'a pas pu être copiée, Link Play n\'a donc pas démarré.</string>
+    <string name="link_play_refused_core">Le cœur %1$s n\'a pas pu être téléchargé. Vérifiez votre connexion.</string>
+    <string name="link_play_own_game_title">Choisissez votre jeu</string>
+    <string name="link_play_notice_in_history_title">Sauvegarde Link Play conservée</string>
+    <string name="link_play_notice_in_history_body">Votre dernière sauvegarde avec %1$s compte, mais vous avez continué à jouer depuis. Elle se trouve avec les autres sauvegardes de ce jeu.</string>
+    <string name="link_play_notice_counts_title">Sauvegarde Link Play ajoutée</string>
+    <string name="link_play_notice_counts_body">Votre dernière sauvegarde avec %1$s compte. Elle est maintenant dans votre jeu.</string>
+    <string name="link_play_notice_not_counted_title">Sauvegarde Link Play non retenue</string>
+    <string name="link_play_notice_not_counted_body">Votre dernière sauvegarde avec %1$s ne compte pour aucun de vous deux. La vôtre reste telle quelle.</string>
+    <string name="link_play_notice_unknown_title">Sauvegarde Link Play incertaine</string>
+    <string name="link_play_notice_unknown_body">Argosy n\'a pas pu savoir si votre dernière sauvegarde avec %1$s compte. La vôtre reste, et l\'autre se trouve avec les sauvegardes de ce jeu.</string>
+    <string name="link_play_restore_uncertain">La connexion avec %1$s a été coupée pendant cette sauvegarde. Un échange qu\'elle contient n\'a peut-être pas abouti de son côté.</string>
+    <string name="link_play_copy_uncertain">La connexion avec %1$s a été coupée pendant cette sauvegarde. Un échange qu\'elle contient n\'a peut-être pas abouti de son côté.</string>
+</resources>

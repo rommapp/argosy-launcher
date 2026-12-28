@@ -4,6 +4,7 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.repository.ActiveSaveRepository
+import com.nendo.argosy.data.repository.LinkSaveDoubts
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.sync.SaveBytes
 import com.nendo.argosy.data.sync.fixtures.getCachesForGameOnce
@@ -32,7 +33,8 @@ class LocalSaveCopiesTest {
     private val gameDao = mockk<GameDao>()
     private val engine = mockk<SnapshotSyncEngine>()
     private val stamper = mockk<SnapshotEmulatorStamper>()
-    private val copies = LocalSaveCopies({ cache }, active, gameDao, engine, stamper)
+    private val linkDoubts = mockk<LinkSaveDoubts> { coEvery { partners() } returns mapOf("trade" to "Ana") }
+    private val copies = LocalSaveCopies({ cache }, active, gameDao, engine, stamper, linkDoubts)
     private val server = ServerSaveKeys(ids = listOf(70L), hashes = listOf("on-server"))
 
     @Before
@@ -52,6 +54,12 @@ class LocalSaveCopiesTest {
     private fun listed(vararg rows: SaveCacheEntity): List<Long> = runBlocking {
         coEvery { cache.getCachesForGameOnce(GAME, OWNER) } returns rows.toList()
         copies.missingFrom(server, GAME).map { it.cacheId }
+    }
+
+    @Test
+    fun `a save a friend may not have names them`() = runBlocking {
+        coEvery { cache.getCachesForGameOnce(GAME, OWNER) } returns listOf(row(2, "own"), row(3, "trade", isRollback = true), row(4, null))
+        assertEquals(mapOf(4L to null, 3L to "Ana", 2L to null), copies.missingFrom(server, GAME).associate { it.cacheId to it.uncertainWith })
     }
 
     @Test

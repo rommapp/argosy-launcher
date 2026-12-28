@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_play_option_label">Link Play</string>
+    <string name="link_play_mode_title">Открыть комнату Link Play</string>
+    <string name="link_play_mode_note">Обе игры начнутся с последнего сохранения, сделанного в самой игре.</string>
+    <string name="link_play_room_title">Ожидание друга</string>
+    <string name="link_play_room_body">К игре %1$s может присоединиться один друг. Каждому нужны обе игры на своём устройстве.</string>
+    <string name="link_play_room_invite">Пригласить друга</string>
+    <string name="link_play_room_close">Закрыть комнату</string>
+    <string name="link_play_step_opening">Комната открывается...</string>
+    <string name="link_play_step_checking">Проверка обеих игр...</string>
+    <string name="link_play_step_loading">Запуск обеих игр...</string>
+    <string name="link_play_step_saving">Завершение сохранения...</string>
+    <string name="link_play_waiting_title">Ожидание: %1$s</string>
+    <string name="link_play_waiting_body">Игра на паузе, пока связь не восстановится.</string>
+    <string name="link_play_waiting_keep">Ждать дальше</string>
+    <string name="link_play_leave">Выйти</string>
+    <string name="link_play_menu_body">Вы играете с %1$s. Сохранитесь в игре перед выходом.</string>
+    <string name="link_play_menu_continue">Продолжить</string>
+    <string name="link_play_ended_title">Link Play завершён</string>
+    <string name="link_play_ended_left">Игрок %1$s вышел.</string>
+    <string name="link_play_ended_you_left">Вы вышли.</string>
+    <string name="link_play_ended_different">Две игры перестали совпадать.</string>
+    <string name="link_play_ended_lost">Связь с %1$s потеряна.</string>
+    <string name="link_play_ended_start">Не удалось запустить игры вместе.</string>
+    <string name="link_play_ended_partner_game_missing">На этом устройстве также нужна игра %1$s, той же версии, что у вашего друга.</string>
+    <string name="link_play_ended_own_game_missing">У %1$s нет вашей игры или другая её версия.</string>
+    <string name="link_play_ended_core">У %1$s другая версия ядра %2$s. Обновите его на обоих устройствах и попробуйте ещё раз.</string>
+    <string name="link_play_saves_kept">В вашем сохранении есть всё, что записала игра.</string>
+    <string name="link_play_saves_doubt">Связь прервалась, когда игра сохранялась. Argosy узнает, какое сохранение верное, когда %1$s снова будет в сети. До этого у вас остаётся прежнее сохранение. Другое лежит вместе с сохранениями этой игры.</string>
+    <string name="link_play_saves_not_kept">Пока не удалось обновить ваше сохранение. Argosy попробует снова при следующем запуске.</string>
+    <string name="link_play_refused_builtin">Для Link Play нужен встроенный эмулятор. Сначала выберите его для этой игры.</string>
+    <string name="link_play_refused_hardcore">Это сохранение из режима хардкор, Link Play не может его использовать.</string>
+    <string name="link_play_refused_backup">Не удалось сделать копию вашего сохранения, поэтому Link Play не запустился.</string>
+    <string name="link_play_refused_core">Не удалось скачать ядро %1$s. Проверьте подключение.</string>
+    <string name="link_play_own_game_title">Выберите свою игру</string>
+    <string name="link_play_notice_in_history_title">Сохранение Link Play оставлено</string>
+    <string name="link_play_notice_in_history_body">Ваше последнее сохранение с %1$s верное, но вы уже играли дальше. Оно лежит вместе с другими сохранениями этой игры.</string>
+    <string name="link_play_notice_counts_title">Сохранение Link Play добавлено</string>
+    <string name="link_play_notice_counts_body">Ваше последнее сохранение с %1$s верное. Теперь оно в вашей игре.</string>
+    <string name="link_play_notice_not_counted_title">Сохранение Link Play не засчитано</string>
+    <string name="link_play_notice_not_counted_body">Последнее сохранение с %1$s не засчитано ни у кого из вас. Ваше сохранение остаётся как есть.</string>
+    <string name="link_play_notice_unknown_title">Сохранение Link Play под вопросом</string>
+    <string name="link_play_notice_unknown_body">Argosy не удалось узнать, верное ли последнее сохранение с %1$s. Ваше остаётся, а другое лежит вместе с сохранениями этой игры.</string>
+    <string name="link_play_restore_uncertain">Связь с %1$s прервалась во время этого сохранения. Обмен, сделанный в нём, мог не завершиться на другой стороне.</string>
+    <string name="link_play_copy_uncertain">Связь с %1$s прервалась во время этого сохранения. Обмен, сделанный в нём, мог не завершиться на другой стороне.</string>
+</resources>

@@ -2,6 +2,7 @@ package com.nendo.argosy.domain.usecase.save
 
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.remote.romm.RomMSave
+import com.nendo.argosy.data.repository.LinkSaveDoubts
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.repository.SaveSyncApiClient.Companion.equalsNormalized
@@ -23,7 +24,8 @@ class GetUnifiedSavesUseCase @Inject constructor(
     private val saveCacheManager: SaveCacheManager,
     private val saveSyncRepository: SaveSyncRepository,
     private val versionFiles: VersionFileResolver,
-    private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository
+    private val activeSaveRepository: com.nendo.argosy.data.repository.ActiveSaveRepository,
+    private val linkDoubts: LinkSaveDoubts
 ) {
     suspend operator fun invoke(
         version: SaveVersion,
@@ -47,7 +49,7 @@ class GetUnifiedSavesUseCase @Inject constructor(
             emptyList()
         }
 
-        val entries = mergeEntries(localCaches, serverSaves, romBaseName, expandHistory)
+        val entries = withLinkDoubts(mergeEntries(localCaches, serverSaves, romBaseName, expandHistory), localCaches)
         val sorted = sortEntries(entries)
 
         val both = entries.count { it.source == UnifiedSaveEntry.Source.BOTH }
@@ -82,7 +84,13 @@ class GetUnifiedSavesUseCase @Inject constructor(
             File(it).nameWithoutExtension
         }
         val entries = mergeEntries(localCaches, emptyList(), romBaseName, expandHistory = false)
-        return sortEntries(entries)
+        return sortEntries(withLinkDoubts(entries, localCaches))
+    }
+
+    private suspend fun withLinkDoubts(entries: List<UnifiedSaveEntry>, caches: List<SaveCacheEntity>): List<UnifiedSaveEntry> {
+        val partners = linkDoubts.partners().ifEmpty { return entries }
+        val hashes = caches.associate { it.id to it.contentHash }
+        return entries.map { it.copy(uncertainWith = partners[hashes[it.localCacheId] ?: it.serverContentHash]) }
     }
 
     /**

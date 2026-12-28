@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
 import com.nendo.argosy.data.sync.snapshot.SnapshotStates
+import com.nendo.argosy.ui.common.savechannel.ConfirmMessage
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.GroupHeader
@@ -100,6 +101,7 @@ internal fun SnapshotOverlays(state: SnapshotViewState, coverPath: String?, acti
     }
     state.copyPicker?.let { picker ->
         Modal(centered = true, title = stringResource(R.string.save_channels_copy_picker_title), onDismiss = actions::closeOverlay) {
+            picker.uncertainWith?.let { ConfirmMessage(stringResource(R.string.link_play_copy_uncertain, it)) }
             LazyColumn(
                 modifier = Modifier.heightIn(max = PICKER_MAX_HEIGHT),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)

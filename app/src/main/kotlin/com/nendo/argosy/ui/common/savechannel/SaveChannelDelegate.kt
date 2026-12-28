@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.common.savechannel
 import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.SaveVersionKeys
+import com.nendo.argosy.domain.model.UnifiedSaveEntry
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewDelegate
 import com.nendo.argosy.ui.components.TextEntryRow
 import com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -294,12 +295,24 @@ class SaveChannelDelegate @Inject constructor(
             )
             return
         }
+        val uncertain = uncertainSaveOfSlot(state)
+        if (uncertain != null) {
+            _state.update { it.copy(showRestoreConfirmation = true, restoreSelectedEntry = uncertain) }
+            return
+        }
         when (state.selectedTab) {
             SaveTab.SAVES -> savesDelegate.confirmSlotOrHistory(
                 scope, emulatorId, onSaveStatusChanged, refreshingStates(scope, onRestored)
             )
             SaveTab.STATES -> statesDelegate.confirmFocusedState(scope)
         }
+    }
+
+    private fun uncertainSaveOfSlot(state: SaveChannelState): UnifiedSaveEntry? {
+        if (state.selectedTab != SaveTab.SAVES || state.saveFocusColumn != SaveFocusColumn.SLOTS) return null
+        val slot = state.focusedSlot?.takeUnless { it.isMigrationCandidate } ?: return null
+        val channel = slot.channelName ?: return null
+        return holder.rawEntries.filter { it.channelName == channel }.maxByOrNull { it.timestamp }?.takeIf { it.uncertainWith != null }
     }
 
     /**

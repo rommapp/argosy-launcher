@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_play_option_label">Link Play</string>
+    <string name="link_play_mode_title">Abrir una sala de Link Play</string>
+    <string name="link_play_mode_note">Ambos juegos empiezan desde su última partida guardada en el juego.</string>
+    <string name="link_play_room_title">Esperando a un amigo</string>
+    <string name="link_play_room_body">Un amigo puede unirse a %1$s. Cada uno necesita los dos juegos en su dispositivo.</string>
+    <string name="link_play_room_invite">Invitar amigo</string>
+    <string name="link_play_room_close">Cerrar sala</string>
+    <string name="link_play_step_opening">Abriendo la sala...</string>
+    <string name="link_play_step_checking">Comprobando los dos juegos...</string>
+    <string name="link_play_step_loading">Iniciando los dos juegos...</string>
+    <string name="link_play_step_saving">Terminando de guardar...</string>
+    <string name="link_play_waiting_title">Esperando a %1$s</string>
+    <string name="link_play_waiting_body">El juego está en pausa hasta que vuelva.</string>
+    <string name="link_play_waiting_keep">Seguir esperando</string>
+    <string name="link_play_leave">Salir</string>
+    <string name="link_play_menu_body">Juegas con %1$s. Guarda en el juego antes de salir.</string>
+    <string name="link_play_menu_continue">Continuar</string>
+    <string name="link_play_ended_title">Link Play ha terminado</string>
+    <string name="link_play_ended_left">%1$s se ha ido.</string>
+    <string name="link_play_ended_you_left">Has salido.</string>
+    <string name="link_play_ended_different">Los dos juegos dejaron de coincidir.</string>
+    <string name="link_play_ended_lost">Se perdió la conexión con %1$s.</string>
+    <string name="link_play_ended_start">Los juegos no pudieron empezar juntos.</string>
+    <string name="link_play_ended_partner_game_missing">También necesitas %1$s en este dispositivo, en la misma versión que tu amigo.</string>
+    <string name="link_play_ended_own_game_missing">%1$s no tiene tu juego o tiene otra versión.</string>
+    <string name="link_play_ended_core">%1$s tiene otra versión del núcleo %2$s. Actualízalo en los dos dispositivos y vuelve a intentarlo.</string>
+    <string name="link_play_saves_kept">Tu partida guardada tiene todo lo que guardó el juego.</string>
+    <string name="link_play_saves_doubt">La conexión se cortó mientras el juego guardaba. Argosy averiguará qué partida guardada cuenta cuando %1$s vuelva a estar en línea. Hasta entonces conservas la anterior. La otra está junto a las partidas guardadas de este juego.</string>
+    <string name="link_play_saves_not_kept">Tu partida guardada aún no se pudo actualizar. Argosy lo intentará de nuevo la próxima vez que se inicie.</string>
+    <string name="link_play_refused_builtin">Link Play necesita el emulador integrado. Elígelo primero para este juego.</string>
+    <string name="link_play_refused_hardcore">Esta partida guardada es del modo hardcore y Link Play no puede usarla.</string>
+    <string name="link_play_refused_backup">No se pudo hacer una copia de tu partida guardada, así que Link Play no se inició.</string>
+    <string name="link_play_refused_core">No se pudo descargar el núcleo %1$s. Comprueba tu conexión.</string>
+    <string name="link_play_own_game_title">Elige tu juego</string>
+    <string name="link_play_notice_in_history_title">Partida de Link Play conservada</string>
+    <string name="link_play_notice_in_history_body">Tu última partida guardada con %1$s cuenta, pero has seguido jugando. Está junto a las demás de este juego.</string>
+    <string name="link_play_notice_counts_title">Partida de Link Play añadida</string>
+    <string name="link_play_notice_counts_body">Tu última partida guardada con %1$s cuenta. Ya está en tu juego.</string>
+    <string name="link_play_notice_not_counted_title">La partida de Link Play no cuenta</string>
+    <string name="link_play_notice_not_counted_body">Tu última partida guardada con %1$s no cuenta para ninguno de los dos. La tuya se queda como está.</string>
+    <string name="link_play_notice_unknown_title">Partida de Link Play sin aclarar</string>
+    <string name="link_play_notice_unknown_body">Argosy no pudo averiguar si tu última partida guardada con %1$s cuenta. La tuya se queda, y la otra está junto a las partidas guardadas de este juego.</string>
+    <string name="link_play_restore_uncertain">La conexión con %1$s se cortó mientras se guardaba esta partida. Es posible que un intercambio hecho en ella no se completara en su lado.</string>
+    <string name="link_play_copy_uncertain">La conexión con %1$s se cortó mientras se guardaba esta partida. Es posible que un intercambio hecho en ella no se completara en su lado.</string>
+</resources>

@@ -58,7 +58,8 @@ class SnapshotUiMapper(
             source = SnapshotSaveSource.LocalCopy(copy.cacheId),
             fileName = copy.fileName,
             savedAt = copy.cachedAt.toString(),
-            thumbnailUrl = null
+            thumbnailUrl = null,
+            uncertainWith = copy.uncertainWith
         )
 
     fun snapshotCard(snapshot: RomMSnapshot, channel: RomMChannel, activeSnapshotId: Long? = null): SnapshotCardUi =

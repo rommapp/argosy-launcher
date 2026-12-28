@@ -3,6 +3,10 @@ package com.nendo.argosy.domain.model
 import com.nendo.argosy.util.formatAbsoluteTimestamp
 import java.time.Instant
 
+/**
+ * One save in a game's list. [uncertainWith] names the friend who may not have it on their side,
+ * for a save from a link match that broke off while saving.
+ */
 data class UnifiedSaveEntry(
     val localCacheId: Long? = null,
     val serverSaveId: Long? = null,
@@ -21,7 +25,8 @@ data class UnifiedSaveEntry(
     val isUserCreatedSlot: Boolean = false,
     val isCurrent: Boolean = false,
     val isArchival: Boolean = false,
-    val localCopyUploaded: Boolean = false
+    val localCopyUploaded: Boolean = false,
+    val uncertainWith: String? = null
 ) {
     enum class Source { LOCAL, SERVER, BOTH }
 

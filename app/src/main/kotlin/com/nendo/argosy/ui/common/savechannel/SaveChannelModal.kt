@@ -240,7 +240,7 @@ fun SaveChannelModal(
     }
 
     if (state.showRestoreConfirmation && state.restoreSelectedEntry != null) {
-        RestoreConfirmationOverlay(onHintClick = onHintClick)
+        RestoreConfirmationOverlay(state.restoreSelectedEntry.uncertainWith, onHintClick)
     }
 
     if (state.showRenameDialog) {
@@ -809,7 +809,7 @@ private fun SaveConfirmPanel(
 }
 
 @Composable
-private fun ConfirmMessage(text: String) {
+internal fun ConfirmMessage(text: String) {
     Text(
         text = text,
         style = LocalArgosyType.current.body,
@@ -833,7 +833,7 @@ private fun ConfirmNote(text: String) {
 }
 
 @Composable
-private fun RestoreConfirmationOverlay(onHintClick: (InputButton) -> Unit) {
+private fun RestoreConfirmationOverlay(uncertainWith: String?, onHintClick: (InputButton) -> Unit) {
     SaveConfirmPanel(
         title = stringResource(R.string.ui_save_channel_restore_title),
         confirmLabel = stringResource(R.string.ui_save_channel_restore_confirm),
@@ -841,6 +841,7 @@ private fun RestoreConfirmationOverlay(onHintClick: (InputButton) -> Unit) {
         onHintClick = onHintClick,
         confirmIcon = Icons.Default.Restore
     ) {
+        uncertainWith?.let { ConfirmMessage(stringResource(R.string.link_play_restore_uncertain, it)) }
         ConfirmMessage(stringResource(R.string.ui_save_channel_restore_message))
     }
 }

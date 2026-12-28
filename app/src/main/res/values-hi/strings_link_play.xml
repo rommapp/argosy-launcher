@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_play_option_label">Link Play</string>
+    <string name="link_play_mode_title">Link Play रूम खोलें</string>
+    <string name="link_play_mode_note">दोनों गेम, गेम के अंदर किए गए आखिरी सेव से शुरू होंगे।</string>
+    <string name="link_play_room_title">एक दोस्त का इंतज़ार है</string>
+    <string name="link_play_room_body">एक दोस्त %1$s में शामिल हो सकता है। आप दोनों के डिवाइस पर दोनों गेम होने चाहिए।</string>
+    <string name="link_play_room_invite">दोस्त को आमंत्रित करें</string>
+    <string name="link_play_room_close">रूम बंद करें</string>
+    <string name="link_play_step_opening">रूम खुल रहा है...</string>
+    <string name="link_play_step_checking">दोनों गेम जाँचे जा रहे हैं...</string>
+    <string name="link_play_step_loading">दोनों गेम शुरू हो रहे हैं...</string>
+    <string name="link_play_step_saving">सेव पूरा किया जा रहा है...</string>
+    <string name="link_play_waiting_title">%1$s का इंतज़ार है</string>
+    <string name="link_play_waiting_body">उनके वापस आने तक गेम रुका हुआ है।</string>
+    <string name="link_play_waiting_keep">इंतज़ार जारी रखें</string>
+    <string name="link_play_leave">छोड़ें</string>
+    <string name="link_play_menu_body">आप %1$s के साथ खेल रहे हैं। छोड़ने से पहले गेम में सेव करें।</string>
+    <string name="link_play_menu_continue">जारी रखें</string>
+    <string name="link_play_ended_title">Link Play समाप्त</string>
+    <string name="link_play_ended_left">%1$s ने गेम छोड़ दिया।</string>
+    <string name="link_play_ended_you_left">आपने गेम छोड़ दिया।</string>
+    <string name="link_play_ended_different">दोनों गेम अब मेल नहीं खा रहे थे।</string>
+    <string name="link_play_ended_lost">%1$s से कनेक्शन टूट गया।</string>
+    <string name="link_play_ended_start">गेम साथ में शुरू नहीं हो सके।</string>
+    <string name="link_play_ended_partner_game_missing">इस डिवाइस पर आपके पास %1$s भी होना चाहिए, उसी वर्शन में जो आपके दोस्त के पास है।</string>
+    <string name="link_play_ended_own_game_missing">%1$s के पास आपका गेम नहीं है, या उसका दूसरा वर्शन है।</string>
+    <string name="link_play_ended_core">%1$s के पास %2$s कोर का दूसरा वर्शन है। इसे दोनों डिवाइस पर अपडेट करें, फिर दोबारा कोशिश करें।</string>
+    <string name="link_play_saves_kept">गेम ने जो भी सेव किया, वह सब आपके सेव में है।</string>
+    <string name="link_play_saves_doubt">गेम के सेव करते समय कनेक्शन टूट गया। %1$s के फिर से ऑनलाइन आने पर Argosy पता लगाएगा कि कौन सा सेव मान्य है। तब तक आपका पहले वाला सेव बना रहेगा। दूसरा सेव इस गेम के बाकी सेव के साथ है।</string>
+    <string name="link_play_saves_not_kept">आपका सेव अभी अपडेट नहीं हो सका। Argosy अगली बार शुरू होने पर फिर कोशिश करेगा।</string>
+    <string name="link_play_refused_builtin">Link Play के लिए बिल्ट-इन एमुलेटर चाहिए। पहले इस गेम के लिए उसे चुनें।</string>
+    <string name="link_play_refused_hardcore">यह सेव हार्डकोर मोड का है, जिसे Link Play इस्तेमाल नहीं कर सकता।</string>
+    <string name="link_play_refused_backup">आपके सेव का बैकअप नहीं बन सका, इसलिए Link Play शुरू नहीं हुआ।</string>
+    <string name="link_play_refused_core">%1$s कोर डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें।</string>
+    <string name="link_play_own_game_title">अपना गेम चुनें</string>
+    <string name="link_play_notice_in_history_title">Link Play सेव रखा गया</string>
+    <string name="link_play_notice_in_history_body">%1$s के साथ आपका आखिरी सेव मान्य है, पर आप उसके बाद आगे खेल चुके हैं। वह इस गेम के बाकी सेव के साथ है।</string>
+    <string name="link_play_notice_counts_title">Link Play सेव जोड़ा गया</string>
+    <string name="link_play_notice_counts_body">%1$s के साथ आपका आखिरी सेव मान्य है। वह अब आपके गेम में है।</string>
+    <string name="link_play_notice_not_counted_title">Link Play सेव मान्य नहीं</string>
+    <string name="link_play_notice_not_counted_body">%1$s के साथ आपका आखिरी सेव दोनों में से किसी के लिए मान्य नहीं है। आपका अपना सेव वैसा ही रहेगा।</string>
+    <string name="link_play_notice_unknown_title">Link Play सेव स्पष्ट नहीं</string>
+    <string name="link_play_notice_unknown_body">Argosy पता नहीं लगा सका कि %1$s के साथ आपका आखिरी सेव मान्य है या नहीं। आपका अपना सेव बना रहेगा, और दूसरा इस गेम के बाकी सेव के साथ है।</string>
+    <string name="link_play_restore_uncertain">यह सेव बनते समय %1$s से कनेक्शन टूट गया था। हो सकता है कि इसमें किया गया ट्रेड उनकी तरफ़ पूरा न हुआ हो।</string>
+    <string name="link_play_copy_uncertain">यह सेव बनते समय %1$s से कनेक्शन टूट गया था। हो सकता है कि इसमें किया गया ट्रेड उनकी तरफ़ पूरा न हुआ हो।</string>
+</resources>

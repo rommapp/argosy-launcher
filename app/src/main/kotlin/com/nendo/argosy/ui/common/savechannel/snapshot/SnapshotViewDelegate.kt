@@ -476,7 +476,8 @@ class SnapshotViewDelegate @Inject constructor(
         val picker = SnapshotCopyPickerUi(
             source = SnapshotCopySource.Backup(backup.source),
             targets = runner.ownChannels().map { SnapshotPickTargetUi(it.id, it.label) },
-            canCreateChannel = state.canCreateChannel
+            canCreateChannel = state.canCreateChannel,
+            uncertainWith = backup.uncertainWith
         )
         if (picker.rowCount == 0) return
         holder.updateSnapshot { it.copy(copyPicker = picker) }

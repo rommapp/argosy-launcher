@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Link Play connects two Game Boy or Game Boy Advance games over the internet, like a link cable. Keep the name short. -->
+    <string name="link_play_option_label">Link Play</string>
+    <!-- Title of the dialog that asks who may join. -->
+    <string name="link_play_mode_title">Open a Link Play Room</string>
+    <string name="link_play_mode_note">Both games start from their last in-game save.</string>
+    <string name="link_play_room_title">Waiting for a Friend</string>
+    <!-- %1$s is the game's title. -->
+    <string name="link_play_room_body">One friend can join %1$s. Each of you needs both games on your device.</string>
+    <string name="link_play_room_invite">Invite Friend</string>
+    <string name="link_play_room_close">Close Room</string>
+    <string name="link_play_step_opening">Opening the room...</string>
+    <string name="link_play_step_checking">Checking both games...</string>
+    <string name="link_play_step_loading">Starting both games...</string>
+    <!-- "Save" is the save made inside the game. -->
+    <string name="link_play_step_saving">Finishing the save...</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_waiting_title">Waiting for %1$s</string>
+    <string name="link_play_waiting_body">The game is paused until they\'re back.</string>
+    <string name="link_play_waiting_keep">Keep Waiting</string>
+    <string name="link_play_leave">Leave</string>
+    <!-- %1$s is a friend's name. "Save" is a verb. -->
+    <string name="link_play_menu_body">Playing with %1$s. Save in the game before you leave.</string>
+    <string name="link_play_menu_continue">Continue</string>
+    <string name="link_play_ended_title">Link Play Ended</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_ended_left">%1$s left.</string>
+    <string name="link_play_ended_you_left">You left.</string>
+    <string name="link_play_ended_different">The two games stopped matching.</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_ended_lost">The connection to %1$s was lost.</string>
+    <string name="link_play_ended_start">The games couldn\'t start together.</string>
+    <!-- %1$s is the title of the friend's game. -->
+    <string name="link_play_ended_partner_game_missing">You need %1$s on this device too, in the same version as your friend\'s.</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_ended_own_game_missing">%1$s doesn\'t have your game, or has another version of it.</string>
+    <!-- %1$s is a friend's name, %2$s the name of an emulator core. -->
+    <string name="link_play_ended_core">%1$s has another version of the %2$s core. Update it on both devices, then try again.</string>
+    <!-- "Save" is a noun: the player's saved game. -->
+    <string name="link_play_saves_kept">Your save has everything the game saved.</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_saves_doubt">The connection dropped while the game was saving. Argosy finds out which save counts once %1$s is online again. Until then you keep your save from before. The other one is with this game\'s saves.</string>
+    <string name="link_play_saves_not_kept">Your save couldn\'t be updated yet. Argosy tries again the next time it starts.</string>
+    <string name="link_play_refused_builtin">Link Play needs the built-in emulator. Choose it for this game first.</string>
+    <string name="link_play_refused_hardcore">This save is from hardcore mode, which Link Play can\'t use.</string>
+    <string name="link_play_refused_backup">Your save couldn\'t be backed up, so Link Play didn\'t start.</string>
+    <!-- %1$s is the name of an emulator core. -->
+    <string name="link_play_refused_core">The %1$s core couldn\'t be downloaded. Check your connection.</string>
+    <!-- Title of the list where a player picks which of their games they play. -->
+    <string name="link_play_own_game_title">Choose Your Game</string>
+    <string name="link_play_notice_in_history_title">Link Play save kept</string>
+    <!-- %1$s is a friend's name. "Save" is a noun. -->
+    <string name="link_play_notice_in_history_body">Your last save with %1$s counts, but you\'ve played on since. It\'s with this game\'s other saves.</string>
+    <!-- Shown after a connection dropped while both games were saving. "Counts" means it is the valid one. -->
+    <string name="link_play_notice_counts_title">Link Play save added</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_notice_counts_body">Your last save with %1$s counts. It\'s in your game now.</string>
+    <string name="link_play_notice_not_counted_title">Link Play save not counted</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_notice_not_counted_body">Your last save with %1$s doesn\'t count on either side. Your own save stays as it is.</string>
+    <string name="link_play_notice_unknown_title">Link Play save unclear</string>
+    <!-- %1$s is a friend's name. -->
+    <string name="link_play_notice_unknown_body">Argosy couldn\'t find out whether your last save with %1$s counts. Your own save stays, and the other one is with this game\'s saves.</string>
+    <!-- Warning shown before a player restores such a save. %1$s is a friend's name. A trade is a Pokemon trade between the two games. -->
+    <string name="link_play_restore_uncertain">The connection to %1$s dropped while this save was made. A trade in it may not have gone through on their side.</string>
+    <!-- The same warning above the list of places the save can be copied to. %1$s is a friend's name. -->
+    <string name="link_play_copy_uncertain">The connection to %1$s dropped while this save was made. A trade in it may not have gone through on their side.</string>
+</resources>

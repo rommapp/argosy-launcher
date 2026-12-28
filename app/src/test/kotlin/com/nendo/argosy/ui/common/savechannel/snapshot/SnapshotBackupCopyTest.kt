@@ -37,7 +37,7 @@ class SnapshotBackupCopyTest {
     fun setUp() {
         every { runner.ownChannels() } returns listOf(channel)
         every { runner.entryOf("c-1") } returns library.mine.single()
-        val local = LocalSaveCopy(cacheId = 5L, fileName = "local.srm", cachedAt = Instant.EPOCH)
+        val local = LocalSaveCopy(cacheId = 5L, fileName = "local.srm", cachedAt = Instant.EPOCH, uncertainWith = "Ana")
         val state = SnapshotUiMapper(mediaUrl = { null }).applyLibrary(SnapshotViewState(), library, listOf(local))
         holder.state.value = holder.state.value.copy(snapshot = state)
     }
@@ -57,6 +57,16 @@ class SnapshotBackupCopyTest {
     @Test
     fun `saves on this device are listed before the server's`() {
         assertEquals(listOf("local.srm" to true, "server.srm" to false), holder.state.value.snapshot?.backups?.map { it.fileName to it.isOnDevice })
+    }
+
+    @Test
+    fun `the menu names the friend who may not have the save`() {
+        open(0)
+        assertEquals("Ana", picker?.uncertainWith)
+        delegate.back()
+
+        open(1)
+        assertNull(picker?.uncertainWith)
     }
 
     @Test

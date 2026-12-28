@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="link_play_option_label">Link Play</string>
+    <string name="link_play_mode_title">Abrir uma sala de Link Play</string>
+    <string name="link_play_mode_note">Os dois jogos começam do último save feito dentro do jogo.</string>
+    <string name="link_play_room_title">Esperando um amigo</string>
+    <string name="link_play_room_body">Um amigo pode entrar em %1$s. Cada um precisa dos dois jogos no próprio aparelho.</string>
+    <string name="link_play_room_invite">Convidar Amigo</string>
+    <string name="link_play_room_close">Fechar Sala</string>
+    <string name="link_play_step_opening">Abrindo a sala...</string>
+    <string name="link_play_step_checking">Verificando os dois jogos...</string>
+    <string name="link_play_step_loading">Iniciando os dois jogos...</string>
+    <string name="link_play_step_saving">Terminando de salvar...</string>
+    <string name="link_play_waiting_title">Esperando %1$s</string>
+    <string name="link_play_waiting_body">O jogo está pausado até a conexão voltar.</string>
+    <string name="link_play_waiting_keep">Continuar Esperando</string>
+    <string name="link_play_leave">Sair</string>
+    <string name="link_play_menu_body">Jogando com %1$s. Salve dentro do jogo antes de sair.</string>
+    <string name="link_play_menu_continue">Continuar</string>
+    <string name="link_play_ended_title">Link Play Encerrado</string>
+    <string name="link_play_ended_left">%1$s saiu.</string>
+    <string name="link_play_ended_you_left">Você saiu.</string>
+    <string name="link_play_ended_different">Os dois jogos deixaram de ficar iguais.</string>
+    <string name="link_play_ended_lost">A conexão com %1$s foi perdida.</string>
+    <string name="link_play_ended_start">Os jogos não conseguiram começar juntos.</string>
+    <string name="link_play_ended_partner_game_missing">Você também precisa de %1$s neste aparelho, na mesma versão do seu amigo.</string>
+    <string name="link_play_ended_own_game_missing">%1$s não tem o seu jogo ou tem outra versão dele.</string>
+    <string name="link_play_ended_core">%1$s tem outra versão do núcleo %2$s. Atualize nos dois aparelhos e tente de novo.</string>
+    <string name="link_play_saves_kept">Seu save tem tudo o que o jogo salvou.</string>
+    <string name="link_play_saves_doubt">A conexão caiu enquanto o jogo salvava. O Argosy vai descobrir qual save vale quando %1$s estiver online de novo. Até lá, você fica com o save anterior. O outro está junto dos saves deste jogo.</string>
+    <string name="link_play_saves_not_kept">Seu save ainda não pôde ser atualizado. O Argosy tentará de novo na próxima vez que iniciar.</string>
+    <string name="link_play_refused_builtin">O Link Play precisa do emulador integrado. Escolha-o primeiro para este jogo.</string>
+    <string name="link_play_refused_hardcore">Este save é do modo hardcore, que o Link Play não pode usar.</string>
+    <string name="link_play_refused_backup">Não foi possível fazer uma cópia do seu save, então o Link Play não começou.</string>
+    <string name="link_play_refused_core">Não foi possível baixar o núcleo %1$s. Verifique sua conexão.</string>
+    <string name="link_play_own_game_title">Escolha Seu Jogo</string>
+    <string name="link_play_notice_in_history_title">Save do Link Play guardado</string>
+    <string name="link_play_notice_in_history_body">Seu último save com %1$s vale, mas você continuou jogando depois. Ele está junto dos outros saves deste jogo.</string>
+    <string name="link_play_notice_counts_title">Save do Link Play adicionado</string>
+    <string name="link_play_notice_counts_body">Seu último save com %1$s vale. Ele já está no seu jogo.</string>
+    <string name="link_play_notice_not_counted_title">Save do Link Play não vale</string>
+    <string name="link_play_notice_not_counted_body">Seu último save com %1$s não vale para nenhum dos dois. O seu save fica como está.</string>
+    <string name="link_play_notice_unknown_title">Save do Link Play indefinido</string>
+    <string name="link_play_notice_unknown_body">O Argosy não conseguiu descobrir se seu último save com %1$s vale. O seu fica, e o outro está junto dos saves deste jogo.</string>
+    <string name="link_play_restore_uncertain">A conexão com %1$s caiu enquanto este save era feito. Uma troca feita nele pode não ter sido concluída do outro lado.</string>
+    <string name="link_play_copy_uncertain">A conexão com %1$s caiu enquanto este save era feito. Uma troca feita nele pode não ter sido concluída do outro lado.</string>
+</resources>

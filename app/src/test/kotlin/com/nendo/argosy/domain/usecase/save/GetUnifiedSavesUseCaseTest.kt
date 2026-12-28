@@ -6,6 +6,7 @@ import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.romm.RomMDeviceSync
 import com.nendo.argosy.data.remote.romm.RomMSave
+import com.nendo.argosy.data.repository.LinkSaveDoubts
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncRepository
 import com.nendo.argosy.data.sync.fixtures.checkSavesForGame
@@ -61,8 +62,25 @@ class GetUnifiedSavesUseCaseTest {
             saveCacheManager,
             saveSyncRepository,
             mainVersionFiles(gameDao),
-            mockk(relaxed = true) { coEvery { activeOwnerId() } returns activeAccount }
+            mockk(relaxed = true) { coEvery { activeOwnerId() } returns activeAccount },
+            linkDoubts
         )
+    }
+
+    private val linkDoubts = mockk<LinkSaveDoubts> { coEvery { partners() } returns emptyMap() }
+
+    @Test
+    fun `a save a friend may not have is marked in every slot it was copied to, and no other is`() = runTest {
+        coEvery { linkDoubts.partners() } returns mapOf("trade" to "Ana")
+        val filed = createLocalCache(id = 1, note = null, isLocked = false).copy(contentHash = "trade", isRollback = true)
+        val copied = createLocalCache(id = 2, note = "traded", isLocked = true).copy(contentHash = "trade")
+        val own = createLocalCache(id = 3, note = "mine", isLocked = true).copy(contentHash = "own")
+        val unhashed = createLocalCache(id = 4, note = "old", isLocked = true)
+        setupMocks(localCaches = listOf(filed, copied, own, unhashed), serverSaves = emptyList())
+
+        val marked = mapOf(1L to "Ana", 2L to "Ana", 3L to null, 4L to null)
+        assertEquals(marked, useCase(gameId).associate { it.localCacheId to it.uncertainWith })
+        assertEquals(marked, useCase.localOnly(gameId).associate { it.localCacheId to it.uncertainWith })
     }
 
     @Test

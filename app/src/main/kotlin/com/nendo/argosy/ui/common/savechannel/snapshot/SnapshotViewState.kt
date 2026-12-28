@@ -105,7 +105,8 @@ data class SnapshotBackupUi(
     val source: SnapshotSaveSource,
     val fileName: String,
     val savedAt: String?,
-    val thumbnailUrl: String?
+    val thumbnailUrl: String?,
+    val uncertainWith: String? = null
 ) {
     val key: String
         get() = when (source) {
@@ -170,7 +171,8 @@ data class SnapshotCopyPickerUi(
     val source: SnapshotCopySource,
     val targets: List<SnapshotPickTargetUi>,
     val canCreateChannel: Boolean = true,
-    val focusIndex: Int = 0
+    val focusIndex: Int = 0,
+    val uncertainWith: String? = null
 ) {
     val leadingRows: List<SnapshotCopyRow>
         get() = buildList {

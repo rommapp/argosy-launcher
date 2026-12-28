@@ -388,6 +388,10 @@ object ComponentDefaults {
         const val rowSwapOutMs = 160
         const val rowSwapInMs = 240
         const val rowSwapTravelDp = 31
+        const val titleFirstRestingHeightDp = 120
+        const val titleFirstCoverMaxWidthRatio = 0.42f
+        const val titleFirstDataGapDp = 24
+        const val titleFirstDataMaxWidthDp = 360
         const val dataWidthRatio = 0.4f
         const val dataTopDp = 120
         const val titleSeriesScale = 0.53f
@@ -638,10 +642,7 @@ object ComponentDefaults {
     }
 
     object HomeLayout {
-        const val roomyMinWidthDp = 790
-        const val roomyMinHeightDp = 448
-        const val roomyTallMinWidthDp = 610
-        const val roomyTallMinHeightDp = 520
+        const val titleFirstMaxSideDp = 520
     }
 
     object HomeLayoutPreview {
@@ -750,6 +751,7 @@ object ComponentDefaults {
         const val bandLineGapDp = 7
         const val titleSeriesScale = 0.5f
         const val playWidthRatio = 0.33f
+        const val titleFirstMinWidthDp = 240
         const val playRowGapDp = 7
         const val playLabelWidthDp = 84
         const val playLabelGapDp = 13

@@ -19,7 +19,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DisplaySettingsScreenRoomTest {
 
-    private val small = ScreenRoom(fitsEveryHomeLayout = false, largestUiScale = UiScaleStep.LARGE)
+    private val small = ScreenRoom(largestUiScale = UiScaleStep.LARGE)
 
     private val reported = MutableStateFlow(ScreenRoom())
 

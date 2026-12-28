@@ -7,13 +7,14 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * What a screen has room for: every Home layout or the grids alone, and UI scale steps up to
- * [largestUiScale].
+ * What a screen has room for, from the largest UI scale it can draw.
  */
-data class ScreenRoom(
-    val fitsEveryHomeLayout: Boolean = true,
-    val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE
-)
+data class ScreenRoom(val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE) {
+    /**
+     * False on a tiny screen, one without room for every UI scale. It is the same at every scale.
+     */
+    val fitsEveryHomeLayout: Boolean get() = largestUiScale == UiScaleStep.entries.last()
+}
 
 /**
  * The room on the screen that draws Home and its settings, as that screen last reported it.

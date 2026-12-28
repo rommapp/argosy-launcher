@@ -31,7 +31,7 @@ class DisplayPreferencesScreenRoomTest {
 
     private suspend fun DisplayPreferencesRepository.layout() = preferences.first().homeLayout
 
-    private val small = ScreenRoom(fitsEveryHomeLayout = false, largestUiScale = UiScaleStep.LARGE)
+    private val small = ScreenRoom(largestUiScale = UiScaleStep.LARGE)
 
     @Test
     fun `a stored layout gives way while the screen is small and comes back after`() = runTest {

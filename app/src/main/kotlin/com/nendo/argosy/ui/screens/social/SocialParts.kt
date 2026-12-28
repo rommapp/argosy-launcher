@@ -520,8 +520,8 @@ internal fun feedEventDescription(event: FeedEventDto): String {
             pluralStringResource(R.plurals.social_feed_desc_play_milestone, hours, hours)
         }
         FeedEventType.MARATHON_SESSION -> {
-            val mins = (payload?.get("duration_mins") as? Number)?.toInt() ?: 0
-            stringResource(R.string.social_feed_desc_marathon_session, mins / 60)
+            val hours = ((payload?.get("duration_mins") as? Number)?.toInt() ?: 0) / 60
+            pluralStringResource(R.plurals.social_feed_desc_marathon_session, hours, hours)
         }
         FeedEventType.COMPLETED -> stringResource(R.string.social_feed_desc_completed)
         FeedEventType.ACHIEVEMENT_UNLOCKED -> stringResource(

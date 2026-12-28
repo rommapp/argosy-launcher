@@ -60,20 +60,23 @@
 
     <string name="social_feed_desc_started_playing">Erstes Spiel</string>
     <plurals name="social_feed_desc_play_milestone">
-        <item quantity="one">hat %1$d Stunde erreicht in</item>
-        <item quantity="other">hat %1$d Stunden erreicht in</item>
+        <item quantity="one">%1$d Stunde erreicht</item>
+        <item quantity="other">%1$d Stunden erreicht</item>
     </plurals>
-    <string name="social_feed_desc_marathon_session">hatte eine %1$dh-Marathon-Sitzung in</string>
-    <string name="social_feed_desc_completed">abgeschlossen</string>
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="one">%1$d Stunde am Stück gespielt</item>
+        <item quantity="other">%1$d Stunden am Stück gespielt</item>
+    </plurals>
+    <string name="social_feed_desc_completed">Ein Spiel abgeschlossen</string>
     <string name="social_feed_desc_achievement_unlocked">hat \"%1$s\" freigeschaltet in</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">einen Erfolg</string>
     <plurals name="social_feed_desc_achievement_milestone">
-        <item quantity="one">hat %1$d Erfolg erzielt in</item>
-        <item quantity="other">hat %1$d Erfolge erzielt in</item>
+        <item quantity="one">%1$d Erfolg erzielt</item>
+        <item quantity="other">%1$d Erfolge erzielt</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">hat alle Erfolge freigeschaltet in</string>
-    <string name="social_feed_desc_game_added">zur Bibliothek hinzugefügt</string>
-    <string name="social_feed_desc_game_favorited">favorisiert</string>
+    <string name="social_feed_desc_perfect_game">Alle Erfolge freigeschaltet</string>
+    <string name="social_feed_desc_game_added">Ein Spiel zur Bibliothek hinzugefügt</string>
+    <string name="social_feed_desc_game_favorited">Ein Spiel favorisiert</string>
     <string name="social_feed_desc_game_rated">bewertet mit %1$s</string>
     <string name="social_feed_desc_friend_added">ist jetzt mit %1$s befreundet</string>
     <string name="social_feed_desc_friend_added_fallback_name">jemandem</string>

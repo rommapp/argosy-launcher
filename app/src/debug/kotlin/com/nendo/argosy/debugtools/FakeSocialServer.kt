@@ -224,7 +224,7 @@ class FakeSocialServer(private val service: ArgosSocialService) {
         .put(post("e-odd", "achievements_reached", FRIEND_USER, null, JSONObject().put("milestones", "none").put("caption", "Reached something")))
         .put(post("e-completed", "completed", FRIEND_USER, GAMES[1], null))
         .put(post("e-perfect", "perfect_game", FRIEND_USER, GAMES[2], null))
-        .put(post("e-marathon", "marathon_session", FRIEND_USER, GAMES[3], JSONObject().put("hours", 5)))
+        .put(post("e-marathon", "marathon_session", FRIEND_USER, GAMES[3], JSONObject().put("duration_mins", 312)))
         .put(post("e-started", "started_playing", FRIEND_USER, GAMES[4], null))
         .put(
             post(

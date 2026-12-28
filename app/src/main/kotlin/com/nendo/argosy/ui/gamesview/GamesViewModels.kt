@@ -157,6 +157,16 @@ data class GamesViewState(
         }
 
     val showsPane: Boolean get() = settings.showPane && paneAllowed
+
+    /**
+     * This state for a page too narrow for the pane or the focused game's name in the header: a
+     * grid that had either names its games under the covers.
+     */
+    fun namedOnTiles(): GamesViewState = if (settings.isList || !paneAllowed) {
+        this
+    } else {
+        copy(settings = settings.copy(showTitles = settings.showTitles || settings.showPane), paneAllowed = false)
+    }
 }
 
 /**
@@ -198,6 +208,23 @@ fun GamesViewDensity.horizontalRows(): Int = when (this) {
 fun gamesViewColumns(contentWidthDp: Float, coverWidthDp: Int, gapDp: Int, minColumns: Int): Int {
     val fit = ((contentWidthDp + gapDp) / (coverWidthDp + gapDp)).toInt()
     return fit.coerceAtLeast(minColumns)
+}
+
+/**
+ * [columns], or as many more as it takes for a whole cover and its title to show in a view
+ * [viewHeightDp] tall.
+ */
+fun gamesViewColumnsShowingCovers(
+    columns: Int,
+    contentWidthDp: Float,
+    viewHeightDp: Float,
+    coverAspectRatio: Float
+): Int {
+    val tokens = ComponentDefaults.GamesView
+    return (columns until tokens.maxColumns).firstOrNull { count ->
+        val coverWidth = (contentWidthDp - tokens.gridGapDp * (count - 1)) / count
+        coverWidth / coverAspectRatio + tokens.tileTitleHeightDp <= viewHeightDp
+    } ?: maxOf(columns, tokens.maxColumns)
 }
 
 /**

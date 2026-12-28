@@ -51,6 +51,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
@@ -131,6 +132,7 @@ fun GameSearchView(
             downloadIndicatorFor = callbacks.downloadIndicatorFor
         )
     }
+    val short = isShortScreen()
     GamesView(
         state = GamesViewState(
             header = null,
@@ -140,9 +142,9 @@ fun GameSearchView(
             details = state.details,
             showFocus = state.showFocus && state.focusedGame >= 0,
             paneAllowed = state.paneAllowed,
-            fixedColumns = gameSearchFixedColumns(state.paneAllowed),
+            fixedColumns = gameSearchFixedColumns(state.paneAllowed && !short),
             tileCaptions = true,
-            paneCover = true
+            paneCover = !short
         ),
         callbacks = gamesCallbacks,
         modifier = modifier,

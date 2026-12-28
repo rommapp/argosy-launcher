@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.actionButtonIconColor
 import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.theme.Dimens
@@ -40,7 +41,8 @@ data class GamesViewHeaderFilters(val searchTerm: String = "", val activeCount: 
 
 /**
  * Search and Filter as header buttons. A search in effect takes the place of the Search label, and
- * the number of filters sits on Filter. [labelled] is false where the header has no room for words.
+ * the number of filters sits on Filter. [labelled] is false where the header has no room for words,
+ * and [showsTerm] where it has none for the search either.
  */
 @Composable
 fun GamesViewFilterButtons(
@@ -48,19 +50,21 @@ fun GamesViewFilterButtons(
     focusedRegion: GamesViewRegion?,
     labelled: Boolean,
     onSearchClick: () -> Unit,
-    onFilterClick: () -> Unit
+    onFilterClick: () -> Unit,
+    showsTerm: Boolean = true
 ) {
     val term = filters.searchTerm.trim()
     val searchLabel = stringResource(R.string.gamesview_header_search)
     val filterLabel = stringResource(R.string.gamesview_header_filter)
-    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(if (showsTerm) Dimens.spacingSm else 0.dp)) {
         HeaderFilterButton(
             icon = Icons.Default.Search,
             description = searchLabel,
-            label = term.ifEmpty { searchLabel.takeIf { labelled } },
+            label = term.takeIf { it.isNotEmpty() && showsTerm } ?: searchLabel.takeIf { labelled },
             isOn = term.isNotEmpty(),
             focused = focusedRegion == GamesViewRegion.SEARCH_BUTTON,
-            onClick = onSearchClick
+            onClick = onSearchClick,
+            compact = !showsTerm
         )
         HeaderFilterButton(
             icon = Icons.Default.FilterList,
@@ -69,6 +73,7 @@ fun GamesViewFilterButtons(
             isOn = filters.activeCount > 0,
             focused = focusedRegion == GamesViewRegion.FILTER_BUTTON,
             onClick = onFilterClick,
+            compact = !showsTerm,
             count = filters.activeCount
         )
     }
@@ -82,11 +87,22 @@ private fun HeaderFilterButton(
     isOn: Boolean,
     focused: Boolean,
     onClick: () -> Unit,
+    compact: Boolean,
     count: Int = 0
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val tokens = ComponentDefaults.ActionButton
+    if (compact && label == null && count == 0) {
+        IconActionButton(
+            icon = icon,
+            contentDescription = description,
+            onClick = onClick,
+            focused = focused,
+            tint = theme.accent.takeIf { isOn }
+        )
+        return
+    }
     ActionButton(onClick = onClick, focused = focused) {
         Icon(
             imageVector = icon,

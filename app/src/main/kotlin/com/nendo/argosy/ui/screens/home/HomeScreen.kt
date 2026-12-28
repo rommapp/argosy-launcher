@@ -1074,7 +1074,11 @@ fun HomeScreen(
                         (!isAutoGrid || (uiState.gamesFocus.onGames && uiState.gamesConfig.mode != GamesLayoutMode.LIST))
                     if (coverFocused) {
                         FooterHints(
-                            hints = cornerGameButtonHints(GameButtonView.HOME, focusedGame?.isFavorite == true),
+                            hints = cornerGameButtonHints(
+                                view = GameButtonView.HOME,
+                                focusedIsFavorite = focusedGame?.isFavorite == true,
+                                overTiles = isAutoGrid
+                            ),
                             onHintClick = LocalHintTapDispatch.current
                         )
                     }

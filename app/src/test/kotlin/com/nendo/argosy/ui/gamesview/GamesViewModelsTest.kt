@@ -1,7 +1,9 @@
 package com.nendo.argosy.ui.gamesview
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +20,49 @@ class GamesViewModelsTest {
     @Test
     fun `a narrow view never drops under the minimum columns`() {
         assertEquals(2, gamesViewColumns(contentWidthDp = 100f, coverWidthDp = 169, gapDp = 14, minColumns = 2))
+    }
+
+    private fun columnsShowingCovers(columns: Int, width: Float, height: Float) =
+        gamesViewColumnsShowingCovers(columns, contentWidthDp = width, viewHeightDp = height, coverAspectRatio = 0.75f)
+
+    @Test
+    fun `columns stay as they are while a whole cover shows`() {
+        assertEquals(3, columnsShowingCovers(columns = 3, width = 600f, height = 580f))
+        assertEquals(2, columnsShowingCovers(columns = 2, width = 307f, height = 264f))
+    }
+
+    @Test
+    fun `a view shorter than its covers takes smaller ones`() {
+        assertEquals(3, columnsShowingCovers(columns = 2, width = 364f, height = 210f))
+        assertEquals(4, columnsShowingCovers(columns = 3, width = 612f, height = 266f))
+    }
+
+    @Test
+    fun `the pane needs a readable share of the page`() {
+        assertNull(gamesViewPaneWidth(387.dp))
+        assertNull(gamesViewPaneWidth(444.dp))
+        assertNotNull(gamesViewPaneWidth(571.dp))
+        assertNotNull(gamesViewPaneWidth(692.dp))
+        assertEquals(189f, gamesViewPaneWidth(620.dp)!!.value, 0.01f)
+    }
+
+    @Test
+    fun `a page too narrow for the pane names games under their covers`() {
+        val named = GamesViewState(header = null).namedOnTiles()
+
+        assertTrue(named.settings.showTitles)
+        assertFalse(named.showsPane)
+    }
+
+    @Test
+    fun `a narrow page adds no names the player turned off or another screen shows`() {
+        val paneOff = GamesViewState(header = null, settings = GamesViewSettings(showPane = false))
+        val elsewhere = GamesViewState(header = null, paneAllowed = false)
+        val list = GamesViewState(header = null, settings = GamesViewSettings(layout = GamesViewLayout.LIST))
+
+        assertFalse(paneOff.namedOnTiles().settings.showTitles)
+        assertEquals(elsewhere, elsewhere.namedOnTiles())
+        assertEquals(list, list.namedOnTiles())
     }
 
     @Test
@@ -147,6 +192,19 @@ class GamesViewModelsTest {
 
         controller.close()
         assertNull(controller.focusIndex.value)
+    }
+
+    @Test
+    fun `the header's title counts its arrow and platform icon`() {
+        val plain = gamesViewTitleExtras(GamesViewHeaderUi(title = "All Games", facts = ""))
+        val switcher = gamesViewTitleExtras(GamesViewHeaderUi(title = "All Games", facts = "", hasSwitcher = true))
+        val platform = gamesViewTitleExtras(
+            GamesViewHeaderUi(title = "SNES", facts = "", platformSlug = "snes", hasSwitcher = true)
+        )
+
+        assertTrue(plain > 0.dp)
+        assertTrue(switcher > plain)
+        assertTrue(platform > switcher)
     }
 
     @Test

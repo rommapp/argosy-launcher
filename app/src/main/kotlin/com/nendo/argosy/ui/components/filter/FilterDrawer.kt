@@ -16,17 +16,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FilterAltOff
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.FocusedScroll
@@ -40,6 +44,8 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
+import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 data class FilterDrawerCategory(val label: String, val value: String?)
@@ -113,7 +119,7 @@ private fun FilterDrawerContent(
             .padding(
                 start = tokens.paddingHorizontalDp.dp,
                 end = tokens.paddingHorizontalDp.dp,
-                top = tokens.paddingTopDp.dp,
+                top = if (isShortScreen()) Dimens.spacingMd else tokens.paddingTopDp.dp,
                 bottom = Dimens.spacingMd
             )
     ) {
@@ -132,22 +138,23 @@ private fun FilterDrawerContent(
             modifier = Modifier.padding(horizontal = Dimens.spacingSm)
         )
         Spacer(modifier = Modifier.height(Dimens.spacingMd))
-        Row(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(tokens.columnGapDp.dp)
-        ) {
-            FilterCategoryColumn(
-                ui = ui,
-                actions = actions,
-                modifier = Modifier.width(tokens.categoryColumnWidthDp.dp).fillMaxHeight()
-            )
-            Box(
-                modifier = Modifier
-                    .width(Dimens.borderThin)
-                    .fillMaxHeight()
-                    .background(theme.hairlineLow)
-            )
-            options(Modifier.weight(1f).fillMaxHeight())
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val categoryWidth = filterCategoryWidth(maxWidth)
+            Row(horizontalArrangement = Arrangement.spacedBy(tokens.columnGapDp.dp)) {
+                FilterCategoryColumn(
+                    ui = ui,
+                    actions = actions,
+                    showsValues = categoryWidth >= tokens.categoryColumnWidthDp.dp,
+                    modifier = Modifier.width(categoryWidth).fillMaxHeight()
+                )
+                Box(
+                    modifier = Modifier
+                        .width(Dimens.borderThin)
+                        .fillMaxHeight()
+                        .background(theme.hairlineLow)
+                )
+                options(Modifier.weight(1f).fillMaxHeight())
+            }
         }
         if (ui.canReset) {
             HintCluster(
@@ -159,16 +166,37 @@ private fun FilterDrawerContent(
     }
 }
 
+internal fun filterCategoryWidth(available: Dp): Dp {
+    val tokens = ComponentDefaults.FilterDrawer
+    val beside = available - tokens.categoryColumnWidthDp.dp - tokens.columnGapDp.dp * 2 - Dimens.borderThin
+    return if (beside >= tokens.optionsMinWidthDp.dp) {
+        tokens.categoryColumnWidthDp.dp
+    } else {
+        tokens.categoryColumnNarrowDp.dp
+    }
+}
+
 @Composable
 private fun FilterCategoryColumn(
     ui: FilterDrawerUi,
     actions: FilterDrawerActions,
+    showsValues: Boolean,
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
     val tokens = ComponentDefaults.FilterDrawer
     val currentShape = RoundedCornerShape(Dimens.radiusControl)
-    Column(modifier = modifier) {
+    val scrollState = rememberScrollState()
+    val reduced = reducedMotion()
+    LaunchedEffect(ui.currentIndex, ui.isClearAllFocused, scrollState.maxValue) {
+        val target = if (ui.isClearAllFocused) {
+            scrollState.maxValue
+        } else {
+            scrollState.maxValue * ui.currentIndex.coerceAtLeast(0) / ui.categories.lastIndex.coerceAtLeast(1)
+        }
+        if (reduced) scrollState.scrollTo(target) else scrollState.animateScrollTo(target)
+    }
+    Column(modifier = modifier.scrollEdgeFade(scrollState).verticalScroll(scrollState)) {
         ui.categories.forEachIndexed { index, category ->
             val isCurrent = index == ui.currentIndex
             Box(
@@ -180,7 +208,7 @@ private fun FilterCategoryColumn(
             ) {
                 OptionItem(
                     label = category.label,
-                    value = category.value,
+                    value = category.value.takeIf { showsValues },
                     isFocused = isCurrent && !ui.inOptions && !ui.isClearAllFocused,
                     labelMaxLines = 1,
                     onClick = { actions.onCategorySelect(index) }

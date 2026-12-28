@@ -46,8 +46,24 @@ fun gamesViewSetTitleRoom(pageWidth: Dp): Dp? {
 }
 
 /**
+ * The width of the details pane beside the games on a page [pageWidth] wide, or null when its
+ * share of the page is too narrow to read.
+ */
+fun gamesViewPaneWidth(pageWidth: Dp): Dp? {
+    val tokens = ComponentDefaults.GamesView
+    val width = pageWidth * tokens.paneWidthRatio - tokens.paneGapDp.dp - tokens.paneInsetEndDp.dp
+    return width.takeIf { it >= tokens.paneMinWidthDp.dp }
+}
+
+internal fun gamesViewTitleExtras(header: GamesViewHeaderUi): Dp {
+    val icon = if (header.platformSlug.isNullOrBlank()) 0.dp else ComponentDefaults.GamesView.headerIconDp.dp + Dimens.spacingSm
+    val arrow = if (header.hasSwitcher) Dimens.iconSm + Dimens.spacingSm else 0.dp
+    return Dimens.spacingXs * 2 + icon + arrow
+}
+
+/**
  * The name of the set in view with its facts under it. With a switcher the name is a button, marked
- * by an arrow.
+ * by an arrow. [small] draws the name one type step down.
  */
 @Composable
 fun GamesViewSetTitle(
@@ -55,7 +71,8 @@ fun GamesViewSetTitle(
     focused: Boolean,
     maxWidth: Dp,
     onSwitcherClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    small: Boolean = false
 ) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
@@ -85,7 +102,7 @@ fun GamesViewSetTitle(
             }
             Text(
                 text = header.title,
-                style = type.screenTitle,
+                style = if (small) type.sectionTitle.copy(fontWeight = FontWeight.Bold) else type.screenTitle,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -22,6 +22,7 @@ import com.nendo.argosy.ui.input.LocalModalPresence
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -62,11 +63,16 @@ fun gameButtonHints(
     }
 
 /**
- * [gameButtonHints] for the screen's corner, empty while an overlay covers the games.
+ * [gameButtonHints] for the screen's corner, empty while an overlay covers the games and on a short
+ * screen whose corner sits [overTiles].
  */
 @Composable
-fun cornerGameButtonHints(view: GameButtonView?, focusedIsFavorite: Boolean): List<Pair<InputButton, String>> =
-    if (overlayShown()) emptyList() else gameButtonHints(view, focusedIsFavorite)
+fun cornerGameButtonHints(
+    view: GameButtonView?,
+    focusedIsFavorite: Boolean,
+    overTiles: Boolean = true
+): List<Pair<InputButton, String>> =
+    if (overlayShown() || (overTiles && isShortScreen())) emptyList() else gameButtonHints(view, focusedIsFavorite)
 
 @Composable
 fun overlayShown(): Boolean = LocalModalPresence.current?.isModalShown() == true

@@ -63,6 +63,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
@@ -200,6 +201,7 @@ private fun LandingCell(
     } else {
         rest
     }
+    val short = isShortScreen()
     val heldScale = if (isHeld) tokens.heldScale else 1f
     Box(
         modifier = modifier
@@ -220,9 +222,9 @@ private fun LandingCell(
                 .align(Alignment.TopStart)
                 .fillMaxWidth()
                 .padding(
-                    start = tokens.textInsetStartDp.dp,
+                    start = if (short) Dimens.spacingSm else tokens.textInsetStartDp.dp,
                     top = tokens.textInsetTopDp.dp,
-                    end = tokens.textInsetStartDp.dp
+                    end = if (short) Dimens.spacingSm else tokens.textInsetStartDp.dp
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(tokens.textGapDp.dp)
@@ -233,7 +235,7 @@ private fun LandingCell(
                     text = if (cell.isAllGames) stringResource(R.string.library_cell_all_games) else cell.name,
                     style = type.row.copy(fontWeight = FontWeight.Bold),
                     color = theme.textPrimary,
-                    maxLines = 1,
+                    maxLines = if (short) 2 else 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(

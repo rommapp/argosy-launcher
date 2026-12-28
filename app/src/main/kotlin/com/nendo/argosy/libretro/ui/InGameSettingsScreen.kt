@@ -8,6 +8,7 @@ import com.nendo.argosy.libretro.coreoptions.CoreControlDef
 import com.nendo.argosy.data.local.entity.HotkeyEntity
 import com.nendo.argosy.data.repository.ControllerInfo
 import com.nendo.argosy.data.repository.InputSource
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -1638,16 +1640,25 @@ private fun SettingsTabHeader(
             contentDescription = stringResource(R.string.ingame_settings_back_description),
             onClick = onBack
         )
-        InGameSettingsTab.entries.forEach { tab ->
-            val enabled = isTabEnabled(tab)
-            SettingsTab(
-                label = stringResource(tab.labelRes),
-                isSelected = tab == currentTab,
-                isFocused = stripFocused && tab == currentTab,
-                isEnabled = enabled,
-                onClick = { onTabSelect(tab) },
-                modifier = Modifier.width(IntrinsicSize.Max)
-            )
+        val tabs = InGameSettingsTab.entries
+        val stripState = rememberLazyListState()
+        FocusedScroll(listState = stripState, focusedIndex = tabs.indexOf(currentTab))
+        LazyRow(
+            state = stripState,
+            modifier = Modifier.weight(1f).scrollEdgeFade(stripState, orientation = Orientation.Horizontal),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs / 2),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            items(tabs, key = { it.name }) { tab ->
+                SettingsTab(
+                    label = stringResource(tab.labelRes),
+                    isSelected = tab == currentTab,
+                    isFocused = stripFocused && tab == currentTab,
+                    isEnabled = isTabEnabled(tab),
+                    onClick = { onTabSelect(tab) },
+                    modifier = Modifier.width(IntrinsicSize.Max)
+                )
+            }
         }
     }
 }
@@ -1682,7 +1693,9 @@ private fun SettingsTab(
                 isSelected -> theme.textPrimary
                 else -> theme.textSecondary
             },
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }

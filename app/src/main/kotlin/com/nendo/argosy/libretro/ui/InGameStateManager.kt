@@ -62,6 +62,8 @@ import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -303,6 +305,7 @@ fun InGameStateManager(
             if (focusedSlot != null) {
                 StateSlotActionRow(
                     actions = stateSlotActions(isOccupied = isOccupied, loadAllowed = loadAllowed),
+                    compact = this@BoxWithConstraints.maxWidth < DimensionTokens.Layout.inGameStateActionsMinWidth.dp,
                     isOccupied = isOccupied,
                     focusedAction = actionFocus.intValue,
                     onAction = { action ->
@@ -480,7 +483,7 @@ private fun SplitLayout(
             if (slots.isNotEmpty() && focusedIndex in slots.indices) {
                 val viewportHeight = gridState.layoutInfo.viewportSize.height
                 val itemHeight = gridState.layoutInfo.visibleItemsInfo.firstOrNull()?.size?.height ?: 0
-                val centerOffset = if (itemHeight > 0) (viewportHeight - itemHeight) / 2 else 0
+                val centerOffset = if (itemHeight > 0) ((viewportHeight - itemHeight) / 2).coerceAtLeast(0) else 0
                 if (reduced) {
                     gridState.scrollToItem(focusedIndex, -centerOffset)
                 } else {
@@ -739,6 +742,7 @@ internal fun stateSlotActions(isOccupied: Boolean, loadAllowed: Boolean): List<S
 @Composable
 private fun StateSlotActionRow(
     actions: List<StateSlotAction>,
+    compact: Boolean,
     isOccupied: Boolean,
     focusedAction: Int,
     onAction: (StateSlotAction) -> Unit
@@ -766,18 +770,28 @@ private fun StateSlotActionRow(
                         stringResource(R.string.ingame_states_footer_save)
                     },
                     icon = Icons.Default.Save,
-                    glyph = InputButton.X,
+                    glyph = InputButton.X.takeIf { !compact },
                     focused = index == focused,
                     onClick = { onAction(action) }
                 )
-                StateSlotAction.DELETE -> ActionButton(
-                    label = stringResource(R.string.ingame_states_footer_delete),
-                    icon = Icons.Default.Delete,
-                    glyph = InputButton.Y,
-                    destructive = true,
-                    focused = index == focused,
-                    onClick = { onAction(action) }
-                )
+                StateSlotAction.DELETE -> if (compact) {
+                    IconActionButton(
+                        icon = Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.ingame_states_footer_delete),
+                        destructive = true,
+                        focused = index == focused,
+                        onClick = { onAction(action) }
+                    )
+                } else {
+                    ActionButton(
+                        label = stringResource(R.string.ingame_states_footer_delete),
+                        icon = Icons.Default.Delete,
+                        glyph = InputButton.Y,
+                        destructive = true,
+                        focused = index == focused,
+                        onClick = { onAction(action) }
+                    )
+                }
             }
         }
     }

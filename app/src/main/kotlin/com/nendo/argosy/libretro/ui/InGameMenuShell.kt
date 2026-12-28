@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
@@ -64,6 +65,11 @@ private class SectionHandlerSlot {
     var handler: InputHandler? = null
 }
 
+internal fun inGameMenuRailWidth(panelWidth: Dp): Dp {
+    val rail = DimensionTokens.Layout.inGameMenuRailWidth.dp
+    return if (panelWidth - rail >= DimensionTokens.Layout.inGameMenuSectionMinWidth.dp) rail else 0.dp
+}
+
 @Composable
 internal fun InGameMenuPanel(
     menuItems: List<Pair<Int, InGameMenuAction>>,
@@ -95,17 +101,14 @@ internal fun InGameMenuPanel(
         DimensionTokens.Layout.inGameMenuBroadWidthPct
     }
     val collapsed = openSection != null
+    val broadWidth = screenWidth * (broadWidthPct / 100f)
     val panelWidth by animateDpAsState(
-        targetValue = if (collapsed) screenWidth * (broadWidthPct / 100f) else condensedWidth,
+        targetValue = if (collapsed) broadWidth else condensedWidth,
         animationSpec = motionSpec(tween(Motion.durationSlide, easing = Motion.argosyEase)),
         label = "inGameMenuPanelWidth"
     )
     val listWidth by animateDpAsState(
-        targetValue = if (collapsed) {
-            DimensionTokens.Layout.inGameMenuRailWidth.dp
-        } else {
-            condensedWidth
-        },
+        targetValue = if (collapsed) inGameMenuRailWidth(broadWidth) else condensedWidth,
         animationSpec = motionSpec(tween(Motion.durationSlide, easing = Motion.argosyEase)),
         label = "inGameMenuListWidth"
     )
@@ -179,13 +182,14 @@ internal fun InGameMenuPanel(
                     modifier = Modifier
                         .width(listWidth)
                         .fillMaxHeight()
+                        .clipToBounds()
                 ) {
                     CompositionLocalProvider(LocalLayoutDirection provides outerDirection) {
                         list(collapsed)
                     }
                 }
                 if (openSection != null) {
-                    VerticalDivider(color = theme.hairlineLow)
+                    if (listWidth > 0.dp) VerticalDivider(color = theme.hairlineLow)
                     val contentAlpha = remember(openSection) { Animatable(0f) }
                     val contentFade = motionSpec(tween<Float>(Motion.durationContent))
                     LaunchedEffect(openSection) {

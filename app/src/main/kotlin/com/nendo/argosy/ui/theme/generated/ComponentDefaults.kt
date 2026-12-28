@@ -1486,6 +1486,7 @@ object ComponentDefaults {
         const val pillPaddingDp = 8
         const val pillArtPaddingDp = 4
         const val pillEdgeMarginDp = 12
+        const val glassAlpha = 0.92f
         const val textShadowBlurDp = 4
         const val ringWidthDp = 1
         const val ringGapDp = 1.5f
@@ -1515,7 +1516,6 @@ object ComponentDefaults {
     }
 
     object Milestone {
-        const val glassAlpha = 0.92f
         const val stepToComeAlpha = 0.18f
         const val lockedAlpha = 0.55f
         const val heldFillAlpha = 0.34f

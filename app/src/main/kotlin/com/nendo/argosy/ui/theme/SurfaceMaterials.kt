@@ -153,6 +153,21 @@ fun overlayPanelPaint(
     )
 }
 
+/**
+ * The ground of a notice, which lies over a screen it does not dim: [base] is opaque in every
+ * material but Glass, which lets a trace of the blurred screen through at any strength.
+ */
+fun noticeBandPaint(base: Color, edge: Color, material: ResolvedSurfaceMaterial): SurfacePaint {
+    val solid = base.copy(alpha = 1f)
+    val blurs = material == ResolvedSurfaceMaterial.GLASS
+    return SurfacePaint(
+        fill = if (blurs) solid.copy(alpha = ComponentDefaults.NoticeBand.glassAlpha) else solid,
+        samplesBackdrop = blurs,
+        unsampledFill = solid,
+        edge = edge
+    )
+}
+
 private fun lerpAlpha(low: Float, high: Float, strength: Float): Float =
     low + (high - low) * strength.coerceIn(0f, 1f)
 

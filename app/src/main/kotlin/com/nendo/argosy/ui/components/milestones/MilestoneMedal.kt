@@ -20,10 +20,9 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.nendo.argosy.ui.theme.ArgosyThemeTokens
+import com.nendo.argosy.ui.components.overlayPanelColor
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.accentSafe
-import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private val Tokens = ComponentDefaults.Milestone
@@ -44,18 +43,15 @@ private const val RING_ROOM = DRAWING_GRID / RING_GRID
  */
 data class MilestoneColors(val ink: Color, val accent: Color)
 
-internal fun noticeGround(theme: ArgosyThemeTokens): Color =
-    (if (theme.isDark) ColorTokens.Domain.ArtScrim.dark else ColorTokens.Domain.ArtScrim.light).copy(alpha = 1f)
-
 @Composable
 fun rememberMilestoneColors(): MilestoneColors {
     val theme = LocalArgosyTheme.current
-    return remember(theme) {
-        val glass = noticeGround(theme)
-        val behindGlass = if (theme.isDark) Color.White else Color.Black
+    val notice = overlayPanelColor()
+    return remember(theme, notice) {
+        val behindNotice = if (theme.isDark) Color.White else Color.Black
         val grounds = listOf(
-            glass,
-            glass.copy(alpha = Tokens.glassAlpha).compositeOver(behindGlass),
+            notice,
+            notice.copy(alpha = ComponentDefaults.NoticeBand.glassAlpha).compositeOver(behindNotice),
             theme.surfaceOverlay,
             theme.surfaceRaised,
             theme.surfaceBase

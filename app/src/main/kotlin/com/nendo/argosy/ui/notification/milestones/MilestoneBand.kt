@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -40,16 +39,15 @@ import com.nendo.argosy.ui.components.milestones.drawInRing
 import com.nendo.argosy.ui.components.milestones.drawMilestone
 import com.nendo.argosy.ui.components.milestones.drawStepRing
 import com.nendo.argosy.ui.components.milestones.drawStepSegment
-import com.nendo.argosy.ui.components.milestones.noticeGround
 import com.nendo.argosy.ui.components.milestones.rememberMilestoneColors
-import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.components.noticeBandGround
+import com.nendo.argosy.ui.components.overlayPanelColor
+import com.nendo.argosy.ui.notification.NoticeBandShape
 import com.nendo.argosy.ui.notification.NoticeHoldFrame
 import com.nendo.argosy.ui.notification.bandEnter
 import com.nendo.argosy.ui.notification.bandExit
 import com.nendo.argosy.ui.notification.edgeSign
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -82,11 +80,7 @@ internal fun MilestoneBand(
     val isStill = reducedMotion()
     val edgeSign = corner.edgeSign(LocalLayoutDirection.current)
     val density = LocalDensity.current
-    val shape = if (corner.isStart) {
-        RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50)
-    } else {
-        RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50)
-    }
+    val shape = NoticeBandShape(corner)
 
     AnimatedVisibility(
         visibleState = visibleState,
@@ -102,7 +96,7 @@ internal fun MilestoneBand(
         Row(
             modifier = Modifier
                 .height(Band.imageSizeDp.dp + Band.pillPaddingDp.dp * 2)
-                .surfaceMaterial(SurfaceRole.PANEL, shape)
+                .noticeBandGround(shape)
                 .then(if (onClick != null) Modifier.clip(shape).clickableNoFocus(onClick = onClick) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -145,7 +139,7 @@ private fun MedalSlot(
     isQuiet: Boolean
 ) {
     val colors = rememberMilestoneColors()
-    val ground = noticeGround(LocalArgosyTheme.current)
+    val ground = overlayPanelColor()
     val width by remember(motion, clock) { derivedStateOf { motion.slotWidth(clock.value) } }
     val side = Tokens.noticeMedalDp.dp
     Layout(

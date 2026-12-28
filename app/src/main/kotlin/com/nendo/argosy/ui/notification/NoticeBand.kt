@@ -95,12 +95,11 @@ import com.nendo.argosy.ui.common.OverlayPlacement
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.SurfaceRole
-import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.components.noticeBandGround
+import com.nendo.argosy.ui.components.overlayPanelColor
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.loopingFloat
@@ -249,9 +248,8 @@ private data class BandPalette(val solid: Color, val text: Color, val supporting
 @Composable
 private fun bandPalette(): BandPalette {
     val theme = LocalArgosyTheme.current
-    val base = if (theme.isDark) ColorTokens.Domain.ArtScrim.dark else ColorTokens.Domain.ArtScrim.light
     return BandPalette(
-        solid = base.copy(alpha = 1f),
+        solid = overlayPanelColor(),
         text = theme.textPrimary,
         supporting = theme.textSecondary,
         elevated = theme.surfaceOverlay
@@ -286,18 +284,13 @@ private fun NoticeBandFrame(
     val maxWidth = LocalConfiguration.current.screenWidthDp.dp * Band.maxWidthRatio
     val headroom = Band.stackHeadroomDp.dp
     val padding = Band.pillPaddingDp.dp
-    val grounded = if (corner.isStart) {
-        RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50)
-    } else {
-        RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50)
-    }
     Box {
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .wrapContentHeight(Alignment.Bottom)
                 .height(Band.imageSizeDp.dp + padding * 2)
-                .surfaceMaterial(SurfaceRole.PANEL, grounded)
+                .noticeBandGround(NoticeBandShape(corner))
         )
         Row(
             modifier = Modifier

@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.ArgosSocialService.PlaySessionPayload.Companion.UTC_OFFSET
+import com.nendo.argosy.data.social.AndroidEntryFacts
 import com.nendo.argosy.data.social.GameIds
 import com.nendo.argosy.util.Logger
 import dagger.Lazy
@@ -197,7 +198,8 @@ class SocialSyncCoordinator @Inject constructor(
                     gameTitle = json.getString("game_title"),
                     data = parseJsonMap(json.getJSONObject("data")),
                     gameIds = GameIds.fromWire(json),
-                    occurredAt = item.occurredAt.toString()
+                    occurredAt = item.occurredAt.toString(),
+                    androidFacts = AndroidEntryFacts.fromWire(json)
                 )
                 if (sent) {
                     pendingSocialSyncDao.deleteById(item.id)
@@ -231,7 +233,9 @@ class SocialSyncCoordinator @Inject constructor(
             continued = json.optBoolean("continued", false),
             standbyMs = json.optLong("standby_ms", 0),
             activePlayMs = json.optLong("active_play_ms", 0),
+            playTimeMeasured = json.optBoolean("play_time_measured", false),
             gameIds = GameIds.fromWire(json),
+            androidFacts = AndroidEntryFacts.fromWire(json),
             utcOffsetMinutes = json.optInt(UTC_OFFSET, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
         )
     }

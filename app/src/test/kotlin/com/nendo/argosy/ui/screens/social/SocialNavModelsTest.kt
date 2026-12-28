@@ -193,6 +193,52 @@ class SocialNavModelsTest {
     }
 
     @Test
+    fun `the milestones are the first stop and one press each way`() {
+        val stops = profileStops(mostPlayedCount = 2, hasGraph = false, postCount = 0, hasMilestones = true)
+        assertEquals(listOf(ProfileStop.Milestones, ProfileStop.Shelf), stops)
+
+        assertTrue(profileNavigate(ProfileFocus(), NavDirection.LEFT, 2, stops, 2).focus.onActions)
+        assertEquals(ProfileFocus(), profileNavigate(ProfileFocus(), NavDirection.RIGHT, 2, stops, 2).focus)
+        assertEquals(1, profileNavigate(ProfileFocus(), NavDirection.DOWN, 2, stops, 2).focus.stopIndex)
+    }
+
+    @Test
+    fun `an author with a made-up name has no profile to open`() {
+        assertNull(SocialUser("anon-1f2e", "quiet-heron", "Quiet Heron", "#000000").profileId)
+        assertEquals("anonymous-fan", SocialUser("anonymous-fan", "a", "A", "#000000").profileId)
+    }
+
+    @Test
+    fun `with the actions on top the milestones row stands first under them`() {
+        val stops = profileStops(mostPlayedCount = 2, hasGraph = false, postCount = 0, hasMilestones = true)
+        fun move(focus: ProfileFocus, direction: NavDirection) = profileNavigate(focus, direction, 2, stops, 2, actionsOnTop = true)
+
+        val actions = move(ProfileFocus(), NavDirection.UP).focus
+        assertTrue(actions.onActions)
+        assertEquals(ProfileFocus(), move(actions, NavDirection.DOWN).focus)
+        assertEquals(1, move(ProfileFocus(), NavDirection.DOWN).focus.stopIndex)
+        assertEquals(0, move(ProfileFocus(), NavDirection.RIGHT).focus.stopIndex)
+    }
+
+    @Test
+    fun `with the actions above the history, up and down cross between them`() {
+        val stops = profileStops(mostPlayedCount = 3, hasGraph = true, postCount = 0)
+        fun move(focus: ProfileFocus, direction: NavDirection) = profileNavigate(focus, direction, 3, stops, 3, actionsOnTop = true)
+
+        val actions = move(ProfileFocus(), NavDirection.UP).focus
+        assertTrue(actions.onActions)
+        val second = move(actions, NavDirection.RIGHT).focus
+        assertEquals(1, second.actionIndex)
+        assertEquals(0, move(second, NavDirection.LEFT).focus.actionIndex)
+        assertEquals(NavDirection.UP, move(second, NavDirection.UP).exit)
+        assertFalse(move(second, NavDirection.DOWN).focus.onActions)
+
+        val alongShelf = move(ProfileFocus(), NavDirection.RIGHT).focus
+        assertEquals(0, move(alongShelf, NavDirection.LEFT).focus.shelfIndex)
+        assertEquals(NavDirection.LEFT, move(ProfileFocus(), NavDirection.LEFT).exit)
+    }
+
+    @Test
     fun `profile focus leaves upward from the first stop and stops at the last`() {
         val stops = profileStops(mostPlayedCount = 0, hasGraph = true, postCount = 1)
         assertEquals(NavDirection.UP, profileNavigate(ProfileFocus(), NavDirection.UP, 2, stops, 0).exit)

@@ -92,23 +92,26 @@
     <string name="social_feed_desc_started_playing">First Play</string>
     <!-- %1$d is the total hours played milestone reached. -->
     <plurals name="social_feed_desc_play_milestone">
-        <item quantity="one">reached %1$d hour in</item>
-        <item quantity="other">reached %1$d hours in</item>
+        <item quantity="one">Reached %1$d hour</item>
+        <item quantity="other">Reached %1$d hours</item>
     </plurals>
-    <!-- %1$d is the marathon session length in whole hours. -->
-    <string name="social_feed_desc_marathon_session">had a %1$dh marathon session in</string>
-    <string name="social_feed_desc_completed">completed</string>
+    <!-- %1$d is the length of one play session in whole hours. A line of its own under the game's title. -->
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="one">Played for %1$d hour straight</item>
+        <item quantity="other">Played for %1$d hours straight</item>
+    </plurals>
+    <string name="social_feed_desc_completed">Finished a game</string>
     <!-- %1$s is the unlocked achievement's name. -->
     <string name="social_feed_desc_achievement_unlocked">unlocked \"%1$s\" in</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">an achievement</string>
     <!-- %1$d is the total achievements-unlocked milestone reached. -->
     <plurals name="social_feed_desc_achievement_milestone">
-        <item quantity="one">earned %1$d achievement in</item>
-        <item quantity="other">earned %1$d achievements in</item>
+        <item quantity="one">Earned %1$d achievement</item>
+        <item quantity="other">Earned %1$d achievements</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">mastered</string>
-    <string name="social_feed_desc_game_added">added to their library</string>
-    <string name="social_feed_desc_game_favorited">favorited</string>
+    <string name="social_feed_desc_perfect_game">Unlocked every achievement</string>
+    <string name="social_feed_desc_game_added">Added a game to their library</string>
+    <string name="social_feed_desc_game_favorited">Favorited a game</string>
     <!-- %1$s is a run of literal star characters representing the rating; not translated. -->
     <string name="social_feed_desc_game_rated">rated %1$s</string>
     <!-- %1$s is the new friend's display name. -->
@@ -410,7 +413,7 @@
         <item quantity="one">earned %1$d achievement</item>
         <item quantity="other">earned %1$d achievements</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">mastered</string>
+    <string name="social_eventdetail_desc_perfect_game">unlocked every achievement in</string>
     <string name="social_eventdetail_desc_game_added">added to library</string>
     <string name="social_eventdetail_desc_game_favorited">favorited</string>
     <string name="social_eventdetail_desc_game_rated">rated %1$s</string>

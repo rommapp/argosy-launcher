@@ -50,20 +50,23 @@ internal object LockScreenFactPicker {
         earlier: List<PastPlay>,
         session: SessionSoFar,
         playedBeforeMs: Long,
-        zone: ZoneId
+        zone: ZoneId,
+        uncountedPlayEnd: Instant? = null
     ): LockScreenFact? {
         val counted = earlier.filter { it.activeMs >= MIN_DISPLAY_MS && it.start < session.start }
         return trophy?.let(LockScreenFact::Trophy)
             ?: place?.takeIf { it.isNotBlank() }?.let { LockScreenFact.Place(it.trim()) }
-            ?: LockScreenFact.FirstTime.takeIf { counted.isEmpty() && playedBeforeMs < MIN_DISPLAY_MS }
-            ?: backAfter(counted, session)
+            ?: LockScreenFact.FirstTime.takeIf {
+                counted.isEmpty() && uncountedPlayEnd == null && playedBeforeMs < MIN_DISPLAY_MS
+            }
+            ?: backAfter(uncountedPlayEnd ?: counted.maxOfOrNull { it.end }, session)
             ?: passedHours(playedBeforeMs, session)
             ?: longest(counted, session)
             ?: daysInARow(counted, session, zone)
     }
 
-    private fun backAfter(counted: List<PastPlay>, session: SessionSoFar): LockScreenFact? {
-        val lastEnd = counted.maxOfOrNull { it.end } ?: return null
+    private fun backAfter(lastEnd: Instant?, session: SessionSoFar): LockScreenFact? {
+        if (lastEnd == null) return null
         val days = Duration.between(lastEnd, session.start).toDays()
         return if (days >= AWAY_DAYS) LockScreenFact.BackAfter((days / DAYS_PER_WEEK).toInt()) else null
     }

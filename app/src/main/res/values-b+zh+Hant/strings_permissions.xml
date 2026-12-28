@@ -42,6 +42,10 @@
     <string name="permissions_sheet_sync_allow_usage">允許使用情況存取權</string>
     <string name="permissions_sheet_sync_allow_notifications">允許通知</string>
     <string name="permissions_sheet_sync_turn_on">開啟存檔同步</string>
+    <string name="permissions_sheet_playtime_title">未統計遊玩時間</string>
+    <string name="permissions_sheet_playtime_body">Argosy 需要使用情況存取權，才能統計其他模擬器和 Android 遊戲的遊玩時間。</string>
+    <string name="permissions_sheet_playtime_later">暫時不要</string>
+    <string name="permissions_sheet_playtime_done">完成</string>
     <string name="permissions_sheet_row_allow">允許</string>
 
     <string name="notif_permissions_sync_off_title">存檔同步已關閉</string>

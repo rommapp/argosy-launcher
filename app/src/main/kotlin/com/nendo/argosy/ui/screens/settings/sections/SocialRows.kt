@@ -4,7 +4,10 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.MilestoneNoticeMode
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.friends.SocialAvatar
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ArgosyRow
@@ -127,6 +130,16 @@ private fun notificationRows(): List<SettingsRow> = listOf(
         },
         subtitle = { stringResource(suppressSubtitleRes(it.social)) },
         visibleWhen = ::isSocialConnected
+    ),
+    SettingsRow.Choice(
+        key = "milestoneNotices",
+        labelRes = R.string.settings_social_milestones_title,
+        options = MilestoneNoticeMode.entries,
+        optionLabelRes = { it.labelRes },
+        current = { it.milestoneNotices ?: MilestoneNoticeMode.DEFAULT },
+        change = { vm, mode -> vm.milestoneDelegate.setNotices(vm.viewModelScope, mode) },
+        subtitle = { if (it.overlay.hasRoot) null else stringResource(R.string.settings_social_milestones_subtitle_built_in) },
+        visibleWhen = { isSocialConnected(it) && it.milestoneNotices != null }
     )
 )
 

@@ -95,19 +95,33 @@ class PlayStatsRepository @Inject constructor(
 
     /**
      * Active play time of each game's most recent session for the signed-in account, keyed by
-     * game id. Sessions under [MIN_DISPLAY_MS] and games with no session are left out.
+     * game id. Left out are sessions under [MIN_DISPLAY_MS], games with no session, and games
+     * played since their last session with no measured time.
      */
     suspend fun lastSessionActiveMs(gameIds: Collection<Long>): Map<Long, Long> = withContext(Dispatchers.IO) {
         val ownerUserId = syncPreferencesRepository.getRommUserId()
         gameIds.mapNotNull { gameId ->
-            val activeMs = playSessionDao.getLatestForGameAndOwner(gameId, ownerUserId)?.activePlayMs
-            activeMs?.takeIf { it >= MIN_DISPLAY_MS }?.let { gameId to it }
+            val latest = playSessionDao.getLatestForGameAndOwner(gameId, ownerUserId)
+                ?.takeIf { it.activePlayMs >= MIN_DISPLAY_MS }
+                ?.takeIf { playSessionDao.getLatestRunEndAfter(gameId, ownerUserId, it.endTime) == null }
+            latest?.let { gameId to it.activePlayMs }
         }.toMap()
     }
 
     /**
+     * When [gameId] was last closed in a play with no measured time, null when its latest play is a
+     * recorded session.
+     */
+    suspend fun uncountedPlayEnd(gameId: Long): Instant? = withContext(Dispatchers.IO) {
+        val ownerUserId = syncPreferencesRepository.getRommUserId()
+        val latest = playSessionDao.getLatestForGameAndOwner(gameId, ownerUserId)
+        playSessionDao.getLatestRunEndAfter(gameId, ownerUserId, latest?.endTime ?: Instant.EPOCH)
+    }
+
+    /**
      * The signed-in account's play of [gameId] over the [GamePlayActivityCalculator.WEEKS] weeks
-     * ending at [now], with the end and device of its latest session that counts toward those weeks.
+     * ending at [now], with the end and device of its latest session that counts toward those weeks,
+     * or the end of a later play with no measured time.
      */
     suspend fun gamePlayActivity(
         gameId: Long,
@@ -125,10 +139,12 @@ class PlayStatsRepository @Inject constructor(
             now = now,
             zone = zone
         )
+        val uncountedEnd = playSessionDao.getLatestRunEndAfter(gameId, ownerUserId, latest?.endTime ?: Instant.EPOCH)
         GamePlayActivity(
             weekActiveMs = weekMs,
-            lastPlayedAt = latest?.endTime,
-            lastPlayedDevice = latest?.let(GamePlayActivityCalculator::deviceName)
+            lastPlayedAt = uncountedEnd ?: latest?.endTime,
+            lastPlayedDevice = latest?.takeIf { uncountedEnd == null }?.let(GamePlayActivityCalculator::deviceName),
+            playedUncounted = uncountedEnd != null && !uncountedEnd.isBefore(start)
         )
     }
 

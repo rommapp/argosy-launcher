@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import com.nendo.argosy.data.preferences.MilestoneNoticeMode
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -74,6 +75,18 @@ class SocialSectionListTest {
         assertEquals(expected, socialSettings.visibleKeys(ui()))
         assertEquals(expected - "useDoodleAvatar", socialSettings.visibleKeys(ui(connected.copy(avatarDoodle = null))))
         assertEquals(rows, socialSettings.focusableKeys(ui()))
+    }
+
+    @Test
+    fun `the milestones row waits for a linked account and a server that has them`() {
+        val offered = ui().copy(milestoneNotices = MilestoneNoticeMode.COMPACT)
+
+        assertEquals(rows.takeWhile { it != "quayPassEnabled" } + "milestoneNotices" + listOf("quayPassEnabled", "unlink"),
+            socialSettings.focusableKeys(offered))
+        assertEquals(
+            emptyList<String>(),
+            socialSettings.visibleKeys(offered.copy(social = SocialState(authStatus = SocialAuthStatus.NOT_LINKED)))
+        )
     }
 
     @Test

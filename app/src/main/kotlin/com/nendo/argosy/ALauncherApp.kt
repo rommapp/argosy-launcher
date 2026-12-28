@@ -200,6 +200,12 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var controllerNoticePoster: dagger.Lazy<com.nendo.argosy.ui.notification.ControllerNoticePoster>
 
     @Inject
+    lateinit var milestoneRepository: dagger.Lazy<com.nendo.argosy.data.social.milestones.MilestoneRepository>
+
+    @Inject
+    lateinit var milestoneNoticePoster: dagger.Lazy<com.nendo.argosy.ui.notification.milestones.MilestoneNoticePoster>
+
+    @Inject
     lateinit var savedPadSeatsPublisher: dagger.Lazy<com.nendo.argosy.hardware.pad.SavedPadSeatsPublisher>
 
     @Inject
@@ -365,6 +371,8 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         gameOverlayWindow.get().start()
         batteryNoticePoster.get().start()
         controllerNoticePoster.get().start()
+        milestoneRepository.get().start()
+        milestoneNoticePoster.get().start()
         savedPadSeatsPublisher.get().start()
         vpadSessionPublisher.get().start()
         seatPromptRefresh.get().start()

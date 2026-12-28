@@ -23,6 +23,7 @@ internal object SlotProtocol {
     const val SOCIAL_SEND = 18
     const val SOCIAL_FRIENDS_WANTED = 19
     const val SPECTATING = 20
+    const val MILESTONE_NOTICE_ENDED = 21
 
     const val SESSION_STATE = 101
     const val SAVE_WRITTEN_PUSH = 102
@@ -84,6 +85,8 @@ internal object SlotProtocol {
     const val KEY_HOTKEY_COMBOS = "hotkeyCombos"
     const val KEY_CONNECTED = "connected"
     const val KEY_TEXT = "text"
+    const val KEY_NOTICE_ID = "noticeId"
+    const val KEY_NAMED = "named"
 
     const val NONE = -1L
     const val NO_FPS = -1

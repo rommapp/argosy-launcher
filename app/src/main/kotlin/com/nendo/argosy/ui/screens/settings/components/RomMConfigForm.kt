@@ -65,6 +65,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.isShortScreen
 
 /**
  * Focus index of every row the config form can show, derived once from [ServerState] so the
@@ -436,23 +437,27 @@ private fun DevicePairingScreen(uiState: SettingsUiState, viewModel: SettingsVie
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        server.rommDeviceVerificationUrl?.let { url ->
-            QrCodeWithOverlay(data = url)
-        }
+        if (isShortScreen()) {
+            ShortPairingCode(url = server.rommDeviceVerificationUrl, code = server.rommDeviceUserCode)
+        } else {
+            server.rommDeviceVerificationUrl?.let { url ->
+                QrCodeWithOverlay(data = url)
+            }
 
-        server.rommDeviceUserCode?.let { code ->
-            Text(
-                text = code,
-                style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace)
-            )
-        }
+            server.rommDeviceUserCode?.let { code ->
+                Text(
+                    text = code,
+                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Monospace)
+                )
+            }
 
-        server.rommDeviceVerificationUrl?.let { url ->
-            Text(
-                text = url,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            server.rommDeviceVerificationUrl?.let { url ->
+                Text(
+                    text = url,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         if (server.rommConfigError != null) {

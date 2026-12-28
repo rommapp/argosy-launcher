@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -28,7 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -485,38 +488,58 @@ internal fun QuickSegmentedRow(
         )
         return
     }
-    QuickRowFrame(isFocused = isFocused, onClick = onFocus, enabled = enabled, twoLine = !inline) {
-        QuickLabelLine(
-            label = label,
-            leading = { QuickRowIcon(icon, isFocused) }
-        ) {
-            if (!inline && valueText != null) QuickValueText(valueText, isFocused)
-            if (inline) {
-                SegmentedControl(
-                    options = options,
-                    selectedIndex = selectedIndex,
-                    onSelect = select,
-                    focused = isFocused,
-                    enabled = enabled,
-                    modifier = Modifier.width(segmentedInlineWidth(options))
-                )
+    val row: @Composable (Boolean) -> Unit = { oneLine ->
+        QuickRowFrame(isFocused = isFocused, onClick = onFocus, enabled = enabled, twoLine = !oneLine) {
+            QuickLabelLine(
+                label = label,
+                leading = { QuickRowIcon(icon, isFocused) }
+            ) {
+                if (!oneLine && valueText != null) QuickValueText(valueText, isFocused)
+                if (oneLine) {
+                    SegmentedControl(
+                        options = options,
+                        selectedIndex = selectedIndex,
+                        onSelect = select,
+                        focused = isFocused,
+                        enabled = enabled,
+                        modifier = Modifier.width(segmentedInlineWidth(options))
+                    )
+                }
             }
-        }
-        if (!inline) {
-            SecondLine {
-                SegmentedControl(
-                    options = options,
-                    selectedIndex = selectedIndex,
-                    onSelect = select,
-                    focused = isFocused,
-                    enabled = enabled,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = Dimens.spacingXs)
-                )
+            if (!oneLine) {
+                SecondLine {
+                    SegmentedControl(
+                        options = options,
+                        selectedIndex = selectedIndex,
+                        onSelect = select,
+                        focused = isFocused,
+                        enabled = enabled,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = Dimens.spacingXs)
+                    )
+                }
             }
         }
     }
+    if (inline) {
+        val needed = inlineRowWidth(label, options)
+        BoxWithConstraints { row(maxWidth >= needed) }
+    } else {
+        row(false)
+    }
+}
+
+@Composable
+private fun inlineRowWidth(label: String, options: List<String>): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = LocalArgosyType.current.row
+    val density = LocalDensity.current
+    val labelWidth = remember(label, style, density) {
+        with(density) { measurer.measure(label, style, maxLines = 1).size.width.toDp() }
+    }
+    val sides = (Dimens.spacingSm + rowPaddingHorizontal) * 2
+    return sides + leadingSlotWidth() + Dimens.spacingSm + labelWidth + segmentedInlineWidth(options)
 }
 
 @Composable

@@ -30,6 +30,11 @@ enum class NotificationCategory(val showsOverGames: Boolean, val bypassesGlobalO
     CONTROLLER(showsOverGames = true)
 }
 
+/**
+ * A picture a notice names in place of the one its [NotificationType] stands for.
+ */
+enum class NoticeGlyph { PIN }
+
 data class NotificationProgress(
     val current: Int,
     val total: Int
@@ -53,7 +58,9 @@ data class Notification(
     val immediate: Boolean = false,
     val progress: NotificationProgress? = null,
     val accentColor: Int? = null,
-    val category: NotificationCategory = NotificationCategory.GENERAL
+    val category: NotificationCategory = NotificationCategory.GENERAL,
+    val milestones: MilestoneNotice? = null,
+    val glyph: NoticeGlyph? = null
 ) {
     /**
      * An error or a battery notice: the notices that still show where a screen asks for only the

@@ -105,6 +105,15 @@
     <string name="permissions_sheet_sync_allow_notifications">Allow notifications</string>
     <!-- Main button once every permission save sync needs is granted. -->
     <string name="permissions_sheet_sync_turn_on">Turn on save sync</string>
+    <!-- Title of the sheet shown once, back in Argosy after a game in another emulator or an
+         Android game ran without usage access. -->
+    <string name="permissions_sheet_playtime_title">Play time wasn\'t counted</string>
+    <!-- Line under that title. "Usage access" is Android's own name for the permission. -->
+    <string name="permissions_sheet_playtime_body">Argosy needs usage access to count play time in other emulators and Android games.</string>
+    <!-- Button that closes that sheet without allowing it. -->
+    <string name="permissions_sheet_playtime_later">Not now</string>
+    <!-- The same button once usage access is on; closes the sheet. -->
+    <string name="permissions_sheet_playtime_done">Done</string>
     <!-- Button beside a missing permission in the sheet; grants that permission. Verb. -->
     <string name="permissions_sheet_row_allow">Allow</string>
 

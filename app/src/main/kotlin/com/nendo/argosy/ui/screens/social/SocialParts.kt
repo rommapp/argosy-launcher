@@ -323,6 +323,7 @@ internal fun postLines(event: FeedEventDto): PostLines {
         )
         FeedEventType.GAME_RATED -> PostLines(label, game, null, null, (payload?.get("rating") as? Number)?.toInt())
         FeedEventType.GAME_REVIEWED -> PostLines(label, game, feedEventDescription(event), event.reviewPreview, null)
+        FeedEventType.ACHIEVEMENTS_REACHED -> milestonePostLines(event, label, game, caption = text)
         null -> PostLines(label, game ?: feedEventDescription(event), null, text, null)
         else -> {
             val description = feedEventDescription(event)
@@ -376,7 +377,10 @@ private fun UnlockBadges(event: FeedEventDto, modifier: Modifier = Modifier) {
 internal fun PostCover(event: FeedEventDto, coverHeight: Dp, modifier: Modifier = Modifier) {
     Box(modifier = modifier) {
         GameCover(thumb = event.game?.coverThumb, modifier = Modifier.height(coverHeight), contentDescription = event.gameTitle)
-        if (event.isUnlock) {
+        val badge = event.coverBadge
+        if (badge != null) {
+            MilestoneCoverBadge(badge, coverHeight, Modifier.align(Alignment.BottomEnd))
+        } else if (event.isUnlock) {
             UnlockBadges(
                 event = event,
                 modifier = Modifier
@@ -435,7 +439,7 @@ internal fun PostText(lines: PostLines, modifier: Modifier = Modifier, bodyMaxLi
             Text(text = lines.body, style = type.body, color = theme.textSecondary, maxLines = bodyMaxLines, overflow = TextOverflow.Ellipsis)
         }
         if (lines.fact != null) {
-            Text(text = lines.fact, style = type.fact, color = theme.textFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = lines.fact, style = type.fact, color = theme.textFaint, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -453,7 +457,8 @@ internal fun PostCard(
     val type = LocalArgosyType.current
     val lines = postLines(event)
     val doodle = event.doodleData
-    val hasArt = doodle != null || event.game != null || event.gameTitle != null
+    val hasCover = event.game != null || event.gameTitle != null
+    val milestones = event.milestones
     val sizing = if (doodle != null) {
         Modifier.height(SocialTokens.feedDoodleCardHeightDp.dp)
     } else {
@@ -465,9 +470,9 @@ internal fun PostCard(
                 ArtSide(gradient = event.game?.gradientColors, modifier = Modifier.fillMaxHeight().aspectRatio(1f)) {
                     PostDoodle(data = doodle, modifier = Modifier.size(SocialTokens.feedDoodleDp.dp))
                 }
-            } else if (hasArt) {
+            } else if (hasCover || milestones.isNotEmpty()) {
                 ArtSide(gradient = event.game?.gradientColors, modifier = Modifier.fillMaxHeight().width(SocialTokens.feedArtWidthDp.dp)) {
-                    PostCover(event = event, coverHeight = SocialTokens.feedCoverHeightDp.dp)
+                    if (hasCover) PostCover(event = event, coverHeight = SocialTokens.feedCoverHeightDp.dp) else PostMedals(milestones)
                 }
             }
             Column(modifier = Modifier.weight(1f).fillMaxHeight().padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingMd)) {
@@ -515,8 +520,8 @@ internal fun feedEventDescription(event: FeedEventDto): String {
             pluralStringResource(R.plurals.social_feed_desc_play_milestone, hours, hours)
         }
         FeedEventType.MARATHON_SESSION -> {
-            val mins = (payload?.get("duration_mins") as? Number)?.toInt() ?: 0
-            stringResource(R.string.social_feed_desc_marathon_session, mins / 60)
+            val hours = ((payload?.get("duration_mins") as? Number)?.toInt() ?: 0) / 60
+            pluralStringResource(R.plurals.social_feed_desc_marathon_session, hours, hours)
         }
         FeedEventType.COMPLETED -> stringResource(R.string.social_feed_desc_completed)
         FeedEventType.ACHIEVEMENT_UNLOCKED -> stringResource(
@@ -529,6 +534,7 @@ internal fun feedEventDescription(event: FeedEventDto): String {
             pluralStringResource(R.plurals.social_feed_desc_achievement_milestone, count, count)
         }
         FeedEventType.PERFECT_GAME -> stringResource(R.string.social_feed_desc_perfect_game)
+        FeedEventType.ACHIEVEMENTS_REACHED -> payload?.get("caption") as? String ?: stringResource(R.string.social_post_other_desc)
         FeedEventType.GAME_ADDED -> stringResource(R.string.social_feed_desc_game_added)
         FeedEventType.GAME_FAVORITED -> stringResource(R.string.social_feed_desc_game_favorited)
         FeedEventType.GAME_RATED -> {

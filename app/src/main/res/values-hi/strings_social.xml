@@ -65,17 +65,20 @@
         <item quantity="one">%1$d घंटा पूरा किया</item>
         <item quantity="other">%1$d घंटे पूरे किए</item>
     </plurals>
-    <string name="social_feed_desc_marathon_session">%1$dh का मैराथन सेशन खेला</string>
-    <string name="social_feed_desc_completed">पूरा किया</string>
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="one">लगातार %1$d घंटा खेला</item>
+        <item quantity="other">लगातार %1$d घंटे खेला</item>
+    </plurals>
+    <string name="social_feed_desc_completed">एक गेम पूरा किया</string>
     <string name="social_feed_desc_achievement_unlocked">\"%1$s\" अनलॉक किया</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">एक अचीवमेंट</string>
     <plurals name="social_feed_desc_achievement_milestone">
         <item quantity="one">%1$d अचीवमेंट अर्जित किया</item>
         <item quantity="other">%1$d अचीवमेंट अर्जित किए</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">मास्टर किया</string>
-    <string name="social_feed_desc_game_added">अपनी लाइब्रेरी में जोड़ा</string>
-    <string name="social_feed_desc_game_favorited">पसंदीदा बनाया</string>
+    <string name="social_feed_desc_perfect_game">सभी उपलब्धियाँ अनलॉक कीं</string>
+    <string name="social_feed_desc_game_added">अपनी लाइब्रेरी में एक गेम जोड़ा</string>
+    <string name="social_feed_desc_game_favorited">एक गेम को पसंदीदा बनाया</string>
     <string name="social_feed_desc_game_rated">%1$s रेटिंग दी</string>
     <string name="social_feed_desc_friend_added">%1$s से दोस्ती की</string>
     <string name="social_feed_desc_friend_added_fallback_name">किसी से</string>
@@ -331,7 +334,7 @@
         <item quantity="one">%1$d अचीवमेंट अर्जित किया</item>
         <item quantity="other">%1$d अचीवमेंट अर्जित किए</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">मास्टर किया</string>
+    <string name="social_eventdetail_desc_perfect_game">सभी उपलब्धियाँ अनलॉक कीं</string>
     <string name="social_eventdetail_desc_game_added">लाइब्रेरी में जोड़ा</string>
     <string name="social_eventdetail_desc_game_favorited">पसंदीदा बनाया</string>
     <string name="social_eventdetail_desc_game_rated">%1$s रेटिंग दी</string>

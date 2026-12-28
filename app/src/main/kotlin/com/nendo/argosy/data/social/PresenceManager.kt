@@ -34,7 +34,8 @@ class PresenceManager @Inject constructor(
     private val jellyfinPreferencesRepository: JellyfinPreferencesRepository,
     private val gameDao: GameDao,
     private val mediaItemDao: MediaItemDao,
-    private val externalNetplayDetector: ExternalNetplayDetector
+    private val externalNetplayDetector: ExternalNetplayDetector,
+    private val androidEntryFacts: AndroidEntryFactsReader
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -150,7 +151,8 @@ class PresenceManager @Inject constructor(
                 presenceInfo.gameTitle,
                 presenceInfo.media,
                 presenceInfo.externalNetplay,
-                presenceInfo.gameIds
+                presenceInfo.gameIds,
+                presenceInfo.androidFacts
             )
             if (sent) {
                 lastSent = presenceInfo
@@ -171,7 +173,8 @@ class PresenceManager @Inject constructor(
         val gameTitle: String?,
         val media: MediaPresence? = null,
         val externalNetplay: ExternalNetplay? = null,
-        val gameIds: GameIds = GameIds.NONE
+        val gameIds: GameIds = GameIds.NONE,
+        val androidFacts: AndroidEntryFacts = AndroidEntryFacts.NONE
     )
 
     /**
@@ -199,7 +202,8 @@ class PresenceManager @Inject constructor(
                     game?.igdbId?.toInt(),
                     game?.title,
                     externalNetplay = context.externalNetplay,
-                    gameIds = game?.let(GameIds::of) ?: GameIds.NONE
+                    gameIds = game?.let(GameIds::of) ?: GameIds.NONE,
+                    androidFacts = game?.let { androidEntryFacts.of(it) } ?: AndroidEntryFacts.NONE
                 )
             } else {
                 PresenceInfo(PresenceStatus.ONLINE, null, null)

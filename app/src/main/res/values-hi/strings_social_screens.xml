@@ -2,11 +2,8 @@
 <resources>
     <string name="social_post_kind_first_play">पहली बार खेला</string>
     <string name="social_post_kind_play_milestone">माइलस्टोन</string>
-    <string name="social_post_kind_marathon">मैराथन</string>
-    <string name="social_post_kind_completed">पूरा किया</string>
     <string name="social_post_kind_unlock">अनलॉक किया</string>
     <string name="social_post_kind_unlock_batch">उपलब्धियाँ</string>
-    <string name="social_post_kind_perfect_game">मास्टर किया</string>
     <string name="social_post_kind_game_added">जोड़ा गया</string>
     <string name="social_post_kind_favorited">पसंदीदा</string>
     <string name="social_post_kind_rated">रेटिंग दी</string>

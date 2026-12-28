@@ -51,6 +51,13 @@ class NotificationManager @Inject constructor(
 
     private val startedSurfaces = MutableStateFlow(0)
 
+    /**
+     * Whether a launcher screen that draws notices is on.
+     */
+    val argosyVisible: StateFlow<Boolean> = startedSurfaces
+        .map { it > 0 }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
     private val _notifications = MutableStateFlow<List<Notification>>(emptyList())
     val notifications: StateFlow<List<Notification>> = _notifications.asStateFlow()
 
@@ -119,13 +126,20 @@ class NotificationManager @Inject constructor(
         return notification.id
     }
 
-    private fun post(notification: Notification) {
+    fun post(notification: Notification) {
         val stage = NoticeStage(
             argosyVisible = startedSurfaces.value > 0,
             builtInGameInFront = ResumedGameRouter.hasGameInFront
         )
         val route = routeNotice(notification.type, notification.category, preferences.value, stage)
         if (route != NoticeRoute.DROP) activityHistory.record(notification)
+        deliver(notification, route)
+    }
+
+    /**
+     * Shows [notification] where [route] says, for a caller that has chosen the place itself.
+     */
+    fun deliver(notification: Notification, route: NoticeRoute) {
         when (route) {
             NoticeRoute.DROP -> Unit
             NoticeRoute.IN_APP, NoticeRoute.HOLD -> _notifications.update { current -> current + notification }
@@ -244,5 +258,6 @@ internal fun Notification.toResolvedNotice(localized: Context): ResolvedNotice =
     duration = duration,
     key = key,
     images = images,
-    accentColor = accentColor
+    accentColor = accentColor,
+    milestones = milestones
 )

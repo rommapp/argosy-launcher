@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +62,7 @@ import com.nendo.argosy.ui.components.friends.shownExternalNetplay
 import com.nendo.argosy.ui.components.scrollToItemCentered
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -143,6 +145,7 @@ fun FriendsTabContent(
     val focusedRow = rows.getOrNull(focusedIndex)
     val focusedStop = if (peekFocused) peekStopAt(peekFocus, peekRows) else null
     val peekOnly = !hasPane && peekFocused && focusedRow?.kind == FriendRowKind.FRIEND
+    val rowWidth = if (hasPane) listWidth else LocalConfiguration.current.screenWidthDp.dp - SocialTokens.edgeInsetDp.dp * 2
 
     LaunchedEffect(focusedIndex) {
         if (focusedIndex in rows.indices) listState.scrollToItemCentered(focusedIndex, animate = !reduced)
@@ -178,6 +181,7 @@ fun FriendsTabContent(
                                 row = row,
                                 focused = isFocused && listFocused,
                                 focusedStop = focusedStop.takeIf { isFocused },
+                                narrow = rowWidth < SocialTokens.requestLabelsMinWidthDp.dp,
                                 onClick = { onFocusRow(index) },
                                 onStop = { stop -> onPeekStop(index, stop) }
                             )
@@ -263,6 +267,7 @@ private fun RequestRow(
     row: FriendRow,
     focused: Boolean,
     focusedStop: FriendPeekStop?,
+    narrow: Boolean,
     onClick: () -> Unit,
     onStop: (FriendPeekStop) -> Unit
 ) {
@@ -312,12 +317,21 @@ private fun RequestRow(
                     primary = true,
                     onClick = { onStop(FriendPeekStop.ACCEPT) }
                 )
-                ActionButton(
-                    label = stringResource(R.string.social_friends_request_decline),
-                    icon = Icons.Default.Close,
-                    focused = focusedStop == FriendPeekStop.DECLINE,
-                    onClick = { onStop(FriendPeekStop.DECLINE) }
-                )
+                if (narrow) {
+                    IconActionButton(
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.social_friends_request_decline),
+                        focused = focusedStop == FriendPeekStop.DECLINE,
+                        onClick = { onStop(FriendPeekStop.DECLINE) }
+                    )
+                } else {
+                    ActionButton(
+                        label = stringResource(R.string.social_friends_request_decline),
+                        icon = Icons.Default.Close,
+                        focused = focusedStop == FriendPeekStop.DECLINE,
+                        onClick = { onStop(FriendPeekStop.DECLINE) }
+                    )
+                }
             } else {
                 ActionButton(
                     label = stringResource(R.string.social_friends_request_cancel),

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="milestone_name_game_hours">Misión principal</string>
+    <string name="milestone_name_deep_dive">Inmersión total</string>
+    <string name="milestone_name_day_streak">En racha</string>
+    <string name="milestone_name_after_dark">Ave nocturna</string>
+    <string name="milestone_name_weeks">Largo recorrido</string>
+    <string name="milestone_name_comebacks">Segundo aire</string>
+    <string name="milestone_name_finished">Créditos finales</string>
+    <string name="milestone_name_completionist">Completista</string>
+    <string name="milestone_name_collector">Coleccionista</string>
+    <string name="milestone_name_decades">Viaje en el tiempo</string>
+    <string name="milestone_name_genres">Surtido variado</string>
+    <string name="milestone_name_studio">Superfán</string>
+    <string name="milestone_name_month_platforms">Malabarista</string>
+    <string name="milestone_name_platforms">Loco por las consolas</string>
+    <string name="milestone_name_trendsetter">Marcando tendencia</string>
+    <string name="milestone_name_reviews">Mi granito de arena</string>
+    <string name="milestone_name_track_lists">Prueba de sonido</string>
+    <string name="milestone_name_quaypass">Caminos cruzados</string>
+    <string name="milestone_name_netplay_hosted">Noche de juegos</string>
+    <string name="milestone_name_netplay_played">Uno más</string>
+    <string name="milestone_name_netplay_watched">Copiloto de sofá</string>
+    <string name="milestone_name_netplay_passed">Patata caliente</string>
+    <string name="milestone_name_years">Lobo de mar</string>
+
+    <string name="milestone_purpose_game_hours">Dedica horas a un solo juego</string>
+    <string name="milestone_purpose_deep_dive">Juega 4 horas seguidas a un juego</string>
+    <string name="milestone_purpose_day_streak">Juega todos los días</string>
+    <string name="milestone_purpose_after_dark">Juega entre medianoche y las 4:00</string>
+    <string name="milestone_purpose_weeks">Juega a algo esta semana</string>
+    <string name="milestone_purpose_comebacks">Vuelve a un juego después de 30 días</string>
+    <string name="milestone_purpose_finished">Termina un juego</string>
+    <string name="milestone_purpose_completionist">Desbloquea todos los logros de un juego</string>
+    <string name="milestone_purpose_collector">Juega a un juego nuevo</string>
+    <string name="milestone_purpose_decades">Juega a un juego de otra década</string>
+    <string name="milestone_purpose_genres">Prueba un género nuevo</string>
+    <string name="milestone_purpose_studio">Juega a 5 juegos de un mismo estudio</string>
+    <string name="milestone_purpose_month_platforms">Juega en varias plataformas en un mes</string>
+    <string name="milestone_purpose_platforms">Juega en una plataforma nueva</string>
+    <string name="milestone_purpose_trendsetter">Empieza un juego antes que un amigo</string>
+    <string name="milestone_purpose_reviews">Escribe una reseña</string>
+    <string name="milestone_purpose_track_lists">Consigue que acepten una lista de pistas</string>
+    <string name="milestone_purpose_quaypass">Conoce a alguien con QuayPass</string>
+    <string name="milestone_purpose_netplay_hosted">Crea una sala de netplay</string>
+    <string name="milestone_purpose_netplay_played">Únete a una sala de netplay</string>
+    <string name="milestone_purpose_netplay_watched">Mira una sala de netplay</string>
+    <string name="milestone_purpose_netplay_passed">Pasa el mando en netplay</string>
+    <string name="milestone_purpose_years">Pasa un año en Argosy</string>
+
+    <plurals name="milestone_unit_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="milestone_unit_dives">
+        <item quantity="one">%1$d inmersión</item>
+        <item quantity="many">%1$d inmersiones</item>
+        <item quantity="other">%1$d inmersiones</item>
+    </plurals>
+    <plurals name="milestone_unit_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="milestone_unit_nights">
+        <item quantity="one">%1$d noche</item>
+        <item quantity="many">%1$d noches</item>
+        <item quantity="other">%1$d noches</item>
+    </plurals>
+    <plurals name="milestone_unit_weeks">
+        <item quantity="one">%1$d semana</item>
+        <item quantity="many">%1$d semanas</item>
+        <item quantity="other">%1$d semanas</item>
+    </plurals>
+    <plurals name="milestone_unit_games">
+        <item quantity="one">%1$d juego</item>
+        <item quantity="many">%1$d juegos</item>
+        <item quantity="other">%1$d juegos</item>
+    </plurals>
+    <plurals name="milestone_unit_decades">
+        <item quantity="one">%1$d década</item>
+        <item quantity="many">%1$d décadas</item>
+        <item quantity="other">%1$d décadas</item>
+    </plurals>
+    <plurals name="milestone_unit_genres">
+        <item quantity="one">%1$d género</item>
+        <item quantity="many">%1$d géneros</item>
+        <item quantity="other">%1$d géneros</item>
+    </plurals>
+    <plurals name="milestone_unit_platforms">
+        <item quantity="one">%1$d plataforma</item>
+        <item quantity="many">%1$d plataformas</item>
+        <item quantity="other">%1$d plataformas</item>
+    </plurals>
+    <plurals name="milestone_unit_reviews">
+        <item quantity="one">%1$d reseña</item>
+        <item quantity="many">%1$d reseñas</item>
+        <item quantity="other">%1$d reseñas</item>
+    </plurals>
+    <plurals name="milestone_unit_lists">
+        <item quantity="one">%1$d lista</item>
+        <item quantity="many">%1$d listas</item>
+        <item quantity="other">%1$d listas</item>
+    </plurals>
+    <plurals name="milestone_unit_people">
+        <item quantity="one">%1$d persona</item>
+        <item quantity="many">%1$d personas</item>
+        <item quantity="other">%1$d personas</item>
+    </plurals>
+    <plurals name="milestone_unit_rooms">
+        <item quantity="one">%1$d sala</item>
+        <item quantity="many">%1$d salas</item>
+        <item quantity="other">%1$d salas</item>
+    </plurals>
+    <plurals name="milestone_unit_years">
+        <item quantity="one">%1$d año</item>
+        <item quantity="many">%1$d años</item>
+        <item quantity="other">%1$d años</item>
+    </plurals>
+    <string name="milestone_unit_other">%1$d %2$s</string>
+
+    <string name="milestone_step_of">Nivel %1$d de %2$d</string>
+    <string name="milestone_step_final">Último nivel</string>
+    <string name="milestone_fact">%1$s · %2$s</string>
+
+    <plurals name="milestone_notice_count">
+        <item quantity="one">%1$d hito</item>
+        <item quantity="many">%1$d hitos</item>
+        <item quantity="other">%1$d hitos</item>
+    </plurals>
+    <string name="milestone_notice_tally">%1$d de %2$d</string>
+    <string name="milestone_notice_two">%1$s y %2$s</string>
+    <plurals name="milestone_notice_more">
+        <item quantity="one">%1$s y %2$d más</item>
+        <item quantity="many">%1$s y %2$d más</item>
+        <item quantity="other">%1$s y %2$d más</item>
+    </plurals>
+    <string name="milestone_notice_introduction">Ya conseguidos</string>
+    <string name="milestone_notice_hint">Mantener para ver hitos</string>
+
+    <string name="milestone_list_title">Hitos</string>
+    <string name="milestone_list_title_friend">Hitos de %1$s</string>
+    <string name="milestone_list_total">%1$d de %2$d</string>
+    <string name="milestone_list_header_pinned">Fijados</string>
+    <string name="milestone_list_header_earned">Conseguidos</string>
+    <string name="milestone_list_header_not_earned">Sin conseguir</string>
+    <string name="milestone_list_empty">Todavía no hay hitos</string>
+    <string name="milestone_list_loading">Cargando hitos</string>
+    <string name="milestone_list_offline">Sin conexión</string>
+    <string name="milestone_list_offline_since">Sin conexión · Actualizado: %1$s</string>
+    <string name="milestone_list_unreachable">No se puede conectar con Argosy. Comprueba la conexión.</string>
+    <string name="milestone_list_signed_out_title">Sin conexión</string>
+    <string name="milestone_list_signed_out_body">Vincula tu cuenta en Ajustes para ver los hitos</string>
+    <string name="milestone_list_back">Atrás</string>
+    <string name="milestone_list_pinned_desc">Fijado</string>
+    <string name="milestone_list_new_desc">Nuevo</string>
+
+    <string name="milestone_detail_not_earned">Sin conseguir</string>
+    <string name="milestone_detail_earned">Conseguido</string>
+    <string name="milestone_detail_new">%1$s · Nuevo</string>
+    <string name="milestone_detail_count">Total</string>
+    <string name="milestone_detail_next">Siguiente nivel</string>
+    <string name="milestone_detail_header_reached">Alcanzados</string>
+
+    <string name="milestone_hint_pin">Fijar</string>
+    <string name="milestone_hint_unpin">Quitar</string>
+    <string name="milestone_hint_reorder">Reordenar</string>
+    <string name="milestone_hint_move">Mover</string>
+    <string name="milestone_hint_done">Listo</string>
+    <string name="milestone_hint_cancel">Cancelar</string>
+    <string name="milestone_pins_full_title">%1$d de %2$d fijados</string>
+    <string name="milestone_pins_full_body">Quita uno primero</string>
+    <string name="milestone_pins_failed">No se pudieron guardar los hitos fijados</string>
+
+    <string name="milestone_post_label">Hito</string>
+
+    <string name="settings_social_milestones_title">Hitos</string>
+    <string name="settings_social_milestones_off">No</string>
+    <string name="settings_social_milestones_full">Completo</string>
+    <string name="settings_social_milestones_compact">Compacto</string>
+    <string name="settings_social_milestones_subtitle_built_in">Solo para juegos integrados</string>
+
+    <string name="social_profile_missing">No se encuentra este perfil</string>
+</resources>

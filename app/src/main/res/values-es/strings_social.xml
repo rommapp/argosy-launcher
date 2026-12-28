@@ -61,22 +61,26 @@
 
     <string name="social_feed_desc_started_playing">Primera partida</string>
     <plurals name="social_feed_desc_play_milestone">
-        <item quantity="one">alcanzó %1$d hora en</item>
-        <item quantity="many">alcanzó %1$d horas en</item>
-        <item quantity="other">alcanzó %1$d horas en</item>
+        <item quantity="one">Alcanzó %1$d hora</item>
+        <item quantity="many">Alcanzó %1$d horas</item>
+        <item quantity="other">Alcanzó %1$d horas</item>
     </plurals>
-    <string name="social_feed_desc_marathon_session">tuvo una sesión maratónica de %1$dh en</string>
-    <string name="social_feed_desc_completed">completó</string>
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="one">Jugó %1$d hora seguida</item>
+        <item quantity="many">Jugó %1$d horas seguidas</item>
+        <item quantity="other">Jugó %1$d horas seguidas</item>
+    </plurals>
+    <string name="social_feed_desc_completed">Completó un juego</string>
     <string name="social_feed_desc_achievement_unlocked">desbloqueó \"%1$s\" en</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">un logro</string>
     <plurals name="social_feed_desc_achievement_milestone">
-        <item quantity="one">obtuvo %1$d logro en</item>
-        <item quantity="many">obtuvo %1$d logros en</item>
-        <item quantity="other">obtuvo %1$d logros en</item>
+        <item quantity="one">Obtuvo %1$d logro</item>
+        <item quantity="many">Obtuvo %1$d logros</item>
+        <item quantity="other">Obtuvo %1$d logros</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">dominó</string>
-    <string name="social_feed_desc_game_added">agregó a su biblioteca</string>
-    <string name="social_feed_desc_game_favorited">marcó como favorito</string>
+    <string name="social_feed_desc_perfect_game">Desbloqueó todos los logros</string>
+    <string name="social_feed_desc_game_added">Agregó un juego a su biblioteca</string>
+    <string name="social_feed_desc_game_favorited">Marcó un juego como favorito</string>
     <string name="social_feed_desc_game_rated">calificó %1$s</string>
     <string name="social_feed_desc_friend_added">se hizo amigo de %1$s</string>
     <string name="social_feed_desc_friend_added_fallback_name">alguien</string>
@@ -319,7 +323,7 @@
         <item quantity="many">obtuvo %1$d logros</item>
         <item quantity="other">obtuvo %1$d logros</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">dominó</string>
+    <string name="social_eventdetail_desc_perfect_game">desbloqueó todos los logros de</string>
     <string name="social_eventdetail_desc_game_added">agregó a la biblioteca</string>
     <string name="social_eventdetail_desc_game_favorited">marcó como favorito</string>
     <string name="social_eventdetail_desc_game_rated">calificó %1$s</string>

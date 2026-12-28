@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.nendo.argosy.data.local.dao.AchievementDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.remote.ra.RAAchievementPatch
+import com.nendo.argosy.data.remote.ra.RAGameVersion
 import com.nendo.argosy.data.remote.ra.RAHardcorePolicy
 import com.nendo.argosy.data.remote.ra.RAPatchData
 import com.nendo.argosy.data.repository.RA_BADGE_BASE_URL
@@ -123,7 +124,7 @@ class RetroAchievementsSessionManager(
 
             val verification = verifyRAGameIdUseCase.verifyHash(gameId, romPath)
             gameRaId = verification.raId ?: game.effectiveRaId ?: game.raId
-            gameIds = GameIds.of(game).copy(raGameId = gameRaId)
+            gameIds = GameIds.of(game).copy(raGameId = gameRaId?.let(RAGameVersion::gameIdOf))
             Log.d(TAG, "Game loaded: title=${game.title}, resolvedRaId=$gameRaId, raId=${game.raId}, verifiedRaId=${game.verifiedRaId}")
 
             if (gameRaId == null) {
@@ -148,8 +149,12 @@ class RetroAchievementsSessionManager(
 
             val livePatch = (raRepository.fetchPatchData(raId) as? RAPatchFetchResult.Fetched)?.patchData
             val patchData = livePatch ?: raRepository.getCachedPatchData(raId)
+            if (RAGameVersion.isUnsupported(raId) && patchData?.achievements.orEmpty().none { it.isArmable() }) {
+                endForUnsupportedVersion()
+                return@launch
+            }
             val armedFromCache = livePatch == null && patchData != null
-            val claimsHardcore = requestedHardcore && verifiedHash != null && sessionResult.success &&
+            val claimsHardcore =requestedHardcore && verifiedHash != null && sessionResult.success &&
                 !armedFromCache && !hardcoreAbandoned
             val fellBackFromHardcore = requestedHardcore && !claimsHardcore
             if (claimsHardcore) {
@@ -281,6 +286,21 @@ class RetroAchievementsSessionManager(
         if (_sessionMode.value == RASessionMode.CASUAL) return
         Log.w(TAG, "Hardcore abandoned: $reason")
         _sessionMode.value = RASessionMode.CASUAL
+    }
+
+    private suspend fun endForUnsupportedVersion() {
+        Log.i(TAG, "RetroAchievements does not support this ROM version (raId=$gameRaId)")
+        raSessionActive = false
+        _sessionMode.value = RASessionMode.CASUAL
+        raConnectionInfo = RAConnectionInfo(
+            isHardcore = false,
+            earnedCount = 0,
+            totalCount = 0,
+            connected = false,
+            isVersionSupported = false
+        )
+        overlayWriter.updateAchievementCount(gameId, 0, 0)
+        achievementUpdateBus.emit(AchievementUpdateBus.AchievementUpdate(gameId, totalCount = 0, earnedCount = 0))
     }
 
     private fun resolveWithoutHardcore() {

@@ -12,6 +12,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
 import androidx.core.os.bundleOf
+import com.nendo.argosy.core.notification.MilestoneNoticeReports
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.SocialRepository
@@ -83,6 +84,12 @@ class RemoteGameSessionLink(
         if (bound) return
         bound = context.bindService(Intent(context, SlotHostService::class.java), connection, Context.BIND_AUTO_CREATE)
         if (!bound) Logger.error(TAG, "slot $slotIndex could not bind Argosy's session host")
+        MilestoneNoticeReports.listen { noticeId, named ->
+            send(
+                SlotProtocol.MILESTONE_NOTICE_ENDED,
+                bundleOf(SlotProtocol.KEY_NOTICE_ID to noticeId, SlotProtocol.KEY_NAMED to named)
+            )
+        }
     }
 
     /**

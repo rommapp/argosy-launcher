@@ -52,9 +52,11 @@ import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowTapArea
 import com.nendo.argosy.ui.screens.settings.components.SettingsRowsSkeleton
+import com.nendo.argosy.ui.screens.settings.components.ShortPairingCode
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.isShortScreen
 
 internal sealed class AccountsItem(val key: String) {
     class Header(key: String, val titleRes: Int) : AccountsItem(key)
@@ -375,10 +377,11 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
     val pairing = uiState.accounts.pairing
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
+    val short = isShortScreen()
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(Dimens.spacingMd),
+            .padding(if (short) Dimens.spacingSm else Dimens.spacingMd),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
@@ -405,24 +408,28 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
             }
         }
 
-        pairing.verificationUrl?.let { url ->
-            QrCodeWithOverlay(data = url)
-        }
+        if (short) {
+            ShortPairingCode(url = pairing.verificationUrl, code = pairing.userCode)
+        } else {
+            pairing.verificationUrl?.let { url ->
+                QrCodeWithOverlay(data = url)
+            }
 
-        pairing.userCode?.let { code ->
-            Text(
-                text = code,
-                style = type.sectionTitle.copy(fontFamily = FontFamily.Monospace),
-                color = theme.textPrimary
-            )
-        }
+            pairing.userCode?.let { code ->
+                Text(
+                    text = code,
+                    style = type.sectionTitle.copy(fontFamily = FontFamily.Monospace),
+                    color = theme.textPrimary
+                )
+            }
 
-        pairing.verificationUrl?.let { url ->
-            Text(
-                text = url,
-                style = type.caption,
-                color = theme.textSecondary
-            )
+            pairing.verificationUrl?.let { url ->
+                Text(
+                    text = url,
+                    style = type.caption,
+                    color = theme.textSecondary
+                )
+            }
         }
 
         pairing.error?.let { message ->
@@ -434,7 +441,7 @@ private fun AccountPairingPane(uiState: SettingsUiState, viewModel: SettingsView
             )
         }
 
-        Spacer(modifier = Modifier.height(Dimens.spacingSm))
+        if (!short) Spacer(modifier = Modifier.height(Dimens.spacingSm))
 
         ActionButton(
             label = if (pairing.error != null) {

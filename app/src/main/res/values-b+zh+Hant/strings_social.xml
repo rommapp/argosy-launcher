@@ -59,16 +59,18 @@
 
     <string name="social_feed_desc_started_playing">初次遊玩</string>
     <plurals name="social_feed_desc_play_milestone">
-        <item quantity="other">遊玩時數達%1$d小時，於</item>
+        <item quantity="other">遊玩時數達%1$d小時</item>
     </plurals>
-    <string name="social_feed_desc_marathon_session">進行了%1$d小時的馬拉松遊戲，於</string>
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="other">連續遊玩了%1$d小時</item>
+    </plurals>
     <string name="social_feed_desc_completed">已破關</string>
     <string name="social_feed_desc_achievement_unlocked">解鎖了「%1$s」，於</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">一項成就</string>
     <plurals name="social_feed_desc_achievement_milestone">
-        <item quantity="other">已解鎖%1$d項成就，於</item>
+        <item quantity="other">已解鎖%1$d項成就</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">已全破</string>
+    <string name="social_feed_desc_perfect_game">解鎖了所有成就</string>
     <string name="social_feed_desc_game_added">已加入遊戲庫</string>
     <string name="social_feed_desc_game_favorited">已加入最愛</string>
     <string name="social_feed_desc_game_rated">評分%1$s</string>
@@ -299,7 +301,7 @@
     <plurals name="social_eventdetail_desc_achievement_milestone">
         <item quantity="other">已解鎖%1$d項成就</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">已全破</string>
+    <string name="social_eventdetail_desc_perfect_game">解鎖了所有成就</string>
     <string name="social_eventdetail_desc_game_added">已加入遊戲庫</string>
     <string name="social_eventdetail_desc_game_favorited">已加入最愛</string>
     <string name="social_eventdetail_desc_game_rated">評分%1$s</string>

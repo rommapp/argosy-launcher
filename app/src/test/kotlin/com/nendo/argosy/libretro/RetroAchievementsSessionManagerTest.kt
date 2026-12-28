@@ -46,6 +46,8 @@ import org.junit.Test
 
 private val VERIFIED = GameIds(raGameId = 4242L)
 
+private const val UNSUPPORTED_RA_ID = 1_000_004_242L
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class RetroAchievementsSessionManagerTest {
 
@@ -303,6 +305,50 @@ class RetroAchievementsSessionManagerTest {
 
         assertEquals(RASessionMode.CASUAL, harness.manager.sessionMode.value)
         assertNull(harness.manager.raConnectionInfo)
+        scope.cancel()
+    }
+
+    @Test
+    fun anUnsupportedRomVersionSaysSoAndEndsTheSession() = runTest {
+        for (requestedHardcore in listOf(false, true)) {
+            val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+            val harness = build(
+                scope,
+                requestedHardcore = requestedHardcore,
+                raId = UNSUPPORTED_RA_ID,
+                liveFetch = RAPatchFetchResult.Fetched(
+                    patch(achievement(101000001L, title = "Unsupported Game Version", memAddr = "1=1.300."))
+                )
+            )
+
+            harness.manager.initialize(mockk<GLRetroView>(relaxed = true))
+            runCurrent()
+
+            val info = harness.manager.raConnectionInfo!!
+            assertFalse(info.isVersionSupported)
+            assertFalse(info.connected)
+            assertEquals(RASessionMode.CASUAL, harness.manager.sessionMode.value)
+            assertFalse(harness.manager.raSessionActive)
+            assertNull(harness.armedIds)
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun aTesterOfAnUnsupportedRomVersionStillGetsItsAchievements() = runTest {
+        val scope = CoroutineScope(StandardTestDispatcher(testScheduler) + Job())
+        val harness = build(
+            scope,
+            requestedHardcore = false,
+            raId = UNSUPPORTED_RA_ID,
+            liveFetch = RAPatchFetchResult.Fetched(patch(achievement(1L), achievement(2L)))
+        )
+
+        harness.manager.initialize(mockk<GLRetroView>(relaxed = true))
+        runCurrent()
+
+        assertEquals(setOf(1L, 2L), harness.armedIds)
+        assertTrue(harness.manager.raConnectionInfo!!.isVersionSupported)
         scope.cancel()
     }
 

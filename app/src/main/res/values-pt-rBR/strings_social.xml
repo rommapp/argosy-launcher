@@ -43,13 +43,12 @@
     <string name="social_feedeventcardfooter_likes_desc">Curtidas</string>
     <string name="social_feedeventcardfooter_comments_desc">Comentários</string>
     <string name="social_feed_desc_started_playing">Primeira partida</string>
-    <string name="social_feed_desc_marathon_session">fez uma sessão maratona de %1$dh em</string>
-    <string name="social_feed_desc_completed">concluído</string>
+    <string name="social_feed_desc_completed">Concluiu um jogo</string>
     <string name="social_feed_desc_achievement_unlocked">desbloqueou \"%1$s\" em</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">uma conquista</string>
-    <string name="social_feed_desc_perfect_game">dominou</string>
-    <string name="social_feed_desc_game_added">adicionado à biblioteca</string>
-    <string name="social_feed_desc_game_favorited">marcou como favorito</string>
+    <string name="social_feed_desc_perfect_game">Desbloqueou todas as conquistas</string>
+    <string name="social_feed_desc_game_added">Adicionou um jogo à biblioteca</string>
+    <string name="social_feed_desc_game_favorited">Marcou um jogo como favorito</string>
     <string name="social_feed_desc_game_rated">classificou %1$s</string>
     <string name="social_feed_desc_friend_added">agora é amigo de %1$s</string>
     <string name="social_feed_desc_friend_added_fallback_name">alguém</string>
@@ -224,7 +223,7 @@
     <string name="social_eventdetail_desc_completed">concluiu</string>
     <string name="social_eventdetail_desc_achievement_unlocked">desbloqueou \"%1$s\"</string>
     <string name="social_eventdetail_desc_achievement_unlocked_fallback_name">uma conquista</string>
-    <string name="social_eventdetail_desc_perfect_game">dominou</string>
+    <string name="social_eventdetail_desc_perfect_game">desbloqueou todas as conquistas de</string>
     <string name="social_eventdetail_desc_game_added">adicionado à biblioteca</string>
     <string name="social_eventdetail_desc_game_favorited">marcou como favorito</string>
     <string name="social_eventdetail_desc_game_rated">avaliou %1$s</string>
@@ -247,14 +246,19 @@
         <item quantity="other">%1$d eventos</item>
     </plurals>
     <plurals name="social_feed_desc_play_milestone">
-        <item quantity="one">alcançou %1$d hora em</item>
-        <item quantity="many">alcançou %1$d horas em</item>
-        <item quantity="other">alcançou %1$d horas em</item>
+        <item quantity="one">Alcançou %1$d hora</item>
+        <item quantity="many">Alcançou %1$d horas</item>
+        <item quantity="other">Alcançou %1$d horas</item>
+    </plurals>
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="one">Jogou %1$d hora seguida</item>
+        <item quantity="many">Jogou %1$d horas seguidas</item>
+        <item quantity="other">Jogou %1$d horas seguidas</item>
     </plurals>
     <plurals name="social_feed_desc_achievement_milestone">
-        <item quantity="one">conquistou %1$d conquista em</item>
-        <item quantity="many">conquistou %1$d conquistas em</item>
-        <item quantity="other">conquistou %1$d conquistas em</item>
+        <item quantity="one">Ganhou %1$d conquista</item>
+        <item quantity="many">Ganhou %1$d conquistas</item>
+        <item quantity="other">Ganhou %1$d conquistas</item>
     </plurals>
     <plurals name="social_feed_desc_collection_updated">
         <item quantity="one">adicionou %1$d jogo a \"%2$s\"</item>

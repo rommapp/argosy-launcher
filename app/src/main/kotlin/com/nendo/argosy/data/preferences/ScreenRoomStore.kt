@@ -17,14 +17,25 @@ data class ScreenRoom(val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE)
 }
 
 /**
- * The room on the screen that draws Home and its settings, as that screen last reported it.
+ * The room on the screen that draws Home and its settings. Two screens report for a moment while
+ * Home moves between them, and the room is the newest report from a screen still drawing it.
  */
 @Singleton
 class ScreenRoomStore @Inject constructor() {
+    private val reports = LinkedHashMap<Any, ScreenRoom>()
     private val _room = MutableStateFlow(ScreenRoom())
     val room: StateFlow<ScreenRoom> = _room.asStateFlow()
 
-    fun report(room: ScreenRoom) {
+    @Synchronized
+    fun report(reporter: Any, room: ScreenRoom) {
+        reports.remove(reporter)
+        reports[reporter] = room
         _room.value = room
+    }
+
+    @Synchronized
+    fun withdraw(reporter: Any) {
+        reports.remove(reporter)
+        reports.values.lastOrNull()?.let { _room.value = it }
     }
 }

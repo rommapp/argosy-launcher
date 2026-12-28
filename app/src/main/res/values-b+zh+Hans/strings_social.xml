@@ -61,16 +61,18 @@
     <plurals name="social_feed_desc_play_milestone">
         <item quantity="other">游玩时长达到%1$d小时</item>
     </plurals>
-    <string name="social_feed_desc_marathon_session">进行了%1$d小时的马拉松式游玩</string>
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="other">连续游玩了%1$d小时</item>
+    </plurals>
     <string name="social_feed_desc_completed">已通关</string>
     <string name="social_feed_desc_achievement_unlocked">解锁了成就“%1$s”</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">一项成就</string>
     <plurals name="social_feed_desc_achievement_milestone">
         <item quantity="other">获得了%1$d个成就</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">完美通关</string>
-    <string name="social_feed_desc_game_added">添加到了游戏库</string>
-    <string name="social_feed_desc_game_favorited">收藏了</string>
+    <string name="social_feed_desc_perfect_game">解锁了全部成就</string>
+    <string name="social_feed_desc_game_added">将一款游戏添加到了游戏库</string>
+    <string name="social_feed_desc_game_favorited">收藏了一款游戏</string>
     <string name="social_feed_desc_game_rated">评分为%1$s</string>
     <string name="social_feed_desc_friend_added">与%1$s成为了好友</string>
     <string name="social_feed_desc_friend_added_fallback_name">某人</string>
@@ -299,7 +301,7 @@
     <plurals name="social_eventdetail_desc_achievement_milestone">
         <item quantity="other">获得了%1$d个成就</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">完美通关</string>
+    <string name="social_eventdetail_desc_perfect_game">解锁了全部成就</string>
     <string name="social_eventdetail_desc_game_added">添加到了游戏库</string>
     <string name="social_eventdetail_desc_game_favorited">收藏了</string>
     <string name="social_eventdetail_desc_game_rated">评分为%1$s</string>

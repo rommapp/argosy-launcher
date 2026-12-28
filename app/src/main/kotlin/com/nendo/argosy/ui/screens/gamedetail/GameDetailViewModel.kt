@@ -82,6 +82,7 @@ import com.nendo.argosy.ui.screens.gamedetail.delegates.SaveManagementDelegate
 import com.nendo.argosy.ui.screens.gamedetail.delegates.ScreenshotDelegate
 import com.nendo.argosy.ui.ModalResetSignal
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -176,6 +177,8 @@ class GameDetailViewModel @Inject constructor(
     val siblingChoiceState = siblingChoice.state
 
     val streamLauncher = streamLaunch.create(viewModelScope)
+
+    internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
     val achievementComments = achievementCommentsFactory.create(viewModelScope)
 
@@ -758,7 +761,7 @@ class GameDetailViewModel @Inject constructor(
             val steamInstalled = isSteamGame &&
                 downloadFileStatusRepository.isSteamInstalled(game.isExternallyManaged, game.localPath)
 
-            val hasAnyVersion = fileExists || kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val hasAnyVersion = fileExists || withContext(ioDispatcher) {
                 variantResolver.resolveVariant(game) != null
             }
             val localStatus = when {
@@ -1302,7 +1305,7 @@ class GameDetailViewModel @Inject constructor(
 
     private suspend fun steamLauncherCandidates(game: GameEntity): List<String> {
         if (!game.isSteamGame) return emptyList()
-        return withContext(Dispatchers.IO) {
+        return withContext(ioDispatcher) {
             val reporting = if (game.hasSteamLauncherPin) emptyList() else game.steamAppId?.let {
                 steamInstallReports.launchersReporting(it)
             }.orEmpty()
@@ -2605,7 +2608,7 @@ class GameDetailViewModel @Inject constructor(
 
     private fun loadRelatedGames(game: com.nendo.argosy.data.local.entity.GameEntity) {
         _uiState.update { it.copy(relatedGames = emptyList()) }
-        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        viewModelScope.launch(ioDispatcher) {
             val related = getRelatedGamesUseCase(game)
             val platformNames = related.map { it.platformId }.distinct()
                 .mapNotNull { pid -> platformRepository.getById(pid)?.let { pid to it.name } }

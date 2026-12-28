@@ -78,8 +78,9 @@ fun PermissionTierHeader(
 
 /**
  * A permission named by the Argosy feature it enables, with Android's name for it as the secondary
- * line and a live state chip. [dense] puts the Android name inline on a 40 dp row. [onClick] null
- * leaves the row untappable.
+ * line and a live state chip. [dense] is the row beside a sheet's Allow button: it puts the Android
+ * name inline on a 40 dp row, and a short screen stacks the names and leaves out the "Not allowed"
+ * chip. [onClick] null leaves the row untappable.
  */
 @Composable
 fun PermissionRow(
@@ -96,6 +97,8 @@ fun PermissionRow(
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val titleColor = if (isFocused) theme.focusLabel else theme.textPrimary
     val stateSpec = permissionStateSpec()
+    val inline = dense && !isShortScreen()
+    val showsChip = !dense || inline || state != PermissionRowState.MISSING
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -110,7 +113,7 @@ fun PermissionRow(
         Crossfade(targetState = state, animationSpec = stateSpec, label = "permission-icon") { shown ->
             PermissionLeadingIcon(icon = icon, state = shown, isFocused = isFocused)
         }
-        if (dense) {
+        if (inline) {
             Row(
                 modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
@@ -131,8 +134,10 @@ fun PermissionRow(
                 PermissionAndroidName(androidName)
             }
         }
-        Crossfade(targetState = state, animationSpec = stateSpec, label = "permission-chip") { shown ->
-            PermissionStateChip(state = shown)
+        if (showsChip) {
+            Crossfade(targetState = state, animationSpec = stateSpec, label = "permission-chip") { shown ->
+                PermissionStateChip(state = shown)
+            }
         }
     }
 }

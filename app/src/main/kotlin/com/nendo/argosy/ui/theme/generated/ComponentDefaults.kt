@@ -1486,6 +1486,7 @@ object ComponentDefaults {
         const val pillPaddingDp = 8
         const val pillArtPaddingDp = 4
         const val pillEdgeMarginDp = 12
+        const val glassAlpha = 0.92f
         const val textShadowBlurDp = 4
         const val ringWidthDp = 1
         const val ringGapDp = 1.5f
@@ -1512,6 +1513,51 @@ object ComponentDefaults {
         const val barTrackAlpha = 0.25f
         const val indeterminateMs = 1200
         const val indeterminateSegmentRatio = 0.3f
+    }
+
+    object Milestone {
+        const val stepToComeAlpha = 0.18f
+        const val lockedAlpha = 0.55f
+        const val heldFillAlpha = 0.34f
+        const val ringMinDp = 40
+        const val noticeMedalDp = 46
+        const val noticeMedalGapDp = 2.5f
+        const val noticePitchDp = 40
+        const val noticePitchNarrowDp = 22
+        const val noticePilePitchDp = 6
+        const val noticeMinWidthDp = 256
+        const val noticeNarrowCanvasDp = 600
+        const val noticeTallyGapDp = 14
+        const val noticePulseDp = 2
+        const val noticeArriveDp = 14
+        const val belowAchievementDp = 80
+        const val rowMedalDp = 64
+        const val rowMedalSmallDp = 52
+        const val rowCellDp = 104
+        const val rowSmallMax = 6
+        const val rowMin = 5
+        const val gridMedalDp = 64
+        const val gridCellDp = 108
+        const val gridGapDp = 4
+        const val paneWidthDp = 320
+        const val paneNarrowWidthDp = 272
+        const val paneBottomDp = 56
+        const val detailMedalDp = 104
+        const val detailMedalSmallDp = 88
+        const val detailMedalLargeDp = 176
+        const val detailLargeWidthDp = 620
+        const val factRowHeightDp = 28
+        const val progressHeightDp = 4
+        const val pinMarkDp = 20
+        const val pinIconDp = 13
+        const val newDotDp = 12
+        const val markGapDp = 2
+        const val heldArrowDp = 7
+        const val postMedalDp = 72
+        const val postMedalsDp = 48
+        const val coverBadgeSmallDp = 24
+        const val coverBadgeMinCoverDp = 80
+        const val coverPlateDp = 3
     }
 
     object LaunchStatus {
@@ -1608,6 +1654,7 @@ object ComponentDefaults {
         const val tilePlatformHeightDp = 18
         const val paneCoverWidthDp = 120
         const val paneCoverGapDp = 18
+        const val paneTitleMaxHeightDp = 150
     }
 
     object GameSearch {
@@ -1802,6 +1849,8 @@ object ComponentDefaults {
         const val friendsListNarrowWidthDp = 340
         const val friendRowHeightDp = 48
         const val requestRowHeightDp = 56
+        const val requestLabelsMinWidthDp = 400
+        const val shortFocusedShare = 0.7f
         const val peekPaddingDp = 24
         const val peekAvatarDp = 64
         const val peekGameHeightDp = 152
@@ -1823,8 +1872,12 @@ object ComponentDefaults {
         const val postCoverHeightDp = 160
         const val createArtWidthDp = 384
         const val createArtNarrowWidthDp = 300
+        const val createArtShortWidthDp = 150
         const val gameTileHeightDp = 156
         const val gameTileCoverHeightDp = 132
+        const val gameTileShortHeightDp = 56
+        const val gameTileCoverShortHeightDp = 40
+        const val profileAvatarShortDp = 48
     }
 
     object DoodleEditor {
@@ -1848,6 +1901,8 @@ object ComponentDefaults {
         const val chipGrantedFillAlpha = 0.15f
         const val permissionRecheckMs = 1000
         const val qrSizeDp = 180
+        const val shortQrSizeDp = 130
+        const val fullQrMinWidthDp = 400
         const val checkExitHoldMs = 1500
         const val checkTestingRowAlpha = 0.38f
         const val sideLeadMinWidthDp = 640
@@ -1872,6 +1927,7 @@ object ComponentDefaults {
         const val heightRatioWide = 0.8f
         const val widthRatioNarrow = 0.86f
         const val heightRatioNarrow = 0.82f
+        const val fillRatioShort = 0.98f
         const val pulsePadMs = 460
         const val pulseLabelMs = 700
         const val demoStepMs = 1100

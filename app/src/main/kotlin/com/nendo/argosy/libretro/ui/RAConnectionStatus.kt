@@ -65,13 +65,15 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
- * [connected] false means the server never accepted a session for this launch.
+ * [connected] false means no session counts for this launch, and [isVersionSupported] false that
+ * RetroAchievements knows the game but not this version of its ROM.
  */
 data class RAConnectionInfo(
     val isHardcore: Boolean,
     val earnedCount: Int,
     val totalCount: Int,
-    val connected: Boolean = true
+    val connected: Boolean = true,
+    val isVersionSupported: Boolean = true
 )
 
 private val RA_NOTICE_MS = NotificationDuration.MEDIUM.ms
@@ -134,7 +136,11 @@ private fun RAConnectionNotice(info: RAConnectionInfo, onDismissed: () -> Unit) 
             if (info.connected) R.string.ingame_raconnect_title else R.string.ingame_raconnect_unavailable_title
         ),
         statusWord = stringResource(
-            if (info.isHardcore) R.string.ingame_raconnect_hardcore else R.string.ingame_raconnect_casual
+            when {
+                !info.isVersionSupported -> R.string.ingame_raconnect_version_unsupported
+                info.isHardcore -> R.string.ingame_raconnect_hardcore
+                else -> R.string.ingame_raconnect_casual
+            }
         ),
         fact = if (info.totalCount > 0) {
             stringResource(R.string.ingame_raconnect_earned, info.earnedCount, info.totalCount)

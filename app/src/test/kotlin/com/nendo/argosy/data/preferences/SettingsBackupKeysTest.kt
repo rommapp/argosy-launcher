@@ -30,7 +30,8 @@ class SettingsBackupKeysTest {
         "social_online_status_enabled", "social_show_now_playing", "social_notify_friend_online",
         "social_notify_friend_playing", "social_suppress_notifications_in_game",
         "social_hidden_game_ids", "social_hidden_from_friends", "social_avatar_color", "social_avatar_doodle",
-        "social_avatar_use_doodle", "quaypass_enabled", "quaypass_greeting",
+        "social_avatar_use_doodle", "social_milestone_notices", "social_milestone_introduction",
+        "social_milestone_list", "social_milestone_notice_record", "social_milestone_unsent", "quaypass_enabled", "quaypass_greeting",
         "quaypass_ticket_balance", "quaypass_pending_friend_requests",
         "quaypass_avatar_sync_pending", "quaypass_message_sync_pending",
         "quaypass_avatar_confirmed_for", "quaypass_greeting_confirmed_for"
@@ -122,7 +123,8 @@ class SettingsBackupKeysTest {
     )
 
     private val recordedPermissionState = setOf(
-        "permissions_acknowledged", "permissions_revocations_noticed"
+        "permissions_acknowledged", "permissions_revocations_noticed", "play_time_access_told",
+        "usage_access_turned_off"
     )
 
     private val serverFeatureChoices = setOf("romm_not_on_device_action")

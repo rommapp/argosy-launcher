@@ -286,7 +286,9 @@ class DisplayPreferencesRepository @Inject constructor(
 
     val room: StateFlow<ScreenRoom> get() = screenRoom.room
 
-    fun reportScreenRoom(room: ScreenRoom) = screenRoom.report(room)
+    fun reportScreenRoom(reporter: Any, room: ScreenRoom) = screenRoom.report(reporter, room)
+
+    fun withdrawScreenRoom(reporter: Any) = screenRoom.withdraw(reporter)
 
     val preferences: Flow<DisplayPreferences> = combine(dataStore.data, screenRoom.room) { prefs, room ->
         DisplayPreferences(

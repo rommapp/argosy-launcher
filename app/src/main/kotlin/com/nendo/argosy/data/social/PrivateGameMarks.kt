@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.social
 
 import com.nendo.argosy.data.local.entity.GameEntity
+import com.nendo.argosy.data.remote.ra.RAGameVersion
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -82,7 +83,7 @@ data class PrivateGameMarks(
                 igdbIds = igdbIds,
                 steamAppIds = steam.toSetOf { getLong(it) },
                 androidPackages = android.toSetOf { getString(it) },
-                raGameIds = ra.toSetOf { getLong(it) },
+                raGameIds = ra.toSetOf { RAGameVersion.gameIdOf(getLong(it)) },
                 coversAllIds = true
             )
         }

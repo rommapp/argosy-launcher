@@ -318,7 +318,7 @@
     <string name="dual_tile_feature_ra_no_unlocks">Aún sin logros</string>
     <string name="dual_tile_ra_latest_heading">Último</string>
     <string name="dual_tile_ra_next_heading">Siguiente</string>
-    <string name="dual_tile_ra_mastered">Maestría</string>
+    <string name="dual_tile_ra_mastered">Todos los logros</string>
     <string name="dual_tile_ra_locked">Aún no desbloqueado</string>
     <plurals name="dual_tile_ra_points">
         <item quantity="one">%d punto</item>

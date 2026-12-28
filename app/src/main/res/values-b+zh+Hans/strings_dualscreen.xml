@@ -277,7 +277,7 @@
     <string name="dual_tile_feature_ra_no_unlocks">还没有解锁</string>
     <string name="dual_tile_ra_latest_heading">最新</string>
     <string name="dual_tile_ra_next_heading">接下来</string>
-    <string name="dual_tile_ra_mastered">已精通</string>
+    <string name="dual_tile_ra_mastered">全部成就</string>
     <string name="dual_tile_ra_locked">尚未解锁</string>
     <plurals name="dual_tile_ra_points">
         <item quantity="other">%d分</item>

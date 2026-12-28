@@ -88,6 +88,22 @@ class LockScreenFactPickerTest {
     }
 
     @Test
+    fun `a play with no measured time is neither the first time nor a break`() {
+        fun pickAfterUncounted(earlier: List<PastPlay>) = LockScreenFactPicker.pick(
+            trophy = null,
+            place = null,
+            earlier = earlier,
+            session = SessionSoFar(now, now, 0L),
+            playedBeforeMs = 0L,
+            zone = ZoneOffset.UTC,
+            uncountedPlayEnd = now.minus(Duration.ofDays(2))
+        )
+
+        assertNull(pickAfterUncounted(emptyList()))
+        assertNull(pickAfterUncounted(listOf(played(daysAgo = 40))))
+    }
+
+    @Test
     fun `sessions under a minute do not count`() {
         assertNull(pick(earlier = listOf(played(1), played(2, activeMinutes = 0), played(5))))
     }

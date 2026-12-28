@@ -16,9 +16,11 @@ data class ResolvedNotice(
     val key: String? = null,
     val images: List<NoticeImage> = emptyList(),
     val accentColor: Int? = null,
-    val imageTotal: Int = images.size
+    val imageTotal: Int = images.size,
+    val milestones: MilestoneNotice? = null
 ) {
     fun toBundle(): Bundle = Bundle().apply {
+        milestones?.let { putAll(it.toBundle()) }
         putString(KEY_TITLE, title)
         putString(KEY_BODY, body)
         putString(KEY_TYPE, type.name)
@@ -90,7 +92,8 @@ data class ResolvedNotice(
                 key = bundle.getString(KEY_NOTICE_KEY),
                 images = images,
                 accentColor = if (bundle.containsKey(KEY_ACCENT_COLOR)) bundle.getInt(KEY_ACCENT_COLOR) else null,
-                imageTotal = maxOf(imageTotal, images.size)
+                imageTotal = maxOf(imageTotal, images.size),
+                milestones = MilestoneNotice.fromBundle(bundle)
             )
         }
 

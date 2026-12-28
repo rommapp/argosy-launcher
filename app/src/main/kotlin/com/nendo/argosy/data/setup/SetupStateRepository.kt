@@ -10,6 +10,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.nendo.argosy.data.model.SetupAccess
 import com.nendo.argosy.data.permissions.PermissionRegistry
 import com.nendo.argosy.data.permissions.SaveSyncGate
+import com.nendo.argosy.data.permissions.isUsageAccessOffByChoice
 import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
 import com.nendo.argosy.data.preferences.StoragePreferences
@@ -109,6 +110,8 @@ class SetupStateRepository @Inject constructor(
     suspend fun declineDefaultHome() = appPreferences.declineDefaultHome()
 
     suspend fun declineUsageAccess() = appPreferences.declineUsageAccess()
+
+    suspend fun isUsageAccessOffByChoice(): Boolean = appPreferences.isUsageAccessOffByChoice()
 
     suspend fun markPagesSeen(tokens: Set<String>) = appPreferences.markSetupPagesSeen(tokens)
 

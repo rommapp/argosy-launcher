@@ -67,7 +67,12 @@
         <item quantity="many">%1$d часов в игре</item>
         <item quantity="other">%1$d часа в игре</item>
     </plurals>
-    <string name="social_feed_desc_marathon_session">Марафонская сессия %1$dh</string>
+    <plurals name="social_feed_desc_marathon_session">
+        <item quantity="one">%1$d час игры без перерыва</item>
+        <item quantity="few">%1$d часа игры без перерыва</item>
+        <item quantity="many">%1$d часов игры без перерыва</item>
+        <item quantity="other">%1$d часа игры без перерыва</item>
+    </plurals>
     <string name="social_feed_desc_completed">Игра пройдена</string>
     <string name="social_feed_desc_achievement_unlocked">Открыто: \"%1$s\"</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">достижение</string>
@@ -77,7 +82,7 @@
         <item quantity="many">%1$d достижений</item>
         <item quantity="other">%1$d достижения</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">Полное прохождение</string>
+    <string name="social_feed_desc_perfect_game">Открыты все достижения</string>
     <string name="social_feed_desc_game_added">Добавлено в библиотеку</string>
     <string name="social_feed_desc_game_favorited">Добавлено в избранное</string>
     <string name="social_feed_desc_game_rated">Оценка: %1$s</string>
@@ -329,7 +334,7 @@
         <item quantity="many">%1$d достижений</item>
         <item quantity="other">%1$d достижения</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">Полное прохождение</string>
+    <string name="social_eventdetail_desc_perfect_game">Открыты все достижения</string>
     <string name="social_eventdetail_desc_game_added">Добавлено в библиотеку</string>
     <string name="social_eventdetail_desc_game_favorited">Добавлено в избранное</string>
     <string name="social_eventdetail_desc_game_rated">Оценка: %1$s</string>

@@ -418,6 +418,7 @@ enum class FeedEventType(val value: String) {
     ACHIEVEMENT_UNLOCKED("achievement_unlocked"),
     ACHIEVEMENT_MILESTONE("achievement_milestone"),
     PERFECT_GAME("perfect_game"),
+    ACHIEVEMENTS_REACHED("achievements_reached"),
     GAME_ADDED("game_added"),
     GAME_FAVORITED("game_favorited"),
     GAME_RATED("game_rated"),
@@ -510,13 +511,6 @@ data class DeleteCommentRequest(
 @JsonClass(generateAdapter = true)
 data class HideEventRequest(
     @Json(name = "event_id") val eventId: String
-)
-
-@JsonClass(generateAdapter = true)
-data class FeedEventUpdatedPayload(
-    @Json(name = "event_id") val eventId: String,
-    @Json(name = "like_count") val likeCount: Int,
-    @Json(name = "comment_count") val commentCount: Int
 )
 
 @JsonClass(generateAdapter = true)

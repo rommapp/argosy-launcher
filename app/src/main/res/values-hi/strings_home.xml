@@ -203,7 +203,7 @@
     <string name="home_grid_tile_ra_tally_unlocks">अनलॉक</string>
     <string name="home_grid_tile_ra_of_total">%1$d में से</string>
     <string name="home_grid_tile_ra_locked_meta">%1$s, लॉक</string>
-    <string name="home_grid_tile_ra_mastered">महारत हासिल</string>
+    <string name="home_grid_tile_ra_mastered">सभी उपलब्धियाँ</string>
     <string name="home_grid_tile_ra_locked">अभी तक अनलॉक नहीं</string>
     <plurals name="home_grid_tile_ra_points">
         <item quantity="one">%d अंक</item>

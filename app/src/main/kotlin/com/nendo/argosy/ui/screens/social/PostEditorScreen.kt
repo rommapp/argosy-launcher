@@ -46,6 +46,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
+import com.nendo.argosy.data.social.SocialUser
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.components.friends.UserAvatar
@@ -68,6 +69,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val BODY_MIN_LINES = 4
@@ -166,8 +168,14 @@ fun PostEditorScreen(
     val tokens = ComponentDefaults.Social
     val section = uiState.currentSection
 
+    val short = isShortScreen()
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val artWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.createArtWidthDp.dp else tokens.createArtNarrowWidthDp.dp
+        val artWidth = when {
+            short || maxWidth < tokens.paneMinWidthDp.dp -> tokens.createArtShortWidthDp.dp
+            maxWidth >= tokens.wideMinWidthDp.dp -> tokens.createArtWidthDp.dp
+            else -> tokens.createArtNarrowWidthDp.dp
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -201,29 +209,13 @@ fun PostEditorScreen(
                         )
                     }
                     Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight().padding(Dimens.spacingLg),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(if (short) Dimens.spacingMd else Dimens.spacingLg),
                         verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
-                            val author = uiState.author
-                            if (author != null) {
-                                UserAvatar(user = author, size = Dimens.avatarMd)
-                            }
-                            Text(
-                                text = author?.displayName.orEmpty(),
-                                style = type.row.copy(fontWeight = FontWeight.Bold),
-                                color = theme.textPrimary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text(
-                                text = stringResource(R.string.social_posteditor_body_counter, uiState.body.length, POST_BODY_MAX_LENGTH),
-                                style = type.fact,
-                                color = theme.textFaint,
-                                maxLines = 1
-                            )
-                        }
+                        if (!short) AuthorLine(author = uiState.author, bodyLength = uiState.body.length)
                         ControllerKeyboardTapTarget(
                             onTap = viewModel::openBodyKeyboard,
                             modifier = Modifier.weight(1f).fillMaxWidth()
@@ -234,7 +226,7 @@ fun PostEditorScreen(
                                 focused = section == PostEditorSection.BODY,
                                 placeholder = stringResource(R.string.social_posteditor_body_placeholder),
                                 singleLine = false,
-                                minLines = BODY_MIN_LINES,
+                                minLines = if (short) 1 else BODY_MIN_LINES,
                                 surface = TextFieldSurface.Sunken,
                                 focusRequester = bodyFocusRequester,
                                 onFocusChanged = { if (it.isFocused) viewModel.closeBodyKeyboard() }
@@ -352,12 +344,37 @@ fun PostEditorScreen(
 }
 
 @Composable
+private fun AuthorLine(author: SocialUser?, bodyLength: Int) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+        if (author != null) {
+            UserAvatar(user = author, size = Dimens.avatarMd)
+        }
+        Text(
+            text = author?.displayName.orEmpty(),
+            style = type.row.copy(fontWeight = FontWeight.Bold),
+            color = theme.textPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = stringResource(R.string.social_posteditor_body_counter, bodyLength, POST_BODY_MAX_LENGTH),
+            style = type.fact,
+            color = theme.textFaint,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
 private fun DoodleTarget(doodleData: String?, focused: Boolean, onClick: () -> Unit) {
     val theme = LocalArgosyTheme.current
     val shape = RoundedCornerShape(Dimens.radiusSmall)
     Box(
         modifier = Modifier
-            .padding(Dimens.spacingLg)
+            .padding(if (isShortScreen()) Dimens.spacingMd else Dimens.spacingLg)
             .fillMaxWidth()
             .aspectRatio(1f)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Ring, shape = shape)
@@ -386,24 +403,26 @@ private fun GameTile(title: String?, coverPath: String?, playMinutes: Int, focus
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusControl)
+    val short = isShortScreen()
+    val coverHeight = with(ComponentDefaults.Social) { if (short) gameTileCoverShortHeightDp else gameTileCoverHeightDp }.dp
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(ComponentDefaults.Social.gameTileHeightDp.dp)
+            .height(with(ComponentDefaults.Social) { if (short) gameTileShortHeightDp else gameTileHeightDp }.dp)
             .background(theme.surfaceSunken, shape)
             .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.ListRow, shape = shape)
             .clip(shape)
             .clickableNoFocus(onClick = onClick)
-            .padding(Dimens.spacingMd),
+            .padding(if (short) Dimens.spacingSm else Dimens.spacingMd),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+        horizontalArrangement = Arrangement.spacedBy(if (short) Dimens.spacingSm else Dimens.spacingMd)
     ) {
         if (title != null) {
-            GameCover(thumb = null, path = coverPath, modifier = Modifier.height(ComponentDefaults.Social.gameTileCoverHeightDp.dp), contentDescription = title)
+            GameCover(thumb = null, path = coverPath, modifier = Modifier.height(coverHeight), contentDescription = title)
         } else {
             Box(
                 modifier = Modifier
-                    .height(ComponentDefaults.Social.gameTileCoverHeightDp.dp)
+                    .height(coverHeight)
                     .aspectRatio(3f / 4f)
                     .clip(RoundedCornerShape(Dimens.radiusSmall))
                     .background(theme.surfaceRaised),
@@ -415,12 +434,12 @@ private fun GameTile(title: String?, coverPath: String?, playMinutes: Int, focus
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
             Text(
                 text = title ?: stringResource(R.string.social_posteditor_game_link_label),
-                style = type.sectionTitle,
+                style = if (short) type.row else type.sectionTitle,
                 color = theme.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (title != null && playMinutes > 0) {
+            if (title != null && playMinutes > 0 && !short) {
                 Text(text = stringResource(R.string.social_posteditor_your_play_time), style = type.fact, color = theme.textFaint, maxLines = 1)
                 Text(text = playTimeText(playMinutes), style = type.row, color = theme.textPrimary, maxLines = 1)
             }

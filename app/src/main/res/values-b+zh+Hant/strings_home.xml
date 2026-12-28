@@ -201,7 +201,7 @@
     <string name="home_grid_tile_ra_tally_unlocks">已解鎖</string>
     <string name="home_grid_tile_ra_of_total">共 %1$d</string>
     <string name="home_grid_tile_ra_locked_meta">%1$s，未解鎖</string>
-    <string name="home_grid_tile_ra_mastered">已精通</string>
+    <string name="home_grid_tile_ra_mastered">所有成就</string>
     <string name="home_grid_tile_ra_locked">尚未解鎖</string>
     <plurals name="home_grid_tile_ra_points">
         <item quantity="other">%d分</item>

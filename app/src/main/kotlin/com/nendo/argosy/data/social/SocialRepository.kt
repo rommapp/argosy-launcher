@@ -85,6 +85,7 @@ class SocialRepository @Inject constructor(
     private val quayPassService: Lazy<com.nendo.argosy.data.quaypass.QuayPassService>,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val presenceNotices: Lazy<FriendPresenceNotices>,
+    private val androidEntryFacts: AndroidEntryFactsReader,
     val privateGames: PrivateGames
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -237,6 +238,12 @@ class SocialRepository @Inject constructor(
 
     private val _isLoadingProfile = MutableStateFlow(false)
     val isLoadingProfile: StateFlow<Boolean> = _isLoadingProfile.asStateFlow()
+
+    private val _isProfileMissing = MutableStateFlow(false)
+    /**
+     * Whether the server knows nobody by the id that [requestUserProfile] last asked for.
+     */
+    val isProfileMissing: StateFlow<Boolean> = _isProfileMissing.asStateFlow()
 
     private val _usersCache = mutableMapOf<String, SocialUser>()
 
@@ -459,18 +466,9 @@ class SocialRepository @Inject constructor(
                         Log.d(TAG, "FeedEvent added: total now ${_feedEvents.value.size}")
                     }
                     is ArgosSocialService.IncomingMessage.FeedEventUpdated -> {
-                        Log.d(TAG, "FeedEventUpdated: id=${message.eventId}, likes=${message.likeCount}, comments=${message.commentCount}")
-                        val found = _feedEvents.value.any { it.id == message.eventId }
-                        Log.v(TAG, "FeedEventUpdated: event found in local list: $found")
-                        _feedEvents.value = _feedEvents.value.map { event ->
-                            if (event.id == message.eventId) {
-                                Log.v(TAG, "FeedEventUpdated: updating event ${event.id} likes ${event.likeCount}->${message.likeCount}")
-                                event.copy(
-                                    likeCount = message.likeCount,
-                                    commentCount = message.commentCount
-                                )
-                            } else event
-                        }
+                        Log.d(TAG, "FeedEventUpdated: id=${message.change.eventId}, type=${message.change.type}")
+                        _feedEvents.update { it.map(message.change::appliedTo) }
+                        _communityFeed.update { it.map(message.change::appliedTo) }
                     }
                     is ArgosSocialService.IncomingMessage.EventCommentsData -> {
                         Log.d(TAG, "EventCommentsData: eventId=${message.eventId}, count=${message.comments.size}")
@@ -565,7 +563,8 @@ class SocialRepository @Inject constructor(
                         handleSteamGameResolved(message)
                     }
                     is ArgosSocialService.IncomingMessage.Error -> {
-                        if (message.code == "unknown_type") friendsPlayTime.onUnknownType()
+                        if (message.code == "unknown_type" && "milestone" !in message.message) friendsPlayTime.onUnknownType()
+                        if (message.code == "not_found" && _isLoadingProfile.compareAndSet(true, false)) _isProfileMissing.value = true
                         val pendingReview = pendingReviewWriteIgdbId
                         if (pendingReview != null && message.code in REVIEW_WRITE_ERROR_CODES) {
                             failReviewWrite(pendingReview, reviewErrorText(message.code))
@@ -768,11 +767,12 @@ class SocialRepository @Inject constructor(
         gameTitle: String? = null,
         media: MediaPresence? = null,
         externalNetplay: ExternalNetplay? = null,
-        gameIds: GameIds = GameIds.NONE
+        gameIds: GameIds = GameIds.NONE,
+        androidFacts: AndroidEntryFacts = AndroidEntryFacts.NONE
     ): Boolean {
         if (!socialService.isConnected()) return false
         return socialService.sendPresence(
-            status, gameIgdbId, gameTitle, android.os.Build.MODEL, media, externalNetplay, gameIds
+            status, gameIgdbId, gameTitle, android.os.Build.MODEL, media, externalNetplay, gameIds.toWire() + androidFacts.toWire()
         )
     }
 
@@ -790,6 +790,7 @@ class SocialRepository @Inject constructor(
 
     fun requestUserProfile(userId: String? = null): Boolean {
         if (!socialService.isConnected()) return false
+        _isProfileMissing.value = false
         _isLoadingProfile.update { true }
         val sent = socialService.requestUserProfile(userId)
         if (!sent) _isLoadingProfile.update { false }
@@ -878,6 +879,7 @@ class SocialRepository @Inject constructor(
 
         val cutoffs = playRecordDeletionDao.cutoffsFor(ownerUserId)
         val idsByGame = mutableMapOf<Long, GameIds>()
+        val androidFactsByGame = mutableMapOf<Long, AndroidEntryFacts>()
         var queued = 0
         for (session in sessions) {
             if (cutoffs.blocks(session.gameId, session.startTime)) continue
@@ -895,8 +897,12 @@ class SocialRepository @Inject constructor(
                 continued = session.continued,
                 standbyMs = session.standbyMs,
                 activePlayMs = session.activePlayMs,
+                playTimeMeasured = session.playTimeMeasured,
                 gameIds = idsByGame.getOrPut(session.gameId) {
                     gameDao.getById(session.gameId)?.let(GameIds::of) ?: GameIds.NONE
+                },
+                androidFacts = androidFactsByGame.getOrPut(session.gameId) {
+                    gameDao.getById(session.gameId)?.let { androidEntryFacts.of(it) } ?: AndroidEntryFacts.NONE
                 },
                 utcOffsetMinutes = ArgosSocialService.PlaySessionPayload.utcOffsetAt(session.startTime)
             )
@@ -1404,10 +1410,12 @@ class SocialRepository @Inject constructor(
             Log.d(TAG, "Skipped feed event with no social account: $eventType for ${game.title}")
             return
         }
+        val androidFacts = androidEntryFacts.of(game)
         val payloadJson = JSONObject(buildMap<String, Any?> {
             put("event_type", eventType)
             put("igdb_id", game.igdbId)
             putAll(GameIds.of(game).toWire())
+            putAll(androidFacts.toWire())
             put("game_title", game.title)
             put("data", JSONObject(data))
         }).toString()

@@ -67,6 +67,7 @@ import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.forOverlay
 import com.nendo.argosy.ui.theme.LOWEST_OVERLAY_DEPTH
+import com.nendo.argosy.ui.theme.noticeBandPaint
 import com.nendo.argosy.ui.theme.overlayPanelEdge
 import com.nendo.argosy.ui.theme.overlayPanelPaint
 import com.nendo.argosy.ui.theme.surfaceDim
@@ -403,6 +404,18 @@ fun Modifier.overlayPanel(
         backdrop = glass?.backdrop
     )
 }
+
+/**
+ * Paints this element as the ground of a notice, with the paint of [noticeBandPaint].
+ */
+@Composable
+fun Modifier.noticeBandGround(shape: Shape): Modifier = paintSurface(
+    noticeBandPaint(overlayPanelColor(), LocalArgosyTheme.current.hairlineHigh, LocalSurfaceMaterials.current.material),
+    shape,
+    mask = null,
+    shade = LocalBackdropShade.current,
+    backdrop = LocalFrostedBackdrop.current
+)
 
 @Composable
 fun Modifier.frostedSurface(

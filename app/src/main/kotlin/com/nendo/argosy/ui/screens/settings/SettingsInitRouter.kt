@@ -282,6 +282,17 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         vm._uiState.update { it.copy(bios = bios) }
     }.launchIn(vm.viewModelScope)
 
+    vm.milestoneDelegate.notices.onEach { mode ->
+        vm._uiState.update { state ->
+            val updated = state.copy(milestoneNotices = mode)
+            if (state.currentSection == SettingsSection.SOCIAL) {
+                updated.copy(focusedIndex = state.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
+            } else {
+                updated
+            }
+        }
+    }.launchIn(vm.viewModelScope)
+
     vm.driversDelegate.state.onEach { drivers ->
         vm._uiState.update { it.copy(drivers = drivers) }
     }.launchIn(vm.viewModelScope)

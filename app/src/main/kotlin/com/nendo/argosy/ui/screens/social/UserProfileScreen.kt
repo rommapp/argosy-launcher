@@ -35,18 +35,27 @@ import com.nendo.argosy.data.social.MostPlayedGame
 import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.social.UserProfileData
+import com.nendo.argosy.data.social.milestones.MilestoneList
+import com.nendo.argosy.data.social.milestones.MilestoneRepository
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.IconActionButton
+import com.nendo.argosy.ui.screens.social.milestones.ProfileMilestones
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -58,15 +67,20 @@ data class UserProfileUiState(
     val profile: UserProfileData? = null,
     val isLoading: Boolean = true,
     val focus: ProfileFocus = ProfileFocus(),
+    val actionsOnTop: Boolean = false,
     val posts: List<FeedEventDto> = emptyList(),
     val error: String? = null,
     val localIgdbIds: Set<Int> = emptySet(),
     val localUserId: String? = null,
     val localAvatarDoodle: String? = null,
-    val friendAvatarPng: String? = null
+    val friendAvatarPng: String? = null,
+    val isMissing: Boolean = false,
+    val milestones: MilestoneList? = null
 ) {
+    val isOwn: Boolean get() = profile != null && profile.user.id == localUserId
+
     val ownAvatarDoodle: String?
-        get() = localAvatarDoodle.takeIf { profile?.user?.id == localUserId }
+        get() = localAvatarDoodle.takeIf { isOwn }
 
     val actionCount: Int
         get() = when (profile?.relationship) {
@@ -78,7 +92,8 @@ data class UserProfileUiState(
         get() = profileStops(
             mostPlayedCount = profile?.mostPlayed?.size ?: 0,
             hasGraph = profile?.dailyPlaytime?.any { it.hours > 0 } == true,
-            postCount = posts.size
+            postCount = posts.size,
+            hasMilestones = milestones != null
         )
 }
 
@@ -88,6 +103,7 @@ class UserProfileViewModel @Inject constructor(
     private val gameRepository: GameRepository,
     val notificationManager: NotificationManager,
     syncPreferencesRepository: com.nendo.argosy.data.preferences.SyncPreferencesRepository,
+    private val milestoneRepository: MilestoneRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -106,6 +122,22 @@ class UserProfileViewModel @Inject constructor(
                     )
                 }
             }
+        }
+        viewModelScope.launch {
+            combine(milestoneRepository.own, milestoneRepository.friends, _uiState.map { it.localUserId }) { own, friends, ownId ->
+                if (userId == ownId) own?.list else friends[userId].takeIf { own != null }
+            }.distinctUntilChanged().collect { list -> _uiState.update { it.copy(milestones = list) } }
+        }
+        viewModelScope.launch {
+            combine(milestoneRepository.own, _uiState.map { it.localUserId }) { own, ownId ->
+                own?.isLive == true && ownId != null && ownId != userId
+            }.distinctUntilChanged().collect { canAsk -> if (canAsk) milestoneRepository.requestFriend(userId) }
+        }
+        viewModelScope.launch {
+            socialRepository.isProfileMissing.collect { missing -> _uiState.update { it.copy(isMissing = missing) } }
+        }
+        viewModelScope.launch {
+            socialRepository.isLoadingProfile.drop(1).filterNot { it }.collect { _uiState.update { it.copy(isLoading = false) } }
         }
         viewModelScope.launch {
             socialRepository.friends.collect { friends ->
@@ -153,6 +185,10 @@ class UserProfileViewModel @Inject constructor(
         }
     }
 
+    fun setActionsOnTop(onTop: Boolean) {
+        _uiState.update { it.copy(actionsOnTop = onTop) }
+    }
+
     fun setFocus(focus: ProfileFocus) {
         _uiState.update { it.copy(focus = focus) }
     }
@@ -164,7 +200,8 @@ class UserProfileViewModel @Inject constructor(
                 direction = direction,
                 actionCount = state.actionCount,
                 stops = state.stops,
-                shelfCount = state.profile?.mostPlayed?.size ?: 0
+                shelfCount = state.profile?.mostPlayed?.size ?: 0,
+                actionsOnTop = state.actionsOnTop
             )
             state.copy(focus = result.focus)
         }
@@ -213,7 +250,8 @@ class UserProfileViewModel @Inject constructor(
     fun createInputHandler(
         onBack: () -> Unit,
         onNavigateToGameDetail: (Int) -> Unit,
-        onOpenPost: (String) -> Unit
+        onOpenPost: (String) -> Unit,
+        onOpenMilestones: () -> Unit
     ): InputHandler = object : InputHandler {
 
         override fun onUp(): InputResult = move(NavDirection.UP)
@@ -233,6 +271,7 @@ class UserProfileViewModel @Inject constructor(
                 return InputResult.HANDLED
             }
             when (val stop = stops.getOrNull(focus.stopIndex)) {
+                ProfileStop.Milestones -> onOpenMilestones()
                 ProfileStop.Shelf -> state.profile?.mostPlayed?.getOrNull(focus.shelfIndex)
                     ?.let { openGame(it, onNavigateToGameDetail) }
                 is ProfileStop.Post -> state.posts.getOrNull(stop.index)?.let { onOpenPost(it.id) }
@@ -257,14 +296,16 @@ fun UserProfileScreen(
     onBack: () -> Unit,
     onNavigateToGameDetail: (Int) -> Unit = {},
     onOpenPost: (String) -> Unit = {},
+    onOpenMilestones: () -> Unit = {},
     viewModel: UserProfileViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onBack, onNavigateToGameDetail, onOpenPost) {
+    val inputHandler = remember(onBack, onNavigateToGameDetail, onOpenPost, onOpenMilestones) {
         viewModel.createInputHandler(
             onBack = onBack,
             onNavigateToGameDetail = onNavigateToGameDetail,
-            onOpenPost = onOpenPost
+            onOpenPost = onOpenPost,
+            onOpenMilestones = onOpenMilestones
         )
     }
 
@@ -293,6 +334,8 @@ fun UserProfileScreen(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
         val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
+        val actionsOnTop = isShortScreen()
+        LaunchedEffect(actionsOnTop) { viewModel.setActionsOnTop(actionsOnTop) }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -312,7 +355,11 @@ fun UserProfileScreen(
             when {
                 uiState.isLoading && profile == null ->
                     SocialMessage(title = stringResource(R.string.social_profile_loading), busy = true)
-                profile == null -> SocialMessage(title = stringResource(R.string.social_profile_unavailable_offline))
+                profile == null -> SocialMessage(
+                    title = stringResource(
+                        if (uiState.isMissing) R.string.social_profile_missing else R.string.social_profile_unavailable_offline
+                    )
+                )
                 else -> ProfileLayout(
                     user = profile.user,
                     profile = profile,
@@ -343,8 +390,8 @@ fun UserProfileScreen(
                     onFocus = viewModel::setFocus,
                     onOpenGame = { viewModel.openGame(it, onNavigateToGameDetail) },
                     onOpenPost = onOpenPost,
-                    avatarDoodle = uiState.ownAvatarDoodle,
-                    avatarPngBase64 = uiState.friendAvatarPng
+                    avatar = ProfileAvatar(doodle = uiState.ownAvatarDoodle, pngBase64 = uiState.friendAvatarPng),
+                    milestones = uiState.milestones?.let { ProfileMilestones(it, isOwn = uiState.isOwn, onOpen = onOpenMilestones) }
                 )
             }
         }

@@ -70,6 +70,7 @@ class AccountScopedDataStore(
         }
         val after = transform(before)
         if (accountStore == null) {
+            after[ACTIVE_ACCOUNT]?.let { registry.carryDeviceChoices(it, after) }
             globalStore.updateData { current -> applyInto(current, after) { true } }
         } else {
             globalStore.updateData { current ->

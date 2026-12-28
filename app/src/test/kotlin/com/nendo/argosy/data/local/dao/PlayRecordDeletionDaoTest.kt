@@ -35,6 +35,10 @@ class PlayRecordDeletionDaoTest {
             calls += "sessions:$gameId:$ownerUserId"
         }
 
+        override suspend fun deleteRuns(gameId: Long, ownerUserId: Long?) {
+            calls += "runs:$gameId:$ownerUserId"
+        }
+
         override suspend fun resetOverlayPlayTotals(ownerUserId: Long, gameId: Long) {
             calls += "overlay:$ownerUserId:$gameId"
         }
@@ -53,7 +57,7 @@ class PlayRecordDeletionDaoTest {
         dao.deleteRecords(7L, 3L, deletedAt)
 
         assertEquals(
-            listOf("queue:7:3", "sessions:7:3", "overlay:3:7", "mirror:7", "upsert"),
+            listOf("queue:7:3", "sessions:7:3", "runs:7:3", "overlay:3:7", "mirror:7", "upsert"),
             dao.calls
         )
         assertEquals(listOf(PlayRecordDeletionEntity(7L, 3L, deletedAt)), dao.rows)
@@ -65,7 +69,7 @@ class PlayRecordDeletionDaoTest {
 
         dao.deleteRecords(7L, null, deletedAt)
 
-        assertEquals(listOf("queue:7:null", "sessions:7:null", "mirror:7", "upsert"), dao.calls)
+        assertEquals(listOf("queue:7:null", "sessions:7:null", "runs:7:null", "mirror:7", "upsert"), dao.calls)
         assertEquals(PlayRecordDeletionEntity.NO_OWNER, dao.rows.single().ownerUserId)
     }
 

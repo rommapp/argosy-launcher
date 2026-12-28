@@ -3,8 +3,6 @@ package com.nendo.argosy.data.emulator
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.preferences.PersistedSession
 import com.nendo.argosy.data.preferences.SessionPreferencesRepository
-import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.repository.SaveSyncResult
 import com.nendo.argosy.data.sync.SaveRecoveryGate
@@ -26,7 +24,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -48,13 +45,13 @@ class PlaySessionTrackerNoticesTest {
 
     private val gameDao: GameDao = mockk(relaxed = true)
     private val sessionPreferences: SessionPreferencesRepository = mockk(relaxed = true)
-    private val syncPreferences: SyncPreferencesRepository = mockk(relaxed = true)
     private val permissionHelper: PermissionHelper = mockk(relaxed = true)
     private val sessionSaveFinalizer: SessionSaveFinalizer = mockk()
     private val notices: SessionEndNotices = mockk(relaxed = true)
     private val screenshotScanner: SessionScreenshotScanner = mockk(relaxed = true)
     private val processUptime: ProcessUptime = mockk()
-    private val recapFacts: SessionRecapFactsRecorder = mockk(relaxed = true)
+    private val meter: PlayTimeMeter = mockk(relaxed = true)
+    private val recorder: PlaySessionRecorder = mockk(relaxed = true)
     private val stateSync: SyncStatesOnSessionEndUseCase = mockk {
         coEvery { this@mockk.invoke(any(), any(), any()) } returns StateSyncResult.NoStatesFound
     }
@@ -75,7 +72,11 @@ class PlaySessionTrackerNoticesTest {
     @Before
     fun setup() {
         coEvery { gameDao.getById(any()) } returns null
-        every { syncPreferences.preferences } returns flowOf(SyncPreferences())
+        every { meter.measure(any(), any()) } returns PLAYED
+        every { meter.measureRecovered(any(), any()) } returns PLAYED
+        coEvery { recorder.record(any(), any()) } answers {
+            if (secondArg<PlayTime?>() == null) SessionRecord.NOT_MEASURED else SessionRecord.RECORDED
+        }
         coEvery { sessionPreferences.getPersistedSession() } returns null
         every { processUptime.sinceStartMs() } returns ProcessUptime.VERDICT_GRACE_MS
     }
@@ -88,14 +89,13 @@ class PlaySessionTrackerNoticesTest {
     private fun tracker() = PlaySessionTracker(
         application = mockk(relaxed = true),
         gameDao = gameDao,
-        overlayWriter = mockk(relaxed = true),
         sessionVersions = sessionVersions,
-        playSessionDao = mockk(relaxed = true),
+        playTimeMeter = meter,
+        playSessionRecorder = recorder,
         syncStatesOnSessionEndUseCase = dagger.Lazy { stateSync },
         saveSyncRepository = lazyMock(),
         romMRepository = lazyMock(),
         sessionPreferences = sessionPreferences,
-        syncPreferencesRepository = syncPreferences,
         permissionHelper = permissionHelper,
         gameUpdateBus = mockk(relaxed = true),
         emulatorResolver = mockk(relaxed = true),
@@ -106,7 +106,6 @@ class PlaySessionTrackerNoticesTest {
         savePathAuthority = mockk(relaxed = true),
         sessionSaveFinalizer = sessionSaveFinalizer,
         sessionEndNotices = notices,
-        sessionRecapFactsRecorder = recapFacts,
         sessionScreenshotScanner = screenshotScanner,
         streamClaimReleaser = lazyMock(),
         processUptime = processUptime
@@ -118,8 +117,68 @@ class PlaySessionTrackerNoticesTest {
 
         trackerWithLiveSession().endSession(stopService = false)
 
-        coVerify(exactly = 0) { recapFacts.factsFor(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { recorder.record(any(), any()) }
         coVerify(exactly = 1) { sessionSaveFinalizer.finalize(any()) }
+    }
+
+    @Test
+    fun `a session with no measured time still finalizes its save and states and gives the same result`() = runTest {
+        val synced = SessionSaveOutcome.Synced(
+            SaveCacheManager.CacheResult.Created(timestamp = 1L), SyncSaveOnSessionEndUseCase.Result.Uploaded(), conflictId = null
+        )
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns synced
+        val startTime = Instant.now().minusSeconds(600)
+        val results = listOf(PLAYED, null).map { playTime ->
+            every { meter.measure(any(), any()) } returns playTime
+            trackerWithLiveSession(startTime).endSession(stopService = false)
+        }
+
+        assertEquals(listOf(SessionEndResult.Success, SessionEndResult.Success), results)
+        coVerify(exactly = 2) { sessionSaveFinalizer.finalize(match { it.gameId == gameId && it.startTime == startTime }) }
+        coVerify(exactly = 2) { stateSync.invoke(SaveVersionKeys.mainOf(gameId), emulatorPackage, any()) }
+        coVerify(exactly = 2) { screenshotScanner.queueSessionScreenshots(gameId, emulatorPackage, startTime, any()) }
+        coVerify(exactly = 2) { sessionPreferences.clearActiveSession(startTime) }
+        coVerify(exactly = 1) { recorder.addPlayTime(gameId, PLAYED.activeMs) }
+    }
+
+    @Test
+    fun `a session with no measured time says so once it ends, and a measured one doesn't`() = runTest {
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.NothingToSave
+        val startTime = Instant.now().minusSeconds(600)
+        val told = mutableListOf<String>()
+
+        val measured = trackerWithLiveSession(startTime)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { measured.uncountedSessions.collect { told += "measured" } }
+        measured.endSession(stopService = false)
+
+        every { meter.measure(any(), any()) } returns null
+        val uncounted = trackerWithLiveSession(startTime)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { uncounted.uncountedSessions.collect { told += "uncounted" } }
+        uncounted.endSession(stopService = false)
+
+        assertEquals(listOf("uncounted"), told)
+    }
+
+    @Test
+    fun `a killed session with no measured time is still recovered`() = runTest {
+        coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.NothingToSave
+        every { meter.measureRecovered(any(), any()) } returns null
+        coEvery { sessionPreferences.getPersistedSession() } returns persisted.copy(startTime = Instant.now().minusSeconds(600))
+        every { permissionHelper.isPackageOnScreenOrRecent(any(), any(), any()) } returns false
+
+        tracker().checkOrphanedSession()
+
+        coVerify(exactly = 1) { sessionSaveFinalizer.finalize(any()) }
+        coVerify(exactly = 1) { stateSync.invoke(any(), emulatorPackage, any()) }
+        coVerify(exactly = 0) { recorder.addPlayTime(any(), any()) }
+    }
+
+    @Test
+    fun `a session picked up after a restart goes on being timed`() = runTest {
+        trackerWithLiveSession()
+
+        coVerify(exactly = 1) { meter.resume(persisted.startTime, emulatorPackage) }
+        coVerify(exactly = 0) { meter.start(any(), any()) }
     }
 
     @Test
@@ -127,10 +186,10 @@ class PlaySessionTrackerNoticesTest {
         coEvery { sessionSaveFinalizer.finalize(any()) } returns SessionSaveOutcome.NothingToSave
 
         trackerWithLiveSession(startTime = Instant.now().minusSeconds(60)).endSession(stopService = false)
-        coVerify(exactly = 1) { recapFacts.factsFor(any(), any(), any(), any()) }
+        coVerify(exactly = 1) { recorder.record(any(), any()) }
 
         trackerWithLiveSession().apply { markSaveObserved() }.endSession(stopService = false)
-        coVerify(exactly = 2) { recapFacts.factsFor(any(), any(), any(), any()) }
+        coVerify(exactly = 2) { recorder.record(any(), any()) }
     }
 
     private suspend fun trackerWithLiveSession(startTime: Instant = persisted.startTime): PlaySessionTracker {
@@ -465,5 +524,6 @@ class PlaySessionTrackerNoticesTest {
 
     private companion object {
         const val FRENCH_ROW = 40L
+        val PLAYED = PlayTime(totalMs = 600_000L, activeMs = 540_000L, measured = true)
     }
 }

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="milestone_name_game_hours">Quête principale</string>
+    <string name="milestone_name_deep_dive">Grande plongée</string>
+    <string name="milestone_name_day_streak">Tout feu tout flamme</string>
+    <string name="milestone_name_after_dark">Oiseau de nuit</string>
+    <string name="milestone_name_weeks">Long-courrier</string>
+    <string name="milestone_name_comebacks">Second souffle</string>
+    <string name="milestone_name_finished">Générique de fin</string>
+    <string name="milestone_name_completionist">Jusqu\'au-boutiste</string>
+    <string name="milestone_name_collector">Collectionneur</string>
+    <string name="milestone_name_decades">Voyage dans le temps</string>
+    <string name="milestone_name_genres">Assortiment</string>
+    <string name="milestone_name_studio">Superfan</string>
+    <string name="milestone_name_month_platforms">Jongleur</string>
+    <string name="milestone_name_platforms">Mordu de machines</string>
+    <string name="milestone_name_trendsetter">Avant-garde</string>
+    <string name="milestone_name_reviews">Grain de sel</string>
+    <string name="milestone_name_track_lists">Test sonore</string>
+    <string name="milestone_name_quaypass">Chemins croisés</string>
+    <string name="milestone_name_netplay_hosted">Soirée jeux</string>
+    <string name="milestone_name_netplay_played">Plus un</string>
+    <string name="milestone_name_netplay_watched">Copilote de canapé</string>
+    <string name="milestone_name_netplay_passed">Patate chaude</string>
+    <string name="milestone_name_years">Vieux loup de mer</string>
+
+    <string name="milestone_purpose_game_hours">Passer des heures sur un même jeu</string>
+    <string name="milestone_purpose_deep_dive">Jouer à un jeu 4 heures d\'affilée</string>
+    <string name="milestone_purpose_day_streak">Jouer tous les jours</string>
+    <string name="milestone_purpose_after_dark">Jouer entre minuit et 4 h</string>
+    <string name="milestone_purpose_weeks">Jouer à un jeu cette semaine</string>
+    <string name="milestone_purpose_comebacks">Reprendre un jeu après 30 jours</string>
+    <string name="milestone_purpose_finished">Terminer un jeu</string>
+    <string name="milestone_purpose_completionist">Débloquer tous les succès d\'un jeu</string>
+    <string name="milestone_purpose_collector">Jouer à un nouveau jeu</string>
+    <string name="milestone_purpose_decades">Jouer à un jeu d\'une autre décennie</string>
+    <string name="milestone_purpose_genres">Essayer un nouveau genre</string>
+    <string name="milestone_purpose_studio">Jouer à 5 jeux d\'un même studio</string>
+    <string name="milestone_purpose_month_platforms">Jouer sur plusieurs plateformes en un mois</string>
+    <string name="milestone_purpose_platforms">Jouer sur une nouvelle plateforme</string>
+    <string name="milestone_purpose_trendsetter">Commencer un jeu avant un ami</string>
+    <string name="milestone_purpose_reviews">Écrire un avis</string>
+    <string name="milestone_purpose_track_lists">Faire accepter une liste de pistes</string>
+    <string name="milestone_purpose_quaypass">Rencontrer quelqu\'un avec QuayPass</string>
+    <string name="milestone_purpose_netplay_hosted">Héberger un salon netplay</string>
+    <string name="milestone_purpose_netplay_played">Rejoindre un salon netplay</string>
+    <string name="milestone_purpose_netplay_watched">Regarder un salon netplay</string>
+    <string name="milestone_purpose_netplay_passed">Passer la manette en netplay</string>
+    <string name="milestone_purpose_years">Passer un an sur Argosy</string>
+
+    <plurals name="milestone_unit_hours">
+        <item quantity="one">%1$d heure</item>
+        <item quantity="many">%1$d heures</item>
+        <item quantity="other">%1$d heures</item>
+    </plurals>
+    <plurals name="milestone_unit_dives">
+        <item quantity="one">%1$d plongée</item>
+        <item quantity="many">%1$d plongées</item>
+        <item quantity="other">%1$d plongées</item>
+    </plurals>
+    <plurals name="milestone_unit_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="milestone_unit_nights">
+        <item quantity="one">%1$d nuit</item>
+        <item quantity="many">%1$d nuits</item>
+        <item quantity="other">%1$d nuits</item>
+    </plurals>
+    <plurals name="milestone_unit_weeks">
+        <item quantity="one">%1$d semaine</item>
+        <item quantity="many">%1$d semaines</item>
+        <item quantity="other">%1$d semaines</item>
+    </plurals>
+    <plurals name="milestone_unit_games">
+        <item quantity="one">%1$d jeu</item>
+        <item quantity="many">%1$d jeux</item>
+        <item quantity="other">%1$d jeux</item>
+    </plurals>
+    <plurals name="milestone_unit_decades">
+        <item quantity="one">%1$d décennie</item>
+        <item quantity="many">%1$d décennies</item>
+        <item quantity="other">%1$d décennies</item>
+    </plurals>
+    <plurals name="milestone_unit_genres">
+        <item quantity="one">%1$d genre</item>
+        <item quantity="many">%1$d genres</item>
+        <item quantity="other">%1$d genres</item>
+    </plurals>
+    <plurals name="milestone_unit_platforms">
+        <item quantity="one">%1$d plateforme</item>
+        <item quantity="many">%1$d plateformes</item>
+        <item quantity="other">%1$d plateformes</item>
+    </plurals>
+    <plurals name="milestone_unit_reviews">
+        <item quantity="one">%1$d avis</item>
+        <item quantity="many">%1$d avis</item>
+        <item quantity="other">%1$d avis</item>
+    </plurals>
+    <plurals name="milestone_unit_lists">
+        <item quantity="one">%1$d liste</item>
+        <item quantity="many">%1$d listes</item>
+        <item quantity="other">%1$d listes</item>
+    </plurals>
+    <plurals name="milestone_unit_people">
+        <item quantity="one">%1$d personne</item>
+        <item quantity="many">%1$d personnes</item>
+        <item quantity="other">%1$d personnes</item>
+    </plurals>
+    <plurals name="milestone_unit_rooms">
+        <item quantity="one">%1$d salon</item>
+        <item quantity="many">%1$d salons</item>
+        <item quantity="other">%1$d salons</item>
+    </plurals>
+    <plurals name="milestone_unit_years">
+        <item quantity="one">%1$d an</item>
+        <item quantity="many">%1$d ans</item>
+        <item quantity="other">%1$d ans</item>
+    </plurals>
+    <string name="milestone_unit_other">%1$d %2$s</string>
+
+    <string name="milestone_step_of">Palier %1$d sur %2$d</string>
+    <string name="milestone_step_final">Dernier palier</string>
+    <string name="milestone_fact">%1$s · %2$s</string>
+
+    <plurals name="milestone_notice_count">
+        <item quantity="one">%1$d jalon</item>
+        <item quantity="many">%1$d jalons</item>
+        <item quantity="other">%1$d jalons</item>
+    </plurals>
+    <string name="milestone_notice_tally">%1$d sur %2$d</string>
+    <string name="milestone_notice_two">%1$s et %2$s</string>
+    <plurals name="milestone_notice_more">
+        <item quantity="one">%1$s et %2$d autre</item>
+        <item quantity="many">%1$s et %2$d autres</item>
+        <item quantity="other">%1$s et %2$d autres</item>
+    </plurals>
+    <string name="milestone_notice_introduction">Déjà obtenus</string>
+    <string name="milestone_notice_hint">Maintenir : jalons</string>
+
+    <string name="milestone_list_title">Jalons</string>
+    <string name="milestone_list_title_friend">Jalons de %1$s</string>
+    <string name="milestone_list_total">%1$d sur %2$d</string>
+    <string name="milestone_list_header_pinned">Épinglés</string>
+    <string name="milestone_list_header_earned">Obtenus</string>
+    <string name="milestone_list_header_not_earned">Non obtenus</string>
+    <string name="milestone_list_empty">Aucun jalon pour le moment</string>
+    <string name="milestone_list_loading">Chargement des jalons</string>
+    <string name="milestone_list_offline">Hors ligne</string>
+    <string name="milestone_list_offline_since">Hors ligne · Mis à jour à %1$s</string>
+    <string name="milestone_list_unreachable">Impossible de joindre Argosy. Vérifiez votre connexion.</string>
+    <string name="milestone_list_signed_out_title">Non connecté</string>
+    <string name="milestone_list_signed_out_body">Associez votre compte dans les paramètres pour voir les jalons</string>
+    <string name="milestone_list_back">Retour</string>
+    <string name="milestone_list_pinned_desc">Épinglé</string>
+    <string name="milestone_list_new_desc">Nouveau</string>
+
+    <string name="milestone_detail_not_earned">Non obtenu</string>
+    <string name="milestone_detail_earned">Obtenu</string>
+    <string name="milestone_detail_new">%1$s · Nouveau</string>
+    <string name="milestone_detail_count">Total</string>
+    <string name="milestone_detail_next">Prochain palier</string>
+    <string name="milestone_detail_header_reached">Atteints</string>
+
+    <string name="milestone_hint_pin">Épingler</string>
+    <string name="milestone_hint_unpin">Désépingler</string>
+    <string name="milestone_hint_reorder">Réorganiser</string>
+    <string name="milestone_hint_move">Déplacer</string>
+    <string name="milestone_hint_done">Terminé</string>
+    <string name="milestone_hint_cancel">Annuler</string>
+    <string name="milestone_pins_full_title">%1$d sur %2$d épinglés</string>
+    <string name="milestone_pins_full_body">Désépinglez-en un d\'abord</string>
+    <string name="milestone_pins_failed">Impossible d\'enregistrer les jalons épinglés</string>
+
+    <string name="milestone_post_label">Jalon</string>
+
+    <string name="settings_social_milestones_title">Jalons</string>
+    <string name="settings_social_milestones_off">Non</string>
+    <string name="settings_social_milestones_full">Complet</string>
+    <string name="settings_social_milestones_compact">Compact</string>
+    <string name="settings_social_milestones_subtitle_built_in">Uniquement pour les jeux intégrés</string>
+
+    <string name="social_profile_missing">Ce profil est introuvable</string>
+</resources>

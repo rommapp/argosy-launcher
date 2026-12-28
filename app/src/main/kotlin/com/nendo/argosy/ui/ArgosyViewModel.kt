@@ -460,8 +460,10 @@ class ArgosyViewModel @Inject constructor(
         initialValue = DrawerState()
     )
 
-    fun reportScreenRoom(room: com.nendo.argosy.data.preferences.ScreenRoom) =
-        displayPreferencesRepository.reportScreenRoom(room)
+    fun reportScreenRoom(reporter: Any, room: com.nendo.argosy.data.preferences.ScreenRoom) =
+        displayPreferencesRepository.reportScreenRoom(reporter, room)
+
+    fun withdrawScreenRoom(reporter: Any) = displayPreferencesRepository.withdrawScreenRoom(reporter)
 
     val drawerItems: List<DrawerItem>
         get() {

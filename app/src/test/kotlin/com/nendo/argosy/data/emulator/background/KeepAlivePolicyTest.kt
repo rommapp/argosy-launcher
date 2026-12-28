@@ -8,8 +8,11 @@ import com.nendo.argosy.data.emulator.EmulatorResolver
 import com.nendo.argosy.data.emulator.definitions.BundledEmulatorDefinitions
 import com.nendo.argosy.data.preferences.AppPreferences
 import com.nendo.argosy.data.preferences.AppPreferencesRepository
+import com.nendo.argosy.domain.model.ArgosyPermission
+import com.nendo.argosy.domain.permissions.PermissionRecord
 import com.nendo.argosy.util.PermissionHelper
 import com.nendo.argosy.util.RootShell
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -40,6 +43,27 @@ class KeepAlivePolicyTest {
         every { hasUsageStatsPermission(any()) } returns true
     }
 
+    private var turnedOff = false
+    private var acknowledged: Set<ArgosyPermission>? = null
+
+    @Test
+    fun `root leaves usage access off once the player has turned it off`() = runTest {
+        every { permissionHelper.hasUsageStatsPermission(any()) } returns false
+        every { RootShell.execute(any()) } returns Result.success("")
+        val policy = policy(closeOnReturn = false, root = true)
+
+        acknowledged = setOf(ArgosyPermission.USAGE_ACCESS)
+        policy.grantUsageAccessOnRootUnlessDeclined()
+        acknowledged = emptySet()
+        turnedOff = true
+        policy.grantUsageAccessOnRootUnlessDeclined()
+        verify(exactly = 0) { RootShell.execute(any()) }
+
+        turnedOff = false
+        policy.grantUsageAccessOnRootUnlessDeclined()
+        verify(exactly = 1) { RootShell.execute(any()) }
+    }
+
     @Before
     fun stubRoot() {
         mockkObject(RootShell)
@@ -58,6 +82,8 @@ class KeepAlivePolicyTest {
             every { this@mockk.preferences } returns flowOf(
                 AppPreferences(closeEmulatorOnSessionEnd = closeOnReturn, usageAccessDeclined = usageDeclined)
             )
+            coEvery { wasUsageAccessTurnedOff() } answers { turnedOff }
+            coEvery { permissionRecord() } answers { PermissionRecord(acknowledged = acknowledged) }
         }
         return KeepAlivePolicy(application, emulatorResolver, permissionHelper, appPreferences)
     }

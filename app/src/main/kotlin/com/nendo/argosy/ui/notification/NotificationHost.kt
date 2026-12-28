@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +31,8 @@ import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.common.OverlayPlacement
 import com.nendo.argosy.ui.common.overlayAlignment
 import com.nendo.argosy.ui.common.overlayPanelOpenHere
+import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.MomentaryHint
 import com.nendo.argosy.ui.components.PlatformIconAssets
 import com.nendo.argosy.ui.notification.NoticeBand
 import com.nendo.argosy.ui.notification.NoticeBandArt
@@ -40,6 +44,10 @@ import com.nendo.argosy.ui.notification.accentColor
 import com.nendo.argosy.ui.notification.bandEdgeInsets
 import com.nendo.argosy.ui.notification.fallbackArt
 import com.nendo.argosy.ui.notification.holdBar
+import com.nendo.argosy.ui.notification.milestones.MilestoneBand
+import com.nendo.argosy.ui.notification.milestones.isNarrowForMilestones
+import com.nendo.argosy.ui.notification.milestones.runMilestoneHold
+import com.nendo.argosy.ui.notification.milestones.timeline
 import com.nendo.argosy.ui.notification.runNoticeHold
 
 @Composable
@@ -57,17 +65,18 @@ fun NotificationText.resolve(context: android.content.Context): String = when (t
 
 /**
  * The in-app notice bands, at [placement]. [criticalOnly] draws only [Notification.isCritical]
- * notices; the others keep their timers and expire unseen, and persistent bands return once it
- * clears. While a panel is open on this display the bands hide, the transient hold pauses and
- * later notices queue behind it.
+ * notices; the others expire unseen. While a panel is open on this display the bands hide, the
+ * transient hold pauses and later notices queue behind it. A notice that [accepts] turns away is
+ * left for another host. [onOpenMilestones] is null on a screen that takes no input.
  */
 @Composable
 fun NotificationHost(
     manager: NotificationManager,
     placement: OverlayPlacement,
-    modifier: Modifier = Modifier,
     mutedKeys: Set<String> = emptySet(),
-    criticalOnly: Boolean = false
+    criticalOnly: Boolean = false,
+    onOpenMilestones: (() -> Unit)? = null,
+    accepts: (Notification) -> Boolean = { true }
 ) {
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val started = lifecycleState.isAtLeast(Lifecycle.State.STARTED)
@@ -82,21 +91,34 @@ fun NotificationHost(
     val panelOpen = overlayPanelOpenHere()
     val gated = rememberUpdatedState(panelOpen)
     val visiblePersistent = if (started && noticePreferences.enabled && !panelOpen) {
-        persistentAll.filterNot { it.key in mutedKeys || (criticalOnly && !it.isCritical) }
+        persistentAll.filterNot { it.key in mutedKeys || (criticalOnly && !it.isCritical) || !accepts(it) }
     } else {
         emptyList()
     }
     val persistent = visiblePersistent.lastOrNull()
-    val current = if (started) notifications.firstOrNull { it.key == null || it.key !in mutedKeys } else null
+    val current = if (started) {
+        notifications.firstOrNull { (it.key == null || it.key !in mutedKeys) && accepts(it) }
+    } else {
+        null
+    }
 
     var hold by remember { mutableStateOf<Pair<String, NoticeHoldFrame>?>(null) }
+    val isNarrow = isNarrowForMilestones()
     LaunchedEffect(current?.id) {
-        current?.let { notification ->
-            runNoticeHold(notification.duration.ms, snapshotFlow { gated.value }, onFrame = { frame ->
-                hold = notification.id to frame
-            })
-            manager.dismiss(notification.id)
+        val notification = current ?: return@LaunchedEffect
+        val gate = snapshotFlow { gated.value }
+        val onFrame = { frame: NoticeHoldFrame -> hold = notification.id to frame }
+        val milestones = notification.milestones
+        when {
+            milestones == null -> runNoticeHold(notification.duration.ms, gate, onFrame)
+            criticalOnly -> MilestoneNoticeReports.ended(milestones.id, named = 0)
+            else -> try {
+                runMilestoneHold(milestones, milestones.timeline(inGame = false, isNarrow), gate, onFrame)
+            } finally {
+                manager.dismiss(notification.id)
+            }
         }
+        manager.dismiss(notification.id)
     }
     val currentFrame = hold?.takeIf { it.first == current?.id }?.second ?: NoticeHoldFrame.Hidden
 
@@ -104,8 +126,20 @@ fun NotificationHost(
     val shownTransient = rememberLatest(drawnTransient)
     val shownPersistent = rememberLatest(persistent)
 
+    val openMilestones = onOpenMilestones?.takeIf { drawnTransient?.milestones != null }?.let { open ->
+        {
+            drawnTransient?.let { manager.dismiss(it.id) }
+            open()
+        }
+    }
+    MomentaryHint(
+        button = InputButton.START,
+        label = stringResource(R.string.milestone_notice_hint),
+        onHold = openMilestones
+    )
+
     val corner = placement.corner
-    Box(modifier = modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .align(corner.overlayAlignment)
@@ -113,13 +147,24 @@ fun NotificationHost(
             horizontalAlignment = if (corner.isStart) Alignment.Start else Alignment.End
         ) {
             shownTransient?.let { notification ->
-                TransientNotificationBand(
-                    notification = notification,
-                    visible = drawnTransient != null,
-                    frame = hold?.takeIf { it.first == notification.id }?.second
-                        ?: NoticeHoldFrame.Expired,
-                    corner = corner
-                )
+                val frame = hold?.takeIf { it.first == notification.id }?.second ?: NoticeHoldFrame.Expired
+                val milestones = notification.milestones
+                if (milestones != null) {
+                    MilestoneBand(
+                        notice = milestones,
+                        frame = if (drawnTransient != null) frame else NoticeHoldFrame.Expired,
+                        corner = corner,
+                        inGame = false,
+                        onClick = openMilestones
+                    )
+                } else {
+                    TransientNotificationBand(
+                        notification = notification,
+                        visible = drawnTransient != null,
+                        frame = frame,
+                        corner = corner
+                    )
+                }
             }
             shownPersistent?.let { notification ->
                 PersistentNotificationBand(
@@ -161,6 +206,7 @@ private fun TransientNotificationBand(
     val art = when {
         notification.images.isNotEmpty() -> NoticeBandArt.Images(notification.images)
         platformIconUri != null -> NoticeBandArt.Asset(platformIconUri)
+        notification.glyph == NoticeGlyph.PIN -> NoticeBandArt.Glyph(Icons.Filled.PushPin)
         else -> notification.type.severity().fallbackArt()
     }
 

@@ -63,6 +63,19 @@ class SurfaceMaterialsTest {
     }
 
     @Test
+    fun `text on the screen never reads through a notice in any material`() {
+        listOf(ColorTokens.Domain.OverlayPanel.dark, ColorTokens.Domain.OverlayPanel.light).forEach { base ->
+            ResolvedSurfaceMaterial.entries.forEach { material ->
+                val paint = noticeBandPaint(base, hairline, material)
+
+                assertEquals("$material", 1f, paint.unsampledFill.alpha, TOLERANCE)
+                if (!paint.samplesBackdrop) assertEquals("$material", 1f, paint.fill.alpha, TOLERANCE)
+                assertTrue("$material", paint.fill.alpha >= ComponentDefaults.NoticeBand.glassAlpha - TOLERANCE)
+            }
+        }
+    }
+
+    @Test
     fun `a stacked translucent panel is opaque so the overlay under it never shows through`() {
         val stacked = panelPaint(depth = lowest + 1, chosen = SurfaceMaterial.TRANSLUCENT)
 

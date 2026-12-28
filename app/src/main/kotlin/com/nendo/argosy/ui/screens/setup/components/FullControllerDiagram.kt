@@ -385,6 +385,9 @@ private const val ART_TOP = 3.5f
 internal const val FULL_CONTROLLER_ART_UNITS = ART_VIEWPORT
 internal const val FULL_CONTROLLER_ART_TOP = ART_TOP
 private const val ART_BOTTOM = 55f
+
+internal fun fullControllerWidthFor(height: Dp): Dp = height * (ART_VIEWPORT / (ART_BOTTOM - ART_TOP))
+
 private const val COMPACT_ART_BOTTOM = 44f
 internal const val FULL_CONTROLLER_COMPACT_ART_BOTTOM = COMPACT_ART_BOTTOM
 private const val COMPACT_FADE_FRACTION = 0.2f

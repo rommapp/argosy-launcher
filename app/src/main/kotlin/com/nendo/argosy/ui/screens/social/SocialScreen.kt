@@ -62,6 +62,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
@@ -70,30 +71,20 @@ import com.nendo.argosy.ui.util.scrollEdgeFade
 fun SocialScreen(
     onBack: () -> Unit,
     onDrawerToggle: () -> Unit,
-    onOpenEventDetail: (String) -> Unit = {},
-    onCreatePost: () -> Unit = {},
-    onViewProfile: (String) -> Unit = {},
-    onNavigateToGameDetail: (Int) -> Unit = {},
-    onNavigateToSocialSettings: () -> Unit = {},
-    onNavigateToAvatarEditor: () -> Unit = {},
+    navigation: SocialNavigation,
     viewModel: SocialViewModel = hiltViewModel()
 ) {
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onBack, onDrawerToggle, onOpenEventDetail, onCreatePost, onViewProfile, onNavigateToGameDetail, onNavigateToSocialSettings, onNavigateToAvatarEditor) {
+    val inputHandler = remember(onBack, onDrawerToggle, navigation) {
         viewModel.createInputHandler(
             onBack = onBack,
-            onOpenEventDetail = onOpenEventDetail,
-            onCreatePost = onCreatePost,
-            onViewProfile = onViewProfile,
+            navigation = navigation,
             onShareScreenshot = {
                 viewModel.notificationManager.show(
                     title = NotificationText.Res(R.string.notif_social_share_screenshot_soon_quickaction)
                 )
             },
-            onDrawerToggle = onDrawerToggle,
-            onNavigateToGameDetail = onNavigateToGameDetail,
-            onNavigateToSocialSettings = onNavigateToSocialSettings,
-            onNavigateToAvatarEditor = onNavigateToAvatarEditor
+            onDrawerToggle = onDrawerToggle
         )
     }
 
@@ -157,6 +148,8 @@ fun SocialScreen(
         val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
         val listWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.friendsListWidthDp.dp else tokens.friendsListNarrowWidthDp.dp
         val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
+        val actionsOnTop = isShortScreen()
+        LaunchedEffect(actionsOnTop) { viewModel.setProfileActionsOnTop(actionsOnTop) }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -178,6 +171,7 @@ fun SocialScreen(
             Box(modifier = Modifier.weight(1f)) {
                 val connection = uiState.connectionState
                 when {
+                    uiState.showsOfflineProfile -> OwnProfileTab(uiState, sideWidth, hasPane, navigation, viewModel)
                     connection is SocialConnectionState.Connecting ->
                         SocialMessage(title = stringResource(R.string.social_feed_loading_connecting), busy = true)
                     connection is SocialConnectionState.Failed ->
@@ -197,13 +191,13 @@ fun SocialScreen(
                             showFeed = hasPane || uiState.focusZone != SocialFocusZone.RAIL,
                             onRailItem = { item ->
                                 viewModel.focusRailItem(item)
-                                viewModel.activateRailItem(item, onCreatePost, onViewProfile)
+                                viewModel.activateRailItem(item, navigation.createPost, navigation.openProfile)
                             },
                             onOpenEvent = { index, id ->
                                 viewModel.focusFeedEvent(index)
-                                onOpenEventDetail(id)
+                                navigation.openPost(id)
                             },
-                            onViewProfile = onViewProfile
+                            onViewProfile = navigation.openProfile
                         )
                         SocialTab.FRIENDS -> FriendsTabContent(
                             rows = uiState.friendRows,
@@ -219,7 +213,7 @@ fun SocialScreen(
                             onFocusRow = viewModel::focusFriend,
                             onPeekStop = { index, stop ->
                                 viewModel.focusFriend(index)
-                                viewModel.activatePeekStop(stop, onViewProfile)
+                                viewModel.activatePeekStop(stop, navigation.openProfile)
                             },
                             netplayPreflight = { session -> viewModel.runNetplayPreflight(session) },
                             onJoinableChanged = viewModel::reportFriendNetplayJoinable
@@ -234,20 +228,10 @@ fun SocialScreen(
                                 listFocused = uiState.focusZone == SocialFocusZone.CONTENT,
                                 headerFocused = uiState.focusZone == SocialFocusZone.HEADER,
                                 onReadAll = viewModel::markAllNotificationsRead,
-                                onNotificationTap = { viewModel.openNotification(it, onOpenEventDetail) }
+                                onNotificationTap = { viewModel.openNotification(it, navigation.openPost) }
                             )
                         }
-                        SocialTab.PROFILE -> ProfileTabContent(
-                            uiState = uiState,
-                            sideWidth = sideWidth,
-                            hasPane = hasPane,
-                            onEditAvatar = viewModel::showAvatarModal,
-                            onFriendCode = viewModel::showFriendCode,
-                            onSettings = onNavigateToSocialSettings,
-                            onFocus = viewModel::setProfileFocus,
-                            onOpenGame = { viewModel.openMostPlayed(it, onNavigateToGameDetail) },
-                            onOpenPost = onOpenEventDetail
-                        )
+                        SocialTab.PROFILE -> OwnProfileTab(uiState, sideWidth, hasPane, navigation, viewModel)
                     }
                 }
             }
@@ -274,7 +258,7 @@ fun SocialScreen(
                 when (option) {
                     AvatarModalOption.EDIT_DOODLE -> {
                         viewModel.hideAvatarModal()
-                        onNavigateToAvatarEditor()
+                        navigation.openAvatarEditor()
                     }
                     else -> viewModel.confirmAvatarModalOption(option)
                 }
@@ -302,9 +286,9 @@ fun SocialScreen(
             onAction = { option ->
                 viewModel.feedOptionsDelegate.hideOptionsModal()
                 when (option) {
-                    FeedOption.CREATE_POST -> onCreatePost()
+                    FeedOption.CREATE_POST -> navigation.createPost()
                     FeedOption.FIND_COMMUNITIES -> viewModel.showCommunitySearch()
-                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.profileId?.let { onViewProfile(it) }
+                    FeedOption.VIEW_PROFILE -> focusedEvent?.user?.profileId?.let { navigation.openProfile(it) }
                     FeedOption.SHARE_SCREENSHOT -> {
                         viewModel.notificationManager.show(
                             title = NotificationText.Res(R.string.notif_social_share_screenshot_soon_feedmenu)
@@ -358,56 +342,6 @@ fun SocialScreen(
                 item.igdbId?.let { id -> if (uiState.communityFollows.any { it.igdbGameId == id }) following else follow }
             }
         )
-    }
-}
-
-@Composable
-private fun SocialTabStrip(
-    selectedTab: SocialTab,
-    focused: Boolean,
-    unreadCount: Int,
-    onTabSelected: (SocialTab) -> Unit
-) {
-    val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = Modifier.fillMaxWidth().height(ComponentDefaults.Social.stripHeightDp.dp),
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        SocialTab.entries.forEach { tab ->
-            val isSelected = tab == selectedTab
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .background(if (isSelected) pageCardFill() else androidx.compose.ui.graphics.Color.Transparent, shape)
-                    .argosyFocusIndicators(focused = focused && isSelected, indicators = FocusIndicators.TabRow, shape = shape)
-                    .clip(shape)
-                    .clickableNoFocus { onTabSelected(tab) },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.CenterHorizontally)
-            ) {
-                Text(
-                    text = stringResource(
-                        when (tab) {
-                            SocialTab.FEED -> R.string.social_tabbar_feed
-                            SocialTab.FRIENDS -> R.string.social_tabbar_friends
-                            SocialTab.NOTIFICATIONS -> R.string.social_tabbar_alerts
-                            SocialTab.PROFILE -> R.string.social_tabbar_profile
-                        }
-                    ),
-                    style = type.body.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold),
-                    color = if (isSelected) theme.textPrimary else theme.textFaint,
-                    maxLines = 1
-                )
-                if (tab == SocialTab.NOTIFICATIONS && unreadCount > 0) {
-                    CountBadge(
-                        text = if (unreadCount > 99) stringResource(R.string.social_tabbar_unread_overflow) else unreadCount.toString()
-                    )
-                }
-            }
-        }
     }
 }
 

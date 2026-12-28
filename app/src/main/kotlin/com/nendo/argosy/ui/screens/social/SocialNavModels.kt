@@ -32,11 +32,14 @@ val FeedEventDto.isUnlock: Boolean
 val FeedEventDto.gameTitle: String?
     get() = (game?.title ?: fallbackTitle).takeIf { !it.isNullOrBlank() }
 
+private const val MADE_UP_ID_PREFIX = "anon-"
+
 /**
- * Whose profile can be opened, null for somebody who posts anonymously.
+ * Whose profile can be opened. Null for somebody who posts anonymously: the server gives them no
+ * id, or one with [MADE_UP_ID_PREFIX] that belongs to a single review.
  */
 val SocialUser.profileId: String?
-    get() = id.takeIf { it.isNotBlank() }
+    get() = id.takeIf { it.isNotBlank() && !it.startsWith(MADE_UP_ID_PREFIX) }
 
 val FeedEventDto.profileName: String?
     get() = user?.takeIf { it.profileId != null }?.displayName
@@ -45,7 +48,7 @@ fun FeedEventDto.matches(filter: FeedFilter): Boolean = when (filter) {
     FeedFilter.ALL -> true
     FeedFilter.DOODLES -> doodleData != null
     FeedFilter.REVIEWS -> eventType == FeedEventType.GAME_REVIEWED || eventType == FeedEventType.GAME_RATED
-    FeedFilter.UNLOCKS -> isUnlock
+    FeedFilter.UNLOCKS -> isUnlock || eventType == FeedEventType.ACHIEVEMENTS_REACHED
     FeedFilter.TEXT -> eventType == FeedEventType.DISCUSSION && doodleData == null
 }
 
@@ -166,12 +169,19 @@ fun peekStopAt(focus: PeekFocus, rows: List<List<FriendPeekStop>>): FriendPeekSt
     rows.getOrNull(focus.row)?.getOrNull(focus.column)
 
 sealed class ProfileStop {
+    data object Milestones : ProfileStop()
     data object Shelf : ProfileStop()
     data object Graph : ProfileStop()
     data class Post(val index: Int) : ProfileStop()
 }
 
-fun profileStops(mostPlayedCount: Int, hasGraph: Boolean, postCount: Int): List<ProfileStop> = buildList {
+fun profileStops(
+    mostPlayedCount: Int,
+    hasGraph: Boolean,
+    postCount: Int,
+    hasMilestones: Boolean = false
+): List<ProfileStop> = buildList {
+    if (hasMilestones) add(ProfileStop.Milestones)
     if (mostPlayedCount > 0) add(ProfileStop.Shelf)
     if (hasGraph) add(ProfileStop.Graph)
     repeat(postCount) { add(ProfileStop.Post(it)) }
@@ -202,14 +212,22 @@ fun normalizeProfileFocus(focus: ProfileFocus, actionCount: Int, stops: List<Pro
         shelfIndex = focus.shelfIndex.coerceIn(0, (shelfCount - 1).coerceAtLeast(0))
     )
 
+/**
+ * Moves focus on a profile. [actionsOnTop] is the layout with the actions in a row above the
+ * history, where Up and Down cross between the two.
+ */
 fun profileNavigate(
     focus: ProfileFocus,
     direction: NavDirection,
     actionCount: Int,
     stops: List<ProfileStop>,
-    shelfCount: Int
+    shelfCount: Int,
+    actionsOnTop: Boolean = false
 ): ProfileNavResult {
     val current = normalizeProfileFocus(focus, actionCount, stops, shelfCount)
+    if (actionsOnTop) {
+        actionsOnTopMove(current, direction, actionCount, stops)?.let { return it }
+    }
     if (current.onActions) {
         return when (direction) {
             NavDirection.UP ->
@@ -237,6 +255,33 @@ fun profileNavigate(
         NavDirection.RIGHT ->
             if (onShelf) ProfileNavResult(current.copy(shelfIndex = (current.shelfIndex + 1).coerceAtMost((shelfCount - 1).coerceAtLeast(0))))
             else ProfileNavResult(current)
+    }
+}
+
+private fun actionsOnTopMove(
+    current: ProfileFocus,
+    direction: NavDirection,
+    actionCount: Int,
+    stops: List<ProfileStop>
+): ProfileNavResult? {
+    if (!current.onActions) {
+        val crossesUp = direction == NavDirection.UP && current.stopIndex == 0 && actionCount > 0
+        val alongShelf = stops.getOrNull(current.stopIndex) == ProfileStop.Shelf && current.shelfIndex > 0
+        val leavesStart = direction == NavDirection.LEFT && !alongShelf
+        return when {
+            crossesUp -> ProfileNavResult(current.copy(onActions = true, actionIndex = 0))
+            leavesStart -> ProfileNavResult(current, exit = NavDirection.LEFT)
+            else -> null
+        }
+    }
+    return when (direction) {
+        NavDirection.UP -> ProfileNavResult(current, exit = NavDirection.UP)
+        NavDirection.DOWN -> ProfileNavResult(if (stops.isNotEmpty()) current.copy(onActions = false) else current)
+        NavDirection.LEFT ->
+            if (current.actionIndex > 0) ProfileNavResult(current.copy(actionIndex = current.actionIndex - 1))
+            else ProfileNavResult(current, exit = NavDirection.LEFT)
+        NavDirection.RIGHT ->
+            ProfileNavResult(current.copy(actionIndex = (current.actionIndex + 1).coerceAtMost(actionCount - 1)))
     }
 }
 

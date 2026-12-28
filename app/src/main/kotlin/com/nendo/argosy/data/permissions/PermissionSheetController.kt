@@ -6,9 +6,11 @@ import com.nendo.argosy.domain.model.PermissionSnapshot
 import com.nendo.argosy.util.SafeCoroutineScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,6 +41,11 @@ class PermissionSheetController @Inject constructor(
 
     val hasHost: Boolean get() = hosts.value > 0
 
+    /**
+     * True while a host is attached and no sheet is up.
+     */
+    val isFree: Flow<Boolean> = combine(hosts, _request) { count, shown -> count > 0 && shown == null }
+
     fun attachHost() {
         hosts.update { it + 1 }
     }
@@ -58,10 +65,32 @@ class PermissionSheetController @Inject constructor(
             pending?.complete(false)
             pending = answer
         }
-        _snapshot.value = withContext(Dispatchers.IO) { registry.snapshot() }
-        _focusIndex.value = 0
-        _request.value = request
+        return present(request, answer)
+    }
+
+    /**
+     * [show] for a sheet nobody is waiting on: it never takes the place of another, and [onShown]
+     * runs only when it does come up.
+     */
+    suspend fun showIfFree(request: PermissionSheetRequest, onShown: suspend () -> Unit): Boolean {
+        val answer = CompletableDeferred<Boolean>()
+        synchronized(lock) {
+            if (!hasHost || pending != null) return false
+            pending = answer
+        }
+        return present(request, answer, onShown)
+    }
+
+    private suspend fun present(
+        request: PermissionSheetRequest,
+        answer: CompletableDeferred<Boolean>,
+        onShown: suspend () -> Unit = {}
+    ): Boolean {
         return try {
+            _snapshot.value = withContext(Dispatchers.IO) { registry.snapshot() }
+            _focusIndex.value = 0
+            val shown = synchronized(lock) { (pending === answer).also { if (it) _request.value = request } }
+            if (shown) onShown()
             answer.await()
         } finally {
             synchronized(lock) {

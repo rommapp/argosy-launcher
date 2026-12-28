@@ -3,6 +3,7 @@ package com.nendo.argosy.data.social
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.data.remote.ra.RAGameVersion
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -39,7 +40,7 @@ class PrivateGameFinder @Inject constructor(
         marks.igdbIds.map(Int::toLong).chunked(IDS_PER_QUERY).forEach { addAll(gameDao.getWithAnyId(igdbIds = it)) }
         marks.steamAppIds.chunked(IDS_PER_QUERY).forEach { addAll(gameDao.getWithAnyId(steamAppIds = it)) }
         marks.androidPackages.chunked(IDS_PER_QUERY).forEach { addAll(gameDao.getWithAnyId(packageNames = it)) }
-        marks.raGameIds.chunked(IDS_PER_QUERY).forEach { addAll(gameDao.getWithAnyId(raIds = it)) }
+        marks.raGameIds.flatMap(RAGameVersion::idsOf).chunked(IDS_PER_QUERY).forEach { addAll(gameDao.getWithAnyId(raIds = it)) }
     }.distinctBy { it.id }.filter(marks::isPrivate)
 
     suspend fun sharesIdWithVisibleGame(game: SocialGameKey, marks: PrivateGameMarks): Boolean {

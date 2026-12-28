@@ -95,12 +95,11 @@ import com.nendo.argosy.ui.common.OverlayPlacement
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.theme.Dimens
-import com.nendo.argosy.ui.theme.SurfaceRole
-import com.nendo.argosy.ui.components.surfaceMaterial
+import com.nendo.argosy.ui.components.noticeBandGround
+import com.nendo.argosy.ui.components.overlayPanelColor
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
-import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.loopingFloat
@@ -226,10 +225,10 @@ fun NoticeBand(
     }
 }
 
-private fun NoticeCorner.edgeSign(direction: LayoutDirection): Float =
+internal fun NoticeCorner.edgeSign(direction: LayoutDirection): Float =
     if (isStart == (direction == LayoutDirection.Rtl)) 1f else -1f
 
-private fun bandEnter(reduced: Boolean, edgeSign: Float, density: Density): EnterTransition {
+internal fun bandEnter(reduced: Boolean, edgeSign: Float, density: Density): EnterTransition {
     val ms = MotionTokens.Tween.noticeRevealMs
     if (reduced) return fadeIn(tween(ms))
     val offset = (edgeSign * with(density) { Band.enterOffsetDp.dp.toPx() }).roundToInt()
@@ -237,7 +236,7 @@ private fun bandEnter(reduced: Boolean, edgeSign: Float, density: Density): Ente
         slideInHorizontally(tween(ms, easing = Motion.emphasizedDecelerate)) { offset }
 }
 
-private fun bandExit(reduced: Boolean, edgeSign: Float, density: Density): ExitTransition {
+internal fun bandExit(reduced: Boolean, edgeSign: Float, density: Density): ExitTransition {
     if (reduced) return fadeOut(tween(Band.exitMs))
     val offset = (edgeSign * with(density) { Band.exitOffsetDp.dp.toPx() }).roundToInt()
     return fadeOut(tween(Band.exitMs, easing = Motion.emphasizedAccelerate)) +
@@ -249,9 +248,8 @@ private data class BandPalette(val solid: Color, val text: Color, val supporting
 @Composable
 private fun bandPalette(): BandPalette {
     val theme = LocalArgosyTheme.current
-    val base = if (theme.isDark) ColorTokens.Domain.ArtScrim.dark else ColorTokens.Domain.ArtScrim.light
     return BandPalette(
-        solid = base.copy(alpha = 1f),
+        solid = overlayPanelColor(),
         text = theme.textPrimary,
         supporting = theme.textSecondary,
         elevated = theme.surfaceOverlay
@@ -286,18 +284,13 @@ private fun NoticeBandFrame(
     val maxWidth = LocalConfiguration.current.screenWidthDp.dp * Band.maxWidthRatio
     val headroom = Band.stackHeadroomDp.dp
     val padding = Band.pillPaddingDp.dp
-    val grounded = if (corner.isStart) {
-        RoundedCornerShape(topEndPercent = 50, bottomEndPercent = 50)
-    } else {
-        RoundedCornerShape(topStartPercent = 50, bottomStartPercent = 50)
-    }
     Box {
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .wrapContentHeight(Alignment.Bottom)
                 .height(Band.imageSizeDp.dp + padding * 2)
-                .surfaceMaterial(SurfaceRole.PANEL, grounded)
+                .noticeBandGround(NoticeBandShape(corner))
         )
         Row(
             modifier = Modifier

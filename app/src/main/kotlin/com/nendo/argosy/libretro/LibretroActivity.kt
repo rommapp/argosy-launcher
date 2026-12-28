@@ -2211,12 +2211,10 @@ open class LibretroActivity : ComponentActivity() {
                         isSecondaryDisplay = onSecondaryDisplayState,
                         modifier = Modifier
                             .align(noticePlacement.corner.overlayAlignment)
-                            .padding(noticePlacement.bandEdgeInsets())
+                            .padding(noticePlacement.bandEdgeInsets()),
+                        achievementShowing = achievementBridge.currentUnlock != null || achievementBridge.connectionInfo != null
                     )
-                    LaunchStatusLine(
-                        phase = launchStatus,
-                        placement = overlayPlacements[OverlayKind.LAUNCH_STATUS]
-                    )
+                    LaunchStatusLine(phase = launchStatus, placement = overlayPlacements[OverlayKind.LAUNCH_STATUS])
                     RANoticeStack(
                         connectionInfo = achievementBridge.connectionInfo,
                         onConnectionDismissed = achievementBridge::dismissConnectionInfo,

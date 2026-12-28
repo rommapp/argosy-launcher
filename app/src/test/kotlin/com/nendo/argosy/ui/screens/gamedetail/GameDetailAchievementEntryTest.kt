@@ -366,5 +366,5 @@ internal class GameDetailViewModelHarness(private val achievements: MutableState
             mockk(relaxed = true),
             mockk(relaxed = true)
         )
-    )
+    ).apply { ioDispatcher = Dispatchers.Main }
 }

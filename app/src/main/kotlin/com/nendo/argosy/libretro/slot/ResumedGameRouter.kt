@@ -1,6 +1,9 @@
 package com.nendo.argosy.libretro.slot
 
 import com.nendo.argosy.core.notification.ResolvedNotice
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * The built-in game resumed in front, main process only. It receives the system Home key as its
@@ -19,14 +22,24 @@ object ResumedGameRouter {
     @Volatile
     private var claim: Claim? = null
 
+    private val _gameInFront = MutableStateFlow(false)
+    val gameInFront: StateFlow<Boolean> = _gameInFront.asStateFlow()
+
     val hasGameInFront: Boolean get() = claim != null
 
     fun claim(owner: Any, onGuideKey: (pressed: Boolean) -> Unit, onNotice: (ResolvedNotice) -> Unit) {
-        synchronized(lock) { claim = Claim(owner, onGuideKey, onNotice) }
+        synchronized(lock) {
+            claim = Claim(owner, onGuideKey, onNotice)
+            _gameInFront.value = true
+        }
     }
 
     fun release(owner: Any) {
-        synchronized(lock) { if (claim?.owner == owner) claim = null }
+        synchronized(lock) {
+            if (claim?.owner != owner) return
+            claim = null
+            _gameInFront.value = false
+        }
     }
 
     /**

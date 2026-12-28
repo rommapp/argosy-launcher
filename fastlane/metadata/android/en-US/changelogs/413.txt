@@ -5,5 +5,5 @@
 - Notice for ROM versions RetroAchievements doesn't support
 - More readable notices
 - Fix stutter every few seconds in built-in games
+- Fix app dock moving to the wrong screen after sleep
 - Fix Home layout resetting after signing out and back in
-- Fix video player text too dark in light theme

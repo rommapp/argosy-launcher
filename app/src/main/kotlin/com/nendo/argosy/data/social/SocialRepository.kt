@@ -238,6 +238,12 @@ class SocialRepository @Inject constructor(
     private val _isLoadingProfile = MutableStateFlow(false)
     val isLoadingProfile: StateFlow<Boolean> = _isLoadingProfile.asStateFlow()
 
+    private val _isProfileMissing = MutableStateFlow(false)
+    /**
+     * Whether the server knows nobody by the id that [requestUserProfile] last asked for.
+     */
+    val isProfileMissing: StateFlow<Boolean> = _isProfileMissing.asStateFlow()
+
     private val _usersCache = mutableMapOf<String, SocialUser>()
 
     private val _netplayInvites = MutableSharedFlow<NetplayInvitePayload>(
@@ -458,18 +464,9 @@ class SocialRepository @Inject constructor(
                         Log.d(TAG, "FeedEvent added: total now ${_feedEvents.value.size}")
                     }
                     is ArgosSocialService.IncomingMessage.FeedEventUpdated -> {
-                        Log.d(TAG, "FeedEventUpdated: id=${message.eventId}, likes=${message.likeCount}, comments=${message.commentCount}")
-                        val found = _feedEvents.value.any { it.id == message.eventId }
-                        Log.v(TAG, "FeedEventUpdated: event found in local list: $found")
-                        _feedEvents.value = _feedEvents.value.map { event ->
-                            if (event.id == message.eventId) {
-                                Log.v(TAG, "FeedEventUpdated: updating event ${event.id} likes ${event.likeCount}->${message.likeCount}")
-                                event.copy(
-                                    likeCount = message.likeCount,
-                                    commentCount = message.commentCount
-                                )
-                            } else event
-                        }
+                        Log.d(TAG, "FeedEventUpdated: id=${message.change.eventId}, type=${message.change.type}")
+                        _feedEvents.update { it.map(message.change::appliedTo) }
+                        _communityFeed.update { it.map(message.change::appliedTo) }
                     }
                     is ArgosSocialService.IncomingMessage.EventCommentsData -> {
                         Log.d(TAG, "EventCommentsData: eventId=${message.eventId}, count=${message.comments.size}")
@@ -564,7 +561,8 @@ class SocialRepository @Inject constructor(
                         handleSteamGameResolved(message)
                     }
                     is ArgosSocialService.IncomingMessage.Error -> {
-                        if (message.code == "unknown_type") friendsPlayTime.onUnknownType()
+                        if (message.code == "unknown_type" && "milestone" !in message.message) friendsPlayTime.onUnknownType()
+                        if (message.code == "not_found" && _isLoadingProfile.compareAndSet(true, false)) _isProfileMissing.value = true
                         val pendingReview = pendingReviewWriteIgdbId
                         if (pendingReview != null && message.code in REVIEW_WRITE_ERROR_CODES) {
                             failReviewWrite(pendingReview, reviewErrorText(message.code))
@@ -789,6 +787,7 @@ class SocialRepository @Inject constructor(
 
     fun requestUserProfile(userId: String? = null): Boolean {
         if (!socialService.isConnected()) return false
+        _isProfileMissing.value = false
         _isLoadingProfile.update { true }
         val sent = socialService.requestUserProfile(userId)
         if (!sent) _isLoadingProfile.update { false }

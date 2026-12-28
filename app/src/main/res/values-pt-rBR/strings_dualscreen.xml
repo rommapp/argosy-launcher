@@ -623,8 +623,8 @@
          Adjective, short for "next achievements". -->
     <string name="dual_tile_ra_next_heading">Próximas</string>
     <!-- Band on the RetroAchievements tile when every achievement of the followed game has been
-         earned. RetroAchievements calls this state mastery. -->
-    <string name="dual_tile_ra_mastered">Mestria</string>
+         earned. Never "mastered", which RetroAchievements keeps for its own hardcore award. -->
+    <string name="dual_tile_ra_mastered">Todas as Conquistas</string>
     <!-- Stands in for the description of an achievement that has not been earned. -->
     <string name="dual_tile_ra_locked">Ainda não desbloqueado</string>
     <!-- Score of an achievement or of an account on the RetroAchievements tile. -->

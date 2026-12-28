@@ -18,15 +18,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material3.Icon
@@ -41,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -74,16 +70,12 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyTextField
-import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.IconActionButton
-import com.nendo.argosy.ui.primitives.InputGlyph
-import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
-import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.parseInlineMarkdown
 import com.nendo.argosy.ui.util.scrollEdgeFade
 import com.nendo.argosy.util.formatRelativeTime
@@ -485,6 +477,7 @@ private fun PostBody(
                     }
                 }
             }
+            if (title == null && event.milestones.isNotEmpty()) PostMedals(event.milestones)
             Text(text = lines.label, style = type.fact, color = theme.textFaint, maxLines = 1)
             if (lines.main != null && lines.main != title) {
                 Text(text = lines.main, style = type.row.copy(fontWeight = FontWeight.Bold), color = theme.textPrimary)
@@ -536,36 +529,6 @@ private fun PostBody(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun LikeControl(liked: Boolean, count: Int, focused: Boolean, onClick: () -> Unit) {
-    val theme = LocalArgosyTheme.current
-    val shape = RoundedCornerShape(Dimens.radiusControl)
-    Row(
-        modifier = Modifier
-            .argosyFocusIndicators(focused = focused, indicators = FocusIndicators.Button, shape = shape)
-            .clip(shape)
-            .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingSm, vertical = Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        Icon(
-            imageVector = if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-            contentDescription = null,
-            tint = if (focused) theme.accent else if (liked) theme.textPrimary else theme.textSecondary,
-            modifier = Modifier.size(Dimens.iconSm)
-        )
-        Text(
-            text = stringResource(if (liked) R.string.social_post_unlike else R.string.social_post_like),
-            style = LocalArgosyType.current.body.copy(fontWeight = FontWeight.Bold),
-            color = if (focused || liked) theme.textPrimary else theme.textSecondary,
-            maxLines = 1
-        )
-        Text(text = count.toString(), style = LocalArgosyType.current.fact, color = theme.textFaint, maxLines = 1)
-        InputGlyph(button = InputButton.Y)
     }
 }
 

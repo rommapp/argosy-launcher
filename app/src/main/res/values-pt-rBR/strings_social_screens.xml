@@ -2,11 +2,8 @@
 <resources>
     <string name="social_post_kind_first_play">Primeira partida</string>
     <string name="social_post_kind_play_milestone">Marco</string>
-    <string name="social_post_kind_marathon">Maratona</string>
-    <string name="social_post_kind_completed">Concluído</string>
     <string name="social_post_kind_unlock">Desbloqueado</string>
     <string name="social_post_kind_unlock_batch">Desbloqueios</string>
-    <string name="social_post_kind_perfect_game">Dominado</string>
     <string name="social_post_kind_game_added">Adicionado</string>
     <string name="social_post_kind_favorited">Favorito</string>
     <string name="social_post_kind_rated">Avaliado</string>

@@ -71,7 +71,7 @@
         <item quantity="one">hat %1$d Erfolg erzielt in</item>
         <item quantity="other">hat %1$d Erfolge erzielt in</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">gemeistert</string>
+    <string name="social_feed_desc_perfect_game">hat alle Erfolge freigeschaltet in</string>
     <string name="social_feed_desc_game_added">zur Bibliothek hinzugefügt</string>
     <string name="social_feed_desc_game_favorited">favorisiert</string>
     <string name="social_feed_desc_game_rated">bewertet mit %1$s</string>
@@ -309,7 +309,7 @@
         <item quantity="one">hat %1$d Erfolg erzielt</item>
         <item quantity="other">hat %1$d Erfolge erzielt</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">gemeistert</string>
+    <string name="social_eventdetail_desc_perfect_game">hat alle Erfolge freigeschaltet in</string>
     <string name="social_eventdetail_desc_game_added">zur Bibliothek hinzugefügt</string>
     <string name="social_eventdetail_desc_game_favorited">favorisiert</string>
     <string name="social_eventdetail_desc_game_rated">bewertet mit %1$s</string>

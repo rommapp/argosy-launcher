@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="milestone_name_game_hours">主线任务</string>
+    <string name="milestone_name_deep_dive">深度沉浸</string>
+    <string name="milestone_name_day_streak">势头火热</string>
+    <string name="milestone_name_after_dark">夜猫子</string>
+    <string name="milestone_name_weeks">长途跋涉</string>
+    <string name="milestone_name_comebacks">重燃斗志</string>
+    <string name="milestone_name_finished">片尾字幕</string>
+    <string name="milestone_name_completionist">全收集玩家</string>
+    <string name="milestone_name_collector">收藏家</string>
+    <string name="milestone_name_decades">时间旅行者</string>
+    <string name="milestone_name_genres">什锦拼盘</string>
+    <string name="milestone_name_studio">铁杆粉丝</string>
+    <string name="milestone_name_month_platforms">杂耍高手</string>
+    <string name="milestone_name_platforms">机器发烧友</string>
+    <string name="milestone_name_trendsetter">潮流先锋</string>
+    <string name="milestone_name_reviews">一家之言</string>
+    <string name="milestone_name_track_lists">音乐鉴赏</string>
+    <string name="milestone_name_quaypass">擦肩而过</string>
+    <string name="milestone_name_netplay_hosted">游戏之夜</string>
+    <string name="milestone_name_netplay_played">加我一个</string>
+    <string name="milestone_name_netplay_watched">沙发军师</string>
+    <string name="milestone_name_netplay_passed">击鼓传花</string>
+    <string name="milestone_name_years">老船长</string>
+
+    <string name="milestone_purpose_game_hours">在一款游戏里投入大量时间</string>
+    <string name="milestone_purpose_deep_dive">连续玩一款游戏 4 小时</string>
+    <string name="milestone_purpose_day_streak">每天都玩</string>
+    <string name="milestone_purpose_after_dark">在午夜到凌晨 4 点之间玩</string>
+    <string name="milestone_purpose_weeks">本周玩一款游戏</string>
+    <string name="milestone_purpose_comebacks">时隔 30 天重新玩一款游戏</string>
+    <string name="milestone_purpose_finished">通关一款游戏</string>
+    <string name="milestone_purpose_completionist">解锁一款游戏的全部成就</string>
+    <string name="milestone_purpose_collector">玩一款新游戏</string>
+    <string name="milestone_purpose_decades">玩一款其他年代的游戏</string>
+    <string name="milestone_purpose_genres">尝试一种新类型</string>
+    <string name="milestone_purpose_studio">玩同一工作室的 5 款游戏</string>
+    <string name="milestone_purpose_month_platforms">一个月内在多个平台上玩</string>
+    <string name="milestone_purpose_platforms">在新平台上玩</string>
+    <string name="milestone_purpose_trendsetter">比好友更早开始一款游戏</string>
+    <string name="milestone_purpose_reviews">写一篇评测</string>
+    <string name="milestone_purpose_track_lists">提交的曲目列表获得采纳</string>
+    <string name="milestone_purpose_quaypass">通过 QuayPass 遇见新朋友</string>
+    <string name="milestone_purpose_netplay_hosted">创建一个联机房间</string>
+    <string name="milestone_purpose_netplay_played">加入一个联机房间</string>
+    <string name="milestone_purpose_netplay_watched">观看一个联机房间</string>
+    <string name="milestone_purpose_netplay_passed">联机时把手柄交给别人</string>
+    <string name="milestone_purpose_years">在 Argosy 度过一年</string>
+
+    <plurals name="milestone_unit_hours">
+        <item quantity="other">%1$d 小时</item>
+    </plurals>
+    <plurals name="milestone_unit_dives">
+        <item quantity="other">%1$d 次沉浸</item>
+    </plurals>
+    <plurals name="milestone_unit_days">
+        <item quantity="other">%1$d 天</item>
+    </plurals>
+    <plurals name="milestone_unit_nights">
+        <item quantity="other">%1$d 个夜晚</item>
+    </plurals>
+    <plurals name="milestone_unit_weeks">
+        <item quantity="other">%1$d 周</item>
+    </plurals>
+    <plurals name="milestone_unit_games">
+        <item quantity="other">%1$d 款游戏</item>
+    </plurals>
+    <plurals name="milestone_unit_decades">
+        <item quantity="other">%1$d 个年代</item>
+    </plurals>
+    <plurals name="milestone_unit_genres">
+        <item quantity="other">%1$d 种类型</item>
+    </plurals>
+    <plurals name="milestone_unit_platforms">
+        <item quantity="other">%1$d 个平台</item>
+    </plurals>
+    <plurals name="milestone_unit_reviews">
+        <item quantity="other">%1$d 篇评测</item>
+    </plurals>
+    <plurals name="milestone_unit_lists">
+        <item quantity="other">%1$d 份列表</item>
+    </plurals>
+    <plurals name="milestone_unit_people">
+        <item quantity="other">%1$d 人</item>
+    </plurals>
+    <plurals name="milestone_unit_rooms">
+        <item quantity="other">%1$d 个房间</item>
+    </plurals>
+    <plurals name="milestone_unit_years">
+        <item quantity="other">%1$d 年</item>
+    </plurals>
+    <string name="milestone_unit_other">%1$d %2$s</string>
+
+    <string name="milestone_step_of">第 %1$d 级，共 %2$d 级</string>
+    <string name="milestone_step_final">最高级</string>
+    <string name="milestone_fact">%1$s · %2$s</string>
+
+    <plurals name="milestone_notice_count">
+        <item quantity="other">%1$d 个里程碑</item>
+    </plurals>
+    <string name="milestone_notice_tally">%1$d/%2$d</string>
+    <string name="milestone_notice_two">%1$s和%2$s</string>
+    <plurals name="milestone_notice_more">
+        <item quantity="other">%1$s及另外 %2$d 个</item>
+    </plurals>
+    <string name="milestone_notice_introduction">早已获得</string>
+    <string name="milestone_notice_hint">长按查看里程碑</string>
+
+    <string name="milestone_list_title">里程碑</string>
+    <string name="milestone_list_title_friend">%1$s的里程碑</string>
+    <string name="milestone_list_total">%1$d/%2$d</string>
+    <string name="milestone_list_header_pinned">已置顶</string>
+    <string name="milestone_list_header_earned">已获得</string>
+    <string name="milestone_list_header_not_earned">未获得</string>
+    <string name="milestone_list_empty">还没有里程碑</string>
+    <string name="milestone_list_loading">正在加载里程碑</string>
+    <string name="milestone_list_offline">离线</string>
+    <string name="milestone_list_offline_since">离线 · 更新于 %1$s</string>
+    <string name="milestone_list_unreachable">无法连接 Argosy。请检查网络连接。</string>
+    <string name="milestone_list_signed_out_title">未连接</string>
+    <string name="milestone_list_signed_out_body">在设置中关联你的账号以查看里程碑</string>
+    <string name="milestone_list_back">返回</string>
+    <string name="milestone_list_pinned_desc">已置顶</string>
+    <string name="milestone_list_new_desc">新</string>
+
+    <string name="milestone_detail_not_earned">未获得</string>
+    <string name="milestone_detail_earned">已获得</string>
+    <string name="milestone_detail_new">%1$s · 新</string>
+    <string name="milestone_detail_count">累计</string>
+    <string name="milestone_detail_next">下一级</string>
+    <string name="milestone_detail_header_reached">达成日期</string>
+
+    <string name="milestone_hint_pin">置顶</string>
+    <string name="milestone_hint_unpin">取消置顶</string>
+    <string name="milestone_hint_reorder">调整顺序</string>
+    <string name="milestone_hint_move">移动</string>
+    <string name="milestone_hint_done">完成</string>
+    <string name="milestone_hint_cancel">取消</string>
+    <string name="milestone_pins_full_title">已置顶 %1$d/%2$d</string>
+    <string name="milestone_pins_full_body">请先取消一个置顶</string>
+    <string name="milestone_pins_failed">无法保存置顶</string>
+
+    <string name="milestone_post_label">里程碑</string>
+
+    <string name="settings_social_milestones_title">里程碑</string>
+    <string name="settings_social_milestones_off">关闭</string>
+    <string name="settings_social_milestones_full">完整</string>
+    <string name="settings_social_milestones_compact">紧凑</string>
+    <string name="settings_social_milestones_subtitle_built_in">仅限内置游戏</string>
+
+    <string name="social_profile_missing">找不到此个人资料</string>
+</resources>

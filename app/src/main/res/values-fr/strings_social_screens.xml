@@ -2,11 +2,8 @@
 <resources>
     <string name="social_post_kind_first_play">Première partie</string>
     <string name="social_post_kind_play_milestone">Palier</string>
-    <string name="social_post_kind_marathon">Marathon</string>
-    <string name="social_post_kind_completed">Terminé</string>
     <string name="social_post_kind_unlock">Débloqué</string>
     <string name="social_post_kind_unlock_batch">Succès</string>
-    <string name="social_post_kind_perfect_game">Maîtrisé</string>
     <string name="social_post_kind_game_added">Ajouté</string>
     <string name="social_post_kind_favorited">Favori</string>
     <string name="social_post_kind_rated">Noté</string>

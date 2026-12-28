@@ -74,7 +74,7 @@
         <item quantity="many">obtuvo %1$d logros en</item>
         <item quantity="other">obtuvo %1$d logros en</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">dominó</string>
+    <string name="social_feed_desc_perfect_game">desbloqueó todos los logros de</string>
     <string name="social_feed_desc_game_added">agregó a su biblioteca</string>
     <string name="social_feed_desc_game_favorited">marcó como favorito</string>
     <string name="social_feed_desc_game_rated">calificó %1$s</string>
@@ -319,7 +319,7 @@
         <item quantity="many">obtuvo %1$d logros</item>
         <item quantity="other">obtuvo %1$d logros</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">dominó</string>
+    <string name="social_eventdetail_desc_perfect_game">desbloqueó todos los logros de</string>
     <string name="social_eventdetail_desc_game_added">agregó a la biblioteca</string>
     <string name="social_eventdetail_desc_game_favorited">marcó como favorito</string>
     <string name="social_eventdetail_desc_game_rated">calificó %1$s</string>

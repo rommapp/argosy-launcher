@@ -1557,7 +1557,7 @@
     <string name="ui_feature_setup_year_since_2020">De 2020 en adelante</string>
     <string name="ui_feature_setup_ra_progress_not_started">Sin empezar</string>
     <string name="ui_feature_setup_ra_progress_in_progress">En curso</string>
-    <string name="ui_feature_setup_ra_progress_mastered">Dominado</string>
+    <string name="ui_feature_setup_ra_progress_mastered">Todos los logros</string>
     <string name="ui_page_chooser_title_decor">Imagen</string>
     <string name="ui_page_chooser_subtitle_decor">De dónde sale la imagen</string>
     <string name="ui_page_chooser_decor_source_game_art">Arte del juego</string>

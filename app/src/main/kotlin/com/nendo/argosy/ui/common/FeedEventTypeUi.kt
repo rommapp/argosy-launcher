@@ -9,11 +9,12 @@ val FeedEventType.labelRes: Int
     get() = when (this) {
         FeedEventType.STARTED_PLAYING -> R.string.social_post_kind_first_play
         FeedEventType.PLAY_MILESTONE -> R.string.social_post_kind_play_milestone
-        FeedEventType.MARATHON_SESSION -> R.string.social_post_kind_marathon
-        FeedEventType.COMPLETED -> R.string.social_post_kind_completed
+        FeedEventType.MARATHON_SESSION -> R.string.milestone_name_deep_dive
+        FeedEventType.COMPLETED -> R.string.milestone_name_finished
         FeedEventType.ACHIEVEMENT_UNLOCKED -> R.string.social_post_kind_unlock
         FeedEventType.ACHIEVEMENT_MILESTONE -> R.string.social_post_kind_unlock_batch
-        FeedEventType.PERFECT_GAME -> R.string.social_post_kind_perfect_game
+        FeedEventType.PERFECT_GAME -> R.string.milestone_name_completionist
+        FeedEventType.ACHIEVEMENTS_REACHED -> R.string.milestone_post_label
         FeedEventType.GAME_ADDED -> R.string.social_post_kind_game_added
         FeedEventType.GAME_FAVORITED -> R.string.social_post_kind_favorited
         FeedEventType.GAME_RATED -> R.string.social_post_kind_rated

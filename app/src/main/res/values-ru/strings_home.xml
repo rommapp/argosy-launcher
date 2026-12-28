@@ -207,7 +207,7 @@
     <string name="home_grid_tile_ra_tally_unlocks">получено</string>
     <string name="home_grid_tile_ra_of_total">из %1$d</string>
     <string name="home_grid_tile_ra_locked_meta">%1$s, закрыто</string>
-    <string name="home_grid_tile_ra_mastered">Освоено</string>
+    <string name="home_grid_tile_ra_mastered">Все достижения</string>
     <string name="home_grid_tile_ra_locked">Ещё не получено</string>
     <plurals name="home_grid_tile_ra_points">
         <item quantity="one">%d очко</item>

@@ -10,6 +10,7 @@ import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.netplay.external.ExternalNetplay
 import com.nendo.argosy.data.quaypass.ClientFingerprint
 import com.nendo.argosy.data.remote.ssl.PinnedHostTrust.withPinnedHostTrust
+import com.nendo.argosy.data.social.milestones.MilestoneWire
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -164,7 +165,8 @@ class ArgosSocialService @Inject constructor(
         data class SavedCollections(val collections: List<CollectionSummary>) : IncomingMessage()
         data class FeedData(val events: List<FeedEventDto>, val hasMore: Boolean) : IncomingMessage()
         data class FeedEvent(val event: FeedEventDto) : IncomingMessage()
-        data class FeedEventUpdated(val eventId: String, val likeCount: Int, val commentCount: Int) : IncomingMessage()
+        data class FeedEventUpdated(val change: FeedEventChange) : IncomingMessage()
+        class Milestones(val type: String, val payload: JSONObject) : IncomingMessage()
         data class FeedCommentReceived(val eventId: String, val comment: FeedComment) : IncomingMessage()
         data class EventCommentsData(val eventId: String, val comments: List<FeedComment>) : IncomingMessage()
         data class GameReviewsData(val page: GameReviewsPage) : IncomingMessage()
@@ -646,14 +648,10 @@ class ArgosSocialService @Inject constructor(
                 }
 
                 MessageTypes.FEED_EVENT_UPDATED -> {
-                    if (payload != null) {
-                        val eventId = payload.getString("event_id")
-                        val likeCount = payload.getInt("like_count")
-                        val commentCount = payload.getInt("comment_count")
-                        Log.d(TAG, "FEED_EVENT_UPDATED: eventId=$eventId, likes=$likeCount, comments=$commentCount")
-                        IncomingMessage.FeedEventUpdated(eventId, likeCount, commentCount)
-                    } else null
+                    payload?.let { IncomingMessage.FeedEventUpdated(FeedEventChange.fromWire(it)) }
                 }
+
+                in MilestoneWire.INCOMING -> payload?.let { IncomingMessage.Milestones(type, it) }
 
                 MessageTypes.FEED_COMMENT -> {
                     if (payload != null) {
@@ -1391,7 +1389,7 @@ class ArgosSocialService @Inject constructor(
             put("type", MessageTypes.GET_USER_PROFILE)
             if (payload.isNotEmpty()) put("payload", JSONObject(payload))
         }
-        return webSocket?.send(json.toString()) ?: false
+        return sendText(json.toString())
     }
 
     fun markNotificationRead(notificationId: String? = null, eventId: String? = null, type: String? = null): Boolean {
@@ -1864,7 +1862,7 @@ class ArgosSocialService @Inject constructor(
         return try {
             val user = obj.optJSONObject("user")?.let { parseUser(it) }
             val payloadObj = obj.optJSONObject("payload")
-            val payload = payloadObj?.let { jsonObjectToMap(it) }
+            val payload = payloadObj?.toPlainMap()
             val game = obj.optJSONObject("game")?.let { parseGameInfo(it) }
             val commentsArray = obj.optJSONArray("comments")
             val comments = if (commentsArray != null) {
@@ -1946,7 +1944,7 @@ class ArgosSocialService @Inject constructor(
             } else emptyList()
 
             val metadataObj = obj.optJSONObject("metadata")
-            val metadata = metadataObj?.let { jsonObjectToMap(it) }
+            val metadata = metadataObj?.toPlainMap()
 
             SocialNotification(
                 id = obj.getString("id"),
@@ -2164,19 +2162,6 @@ class ArgosSocialService @Inject constructor(
             put("session_id", payload.sessionId)
             payload.reservedForUserId?.let { put("reserved_for_user_id", it) }
         })
-    }
-
-    private fun jsonObjectToMap(obj: JSONObject): Map<String, Any?> {
-        val map = mutableMapOf<String, Any?>()
-        obj.keys().forEach { key ->
-            map[key] = when (val value = obj.get(key)) {
-                JSONObject.NULL -> null
-                is JSONObject -> jsonObjectToMap(value)
-                is org.json.JSONArray -> (0 until value.length()).map { value.get(it) }
-                else -> value
-            }
-        }
-        return map
     }
 
     companion object {

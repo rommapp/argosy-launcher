@@ -2,11 +2,8 @@
 <resources>
     <string name="social_post_kind_first_play">初次遊玩</string>
     <string name="social_post_kind_play_milestone">里程碑</string>
-    <string name="social_post_kind_marathon">馬拉松</string>
-    <string name="social_post_kind_completed">已完成</string>
     <string name="social_post_kind_unlock">已解鎖</string>
     <string name="social_post_kind_unlock_batch">成就</string>
-    <string name="social_post_kind_perfect_game">已精通</string>
     <string name="social_post_kind_game_added">已新增</string>
     <string name="social_post_kind_favorited">最愛</string>
     <string name="social_post_kind_rated">已評分</string>

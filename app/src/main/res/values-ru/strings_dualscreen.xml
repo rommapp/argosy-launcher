@@ -296,7 +296,7 @@
     <string name="dual_tile_feature_ra_no_unlocks">Пока нет достижений</string>
     <string name="dual_tile_ra_latest_heading">Последнее</string>
     <string name="dual_tile_ra_next_heading">Далее</string>
-    <string name="dual_tile_ra_mastered">Освоено</string>
+    <string name="dual_tile_ra_mastered">Все достижения</string>
     <string name="dual_tile_ra_locked">Ещё не получено</string>
     <plurals name="dual_tile_ra_points">
         <item quantity="one">%d очко</item>

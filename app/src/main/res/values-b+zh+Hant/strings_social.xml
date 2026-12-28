@@ -68,7 +68,7 @@
     <plurals name="social_feed_desc_achievement_milestone">
         <item quantity="other">已解鎖%1$d項成就，於</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">已全破</string>
+    <string name="social_feed_desc_perfect_game">解鎖了所有成就</string>
     <string name="social_feed_desc_game_added">已加入遊戲庫</string>
     <string name="social_feed_desc_game_favorited">已加入最愛</string>
     <string name="social_feed_desc_game_rated">評分%1$s</string>
@@ -299,7 +299,7 @@
     <plurals name="social_eventdetail_desc_achievement_milestone">
         <item quantity="other">已解鎖%1$d項成就</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">已全破</string>
+    <string name="social_eventdetail_desc_perfect_game">解鎖了所有成就</string>
     <string name="social_eventdetail_desc_game_added">已加入遊戲庫</string>
     <string name="social_eventdetail_desc_game_favorited">已加入最愛</string>
     <string name="social_eventdetail_desc_game_rated">評分%1$s</string>

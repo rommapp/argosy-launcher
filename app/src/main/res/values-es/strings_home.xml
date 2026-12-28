@@ -205,7 +205,7 @@
     <string name="home_grid_tile_ra_tally_unlocks">logros</string>
     <string name="home_grid_tile_ra_of_total">de %1$d</string>
     <string name="home_grid_tile_ra_locked_meta">%1$s, bloqueado</string>
-    <string name="home_grid_tile_ra_mastered">Maestría</string>
+    <string name="home_grid_tile_ra_mastered">Todos los logros</string>
     <string name="home_grid_tile_ra_locked">Aún no desbloqueado</string>
     <plurals name="home_grid_tile_ra_points">
         <item quantity="one">%d punto</item>

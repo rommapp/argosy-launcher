@@ -1514,6 +1514,52 @@ object ComponentDefaults {
         const val indeterminateSegmentRatio = 0.3f
     }
 
+    object Milestone {
+        const val glassAlpha = 0.92f
+        const val stepToComeAlpha = 0.18f
+        const val lockedAlpha = 0.55f
+        const val heldFillAlpha = 0.34f
+        const val ringMinDp = 40
+        const val noticeMedalDp = 46
+        const val noticeMedalGapDp = 2.5f
+        const val noticePitchDp = 40
+        const val noticePitchNarrowDp = 22
+        const val noticePilePitchDp = 6
+        const val noticeMinWidthDp = 256
+        const val noticeNarrowCanvasDp = 600
+        const val noticeTallyGapDp = 14
+        const val noticePulseDp = 2
+        const val noticeArriveDp = 14
+        const val belowAchievementDp = 80
+        const val rowMedalDp = 64
+        const val rowMedalSmallDp = 52
+        const val rowCellDp = 104
+        const val rowSmallMax = 6
+        const val rowMin = 5
+        const val gridMedalDp = 64
+        const val gridCellDp = 108
+        const val gridGapDp = 4
+        const val paneWidthDp = 320
+        const val paneNarrowWidthDp = 272
+        const val paneBottomDp = 56
+        const val detailMedalDp = 104
+        const val detailMedalSmallDp = 88
+        const val detailMedalLargeDp = 176
+        const val detailLargeWidthDp = 620
+        const val factRowHeightDp = 28
+        const val progressHeightDp = 4
+        const val pinMarkDp = 20
+        const val pinIconDp = 13
+        const val newDotDp = 12
+        const val markGapDp = 2
+        const val heldArrowDp = 7
+        const val postMedalDp = 72
+        const val postMedalsDp = 48
+        const val coverBadgeSmallDp = 24
+        const val coverBadgeMinCoverDp = 80
+        const val coverPlateDp = 3
+    }
+
     object LaunchStatus {
         const val enterOffsetDp = 8
         const val fadeMs = 220

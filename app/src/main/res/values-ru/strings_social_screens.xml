@@ -2,11 +2,8 @@
 <resources>
     <string name="social_post_kind_first_play">Первый запуск</string>
     <string name="social_post_kind_play_milestone">Веха</string>
-    <string name="social_post_kind_marathon">Марафон</string>
-    <string name="social_post_kind_completed">Завершено</string>
     <string name="social_post_kind_unlock">Открыто</string>
     <string name="social_post_kind_unlock_batch">Достижения</string>
-    <string name="social_post_kind_perfect_game">Освоено</string>
     <string name="social_post_kind_game_added">Добавлено</string>
     <string name="social_post_kind_favorited">Избранное</string>
     <string name="social_post_kind_rated">Оценка</string>

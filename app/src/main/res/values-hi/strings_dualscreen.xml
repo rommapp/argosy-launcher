@@ -312,7 +312,7 @@
     <string name="dual_tile_feature_ra_no_unlocks">अभी तक कोई अनलॉक नहीं</string>
     <string name="dual_tile_ra_latest_heading">नवीनतम</string>
     <string name="dual_tile_ra_next_heading">अगला</string>
-    <string name="dual_tile_ra_mastered">महारत हासिल</string>
+    <string name="dual_tile_ra_mastered">सभी उपलब्धियाँ</string>
     <string name="dual_tile_ra_locked">अभी तक अनलॉक नहीं</string>
     <plurals name="dual_tile_ra_points">
         <item quantity="one">%d अंक</item>

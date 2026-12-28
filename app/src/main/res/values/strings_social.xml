@@ -106,7 +106,7 @@
         <item quantity="one">earned %1$d achievement in</item>
         <item quantity="other">earned %1$d achievements in</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">mastered</string>
+    <string name="social_feed_desc_perfect_game">unlocked every achievement in</string>
     <string name="social_feed_desc_game_added">added to their library</string>
     <string name="social_feed_desc_game_favorited">favorited</string>
     <!-- %1$s is a run of literal star characters representing the rating; not translated. -->
@@ -410,7 +410,7 @@
         <item quantity="one">earned %1$d achievement</item>
         <item quantity="other">earned %1$d achievements</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">mastered</string>
+    <string name="social_eventdetail_desc_perfect_game">unlocked every achievement in</string>
     <string name="social_eventdetail_desc_game_added">added to library</string>
     <string name="social_eventdetail_desc_game_favorited">favorited</string>
     <string name="social_eventdetail_desc_game_rated">rated %1$s</string>

@@ -68,7 +68,7 @@
     <plurals name="social_feed_desc_achievement_milestone">
         <item quantity="other">获得了%1$d个成就</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">完美通关</string>
+    <string name="social_feed_desc_perfect_game">解锁了全部成就</string>
     <string name="social_feed_desc_game_added">添加到了游戏库</string>
     <string name="social_feed_desc_game_favorited">收藏了</string>
     <string name="social_feed_desc_game_rated">评分为%1$s</string>
@@ -299,7 +299,7 @@
     <plurals name="social_eventdetail_desc_achievement_milestone">
         <item quantity="other">获得了%1$d个成就</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">完美通关</string>
+    <string name="social_eventdetail_desc_perfect_game">解锁了全部成就</string>
     <string name="social_eventdetail_desc_game_added">添加到了游戏库</string>
     <string name="social_eventdetail_desc_game_favorited">收藏了</string>
     <string name="social_eventdetail_desc_game_rated">评分为%1$s</string>

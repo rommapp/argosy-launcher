@@ -1508,7 +1508,7 @@
     <string name="ui_feature_setup_year_since_2020">2020 और बाद</string>
     <string name="ui_feature_setup_ra_progress_not_started">शुरू नहीं किया</string>
     <string name="ui_feature_setup_ra_progress_in_progress">जारी</string>
-    <string name="ui_feature_setup_ra_progress_mastered">महारत हासिल</string>
+    <string name="ui_feature_setup_ra_progress_mastered">सभी उपलब्धियाँ</string>
     <string name="ui_page_chooser_title_decor">चित्र</string>
     <string name="ui_page_chooser_subtitle_decor">चित्र कहाँ से आए</string>
     <string name="ui_page_chooser_decor_source_game_art">गेम आर्ट</string>

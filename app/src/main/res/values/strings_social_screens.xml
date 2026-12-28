@@ -3,11 +3,8 @@
     <!-- Post kind labels, shown above a post's main line. -->
     <string name="social_post_kind_first_play">First Play</string>
     <string name="social_post_kind_play_milestone">Milestone</string>
-    <string name="social_post_kind_marathon">Marathon</string>
-    <string name="social_post_kind_completed">Completed</string>
     <string name="social_post_kind_unlock">Unlocked</string>
     <string name="social_post_kind_unlock_batch">Unlocks</string>
-    <string name="social_post_kind_perfect_game">Mastered</string>
     <string name="social_post_kind_game_added">Added</string>
     <string name="social_post_kind_favorited">Favorite</string>
     <string name="social_post_kind_rated">Rated</string>

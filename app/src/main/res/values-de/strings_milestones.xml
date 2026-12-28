@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="milestone_name_game_hours">Hauptquest</string>
+    <string name="milestone_name_deep_dive">Tieftauchgang</string>
+    <string name="milestone_name_day_streak">Heiße Serie</string>
+    <string name="milestone_name_after_dark">Nachteule</string>
+    <string name="milestone_name_weeks">Langstrecke</string>
+    <string name="milestone_name_comebacks">Zweiter Atem</string>
+    <string name="milestone_name_finished">Abspann</string>
+    <string name="milestone_name_completionist">Perfektionist</string>
+    <string name="milestone_name_collector">Sammler</string>
+    <string name="milestone_name_decades">Zeitreisender</string>
+    <string name="milestone_name_genres">Bunte Tüte</string>
+    <string name="milestone_name_studio">Superfan</string>
+    <string name="milestone_name_month_platforms">Jonglierkunst</string>
+    <string name="milestone_name_platforms">Technikfreak</string>
+    <string name="milestone_name_trendsetter">Trendsetter</string>
+    <string name="milestone_name_reviews">Mein Senf dazu</string>
+    <string name="milestone_name_track_lists">Soundtest</string>
+    <string name="milestone_name_quaypass">Zufallstreffen</string>
+    <string name="milestone_name_netplay_hosted">Spieleabend</string>
+    <string name="milestone_name_netplay_played">Plus eins</string>
+    <string name="milestone_name_netplay_watched">Sofatrainer</string>
+    <string name="milestone_name_netplay_passed">Heiße Kartoffel</string>
+    <string name="milestone_name_years">Alter Seebär</string>
+
+    <string name="milestone_purpose_game_hours">Viele Stunden in ein Spiel stecken</string>
+    <string name="milestone_purpose_deep_dive">Ein Spiel 4 Stunden am Stück spielen</string>
+    <string name="milestone_purpose_day_streak">Jeden Tag spielen</string>
+    <string name="milestone_purpose_after_dark">Zwischen Mitternacht und 4 Uhr spielen</string>
+    <string name="milestone_purpose_weeks">Diese Woche ein Spiel spielen</string>
+    <string name="milestone_purpose_comebacks">Nach 30 Tagen zu einem Spiel zurückkehren</string>
+    <string name="milestone_purpose_finished">Ein Spiel durchspielen</string>
+    <string name="milestone_purpose_completionist">Alle Erfolge eines Spiels freischalten</string>
+    <string name="milestone_purpose_collector">Ein neues Spiel spielen</string>
+    <string name="milestone_purpose_decades">Ein Spiel aus einem anderen Jahrzehnt spielen</string>
+    <string name="milestone_purpose_genres">Ein neues Genre ausprobieren</string>
+    <string name="milestone_purpose_studio">5 Spiele von einem Studio spielen</string>
+    <string name="milestone_purpose_month_platforms">In einem Monat auf mehreren Plattformen spielen</string>
+    <string name="milestone_purpose_platforms">Auf einer neuen Plattform spielen</string>
+    <string name="milestone_purpose_trendsetter">Ein Spiel vor einem Freund beginnen</string>
+    <string name="milestone_purpose_reviews">Eine Rezension schreiben</string>
+    <string name="milestone_purpose_track_lists">Eine angenommene Titelliste einreichen</string>
+    <string name="milestone_purpose_quaypass">Mit QuayPass jemand Neues treffen</string>
+    <string name="milestone_purpose_netplay_hosted">Einen Netplay-Raum eröffnen</string>
+    <string name="milestone_purpose_netplay_played">Einem Netplay-Raum beitreten</string>
+    <string name="milestone_purpose_netplay_watched">In einem Netplay-Raum zuschauen</string>
+    <string name="milestone_purpose_netplay_passed">Im Netplay den Controller weitergeben</string>
+    <string name="milestone_purpose_years">Ein Jahr bei Argosy sein</string>
+
+    <plurals name="milestone_unit_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
+    <plurals name="milestone_unit_dives">
+        <item quantity="one">%1$d Tauchgang</item>
+        <item quantity="other">%1$d Tauchgänge</item>
+    </plurals>
+    <plurals name="milestone_unit_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="milestone_unit_nights">
+        <item quantity="one">%1$d Nacht</item>
+        <item quantity="other">%1$d Nächte</item>
+    </plurals>
+    <plurals name="milestone_unit_weeks">
+        <item quantity="one">%1$d Woche</item>
+        <item quantity="other">%1$d Wochen</item>
+    </plurals>
+    <plurals name="milestone_unit_games">
+        <item quantity="one">%1$d Spiel</item>
+        <item quantity="other">%1$d Spiele</item>
+    </plurals>
+    <plurals name="milestone_unit_decades">
+        <item quantity="one">%1$d Jahrzehnt</item>
+        <item quantity="other">%1$d Jahrzehnte</item>
+    </plurals>
+    <plurals name="milestone_unit_genres">
+        <item quantity="one">%1$d Genre</item>
+        <item quantity="other">%1$d Genres</item>
+    </plurals>
+    <plurals name="milestone_unit_platforms">
+        <item quantity="one">%1$d Plattform</item>
+        <item quantity="other">%1$d Plattformen</item>
+    </plurals>
+    <plurals name="milestone_unit_reviews">
+        <item quantity="one">%1$d Rezension</item>
+        <item quantity="other">%1$d Rezensionen</item>
+    </plurals>
+    <plurals name="milestone_unit_lists">
+        <item quantity="one">%1$d Liste</item>
+        <item quantity="other">%1$d Listen</item>
+    </plurals>
+    <plurals name="milestone_unit_people">
+        <item quantity="one">%1$d Person</item>
+        <item quantity="other">%1$d Personen</item>
+    </plurals>
+    <plurals name="milestone_unit_rooms">
+        <item quantity="one">%1$d Raum</item>
+        <item quantity="other">%1$d Räume</item>
+    </plurals>
+    <plurals name="milestone_unit_years">
+        <item quantity="one">%1$d Jahr</item>
+        <item quantity="other">%1$d Jahre</item>
+    </plurals>
+    <string name="milestone_unit_other">%1$d %2$s</string>
+
+    <string name="milestone_step_of">Stufe %1$d von %2$d</string>
+    <string name="milestone_step_final">Letzte Stufe</string>
+    <string name="milestone_fact">%1$s · %2$s</string>
+
+    <plurals name="milestone_notice_count">
+        <item quantity="one">%1$d Meilenstein</item>
+        <item quantity="other">%1$d Meilensteine</item>
+    </plurals>
+    <string name="milestone_notice_tally">%1$d von %2$d</string>
+    <string name="milestone_notice_two">%1$s und %2$s</string>
+    <plurals name="milestone_notice_more">
+        <item quantity="one">%1$s und %2$d weiterer</item>
+        <item quantity="other">%1$s und %2$d weitere</item>
+    </plurals>
+    <string name="milestone_notice_introduction">Bereits erreicht</string>
+    <string name="milestone_notice_hint">Halten für Meilensteine</string>
+
+    <string name="milestone_list_title">Meilensteine</string>
+    <string name="milestone_list_title_friend">Meilensteine von %1$s</string>
+    <string name="milestone_list_total">%1$d von %2$d</string>
+    <string name="milestone_list_header_pinned">Angeheftet</string>
+    <string name="milestone_list_header_earned">Erreicht</string>
+    <string name="milestone_list_header_not_earned">Nicht erreicht</string>
+    <string name="milestone_list_empty">Noch keine Meilensteine</string>
+    <string name="milestone_list_loading">Meilensteine werden geladen</string>
+    <string name="milestone_list_offline">Offline</string>
+    <string name="milestone_list_offline_since">Offline · Stand %1$s</string>
+    <string name="milestone_list_unreachable">Argosy ist nicht erreichbar. Bitte die Verbindung prüfen.</string>
+    <string name="milestone_list_signed_out_title">Nicht verbunden</string>
+    <string name="milestone_list_signed_out_body">Konto in den Einstellungen verknüpfen, um Meilensteine zu sehen</string>
+    <string name="milestone_list_back">Zurück</string>
+    <string name="milestone_list_pinned_desc">Angeheftet</string>
+    <string name="milestone_list_new_desc">Neu</string>
+
+    <string name="milestone_detail_not_earned">Nicht erreicht</string>
+    <string name="milestone_detail_earned">Erreicht</string>
+    <string name="milestone_detail_new">%1$s · Neu</string>
+    <string name="milestone_detail_count">Anzahl</string>
+    <string name="milestone_detail_next">Nächste Stufe</string>
+    <string name="milestone_detail_header_reached">Erreicht am</string>
+
+    <string name="milestone_hint_pin">Anheften</string>
+    <string name="milestone_hint_unpin">Lösen</string>
+    <string name="milestone_hint_reorder">Umordnen</string>
+    <string name="milestone_hint_move">Verschieben</string>
+    <string name="milestone_hint_done">Fertig</string>
+    <string name="milestone_hint_cancel">Abbrechen</string>
+    <string name="milestone_pins_full_title">%1$d von %2$d angeheftet</string>
+    <string name="milestone_pins_full_body">Zuerst einen lösen</string>
+    <string name="milestone_pins_failed">Die Auswahl konnte nicht gespeichert werden</string>
+
+    <string name="milestone_post_label">Meilenstein</string>
+
+    <string name="settings_social_milestones_title">Meilensteine</string>
+    <string name="settings_social_milestones_off">Aus</string>
+    <string name="settings_social_milestones_full">Voll</string>
+    <string name="settings_social_milestones_compact">Kompakt</string>
+    <string name="settings_social_milestones_subtitle_built_in">Nur für integrierte Spiele</string>
+
+    <string name="social_profile_missing">Dieses Profil wurde nicht gefunden</string>
+</resources>

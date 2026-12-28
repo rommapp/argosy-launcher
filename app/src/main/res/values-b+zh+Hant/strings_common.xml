@@ -1459,7 +1459,7 @@
     <string name="ui_feature_setup_year_since_2020">2020 年及以後</string>
     <string name="ui_feature_setup_ra_progress_not_started">尚未開始</string>
     <string name="ui_feature_setup_ra_progress_in_progress">進行中</string>
-    <string name="ui_feature_setup_ra_progress_mastered">已精通</string>
+    <string name="ui_feature_setup_ra_progress_mastered">所有成就</string>
     <string name="ui_page_chooser_title_decor">圖片</string>
     <string name="ui_page_chooser_subtitle_decor">圖片來源</string>
     <string name="ui_page_chooser_decor_source_game_art">遊戲圖片</string>

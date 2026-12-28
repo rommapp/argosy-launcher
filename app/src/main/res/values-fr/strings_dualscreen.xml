@@ -318,7 +318,7 @@
     <string name="dual_tile_feature_ra_no_unlocks">Aucun succès pour l\'instant</string>
     <string name="dual_tile_ra_latest_heading">Dernier</string>
     <string name="dual_tile_ra_next_heading">Suivant</string>
-    <string name="dual_tile_ra_mastered">Maîtrisé</string>
+    <string name="dual_tile_ra_mastered">Tous les succès</string>
     <string name="dual_tile_ra_locked">Pas encore débloqué</string>
     <plurals name="dual_tile_ra_points">
         <item quantity="one">%d point</item>

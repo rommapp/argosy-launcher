@@ -47,7 +47,7 @@
     <string name="social_feed_desc_completed">concluído</string>
     <string name="social_feed_desc_achievement_unlocked">desbloqueou \"%1$s\" em</string>
     <string name="social_feed_desc_achievement_unlocked_fallback_name">uma conquista</string>
-    <string name="social_feed_desc_perfect_game">dominou</string>
+    <string name="social_feed_desc_perfect_game">desbloqueou todas as conquistas de</string>
     <string name="social_feed_desc_game_added">adicionado à biblioteca</string>
     <string name="social_feed_desc_game_favorited">marcou como favorito</string>
     <string name="social_feed_desc_game_rated">classificou %1$s</string>
@@ -224,7 +224,7 @@
     <string name="social_eventdetail_desc_completed">concluiu</string>
     <string name="social_eventdetail_desc_achievement_unlocked">desbloqueou \"%1$s\"</string>
     <string name="social_eventdetail_desc_achievement_unlocked_fallback_name">uma conquista</string>
-    <string name="social_eventdetail_desc_perfect_game">dominou</string>
+    <string name="social_eventdetail_desc_perfect_game">desbloqueou todas as conquistas de</string>
     <string name="social_eventdetail_desc_game_added">adicionado à biblioteca</string>
     <string name="social_eventdetail_desc_game_favorited">marcou como favorito</string>
     <string name="social_eventdetail_desc_game_rated">avaliou %1$s</string>

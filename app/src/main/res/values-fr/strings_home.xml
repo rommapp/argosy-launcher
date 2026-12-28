@@ -205,7 +205,7 @@
     <string name="home_grid_tile_ra_tally_unlocks">succès</string>
     <string name="home_grid_tile_ra_of_total">sur %1$d</string>
     <string name="home_grid_tile_ra_locked_meta">%1$s, verrouillé</string>
-    <string name="home_grid_tile_ra_mastered">Maîtrisé</string>
+    <string name="home_grid_tile_ra_mastered">Tous les succès</string>
     <string name="home_grid_tile_ra_locked">Pas encore débloqué</string>
     <plurals name="home_grid_tile_ra_points">
         <item quantity="one">%d point</item>

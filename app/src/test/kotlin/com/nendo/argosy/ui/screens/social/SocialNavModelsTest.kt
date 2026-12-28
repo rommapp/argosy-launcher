@@ -193,6 +193,22 @@ class SocialNavModelsTest {
     }
 
     @Test
+    fun `the milestones are the first stop and one press each way`() {
+        val stops = profileStops(mostPlayedCount = 2, hasGraph = false, postCount = 0, hasMilestones = true)
+        assertEquals(listOf(ProfileStop.Milestones, ProfileStop.Shelf), stops)
+
+        assertTrue(profileNavigate(ProfileFocus(), NavDirection.LEFT, 2, stops, 2).focus.onActions)
+        assertEquals(ProfileFocus(), profileNavigate(ProfileFocus(), NavDirection.RIGHT, 2, stops, 2).focus)
+        assertEquals(1, profileNavigate(ProfileFocus(), NavDirection.DOWN, 2, stops, 2).focus.stopIndex)
+    }
+
+    @Test
+    fun `an author with a made-up name has no profile to open`() {
+        assertNull(SocialUser("anon-1f2e", "quiet-heron", "Quiet Heron", "#000000").profileId)
+        assertEquals("anonymous-fan", SocialUser("anonymous-fan", "a", "A", "#000000").profileId)
+    }
+
+    @Test
     fun `profile focus leaves upward from the first stop and stops at the last`() {
         val stops = profileStops(mostPlayedCount = 0, hasGraph = true, postCount = 1)
         assertEquals(NavDirection.UP, profileNavigate(ProfileFocus(), NavDirection.UP, 2, stops, 0).exit)

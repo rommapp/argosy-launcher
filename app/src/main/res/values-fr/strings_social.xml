@@ -74,7 +74,7 @@
         <item quantity="many">a obtenu %1$d succès</item>
         <item quantity="other">a obtenu %1$d succès</item>
     </plurals>
-    <string name="social_feed_desc_perfect_game">maîtrisé</string>
+    <string name="social_feed_desc_perfect_game">a débloqué tous les succès de</string>
     <string name="social_feed_desc_game_added">ajouté à sa bibliothèque</string>
     <string name="social_feed_desc_game_favorited">ajouté aux favoris</string>
     <string name="social_feed_desc_game_rated">noté %1$s</string>
@@ -319,7 +319,7 @@
         <item quantity="many">a obtenu %1$d succès</item>
         <item quantity="other">a obtenu %1$d succès</item>
     </plurals>
-    <string name="social_eventdetail_desc_perfect_game">maîtrisé</string>
+    <string name="social_eventdetail_desc_perfect_game">a débloqué tous les succès de</string>
     <string name="social_eventdetail_desc_game_added">ajouté à la bibliothèque</string>
     <string name="social_eventdetail_desc_game_favorited">ajouté aux favoris</string>
     <string name="social_eventdetail_desc_game_rated">noté %1$s</string>

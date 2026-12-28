@@ -32,11 +32,14 @@ val FeedEventDto.isUnlock: Boolean
 val FeedEventDto.gameTitle: String?
     get() = (game?.title ?: fallbackTitle).takeIf { !it.isNullOrBlank() }
 
+private const val MADE_UP_ID_PREFIX = "anon-"
+
 /**
- * Whose profile can be opened, null for somebody who posts anonymously.
+ * Whose profile can be opened. Null for somebody who posts anonymously: the server gives them no
+ * id, or one with [MADE_UP_ID_PREFIX] that belongs to a single review.
  */
 val SocialUser.profileId: String?
-    get() = id.takeIf { it.isNotBlank() }
+    get() = id.takeIf { it.isNotBlank() && !it.startsWith(MADE_UP_ID_PREFIX) }
 
 val FeedEventDto.profileName: String?
     get() = user?.takeIf { it.profileId != null }?.displayName
@@ -45,7 +48,7 @@ fun FeedEventDto.matches(filter: FeedFilter): Boolean = when (filter) {
     FeedFilter.ALL -> true
     FeedFilter.DOODLES -> doodleData != null
     FeedFilter.REVIEWS -> eventType == FeedEventType.GAME_REVIEWED || eventType == FeedEventType.GAME_RATED
-    FeedFilter.UNLOCKS -> isUnlock
+    FeedFilter.UNLOCKS -> isUnlock || eventType == FeedEventType.ACHIEVEMENTS_REACHED
     FeedFilter.TEXT -> eventType == FeedEventType.DISCUSSION && doodleData == null
 }
 
@@ -166,12 +169,19 @@ fun peekStopAt(focus: PeekFocus, rows: List<List<FriendPeekStop>>): FriendPeekSt
     rows.getOrNull(focus.row)?.getOrNull(focus.column)
 
 sealed class ProfileStop {
+    data object Milestones : ProfileStop()
     data object Shelf : ProfileStop()
     data object Graph : ProfileStop()
     data class Post(val index: Int) : ProfileStop()
 }
 
-fun profileStops(mostPlayedCount: Int, hasGraph: Boolean, postCount: Int): List<ProfileStop> = buildList {
+fun profileStops(
+    mostPlayedCount: Int,
+    hasGraph: Boolean,
+    postCount: Int,
+    hasMilestones: Boolean = false
+): List<ProfileStop> = buildList {
+    if (hasMilestones) add(ProfileStop.Milestones)
     if (mostPlayedCount > 0) add(ProfileStop.Shelf)
     if (hasGraph) add(ProfileStop.Graph)
     repeat(postCount) { add(ProfileStop.Post(it)) }

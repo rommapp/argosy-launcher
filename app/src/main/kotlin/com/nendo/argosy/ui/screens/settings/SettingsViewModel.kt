@@ -43,7 +43,7 @@ import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.social.discord.DiscordPresenceManager
 import com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
-import com.nendo.argosy.domain.usecase.sync.SyncLibraryUseCase
+import com.nendo.argosy.ui.screens.settings.delegates.MilestoneSettingsDelegate
 import com.nendo.argosy.libretro.LibretroCoreManager
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.ui.input.HapticFeedbackManager
@@ -138,7 +138,7 @@ class SettingsViewModel @Inject constructor(
     private val extContentOrganizer: com.nendo.argosy.data.download.ExtContentOrganizer,
     private val androidGameScanner: com.nendo.argosy.data.scanner.AndroidGameScanner,
     internal val imageCacheManager: ImageCacheManager,
-    internal val syncLibraryUseCase: SyncLibraryUseCase,
+    val milestoneDelegate: MilestoneSettingsDelegate,
     internal val platformSyncQueue: com.nendo.argosy.data.sync.PlatformSyncQueue,
     internal val configureEmulatorUseCase: ConfigureEmulatorUseCase,
     internal val updateRepository: UpdateRepository,

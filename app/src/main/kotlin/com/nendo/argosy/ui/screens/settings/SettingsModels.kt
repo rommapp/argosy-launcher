@@ -2445,6 +2445,7 @@ data class SettingsUiState(
     val bios: BiosState = BiosState(),
     val drivers: DriversState = DriversState(),
     val social: SocialState = SocialState(),
+    val milestoneNotices: com.nendo.argosy.data.preferences.MilestoneNoticeMode? = null,
     val permissions: PermissionsState = PermissionsState(),
     val settingsSearch: SettingsSearchState = SettingsSearchState(),
     val launchFolderPicker: Boolean = false,

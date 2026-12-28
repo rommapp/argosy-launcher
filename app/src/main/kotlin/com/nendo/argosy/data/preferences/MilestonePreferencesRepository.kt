@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.social.milestones.MilestoneList
 import com.nendo.argosy.data.social.milestones.MilestoneStepKey
 import com.nendo.argosy.data.social.milestones.MilestoneWire
@@ -60,60 +61,69 @@ data class UnsentMilestones(val seen: Set<MilestoneStepKey> = emptySet(), val pi
  * each for one Social account.
  */
 @Singleton
-class MilestonePreferencesRepository @Inject constructor(
-    private val dataStore: DataStore<Preferences>
+class MilestonePreferencesRepository(
+    private val dataStore: DataStore<Preferences>,
+    isTestServer: Boolean
 ) {
-    private object Keys {
-        val NOTICES = stringPreferencesKey("social_milestone_notices")
-        val INTRODUCTION = stringPreferencesKey("social_milestone_introduction")
-        val LIST = stringPreferencesKey("social_milestone_list")
-        val NOTICE_RECORD = stringPreferencesKey("social_milestone_notice_record")
-        val UNSENT = stringPreferencesKey("social_milestone_unsent")
+    @Inject
+    constructor(dataStore: DataStore<Preferences>) : this(dataStore, BuildConfig.SOCIAL_IS_TEST_SERVER)
+
+    private class Keys(private val isTestServer: Boolean) {
+        val notices = key("social_milestone_notices")
+        val introduction = key("social_milestone_introduction")
+        val list = key("social_milestone_list")
+        val noticeRecord = key("social_milestone_notice_record")
+        val unsent = key("social_milestone_unsent")
+
+        private fun key(name: String) =
+            stringPreferencesKey(if (isTestServer) AccountScopedPreferenceKeys.socialTestServerName(name) else name)
     }
 
+    private val keys = Keys(isTestServer)
+
     val noticeMode: Flow<MilestoneNoticeMode> = dataStore.data
-        .map { MilestoneNoticeMode.fromName(it[Keys.NOTICES]) }
+        .map { MilestoneNoticeMode.fromName(it[keys.notices]) }
         .distinctUntilChanged()
 
     suspend fun setNoticeMode(mode: MilestoneNoticeMode) {
-        dataStore.edit { it[Keys.NOTICES] = mode.name }
+        dataStore.edit { it[keys.notices] = mode.name }
     }
 
     suspend fun introduction(userId: String): MilestoneIntroduction? {
-        val stored = dataStore.data.first()[Keys.INTRODUCTION]?.split(SEPARATOR) ?: return null
+        val stored = dataStore.data.first()[keys.introduction]?.split(SEPARATOR) ?: return null
         return MilestoneIntroduction.entries.firstOrNull { stored == listOf(userId, it.name) }
     }
 
     suspend fun setIntroduction(userId: String, introduction: MilestoneIntroduction) {
-        dataStore.edit { it[Keys.INTRODUCTION] = userId + SEPARATOR + introduction.name }
+        dataStore.edit { it[keys.introduction] = userId + SEPARATOR + introduction.name }
     }
 
-    suspend fun storedList(userId: String): OwnMilestones? = stored(Keys.LIST, userId) { stored ->
+    suspend fun storedList(userId: String): OwnMilestones? = stored(keys.list, userId) { stored ->
         MilestoneWire.list(stored.getJSONObject(LIST))
             ?.let { OwnMilestones(it, stored.getLong(UPDATED_AT), isLive = false) }
     }
 
     suspend fun storeList(userId: String, list: MilestoneList, updatedAtMillis: Long) = store(
-        Keys.LIST,
+        keys.list,
         userId,
         JSONObject().put(UPDATED_AT, updatedAtMillis).put(LIST, MilestoneWire.toJson(list))
     )
 
     suspend fun forgetList() {
-        dataStore.edit { it.remove(Keys.LIST) }
+        dataStore.edit { it.remove(keys.list) }
     }
 
-    suspend fun noticeRecord(userId: String): MilestoneNoticeRecord = stored(Keys.NOTICE_RECORD, userId) { stored ->
+    suspend fun noticeRecord(userId: String): MilestoneNoticeRecord = stored(keys.noticeRecord, userId) { stored ->
         MilestoneNoticeRecord(amounts(stored.getJSONObject(SHOWN)), amounts(stored.getJSONObject(SKIPPED)))
     } ?: MilestoneNoticeRecord()
 
     suspend fun storeNoticeRecord(userId: String, record: MilestoneNoticeRecord) = store(
-        Keys.NOTICE_RECORD,
+        keys.noticeRecord,
         userId,
         JSONObject().put(SHOWN, JSONObject(record.shown)).put(SKIPPED, JSONObject(record.skipped))
     )
 
-    suspend fun unsent(userId: String): UnsentMilestones = stored(Keys.UNSENT, userId) { stored ->
+    suspend fun unsent(userId: String): UnsentMilestones = stored(keys.unsent, userId) { stored ->
         val basedOn = stored.optJSONArray(BASED_ON)
         val pins = MilestoneWire.pins(stored)?.takeIf { basedOn != null }
         UnsentMilestones(
@@ -124,13 +134,13 @@ class MilestonePreferencesRepository @Inject constructor(
 
     suspend fun storeUnsent(userId: String, unsent: UnsentMilestones) {
         if (unsent == UnsentMilestones()) {
-            dataStore.edit { it.remove(Keys.UNSENT) }
+            dataStore.edit { it.remove(keys.unsent) }
             return
         }
         val pins = unsent.pins?.let { change ->
             MilestoneWire.pinsPayload(change.keys) + (BASED_ON to JSONArray(change.basedOn.map { JSONArray(it) }))
         }.orEmpty()
-        store(Keys.UNSENT, userId, JSONObject(MilestoneWire.stepsPayload(unsent.seen) + pins))
+        store(keys.unsent, userId, JSONObject(MilestoneWire.stepsPayload(unsent.seen) + pins))
     }
 
     private fun pinSets(stored: JSONArray): Set<List<String>> = (0 until stored.length()).mapTo(LinkedHashSet()) { at ->

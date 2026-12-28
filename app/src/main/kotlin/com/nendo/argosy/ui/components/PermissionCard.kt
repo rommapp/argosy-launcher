@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +45,7 @@ import com.nendo.argosy.ui.theme.LocalMotionTier
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.MotionTier
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 enum class PermissionRowState { MISSING, CHECKING, GRANTED, UNAVAILABLE }
@@ -97,7 +99,7 @@ fun PermissionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(if (dense) Dimens.menuRowHeight else Dimens.menuRowHeightLg)
+            .heightIn(min = if (dense) Dimens.menuRowHeight else Dimens.menuRowHeightLg)
             .clip(shape)
             .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.ListRow, shape = shape)
             .clickableNoFocus(enabled = onClick != null) { onClick?.invoke() }
@@ -148,7 +150,7 @@ private fun PermissionTitle(title: String, color: Color, modifier: Modifier = Mo
         text = title,
         style = MaterialTheme.typography.titleSmall,
         color = color,
-        maxLines = 1,
+        maxLines = if (isShortScreen()) 2 else 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
     )

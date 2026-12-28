@@ -33,6 +33,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.navigation.depthEntryMotion
 import com.nendo.argosy.ui.primitives.LocalFocusedEnumPickerToken
 import com.nendo.argosy.ui.primitives.LocalValueEdit
+import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.screens.settings.BUILTIN_PLATFORM_CONTEXT_SECTIONS
 import com.nendo.argosy.ui.screens.settings.FOCUSED_ROW_ENUM_PICKER_KEY
 import com.nendo.argosy.ui.screens.settings.FULL_SCREEN_SECTIONS
@@ -51,6 +52,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortHeight
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.observeTouchDown
@@ -60,7 +62,9 @@ internal data class SettingsFrameLayout(
     val railVisible: Boolean,
     val columnVisible: Boolean,
     val narrow: Boolean,
-    val crumbVisible: Boolean
+    val crumbVisible: Boolean,
+    val short: Boolean,
+    val titleNamesSection: Boolean
 )
 
 internal fun settingsFrameLayout(
@@ -80,11 +84,15 @@ internal fun settingsFrameLayout(
         !wide && (section == SettingsSection.BOX_ART || section == SettingsSection.GAME_OVERLAY) -> false
         else -> true
     }
+    val short = isShortHeight(height.value.toInt())
+    val titleNamesSection = short && !railVisible
     return SettingsFrameLayout(
         railVisible = railVisible,
         columnVisible = !onePane || !railFocused,
         narrow = !wide,
-        crumbVisible = hasParent || !railVisible
+        crumbVisible = !titleNamesSection && (hasParent || !railVisible),
+        short = short,
+        titleNamesSection = titleNamesSection
     )
 }
 
@@ -135,10 +143,18 @@ internal fun SettingsFrame(
                 hasParent = uiState.backStack.isNotEmpty()
             )
             Column(modifier = Modifier.fillMaxSize()) {
-                FrameTitle(onBack = {
-                    viewModel.focusRail()
-                    onBack()
-                })
+                if (layout.titleNamesSection) {
+                    FrameTitle(title = settingsSectionTitle(uiState), short = layout.short, onBack = onBack)
+                } else {
+                    FrameTitle(
+                        title = stringResource(R.string.settings_shell_header_main),
+                        short = layout.short,
+                        onBack = {
+                            viewModel.focusRail()
+                            onBack()
+                        }
+                    )
+                }
                 Row(modifier = Modifier.weight(1f)) {
                     Spacer(modifier = Modifier.width(frame.railStartDp.dp))
                     if (layout.railVisible) {
@@ -201,16 +217,24 @@ private fun SectionSlot(
 }
 
 @Composable
-private fun FrameTitle(onBack: () -> Unit) {
+private fun FrameTitle(title: String, short: Boolean, onBack: () -> Unit) {
     val frame = ComponentDefaults.SettingsFrame
     val theme = LocalArgosyTheme.current
-    Box(
+    val type = LocalArgosyType.current
+    val contentTop = if (short) frame.contentTopShortDp.dp else frame.contentTopDp.dp
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(frame.contentTopDp.dp - Dimens.spacingMd)
+            .height(contentTop - Dimens.spacingMd)
     ) {
+        val room = maxWidth - frame.titleStartDp.dp - Dimens.iconMd - Dimens.spacingSm - Dimens.spacingMd
+        val fits = rememberTitleWidth(title) <= room
         Row(
-            modifier = Modifier.padding(start = frame.titleStartDp.dp, top = frame.titleTopDp.dp),
+            modifier = Modifier.padding(
+                start = frame.titleStartDp.dp,
+                top = if (short) frame.titleTopShortDp.dp else frame.titleTopDp.dp,
+                end = Dimens.spacingMd
+            ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -223,10 +247,11 @@ private fun FrameTitle(onBack: () -> Unit) {
             )
             Spacer(modifier = Modifier.width(Dimens.spacingSm))
             Text(
-                text = stringResource(R.string.settings_shell_header_main),
-                style = LocalArgosyType.current.screenTitle,
+                text = title,
+                style = if (fits) type.screenTitle else type.sectionTitle.copy(fontWeight = FontWeight.Bold),
                 color = theme.textPrimary,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

@@ -1,8 +1,13 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -18,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.R
 import com.nendo.argosy.data.update.BuildChannel
@@ -35,6 +41,7 @@ import com.nendo.argosy.ui.screens.settings.routeOpenChangelog
 import com.nendo.argosy.ui.screens.settings.routeUpdateAction
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal fun checkUpdatesRow() = SettingsRow.Custom(
     key = "checkUpdates",
@@ -138,6 +145,7 @@ internal fun updateActionEnabled(action: AboutUpdateAction, updateCheck: UpdateC
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun UpdateActionsRow(
     updateCheck: UpdateCheckState,
@@ -145,13 +153,34 @@ private fun UpdateActionsRow(
     actionIndex: Int,
     onAction: (AboutUpdateAction) -> Unit
 ) {
+    BoxWithConstraints(modifier = preferenceModifier(isFocused)) {
+        if (maxWidth >= ComponentDefaults.RowFrame.sideActionsMinWidthDp.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                UpdateSummary(updateCheck, isFocused, Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(Dimens.spacingMd))
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                    UpdateActionButtons(updateCheck, isFocused, actionIndex, onAction)
+                }
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                UpdateSummary(updateCheck, isFocused, Modifier.fillMaxWidth())
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+                ) {
+                    UpdateActionButtons(updateCheck, isFocused, actionIndex, onAction)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateSummary(updateCheck: UpdateCheckState, isFocused: Boolean, modifier: Modifier) {
     val (title, subtitle) = updateTitleAndSubtitle(updateCheck)
-    val actions = aboutUpdateActions(updateCheck)
-    val focusedAction = actionIndex.coerceIn(0, actions.lastIndex)
-    Row(
-        modifier = preferenceModifier(isFocused),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = Icons.Default.Sync,
             contentDescription = null,
@@ -174,22 +203,31 @@ private fun UpdateActionsRow(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(Dimens.spacingMd))
-        actions.forEachIndexed { index, action ->
-            if (index > 0) Spacer(modifier = Modifier.width(Dimens.spacingSm))
-            ActionButton(
-                label = updateActionLabel(action, updateCheck),
-                icon = when (action) {
-                    AboutUpdateAction.PRIMARY -> Icons.Default.SystemUpdate
-                    AboutUpdateAction.REDOWNLOAD -> Icons.Default.Download
-                    AboutUpdateAction.CHANGELOG -> Icons.Default.NewReleases
-                },
-                onClick = { onAction(action) },
-                focused = isFocused && focusedAction == index,
-                primary = action == AboutUpdateAction.PRIMARY,
-                enabled = updateActionEnabled(action, updateCheck)
-            )
-        }
+    }
+}
+
+@Composable
+private fun UpdateActionButtons(
+    updateCheck: UpdateCheckState,
+    isFocused: Boolean,
+    actionIndex: Int,
+    onAction: (AboutUpdateAction) -> Unit
+) {
+    val actions = aboutUpdateActions(updateCheck)
+    val focusedAction = actionIndex.coerceIn(0, actions.lastIndex)
+    actions.forEachIndexed { index, action ->
+        ActionButton(
+            label = updateActionLabel(action, updateCheck),
+            icon = when (action) {
+                AboutUpdateAction.PRIMARY -> Icons.Default.SystemUpdate
+                AboutUpdateAction.REDOWNLOAD -> Icons.Default.Download
+                AboutUpdateAction.CHANGELOG -> Icons.Default.NewReleases
+            },
+            onClick = { onAction(action) },
+            focused = isFocused && focusedAction == index,
+            primary = action == AboutUpdateAction.PRIMARY,
+            enabled = updateActionEnabled(action, updateCheck)
+        )
     }
 }
 

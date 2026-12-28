@@ -1,11 +1,14 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -50,56 +53,73 @@ fun BoxArtSection(
     val columnWidth = if (narrow) frame.boxArtColumnWidthNarrowDp.dp else frame.boxArtColumnWidthDp.dp
     val coverWidth = if (narrow) frame.boxArtCoverWidthNarrowDp.dp else frame.boxArtCoverWidthDp.dp
 
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.spacingMd),
-        horizontalArrangement = Arrangement.spacedBy(frame.boxArtSampleGapDp.dp)
-    ) {
-        SettingsSectionPane(
-            section = boxArtSettings,
-            uiState = uiState,
-            viewModel = viewModel,
-            modifier = Modifier
-                .widthIn(max = columnWidth)
-                .weight(1.5f, fill = false)
-                .fillMaxHeight()
-        )
-        BoxArtPreview(
-            uiState = uiState,
-            coverWidth = coverWidth,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        )
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(Dimens.spacingMd)) {
+        if (maxWidth < frame.sampleBesideMinWidthDp.dp) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+            ) {
+                SampleCover(
+                    display = uiState.display,
+                    game = sampleGame(uiState, stringResource(R.string.settings_box_art_preview_game_title)),
+                    size = { aspect -> height(frame.sampleAboveHeightDp.dp).aspectRatio(aspect) }
+                )
+                SettingsSectionPane(
+                    section = boxArtSettings,
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                )
+            }
+            return@BoxWithConstraints
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(frame.boxArtSampleGapDp.dp)) {
+            SettingsSectionPane(
+                section = boxArtSettings,
+                uiState = uiState,
+                viewModel = viewModel,
+                modifier = Modifier
+                    .widthIn(max = columnWidth)
+                    .weight(1.5f, fill = false)
+                    .fillMaxHeight()
+            )
+            BoxArtPreview(
+                uiState = uiState,
+                coverWidth = coverWidth,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+    }
+}
+
+@Composable
+private fun SampleCover(display: DisplayState, game: HomeGameUi, size: Modifier.(aspectRatio: Float) -> Modifier) {
+    val aspect = if (display.boxArtShape.isNative) {
+        rememberCoverAspectRatio(game.coverPath, display.boxArtShape.aspectRatio)
+    } else {
+        display.boxArtShape.aspectRatio
+    }
+    CompositionLocalProvider(LocalBoxArtStyle provides previewStyle(display)) {
+        GameCard(game = game, isFocused = true, modifier = Modifier.size(aspect), showRunningMark = false)
     }
 }
 
 @Composable
 private fun BoxArtPreview(uiState: SettingsUiState, coverWidth: Dp, modifier: Modifier) {
-    val display = uiState.display
     val previewGame = sampleGame(uiState, stringResource(R.string.settings_box_art_preview_game_title))
-    val previewAspect = if (display.boxArtShape.isNative) {
-        rememberCoverAspectRatio(previewGame.coverPath, display.boxArtShape.aspectRatio)
-    } else {
-        display.boxArtShape.aspectRatio
-    }
 
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        CompositionLocalProvider(LocalBoxArtStyle provides previewStyle(display)) {
-            GameCard(
-                game = previewGame,
-                isFocused = true,
-                modifier = Modifier
-                    .width(coverWidth)
-                    .aspectRatio(previewAspect),
-                showRunningMark = false
-            )
-        }
+        SampleCover(
+            display = uiState.display,
+            game = previewGame,
+            size = { aspect -> width(coverWidth).aspectRatio(aspect) }
+        )
 
         uiState.previewGame?.let { game ->
             Text(

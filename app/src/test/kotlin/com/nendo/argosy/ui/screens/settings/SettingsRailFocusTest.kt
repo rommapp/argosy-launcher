@@ -354,6 +354,35 @@ class SettingsRailFocusTest {
         assertFalse(onRail.columnVisible)
         assertFalse(onRows.railVisible)
         assertTrue(onRows.columnVisible)
-        assertTrue(onRows.crumbVisible)
+        assertTrue(onRows.crumbVisible != onRows.titleNamesSection)
+    }
+
+    @Test
+    fun `a short screen names the section in the title where the rail is hidden`() {
+        val rows = settingsFrameLayout(AspectRatioClass.STANDARD, 444.dp, 333.dp, SettingsSection.THEME, railFocused = false, hasParent = true)
+        val rail = settingsFrameLayout(AspectRatioClass.STANDARD, 444.dp, 333.dp, SettingsSection.THEME, railFocused = true, hasParent = false)
+
+        assertTrue(rows.titleNamesSection)
+        assertFalse(rows.crumbVisible)
+        assertFalse(rail.titleNamesSection)
+    }
+
+    @Test
+    fun `a short wide screen keeps the rail and names a sub-page beside it`() {
+        val subPage = settingsFrameLayout(AspectRatioClass.WIDE, 692.dp, 389.dp, SettingsSection.THEME, railFocused = false, hasParent = true)
+
+        assertTrue(subPage.short)
+        assertTrue(subPage.railVisible)
+        assertFalse(subPage.titleNamesSection)
+        assertTrue(subPage.crumbVisible)
+    }
+
+    @Test
+    fun `a tall enough one-pane screen keeps its title and its breadcrumb`() {
+        val square = settingsFrameLayout(AspectRatioClass.STANDARD, 620.dp, 620.dp, SettingsSection.THEME, railFocused = false, hasParent = false)
+
+        assertFalse(square.short)
+        assertFalse(square.titleNamesSection)
+        assertTrue(square.crumbVisible)
     }
 }

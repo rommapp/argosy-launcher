@@ -81,6 +81,7 @@ import com.nendo.argosy.ui.screens.settings.search.SearchableSetting
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.isShortScreen
 import kotlinx.coroutines.launch
 
 internal sealed class BiosItem(val key: String, val section: String) {
@@ -848,7 +849,7 @@ private fun BiosSummaryCard(
                     } else {
                         stringResource(R.string.settings_bios_summary_redownload)
                     },
-                    icon = Icons.Default.Download,
+                    icon = Icons.Default.Download.takeIf { !isShortScreen() },
                     onClick = onDownloadAll,
                     focused = downloadSelected,
                     primary = true,

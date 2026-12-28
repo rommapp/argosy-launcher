@@ -2,6 +2,7 @@ package com.nendo.argosy.data.social.milestones
 
 import com.nendo.argosy.data.preferences.MilestoneNoticeMode
 import com.nendo.argosy.data.preferences.MilestonePreferencesRepository
+import com.nendo.argosy.data.preferences.PinChange
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UnsentMilestones
 import com.nendo.argosy.data.social.ArgosSocialService
@@ -133,6 +134,7 @@ class MilestoneRepository internal constructor(
                     MilestoneWire.reached(message.payload).takeIf { it.isNotEmpty() }?.let { _reached.emit(it) }
                 MilestoneWire.PINS_CHANGED -> MilestoneWire.pins(message.payload)?.let {
                     serverPins = it
+                    changeUnsent { unsent -> unsent.copy(pins = null) }
                     applyPins(it)
                 }
             }
@@ -153,15 +155,14 @@ class MilestoneRepository internal constructor(
         val known = _own.value ?: preferences.storedList(userId)
         _own.value = known?.copy(isLive = false)
         if (isConnected) {
-            sendAgain()
-            refreshOwn()
+            sendSeenAgain()
+            if (refreshOwn() != null) sendPins()
         }
     }
 
-    private suspend fun sendAgain() {
+    private suspend fun sendSeenAgain() {
         val seen = unsent.value.seen
         if (seen.isNotEmpty() && markSeen(seen) != null) changeUnsent { it.copy(seen = it.seen - seen) }
-        sendPins()
     }
 
     private suspend fun changeUnsent(change: (UnsentMilestones) -> UnsentMilestones) {
@@ -185,7 +186,8 @@ class MilestoneRepository internal constructor(
         }
         val list = (answer as? Answer.Payload)?.payload?.let(MilestoneWire::list) ?: return null
         serverPins = list.pinned
-        val own = list.copy(pinned = unsent.value.pins ?: list.pinned)
+        changeUnsent { if (it.pins?.basedOn?.contains(list.pinned) == false) it.copy(pins = null) else it }
+        val own = list.copy(pinned = unsent.value.pins?.keys ?: list.pinned)
         keepOwn(userId, OwnMilestones(own, nowMillis(), isLive = true))
         return own
     }
@@ -222,16 +224,20 @@ class MilestoneRepository internal constructor(
     }
 
     /**
-     * Pins [keys] in this order. The list shows them at once. They stay and are sent again when the
-     * connection was lost, also after the app was closed. When the server was there and didn't take
-     * them they go back and [pinsRefused] says so.
+     * Pins [keys] in this order. The list shows them at once. When the connection was lost they are
+     * sent on the next one, also after the app was closed, unless the pins were changed elsewhere
+     * meanwhile. When the server was there and didn't take them they go back and [pinsRefused] says so.
      */
     fun changePins(keys: List<String>) {
-        if (_own.value?.isLive != true) {
+        val known = serverPins
+        if (_own.value?.isLive != true || known == null) {
             _pinsRefused.tryEmit(Unit)
             return
         }
-        unsent.update { it.copy(pins = keys) }
+        unsent.update { before ->
+            val basedOn = before.pins?.let { it.basedOn + setOf(it.keys) } ?: setOf(known)
+            before.copy(pins = PinChange(keys, basedOn))
+        }
         _own.update { own -> own?.copy(list = own.list.copy(pinned = keys)) }
         scope.launch {
             changeUnsent { it }
@@ -241,18 +247,21 @@ class MilestoneRepository internal constructor(
     }
 
     private suspend fun sendPins() = sendingPins.withLock {
-        val pins = unsent.value.pins ?: return
-        val answer = ask(MilestoneWire.SET_PINS, MilestoneWire.pinsPayload(pins), MilestoneWire.PINS_SET)
+        val change = unsent.value.pins ?: return
+        val answer = ask(MilestoneWire.SET_PINS, MilestoneWire.pinsPayload(change.keys), MilestoneWire.PINS_SET)
         if (answer == Answer.ConnectionLost) return
         val taken = (answer as? Answer.Payload)?.payload?.let(MilestoneWire::pins)
+        val isOverruled = unsent.value.pins == null
         if (taken != null) serverPins = taken
-        val isLatest = unsent.value.pins == pins
-        changeUnsent { if (it.pins == pins) it.copy(pins = null) else it }
-        if (isLatest) serverPins?.let { applyPins(it) }
-        if (taken == null) _pinsRefused.emit(Unit)
+        changeUnsent { now ->
+            val newer = now.pins?.takeIf { it != change }
+            now.copy(pins = if (taken == null) newer else newer?.copy(basedOn = setOf(taken)))
+        }
+        serverPins?.let { applyPins(it) }
+        if (taken == null && !isOverruled) _pinsRefused.emit(Unit)
     }
 
-    private suspend fun applyPins(keys: List<String>) = changeOwn { it.copy(pinned = unsent.value.pins ?: keys) }
+    private suspend fun applyPins(keys: List<String>) = changeOwn { it.copy(pinned = unsent.value.pins?.keys ?: keys) }
 
     private suspend fun changeOwn(change: (MilestoneList) -> MilestoneList) {
         val userId = signedInUserId.first() ?: return

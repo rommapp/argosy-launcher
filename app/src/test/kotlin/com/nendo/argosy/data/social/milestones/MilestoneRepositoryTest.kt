@@ -1,7 +1,11 @@
 package com.nendo.argosy.data.social.milestones
 
 import android.app.Application
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nendo.argosy.data.preferences.MilestonePreferencesRepository
 import com.nendo.argosy.data.preferences.UnsentMilestones
 import com.nendo.argosy.data.quaypass.ClientFingerprint
@@ -46,6 +50,7 @@ class MilestoneRepositoryTest {
         mockk<Application>(relaxed = true),
         mockk<ClientFingerprint> { every { apkSigningCertHash } returns "" }
     )
+    private lateinit var store: DataStore<Preferences>
     private lateinit var preferences: MilestonePreferencesRepository
     private lateinit var repository: MilestoneRepository
 
@@ -70,9 +75,8 @@ class MilestoneRepositoryTest {
             sent += message
             answer(message.getString("type"), message.optJSONObject("payload") ?: JSONObject())?.let(service::onCarried)
         }
-        preferences = MilestonePreferencesRepository(
-            PreferenceDataStoreFactory.create(scope = scope) { File(folder.root, "milestones.preferences_pb") }
-        )
+        store = PreferenceDataStoreFactory.create(scope = scope) { File(folder.root, "milestones.preferences_pb") }
+        preferences = MilestonePreferencesRepository(store)
         repository = newRepository()
         repository.start()
     }
@@ -209,49 +213,115 @@ class MilestoneRepositoryTest {
         }
     }
 
-    private fun loseConnectionOnPins() {
+    private fun pinsSent() = sent.filter { it.getString("type") == "set_milestone_pins" }
+        .map { it.getJSONObject("payload").getJSONArray("pinned").toString() }
+
+    private suspend fun unpinWhileLosingTheConnection() {
+        connected()
         answer = { type, _ ->
             if (type == "set_milestone_pins") service.onCarrierConnected(false)
             null
         }
-    }
-
-    private fun lastPinsSent() =
-        sent.last { it.getString("type") == "set_milestone_pins" }.getJSONObject("payload").getJSONArray("pinned").toString()
-
-    @Test
-    fun `pins survive a connection that drops while they are sent`() = runBlocking {
-        connected()
-        loseConnectionOnPins()
-
         repository.changePins(emptyList())
         awaitSent("set_milestone_pins", 1)
         ownWhere { it?.isLive == false }
         assertEquals(emptyList<String>(), repository.own.value?.list?.pinned)
-
+        sent.clear()
         answerEverything()
+    }
+
+    private fun changePinsElsewhere() {
+        val changed = list(count = "1", pinned = """["weeks"]""")
+        answer = { type, _ -> changed.takeIf { type == "get_milestones" } }
+    }
+
+    private suspend fun assertPinsFromElsewhereStay() {
+        delay(100)
+        assertEquals(emptyList<String>(), pinsSent())
+        assertEquals(listOf("weeks"), repository.own.value?.list?.pinned)
+        assertEquals(UnsentMilestones(), preferences.unsent("me"))
+    }
+
+    @Test
+    fun `pins the server never got are sent when its own are still the same`() = runBlocking {
+        unpinWhileLosingTheConnection()
+
         service.onCarrierConnected(true)
-        awaitSent("set_milestone_pins", 2)
-        assertEquals("[]", lastPinsSent())
+
+        awaitSent("set_milestone_pins", 1)
+        assertEquals(listOf("[]"), pinsSent())
+        awaitUnsent { it.pins == null }
+        assertEquals("get_milestones", sent.first().getString("type"))
+    }
+
+    @Test
+    fun `pins changed elsewhere meanwhile win over the ones never sent, without a word`() = runBlocking {
+        unpinWhileLosingTheConnection()
+        val refused = async(start = CoroutineStart.UNDISPATCHED) { repository.pinsRefused.first() }
+        changePinsElsewhere()
+
+        connected()
+
+        assertPinsFromElsewhereStay()
+        assertFalse(refused.isCompleted)
+        refused.cancel()
+    }
+
+    @Test
+    fun `pins changed elsewhere while ours are on their way win, without a word`() = runBlocking {
+        connected()
+        val refused = async(start = CoroutineStart.UNDISPATCHED) { repository.pinsRefused.first() }
+        answer = { type, _ ->
+            """{"type":"milestone_pins_changed","payload":{"pinned":["weeks"]}}""".takeIf { type == "set_milestone_pins" }
+        }
+
+        repository.changePins(emptyList())
+        awaitSent("set_milestone_pins", 1)
+        ownWhere { it?.list?.pinned == listOf("weeks") }
+        delay(600)
+
+        assertEquals(listOf("weeks"), repository.own.value?.list?.pinned)
+        assertEquals(UnsentMilestones(), preferences.unsent("me"))
+        assertFalse(refused.isCompleted)
+        refused.cancel()
     }
 
     @Test
     fun `pins and seen steps the server never got are sent after the app was closed`() = runBlocking {
-        connected()
-        loseConnectionOnPins()
-        repository.changePins(emptyList())
-        awaitSent("set_milestone_pins", 1)
+        unpinWhileLosingTheConnection()
         repository.reportSeen(listOf(step))
-        awaitUnsent { it == UnsentMilestones(setOf(step), emptyList()) }
-        sent.clear()
+        awaitUnsent { it.seen == setOf(step) && it.pins?.keys?.isEmpty() == true }
 
-        answerEverything()
         restartRepository()
         connected()
 
-        assertEquals("[]", lastPinsSent())
+        awaitSent("set_milestone_pins", 1)
+        assertEquals(listOf("[]"), pinsSent())
         awaitSent("mark_milestones_seen", 1)
         awaitUnsent { it == UnsentMilestones() }
+    }
+
+    @Test
+    fun `after the app was closed, pins changed elsewhere still win`() = runBlocking {
+        unpinWhileLosingTheConnection()
+        changePinsElsewhere()
+
+        restartRepository()
+        connected()
+
+        assertPinsFromElsewhereStay()
+    }
+
+    @Test
+    fun `a stored change that doesn't say what it was based on is not sent`() = runBlocking {
+        store.edit { it[stringPreferencesKey("social_milestone_unsent")] = """{"user_id":"me","milestones":[],"pinned":[]}""" }
+        answerEverything()
+
+        restartRepository()
+        assertEquals(listOf("finished"), connected().list.pinned)
+
+        delay(100)
+        assertEquals(emptyList<String>(), pinsSent())
     }
 
     @Test
@@ -282,10 +352,9 @@ class MilestoneRepositoryTest {
         repository.changePins(listOf("weeks"))
         repository.changePins(listOf("weeks", "finished"))
 
-        awaitSent("set_milestone_pins", 1)
-        withTimeout(WAIT_MS) { while (lastPinsSent() != """["weeks","finished"]""") delay(5) }
+        withTimeout(WAIT_MS) { while (pinsSent().lastOrNull() != """["weeks","finished"]""") delay(5) }
         delay(100)
-        assertEquals("""["weeks","finished"]""", lastPinsSent())
+        assertEquals("""["weeks","finished"]""", pinsSent().last())
         assertEquals(listOf("weeks", "finished"), repository.own.value?.list?.pinned)
     }
 

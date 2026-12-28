@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,9 +45,15 @@ enum class MilestoneIntroduction { WAITING, DONE }
 data class MilestoneNoticeRecord(val shown: Map<String, Int> = emptyMap(), val skipped: Map<String, Int> = emptyMap())
 
 /**
- * What the server still has to hear: the steps [seen] here, and the [pins] unless null.
+ * The pins the player chose here, [keys], while the server had one of [basedOn]: its last known
+ * pins, or an earlier choice from here that it never confirmed.
  */
-data class UnsentMilestones(val seen: Set<MilestoneStepKey> = emptySet(), val pins: List<String>? = null)
+data class PinChange(val keys: List<String>, val basedOn: Set<List<String>>)
+
+/**
+ * What the server still has to hear: the steps [seen] here, and a change of the [pins] unless null.
+ */
+data class UnsentMilestones(val seen: Set<MilestoneStepKey> = emptySet(), val pins: PinChange? = null)
 
 /**
  * The milestone settings, the last copy of the player's list and what this device keeps beside it,
@@ -107,7 +114,12 @@ class MilestonePreferencesRepository @Inject constructor(
     )
 
     suspend fun unsent(userId: String): UnsentMilestones = stored(Keys.UNSENT, userId) { stored ->
-        UnsentMilestones(MilestoneWire.steps(stored).orEmpty().toSet(), MilestoneWire.pins(stored))
+        val basedOn = stored.optJSONArray(BASED_ON)
+        val pins = MilestoneWire.pins(stored)?.takeIf { basedOn != null }
+        UnsentMilestones(
+            seen = MilestoneWire.steps(stored).orEmpty().toSet(),
+            pins = pins?.let { keys -> PinChange(keys, basedOn?.let(::pinSets).orEmpty()) }
+        )
     } ?: UnsentMilestones()
 
     suspend fun storeUnsent(userId: String, unsent: UnsentMilestones) {
@@ -115,8 +127,14 @@ class MilestonePreferencesRepository @Inject constructor(
             dataStore.edit { it.remove(Keys.UNSENT) }
             return
         }
-        val pins = unsent.pins?.let(MilestoneWire::pinsPayload).orEmpty()
+        val pins = unsent.pins?.let { change ->
+            MilestoneWire.pinsPayload(change.keys) + (BASED_ON to JSONArray(change.basedOn.map { JSONArray(it) }))
+        }.orEmpty()
         store(Keys.UNSENT, userId, JSONObject(MilestoneWire.stepsPayload(unsent.seen) + pins))
+    }
+
+    private fun pinSets(stored: JSONArray): Set<List<String>> = (0 until stored.length()).mapTo(LinkedHashSet()) { at ->
+        stored.getJSONArray(at).let { keys -> List(keys.length(), keys::getString) }
     }
 
     private fun amounts(stored: JSONObject): Map<String, Int> = stored.keys().asSequence().associateWith(stored::getInt)
@@ -140,5 +158,6 @@ class MilestonePreferencesRepository @Inject constructor(
         const val LIST = "list"
         const val SHOWN = "shown"
         const val SKIPPED = "skipped"
+        const val BASED_ON = "based_on"
     }
 }

@@ -28,6 +28,7 @@
     <string name="link_play_ended_own_game_missing">%1$s hat Ihr Spiel nicht oder hat eine andere Version davon.</string>
     <string name="link_play_ended_core">%1$s hat eine andere Version des Cores %2$s. Aktualisieren Sie ihn auf beiden Geräten und versuchen Sie es noch einmal.</string>
     <string name="link_play_saves_kept">Ihr Spielstand enthält alles, was im Spiel gespeichert wurde.</string>
+    <string name="link_play_saves_in_history">Ihr Spielstand auf diesem Gerät hat sich inzwischen geändert und bleibt deshalb, wie er ist. Was das Spiel gespeichert hat, liegt bei den anderen Spielständen dieses Spiels.</string>
     <string name="link_play_saves_doubt">Die Verbindung brach ab, während das Spiel speicherte. Argosy stellt fest, welcher Spielstand gilt, sobald %1$s wieder online ist. Bis dahin behalten Sie Ihren vorherigen Spielstand. Der andere liegt bei den Spielständen dieses Spiels.</string>
     <string name="link_play_saves_not_kept">Ihr Spielstand konnte noch nicht aktualisiert werden. Argosy versucht es beim nächsten Start erneut.</string>
     <string name="link_play_refused_builtin">Link Play braucht den integrierten Emulator. Wählen Sie ihn zuerst für dieses Spiel aus.</string>

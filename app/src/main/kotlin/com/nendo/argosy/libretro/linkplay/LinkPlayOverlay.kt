@@ -181,6 +181,7 @@ private fun endText(ended: LinkPlayState.Ended, coreName: String): String = when
 private fun saveText(ended: LinkPlayState.Ended): String? = when (ended.save) {
     LinkSaveNote.NONE -> null
     LinkSaveNote.KEPT -> stringResource(R.string.link_play_saves_kept)
+    LinkSaveNote.IN_HISTORY -> stringResource(R.string.link_play_saves_in_history)
     LinkSaveNote.IN_DOUBT -> stringResource(R.string.link_play_saves_doubt, ended.partner)
     LinkSaveNote.NOT_KEPT -> stringResource(R.string.link_play_saves_not_kept)
 }

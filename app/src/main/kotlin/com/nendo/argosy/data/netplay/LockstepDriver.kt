@@ -12,6 +12,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.util.zip.DeflaterOutputStream
 import java.util.zip.InflaterInputStream
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * A game two devices run frame by frame with the same input. Every call comes from the thread that
@@ -113,6 +114,7 @@ class LockstepDriver(
     private var waitingSince: Long? = null
     private var isWaiting = false
     private var isLinkLost = false
+    private var heardAt = clock()
     private var start: ByteArray? = null
     private var outgoing: ByteArray? = null
     private var nextSnapshotId = 0
@@ -129,8 +131,11 @@ class LockstepDriver(
     }
 
     private fun advance(now: Long) {
-        takeNextLink()?.let(::changeLink)
-        handleIncoming()
+        takeNextLink()?.let {
+            changeLink(it)
+            heardAt = now
+        }
+        handleIncoming(now)
         if (++ticks % UPKEEP_TICKS == 0L) upkeep(now)
         leavingSince?.let { if (canLeave() || now - it > LEAVE_LIMIT_NANOS) end(End.LEFT) }
         when {
@@ -280,9 +285,11 @@ class LockstepDriver(
         peer.send(LockstepPacket.Inputs(from, known[remote], width, values))
     }
 
-    private fun handleIncoming() {
+    private fun handleIncoming(now: Long) {
         while (!hasEnded) {
-            when (val packet = peer.incoming.tryReceive().getOrNull() ?: return) {
+            val packet = peer.incoming.tryReceive().getOrNull() ?: return
+            heardAt = now
+            when (packet) {
                 is NetplayPacket.Ping -> peer.send(NetplayPacket.Pong(packet.timestampNanos))
                 is NetplayPacket.Pong -> peer.lastRttNanos = (System.nanoTime() - packet.timestampNanos).coerceAtLeast(0L)
                 is NetplayPacket.SnapshotChunk -> if (!hasStarted) snapshots.onChunk(System.nanoTime(), packet)
@@ -324,7 +331,7 @@ class LockstepDriver(
         if (hasStarted && !isHost && frame == 0L) peer.send(LockstepPacket.StartLoaded)
         if (hasStarted && now >= nextFrameAt + period) sendInputs()
         agreement?.resend()
-        if (!isLinkLost && System.nanoTime() - peer.lastIncomingNanos > SILENCE_NANOS) {
+        if (!isLinkLost && now - heardAt > if (hasStarted) SILENCE_NANOS else SILENCE_BEFORE_START_NANOS) {
             isLinkLost = true
             listener.onLinkLost()
         }
@@ -410,6 +417,10 @@ class LockstepDriver(
     }.getOrNull()
 
     companion object {
+        /**
+         * How long a device may take to load the games. It sends nothing meanwhile.
+         */
+        val LOAD_LIMIT = 30.seconds
         const val DEFAULT_DELAY = 3
         const val MIN_DELAY = 3
         const val MAX_DELAY = 15
@@ -426,6 +437,7 @@ class LockstepDriver(
         private const val WAITING_SEND_TICKS = 3L
         private const val SHOW_WAITING_NANOS = 700_000_000L
         private const val SILENCE_NANOS = 8_000_000_000L
+        private val SILENCE_BEFORE_START_NANOS = (LOAD_LIMIT + 10.seconds).inWholeNanoseconds
         private const val RESEND_START_NANOS = 3_000_000_000L
         private const val LEAVE_LIMIT_NANOS = 15_000_000_000L
         private const val MAX_START_BYTES = 8 * 1024 * 1024

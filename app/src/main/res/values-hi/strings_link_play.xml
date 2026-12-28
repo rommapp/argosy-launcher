@@ -28,6 +28,7 @@
     <string name="link_play_ended_own_game_missing">%1$s के पास आपका गेम नहीं है, या उसका दूसरा वर्शन है।</string>
     <string name="link_play_ended_core">%1$s के पास %2$s कोर का दूसरा वर्शन है। इसे दोनों डिवाइस पर अपडेट करें, फिर दोबारा कोशिश करें।</string>
     <string name="link_play_saves_kept">गेम ने जो भी सेव किया, वह सब आपके सेव में है।</string>
+    <string name="link_play_saves_in_history">इस बीच इस डिवाइस पर आपका सेव बदल गया, इसलिए वह जैसा है वैसा ही रहेगा। गेम ने जो सेव किया, वह इस गेम के बाकी सेव के साथ है।</string>
     <string name="link_play_saves_doubt">गेम के सेव करते समय कनेक्शन टूट गया। %1$s के फिर से ऑनलाइन आने पर Argosy पता लगाएगा कि कौन सा सेव मान्य है। तब तक आपका पहले वाला सेव बना रहेगा। दूसरा सेव इस गेम के बाकी सेव के साथ है।</string>
     <string name="link_play_saves_not_kept">आपका सेव अभी अपडेट नहीं हो सका। Argosy अगली बार शुरू होने पर फिर कोशिश करेगा।</string>
     <string name="link_play_refused_builtin">Link Play के लिए बिल्ट-इन एमुलेटर चाहिए। पहले इस गेम के लिए उसे चुनें।</string>

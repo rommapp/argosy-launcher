@@ -37,7 +37,7 @@ enum class LinkPlayEnd {
     HARDCORE_SAVE, NO_BACKUP, NO_CORE, ROOM
 }
 
-enum class LinkSaveNote { NONE, KEPT, IN_DOUBT, NOT_KEPT }
+enum class LinkSaveNote { NONE, KEPT, IN_HISTORY, IN_DOUBT, NOT_KEPT }
 
 sealed class LinkPlayState {
     data object Choosing : LinkPlayState()
@@ -137,10 +137,10 @@ class LinkPlayController(
     private var roomId = join?.sessionId
     private var preparing: Job? = null
     private var beginning: Job? = null
-    private var view: GLRetroView? = null
     private var folder: LinkMatchFolder? = null
     private var linked: LinkedGame? = null
     private var driver: LockstepDriver? = null
+    private var newestLinkWhileLoading: RoomConnected? = null
     private var hasStarted = false
     private var roomEnd: LinkPlayEnd? = null
     private var isLeaving = false
@@ -188,7 +188,7 @@ class LinkPlayController(
             LinkRoomState.AskingHost -> show(LinkPlayStep.ASKING)
             is LinkRoomState.Connecting -> {
                 learnPartner(next.partner)
-                if (driver == null) show(LinkPlayStep.CONNECTING)
+                if (driver == null && newestLinkWhileLoading == null) show(LinkPlayStep.CONNECTING)
             }
             is LinkRoomState.Connected -> learnPartner(next.partner)
             is LinkRoomState.Ended -> onRoomEnded(next.reason)
@@ -219,6 +219,11 @@ class LinkPlayController(
     private fun onLink(connected: RoomConnected) {
         if (isFinishing) return connected.link.close()
         driver?.let { return it.relink(connected.link) }
+        newestLinkWhileLoading?.let {
+            it.link.close()
+            newestLinkWhileLoading = connected
+            return
+        }
         beginning?.cancel()
         beginning = scope.launch { begin(connected) }
     }
@@ -268,18 +273,21 @@ class LinkPlayController(
     }
 
     private suspend fun play(connected: RoomConnected, games: LinkedGames, with: LinkMatchPartner) {
-        show(LinkPlayStep.LOADING)
         val own = save ?: return
+        newestLinkWhileLoading = connected
+        show(LinkPlayStep.LOADING)
         val match = LinkMatch(with, game.gameId, game.variantFileId, game.coreName, own.file.path, System.currentTimeMillis())
         val saves = parts.matches.begin(match, own.bytes) ?: return finish(LinkPlayEnd.NO_BACKUP)
         folder = saves
-        val shown = view ?: stage.load(games, core)?.also { view = it } ?: return finish(LinkPlayEnd.NO_START)
+        val shown = stage.load(games, core) ?: return finish(LinkPlayEnd.NO_START)
         val consoles = stage.consolesIn(shown, games.localConsole, OwnSave(own.bytes, own.clockStart), core)
-        val measured = connected.measured
+        val newest = newestLinkWhileLoading ?: return
+        val measured = newest.measured
         val inputDelay = LockstepDriver.delayFor(measured.rttMs, measured.jitterMs, core.framesPerSecond)
         val side = LockstepDriver.Side(isHost, inputDelay, saves.saves, with.number)
         linked = consoles
-        driver = LockstepDriver(consoles, connected.link, network, side, listener).also(stage::play)
+        driver = LockstepDriver(consoles, newest.link, network, side, listener).also(stage::play)
+        newestLinkWhileLoading = null
     }
 
     private val listener = object : LockstepDriver.Listener {
@@ -342,6 +350,7 @@ class LinkPlayController(
     private suspend fun settle(clock: Long?): LinkSaveNote {
         stage.stop()
         withContext(Dispatchers.IO) { driver?.stop() }
+        newestLinkWhileLoading?.link?.close()
         room.leave()
         val kept = folder?.let { saves ->
             val hasSaved = saves.saves.decidedFrame != null
@@ -351,6 +360,7 @@ class LinkPlayController(
             when {
                 settled == Settled.IN_DOUBT -> LinkSaveNote.IN_DOUBT
                 settled == Settled.NOT_KEPT -> LinkSaveNote.NOT_KEPT
+                settled == Settled.IN_HISTORY -> LinkSaveNote.IN_HISTORY
                 hasSaved -> LinkSaveNote.KEPT
                 else -> LinkSaveNote.NONE
             }
@@ -362,15 +372,16 @@ class LinkPlayController(
     }
 
     /**
-     * Ends everything once the screen is gone. The save is still settled.
+     * Ends everything once the screen is gone. The save is still settled, by the end of the returned job.
      */
-    fun close() {
+    fun close(): Job {
         linked = null
         preparing?.cancel()
         beginning?.cancel()
         val ending = finishing ?: scope.launch { withContext(NonCancellable) { settle(clock = null) } }
         finishing = ending
         ending.invokeOnCompletion { scope.cancel() }
+        return ending
     }
 
     private companion object {

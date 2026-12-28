@@ -28,6 +28,7 @@
     <string name="link_play_ended_own_game_missing">%1$s n\'a pas votre jeu, ou en a une autre version.</string>
     <string name="link_play_ended_core">%1$s a une autre version du cœur %2$s. Mettez-le à jour sur les deux appareils, puis réessayez.</string>
     <string name="link_play_saves_kept">Votre sauvegarde contient tout ce que le jeu a enregistré.</string>
+    <string name="link_play_saves_in_history">Votre sauvegarde sur cet appareil a changé entre-temps, elle reste donc telle quelle. Ce que le jeu a enregistré se trouve avec les autres sauvegardes de ce jeu.</string>
     <string name="link_play_saves_doubt">La connexion a été coupée pendant que le jeu sauvegardait. Argosy saura quelle sauvegarde compte quand %1$s sera de nouveau en ligne. D\'ici là, vous gardez votre sauvegarde d\'avant. L\'autre se trouve avec les sauvegardes de ce jeu.</string>
     <string name="link_play_saves_not_kept">Votre sauvegarde n\'a pas encore pu être mise à jour. Argosy réessaiera à son prochain démarrage.</string>
     <string name="link_play_refused_builtin">Link Play a besoin de l\'émulateur intégré. Choisissez-le d\'abord pour ce jeu.</string>

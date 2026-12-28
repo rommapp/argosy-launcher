@@ -99,7 +99,8 @@ class LockstepDriverTest {
 
         override fun onStarted() { started = true }
         override fun onWaiting(isWaiting: Boolean) { waits += isWaiting }
-        override fun onLinkLost() = Unit
+        var lostLinks = 0
+        override fun onLinkLost() { lostLinks++ }
         override fun onEnded(end: LockstepDriver.End) { this.end = end }
     }
 
@@ -320,6 +321,31 @@ class LockstepDriverTest {
         match.run(10)
         assertEquals(LockstepDriver.End.LEFT, match.host.end)
         assertTrue("still telling a partner who answered", match.guest.wire.isClosed)
+    }
+
+    private fun ticksIn(seconds: Long) = (seconds * 1_000_000_000L / TICK_NANOS).toInt()
+
+    @Test
+    fun `a partner who still loads isn't a lost link, and one who stays silent longer is`() {
+        val match = Match()
+        match.link(accepts = { false })
+        match.run(ticksIn(seconds = LockstepDriver.LOAD_LIMIT.inWholeSeconds + 5))
+        assertEquals(0, match.host.lostLinks)
+        match.run(ticksIn(seconds = 15))
+        assertEquals(1, match.host.lostLinks)
+        assertFalse(match.host.started)
+    }
+
+    @Test
+    fun `silence in a running match is a lost link after eight seconds`() {
+        val match = Match()
+        match.run(400)
+        match.link(accepts = { false })
+        match.run(ticksIn(seconds = 7))
+        assertEquals(0, match.host.lostLinks)
+        match.run(ticksIn(seconds = 2))
+        assertEquals(1, match.host.lostLinks)
+        assertEquals(1, match.guest.lostLinks)
     }
 
     @Test

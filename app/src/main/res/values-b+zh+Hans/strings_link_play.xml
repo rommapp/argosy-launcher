@@ -28,6 +28,7 @@
     <string name="link_play_ended_own_game_missing">%1$s 没有你的游戏，或者版本不同。</string>
     <string name="link_play_ended_core">%1$s 的 %2$s 核心版本不同。请在两台设备上更新后重试。</string>
     <string name="link_play_saves_kept">你的存档包含游戏保存的全部内容。</string>
+    <string name="link_play_saves_in_history">你在此设备上的存档在此期间发生了变化，因此保持原样。游戏保存的内容与此游戏的其他存档放在一起。</string>
     <string name="link_play_saves_doubt">游戏保存时连接断开了。等 %1$s 再次上线后，Argosy 会确认哪个存档有效。在此之前，你会保留之前的存档。另一个存档与此游戏的其他存档放在一起。</string>
     <string name="link_play_saves_not_kept">你的存档暂时无法更新。Argosy 会在下次启动时重试。</string>
     <string name="link_play_refused_builtin">Link Play 需要内置模拟器。请先为此游戏选择它。</string>

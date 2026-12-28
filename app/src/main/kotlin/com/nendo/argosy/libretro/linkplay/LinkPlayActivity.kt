@@ -79,9 +79,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Plays a link match: two linked consoles on this device, in step with the partner's device.
@@ -93,6 +91,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     @Inject lateinit var library: GameRepository
     @Inject lateinit var saves: LinkPlayerSaves
     @Inject lateinit var matches: LinkMatches
+    @Inject lateinit var screens: LinkPlayScreens
     @Inject lateinit var social: ArgosSocialService
     @Inject lateinit var friends: SocialRepository
     @Inject lateinit var syncPreferences: SyncPreferencesRepository
@@ -156,6 +155,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
             session = session(),
             openRoom = ::room
         )
+        screens.opened(this, ::finishAndRemoveTask)
         controller.start()
     }
 
@@ -195,7 +195,12 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         override suspend fun end() = endBuiltInSessionIfOwned(playSessions, game.gameId, game.variantFileId, skipSaveSync = false)
     }
 
-    override suspend fun load(games: LinkedGames, core: LinkCore): GLRetroView? {
+    private val player = SingleLoad(LockstepDriver.LOAD_LIMIT, ::startLoading)
+
+    override suspend fun load(games: LinkedGames, core: LinkCore): GLRetroView? = player.load(games to core)
+
+    private suspend fun startLoading(shown: Pair<LinkedGames, LinkCore>): SingleLoad.Loading<GLRetroView> {
+        val (games, core) = shown
         val chosen = playerPreferences.getBuiltinEmulatorSettings().first()
         val data = GLRetroViewData(this).apply {
             coreFilePath = games.corePath
@@ -215,7 +220,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         container.addView(view, 0)
         lifecycle.addObserver(view)
         retroView = view
-        return view.takeIf { withTimeoutOrNull(LOAD_LIMIT) { isLoaded.await() } == true }
+        return SingleLoad.Loading(view, isLoaded)
     }
 
     override fun play(driver: LockstepDriver) {
@@ -355,12 +360,8 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     }
 
     override fun onDestroy() {
-        if (::controller.isInitialized) controller.close()
+        if (::controller.isInitialized) controller.close().invokeOnCompletion { screens.settled(this) }
         retroView?.destroyNative()
         super.onDestroy()
-    }
-
-    private companion object {
-        val LOAD_LIMIT = 30.seconds
     }
 }

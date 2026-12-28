@@ -1707,7 +1707,7 @@ class DualScreenManager(
     val navigationMenuOnPresentation: StateFlow<Boolean> =
         kotlinx.coroutines.flow.combine(
             displayPreferencesRepository.preferences.map { it.screenLayouts }.distinctUntilChanged(),
-            kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick) { swapped, _ -> swapped },
+            kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick, screenEventTick) { swapped, _, _ -> swapped },
             presentationUp,
             _isDualScreenDevice,
             _swappedIsGameActive
@@ -1721,19 +1721,36 @@ class DualScreenManager(
             .distinctUntilChanged()
             .stateIn(activityIndependentScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
 
-    val dockOnPresentation: StateFlow<Boolean> =
+    /**
+     * The one screen that draws the Home app dock. Both screens read this, so the dock never shows on
+     * one while the other is still working out that it belongs there.
+     */
+    val dockPlacement: StateFlow<com.nendo.argosy.domain.model.DockPlacement> =
         kotlinx.coroutines.flow.combine(
             displayPreferencesRepository.preferences.map { it.screenLayouts }.distinctUntilChanged(),
-            kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick) { swapped, _ -> swapped },
+            kotlinx.coroutines.flow.combine(_isRolesSwapped, appliedLayoutTick, screenEventTick) { swapped, _, _ -> swapped },
             presentationUp,
             _isDualScreenDevice
         ) { layouts, swapped, presentationUp, dualScreen ->
-            val placement = presentationPlacement(layouts, swapped)
-            val pin = placement?.layout?.dockPin ?: com.nendo.argosy.domain.model.DockPin.CONTROL
-            pin.drawsOnPresentation(dualScreen && presentationUp, placement?.presentationScreenKey)
+            val screenKeys = attachedScreens().map { it.key }
+            val pin = layouts.layoutFor(com.nendo.argosy.domain.model.ScreenLayouts.setKeyOf(screenKeys))?.dockPin
+                ?: com.nendo.argosy.domain.model.DockPin.CONTROL
+            pin.placement(
+                presentationUp = presentationUp,
+                hasPresentationScreen = dualScreen &&
+                    (presentationPlacement(layouts, swapped) != null || isSecondScreenWaking(screenKeys.size))
+            )
         }
             .distinctUntilChanged()
-            .stateIn(activityIndependentScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
+            .stateIn(
+                activityIndependentScope,
+                kotlinx.coroutines.flow.SharingStarted.Eagerly,
+                com.nendo.argosy.domain.model.DockPlacement.HIDDEN
+            )
+
+    private fun isSecondScreenWaking(attachedCount: Int): Boolean =
+        attachedCount > 1 && !displayAffinityHelper.hasPhysicalSecondaryDisplay &&
+            !displayAffinityHelper.isDesktopMode && !displayAffinityHelper.isDockedDark
 
     private class PresentationPlacement(
         val layout: com.nendo.argosy.domain.model.ScreenLayout?,

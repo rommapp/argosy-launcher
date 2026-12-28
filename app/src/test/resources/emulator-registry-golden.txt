@@ -578,6 +578,20 @@ def gamenative = EmulatorDef(id=gamenative, packageName=app.gamenative, displayN
   state gamenative = null
   bios gamenative = null
   configId gamenative = gamenative
+def gba_ds_standalone = EmulatorDef(id=gba_ds_standalone, packageName=io.github.kyannon.gbads, displayName=GBA DS, supportedPlatforms=[gb, gbc, gba], launchAction=android.intent.action.MAIN, launchConfig=Custom(activityClass=io.github.kyannon.gbads.LauncherActivity, intentExtras={rom=FilePath}, mimeTypeOverride=null, useAbsolutePath=false, useFileUri=false, useShellLaunch=false, defaultDataBinding=null, documentInRomFolderTree=false), defaultLaunchMethod=INTENT, downloadUrl=https://github.com/kyannon/gba-ds/releases, releaseSource=GitHub(repo=kyannon/gba-ds), packagePatterns=[], drawsBothScreens=true, matchActivity=null, matchVersion=null, rootId=null)
+  save gba_ds_standalone = SavePathConfig(emulatorId=gba_ds_standalone, defaultPaths=[], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=true, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+  save gba_ds_standalone@gb = SavePathConfig(emulatorId=gba_ds_standalone, defaultPaths=[], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=true, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+  layout gba_ds_standalone@gb = null
+  layout gba_ds_standalone_gb@gb = null
+  save gba_ds_standalone@gba = SavePathConfig(emulatorId=gba_ds_standalone, defaultPaths=[], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=true, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+  layout gba_ds_standalone@gba = null
+  layout gba_ds_standalone_gba@gba = null
+  save gba_ds_standalone@gbc = SavePathConfig(emulatorId=gba_ds_standalone, defaultPaths=[], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=true, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
+  layout gba_ds_standalone@gbc = null
+  layout gba_ds_standalone_gbc@gbc = null
+  state gba_ds_standalone = null
+  bios gba_ds_standalone = null
+  configId gba_ds_standalone = gba_ds_standalone
 def hakux = EmulatorDef(id=hakux, packageName=com.rfandango.haku_x, displayName=hakuX, supportedPlatforms=[xbox], launchAction=android.intent.action.VIEW, launchConfig=FileUri, defaultLaunchMethod=INTENT, downloadUrl=https://github.com/rfandango/hakuX/releases, releaseSource=GitHub(repo=rfandango/hakuX), packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
   save hakux = SavePathConfig(emulatorId=hakux, defaultPaths=[/data/data/com.rfandango.haku_x/files/native/hdd/Partition1/UDATA], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=true, handler=XBOX_UDATA)
   save hakux@xbox = SavePathConfig(emulatorId=hakux, defaultPaths=[/data/data/com.rfandango.haku_x/files/native/hdd/Partition1/UDATA], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=true, handler=XBOX_UDATA)
@@ -1900,6 +1914,7 @@ package dev.nxnative.android.peanuts = peanuts
 package info.cemu.cemu = cemu
 package info.cemu.cemu.watermelonu = cemu
 package io.github.borked3ds.android = borked3ds
+package io.github.kyannon.gbads = gba_ds_standalone
 package io.github.lime3ds.android = azahar
 package io.recompiled.redream = redream
 package io.wip.pico8 = pico8_android
@@ -1965,9 +1980,9 @@ recommend dos = [argosy, magic_dosbox, dosbox_turbo]
 recommend dreamcast = [argosy, redream, flycast]
 recommend fbneo = [argosy, fbalpha, retroarch, retroarch_64, retroarch_32]
 recommend gameandwatch = [argosy, retroarch, retroarch_64, retroarch_32]
-recommend gb = [argosy, pizza_boy_gb_pro, pizza_boy_gb, linkboy, retroarch, retroarch_64, retroarch_32, pokedaisy]
-recommend gba = [argosy, pizza_boy_gba_pro, pizza_boy_gba, linkboy, retroarch, retroarch_64, retroarch_32, pokedaisy]
-recommend gbc = [argosy, pizza_boy_gb_pro, pizza_boy_gb, linkboy, retroarch, retroarch_64, retroarch_32, pokedaisy]
+recommend gb = [argosy, pizza_boy_gb_pro, pizza_boy_gb, linkboy, retroarch, retroarch_64, retroarch_32, gba_ds_standalone, pokedaisy]
+recommend gba = [argosy, pizza_boy_gba_pro, pizza_boy_gba, linkboy, retroarch, retroarch_64, retroarch_32, gba_ds_standalone, pokedaisy]
+recommend gbc = [argosy, pizza_boy_gb_pro, pizza_boy_gb, linkboy, retroarch, retroarch_64, retroarch_32, gba_ds_standalone, pokedaisy]
 recommend gc = [argosy, dolphin, dolphin_handheld, dolphin_cs, dolphin_mmjr, retroarch, retroarch_64, retroarch_32]
 recommend genesis = [argosy, md_emu, pizza_boy_sc_pro, pizza_boy_sc, retroarch, retroarch_64, retroarch_32]
 recommend gg = [argosy, md_emu, pizza_boy_sc_pro, pizza_boy_sc, retroarch, retroarch_64, retroarch_32]

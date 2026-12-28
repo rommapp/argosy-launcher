@@ -176,11 +176,11 @@ fun HomeScreen(
         com.nendo.argosy.DualScreenManagerHolder.instance?.presentationUp
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
         ).collectAsState()
-    val dockOnPresentation by (
-        com.nendo.argosy.DualScreenManagerHolder.instance?.dockOnPresentation
-            ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }
+    val dockPlacement by (
+        com.nendo.argosy.DualScreenManagerHolder.instance?.dockPlacement
+            ?: remember { kotlinx.coroutines.flow.MutableStateFlow(com.nendo.argosy.domain.model.DockPlacement.HIDDEN) }
         ).collectAsState()
-    val dockOnControl = presentationUp && !dockOnPresentation
+    val dockOnControl = dockPlacement == com.nendo.argosy.domain.model.DockPlacement.CONTROL
     val gridEditorRemote by (
         com.nendo.argosy.DualScreenManagerHolder.instance?.gridEditorChromeOnPresentation
             ?: remember { kotlinx.coroutines.flow.MutableStateFlow(false) }

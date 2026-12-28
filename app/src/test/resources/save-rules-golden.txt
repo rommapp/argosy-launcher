@@ -30,6 +30,7 @@ config eden = SavePathConfig(emulatorId=eden, defaultPaths=[{extStorage}/Android
 config eden_duo = SavePathConfig(emulatorId=eden_duo, defaultPaths=[{extStorage}/Android/data/{package}/files/nand/user/save], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SWITCH_YUZU)
 config flycast = SavePathConfig(emulatorId=flycast, defaultPaths=[{extStorage}/Android/data/com.flycast.emulator/files/data, {extStorage}/Flycast/data], saveExtensions=[bin], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=true, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=DREAMCAST_VMU)
 config flycast_dreamcast = SavePathConfig(emulatorId=flycast, defaultPaths=[{extStorage}/Android/data/com.flycast.emulator/files/data, {extStorage}/Flycast/data], saveExtensions=[bin], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=true, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=DREAMCAST_VMU)
+config gba_ds_standalone = SavePathConfig(emulatorId=gba_ds_standalone, defaultPaths=[], saveExtensions=[sav], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=true, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
 config joey64 = SavePathConfig(emulatorId=joey64, defaultPaths=[{anyStorage}/Joey64/saves], saveExtensions=[srm], usesCore=false, usesFolderBasedSaves=false, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=false, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SRAM_FILE)
 config kenjinx = SavePathConfig(emulatorId=kenjinx, defaultPaths=[{extStorage}/Android/data/{package}/files/bis/user/save], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SWITCH_RYUJINX)
 config lemon = SavePathConfig(emulatorId=lemon, defaultPaths=[{extStorage}/Android/data/{package}/files/nand/user/save], saveExtensions=[*], usesCore=false, usesFolderBasedSaves=true, usesGameIdSubfolder=false, usesSharedMemoryCard=false, usesPackageTemplate=true, usesInternalStorage=false, usesGciFormat=false, savesBesideRom=false, retroArchCoreSubpath=null, supported=true, requiresRoot=false, handler=SWITCH_YUZU)
@@ -1588,6 +1589,31 @@ handler gamenative@windows = default
 handler gamenative@windows-pc = default
 handler gamenative@windows_pc = default
 folderHandler gamenative = null
+paths gba_ds_standalone@game-boy = []
+handler gba_ds_standalone@game-boy = default
+paths gba_ds_standalone@game-boy-advance = []
+handler gba_ds_standalone@game-boy-advance = default
+paths gba_ds_standalone@game-boy-color = []
+handler gba_ds_standalone@game-boy-color = default
+paths gba_ds_standalone@game_boy = []
+handler gba_ds_standalone@game_boy = default
+paths gba_ds_standalone@game_boy_advance = []
+handler gba_ds_standalone@game_boy_advance = default
+paths gba_ds_standalone@game_boy_color = []
+handler gba_ds_standalone@game_boy_color = default
+paths gba_ds_standalone@gameboy = []
+handler gba_ds_standalone@gameboy = default
+paths gba_ds_standalone@gameboyadvance = []
+handler gba_ds_standalone@gameboyadvance = default
+paths gba_ds_standalone@gameboycolor = []
+handler gba_ds_standalone@gameboycolor = default
+paths gba_ds_standalone@gb = []
+handler gba_ds_standalone@gb = default
+paths gba_ds_standalone@gba = []
+handler gba_ds_standalone@gba = default
+paths gba_ds_standalone@gbc = []
+handler gba_ds_standalone@gbc = default
+folderHandler gba_ds_standalone = null
 paths hakux@microsoft-xbox = [/data/data/com.rfandango.haku_x/files/native/hdd/Partition1/UDATA]
 handler hakux@microsoft-xbox = XboxSaveHandler
 paths hakux@microsoft_xbox = [/data/data/com.rfandango.haku_x/files/native/hdd/Partition1/UDATA]

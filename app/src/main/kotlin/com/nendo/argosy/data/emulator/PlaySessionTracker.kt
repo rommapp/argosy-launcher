@@ -879,7 +879,8 @@ class PlaySessionTracker @Inject constructor(
             if (marathonSegmentDuration > longestMarathonSegment) {
                 longestMarathonSegment = marathonSegmentDuration
             }
-            val marathonMins = longestMarathonSegment.toMinutes()
+            val playedMins = Duration.ofMillis(playTime?.activeMs ?: 0L).toMinutes()
+            val marathonMins = minOf(longestMarathonSegment.toMinutes(), playedMins)
             if (marathonMins >= 240 && !session.isLinkMatch) {
                 try {
                     val game = gameDao.getById(session.gameId)

@@ -894,6 +894,7 @@ class SocialRepository @Inject constructor(
                 continued = session.continued,
                 standbyMs = session.standbyMs,
                 activePlayMs = session.activePlayMs,
+                playTimeMeasured = session.playTimeMeasured,
                 gameIds = idsByGame.getOrPut(session.gameId) {
                     gameDao.getById(session.gameId)?.let(GameIds::of) ?: GameIds.NONE
                 },

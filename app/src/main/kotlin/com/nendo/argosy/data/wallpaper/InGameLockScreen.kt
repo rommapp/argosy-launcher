@@ -71,7 +71,7 @@ class InGameLockScreen @Inject constructor(
 
     internal suspend fun detailsOf(session: ActiveSession, art: InGameArt): InGameDetails {
         val now = Instant.now()
-        val activeMs = tracker.activePlayMsSoFar(session, now)
+        val activeMs = tracker.playTimeSoFar(session)?.activeMs ?: 0L
         val fresh = achievements.newlyEarned(art.gameId, art.earnedBefore, session.startTime)
         val badges = loadBadges(fresh)
         val trophies = achievements.progress(session.gameId)?.let { rowOf(it, fresh.size, badges) }
@@ -83,7 +83,8 @@ class InGameLockScreen @Inject constructor(
                 .map { PastPlay(it.startTime, it.endTime, it.activePlayMs) },
             session = SessionSoFar(session.startTime, now, activeMs),
             playedBeforeMs = (gameRepository.getById(session.gameId)?.playTimeMinutes ?: 0) * MS_PER_MINUTE,
-            zone = ZoneId.systemDefault()
+            zone = ZoneId.systemDefault(),
+            uncountedPlayEnd = playStatsRepository.uncountedPlayEnd(session.gameId)
         )
         return InGameDetails(
             time = copy.sessionTime(activeMs).takeIf { activeMs >= MIN_DISPLAY_MS },

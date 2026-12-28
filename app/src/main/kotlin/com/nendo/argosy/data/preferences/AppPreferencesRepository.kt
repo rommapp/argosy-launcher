@@ -115,6 +115,7 @@ class AppPreferencesRepository @Inject constructor(
         val NOTICE_CORNER = stringPreferencesKey("notice_corner")
         val PERMISSIONS_ACKNOWLEDGED = stringPreferencesKey("permissions_acknowledged")
         val PERMISSIONS_REVOCATIONS_NOTICED = stringPreferencesKey("permissions_revocations_noticed")
+        val PLAY_TIME_ACCESS_TOLD = booleanPreferencesKey("play_time_access_told")
     }
 
     val preferences: Flow<AppPreferences> = dataStore.data.map { prefs ->
@@ -237,12 +238,20 @@ class AppPreferencesRepository @Inject constructor(
         }
     }
 
+    suspend fun wasPlayTimeAccessTold(): Boolean = dataStore.data.first()[Keys.PLAY_TIME_ACCESS_TOLD] ?: false
+
+    suspend fun markPlayTimeAccessTold() {
+        dataStore.edit { it[Keys.PLAY_TIME_ACCESS_TOLD] = true }
+    }
+
     /**
-     * Forgets the permission revocations already noticed and the last monthly recap shown, so
-     * both notices show again. Acknowledged permissions and every other value are kept.
+     * Forgets the permission revocations already noticed, the play time access notice and the last
+     * monthly recap shown, so they show again. Acknowledged permissions and every other value are
+     * kept.
      */
     suspend fun resetOneTimeNotices() {
         dataStore.edit { prefs ->
+            prefs.remove(Keys.PLAY_TIME_ACCESS_TOLD)
             prefs.remove(Keys.PERMISSIONS_REVOCATIONS_NOTICED)
             prefs.remove(Keys.LAST_MONTHLY_RECAP_SHOWN)
         }

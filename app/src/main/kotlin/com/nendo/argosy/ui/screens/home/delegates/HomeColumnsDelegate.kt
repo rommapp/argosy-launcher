@@ -237,7 +237,8 @@ class HomeColumnsDelegate @Inject constructor(
             gameId = key.gameId,
             weeks = GamePlayActivityCalculator.normalized(activity.weekActiveMs),
             lastPlayedAt = activity.lastPlayedAt?.toEpochMilli(),
-            lastPlayedDevice = activity.lastPlayedDevice
+            lastPlayedDevice = activity.lastPlayedDevice,
+            playedUncounted = activity.playedUncounted
         ).also { progressCache[key] = it }
     }
 

@@ -231,6 +231,7 @@ class SocialSyncCoordinator @Inject constructor(
             continued = json.optBoolean("continued", false),
             standbyMs = json.optLong("standby_ms", 0),
             activePlayMs = json.optLong("active_play_ms", 0),
+            playTimeMeasured = json.optBoolean("play_time_measured", false),
             gameIds = GameIds.fromWire(json),
             utcOffsetMinutes = json.optInt(UTC_OFFSET, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
         )

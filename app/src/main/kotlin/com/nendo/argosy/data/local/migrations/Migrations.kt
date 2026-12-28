@@ -4783,6 +4783,18 @@ object Migration_249_250 : Migration(249, 250) {
  * Any other game and its records keep 0. A file under `variants/<id>` belongs to that version.
  * Snapshot channels keep the file they already name. No row is removed.
  */
+object Migration_251_252 : Migration(251, 252) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `play_sessions` ADD COLUMN `playTimeMeasured` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `game_runs` (`gameId` INTEGER NOT NULL, `startTime` INTEGER NOT NULL, " +
+                "`endTime` INTEGER NOT NULL, `ownerUserId` INTEGER, `deviceId` TEXT NOT NULL, `igdbId` INTEGER, " +
+                "`platformSlug` TEXT NOT NULL, PRIMARY KEY(`gameId`, `startTime`))"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_game_runs_ownerUserId` ON `game_runs` (`ownerUserId`)")
+    }
+}
+
 object Migration_250_251 : Migration(250, 251) {
     private const val IS_DISC_SET =
         "(`isMultiDisc` = 1 OR `m3uPath` IS NOT NULL OR LOWER(`localPath`) LIKE '%.m3u')"

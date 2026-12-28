@@ -42,6 +42,10 @@
     <string name="permissions_sheet_sync_allow_usage">Permitir acesso ao uso</string>
     <string name="permissions_sheet_sync_allow_notifications">Permitir notificações</string>
     <string name="permissions_sheet_sync_turn_on">Ativar sincronização de saves</string>
+    <string name="permissions_sheet_playtime_title">O tempo de jogo não foi contado</string>
+    <string name="permissions_sheet_playtime_body">O Argosy precisa do acesso ao uso para contar o tempo de jogo em outros emuladores e jogos Android.</string>
+    <string name="permissions_sheet_playtime_later">Agora não</string>
+    <string name="permissions_sheet_playtime_done">Concluído</string>
     <string name="permissions_sheet_row_allow">Permitir</string>
 
     <string name="notif_permissions_sync_off_title">A sincronização de saves está desativada</string>

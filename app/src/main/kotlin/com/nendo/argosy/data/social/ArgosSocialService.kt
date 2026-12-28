@@ -1573,6 +1573,7 @@ class ArgosSocialService @Inject constructor(
         val continued: Boolean,
         val standbyMs: Long = 0,
         val activePlayMs: Long = 0,
+        val playTimeMeasured: Boolean = false,
         val gameIds: GameIds = GameIds.NONE,
         val utcOffsetMinutes: Int? = null
     ) {
@@ -1588,7 +1589,8 @@ class ArgosSocialService @Inject constructor(
             "end_time" to endTime,
             "continued" to continued,
             "standby_ms" to standbyMs,
-            "active_play_ms" to activePlayMs
+            "active_play_ms" to activePlayMs,
+            "play_time_measured" to playTimeMeasured
         )
 
         companion object {

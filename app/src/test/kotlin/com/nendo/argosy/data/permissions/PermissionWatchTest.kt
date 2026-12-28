@@ -42,6 +42,7 @@ class PermissionWatchTest {
         coEvery { permissionRecord() } answers { record }
         val written = slot<PermissionRecord>()
         coEvery { setPermissionRecord(capture(written)) } answers { record = written.captured }
+        coEvery { markPlayTimeAccessTold() } returns Unit
     }
     private val syncPreferences: SyncPreferencesRepository = mockk {
         every { preferences } returns syncPrefs
@@ -54,7 +55,7 @@ class PermissionWatchTest {
         every { hasHost } returns true
     }
 
-    private val watch = PermissionWatch(registry, appPreferences, syncPreferences, mockk(relaxed = true), sheets)
+    private val watch = PermissionWatch(registry, appPreferences, syncPreferences, mockk(relaxed = true), sheets, { mockk(relaxed = true) })
 
     @Test
     fun `a revoked sync-required permission turns save sync off before the launch sheet`() = runTest {
@@ -65,6 +66,7 @@ class PermissionWatchTest {
 
         assertFalse(syncPrefs.value.saveSyncEnabled)
         coVerify { sheets.show(PermissionSheetRequest(PermissionSheetKind.BEFORE_LAUNCH, listOf(usage))) }
+        coVerify(exactly = 1) { appPreferences.markPlayTimeAccessTold() }
     }
 
     @Test

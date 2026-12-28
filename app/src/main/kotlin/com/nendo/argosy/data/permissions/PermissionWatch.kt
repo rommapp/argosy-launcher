@@ -41,7 +41,8 @@ class PermissionWatch @Inject constructor(
     private val appPreferences: AppPreferencesRepository,
     private val syncPreferences: SyncPreferencesRepository,
     private val notificationManager: NotificationManager,
-    private val sheets: PermissionSheetController
+    private val sheets: PermissionSheetController,
+    private val playTimeAccessPrompt: dagger.Lazy<PlayTimeAccessPrompt>
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, TAG)
     private val reviewLock = Mutex()
@@ -55,6 +56,7 @@ class PermissionWatch @Inject constructor(
 
     fun start() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(foregroundObserver)
+        playTimeAccessPrompt.get().start()
     }
 
     /**
@@ -76,6 +78,7 @@ class PermissionWatch @Inject constructor(
                 reviewLock.withLock {
                     val current = withContext(Dispatchers.IO) { registry.snapshot() }
                     appPreferences.setPermissionRecord(PermissionChanges.acknowledge(current))
+                    if (ArgosyPermission.USAGE_ACCESS in review.revoked) appPreferences.markPlayTimeAccessTold()
                 }
             }
         }

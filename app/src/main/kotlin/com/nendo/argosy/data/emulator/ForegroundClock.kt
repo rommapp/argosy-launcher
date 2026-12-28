@@ -13,6 +13,7 @@ class ForegroundClock(private val now: () -> Long = SystemClock::elapsedRealtime
     private var resumedAt: Long? = null
     private var onScreen = false
     private var spectating = false
+    private var hasRun = false
 
     fun resume() = synchronized(lock) {
         onScreen = true
@@ -29,17 +30,24 @@ class ForegroundClock(private val now: () -> Long = SystemClock::elapsedRealtime
         startOrStop()
     }
 
-    fun reset(running: Boolean) = synchronized(lock) {
-        accumulatedMs = 0L
+    /**
+     * Starts over from [playedMs], stopped unless [running].
+     */
+    fun reset(running: Boolean, playedMs: Long = 0L) = synchronized(lock) {
+        accumulatedMs = playedMs
         resumedAt = null
         spectating = false
+        hasRun = false
         onScreen = running
         startOrStop()
     }
 
     private fun startOrStop() {
         val counts = onScreen && !spectating
-        if (counts && resumedAt == null) resumedAt = now()
+        if (counts && resumedAt == null) {
+            resumedAt = now()
+            hasRun = true
+        }
         if (!counts) {
             resumedAt?.let { accumulatedMs += now() - it }
             resumedAt = null
@@ -49,15 +57,11 @@ class ForegroundClock(private val now: () -> Long = SystemClock::elapsedRealtime
     fun elapsedMs(): Long = synchronized(lock) {
         accumulatedMs + (resumedAt?.let { now() - it } ?: 0L)
     }
-}
 
-/**
- * Splits a session of [totalMs] into active and standby time. Active is the smaller of time in
- * the foreground and time with the screen on; a negative measurement counts as the whole session.
- */
-fun splitActivePlayTime(totalMs: Long, foregroundMs: Long, screenOnMs: Long): Pair<Long, Long> {
-    val foreground = if (foregroundMs >= 0) foregroundMs else totalMs
-    val screenOn = if (screenOnMs >= 0) screenOnMs else totalMs
-    val active = minOf(foreground, screenOn).coerceIn(0, totalMs.coerceAtLeast(0))
-    return active to (totalMs - active).coerceAtLeast(0)
+    val isRunning: Boolean get() = synchronized(lock) { resumedAt != null }
+
+    /**
+     * Whether the clock has run since the last [reset].
+     */
+    val hasRunSinceReset: Boolean get() = synchronized(lock) { hasRun }
 }

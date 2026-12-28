@@ -4,13 +4,14 @@ import androidx.room.Dao
 import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import com.nendo.argosy.data.local.entity.LOCAL_GAME_IDS_SQL
 import com.nendo.argosy.data.local.entity.PlaySessionEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
 @Dao
-interface PlaySessionDao {
+interface PlaySessionDao : GameRunDao {
     @Insert
     suspend fun insert(session: PlaySessionEntity): Long
 
@@ -20,6 +21,10 @@ interface PlaySessionDao {
     @Query("""
         SELECT EXISTS(
             SELECT 1 FROM play_sessions
+            WHERE gameId = :gameId AND ownerUserId IS :ownerUserId AND deviceId = :deviceId
+              AND startTime <= :startedBy AND endTime >= :endedAfter
+        ) OR EXISTS(
+            SELECT 1 FROM game_runs
             WHERE gameId = :gameId AND ownerUserId IS :ownerUserId AND deviceId = :deviceId
               AND startTime <= :startedBy AND endTime >= :endedAfter
         )
@@ -55,10 +60,22 @@ interface PlaySessionDao {
     suspend fun getTotalActivePlayMsByPlatform(platformSlug: String): Long
 
     @Query("UPDATE play_sessions SET gameId = :toGameId WHERE gameId = :fromGameId")
-    suspend fun moveToGame(fromGameId: Long, toGameId: Long): Int
+    suspend fun moveSessionsToGame(fromGameId: Long, toGameId: Long): Int
+
+    @Transaction
+    suspend fun moveToGame(fromGameId: Long, toGameId: Long): Int {
+        moveRunsToGame(fromGameId, toGameId)
+        return moveSessionsToGame(fromGameId, toGameId)
+    }
 
     @Query("DELETE FROM play_sessions WHERE gameId IN (SELECT id FROM games WHERE source IN (:sourceNames))")
-    suspend fun deleteByGameSources(sourceNames: List<String>)
+    suspend fun deleteSessionsByGameSources(sourceNames: List<String>)
+
+    @Transaction
+    suspend fun deleteByGameSources(sourceNames: List<String>) {
+        deleteRunsByGameSources(sourceNames)
+        deleteSessionsByGameSources(sourceNames)
+    }
 
     /**
      * Sessions the social upload has not seen. Gated on [PlaySessionEntity.userId] because the
@@ -150,8 +167,11 @@ interface PlaySessionDao {
     ): Boolean
 
     @Query("""
-        SELECT gameId, MIN(startTime) AS firstPlayed FROM play_sessions
-        WHERE ownerUserId IS :ownerUserId
+        SELECT gameId, MIN(startTime) AS firstPlayed FROM (
+            SELECT gameId, startTime FROM play_sessions WHERE ownerUserId IS :ownerUserId
+            UNION ALL
+            SELECT gameId, startTime FROM game_runs WHERE ownerUserId IS :ownerUserId
+        )
         GROUP BY gameId
     """)
     suspend fun getFirstPlayedPerGame(ownerUserId: Long?): List<GameFirstPlayed>
@@ -169,7 +189,13 @@ interface PlaySessionDao {
             WHERE g.igdbId = play_sessions.igdbId AND g.platformSlug = play_sessions.platformSlug
           ) = 1
     """)
-    suspend fun relinkOrphans(ownerUserId: Long?): Int
+    suspend fun relinkOrphanSessions(ownerUserId: Long?): Int
+
+    @Transaction
+    suspend fun relinkOrphans(ownerUserId: Long?): Int {
+        relinkOrphanRuns(ownerUserId)
+        return relinkOrphanSessions(ownerUserId)
+    }
 
     @Query("""
         SELECT gameId, SUM((activePlayMs + 30000) / 60000) AS minutes FROM play_sessions
@@ -189,13 +215,25 @@ interface PlaySessionDao {
     suspend fun markRemoteFolded(ownerUserId: Long, localDeviceId: String): Int
 
     @Query("DELETE FROM play_sessions WHERE ownerUserId = :ownerUserId AND gameId NOT IN ($LOCAL_GAME_IDS_SQL)")
-    suspend fun deleteByOwner(ownerUserId: Long)
+    suspend fun deleteSessionsByOwner(ownerUserId: Long)
+
+    @Transaction
+    suspend fun deleteByOwner(ownerUserId: Long) {
+        deleteRunsByOwner(ownerUserId)
+        deleteSessionsByOwner(ownerUserId)
+    }
 
     @Query("SELECT COUNT(*) FROM play_sessions WHERE ownerUserId IS NULL")
     suspend fun countUnowned(): Int
 
     @Query("UPDATE play_sessions SET ownerUserId = :ownerUserId WHERE ownerUserId IS NULL")
-    suspend fun adoptUnowned(ownerUserId: Long)
+    suspend fun adoptUnownedSessions(ownerUserId: Long)
+
+    @Transaction
+    suspend fun adoptUnowned(ownerUserId: Long) {
+        adoptUnownedRuns(ownerUserId)
+        adoptUnownedSessions(ownerUserId)
+    }
 
     @Query("""
         SELECT MAX(startTime) FROM play_sessions

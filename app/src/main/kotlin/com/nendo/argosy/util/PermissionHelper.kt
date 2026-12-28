@@ -9,6 +9,8 @@ import android.os.Process
 import android.provider.Settings
 import com.nendo.argosy.data.emulator.PresenceEvent
 import com.nendo.argosy.data.emulator.PresenceEventKind
+import com.nendo.argosy.data.emulator.UsageRecord
+import com.nendo.argosy.data.emulator.UsageSignal
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -211,13 +213,6 @@ class PermissionHelper @Inject constructor() {
         return pkg
     }
 
-    data class SessionDurations(
-        val foregroundMs: Long,
-        val screenOnMs: Long
-    ) {
-        val hasData: Boolean get() = foregroundMs >= 0 && screenOnMs >= 0
-    }
-
     /**
      * The spans between [fromMs] and [toMs] when at least one activity of [packageName] was resumed,
      * counting only [activityClass] when it is given. Null without usage access.
@@ -249,69 +244,26 @@ class PermissionHelper @Inject constructor() {
 
     data class ActivityTransition(val timestamp: Long, val className: String, val resumed: Boolean)
 
-    fun getSessionDurations(context: Context, packageName: String, fromMs: Long, toMs: Long): SessionDurations {
-        if (!hasUsageStatsPermission(context)) return SessionDurations(-1, -1)
-
+    /**
+     * What [UsageTimeline] needs to time [packageName] up to [toMs], starting early enough to know
+     * the state at [fromMs]. Null without usage access. Events about anything else come back as one
+     * [UsageSignal.OTHER] per run of them, at the time of the last.
+     */
+    fun usageRecords(context: Context, packageName: String, fromMs: Long, toMs: Long): List<UsageRecord>? {
+        if (!hasUsageStatsPermission(context)) return null
         val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val events = usageStatsManager.queryEvents(fromMs, toMs)
+        val events = usageStatsManager.queryEvents(fromMs - SPAN_SEED_LOOKBACK_MS, toMs) ?: return null
         val event = UsageEvents.Event()
-
-        var foregroundMs = 0L
-        var lastForegroundTime: Long? = fromMs
-        var hasAppEvents = false
-
-        var screenOnMs = 0L
-        var lastScreenOnTime: Long? = fromMs
-        var hasScreenEvents = false
-
+        val records = ArrayList<UsageRecord>()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-
-            when (event.eventType) {
-                SCREEN_INTERACTIVE -> {
-                    hasScreenEvents = true
-                    if (lastScreenOnTime == null) {
-                        lastScreenOnTime = event.timeStamp
-                    }
-                }
-                SCREEN_NON_INTERACTIVE -> {
-                    hasScreenEvents = true
-                    if (lastScreenOnTime != null) {
-                        screenOnMs += (event.timeStamp - lastScreenOnTime).coerceAtLeast(0)
-                        lastScreenOnTime = null
-                    }
-                }
+            val signal = usageSignalOf(event.eventType, ofGame = event.packageName == packageName)
+            if (signal == UsageSignal.OTHER && records.lastOrNull()?.signal == UsageSignal.OTHER) {
+                records.removeAt(records.lastIndex)
             }
-
-            if (event.packageName == packageName) {
-                when (event.eventType) {
-                    UsageEvents.Event.MOVE_TO_FOREGROUND -> {
-                        hasAppEvents = true
-                        if (lastForegroundTime == null) {
-                            lastForegroundTime = event.timeStamp
-                        }
-                    }
-                    UsageEvents.Event.MOVE_TO_BACKGROUND -> {
-                        hasAppEvents = true
-                        if (lastForegroundTime != null) {
-                            foregroundMs += (event.timeStamp - lastForegroundTime).coerceAtLeast(0)
-                            lastForegroundTime = null
-                        }
-                    }
-                }
-            }
+            records += UsageRecord(event.timeStamp, signal, if (signal.isOfGame) event.className.orEmpty() else "")
         }
-
-        if (lastForegroundTime != null) {
-            foregroundMs += (toMs - lastForegroundTime).coerceAtLeast(0)
-        }
-        if (lastScreenOnTime != null) {
-            screenOnMs += (toMs - lastScreenOnTime).coerceAtLeast(0)
-        }
-
-        val finalScreenOn = if (!hasScreenEvents) -1 else screenOnMs
-
-        return SessionDurations(foregroundMs, finalScreenOn)
+        return records.sortedBy { it.at }
     }
 
     companion object {
@@ -341,6 +293,19 @@ class PermissionHelper @Inject constructor() {
         const val RECENT_USE_WINDOW_MS = 15_000L
         private const val SCREEN_INTERACTIVE = 15
         private const val SCREEN_NON_INTERACTIVE = 16
+        private const val DEVICE_SHUTDOWN = 26
+        private const val DEVICE_STARTUP = 27
+
+        internal fun usageSignalOf(eventType: Int, ofGame: Boolean): UsageSignal = when (eventType) {
+            SCREEN_INTERACTIVE -> UsageSignal.SCREEN_ON
+            SCREEN_NON_INTERACTIVE -> UsageSignal.SCREEN_OFF
+            DEVICE_SHUTDOWN -> UsageSignal.SHUTDOWN
+            DEVICE_STARTUP -> UsageSignal.STARTUP
+            UsageEvents.Event.ACTIVITY_RESUMED -> if (ofGame) UsageSignal.GAME_IN_FRONT else UsageSignal.OTHER
+            UsageEvents.Event.ACTIVITY_PAUSED -> if (ofGame) UsageSignal.GAME_LEFT else UsageSignal.OTHER
+            UsageEvents.Event.ACTIVITY_STOPPED -> if (ofGame) UsageSignal.GAME_STOPPED else UsageSignal.OTHER
+            else -> UsageSignal.OTHER
+        }
         private val ON_SCREEN_LOOKBACKS_MS = listOf(10 * 60 * 1000L, 12 * 60 * 60 * 1000L)
 
         private const val SPAN_SEED_LOOKBACK_MS = 12 * 60 * 60 * 1000L

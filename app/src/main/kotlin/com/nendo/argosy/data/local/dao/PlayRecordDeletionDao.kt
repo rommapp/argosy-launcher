@@ -34,6 +34,9 @@ interface PlayRecordDeletionDao {
     @Query("DELETE FROM play_sessions WHERE gameId = :gameId AND ownerUserId IS :ownerUserId")
     suspend fun deleteSessions(gameId: Long, ownerUserId: Long?)
 
+    @Query("DELETE FROM game_runs WHERE gameId = :gameId AND ownerUserId IS :ownerUserId")
+    suspend fun deleteRuns(gameId: Long, ownerUserId: Long?)
+
     @Query("""
         UPDATE game_user_overlay SET playCount = 0, playTimeMinutes = 0, lastPlayed = NULL
         WHERE ownerUserId = :ownerUserId AND gameId = :gameId
@@ -52,6 +55,7 @@ interface PlayRecordDeletionDao {
     suspend fun deleteRecords(gameId: Long, ownerUserId: Long?, deletedBefore: Instant) {
         deleteQueuedSocialSessions(gameId, ownerUserId)
         deleteSessions(gameId, ownerUserId)
+        deleteRuns(gameId, ownerUserId)
         if (ownerUserId != null) resetOverlayPlayTotals(ownerUserId, gameId)
         resetMirroredPlayTotals(gameId)
         upsert(

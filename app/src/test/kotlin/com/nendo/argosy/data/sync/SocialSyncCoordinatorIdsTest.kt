@@ -85,6 +85,15 @@ class SocialSyncCoordinatorIdsTest {
     }
 
     @Test
+    fun `a queued play session keeps whether its time was measured, and an older one counts as not`() {
+        drain(SocialSyncType.PLAY_SESSION, session("\"play_time_measured\":true,"))
+        assertEquals(true, sent.captured.single().toMap()["play_time_measured"])
+
+        drain(SocialSyncType.PLAY_SESSION, session(""))
+        assertEquals(false, sent.captured.single().toMap()["play_time_measured"])
+    }
+
+    @Test
     fun `a queued post keeps its ids`() {
         drain(
             SocialSyncType.FEED_EVENT,

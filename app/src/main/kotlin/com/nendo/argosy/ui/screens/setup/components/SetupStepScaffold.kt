@@ -104,7 +104,7 @@ fun <P : Any> SetupStepScaffold(
     val tier = LocalMotionTier.current
     val drift = if (tier == MotionTier.Snappy) Dimens.spacingMd else Dimens.spacingLg
     val driftPx = with(density) { drift.roundToPx() }
-    val layout = setupLayoutFor(LocalUiScale.current.aspectRatioClass)
+    val layout = setupLayoutFor(LocalUiScale.current.aspectRatioClass, LocalConfiguration.current.screenWidthDp)
     val step = SetupStepFrame(
         rail = rail,
         docked = docked,
@@ -221,8 +221,9 @@ private fun setupPageTransform(direction: SetupDirection, tier: MotionTier, drif
     return ContentTransform(enter, exit, sizeTransform = SizeTransform(clip = false))
 }
 
-private fun setupLayoutFor(aspect: AspectRatioClass): SetupLayout = when (aspect) {
-    AspectRatioClass.ULTRA_WIDE, AspectRatioClass.WIDE -> SetupLayout.WIDE
+internal fun setupLayoutFor(aspect: AspectRatioClass, widthUnits: Int): SetupLayout = when (aspect) {
+    AspectRatioClass.ULTRA_WIDE, AspectRatioClass.WIDE ->
+        if (widthUnits < ComponentDefaults.Setup.sideLeadMinWidthDp) SetupLayout.STANDARD else SetupLayout.WIDE
     AspectRatioClass.STANDARD -> SetupLayout.STANDARD
     AspectRatioClass.TALL, AspectRatioClass.ULTRA_TALL -> SetupLayout.TALL
 }

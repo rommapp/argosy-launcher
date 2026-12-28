@@ -105,12 +105,14 @@ fun ProfileLayout(
     val inList = !hasPane && !onTop
     val offlineSince = milestones?.offlineSinceMillis
     val leadingItems = listOf(inList, offlineSince != null).count { it }
+    val showsIdentity = inList && !focused
 
     LaunchedEffect(current.onActions) {
         identityScroll.scrollTo(if (current.onActions) identityScroll.maxValue else 0)
     }
-    LaunchedEffect(current.stopIndex, current.onActions) {
+    LaunchedEffect(current.stopIndex, current.onActions, showsIdentity) {
         when {
+            showsIdentity -> listState.scrollToItem(0)
             current.onActions -> if (inList) {
                 listState.scrollToItem(1, -listState.layoutInfo.viewportSize.height)
             }

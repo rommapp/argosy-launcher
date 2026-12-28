@@ -69,6 +69,16 @@ class RecapGateTest {
     private fun lastSessionEndedAgo(gap: Duration) {
         coEvery { playSessionDao.getLatestForGameAndOwner(1L, 7L) } returns
             session(gameId = 1L, start = now.minus(gap).minusSeconds(3600), activeMinutes = 60, end = now.minus(gap))
+        coEvery { playSessionDao.getLatestRunEndAfter(1L, 7L, any()) } returns null
+    }
+
+    @Test
+    fun `no recap of an older session once the game was played with no measured time`() = runTest {
+        lastSessionEndedAgo(Duration.ofDays(20))
+        coEvery { playSessionDao.getLatestRunEndAfter(1L, 7L, now.minus(Duration.ofDays(20))) } returns
+            now.minus(Duration.ofDays(9))
+
+        assertNull(gate(enabled = true).preLaunchRecap(1L, now))
     }
 
     @Test

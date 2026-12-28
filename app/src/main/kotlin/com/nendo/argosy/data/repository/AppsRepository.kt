@@ -39,6 +39,17 @@ private fun ApplicationInfo.declaresGameCategory(): Boolean {
     return (flags and ApplicationInfo.FLAG_IS_GAME) != 0
 }
 
+private val CATEGORY_NAMES = mapOf(
+    ApplicationInfo.CATEGORY_AUDIO to "audio",
+    ApplicationInfo.CATEGORY_VIDEO to "video",
+    ApplicationInfo.CATEGORY_IMAGE to "image",
+    ApplicationInfo.CATEGORY_SOCIAL to "social",
+    ApplicationInfo.CATEGORY_NEWS to "news",
+    ApplicationInfo.CATEGORY_MAPS to "maps",
+    ApplicationInfo.CATEGORY_PRODUCTIVITY to "productivity",
+    ApplicationInfo.CATEGORY_ACCESSIBILITY to "accessibility"
+)
+
 @Singleton
 class AppsRepository @Inject constructor(
     @ApplicationContext private val context: Context
@@ -138,6 +149,19 @@ class AppsRepository @Inject constructor(
             .filter { it.activityInfo.applicationInfo.packageName in packageNames }
             .distinctBy { it.activityInfo.applicationInfo.packageName }
             .associate { it.activityInfo.applicationInfo.packageName to it.loadLabel(packageManager).toString() }
+    }
+
+    /**
+     * The name of the category [packageName] declares to Android, "game" as well for one that only
+     * sets the game flag. Null when it declares none or isn't installed.
+     */
+    fun declaredCategory(packageName: String): String? = try {
+        val app = packageManager.getApplicationInfo(packageName, 0)
+        if (app.declaresGameCategory()) "game" else CATEGORY_NAMES[app.category]
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
+    } catch (_: RuntimeException) {
+        null
     }
 
     fun getLaunchIntent(packageName: String): Intent? {

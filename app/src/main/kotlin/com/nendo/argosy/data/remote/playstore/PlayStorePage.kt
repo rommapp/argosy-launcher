@@ -109,6 +109,8 @@ object PlayStoreImage {
         return (if (picture.startsWith("//")) "https:$picture" else picture) + "=$size"
     }
 
+    fun isFromStore(url: String): Boolean = HOST in url
+
     /**
      * [url] as an icon link that loads when it asks for two sizes, else null.
      */

@@ -42,6 +42,10 @@
     <string name="permissions_sheet_sync_allow_usage">允许使用情况访问权限</string>
     <string name="permissions_sheet_sync_allow_notifications">允许通知</string>
     <string name="permissions_sheet_sync_turn_on">开启存档同步</string>
+    <string name="permissions_sheet_playtime_title">未统计游戏时长</string>
+    <string name="permissions_sheet_playtime_body">Argosy 需要使用情况访问权限，才能统计其他模拟器和 Android 游戏的游戏时长。</string>
+    <string name="permissions_sheet_playtime_later">暂不</string>
+    <string name="permissions_sheet_playtime_done">完成</string>
     <string name="permissions_sheet_row_allow">允许</string>
 
     <string name="notif_permissions_sync_off_title">存档同步已关闭</string>

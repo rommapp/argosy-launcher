@@ -1,11 +1,8 @@
 package com.nendo.argosy.data.emulator
 
 import com.nendo.argosy.data.local.dao.GameDao
-import com.nendo.argosy.data.local.dao.PlaySessionDao
 import com.nendo.argosy.data.preferences.PersistedSession
 import com.nendo.argosy.data.preferences.SessionPreferencesRepository
-import com.nendo.argosy.data.preferences.SyncPreferences
-import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.streaming.StreamClaim
 import com.nendo.argosy.data.streaming.StreamClaimReleaser
 import com.nendo.argosy.data.streaming.StreamReleaseOutcome
@@ -33,9 +30,8 @@ class PlaySessionTrackerStreamTest {
     private val claim = StreamClaim(platform = "psx", containerKey = "box-1", claimedAt = "2026-11-13T09:00:00+00:00")
 
     private val gameDao: GameDao = mockk(relaxed = true)
-    private val playSessionDao: PlaySessionDao = mockk(relaxed = true)
+    private val recorder: PlaySessionRecorder = mockk(relaxed = true)
     private val sessionPreferences: SessionPreferencesRepository = mockk(relaxed = true)
-    private val syncPreferences: SyncPreferencesRepository = mockk(relaxed = true)
     private val permissionHelper: PermissionHelper = mockk(relaxed = true)
     private val sessionSaveFinalizer: SessionSaveFinalizer = mockk(relaxed = true)
     private val stateSync: SyncStatesOnSessionEndUseCase = mockk(relaxed = true)
@@ -53,7 +49,6 @@ class PlaySessionTrackerStreamTest {
     @Before
     fun setup() {
         coEvery { gameDao.getById(any()) } returns null
-        every { syncPreferences.preferences } returns flowOf(SyncPreferences())
         coEvery { sessionPreferences.getPersistedSession() } returns null
         coEvery { releaser.release(any()) } returns StreamReleaseOutcome.RELEASED
     }
@@ -66,14 +61,13 @@ class PlaySessionTrackerStreamTest {
     private fun tracker() = PlaySessionTracker(
         application = mockk(relaxed = true),
         gameDao = gameDao,
-        overlayWriter = mockk(relaxed = true),
         sessionVersions = mockk(relaxed = true),
-        playSessionDao = playSessionDao,
+        playTimeMeter = mockk(relaxed = true),
+        playSessionRecorder = recorder,
         syncStatesOnSessionEndUseCase = dagger.Lazy { stateSync },
         saveSyncRepository = lazyMock(),
         romMRepository = lazyMock(),
         sessionPreferences = sessionPreferences,
-        syncPreferencesRepository = syncPreferences,
         permissionHelper = permissionHelper,
         gameUpdateBus = mockk(relaxed = true),
         emulatorResolver = mockk(relaxed = true),
@@ -84,7 +78,6 @@ class PlaySessionTrackerStreamTest {
         savePathAuthority = mockk(relaxed = true),
         sessionSaveFinalizer = sessionSaveFinalizer,
         sessionEndNotices = mockk(relaxed = true),
-        sessionRecapFactsRecorder = mockk(relaxed = true),
         sessionScreenshotScanner = mockk(relaxed = true),
         streamClaimReleaser = dagger.Lazy { releaser },
         processUptime = mockk { every { sinceStartMs() } returns 0L }
@@ -93,7 +86,7 @@ class PlaySessionTrackerStreamTest {
     private fun assertNoLocalSessionWork() {
         coVerify(exactly = 0) { sessionSaveFinalizer.finalize(any()) }
         coVerify(exactly = 0) { sessionSaveFinalizer.finalizeStates(any()) }
-        coVerify(exactly = 0) { playSessionDao.insert(any()) }
+        coVerify(exactly = 0) { recorder.record(any(), any()) }
         coVerify(exactly = 0) { stateSync.invoke(any(), any(), any()) }
     }
 

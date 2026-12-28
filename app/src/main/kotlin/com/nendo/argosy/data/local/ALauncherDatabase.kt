@@ -205,9 +205,10 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.PerformanceProfileAssignmentEntity::class,
         com.nendo.argosy.data.local.entity.AutoTuningGameEntity::class,
         com.nendo.argosy.data.local.entity.SteamAchievementEntity::class,
-        com.nendo.argosy.data.local.entity.GameOverlayLayoutEntity::class
+        com.nendo.argosy.data.local.entity.GameOverlayLayoutEntity::class,
+        com.nendo.argosy.data.local.entity.GameRunEntity::class
     ],
-    version = 251,
+    version = 252,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

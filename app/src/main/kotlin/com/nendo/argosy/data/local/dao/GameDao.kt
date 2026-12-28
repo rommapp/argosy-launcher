@@ -961,6 +961,7 @@ interface GameDao : VersionRecordMoves {
         mergeAchievementUnlocks(fromGameId, toGameId)
         moveCollectionGames(fromGameId, toGameId)
         movePlaySessions(fromGameId, toGameId)
+        moveGameRuns(fromGameId, toGameId)
         movePlayRecordDeletions(fromGameId, toGameId)
         dropMovedPlayRecordDeletions(fromGameId)
         moveMusicGameContexts(fromGameId, toGameId)
@@ -1008,6 +1009,9 @@ interface GameDao : VersionRecordMoves {
 
     @Query("UPDATE play_sessions SET gameId = :toGameId WHERE gameId = :fromGameId")
     suspend fun movePlaySessions(fromGameId: Long, toGameId: Long)
+
+    @Query("UPDATE OR IGNORE game_runs SET gameId = :toGameId WHERE gameId = :fromGameId")
+    suspend fun moveGameRuns(fromGameId: Long, toGameId: Long)
 
     @Query("UPDATE OR IGNORE play_record_deletions SET gameId = :toGameId WHERE gameId = :fromGameId")
     suspend fun movePlayRecordDeletions(fromGameId: Long, toGameId: Long)

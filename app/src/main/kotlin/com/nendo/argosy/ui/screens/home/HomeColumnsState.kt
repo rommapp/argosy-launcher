@@ -18,13 +18,15 @@ data class HomeColumnUi(
 
 /**
  * The focused game's recent play on the Columns band. [weeks] holds each week's share of the
- * busiest week, oldest first, ending this week; [lastPlayedAt] is epoch millis.
+ * busiest week, oldest first, ending this week; [lastPlayedAt] is epoch millis. [playedUncounted]
+ * is true when the game was played in those weeks with no measured time.
  */
 data class ColumnsGameProgress(
     val gameId: Long,
     val weeks: List<Float>,
     val lastPlayedAt: Long?,
-    val lastPlayedDevice: String?
+    val lastPlayedDevice: String?,
+    val playedUncounted: Boolean = false
 ) {
     val playedInWindow: Boolean get() = weeks.any { it > 0f }
 }

@@ -34,9 +34,12 @@ class RecapGate @Inject constructor(
         val baseline = prefs.app.preLaunchRecapBaseline
             ?: now.also { appPreferencesRepository.setPreLaunchRecapBaseline(it) }
         val game = gameDao.getById(gameId) ?: return null
+        val ownerUserId = prefs.sync.rommUserId
+        val lastSession = playSessionDao.getLatestForGameAndOwner(gameId, ownerUserId)
+            ?.takeIf { playSessionDao.getLatestRunEndAfter(gameId, ownerUserId, it.endTime) == null }
         return RecapEligibility.preLaunchRecapFor(
             gameRaId = game.effectiveRaId ?: game.raId,
-            lastSession = playSessionDao.getLatestForGameAndOwner(gameId, prefs.sync.rommUserId),
+            lastSession = lastSession,
             now = now,
             enabled = prefs.app.preLaunchRecapsEnabled,
             notBefore = baseline,

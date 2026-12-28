@@ -184,19 +184,16 @@ private fun PermissionNeedsSheet(
     val theme = LocalArgosyTheme.current
     val isSync = request.kind == PermissionSheetKind.SAVE_SYNC
     val firstMissing = request.permissions.firstOrNull { snapshot.of(it) == PermissionAvailability.MISSING }
+    val declines = request.kind == PermissionSheetKind.PLAY_TIME && firstMissing != null
     Column(modifier = Modifier.padding(Dimens.spacingLg)) {
         Text(
-            text = stringResource(
-                if (isSync) R.string.permissions_sheet_sync_title else R.string.permissions_sheet_launch_title
-            ),
+            text = stringResource(titleRes(request.kind)),
             style = MaterialTheme.typography.titleMedium,
             color = theme.textPrimary
         )
         Spacer(Modifier.height(Dimens.spacingXs))
         Text(
-            text = stringResource(
-                if (isSync) R.string.permissions_sheet_sync_body else R.string.permissions_sheet_launch_body
-            ),
+            text = stringResource(bodyRes(request.kind)),
             style = MaterialTheme.typography.bodyMedium,
             color = theme.textSecondary
         )
@@ -209,7 +206,7 @@ private fun PermissionNeedsSheet(
                 PermissionSheetRow(
                     permission = permission,
                     availability = snapshot.of(permission),
-                    showLoss = !isSync,
+                    showLoss = request.kind == PermissionSheetKind.BEFORE_LAUNCH,
                     allowFocused = focusedTarget == SheetTarget.Allow(permission),
                     onAllow = { onActivate(SheetTarget.Allow(permission)) }
                 )
@@ -229,8 +226,8 @@ private fun PermissionNeedsSheet(
                 )
             }
             ActionButton(
-                label = stringResource(primaryLabelRes(isSync, firstMissing)),
-                icon = Icons.Default.Check,
+                label = stringResource(primaryLabelRes(request.kind, firstMissing)),
+                icon = if (declines) Icons.Default.Close else Icons.Default.Check,
                 focused = focusedTarget == SheetTarget.Primary,
                 onClick = { onActivate(SheetTarget.Primary) }
             )
@@ -238,13 +235,29 @@ private fun PermissionNeedsSheet(
     }
 }
 
-private fun primaryLabelRes(isSync: Boolean, firstMissing: ArgosyPermission?): Int = when {
-    !isSync && firstMissing != null -> R.string.permissions_sheet_launch_continue
-    !isSync -> R.string.permissions_sheet_launch_play
-    firstMissing == ArgosyPermission.ALL_FILES_ACCESS -> R.string.permissions_sheet_sync_allow_all_files
-    firstMissing == ArgosyPermission.USAGE_ACCESS -> R.string.permissions_sheet_sync_allow_usage
-    firstMissing == ArgosyPermission.NOTIFICATIONS -> R.string.permissions_sheet_sync_allow_notifications
-    else -> R.string.permissions_sheet_sync_turn_on
+private fun titleRes(kind: PermissionSheetKind): Int = when (kind) {
+    PermissionSheetKind.BEFORE_LAUNCH -> R.string.permissions_sheet_launch_title
+    PermissionSheetKind.SAVE_SYNC -> R.string.permissions_sheet_sync_title
+    PermissionSheetKind.PLAY_TIME -> R.string.permissions_sheet_playtime_title
+}
+
+private fun bodyRes(kind: PermissionSheetKind): Int = when (kind) {
+    PermissionSheetKind.BEFORE_LAUNCH -> R.string.permissions_sheet_launch_body
+    PermissionSheetKind.SAVE_SYNC -> R.string.permissions_sheet_sync_body
+    PermissionSheetKind.PLAY_TIME -> R.string.permissions_sheet_playtime_body
+}
+
+private fun primaryLabelRes(kind: PermissionSheetKind, firstMissing: ArgosyPermission?): Int = when (kind) {
+    PermissionSheetKind.BEFORE_LAUNCH ->
+        if (firstMissing != null) R.string.permissions_sheet_launch_continue else R.string.permissions_sheet_launch_play
+    PermissionSheetKind.PLAY_TIME ->
+        if (firstMissing != null) R.string.permissions_sheet_playtime_later else R.string.permissions_sheet_playtime_done
+    PermissionSheetKind.SAVE_SYNC -> when (firstMissing) {
+        ArgosyPermission.ALL_FILES_ACCESS -> R.string.permissions_sheet_sync_allow_all_files
+        ArgosyPermission.USAGE_ACCESS -> R.string.permissions_sheet_sync_allow_usage
+        ArgosyPermission.NOTIFICATIONS -> R.string.permissions_sheet_sync_allow_notifications
+        else -> R.string.permissions_sheet_sync_turn_on
+    }
 }
 
 @Composable

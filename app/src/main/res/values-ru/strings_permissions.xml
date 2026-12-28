@@ -42,6 +42,10 @@
     <string name="permissions_sheet_sync_allow_usage">Разрешить доступ к истории использования</string>
     <string name="permissions_sheet_sync_allow_notifications">Разрешить уведомления</string>
     <string name="permissions_sheet_sync_turn_on">Включить синхронизацию сохранений</string>
+    <string name="permissions_sheet_playtime_title">Игровое время не учтено</string>
+    <string name="permissions_sheet_playtime_body">Argosy нужен доступ к истории использования, чтобы учитывать игровое время в других эмуляторах и играх для Android.</string>
+    <string name="permissions_sheet_playtime_later">Не сейчас</string>
+    <string name="permissions_sheet_playtime_done">Готово</string>
     <string name="permissions_sheet_row_allow">Разрешить</string>
 
     <string name="notif_permissions_sync_off_title">Синхронизация сохранений выключена</string>

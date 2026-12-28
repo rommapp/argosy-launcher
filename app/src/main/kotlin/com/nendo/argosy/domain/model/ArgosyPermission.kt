@@ -63,7 +63,7 @@ data class PermissionSnapshot(
         get() = ArgosyPermission.entries.filter { it.tracksChanges && isGranted(it) }.toSet()
 }
 
-enum class PermissionSheetKind { BEFORE_LAUNCH, SAVE_SYNC }
+enum class PermissionSheetKind { BEFORE_LAUNCH, SAVE_SYNC, PLAY_TIME }
 
 data class PermissionSheetRequest(
     val kind: PermissionSheetKind,

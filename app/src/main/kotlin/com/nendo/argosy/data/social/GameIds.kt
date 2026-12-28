@@ -1,7 +1,6 @@
 package com.nendo.argosy.data.social
 
 import com.nendo.argosy.data.local.entity.GameEntity
-import com.nendo.argosy.data.model.GameSource
 import org.json.JSONObject
 
 /**
@@ -23,18 +22,14 @@ data class GameIds(
         private const val ANDROID_PACKAGE = "android_package"
         private const val STEAM_APP_ID = "steam_app_id"
         private const val RA_GAME_ID = "ra_game_id"
-        private const val ANDROID_PLATFORM = "android"
 
         val NONE = GameIds()
 
-        fun of(game: GameEntity): GameIds {
-            val isAndroidGame = game.source == GameSource.ANDROID_APP || game.platformSlug == ANDROID_PLATFORM
-            return GameIds(
-                androidPackage = game.packageName?.takeIf { isAndroidGame && it.isNotBlank() },
-                steamAppId = game.steamAppId?.takeIf { it > 0 },
-                raGameId = (game.effectiveRaId ?: game.raId)?.takeIf { it > 0 }
-            )
-        }
+        fun of(game: GameEntity): GameIds = GameIds(
+            androidPackage = game.packageName?.takeIf { game.isAndroidEntry && it.isNotBlank() },
+            steamAppId = game.steamAppId?.takeIf { it > 0 },
+            raGameId = (game.effectiveRaId ?: game.raId)?.takeIf { it > 0 }
+        )
 
         fun fromWire(json: JSONObject): GameIds = GameIds(
             androidPackage = if (json.isNull(ANDROID_PACKAGE)) null else json.getString(ANDROID_PACKAGE),

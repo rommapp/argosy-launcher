@@ -23,6 +23,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.onEach
 import java.io.File
 import java.net.DatagramSocket
 import java.net.InetSocketAddress
@@ -51,6 +52,7 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
         .takeIf { intent.hasExtra("lag") }
     private val delay = intent.getIntExtra("delay", weakness?.inputDelay ?: LockstepDriver.DEFAULT_DELAY)
     private val gaps = FrameGaps()
+    private val trace = PaceTrace()
     private val steps = AtomicInteger()
     private val ended = CompletableDeferred<String>()
     @Volatile private var isCut = false
@@ -69,7 +71,7 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
         val checks = ArrayList<String>()
         val recorded = if (intent.getBooleanExtra("checks", false)) RECORDED_FRAMES else 0
         view.netplayTick = {
-            gaps.measure("tick") { driver.tick() }
+            trace.turn({ driver.frame }) { gaps.measure("tick") { driver.tick() } }
             gaps.onTick(System.nanoTime(), driver.frame)
             if (checks.size.toLong() < minOf(driver.frame, recorded)) checks += "%016x".format(view.withLinkedCore { checksum() })
             if (driver.frame == at("cutFrame")) isCut = true
@@ -90,6 +92,7 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
         val stoppedAt = System.nanoTime()
         driver.awaitFarewell()
         Log.i(TAG, "farewell took ${(System.nanoTime() - stoppedAt) / 1_000_000}ms")
+        trace.write(File(journal, "pace.txt"))
     }
 
     private fun at(name: String): Long = intent.getIntExtra(name, -1).toLong()
@@ -160,11 +163,11 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
     }
 
     private inner class CuttableLink(private val link: RoomLink) : RoomLink by link {
-        override val incoming: Flow<NetplayPacket> = link.incoming.filter { !isCut }
+        override val incoming: Flow<NetplayPacket> = link.incoming.filter { !isCut }.onEach(trace::received)
 
         override suspend fun send(packet: NetplayPacket) {
             if (packet is LockstepPacket.Save) step()
-            if (!isCut) link.send(packet)
+            if (!isCut) trace.sending(packet) { link.send(packet) }
         }
     }
 

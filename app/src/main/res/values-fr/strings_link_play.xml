@@ -9,6 +9,7 @@
     <string name="link_play_room_close">Fermer le salon</string>
     <string name="link_play_step_opening">Ouverture du salon...</string>
     <string name="link_play_step_checking">Vérification des deux jeux...</string>
+    <string name="link_play_step_core">Téléchargement du cœur %1$s...</string>
     <string name="link_play_step_loading">Démarrage des deux jeux...</string>
     <string name="link_play_step_saving">Fin de la sauvegarde...</string>
     <string name="link_play_waiting_title">En attente de %1$s</string>

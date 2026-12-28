@@ -14,15 +14,24 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import kotlin.time.Duration.Companion.milliseconds
 
 class LinkGamesTest {
 
@@ -42,7 +51,40 @@ class LinkGamesTest {
         every { cores.getCorePathForCoreId("gpsp") } answers { path }
         coEvery { updates.hasUpdate(any()) } returns hasUpdate
         coEvery { cores.downloadCore(any()) } answers { download.also { it.onSuccess { file -> path = file.path } } }
-        return runBlocking { games.corePath(LinkCore.GPSP, wantedHash = null) }
+        return runBlocking { games.corePath(LinkCore.GPSP, wantedHash = null) { downloads++ } }
+    }
+
+    private var downloads = 0
+
+    @Test
+    fun `nobody waits long to hear of a newer build`() {
+        every { cores.getCorePathForCoreId("gpsp") } returns "/cores/old.so"
+        coEvery { updates.hasUpdate(any()) } answers {
+            Thread.sleep(3_000)
+            true
+        }
+        games.longestUpdateCheck =100.milliseconds
+        val startedAt = System.nanoTime()
+        assertEquals("/cores/old.so", runBlocking { games.corePath(LinkCore.GPSP, wantedHash = null) { downloads++ } })
+        assertTrue("waited too long", System.nanoTime() - startedAt < 2_000_000_000L)
+        assertEquals(0, downloads)
+    }
+
+    @Test
+    fun `a download goes on when the player stops waiting for it`() = runBlocking {
+        val finished = CompletableDeferred<Unit>()
+        every { cores.getCorePathForCoreId("gpsp") } returns null
+        coEvery { cores.downloadCore(any()) } coAnswers {
+            delay(500)
+            finished.complete(Unit)
+            Result.success(File("/cores/new.so"))
+        }
+        val hasBegun = CompletableDeferred<Unit>()
+        val waiting = launch(Dispatchers.Default) { games.corePath(LinkCore.GPSP, wantedHash = null) { hasBegun.complete(Unit) } }
+        hasBegun.await()
+        waiting.cancelAndJoin()
+        assertFalse("only stopped waiting after the download", finished.isCompleted)
+        withTimeout(5_000) { finished.await() }
     }
 
     @Test

@@ -59,7 +59,10 @@ class LinkPlayEndTest {
         lateinit var onLink: (RoomConnected) -> Unit
         override val state = MutableStateFlow<LinkRoomState>(LinkRoomState.Idle)
         override fun open(game: NetplayOpenPayload, access: NetplayAccess, isHidden: Boolean) = Unit
-        override fun join(sessionId: String, hasConfirmed: Boolean) = Unit
+        @Volatile var hasJoined = false
+        override fun join(sessionId: String, hasConfirmed: Boolean) {
+            hasJoined = true
+        }
         override fun answer(userId: String, isAccepted: Boolean) = Unit
         override fun invite(userId: String) = Unit
         override fun onLinkLost() = Unit
@@ -116,8 +119,10 @@ class LinkPlayEndTest {
 
         fun begin(roomId: String) {
             controller.start()
-            until("ready") { controller.state.value != LinkPlayState.Working(LinkPlayStep.CHECKING) || !isHost }
-            if (isHost) room.state.value = LinkRoomState.Open(roomId, emptyList())
+            if (!isHost) return until("joining") { room.hasJoined }
+            until("ready") { controller.state.value == LinkPlayState.Choosing }
+            room.state.value = LinkRoomState.Open(roomId, emptyList())
+            until("open") { controller.state.value is LinkPlayState.Open }
         }
 
         private val isHost = join == null
@@ -141,7 +146,7 @@ class LinkPlayEndTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Default.limitedParallelism(1))
-        coEvery { games.corePath(any(), any()) } returns "/cores/gpsp.so"
+        coEvery { games.corePath(any(), any(), any()) } returns "/cores/gpsp.so"
         coEvery { games.cardOf(any(), any(), any(), any()) } returns LinkGameCard("Emerald", 1, "gba", "aa", 16, "core")
         coEvery { games.check(any(), any(), any(), any()) } returns LinkGames.Checked(LinkAnswer.READY, "/games/emerald.gba")
         val wires = listOf(Wire("Ben"), Wire("Ana"))

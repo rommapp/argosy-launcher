@@ -20,6 +20,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -86,7 +87,7 @@ class LinkPlayControllerTest {
         Dispatchers.setMain(main)
         every { matches.nextNumber(any()) } returns 1
         coEvery { saves.load(any()) } returns save(isHardcore = false)
-        coEvery { games.corePath(any(), any()) } returns "/cores/gpsp.so"
+        coEvery { games.corePath(any(), any(), any()) } returns "/cores/gpsp.so"
         coEvery { games.cardOf(any(), any(), any(), any()) } returns EMERALD
         coEvery { games.check(any(), any(), any(), any()) } returns LinkGames.Checked(LinkAnswer.READY, "/games/ruby.gba")
     }
@@ -147,7 +148,7 @@ class LinkPlayControllerTest {
 
     @Test
     fun `a core that can't be had is named differently for a host and a guest`() {
-        coEvery { games.corePath(any(), any()) } returns null
+        coEvery { games.corePath(any(), any(), any()) } returns null
         assertEquals(LinkPlayEnd.NO_CORE, controller().awaitEnd().end)
         assertEquals(LinkPlayEnd.OTHER_CORE, controller(JOIN).awaitEnd().end)
     }
@@ -179,6 +180,23 @@ class LinkPlayControllerTest {
         val controller = controller(JOIN)
         room.state.value = LinkRoomState.Ended("session_full")
         assertEquals("session_full", controller.awaitEnd().let { it.roomReason.takeIf { _ -> it.end == LinkPlayEnd.ROOM } })
+    }
+
+    @Test
+    fun `leaving while the core downloads closes at once and opens nothing later`() {
+        val download = CompletableDeferred<String>()
+        coEvery { games.corePath(any(), any(), any()) } coAnswers {
+            thirdArg<() -> Unit>()()
+            download.await()
+        }
+        val controller = controller(JOIN)
+        controller.await { it == LinkPlayState.Working(LinkPlayStep.GETTING_CORE) }
+        controller.leave()
+        controller.await { it == LinkPlayState.Closed }
+        download.complete("/cores/gpsp.so")
+        main.scheduler.advanceUntilIdle()
+        assertEquals(LinkPlayState.Closed, controller.state.value)
+        assertTrue(room.calls.none { it.startsWith("join") })
     }
 
     @Test

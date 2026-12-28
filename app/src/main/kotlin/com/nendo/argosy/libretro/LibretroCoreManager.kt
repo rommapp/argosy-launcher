@@ -15,6 +15,8 @@ import com.nendo.argosy.data.storage.StorageCategory
 import com.nendo.argosy.util.AppPaths
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -23,6 +25,7 @@ import java.net.URL
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -49,6 +52,7 @@ class LibretroCoreManager @Inject constructor(
     private val coreHistoryDir = File(context.filesDir, "libretro/core_history").apply { mkdirs() }
     private val nativeLibDir = context.applicationInfo.nativeLibraryDir
     private val abiMarkerFile = File(downloadedCoresDir, ".abi")
+    private val downloads = ConcurrentHashMap<String, Mutex>()
 
     init {
         Log.i(TAG, "Device ABI: ${LibretroBuildbot.deviceAbi}, nativeLibDir: $nativeLibDir")
@@ -184,6 +188,11 @@ class LibretroCoreManager @Inject constructor(
     ): Result<File> = downloadSizedCore(coreInfo, onProgress?.let { report -> { fraction, _ -> report(fraction) } })
 
     private suspend fun downloadSizedCore(
+        coreInfo: LibretroCoreRegistry.CoreInfo,
+        onProgress: ((fraction: Float, zipBytes: Long) -> Unit)?
+    ): Result<File> = downloads.getOrPut(coreInfo.coreId) { Mutex() }.withLock { fetchCore(coreInfo, onProgress) }
+
+    private suspend fun fetchCore(
         coreInfo: LibretroCoreRegistry.CoreInfo,
         onProgress: ((fraction: Float, zipBytes: Long) -> Unit)?
     ): Result<File> =
@@ -576,14 +585,3 @@ class LibretroCoreManager @Inject constructor(
         }
     }
 }
-
-data class PendingCoreUpdate(
-    val coreInfo: LibretroCoreRegistry.CoreInfo,
-    val installedVersion: String,
-    val latestVersion: String
-)
-
-data class CoreBulkUpdateResult(
-    val updated: List<LibretroCoreRegistry.CoreInfo>,
-    val failed: List<LibretroCoreRegistry.CoreInfo>
-)

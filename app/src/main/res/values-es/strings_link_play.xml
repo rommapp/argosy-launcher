@@ -9,6 +9,7 @@
     <string name="link_play_room_close">Cerrar sala</string>
     <string name="link_play_step_opening">Abriendo la sala...</string>
     <string name="link_play_step_checking">Comprobando los dos juegos...</string>
+    <string name="link_play_step_core">Descargando el núcleo %1$s...</string>
     <string name="link_play_step_loading">Iniciando los dos juegos...</string>
     <string name="link_play_step_saving">Terminando de guardar...</string>
     <string name="link_play_waiting_title">Esperando a %1$s</string>

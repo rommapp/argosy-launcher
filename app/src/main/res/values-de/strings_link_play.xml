@@ -9,6 +9,7 @@
     <string name="link_play_room_close">Raum schließen</string>
     <string name="link_play_step_opening">Raum wird geöffnet...</string>
     <string name="link_play_step_checking">Beide Spiele werden geprüft...</string>
+    <string name="link_play_step_core">Der Core %1$s wird heruntergeladen...</string>
     <string name="link_play_step_loading">Beide Spiele werden gestartet...</string>
     <string name="link_play_step_saving">Speichern wird abgeschlossen...</string>
     <string name="link_play_waiting_title">Warten auf %1$s</string>

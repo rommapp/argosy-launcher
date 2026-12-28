@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class LinkPlayStep { OPENING, ASKING, CONNECTING, CHECKING, LOADING, SAVING }
+enum class LinkPlayStep { GETTING_CORE, OPENING, ASKING, CONNECTING, CHECKING, LOADING, SAVING }
 
 enum class LinkPlayEnd {
     YOU_LEFT, PARTNER_LEFT, LOST, DIFFERENT, NO_START,
@@ -135,6 +135,7 @@ class LinkPlayController(
     private var partnerId = ""
     private var invited: String? = null
     private var roomId = join?.sessionId
+    private var preparing: Job? = null
     private var beginning: Job? = null
     private var view: GLRetroView? = null
     private var folder: LinkMatchFolder? = null
@@ -148,14 +149,15 @@ class LinkPlayController(
 
     fun start() {
         scope.launch { room.state.collect(::onRoom) }
-        scope.launch { prepare() }
+        preparing = scope.launch { prepare() }
     }
 
     private suspend fun prepare() {
         val own = parts.saves.load(game).also { save = it }
         if (own.isHardcore) return finish(LinkPlayEnd.HARDCORE_SAVE)
-        val path = parts.games.corePath(core, join?.coreHash)
+        val path = parts.games.corePath(core, join?.coreHash) { later { show(LinkPlayStep.GETTING_CORE) } }
             ?: return finish(if (join == null) LinkPlayEnd.NO_CORE else LinkPlayEnd.OTHER_CORE)
+        show(LinkPlayStep.CHECKING)
         corePath = path
         card = parts.games.cardOf(game.gameId, game.romPath, path, core) ?: return finish(LinkPlayEnd.NO_START)
         if (join == null) _state.value = LinkPlayState.Choosing else room.join(join.sessionId, join.hasConfirmed)
@@ -325,6 +327,7 @@ class LinkPlayController(
 
     private fun finish(end: LinkPlayEnd, game: String = "", roomReason: String = "") {
         if (isFinishing) return
+        preparing?.cancel()
         beginning?.cancel()
         finishing = scope.launch {
             withContext(NonCancellable) {
@@ -363,6 +366,7 @@ class LinkPlayController(
      */
     fun close() {
         linked = null
+        preparing?.cancel()
         beginning?.cancel()
         val ending = finishing ?: scope.launch { withContext(NonCancellable) { settle(clock = null) } }
         finishing = ending

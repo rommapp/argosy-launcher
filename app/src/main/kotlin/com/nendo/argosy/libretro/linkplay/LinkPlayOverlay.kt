@@ -98,19 +98,20 @@ fun LinkPlayDialog(
 }
 
 @Composable
-fun LinkPlayWorking(step: LinkPlayStep, onLeave: () -> Unit): InputHandler {
+fun LinkPlayWorking(step: LinkPlayStep, core: LinkCore?, onLeave: () -> Unit): InputHandler {
     val text = when (step) {
-        LinkPlayStep.OPENING -> R.string.link_play_step_opening
-        LinkPlayStep.ASKING -> R.string.ingame_netplay_progress_waiting_for_host
-        LinkPlayStep.CONNECTING -> R.string.ingame_netplay_progress_connecting
-        LinkPlayStep.CHECKING -> R.string.link_play_step_checking
-        LinkPlayStep.LOADING -> R.string.link_play_step_loading
-        LinkPlayStep.SAVING -> R.string.link_play_step_saving
+        LinkPlayStep.GETTING_CORE -> stringResource(R.string.link_play_step_core, nameOf(core))
+        LinkPlayStep.OPENING -> stringResource(R.string.link_play_step_opening)
+        LinkPlayStep.ASKING -> stringResource(R.string.ingame_netplay_progress_waiting_for_host)
+        LinkPlayStep.CONNECTING -> stringResource(R.string.ingame_netplay_progress_connecting)
+        LinkPlayStep.CHECKING -> stringResource(R.string.link_play_step_checking)
+        LinkPlayStep.LOADING -> stringResource(R.string.link_play_step_loading)
+        LinkPlayStep.SAVING -> stringResource(R.string.link_play_step_saving)
     }
     val leave = LinkPlayAction(R.string.link_play_leave, Icons.Filled.Close, onLeave)
     return LinkPlayDialog(
         title = stringResource(R.string.link_play_option_label),
-        messages = listOf(stringResource(text)),
+        messages = listOf(text),
         actions = if (step == LinkPlayStep.SAVING) emptyList() else listOf(leave),
         isBusy = true
     )
@@ -149,12 +150,13 @@ fun LinkPlayMenu(partner: String, onContinue: () -> Unit, onLeave: () -> Unit): 
     onBack = onContinue
 )
 
+private fun nameOf(core: LinkCore?): String = core?.let { LibretroCoreRegistry.getCoreById(it.coreId)?.displayName }.orEmpty()
+
 @Composable
 fun LinkPlayEnded(ended: LinkPlayState.Ended, core: LinkCore?, onClose: () -> Unit): InputHandler {
-    val coreName = core?.let { LibretroCoreRegistry.getCoreById(it.coreId)?.displayName }.orEmpty()
     return LinkPlayDialog(
         title = stringResource(R.string.link_play_ended_title),
-        messages = listOfNotNull(endText(ended, coreName), saveText(ended)),
+        messages = listOfNotNull(endText(ended, nameOf(core)), saveText(ended)),
         actions = listOf(LinkPlayAction(R.string.ingame_netplay_progress_dismiss, Icons.Filled.Check, onClose))
     )
 }

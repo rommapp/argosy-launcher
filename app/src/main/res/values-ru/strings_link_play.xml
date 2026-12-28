@@ -9,6 +9,7 @@
     <string name="link_play_room_close">Закрыть комнату</string>
     <string name="link_play_step_opening">Комната открывается...</string>
     <string name="link_play_step_checking">Проверка обеих игр...</string>
+    <string name="link_play_step_core">Скачивание ядра %1$s...</string>
     <string name="link_play_step_loading">Запуск обеих игр...</string>
     <string name="link_play_step_saving">Завершение сохранения...</string>
     <string name="link_play_waiting_title">Ожидание: %1$s</string>

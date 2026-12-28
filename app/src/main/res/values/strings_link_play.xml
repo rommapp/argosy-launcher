@@ -12,6 +12,8 @@
     <string name="link_play_room_close">Close Room</string>
     <string name="link_play_step_opening">Opening the room...</string>
     <string name="link_play_step_checking">Checking both games...</string>
+    <!-- %1$s is the name of an emulator core. -->
+    <string name="link_play_step_core">Downloading the %1$s core...</string>
     <string name="link_play_step_loading">Starting both games...</string>
     <!-- "Save" is the save made inside the game. -->
     <string name="link_play_step_saving">Finishing the save...</string>

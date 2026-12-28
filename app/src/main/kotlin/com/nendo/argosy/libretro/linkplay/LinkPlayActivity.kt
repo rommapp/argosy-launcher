@@ -262,7 +262,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     @Composable
     private fun Dialog(state: LinkPlayState): InputHandler? = when (state) {
         LinkPlayState.Choosing -> if (isInviting) FriendPicker { open(NetplayAccess.INVITE_ONLY, it) } else ModePicker()
-        is LinkPlayState.Working -> LinkPlayWorking(state.step, controller::leave)
+        is LinkPlayState.Working -> LinkPlayWorking(state.step, LinkCore.forPlatform(game.platformSlug), controller::leave)
         is LinkPlayState.Open -> {
             val asking = state.asking
             when {

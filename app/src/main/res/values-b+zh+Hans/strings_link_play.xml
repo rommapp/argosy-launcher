@@ -9,6 +9,7 @@
     <string name="link_play_room_close">关闭房间</string>
     <string name="link_play_step_opening">正在开启房间...</string>
     <string name="link_play_step_checking">正在检查两个游戏...</string>
+    <string name="link_play_step_core">正在下载 %1$s 核心...</string>
     <string name="link_play_step_loading">正在启动两个游戏...</string>
     <string name="link_play_step_saving">正在完成保存...</string>
     <string name="link_play_waiting_title">正在等待 %1$s</string>

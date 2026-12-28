@@ -17,11 +17,16 @@ import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.NetplayCoreResolution
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.zip.ZipFile
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Finds the games and the core a link match needs on this device.
@@ -34,6 +39,10 @@ class LinkGames @Inject constructor(
     private val preflight: NetplayPreflightChecker,
     private val games: GameRepository
 ) {
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    internal var longestUpdateCheck = 3.seconds
+
     /**
      * What the partner brings, with its file on this device when [answer] is ready.
      */
@@ -41,23 +50,33 @@ class LinkGames @Inject constructor(
 
     /**
      * The core's newest build for a host, or the installed one while the newest can't be had. With
-     * [wantedHash] it is the very build a room uses. Null when there is none.
+     * [wantedHash] it is the very build a room uses. Null when there is none. [onDownload] tells that
+     * a download begins, which goes on to its end even when nobody waits for it any more.
      */
-    suspend fun corePath(core: LinkCore, wantedHash: String?): String? = withContext(Dispatchers.IO) {
-        if (wantedHash != null) {
-            return@withContext when (val found = coreManager.resolveNetplayCorePath(core.coreId, wantedHash)) {
-                is NetplayCoreResolution.Matched -> found.corePath
-                is NetplayCoreResolution.Updated -> found.corePath
-                is NetplayCoreResolution.CompatFound -> found.corePath
-                NetplayCoreResolution.Unresolvable -> null
-            }
+    suspend fun corePath(core: LinkCore, wantedHash: String?, onDownload: () -> Unit): String? = background.async {
+        if (wantedHash != null) buildOf(core, wantedHash, onDownload) else newestBuild(core, onDownload)
+    }.await()
+
+    private suspend fun buildOf(core: LinkCore, wantedHash: String, onDownload: () -> Unit): String? {
+        val installed = coreManager.getCorePathForCoreId(core.coreId)?.let { coreHashes.getHashForCore(it) }
+        if (!wantedHash.equals(installed, ignoreCase = true)) onDownload()
+        return when (val found = coreManager.resolveNetplayCorePath(core.coreId, wantedHash)) {
+            is NetplayCoreResolution.Matched -> found.corePath
+            is NetplayCoreResolution.Updated -> found.corePath
+            is NetplayCoreResolution.CompatFound -> found.corePath
+            NetplayCoreResolution.Unresolvable -> null
         }
-        val info = LibretroCoreRegistry.getCoreById(core.coreId)
-        val installed = coreManager.getCorePathForCoreId(core.coreId)
-        if (info != null && (installed == null || updateCheck.hasUpdate(info) == true)) {
+    }
+
+    private suspend fun newestBuild(core: LinkCore, onDownload: () -> Unit): String? {
+        val info = LibretroCoreRegistry.getCoreById(core.coreId) ?: return coreManager.getCorePathForCoreId(core.coreId)
+        val isInstalled = coreManager.getCorePathForCoreId(core.coreId) != null
+        val hasUpdate = isInstalled && withTimeoutOrNull(longestUpdateCheck) { background.async { updateCheck.hasUpdate(info) }.await() } == true
+        if (!isInstalled || hasUpdate) {
+            onDownload()
             coreManager.downloadCore(info).onFailure { Logger.warn(TAG, "link core ${core.coreId}: ${it.message}") }
         }
-        coreManager.getCorePathForCoreId(core.coreId)
+        return coreManager.getCorePathForCoreId(core.coreId)
     }
 
     /**

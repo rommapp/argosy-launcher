@@ -9,6 +9,7 @@
     <string name="link_play_room_close">रूम बंद करें</string>
     <string name="link_play_step_opening">रूम खुल रहा है...</string>
     <string name="link_play_step_checking">दोनों गेम जाँचे जा रहे हैं...</string>
+    <string name="link_play_step_core">%1$s कोर डाउनलोड हो रहा है...</string>
     <string name="link_play_step_loading">दोनों गेम शुरू हो रहे हैं...</string>
     <string name="link_play_step_saving">सेव पूरा किया जा रहा है...</string>
     <string name="link_play_waiting_title">%1$s का इंतज़ार है</string>

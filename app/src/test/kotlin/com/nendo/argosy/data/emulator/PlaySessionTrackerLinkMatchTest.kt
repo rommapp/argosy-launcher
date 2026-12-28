@@ -73,8 +73,12 @@ class PlaySessionTrackerLinkMatchTest {
         processUptime = mockk { every { sinceStartMs() } returns 0L }
     )
 
-    private suspend fun play(isLinkMatch: Boolean) = tracker().run {
-        startSession(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, coreName = "gpsp", isNewGame = true, isLinkMatch = isLinkMatch)
+    private suspend fun play(isLinkMatch: Boolean, isNetplayGuest: Boolean = false) = tracker().run {
+        startSession(
+            GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, coreName = "gpsp", isNewGame = true,
+            isNetplayGuest = isNetplayGuest, isLinkMatch = isLinkMatch
+        )
+        screenOnForFiveHours()
         coVerify(timeout = TIMEOUT_MS) {
             stored.persistActiveSession(
                 gameId = GAME_ID, emulatorPackage = any(), startTime = any(), coreName = any(), isHardcore = any(),
@@ -84,6 +88,12 @@ class PlaySessionTrackerLinkMatchTest {
         }
         markSaveObserved()
         endSession(stopService = false)
+    }
+
+    private fun PlaySessionTracker.screenOnForFiveHours() {
+        PlaySessionTracker::class.java.getDeclaredField("lastScreenOnTime")
+            .apply { isAccessible = true }
+            .set(this, Instant.now().minus(5, ChronoUnit.HOURS))
     }
 
     private suspend fun recover(isLinkMatch: Boolean) {
@@ -131,6 +141,16 @@ class PlaySessionTrackerLinkMatchTest {
         coVerify(exactly = 2) { recorder.addPlayTime(GAME_ID, FIVE_HOURS.activeMs) }
         coVerify(timeout = TIMEOUT_MS, exactly = 2) { achievements.invoke(GAME_ID) }
         coVerify(exactly = 1) { social.emitStartedPlaying(any()) }
+        verify(exactly = 1) { recorder.onSessionStarted(GAME_ID, any(), any()) }
+        coVerify(exactly = 1) { social.emitMarathonSession(any(), any()) }
+    }
+
+    @Test
+    fun `a link match leaves the game's status alone, where the same time in another session sets it`() = runTest {
+        play(isLinkMatch = true, isNetplayGuest = true)
+        assertCountedNowhere()
+        play(isLinkMatch = false, isNetplayGuest = true)
+        coVerify(exactly = 1) { romM.updateUserStatus(GAME_ID, "incomplete") }
     }
 
     private companion object {

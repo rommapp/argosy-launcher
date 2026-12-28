@@ -13,7 +13,8 @@ enum class LinkAnswer(val wire: Byte) {
     READY(1),
     NO_GAME(2),
     OTHER_CORE(3),
-    IMPOSSIBLE_TIME(4);
+    IMPOSSIBLE_TIME(4),
+    CANNOT_LINK(5);
 
     companion object {
         fun of(wire: Byte): LinkAnswer? = entries.firstOrNull { it.wire == wire }

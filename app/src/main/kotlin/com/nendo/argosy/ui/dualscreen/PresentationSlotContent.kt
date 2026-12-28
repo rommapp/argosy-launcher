@@ -48,7 +48,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.nendo.argosy.core.notification.NotificationHost
 import com.nendo.argosy.ui.ScreenDimmerPreferences
+import com.nendo.argosy.ui.screens.music.MusicShowcase
+import com.nendo.argosy.ui.screens.social.milestones.MilestoneOnPresentation
 import com.nendo.argosy.ui.toScreenDimmerPreferences
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.common.LauncherChrome
@@ -218,11 +221,7 @@ private fun PresentationSlotBody(
                 requests = listOf(OverlayRequest(OverlayKind.NOTICES, noticePreferences.corner))
             ) { placements ->
                 placements[OverlayKind.NOTICES]?.let { placement ->
-                    com.nendo.argosy.core.notification.NotificationHost(
-                        manager = manager.notificationManager,
-                        placement = placement,
-                        mutedKeys = mutedKeys
-                    )
+                    NotificationHost(manager.notificationManager, placement, mutedKeys, accepts = { it.milestones == null })
                 }
             }
         }
@@ -301,8 +300,8 @@ private fun PresentationSlotScene(
             )
             is PresentationSlot.NowPlayingStage ->
                 com.nendo.argosy.ui.screens.nowplaying.NowPlayingStage(state = slot.state)
-            is PresentationSlot.MusicShowcase ->
-                com.nendo.argosy.ui.screens.music.MusicShowcase(state = slot.state, bottomInset = bottomInset)
+            is PresentationSlot.MusicShowcase -> MusicShowcase(state = slot.state, bottomInset = bottomInset)
+            is PresentationSlot.MilestoneInFocus -> MilestoneOnPresentation(slot.details, bottomInset)
             is PresentationSlot.NavigationMenu -> com.nendo.argosy.ui.components.MainDrawerPresentation(
                 slot = slot,
                 onTap = { index ->

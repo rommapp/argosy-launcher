@@ -226,10 +226,10 @@ fun NoticeBand(
     }
 }
 
-private fun NoticeCorner.edgeSign(direction: LayoutDirection): Float =
+internal fun NoticeCorner.edgeSign(direction: LayoutDirection): Float =
     if (isStart == (direction == LayoutDirection.Rtl)) 1f else -1f
 
-private fun bandEnter(reduced: Boolean, edgeSign: Float, density: Density): EnterTransition {
+internal fun bandEnter(reduced: Boolean, edgeSign: Float, density: Density): EnterTransition {
     val ms = MotionTokens.Tween.noticeRevealMs
     if (reduced) return fadeIn(tween(ms))
     val offset = (edgeSign * with(density) { Band.enterOffsetDp.dp.toPx() }).roundToInt()
@@ -237,7 +237,7 @@ private fun bandEnter(reduced: Boolean, edgeSign: Float, density: Density): Ente
         slideInHorizontally(tween(ms, easing = Motion.emphasizedDecelerate)) { offset }
 }
 
-private fun bandExit(reduced: Boolean, edgeSign: Float, density: Density): ExitTransition {
+internal fun bandExit(reduced: Boolean, edgeSign: Float, density: Density): ExitTransition {
     if (reduced) return fadeOut(tween(Band.exitMs))
     val offset = (edgeSign * with(density) { Band.exitOffsetDp.dp.toPx() }).roundToInt()
     return fadeOut(tween(Band.exitMs, easing = Motion.emphasizedAccelerate)) +

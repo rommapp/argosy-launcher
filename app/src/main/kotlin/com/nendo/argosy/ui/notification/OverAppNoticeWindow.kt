@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowManager
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.setViewTreeLifecycleOwner
@@ -28,11 +30,13 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.ConnectedControllerTracker
+import com.nendo.argosy.core.locale.LocaleHelper
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.core.notification.severity
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.SessionStateStore
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.hardware.AmbientLedManager
 import com.nendo.argosy.hardware.ComposeWindowOwner
@@ -42,6 +46,10 @@ import com.nendo.argosy.ui.common.OverlayPanelState
 import com.nendo.argosy.ui.common.OverlayPlacement
 import com.nendo.argosy.ui.common.OverlayRequest
 import com.nendo.argosy.ui.common.placeOverlays
+import com.nendo.argosy.ui.notification.milestones.MilestoneBand
+import com.nendo.argosy.ui.notification.milestones.isNarrowForMilestones
+import com.nendo.argosy.ui.notification.milestones.runMilestoneHold
+import com.nendo.argosy.ui.notification.milestones.timeline
 import com.nendo.argosy.ui.theme.ArgosyDarkTheme
 import com.nendo.argosy.ui.theme.ThemeViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -207,6 +215,13 @@ class OverAppNoticeWindow @Inject constructor(
 }
 
 @Composable
+private fun InAppLanguage(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val localized = remember(context) { LocaleHelper.wrap(context, SessionStateStore(context).getAppLanguage()) }
+    CompositionLocalProvider(LocalContext provides localized, content = content)
+}
+
+@Composable
 private fun OverAppNoticeBand(
     notice: StateFlow<ResolvedNotice?>,
     placement: OverlayPlacement,
@@ -215,11 +230,29 @@ private fun OverAppNoticeBand(
 ) {
     val shown = notice.collectAsState().value ?: return
     var frame by remember { mutableStateOf(NoticeHoldFrame.Hidden) }
+    val milestones = shown.milestones
+    val isNarrow = isNarrowForMilestones()
     LaunchedEffect(shown) {
-        runNoticeHold(shown.duration.ms, gated, onFrame = { frame = it })
+        if (milestones != null) {
+            runMilestoneHold(milestones, milestones.timeline(inGame = true, isNarrow), gated, onFrame = { frame = it })
+        } else {
+            runNoticeHold(shown.duration.ms, gated, onFrame = { frame = it })
+        }
         frame = NoticeHoldFrame.Expired
         delay(NOTICE_BAND_EXIT_MS)
         onFinished()
+    }
+    if (milestones != null) {
+        InAppLanguage {
+            MilestoneBand(
+                notice = milestones,
+                frame = frame,
+                corner = placement.corner,
+                inGame = true,
+                modifier = Modifier.padding(placement.bandEdgeInsets())
+            )
+        }
+        return
     }
     NoticeBand(
         visible = frame.visible,

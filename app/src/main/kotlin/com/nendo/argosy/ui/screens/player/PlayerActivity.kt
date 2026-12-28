@@ -315,7 +315,7 @@ class PlayerActivity : ComponentActivity() {
         GamepadEvent.LongSecondaryAction -> inputHandler.onLongSecondaryAction()
         GamepadEvent.LongContextMenu -> inputHandler.onLongContextMenu()
         GamepadEvent.LongBack -> inputHandler.onLongBack()
-        GamepadEvent.Home -> InputResult.UNHANDLED
+        GamepadEvent.LongMenu, GamepadEvent.Home -> InputResult.UNHANDLED
     }
 
     private fun observeButtonSwaps() {

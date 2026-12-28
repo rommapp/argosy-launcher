@@ -10,6 +10,7 @@ import android.os.Message
 import android.os.Messenger
 import android.os.RemoteException
 import androidx.core.os.bundleOf
+import com.nendo.argosy.core.notification.MilestoneNoticeReports
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.PlaySessionTracker
@@ -179,6 +180,9 @@ class SlotHostService : Service() {
             }
             SlotProtocol.SOCIAL_SEND -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialRelay.onSend(slotIndex, it) }
             SlotProtocol.SOCIAL_FRIENDS_WANTED -> socialRelay.onFriendsWanted(slotIndex)
+            SlotProtocol.MILESTONE_NOTICE_ENDED -> data.getString(SlotProtocol.KEY_NOTICE_ID)?.let {
+                MilestoneNoticeReports.ended(it, data.getInt(SlotProtocol.KEY_NAMED))
+            }
             else -> return false
         }
         return true

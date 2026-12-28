@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.notification
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +12,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import com.nendo.argosy.core.notification.MilestoneNotice
+import com.nendo.argosy.core.notification.MilestoneNoticeReports
 import com.nendo.argosy.core.notification.NotificationDuration
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.ResolvedNotice
@@ -19,13 +26,19 @@ import com.nendo.argosy.core.notification.severity
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.common.overlayPanelOpenHere
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.notification.milestones.MilestoneBand
+import com.nendo.argosy.ui.notification.milestones.isNarrowForMilestones
+import com.nendo.argosy.ui.notification.milestones.runMilestoneHold
+import com.nendo.argosy.ui.notification.milestones.timeline
 import com.nendo.argosy.ui.theme.ArgosyDarkTheme
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.delay
 
 /**
  * [key] replaces a queued or visible notice with the same key. [durationMs] counts from the
  * latest show and only while no panel covers the notice; null keeps it until a same-key notice
- * replaces it. [bodyGlyph] draws in place of [NOTICE_GLYPH_MARKER] in the body.
+ * replaces it. [bodyGlyph] draws in place of [NOTICE_GLYPH_MARKER] in the body. [milestones] takes
+ * the place of everything else.
  */
 data class InGameNotice(
     val severity: NotificationSeverity,
@@ -36,7 +49,8 @@ data class InGameNotice(
     val icon: NoticeBandArt? = null,
     val accent: Color? = null,
     val badge: NotificationText? = null,
-    val bodyGlyph: InputButton? = null
+    val bodyGlyph: InputButton? = null,
+    val milestones: MilestoneNotice? = null
 )
 
 fun ResolvedNotice.asInGameNotice(): InGameNotice = InGameNotice(
@@ -46,7 +60,8 @@ fun ResolvedNotice.asInGameNotice(): InGameNotice = InGameNotice(
     durationMs = duration.ms,
     key = key,
     icon = images.takeIf { it.isNotEmpty() }?.let { NoticeBandArt.Images(it, imageTotal) },
-    accent = accentColor?.let { Color(it) }
+    accent = accentColor?.let { Color(it) },
+    milestones = milestones
 )
 
 fun NotificationSeverity.defaultInGameDuration(): NotificationDuration = when (this) {
@@ -104,26 +119,61 @@ class InGameNoticeHost {
     }
 }
 
+private const val AFTER_ACHIEVEMENT_MS = 800L
+
+/**
+ * Draws the notices of [host] over the game. While [achievementShowing], a milestone notice comes
+ * in after the achievement's card and stays clear of it. A milestone notice ends when the game
+ * leaves the screen.
+ */
 @Composable
 fun InGameNoticeOverlay(
     host: InGameNoticeHost,
     corner: NoticeCorner,
     modifier: Modifier = Modifier,
-    isSecondaryDisplay: Boolean = false
+    isSecondaryDisplay: Boolean = false,
+    achievementShowing: Boolean = false
 ) {
     val entry = host.current ?: return
     val gated = rememberUpdatedState(overlayPanelOpenHere())
     var frame by remember { mutableStateOf(NoticeHoldFrame.Hidden) }
+    val milestones = entry.notice.milestones
 
-    LaunchedEffect(entry.id, entry.revision) {
-        runNoticeHold(entry.notice.durationMs, snapshotFlow { gated.value }, onFrame = { frame = it })
-        frame = NoticeHoldFrame.Expired
-        delay(NOTICE_BAND_EXIT_MS)
-        host.finish(entry.id)
-    }
-
-    val notice = entry.notice
     ArgosyDarkTheme(isSecondaryDisplay = isSecondaryDisplay) {
+        val isNarrow = isNarrowForMilestones()
+        val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+        val leftWithMilestones = milestones != null && !lifecycleState.isAtLeast(Lifecycle.State.STARTED)
+        LaunchedEffect(entry.id, entry.revision, leftWithMilestones) {
+            if (milestones != null && leftWithMilestones) {
+                MilestoneNoticeReports.ended(milestones.id, named = 0)
+                host.finish(entry.id)
+                return@LaunchedEffect
+            }
+            val gate = snapshotFlow { gated.value }
+            if (milestones != null) {
+                if (achievementShowing) delay(AFTER_ACHIEVEMENT_MS)
+                runMilestoneHold(milestones, milestones.timeline(inGame = true, isNarrow), gate, onFrame = { frame = it })
+            } else {
+                runNoticeHold(entry.notice.durationMs, gate, onFrame = { frame = it })
+            }
+            frame = NoticeHoldFrame.Expired
+            delay(NOTICE_BAND_EXIT_MS)
+            host.finish(entry.id)
+        }
+        if (milestones != null) {
+            val clearsAchievement = remember(entry.id) { achievementShowing && corner.isTop }
+            MilestoneBand(
+                notice = milestones,
+                frame = frame,
+                corner = corner,
+                inGame = true,
+                modifier = modifier.padding(
+                    top = if (clearsAchievement) ComponentDefaults.Milestone.belowAchievementDp.dp else 0.dp
+                )
+            )
+            return@ArgosyDarkTheme
+        }
+        val notice = entry.notice
         key(entry.id) {
             NoticeBand(
                 visible = frame.visible,

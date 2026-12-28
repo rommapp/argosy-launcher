@@ -82,6 +82,7 @@ sealed interface GamepadEvent {
     data object LongSecondaryAction : GamepadEvent
     data object LongContextMenu : GamepadEvent
     data object LongBack : GamepadEvent
+    data object LongMenu : GamepadEvent
 }
 
 /**
@@ -392,12 +393,8 @@ class GamepadInputHandler @Inject constructor(
                         emitWithDebounce(GamepadEvent.LongConfirm, confirmSource = source)
                     }
                 }
-                return true
-            } else if (confirmDeferred) {
-                return true
-            } else {
-                return true
             }
+            return true
         }
         if (gamepadEvent == GamepadEvent.Confirm && event.action == KeyEvent.ACTION_UP) {
             confirmDeferJob?.cancel()
@@ -528,6 +525,7 @@ class GamepadInputHandler @Inject constructor(
             GamepadEvent.SecondaryAction -> GamepadEvent.LongSecondaryAction
             GamepadEvent.ContextMenu -> GamepadEvent.LongContextMenu
             GamepadEvent.Back -> GamepadEvent.LongBack
+            GamepadEvent.Menu -> GamepadEvent.LongMenu
             else -> return false
         }
         return when (event.action) {

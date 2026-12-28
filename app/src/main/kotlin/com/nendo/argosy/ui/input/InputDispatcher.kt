@@ -277,7 +277,7 @@ class InputDispatcher(
             GamepadEvent.RightStickDown -> handler.onRightStickDown()
             GamepadEvent.RightStickLeft -> handler.onRightStickLeft()
             GamepadEvent.RightStickRight -> handler.onRightStickRight()
-            GamepadEvent.Home -> InputResult.UNHANDLED
+            GamepadEvent.LongMenu, GamepadEvent.Home -> InputResult.UNHANDLED
             GamepadEvent.LongConfirm -> handler.onLongConfirm()
             GamepadEvent.LongSelect -> handler.onLongSelect()
             GamepadEvent.LongSecondaryAction -> handler.onLongSecondaryAction()

@@ -110,11 +110,15 @@ import com.nendo.argosy.ui.navigation.NavGraph
 import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.navigation.RouteRestore
 import com.nendo.argosy.ui.navigation.concreteRoute
+import com.nendo.argosy.ui.navigation.openOwnMilestones
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.theme.ReportScreenRoom
 import com.nendo.argosy.ui.screens.player.PlayerActivity
 import com.nendo.argosy.ui.screens.player.PlayerArgs
 import com.nendo.argosy.core.notification.NotificationHost
+import com.nendo.argosy.data.preferences.NoticeCorner
+import com.nendo.argosy.ui.common.OverlayKind
+import com.nendo.argosy.ui.common.OverlayRequest
 import com.nendo.argosy.ui.quickmenu.QuickMenuInputHandler
 import com.nendo.argosy.ui.quickmenu.QuickMenuOverlay
 import com.nendo.argosy.ui.quickmenu.QuickMenuViewModel
@@ -981,6 +985,8 @@ fun ArgosyApp(
                             openDrawer()
                         }
                     }
+                    GamepadEvent.LongMenu -> footerHostController.momentary?.onHold?.invoke()
+                        ?: viewModel.gamepadInputHandler.injectEvent(GamepadEvent.Menu, isRepeat = false)
                     GamepadEvent.Left -> {
                         if (!input.isRepeat &&
                             !isDrawerOpen &&
@@ -1034,8 +1040,10 @@ fun ArgosyApp(
                     !isQuickSettingsOpen &&
                     !quickMenuState.isVisible
 
-            override fun faceHoldArmed(event: com.nendo.argosy.ui.input.GamepadEvent): Boolean =
-                inputDispatcher.armsHold(event)
+            override fun faceHoldArmed(event: GamepadEvent): Boolean = when (event) {
+                GamepadEvent.Menu -> footerHostController.momentary != null && longBackAllowed()
+                else -> inputDispatcher.armsHold(event)
+            }
         }
     }
 
@@ -1401,18 +1409,9 @@ fun ArgosyApp(
             val noticePreferences by viewModel.notificationManager.preferences.collectAsState()
             val launchStatus = com.nendo.argosy.ui.components.launchStatusPhase()
             val overlayRequests = listOfNotNull(
-                com.nendo.argosy.ui.common.OverlayRequest(
-                    com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT,
-                    com.nendo.argosy.data.preferences.NoticeCorner.BOTTOM_END
-                ).takeIf { screenSetPromptVisible },
-                com.nendo.argosy.ui.common.OverlayRequest(
-                    com.nendo.argosy.ui.common.OverlayKind.NOTICES,
-                    noticePreferences.corner
-                ).takeIf { !notificationsOnPresentation },
-                com.nendo.argosy.ui.common.OverlayRequest(
-                    com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS,
-                    com.nendo.argosy.data.preferences.NoticeCorner.BOTTOM_START
-                ).takeIf { launchStatus != null }
+                OverlayRequest(OverlayKind.SCREEN_SET_PROMPT, NoticeCorner.BOTTOM_END).takeIf { screenSetPromptVisible },
+                OverlayRequest(OverlayKind.NOTICES, noticePreferences.corner),
+                OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START).takeIf { launchStatus != null }
             )
             com.nendo.argosy.ui.common.OverlayCornerLayer(
                 requests = overlayRequests,
@@ -1426,21 +1425,23 @@ fun ArgosyApp(
                 CompositionLocalProvider(
                     com.nendo.argosy.ui.components.LocalBackdropShade provides overlayShade.combined
                 ) {
-                    placements[com.nendo.argosy.ui.common.OverlayKind.NOTICES]?.let { placement ->
+                    placements[OverlayKind.NOTICES]?.let { placement ->
                         NotificationHost(
                             manager = viewModel.notificationManager,
                             placement = placement,
                             mutedKeys = mutedNotificationKeys,
-                            criticalOnly = isOnWizard
+                            criticalOnly = isOnWizard,
+                            onOpenMilestones = { navController.openOwnMilestones() }.takeUnless { isDrawerOpen },
+                            accepts = { !notificationsOnPresentation || it.milestones != null }
                         )
                     }
                     com.nendo.argosy.ui.components.launch.LaunchStatusLine(
                         phase = launchStatus,
-                        placement = placements[com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS]
+                        placement = placements[OverlayKind.LAUNCH_STATUS]
                     )
                     com.nendo.argosy.core.notification.ScreenSetPrompt(
                         visible = screenSetPromptVisible,
-                        placement = placements[com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT]
+                        placement = placements[OverlayKind.SCREEN_SET_PROMPT]
                     )
                 }
             }

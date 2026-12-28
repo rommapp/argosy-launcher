@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -36,6 +37,8 @@ data class FooterEntry(
     val forced: Boolean = false
 )
 
+data class MomentaryAction(val hint: FooterHintItem, val onHold: () -> Unit)
+
 /**
  * The hint stack behind a surface's corner clusters; the most recently registered entry wins.
  */
@@ -54,7 +57,22 @@ class FooterHostController {
         stack.removeAll { it.first == id }
     }
 
-    val top: FooterEntry? get() = stack.lastOrNull()?.second
+    /**
+     * What a held button does for the moment, whatever screen is open.
+     */
+    var momentary: MomentaryAction? by mutableStateOf(null)
+        internal set
+
+    val top: FooterEntry?
+        get() {
+            val entry = stack.lastOrNull()?.second
+            val extra = momentary ?: return entry
+            val base = entry ?: FooterEntry(emptyList(), onHintClick = null)
+            return base.copy(
+                hints = base.hints.filterNot { it.button == extra.hint.button } + extra.hint,
+                onHintClick = { button -> if (button == extra.hint.button) extra.onHold() else base.onHintClick?.invoke(button) }
+            )
+        }
 
     /**
      * Whether the top entry puts anything in a bottom corner.
@@ -154,6 +172,21 @@ fun FooterHintsWithState(
     SideEffect { controller.set(id, entry) }
     DisposableEffect(controller, id) {
         onDispose { controller.remove(id) }
+    }
+}
+
+/**
+ * Adds a hint for holding [button] beside the open screen's own, for as long as [onHold] is there.
+ */
+@Composable
+fun MomentaryHint(button: InputButton, label: String, onHold: (() -> Unit)?) {
+    val controller = LocalFooterHost.current
+    val isOffered = onHold != null
+    val hold = rememberUpdatedState(onHold)
+    DisposableEffect(controller, button, label, isOffered) {
+        val action = MomentaryAction(FooterHintItem(button, label)) { hold.value?.invoke() }.takeIf { isOffered }
+        if (action != null) controller.momentary = action
+        onDispose { if (action != null && controller.momentary === action) controller.momentary = null }
     }
 }
 

@@ -424,6 +424,56 @@ class GamepadInputHandlerTest {
         assertTrue(emitted.isEmpty())
     }
 
+    private fun armMenuHold(isArmed: () -> Boolean) = handler.attachShortcutGate(object : UiShortcutGate {
+        override fun hotkeysAllowed(): Boolean = false
+        override fun longBackAllowed(): Boolean = false
+        override fun faceHoldArmed(event: GamepadEvent): Boolean = event == GamepadEvent.Menu && isArmed()
+    })
+
+    private fun events() = emitted.map { it.event }
+
+    @Test
+    fun `Start acts on press while nothing is bound to holding it`() {
+        collectEmitted()
+        armMenuHold { false }
+
+        handler.handleKeyEvent(keyDown(KeyEvent.KEYCODE_BUTTON_START))
+        scheduler.runCurrent()
+        assertEquals(listOf<GamepadEvent>(GamepadEvent.Menu), events())
+
+        scheduler.advanceTimeBy(LONG_PRESS_THRESHOLD_MS * 2)
+        assertEquals(listOf<GamepadEvent>(GamepadEvent.Menu), events())
+    }
+
+    @Test
+    fun `Start acts on release while a hold is bound to it`() {
+        collectEmitted()
+        armMenuHold { true }
+
+        handler.handleKeyEvent(keyDown(KeyEvent.KEYCODE_BUTTON_START))
+        scheduler.advanceTimeBy(LONG_PRESS_THRESHOLD_MS - 1)
+        assertTrue(emitted.isEmpty())
+        handler.handleKeyEvent(keyUp(KeyEvent.KEYCODE_BUTTON_START))
+        scheduler.runCurrent()
+
+        assertEquals(listOf<GamepadEvent>(GamepadEvent.Menu), events())
+    }
+
+    @Test
+    fun `a held Start arrives once as a hold and its release sends nothing`() {
+        collectEmitted()
+        var isArmed = true
+        armMenuHold { isArmed }
+
+        handler.handleKeyEvent(keyDown(KeyEvent.KEYCODE_BUTTON_START))
+        isArmed = false
+        scheduler.advanceTimeBy(LONG_PRESS_THRESHOLD_MS + 1)
+        handler.handleKeyEvent(keyUp(KeyEvent.KEYCODE_BUTTON_START))
+        scheduler.runCurrent()
+
+        assertEquals(listOf<GamepadEvent>(GamepadEvent.LongMenu), events())
+    }
+
     private companion object {
         const val PAD_A = 7
         const val PAD_B = 8

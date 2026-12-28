@@ -77,6 +77,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalUiScale
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.readableAccent
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -748,9 +749,7 @@ fun DualActionPreference(
     onSecondary: () -> Unit
 ) {
     val primaryBusy = isBusy && busyDisablesPrimary
-    SettingsRow(isFocused = isFocused) {
-        if (icon != null) RowIcon(icon = icon, focused = isFocused)
-        RowText(label = title, supporting = subtitle, focused = isFocused, modifier = Modifier.weight(1f))
+    val buttons: @Composable () -> Unit = {
         RowActionButton(
             label = primaryLabel,
             icon = primaryIcon,
@@ -767,6 +766,18 @@ fun DualActionPreference(
                 enabled = !isBusy
             )
         }
+    }
+    val buttonsBelow: @Composable ColumnScope.() -> Unit = {
+        Row(
+            modifier = Modifier.align(Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        ) { buttons() }
+    }
+    val short = isShortScreen()
+    SettingsRow(isFocused = isFocused, below = buttonsBelow.takeIf { short }) {
+        if (icon != null) RowIcon(icon = icon, focused = isFocused)
+        RowText(label = title, supporting = subtitle, focused = isFocused, modifier = Modifier.weight(1f))
+        if (!short) buttons()
     }
 }
 

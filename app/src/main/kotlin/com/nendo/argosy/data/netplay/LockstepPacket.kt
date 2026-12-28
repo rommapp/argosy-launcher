@@ -67,11 +67,12 @@ sealed class LockstepPacket : RoomPacket() {
 
     /**
      * The game the sender brings, and its [answer] to the receiver's once it has checked that.
-     * [match] is the lowest number the sender can give the match.
+     * [match] is the lowest number the sender can give the match, and [clock] the sender's time, or
+     * null when the one that came can't be right.
      */
-    data class Card(val game: LinkGameCard, val answer: LinkAnswer?, val match: Int) : LockstepPacket() {
+    data class Card(val game: LinkGameCard, val answer: LinkAnswer?, val match: Int, val clock: PlayerClock?) : LockstepPacket() {
         override fun serialize(): ByteArray {
-            val text = game.toJson().toString().toByteArray()
+            val text = game.toJson().put("clock", clock?.toJson() ?: JSONObject.NULL).toString().toByteArray()
             return buffer(CARD, 1 + Int.SIZE_BYTES + text.size).put(answer?.wire ?: NO_ANSWER).putInt(match).put(text).array()
         }
     }
@@ -107,7 +108,10 @@ sealed class LockstepPacket : RoomPacket() {
             val answer = LinkAnswer.of(buffer.get())
             val match = buffer.int.takeIf { it > 0 } ?: return null
             val text = ByteArray(buffer.remaining()).also(buffer::get)
-            return runCatching { Card(LinkGameCard.of(JSONObject(String(text))), answer, match) }.getOrNull()
+            return runCatching {
+                val json = JSONObject(String(text))
+                Card(LinkGameCard.of(json), answer, match, PlayerClock.of(json.optJSONObject("clock")))
+            }.getOrNull()
         }
 
         private fun readInputs(buffer: ByteBuffer): Inputs? {

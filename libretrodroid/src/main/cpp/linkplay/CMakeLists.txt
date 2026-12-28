@@ -4,6 +4,7 @@ add_library(linkhost STATIC
         libretro-link/libco.c
         libretro-link/memmap.c
         linkhost.cpp
+        playerclock.cpp
 )
 
 target_include_directories(linkhost BEFORE PRIVATE libretro-link/include)

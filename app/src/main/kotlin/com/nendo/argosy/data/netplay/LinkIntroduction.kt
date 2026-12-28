@@ -12,7 +12,8 @@ import kotlin.time.Duration.Companion.seconds
 enum class LinkAnswer(val wire: Byte) {
     READY(1),
     NO_GAME(2),
-    OTHER_CORE(3);
+    OTHER_CORE(3),
+    IMPOSSIBLE_TIME(4);
 
     companion object {
         fun of(wire: Byte): LinkAnswer? = entries.firstOrNull { it.wire == wire }
@@ -50,12 +51,18 @@ data class LinkGameCard(
 
 /**
  * Tells two devices about each other's game before a link match, over [link], and lets each check
- * that it has what the other brings. The match gets the higher of both devices' [lowestNumber].
+ * that it has what the other brings. The match gets the higher of both devices' [lowestNumber], and
+ * each player's game gets that player's [clock] on both devices.
  */
-class LinkIntroduction(private val link: RoomLink, private val own: LinkGameCard, private val lowestNumber: Int) {
+class LinkIntroduction(
+    private val link: RoomLink,
+    private val own: LinkGameCard,
+    private val lowestNumber: Int,
+    private val clock: PlayerClock
+) {
 
     sealed class Result {
-        class Ready(val partner: LinkGameCard, val number: Int) : Result()
+        class Ready(val partner: LinkGameCard, val number: Int, val partnerClock: PlayerClock) : Result()
 
         /**
          * [isOwnAnswer] is true when this device lacks something, false when the partner's does.
@@ -77,7 +84,8 @@ class LinkIntroduction(private val link: RoomLink, private val own: LinkGameCard
         }
         val card = link.incoming.first { it is LockstepPacket.Card } as LockstepPacket.Card
         val partner = card.game
-        val mine = check(partner).also { ownAnswer = it }
+        val partnerClock = card.clock
+        val mine = (if (partnerClock == null) LinkAnswer.IMPOSSIBLE_TIME else check(partner)).also { ownAnswer = it }
         val theirs = link.incoming.first { it is NetplayPacket.SnapshotChunk || (it as? LockstepPacket.Card)?.answer != null }
             .let { (it as? LockstepPacket.Card)?.answer ?: LinkAnswer.READY }
         sending.cancel()
@@ -86,14 +94,14 @@ class LinkIntroduction(private val link: RoomLink, private val own: LinkGameCard
             delay(LAST_PAUSE)
         }
         when {
-            mine != LinkAnswer.READY -> Result.Refused(partner, mine, isOwnAnswer = true)
+            partnerClock == null || mine != LinkAnswer.READY -> Result.Refused(partner, mine, isOwnAnswer = true)
             theirs != LinkAnswer.READY -> Result.Refused(partner, theirs, isOwnAnswer = false)
-            else -> Result.Ready(partner, maxOf(lowestNumber, card.match))
+            else -> Result.Ready(partner, maxOf(lowestNumber, card.match), partnerClock)
         }
     }
 
     private suspend fun sendCard() {
-        runCatching { link.send(LockstepPacket.Card(own, ownAnswer, lowestNumber)) }
+        runCatching { link.send(LockstepPacket.Card(own, ownAnswer, lowestNumber, clock)) }
     }
 
     private companion object {

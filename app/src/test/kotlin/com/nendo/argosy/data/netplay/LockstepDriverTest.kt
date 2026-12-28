@@ -249,10 +249,10 @@ class LockstepDriverTest {
         val match = Match()
         match.run(400)
         val card = LinkGameCard("Red", 1, "gb", "aa", 16, "core")
-        match.sendToHost(LockstepPacket.Card(card, LinkAnswer.READY, match = 1))
+        match.sendToHost(LockstepPacket.Card(card, LinkAnswer.READY, match = 1, clock = null))
         match.run(10)
         assertNull(match.host.end)
-        match.sendToHost(LockstepPacket.Card(card, answer = null, match = 2))
+        match.sendToHost(LockstepPacket.Card(card, answer = null, match = 2, clock = null))
         match.run(10)
         assertEquals(LockstepDriver.End.LEFT, match.host.end)
     }

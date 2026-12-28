@@ -6,12 +6,14 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "../core.h"
 #include "emulatedclock.h"
 #include "linkhost.h"
+#include "playerclock.h"
 
 namespace libretrodroid {
 
@@ -21,6 +23,7 @@ struct LinkedGames {
     std::string corePath;
     std::array<std::string, LINKED_CONSOLES> gamePaths;
     unsigned localConsole = 0;
+    std::array<std::optional<PlayerClock>, LINKED_CONSOLES> clocks;
 };
 
 /**

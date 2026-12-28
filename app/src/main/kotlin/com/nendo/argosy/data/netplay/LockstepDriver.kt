@@ -114,8 +114,10 @@ class LockstepDriver(
     @Volatile private var leavingSince: Long? = null
 
     override fun tick() = synchronized(turn) {
-        if (hasEnded) return game.redraw()
-        val now = clock()
+        if (hasEnded) game.redraw() else advance(clock())
+    }
+
+    private fun advance(now: Long) {
         nextLink?.let(::changeLink)
         handleIncoming()
         if (++ticks % UPKEEP_TICKS == 0L) upkeep(now)

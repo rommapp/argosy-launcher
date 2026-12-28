@@ -1,10 +1,17 @@
 package com.swordfish.libretrodroid
 
 /**
- * Two consoles joined by a link cable, each running its own game on its own copy of [corePath].
- * The player on this device plays [localConsole], 0 or 1.
+ * One console's player's time as a match begins: seconds since 1970 in UTC, and how many seconds
+ * their local time is ahead of UTC.
  */
-data class LinkedGames(val corePath: String, val gamePaths: List<String>, val localConsole: Int)
+data class ConsoleClock(val seconds: Long, val utcOffset: Int)
+
+/**
+ * Two consoles joined by a link cable, each running its own game on its own copy of [corePath].
+ * The player on this device plays [localConsole], 0 or 1. With [clocks], one for each console, a core
+ * that can takes its game's time from there and not from the device.
+ */
+data class LinkedGames(val corePath: String, val gamePaths: List<String>, val localConsole: Int, val clocks: List<ConsoleClock>? = null)
 
 /**
  * The linked game loaded in the player. Everything but [prepare] belongs on the player's GL thread.
@@ -18,10 +25,12 @@ object LinkedCoreNative {
         System.loadLibrary("libretrodroid")
     }
 
-    fun prepare(games: LinkedGames) =
-        prepare(games.corePath, games.gamePaths[0], games.gamePaths[1], games.localConsole)
+    fun prepare(games: LinkedGames) = prepare(
+        games.corePath, games.gamePaths[0], games.gamePaths[1], games.localConsole,
+        games.clocks?.flatMap { listOf(it.seconds, it.utcOffset.toLong()) }?.toLongArray()
+    )
 
-    private external fun prepare(corePath: String, firstGame: String, secondGame: String, localConsole: Int)
+    private external fun prepare(corePath: String, firstGame: String, secondGame: String, localConsole: Int, clocks: LongArray?)
     external fun isConnected(): Boolean
     external fun hasStopped(): Boolean
     external fun interpretsSome(): Boolean

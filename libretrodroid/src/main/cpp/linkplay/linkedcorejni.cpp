@@ -29,9 +29,16 @@ std::vector<uint8_t> fromJava(JNIEnv* env, jbyteArray array) {
 extern "C" {
 
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LinkedCoreNative_prepare(
-    JNIEnv* env, jobject, jstring corePath, jstring firstGame, jstring secondGame, jint localConsole
+    JNIEnv* env, jobject, jstring corePath, jstring firstGame, jstring secondGame, jint localConsole, jlongArray clocks
 ) {
     LinkedGames games;
+    if (clocks) {
+        jlong numbers[libretrodroid::LINKED_CONSOLES * 2] = {};
+        env->GetLongArrayRegion(clocks, 0, libretrodroid::LINKED_CONSOLES * 2, numbers);
+        for (unsigned i = 0; i < libretrodroid::LINKED_CONSOLES; i++) {
+            games.clocks[i] = libretrodroid::PlayerClock {numbers[i * 2], static_cast<int32_t>(numbers[i * 2 + 1])};
+        }
+    }
     games.corePath = JniString(env, corePath).stdString();
     games.gamePaths = {JniString(env, firstGame).stdString(), JniString(env, secondGame).stdString()};
     games.localConsole = static_cast<unsigned>(localConsole);

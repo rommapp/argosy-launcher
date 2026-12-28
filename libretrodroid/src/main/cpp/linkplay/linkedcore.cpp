@@ -363,6 +363,7 @@ void LinkedCore::show(unsigned console) {
 
 bool LinkedCore::environment(unsigned index, unsigned command, void* data) {
     if (LinkHost::isLinkRequest(command)) return host->answerLinkRequest(index, data);
+    if (isPlayerClockRequest(command)) return answerPlayerClockRequest(index, games.clocks[index], data);
     auto& console = consoles[index];
     switch (command) {
         case RETRO_ENVIRONMENT_GET_CAN_DUPE:

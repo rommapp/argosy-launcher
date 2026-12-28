@@ -32,11 +32,12 @@ class LinkIntroductionTest {
         accepts: () -> Boolean = { true },
         hostAnswer: LinkAnswer = LinkAnswer.READY,
         guestAnswer: LinkAnswer = LinkAnswer.READY,
+        guestClock: PlayerClock = NEW_YORK,
         check: (LinkIntroduction.Result, LinkIntroduction.Result) -> Unit
     ) = runTest(UnconfinedTestDispatcher()) {
         val pipe = Pipe(accepts)
-        val host = async { LinkIntroduction(pipe.link(pipe.toHost, pipe.toGuest), RED, lowestNumber = 1).run { hostAnswer } }
-        val guest = async { LinkIntroduction(pipe.link(pipe.toGuest, pipe.toHost), BLUE, lowestNumber = 3).run { guestAnswer } }
+        val host = async { LinkIntroduction(pipe.link(pipe.toHost, pipe.toGuest), RED, lowestNumber = 1, TOKYO).run { hostAnswer } }
+        val guest = async { LinkIntroduction(pipe.link(pipe.toGuest, pipe.toHost), BLUE, lowestNumber = 3, guestClock).run { guestAnswer } }
         check(host.await(), guest.await())
     }
 
@@ -45,6 +46,18 @@ class LinkIntroductionTest {
         assertEquals(BLUE, (host as LinkIntroduction.Result.Ready).partner)
         assertEquals(RED, (guest as LinkIntroduction.Result.Ready).partner)
         assertEquals(listOf(3, 3), listOf(host.number, guest.number))
+        assertEquals("each learns the other's own time, days apart or not", listOf(NEW_YORK, TOKYO), listOf(host.partnerClock, guest.partnerClock))
+    }
+
+    @Test
+    fun `an impossible time ends it on both sides`() {
+        for (clock in listOf(PlayerClock(0, 0), PlayerClock(NEW_YORK.seconds, 15 * 3600))) {
+            meet(guestClock = clock) { host, guest ->
+                val refusals = listOf(host, guest).map { it as LinkIntroduction.Result.Refused }
+                assertEquals(listOf(LinkAnswer.IMPOSSIBLE_TIME, LinkAnswer.IMPOSSIBLE_TIME), refusals.map { it.answer })
+                assertEquals(listOf(true, false), refusals.map { it.isOwnAnswer })
+            }
+        }
     }
 
     @Test
@@ -72,5 +85,7 @@ class LinkIntroductionTest {
     private companion object {
         val RED = LinkGameCard("Red", 1, "gb", "aa", 1_048_576, "core")
         val BLUE = LinkGameCard("Blue", null, "gb", "bb", 1_048_576, "core")
+        val TOKYO = PlayerClock(1_798_459_200, 9 * 3600)
+        val NEW_YORK = PlayerClock(1_798_459_200 - 3 * 86_400, -5 * 3600)
     }
 }

@@ -7,6 +7,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.nendo.argosy.data.netplay.RealLibretroNetplayOps
+import com.swordfish.libretrodroid.ConsoleClock
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroViewData
 import com.swordfish.libretrodroid.LinkedGames
@@ -30,6 +31,7 @@ import java.util.zip.CRC32
  * With a second game both run linked and [LinkTrial] replays `<name>.presses`. With `--es role` as well
  * the match is played against another device by [LinkMatchTrial]. `--ei crowded <count>` lets that many
  * loads of a linked core find no free memory near its library, and needs a freshly started app.
+ * `--es clocks <seconds>,<offset>;<seconds>,<offset>` gives each linked console its player's time.
  */
 class CoreTrialActivity : ComponentActivity() {
 
@@ -49,7 +51,7 @@ class CoreTrialActivity : ComponentActivity() {
                 .map { Variable(it.substringBefore('='), it.substringAfter('=')) }.toTypedArray()
             linkedGames = intent.getStringExtra("second")?.let {
                 val localConsole = if (intent.getStringExtra("role") == "guest") 1 else 0
-                LinkedGames(coreFilePath!!, listOf(gameFilePath!!, File(folder, it).path), localConsole)
+                LinkedGames(coreFilePath!!, listOf(gameFilePath!!, File(folder, it).path), localConsole, clocks())
             }
         }
         view = GLRetroView(this, data)
@@ -84,6 +86,10 @@ class CoreTrialActivity : ComponentActivity() {
             Log.i(TAG, "done")
             withContext(Dispatchers.Main) { finish() }
         }
+    }
+
+    private fun clocks(): List<ConsoleClock>? = intent.getStringExtra("clocks")?.split(';')?.map {
+        ConsoleClock(it.substringBefore(',').toLong(), it.substringAfter(',').toInt())
     }
 
     private suspend fun checkSteps() {

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +46,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val SCRIM_BOTTOM_SHARE = 0.6f
@@ -76,6 +79,7 @@ fun DetailFrame(
         val narrow = maxWidth / maxHeight <= tokens.narrowMaxAspectRatio
         LaunchedEffect(narrow) { reportNarrow(narrow) }
         val railLabelled = maxWidth >= tokens.railLabelMinWidthDp.dp
+        val short = isShortScreen()
         Icon(
             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
             contentDescription = backDescription,
@@ -94,7 +98,10 @@ fun DetailFrame(
                 onSelect = onSelectEntry,
                 labelled = railLabelled,
                 modifier = Modifier
-                    .padding(start = tokens.railStartDp.dp, top = tokens.railTopDp.dp)
+                    .padding(
+                        start = tokens.railStartDp.dp,
+                        top = if (short) tokens.railTopShortDp.dp else tokens.railTopDp.dp
+                    )
                     .width(if (railLabelled) tokens.railWidthDp.dp else tokens.railIconWidthDp.dp)
             )
             Column(
@@ -103,7 +110,7 @@ fun DetailFrame(
                     .padding(
                         start = if (railLabelled) tokens.contentGapDp.dp else Dimens.spacingMd,
                         end = if (railLabelled) tokens.contentEndDp.dp else Dimens.spacingLg,
-                        top = tokens.contentTopDp.dp
+                        top = if (short) tokens.contentTopShortDp.dp else tokens.contentTopDp.dp
                     )
             ) {
                 content(narrow)
@@ -253,6 +260,7 @@ fun DetailSectionHeader(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FactLine(
     icon: ImageVector,
@@ -262,7 +270,6 @@ fun FactLine(
     iconTint: Color? = null
 ) {
     val theme = LocalArgosyTheme.current
-    val type = LocalArgosyType.current
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -274,23 +281,37 @@ fun FactLine(
             tint = iconTint ?: theme.textSecondary,
             modifier = Modifier.size(Dimens.iconSm)
         )
-        if (strong != null) {
-            Text(
-                text = strong,
-                style = type.body.copy(fontWeight = FontWeight.SemiBold),
-                color = theme.textPrimary,
-                maxLines = 1
-            )
+        if (isShortScreen()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm), maxLines = 1) {
+                FactTexts(strong, text, strongMaxLines = 2)
+            }
+        } else {
+            FactTexts(strong, text, strongMaxLines = 1)
         }
-        if (!text.isNullOrEmpty()) {
-            Text(
-                text = text,
-                style = type.body,
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
+    }
+}
+
+@Composable
+private fun FactTexts(strong: String?, text: String?, strongMaxLines: Int) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    if (strong != null) {
+        Text(
+            text = strong,
+            style = type.body.copy(fontWeight = FontWeight.SemiBold),
+            color = theme.textPrimary,
+            maxLines = strongMaxLines,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+    if (!text.isNullOrEmpty()) {
+        Text(
+            text = text,
+            style = type.body,
+            color = theme.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 

@@ -35,6 +35,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.util.formatBytes
 
 @Composable
@@ -66,8 +67,9 @@ internal fun PlayButton(
     } else {
         status.playIcon
     }
+    val short = isShortScreen()
     val downloadSize = uiState.downloadSizeBytes
-        ?.takeIf { status == GameDownloadStatus.NOT_DOWNLOADED && leadingStream == null }
+        ?.takeIf { status == GameDownloadStatus.NOT_DOWNLOADED && leadingStream == null && !short }
     ActionButton(
         onClick = onClick,
         modifier = modifier,

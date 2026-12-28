@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.media.layout
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,27 +29,38 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.shortScreenHintClearance
 import com.nendo.argosy.ui.detail.DetailCoverTile
 import com.nendo.argosy.ui.detail.DetailFrame
 import com.nendo.argosy.ui.detail.DetailRailEntry
 import com.nendo.argosy.ui.detail.DetailScrim
 import com.nendo.argosy.ui.detail.DetailZone
 import com.nendo.argosy.ui.detail.FactLine
+import com.nendo.argosy.ui.detail.MainActionRow
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.media.MediaBackdropSettings
 import com.nendo.argosy.ui.screens.media.MediaDetailMode
@@ -169,53 +181,71 @@ private fun MediaOverviewSection(
     val tokens = ComponentDefaults.MediaDetail
     val scrollState = rememberScrollState()
     val reduced = reducedMotion()
-    LaunchedEffect(focusedStop, scrollState.maxValue) {
+    var buttonsBottom by remember { mutableIntStateOf(0) }
+    val hintClearance = shortScreenHintClearance()
+    val hintClearancePx = with(LocalDensity.current) { hintClearance.roundToPx() }
+    LaunchedEffect(focusedStop, scrollState.maxValue, buttonsBottom, hintClearancePx) {
         val target = when (focusedStop) {
             null -> return@LaunchedEffect
             MediaOverviewStop.DESCRIPTION -> scrollState.maxValue
-            else -> 0
+            else -> (buttonsBottom + hintClearancePx - scrollState.viewportSize).coerceAtLeast(0)
         }
         if (reduced) scrollState.scrollTo(target) else scrollState.animateScrollTo(target)
     }
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .scrollEdgeFade(scrollState)
-            .verticalScroll(scrollState)
-            .padding(bottom = Dimens.spacingXl),
-        horizontalArrangement = Arrangement.spacedBy(tokens.posterGapDp.dp)
-    ) {
-        val progress = if (item.isSeries) uiState.playTarget?.progressFraction ?: 0f else item.progressFraction
-        DetailCoverTile(
-            model = item.posterUrl.takeIf { it.isNotBlank() },
-            title = item.title,
-            modifier = Modifier.size(width = tokens.posterWidthDp.dp, height = tokens.posterHeightDp.dp)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val posterWidth = mediaPosterWidth(maxWidth)
+        val cramped = maxWidth - tokens.posterGapDp.dp - posterWidth < tokens.infoMinWidthDp.dp
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .scrollEdgeFade(scrollState)
+                .verticalScroll(scrollState)
+                .padding(bottom = maxOf(Dimens.spacingXl, hintClearance)),
+            horizontalArrangement = Arrangement.spacedBy(tokens.posterGapDp.dp)
         ) {
-            if (progress > 0f) {
-                ArgosyProgressBar(
-                    progress = progress,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(ComponentDefaults.GameDetail.progressHeightDp.dp)
+            val progress = if (item.isSeries) uiState.playTarget?.progressFraction ?: 0f else item.progressFraction
+            DetailCoverTile(
+                model = item.posterUrl.takeIf { it.isNotBlank() },
+                title = item.title,
+                modifier = Modifier.size(
+                    width = posterWidth,
+                    height = posterWidth * (tokens.posterHeightDp / tokens.posterWidthDp.toFloat())
+                )
+            ) {
+                if (progress > 0f) {
+                    ArgosyProgressBar(
+                        progress = progress,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(ComponentDefaults.GameDetail.progressHeightDp.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.onSizeChanged { buttonsBottom = it.height }) {
+                    MediaOverviewTitle(item = item, cramped = cramped)
+                    MediaOverviewButtons(item = item, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
+                }
+                MediaOverviewStatus(item = item, uiState = uiState)
+                MediaOverviewDescription(
+                    item = item,
+                    focused = focusedStop == MediaOverviewStop.DESCRIPTION,
+                    onClick = { onStop(MediaOverviewStop.DESCRIPTION) }
                 )
             }
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            MediaOverviewTitle(item = item)
-            MediaOverviewButtons(item = item, uiState = uiState, focusedStop = focusedStop, onStop = onStop)
-            MediaOverviewStatus(item = item, uiState = uiState)
-            MediaOverviewDescription(
-                item = item,
-                focused = focusedStop == MediaOverviewStop.DESCRIPTION,
-                onClick = { onStop(MediaOverviewStop.DESCRIPTION) }
-            )
         }
     }
 }
 
+internal fun mediaPosterWidth(available: Dp): Dp {
+    val tokens = ComponentDefaults.MediaDetail
+    return (available - tokens.posterGapDp.dp - tokens.infoMinWidthDp.dp)
+        .coerceIn(tokens.posterMinWidthDp.dp, tokens.posterWidthDp.dp)
+}
+
 @Composable
-private fun MediaOverviewTitle(item: MediaItemUi) {
+private fun MediaOverviewTitle(item: MediaItemUi, cramped: Boolean) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val context = LocalContext.current
@@ -238,7 +268,7 @@ private fun MediaOverviewTitle(item: MediaItemUi) {
     }
     GameTitle(
         title = item.title,
-        titleStyle = type.hero,
+        titleStyle = if (cramped) type.screenTitle else type.hero,
         titleColor = theme.textPrimary,
         adaptiveSize = true,
         maxLines = 2,
@@ -254,53 +284,72 @@ private fun MediaOverviewButtons(
     onStop: (MediaOverviewStop) -> Unit
 ) {
     val gameTokens = ComponentDefaults.GameDetail
-    Row(
+    MainActionRow(
+        gap = gameTokens.buttonGapDp.dp,
+        mainLast = true,
         modifier = Modifier.padding(top = gameTokens.buttonRowTopDp.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(gameTokens.buttonGapDp.dp)
-    ) {
-        ActionButton(
-            label = stringResource(R.string.media_rail_options),
-            onClick = { onStop(MediaOverviewStop.OPTIONS) },
-            focused = focusedStop == MediaOverviewStop.OPTIONS,
-            glyph = InputButton.SELECT,
-            icon = Icons.Default.MoreHoriz,
-            onArt = true
-        )
-        ActionButton(
-            label = if (item.isFavorite) {
-                stringResource(R.string.media_rail_favorited)
-            } else {
-                stringResource(R.string.media_rail_favorite)
-            },
-            onClick = { onStop(MediaOverviewStop.FAVORITE) },
-            focused = focusedStop == MediaOverviewStop.FAVORITE,
-            glyph = InputButton.Y,
-            icon = if (item.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-            onArt = true
-        )
-        if (uiState.mode == MediaDetailMode.MOVIE) {
-            val complete = uiState.downloadSummary.isComplete
+        main = {
             ActionButton(
-                label = if (complete) {
-                    stringResource(R.string.media_rail_download_complete)
-                } else {
-                    stringResource(R.string.media_rail_download)
-                },
-                onClick = { onStop(MediaOverviewStop.DOWNLOAD) },
-                focused = focusedStop == MediaOverviewStop.DOWNLOAD,
-                icon = if (complete) Icons.Default.DownloadDone else Icons.Default.Download,
+                label = playLabel(uiState),
+                onClick = { onStop(MediaOverviewStop.PLAY) },
+                focused = focusedStop == MediaOverviewStop.PLAY,
+                primary = true,
+                icon = Icons.Default.PlayArrow,
                 onArt = true
             )
+        },
+        rest = { iconOnly ->
+            MediaSideButton(
+                label = stringResource(R.string.media_rail_options),
+                icon = Icons.Default.MoreHoriz,
+                iconOnly = iconOnly,
+                focused = focusedStop == MediaOverviewStop.OPTIONS,
+                onClick = { onStop(MediaOverviewStop.OPTIONS) },
+                glyph = InputButton.SELECT
+            )
+            MediaSideButton(
+                label = if (item.isFavorite) {
+                    stringResource(R.string.media_rail_favorited)
+                } else {
+                    stringResource(R.string.media_rail_favorite)
+                },
+                icon = if (item.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                iconOnly = iconOnly,
+                focused = focusedStop == MediaOverviewStop.FAVORITE,
+                onClick = { onStop(MediaOverviewStop.FAVORITE) },
+                glyph = InputButton.Y
+            )
+            if (uiState.mode == MediaDetailMode.MOVIE) {
+                val complete = uiState.downloadSummary.isComplete
+                MediaSideButton(
+                    label = if (complete) {
+                        stringResource(R.string.media_rail_download_complete)
+                    } else {
+                        stringResource(R.string.media_rail_download)
+                    },
+                    icon = if (complete) Icons.Default.DownloadDone else Icons.Default.Download,
+                    iconOnly = iconOnly,
+                    focused = focusedStop == MediaOverviewStop.DOWNLOAD,
+                    onClick = { onStop(MediaOverviewStop.DOWNLOAD) }
+                )
+            }
         }
-        ActionButton(
-            label = playLabel(uiState),
-            onClick = { onStop(MediaOverviewStop.PLAY) },
-            focused = focusedStop == MediaOverviewStop.PLAY,
-            primary = true,
-            icon = Icons.Default.PlayArrow,
-            onArt = true
-        )
+    )
+}
+
+@Composable
+private fun MediaSideButton(
+    label: String,
+    icon: ImageVector,
+    iconOnly: Boolean,
+    focused: Boolean,
+    onClick: () -> Unit,
+    glyph: InputButton? = null
+) {
+    if (iconOnly) {
+        IconActionButton(icon = icon, contentDescription = label, onClick = onClick, focused = focused, onArt = true)
+    } else {
+        ActionButton(label = label, onClick = onClick, focused = focused, glyph = glyph, icon = icon, onArt = true)
     }
 }
 

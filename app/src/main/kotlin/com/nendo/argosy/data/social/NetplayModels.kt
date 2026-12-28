@@ -20,14 +20,15 @@ data class NetplaySession(
 
 /**
  * How somebody would get into a version 2 room. [prefersSpectating] and [hasConfirmed] are their
- * own choices.
+ * own choices. [isLink] rooms link two consoles, each with its own game.
  */
 data class NetplayRoomEntry(
     val joinAs: NetplayRole?,
     val needsConfirmation: Boolean,
     val canSpectate: Boolean = false,
     val prefersSpectating: Boolean = false,
-    val hasConfirmed: Boolean = false
+    val hasConfirmed: Boolean = false,
+    val isLink: Boolean = false
 )
 
 @JsonClass(generateAdapter = true)

@@ -374,6 +374,8 @@ class ArgosSocialService @Inject constructor(
      */
     val hostsVisibleRoom = MutableStateFlow(false)
 
+    val hostedLinkGame = MutableStateFlow<HostedLinkGame?>(null)
+
     private var carrier: ((String) -> Unit)? = null
 
     /**
@@ -1065,7 +1067,7 @@ class ArgosSocialService @Inject constructor(
                     } else null
                 }
 
-                MessageTypes.NETPLAY_ROOM_INVITE ->
+                MessageTypes.NETPLAY_ROOM_INVITE, MessageTypes.NETPLAY_LINK_ROOM_INVITE ->
                     payload?.let { IncomingMessage.NetplayInvite(NetplayRoomJson.invite(it).toPayload()) }
 
                 MessageTypes.NETPLAY_INVITE -> {
@@ -2188,7 +2190,7 @@ class ArgosSocialService @Inject constructor(
         private const val ACTIVE_GAMES_TIMEOUT_MS = 8_000L
         private const val SESSION_MESSAGE_BUFFER = 64
         private val SESSION_MESSAGE_TYPES = setOf(
-            MessageTypes.ERROR,
+            MessageTypes.ERROR, MessageTypes.NETPLAY_LINK_SAVES_DATA,
             MessageTypes.NETPLAY_READY,
             MessageTypes.NETPLAY_JOIN_REQUESTED,
             MessageTypes.NETPLAY_JOIN_DECLINED,

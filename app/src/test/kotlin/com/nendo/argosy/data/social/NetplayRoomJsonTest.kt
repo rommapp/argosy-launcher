@@ -67,6 +67,29 @@ class NetplayRoomJsonTest {
     }
 
     @Test
+    fun `only rooms this app speaks the language of can be joined, and link rooms are told apart`() {
+        fun session(peerVersion: Int, link: Boolean = false, joinAs: String = "\"player\"") = NetplayRoomJson.summary(
+            JSONObject(
+                """{"session_id": "room-1", "game_title": "Emerald", "core_id": "gpsp", "peer_version": $peerVersion,
+                "link": $link, "access": "open", "players": 1, "max_players": 2, "spectators": 0, "max_spectators": 0, "join_as": $joinAs}"""
+            )
+        ).toSession()
+
+        assertEquals(listOf(true, false), session(NETPLAY_PEER_VERSION).let { listOf(it.joinable, it.entry?.isLink) })
+        assertEquals(listOf(true, true), session(LINK_PEER_VERSION, link = true).let { listOf(it.joinable, it.entry?.isLink) })
+        assertFalse(session(LINK_PEER_VERSION, link = true, joinAs = "null").joinable)
+        assertFalse(session(LINK_PEER_VERSION).joinable)
+        assertFalse(session(NETPLAY_PEER_VERSION, link = true).joinable)
+        assertFalse(session(3).joinable)
+    }
+
+    @Test
+    fun `link rooms are off until the server names them`() {
+        assertFalse(NetplayRoomJson.status(JSONObject("""{"protocol_version": 2}""")).canLinkConsoles)
+        assertTrue(NetplayRoomJson.status(JSONObject("""{"protocol_version": 2, "link_rooms": true}""")).canLinkConsoles)
+    }
+
+    @Test
     fun `the status after signing in can hold a room, an end or neither`() {
         val empty = NetplayRoomJson.status(
             JSONObject("""{"protocol_version": 2, "room": null, "join_request": null, "ended": null}""")

@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.netplay
 
 import com.nendo.argosy.data.social.ArgosSocialService
+import com.nendo.argosy.data.social.LINK_PEER_VERSION
 import com.nendo.argosy.data.social.MessageTypes
 import com.nendo.argosy.data.social.NETPLAY_PEER_VERSION
 import com.nendo.argosy.data.social.NETPLAY_ROOM_VERSION
@@ -54,7 +55,8 @@ class NetplayRoomLink(private val social: ArgosSocialService) {
         game: NetplayOpenPayload,
         access: NetplayAccess,
         size: NetplayRoomSize,
-        isHidden: Boolean = false
+        isHidden: Boolean = false,
+        isLink: Boolean = false
     ): Boolean = send(MessageTypes.NETPLAY_OPEN) {
         put("protocol_version", NETPLAY_ROOM_VERSION)
         if (isHidden) put("hidden", true)
@@ -66,7 +68,8 @@ class NetplayRoomLink(private val social: ArgosSocialService) {
         put("core_id", game.coreId)
         put("rom_hash_prefix", game.romHashPrefix)
         put("core_hash", game.coreHash)
-        put("peer_version", NETPLAY_PEER_VERSION)
+        put("peer_version", if (isLink) LINK_PEER_VERSION else NETPLAY_PEER_VERSION)
+        if (isLink) put("link", true)
     }
 
     fun join(sessionId: String, prefersSpectating: Boolean, hasConfirmed: Boolean): Boolean =

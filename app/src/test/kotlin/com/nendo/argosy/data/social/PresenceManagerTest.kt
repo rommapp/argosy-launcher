@@ -47,16 +47,22 @@ class PresenceManagerTest {
     private val markedByIgdbId = PrivateGameMarks(igdbIds = setOf(IGDB_ID))
     private val markedByRaId = PrivateGameMarks(raGameIds = setOf(RA_ID), coversAllIds = true)
 
+    private val connection = MutableStateFlow<ArgosSocialService.ConnectionState>(ArgosSocialService.ConnectionState.Connected)
+    private val linkGame = MutableStateFlow<HostedLinkGame?>(null)
+    private val isPresent = MutableStateFlow(true)
+    private val session = MutableStateFlow<ActiveSession?>(
+        ActiveSession(gameId = GAME_ID, startTime = Instant.EPOCH, emulatorPackage = "emulator")
+    )
+
     private fun play(isPrivate: Boolean, hostsVisibleRoom: Boolean) =
         play(if (isPrivate) markedByIgdbId else PrivateGameMarks(), hostsVisibleRoom, IGDB_ID)
 
     private fun play(privateGames: PrivateGameMarks, hostsVisibleRoom: Boolean, igdbId: Int?) {
         every { social.privateGames.marks } returns MutableStateFlow(privateGames)
         every { social.hostsVisibleRoom } returns MutableStateFlow(hostsVisibleRoom)
-        every { social.serviceConnectionState } returns
-            MutableStateFlow<ArgosSocialService.ConnectionState>(ArgosSocialService.ConnectionState.Connected)
+        every { social.serviceConnectionState } returns connection
+        every { social.hostedLinkGame } returns linkGame
         every { social.sendPresence(any(), any(), any(), any(), any(), any()) } returns true
-        val session = ActiveSession(gameId = GAME_ID, startTime = Instant.EPOCH, emulatorPackage = "emulator")
         val game = GameEntity(
             id = GAME_ID,
             platformId = 1L,
@@ -70,10 +76,10 @@ class PresenceManagerTest {
             source = GameSource.ROMM_SYNCED
         )
         PresenceManager(
-            playerPresence = mockk(relaxed = true) { every { present } returns MutableStateFlow(true) },
+            playerPresence = mockk(relaxed = true) { every { present } returns isPresent },
             socialRepository = social,
             playSessionTracker = mockk<PlaySessionTracker> {
-                every { activeSession } returns MutableStateFlow<ActiveSession?>(session)
+                every { activeSession } returns session
             },
             mediaPlaybackTracker = mockk<MediaPlaybackTracker> {
                 every { activePlayback } returns MutableStateFlow<ActiveMediaPlayback?>(null)
@@ -141,6 +147,45 @@ class PresenceManagerTest {
     fun `a normal game with a room open to friends is shown`() {
         play(isPrivate = false, hostsVisibleRoom = true)
         verifyGameShown()
+    }
+
+    private fun verifyNothingButTheGame() {
+        verify(exactly = 0) { social.sendPresence(neq(PresenceStatus.IN_GAME), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a host waiting in a link room is in its game, also after a reconnect`() {
+        session.value = null
+        linkGame.value = HostedLinkGame(GAME_ID, isHidden = false)
+        play(isPrivate = true, hostsVisibleRoom = false)
+        verifyGameShown()
+        connection.value = ArgosSocialService.ConnectionState.Disconnected
+        verify(timeout = TIMEOUT_MS) { social.reconnectUnlessWaiting() }
+        connection.value = ArgosSocialService.ConnectionState.Connected
+        verify(timeout = TIMEOUT_MS, exactly = 2) { social.sendPresence(PresenceStatus.IN_GAME, IGDB_ID, TITLE, any(), any(), any()) }
+        verifyNothingButTheGame()
+    }
+
+    @Test
+    fun `a host whose screen turns off only disconnects, and shows as away once the room is over`() {
+        linkGame.value = HostedLinkGame(GAME_ID, isHidden = false)
+        play(isPrivate = false, hostsVisibleRoom = false)
+        verifyGameShown()
+        isPresent.value = false
+        verify(timeout = TIMEOUT_MS) { social.pauseConnection() }
+        verifyNothingButTheGame()
+        linkGame.value = null
+        verify(timeout = TIMEOUT_MS) { social.sendPresence(PresenceStatus.OFFLINE, null, null, null, null, GameIds.NONE) }
+    }
+
+    @Test
+    fun `a hidden link room neither names a Private game nor reports another activity`() {
+        linkGame.value = HostedLinkGame(GAME_ID, isHidden = true)
+        play(isPrivate = true, hostsVisibleRoom = false)
+        verify(timeout = TIMEOUT_MS) { social.resumeConnection() }
+        isPresent.value = false
+        verify(timeout = TIMEOUT_MS) { social.pauseConnection() }
+        verify(exactly = 0) { social.sendPresence(any(), any(), any(), any(), any(), any()) }
     }
 
     private companion object {

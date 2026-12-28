@@ -92,16 +92,19 @@ class PresenceManager @Inject constructor(
                 activity,
                 flags,
                 socialRepository.serviceConnectionState,
-                playerPresence.present
-            ) { current, presenceFlags, serviceState, present ->
+                playerPresence.present,
+                socialRepository.hostedLinkGame
+            ) { current, presenceFlags, serviceState, present, linkGame ->
+                val hostsVisibleRoom = current.hostsVisibleRoom || linkGame?.isHidden == false
                 PresenceContext(
+                    linkGame = linkGame,
                     playSession = current.playSession,
                     mediaPlayback = current.mediaPlayback,
                     externalNetplay = current.externalNetplay,
-                    hostsVisibleRoom = current.hostsVisibleRoom,
+                    hostsVisibleRoom = hostsVisibleRoom,
                     privateGames = current.privateGames,
-                    onlineStatusEnabled = presenceFlags.onlineStatusEnabled || current.hostsVisibleRoom,
-                    showNowPlaying = presenceFlags.showNowPlaying || current.hostsVisibleRoom,
+                    onlineStatusEnabled = presenceFlags.onlineStatusEnabled || hostsVisibleRoom,
+                    showNowPlaying = presenceFlags.showNowPlaying || hostsVisibleRoom,
                     shareMediaPresence = presenceFlags.shareMediaPresence,
                     isSocialLinked = presenceFlags.isSocialLinked,
                     socialUserId = presenceFlags.socialUserId,
@@ -136,6 +139,7 @@ class PresenceManager @Inject constructor(
         }
 
         val presenceInfo = calculatePresence(context)
+        if (context.linkGame != null && presenceInfo.status != PresenceStatus.IN_GAME) return
 
         val identityChanged = context.socialUserId != lastSentSocialUserId
         if (identityChanged || presenceInfo != lastSent) {
@@ -183,10 +187,10 @@ class PresenceManager @Inject constructor(
             return PresenceInfo(PresenceStatus.OFFLINE, null, null)
         }
 
-        val playSession = context.playSession
-        if (playSession != null) {
+        val playedGameId = context.linkGame?.gameId ?: context.playSession?.gameId
+        if (playedGameId != null) {
             return if (context.showNowPlaying) {
-                val game = gameDao.getById(playSession.gameId)
+                val game = gameDao.getById(playedGameId)
                 if (!context.hostsVisibleRoom && game != null && context.privateGames.isPrivate(game)) {
                     return PresenceInfo(PresenceStatus.ONLINE, null, null)
                 }
@@ -276,6 +280,7 @@ class PresenceManager @Inject constructor(
     )
 
     private data class PresenceContext(
+        val linkGame: HostedLinkGame?,
         val playSession: ActiveSession?,
         val mediaPlayback: ActiveMediaPlayback?,
         val externalNetplay: ExternalNetplay?,

@@ -13,6 +13,11 @@ const val NETPLAY_ROOM_VERSION = 2
  */
 const val NETPLAY_PEER_VERSION = 1
 
+/**
+ * The peer version of rooms for linked consoles, which speak a different language.
+ */
+const val LINK_PEER_VERSION = 2001
+
 enum class NetplayAccess(val wire: String) {
     OPEN("open"),
     PRIVATE("private"),
@@ -86,7 +91,8 @@ data class NetplayRoomGame(
     val coreId: String,
     val romHashPrefix: String,
     val coreHash: String,
-    val peerVersion: Int?
+    val peerVersion: Int?,
+    val isLink: Boolean = false
 )
 
 data class NetplayRoomSize(val players: Int, val spectators: Int)
@@ -129,10 +135,12 @@ data class NetplayRoomSummary(
         coreId = game.coreId,
         romHashPrefix = game.romHashPrefix,
         coreHash = game.coreHash,
-        joinable = joinAs != null && game.peerVersion == NETPLAY_PEER_VERSION,
+        joinable = joinAs != null && (isLink || !game.isLink && game.peerVersion == NETPLAY_PEER_VERSION),
         protocolVersion = NETPLAY_ROOM_VERSION,
-        entry = NetplayRoomEntry(joinAs, confirmBeforeJoin, canSpectate = taken.spectators < size.spectators)
+        entry = NetplayRoomEntry(joinAs, confirmBeforeJoin, canSpectate = taken.spectators < size.spectators, isLink = isLink)
     )
+
+    private val isLink: Boolean get() = game.isLink && game.peerVersion == LINK_PEER_VERSION
 }
 
 data class NetplayRoomInvite(val room: NetplayRoomSummary, val host: NetplayPerson, val from: NetplayPerson) {
@@ -152,6 +160,11 @@ data class NetplayRoomInvite(val room: NetplayRoomSummary, val host: NetplayPers
     )
 }
 
+/**
+ * The game of a link room this device hosts. Until the room is over, no other activity is reported.
+ */
+data class HostedLinkGame(val gameId: Long, val isHidden: Boolean)
+
 data class NetplayRoomEnd(val sessionId: String, val revision: Long, val reason: String)
 
 data class NetplayRoomPending(val sessionId: String, val revision: Long)
@@ -161,7 +174,8 @@ data class NetplayRoomStatus(
     val room: NetplayRoomState?,
     val pending: NetplayRoomPending?,
     val ended: NetplayRoomEnd?,
-    val canHideRooms: Boolean = false
+    val canHideRooms: Boolean = false,
+    val canLinkConsoles: Boolean = false
 )
 
 data class NetplayRoleChange(val userId: String, val role: NetplayRole)
@@ -210,7 +224,8 @@ object NetplayRoomJson {
         room = json.optJSONObject("room")?.let(::state),
         pending = json.optJSONObject("join_request")?.let(::pending),
         ended = json.optJSONObject("ended")?.let(::end),
-        canHideRooms = json.optBoolean("hidden_rooms")
+        canHideRooms = json.optBoolean("hidden_rooms"),
+        canLinkConsoles = json.optBoolean("link_rooms")
     )
 
     fun pending(json: JSONObject) = NetplayRoomPending(json.getString("session_id"), json.getLong("revision"))
@@ -232,7 +247,8 @@ object NetplayRoomJson {
         coreId = json.optString("core_id"),
         romHashPrefix = json.optString("rom_hash_prefix"),
         coreHash = json.optString("core_hash"),
-        peerVersion = json.number("peer_version")
+        peerVersion = json.number("peer_version"),
+        isLink = json.optBoolean("link")
     )
 
     private fun person(json: JSONObject) = NetplayPerson(

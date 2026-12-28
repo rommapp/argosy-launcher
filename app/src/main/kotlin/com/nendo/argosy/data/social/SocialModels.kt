@@ -378,8 +378,11 @@ object MessageTypes {
     const val NETPLAY_SET_ROLE = "netplay_set_role"
     const val NETPLAY_SET_ACCESS = "netplay_set_access"
     const val NETPLAY_INVITE_SEND = "netplay_invite_send"
+    const val NETPLAY_LINK_SAVES = "netplay_link_saves"
+    const val GET_NETPLAY_LINK_SAVES = "get_netplay_link_saves"
 
     // Netplay (server -> client)
+    const val NETPLAY_LINK_SAVES_DATA = "netplay_link_saves_data"
     const val NETPLAY_READY = "netplay_ready"
     const val NETPLAY_JOIN_REQUESTED = "netplay_join_requested"
     const val NETPLAY_JOIN_DECLINED = "netplay_join_declined"
@@ -394,6 +397,7 @@ object MessageTypes {
     const val NETPLAY_ROOM_STATE = "netplay_room_state"
     const val NETPLAY_JOIN_REQUEST_DATA = "netplay_join_request_data"
     const val NETPLAY_ROOM_INVITE = "netplay_room_invite"
+    const val NETPLAY_LINK_ROOM_INVITE = "netplay_link_room_invite"
 }
 
 @JsonClass(generateAdapter = true)

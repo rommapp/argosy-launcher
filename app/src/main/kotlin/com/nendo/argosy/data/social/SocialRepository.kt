@@ -249,6 +249,7 @@ class SocialRepository @Inject constructor(
     val authState: StateFlow<SocialAuthManager.AuthState> = authManager.authState
     val serviceConnectionState: StateFlow<ArgosSocialService.ConnectionState> = socialService.connectionState
     val hostsVisibleRoom: StateFlow<Boolean> = socialService.hostsVisibleRoom
+    val hostedLinkGame: StateFlow<HostedLinkGame?> = socialService.hostedLinkGame
 
     init {
         if (!com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) startMainProcessWork()

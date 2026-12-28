@@ -100,6 +100,9 @@ set(SPIRV_CROSS_FORCE_PIC ON CACHE BOOL "" FORCE)
 set(SPIRV_CROSS_EXCEPTIONS_TO_ASSERTIONS OFF CACHE BOOL "" FORCE)
 add_subdirectory(SPIRV-Cross)
 
+# Runs two consoles joined by a link cable, over libretro's link interface
+add_subdirectory(linkplay)
+
 set(SLANG_SOURCES
         slang/slangreflection.h
         slang/slangreflection.cpp
@@ -134,6 +137,11 @@ add_library(libretrodroid SHARED
         log.h
         core.h
         core.cpp
+        linkplay/emulatedclock.h
+        linkplay/emulatedclock.cpp
+        linkplay/linkedcore.h
+        linkplay/linkedcore.cpp
+        linkplay/linkedcorejni.cpp
         video.h
         video.cpp
         vulkan/vulkanbackend.h
@@ -233,6 +241,7 @@ target_link_libraries(libretrodroid
                       GLESv3
                       nativewindow
                       mediandk
+                      linkhost
                       glslang
                       spirv-cross-glsl
                       spirv-cross-core

@@ -51,7 +51,11 @@ public:
     void (*retro_set_input_state)(retro_input_state_t);
 
     Core(const std::string& soCorePath);
-    ~Core();
+    virtual ~Core();
+
+protected:
+    Core() = default;
+    void bind(void* library);
 
 private:
     void open(const std::string& soCorePath);

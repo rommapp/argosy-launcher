@@ -32,6 +32,7 @@
 #include "utils/libretrodroidexception.h"
 #include "log.h"
 #include "core.h"
+#include "linkplay/linkedcore.h"
 #include "audio.h"
 #include "video.h"
 #include "renderers/renderer.h"
@@ -522,7 +523,8 @@ void LibretroDroid::create(
     audioEnabled = true;
     frameSpeed = 1;
 
-    core = std::make_unique<Core>(soFilePath);
+    core = LinkedCore::takePrepared();
+    if (!core) core = std::make_unique<Core>(soFilePath);
 
     core->retro_set_video_refresh(&callback_hw_video_refresh);
     core->retro_set_environment(&Environment::callback_environment);

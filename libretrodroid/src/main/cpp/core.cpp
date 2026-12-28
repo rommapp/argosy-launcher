@@ -45,6 +45,11 @@ void Core::open(const std::string& soCorePath) {
         throw std::runtime_error(error ? error : "Cannot dlopen library");
     }
     LOGI("Core loaded successfully");
+    bind(libHandle);
+}
+
+void Core::bind(void* library) {
+    libHandle = library;
     retro_cheat_reset = (void (*)()) get_symbol(libHandle, "retro_cheat_reset");
     retro_cheat_set = (void (*)(unsigned, bool, const char*)) get_symbol(libHandle, "retro_cheat_set");
     retro_init = (void (*)()) get_symbol(libHandle, "retro_init");

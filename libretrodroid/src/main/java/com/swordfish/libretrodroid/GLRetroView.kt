@@ -343,6 +343,7 @@ class GLRetroView(
         )
         updateCoreSensorAccess()
         LibretroDroid.setCoreAccelerometerScale(data.coreAccelerometerScale)
+        data.linkedGames?.let(LinkedCoreNative::prepare)
         LibretroDroid.create(
             openGLESVersion,
             data.coreFilePath,
@@ -426,6 +427,11 @@ class GLRetroView(
     fun resumeEmulation() {
         isEmulationReady = true
     }
+
+    /**
+     * Runs [block] on the GL thread, with the linked game set in [GLRetroViewData.linkedGames].
+     */
+    fun <T> withLinkedCore(block: LinkedCoreNative.() -> T): T = runOnGLThread { LinkedCoreNative.block() }
 
     fun serializeState(): ByteArray = runOnGLThread {
         LibretroDroid.serializeState()
@@ -804,6 +810,7 @@ class GLRetroView(
             return@catchExceptions
         }
         when {
+            data.linkedGames != null -> loadGameFromPath(data.linkedGames!!.corePath)
             data.gameFilePath != null -> loadGameFromPath(data.gameFilePath!!)
             data.gameFileBytes != null -> loadGameFromBytes(data.gameFileBytes!!)
             data.gameVirtualFiles.isNotEmpty() -> loadGameFromVirtualFiles(data.gameVirtualFiles)

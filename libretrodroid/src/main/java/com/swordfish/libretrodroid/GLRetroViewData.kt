@@ -24,6 +24,7 @@ class GLRetroViewData(context: Context) {
     var gameFilePath: String? = null
     var gameFileBytes: ByteArray? = null
     var gameVirtualFiles: List<VirtualFile> = listOf()
+    var linkedGames: LinkedGames? = null
     var systemDirectory: String = context.filesDir.absolutePath
     var savesDirectory: String = context.filesDir.absolutePath
     var variables: Array<Variable> = arrayOf()

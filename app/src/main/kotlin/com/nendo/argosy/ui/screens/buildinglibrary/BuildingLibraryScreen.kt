@@ -92,8 +92,10 @@ import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.util.hexagonPath
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.reducedMotion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -164,24 +166,22 @@ fun BuildingLibraryScreen(
                     .fillMaxSize()
                     .padding(Dimens.spacingXl)
             )
-        } else if (maxWidth <= maxHeight) {
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth()) {
-                    HexField(diagonal = false, modifier = Modifier.matchParentSize())
-                    BuildingLibraryInfo(
-                        state = uiState,
-                        onBrowse = onBrowse,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(Dimens.spacingXl)
-                    )
-                }
+        } else if (!librarySitsBesideWall(maxWidth, maxHeight)) {
+            HexField(diagonal = false, modifier = Modifier.fillMaxSize())
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                BuildingLibraryInfo(
+                    state = uiState,
+                    onBrowse = onBrowse,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(if (isShortScreen()) Dimens.spacingLg else Dimens.spacingXl)
+                )
                 LibraryCoverWall(
                     tiles = uiState.tiles,
                     columns = ComponentDefaults.BuildingLibrary.wallColumns,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
+                        .weight(1f, fill = false)
                 )
             }
         } else {
@@ -406,10 +406,11 @@ private fun BuildingLibraryInfo(
     modifier: Modifier = Modifier
 ) {
     val theme = LocalArgosyTheme.current
+    val short = isShortScreen()
     Column(modifier = modifier, verticalArrangement = Arrangement.Center) {
         Text(
             text = stringResource(R.string.building_library_title),
-            style = MaterialTheme.typography.headlineLarge,
+            style = if (short) LocalArgosyType.current.screenTitle else MaterialTheme.typography.headlineLarge,
             color = theme.textPrimary
         )
         Spacer(Modifier.height(Dimens.spacingSm))
@@ -423,7 +424,7 @@ private fun BuildingLibraryInfo(
             style = MaterialTheme.typography.titleMedium,
             color = theme.textSecondary
         )
-        Spacer(Modifier.height(Dimens.spacingLg))
+        Spacer(Modifier.height(if (short) Dimens.spacingMd else Dimens.spacingLg))
         val fraction = state.gamesFraction
         if (fraction != null || state.phase == BuildingLibraryPhase.DONE) {
             ArgosyProgressBar(
@@ -452,7 +453,7 @@ private fun BuildingLibraryInfo(
             )
         }
         if (state.phase != BuildingLibraryPhase.DONE) {
-            Spacer(Modifier.height(Dimens.spacingXl))
+            Spacer(Modifier.height(if (short) Dimens.spacingLg else Dimens.spacingXl))
             ActionButton(
                 label = stringResource(R.string.building_library_browse),
                 onClick = onBrowse,
@@ -466,8 +467,9 @@ private fun BuildingLibraryInfo(
 }
 
 /**
- * The synced covers as a wall of [columns] that fills from the bottom row and glides up, for the
- * Building your Library screen and its presentation-screen slot.
+ * The synced covers as a wall that fills from the bottom row and glides up, for the Building your
+ * Library screen and its presentation-screen slot. It is [columns] wide, or more where a row that
+ * tall would not fit, and draws nothing where no row does.
  */
 @Composable
 fun LibraryCoverWall(tiles: List<LibraryWallTile>, columns: Int, modifier: Modifier = Modifier) {
@@ -475,7 +477,10 @@ fun LibraryCoverWall(tiles: List<LibraryWallTile>, columns: Int, modifier: Modif
     val reduced = reducedMotion()
     val gridState = rememberLazyGridState()
     val appeared = remember { HashSet<Long>() }
+    val preferredColumns = columns
     BoxWithConstraints(modifier) {
+        val fit = libraryWallFit(maxWidth, maxHeight, preferredColumns) ?: return@BoxWithConstraints
+        val columns = fit.columns
         val gap = Dimens.spacingSm
         val tileWidthPx = with(LocalDensity.current) { ((maxWidth - gap * (columns + 1)) / columns).roundToPx() }
             .coerceAtLeast(1)
@@ -483,7 +488,8 @@ fun LibraryCoverWall(tiles: List<LibraryWallTile>, columns: Int, modifier: Modif
         val shown = rememberLoadedWallTiles(tiles, tileWidthPx, tileHeightPx)
         val rowHeight = with(LocalDensity.current) { tileHeightPx.toDp() }
         val gapPx = with(LocalDensity.current) { gap.toPx() }
-        val geometry = WallGeometry(columns, tileHeightPx + gapPx, tileHeightPx.toFloat(), gapPx)
+        val emptyRowPx = if (fit.keepsEmptyRow) tileHeightPx.toFloat() else 0f
+        val geometry = WallGeometry(columns, tileHeightPx + gapPx, emptyRowPx, gapPx)
         WallFollow(gridState, shown.size, geometry, reduced)
         TrimScrolledRows(gridState, shown, columns)
         LazyVerticalGrid(
@@ -501,8 +507,10 @@ fun LibraryCoverWall(tiles: List<LibraryWallTile>, columns: Int, modifier: Modif
                     animate = !reduced && appeared.add(loaded.gameId)
                 )
             }
-            item(key = WALL_BOTTOM_ROW_KEY, span = { GridItemSpan(maxLineSpan) }) {
-                Spacer(Modifier.height(rowHeight))
+            if (fit.keepsEmptyRow) {
+                item(key = WALL_BOTTOM_ROW_KEY, span = { GridItemSpan(maxLineSpan) }) {
+                    Spacer(Modifier.height(rowHeight))
+                }
             }
         }
         val fade = ComponentDefaults.BuildingLibrary.wallFadeHeightRatio

@@ -64,6 +64,9 @@ object AccountScopedPreferenceKeys {
         "social_hidden_game_ids",
         "social_hidden_from_friends",
         "social_last_play_session_sync",
+        "social_milestone_notices",
+        "social_milestone_introduction",
+        "social_milestone_list",
         "discord_rich_presence_enabled"
     )
 

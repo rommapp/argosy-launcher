@@ -411,6 +411,7 @@ class LockstepDriver(
 
     companion object {
         const val DEFAULT_DELAY = 3
+        const val MIN_DELAY = 3
         const val MAX_DELAY = 15
         private const val TAG = "LockstepDriver"
         private const val NANOS_PER_SECOND = 1_000_000_000.0
@@ -434,7 +435,7 @@ class LockstepDriver(
          */
         fun delayFor(rttMs: Int, jitterMs: Int, framesPerSecond: Double): Int {
             val oneWayMs = rttMs / 2.0 + jitterMs
-            return (kotlin.math.ceil(oneWayMs * framesPerSecond / 1000.0).toInt() + 1).coerceIn(2, MAX_DELAY)
+            return (kotlin.math.ceil(oneWayMs * framesPerSecond / 1000.0).toInt() + 1).coerceIn(MIN_DELAY, MAX_DELAY)
         }
     }
 }

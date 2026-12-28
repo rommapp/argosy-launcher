@@ -429,7 +429,8 @@ class LockstepDriverTest {
 
     @Test
     fun `the delay grows with the connection's`() {
-        assertEquals(2, LockstepDriver.delayFor(rttMs = 4, jitterMs = 1, framesPerSecond = 60.0))
+        assertEquals(3, LockstepDriver.delayFor(rttMs = 4, jitterMs = 1, framesPerSecond = 60.0))
+        assertEquals(3, LockstepDriver.delayFor(rttMs = 40, jitterMs = 5, framesPerSecond = 60.0))
         assertEquals(5, LockstepDriver.delayFor(rttMs = 100, jitterMs = 10, framesPerSecond = 60.0))
         assertEquals(LockstepDriver.MAX_DELAY, LockstepDriver.delayFor(rttMs = 900, jitterMs = 80, framesPerSecond = 60.0))
     }

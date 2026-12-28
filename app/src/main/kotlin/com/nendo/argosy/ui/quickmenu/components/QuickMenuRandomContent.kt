@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.IntOffset
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.components.shortScreenHintClearance
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.actionButtonLabelColor
@@ -70,6 +71,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.reducedMotion
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import java.text.NumberFormat
@@ -141,7 +143,8 @@ fun QuickMenuRandomContent(
         QuickMenuFormFactor.LANDSCAPE -> BoxWithConstraints(
             modifier = modifier
                 .fillMaxSize()
-                .padding(horizontal = Dimens.spacingLg, vertical = Dimens.spacingSm)
+                .padding(horizontal = Dimens.spacingLg)
+                .padding(top = Dimens.spacingSm, bottom = maxOf(Dimens.spacingSm, shortScreenHintClearance()))
         ) {
             val coverMaxWidth = maxWidth * RandomTokens.coverWidthMaxRatio
             Row(
@@ -157,7 +160,7 @@ fun QuickMenuRandomContent(
                 )
                 Column(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
+                    verticalArrangement = Arrangement.spacedBy(if (isShortScreen()) Dimens.spacingXs else Dimens.spacingMd)
                 ) {
                     RandomHeading(random = random, showDetails = true, showRoll = random.mini)
                     controls.Actions(stacked = false)

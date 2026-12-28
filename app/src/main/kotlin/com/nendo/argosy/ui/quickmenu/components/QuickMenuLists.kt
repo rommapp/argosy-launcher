@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.quickmenu.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,9 @@ import com.nendo.argosy.ui.primitives.RowValue
 import com.nendo.argosy.ui.primitives.SegmentedControl
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.enumForm
+import com.nendo.argosy.ui.primitives.rememberTitleWidth
+import com.nendo.argosy.ui.primitives.rowGap
+import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.quickmenu.QuickMenuGameUi
 import com.nendo.argosy.ui.quickmenu.RankedGameUi
@@ -384,14 +388,43 @@ fun QuickMenuEnumRow(
 ) {
     val form = remember(options) { enumForm(options) }
     LaunchedEffect(form) { onForm(form) }
+    BoxWithConstraints(modifier = modifier) {
+        val pillWidth = ComponentDefaults.QuickMenu.headerPillWidthDp.dp
+        val chrome = (Dimens.spacingSm + rowPaddingHorizontal) * 2 + rowGap
+        val labelWidth = rememberTitleWidth(label, LocalArgosyType.current.row)
+        val pillAlone = form == EnumForm.Pill && leading == null && labelWidth + pillWidth + chrome > maxWidth
+        QuickMenuEnumLine(
+            label = label.takeIf { !pillAlone },
+            options = options,
+            selectedIndex = selectedIndex,
+            isFocused = isFocused,
+            form = form,
+            onSelect = onSelect,
+            onOpen = onOpen,
+            leading = leading
+        )
+    }
+}
+
+@Composable
+private fun QuickMenuEnumLine(
+    label: String?,
+    options: List<String>,
+    selectedIndex: Int,
+    isFocused: Boolean,
+    form: EnumForm,
+    onSelect: (Int) -> Unit,
+    onOpen: () -> Unit,
+    leading: (@Composable RowScope.() -> Unit)?
+) {
     ArgosyRow(
         focused = isFocused,
-        modifier = modifier.padding(horizontal = Dimens.spacingSm),
+        modifier = Modifier.padding(horizontal = Dimens.spacingSm),
         onClick = onOpen.takeIf { form == EnumForm.List }
     ) {
         if (leading != null) {
             leading()
-        } else {
+        } else if (label != null) {
             Text(
                 text = label,
                 style = LocalArgosyType.current.row,
@@ -407,7 +440,11 @@ fun QuickMenuEnumRow(
                 selectedIndex = selectedIndex,
                 onSelect = onSelect,
                 focused = isFocused,
-                modifier = Modifier.width(ComponentDefaults.QuickMenu.headerPillWidthDp.dp)
+                modifier = if (label == null && leading == null) {
+                    Modifier.weight(1f)
+                } else {
+                    Modifier.width(ComponentDefaults.QuickMenu.headerPillWidthDp.dp)
+                }
             )
             EnumForm.List -> RowValue(
                 text = options.getOrNull(selectedIndex).orEmpty(),

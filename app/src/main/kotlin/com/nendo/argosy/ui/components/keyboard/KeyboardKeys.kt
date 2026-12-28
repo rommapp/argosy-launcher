@@ -42,6 +42,7 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.actionButtonLabelColor
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -203,7 +204,8 @@ private fun FunctionKeyView(
         onLongPress = onLongPress,
         modifier = placement.keySemantics(stringResource(function.descriptionRes(state.shift)), geometry)
     ) {
-        function.binding?.let { button ->
+        val contentWidth = function.labelIn(state)?.let { functionLabelWidth(it) } ?: Dimens.iconSm
+        function.binding?.takeIf { keyFitsGlyph(geometry.width, contentWidth) }?.let { button ->
             InputGlyph(
                 button = button,
                 tint = if (focused) theme.accentInk else theme.textPrimary
@@ -268,10 +270,26 @@ private fun EnterKey(
         onLongPress = onLongPress,
         modifier = placement.keySemantics(label, geometry)
     ) {
-        InputGlyph(button = InputButton.START, tint = labelColor)
-        Spacer(modifier = Modifier.width(Dimens.spacingXs))
+        if (keyFitsGlyph(geometry.width, functionLabelWidth(label))) {
+            InputGlyph(button = InputButton.START, tint = labelColor)
+            Spacer(modifier = Modifier.width(Dimens.spacingXs))
+        }
         FunctionLabel(label, labelColor)
     }
+}
+
+internal fun keyFitsGlyph(keyWidth: Dp, contentWidth: Dp): Boolean =
+    Dimens.iconSm + contentWidth + Dimens.spacingXs * 3 <= keyWidth
+
+@Composable
+private fun functionLabelWidth(text: String): Dp = rememberTitleWidth(text, MaterialTheme.typography.labelMedium)
+
+@Composable
+private fun FunctionKey.labelIn(state: KeyboardUiState): String? = when (this) {
+    FunctionKey.SPACE -> state.languageLabel
+    FunctionKey.SYMBOLS -> stringResource(R.string.ui_keyboard_label_symbols)
+    FunctionKey.LETTERS -> stringResource(R.string.ui_keyboard_label_letters)
+    FunctionKey.SHIFT, FunctionKey.BACKSPACE, FunctionKey.LAYOUT, FunctionKey.RETURN, FunctionKey.ENTER -> null
 }
 
 @Composable

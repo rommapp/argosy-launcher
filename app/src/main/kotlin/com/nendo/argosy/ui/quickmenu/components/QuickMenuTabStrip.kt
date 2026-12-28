@@ -55,9 +55,14 @@ fun QuickMenuTabStrip(
     stripFocused: Boolean = false
 ) {
     val top = placement == TabStripPlacement.TOP
-    val horizontalPadding = if (top) Dimens.spacingLg else Dimens.spacingMd
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val labelsFit = top && topLabelsFit(maxWidth - horizontalPadding * 2)
+        val labelsFit = top && topLabelsWidth(oneLabel = false) <= maxWidth - Dimens.spacingLg * 2
+        val tight = top && !labelsFit && topLabelsWidth(oneLabel = true) > maxWidth - Dimens.spacingLg * 2
+        val horizontalPadding = when {
+            tight -> Dimens.spacingSm
+            top -> Dimens.spacingLg
+            else -> Dimens.spacingMd
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,6 +80,7 @@ fun QuickMenuTabStrip(
                         isFocused = isSelected && stripFocused,
                         showRunningDot = dot,
                         showLabel = labelsFit || isSelected,
+                        padding = if (tight) Dimens.spacingSm else Dimens.spacingMd,
                         onClick = { onTabClick(orb) },
                         modifier = if (labelsFit) Modifier.weight(1f, fill = false) else Modifier
                     )
@@ -87,19 +93,17 @@ fun QuickMenuTabStrip(
 }
 
 @Composable
-private fun topLabelsFit(available: Dp): Boolean {
+private fun topLabelsWidth(oneLabel: Boolean): Dp {
     val measurer = rememberTextMeasurer()
     val style = LocalArgosyType.current.body.copy(fontWeight = FontWeight.Bold)
     val labels = QuickMenuOrb.entries.map { stringResource(it.labelRes) }
     val density = LocalDensity.current
-    val required = remember(labels, style, density) {
-        with(density) {
-            val labelsWidth = labels.sumOf { measurer.measure(it, style).size.width }.toDp()
-            val tabChrome = Dimens.spacingMd * 2 + Dimens.iconSm + Dimens.spacingSm
-            labelsWidth + tabChrome * labels.size + Dimens.spacingXs * (labels.size - 1)
-        }
+    return remember(labels, style, density, oneLabel) {
+        val widths = labels.map { measurer.measure(it, style).size.width }
+        val labelsWidth = with(density) { (if (oneLabel) widths.max() else widths.sum()).toDp() }
+        val tabChrome = Dimens.spacingMd * 2 + Dimens.iconSm + Dimens.spacingSm
+        labelsWidth + tabChrome * labels.size + Dimens.spacingXs * (labels.size - 1)
     }
-    return required <= available
 }
 
 @Composable
@@ -109,6 +113,7 @@ private fun TopTab(
     isFocused: Boolean,
     showRunningDot: Boolean,
     showLabel: Boolean,
+    padding: Dp,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -126,7 +131,7 @@ private fun TopTab(
             .background(if (isSelected && !isFocused) theme.surfaceRaised else Color.Transparent)
             .argosyFocusIndicators(focused = isFocused, indicators = FocusIndicators.TabRow, shape = shape)
             .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.spacingMd),
+            .padding(horizontal = padding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {

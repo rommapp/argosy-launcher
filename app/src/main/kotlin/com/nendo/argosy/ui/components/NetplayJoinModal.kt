@@ -62,11 +62,7 @@ fun NetplayJoinModal(
         neutralLabel = stringResource(R.string.ui_netplay_join_people_always),
         onNeutral = { onConfirmPeople(true) }
     )
-    if (state is NetplayJoinState.Idle ||
-        state is NetplayJoinState.AskingAboutPeople ||
-        state is NetplayJoinState.Cancelled ||
-        state is NetplayJoinState.LaunchReady
-    ) return
+    if (!state.showsJoinWindow) return
 
     val hostName = state.hostName()
     val gameTitle = state.gameTitle() ?: stringResource(R.string.ui_netplay_join_unknown_game)

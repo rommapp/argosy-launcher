@@ -25,6 +25,7 @@ import com.nendo.argosy.domain.model.RunningGameQuestion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
@@ -145,6 +146,18 @@ class BackgroundGameLaunch @Inject constructor(
         Logger.info(TAG, "closing slot ${held.slotIndex} holding gameId=$gameId before a fresh start")
         backgroundGames.close(held)
         return awaitSlotClosed(held)
+    }
+
+    /**
+     * Closes the built-in game left open in Argosy's own process, whichever it is. False when it did
+     * not close in time.
+     */
+    suspend fun closeOwnProcessGame(): Boolean {
+        if (!backgroundGames.isOwnProcessPlaying()) return true
+        backgroundGames.builtInApps().filter { it.slotIndex == 0 }.forEach { backgroundGames.close(it) }
+        return withTimeoutOrNull(SLOT_CLOSE_TIMEOUT_MS) {
+            while (backgroundGames.isOwnProcessPlaying()) delay(SLOT_CLOSE_POLL_MS)
+        } != null
     }
 
     private suspend fun makeRoomQuestion(launchingTitle: String?, open: List<RunningApp>): LaunchStep.MakeRoom {

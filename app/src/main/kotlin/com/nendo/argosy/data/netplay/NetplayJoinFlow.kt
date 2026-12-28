@@ -5,6 +5,12 @@ import com.nendo.argosy.data.social.Friend
 import com.nendo.argosy.data.social.NetplaySession
 
 sealed class NetplayJoinState {
+    val showsJoinWindow: Boolean
+        get() = when (this) {
+            Idle, Cancelled, LaunchingOwnGame, is AskingAboutPeople, is LaunchReady -> false
+            is MatchingCore, is VerifyingGame, is JoiningSession, is Failed -> true
+        }
+
     data object Idle : NetplayJoinState()
 
     /**
@@ -32,6 +38,12 @@ sealed class NetplayJoinState {
         val session: NetplaySession,
         val friend: Friend
     ) : NetplayJoinState()
+
+    /**
+     * The player's own game is being launched for a link match. The launch shows its own progress and
+     * questions, so the join window steps aside.
+     */
+    data object LaunchingOwnGame : NetplayJoinState()
 
     data class LaunchReady(
         val intent: Intent,

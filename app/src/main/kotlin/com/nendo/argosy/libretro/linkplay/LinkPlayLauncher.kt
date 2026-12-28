@@ -9,7 +9,6 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.dao.PlatformDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
-import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,7 +20,7 @@ import javax.inject.Inject
  */
 class LinkPlayLauncher @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val launchGame: LaunchGameUseCase,
+    private val preparation: LinkPlayPreparation,
     private val gameDao: GameDao,
     private val platformDao: PlatformDao,
     private val emulatorResolver: EmulatorResolver,
@@ -46,7 +45,7 @@ class LinkPlayLauncher @Inject constructor(
         if (emulatorResolver.getEmulatorPackageForGame(game.id, game.platformId, game.platformSlug) != EmulatorRegistry.BUILTIN_PACKAGE) {
             return Prepared.OtherEmulator
         }
-        return when (val launch = launchGame(gameId = gameId, allowVariantPrompt = false)) {
+        return when (val launch = preparation.launch(game)) {
             is LaunchResult.Success -> LinkPlayIntents.from(context, launch.intent, room)?.let(Prepared::Ready) ?: Prepared.OtherEmulator
             LaunchResult.Cancelled -> Prepared.Cancelled
             else -> Prepared.Failed

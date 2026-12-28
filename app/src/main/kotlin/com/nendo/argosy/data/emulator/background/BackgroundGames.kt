@@ -221,6 +221,11 @@ class BackgroundGames @Inject constructor(
      */
     fun hasRoomFor(platformSlug: String?): Boolean = slotRegistry.freeSlotFor(platformSlug) != null
 
+    /**
+     * Whether a built-in game screen still exists in Argosy's own process, which has one native player.
+     */
+    fun isOwnProcessPlaying(): Boolean = LibretroActivity.isGameAlive
+
     private fun liveSlots(): List<com.nendo.argosy.libretro.slot.LiveSlot> {
         val activityManager = application.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val taskIds = activityManager.appTasks.mapNotNull { task -> runCatching { task.taskInfo.idCompat() }.getOrNull() }.toSet()

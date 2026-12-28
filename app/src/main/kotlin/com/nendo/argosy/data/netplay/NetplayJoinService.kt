@@ -430,7 +430,7 @@ class NetplayJoinService @Inject constructor(
     }
 
     private suspend fun launchLinkMatch(session: NetplaySession, friend: Friend, gameId: Long) {
-        _state.value = NetplayJoinState.JoiningSession(session, friend)
+        _state.value = NetplayJoinState.LaunchingOwnGame
         val room = LinkRoomToJoin(session.sessionId, friend.displayName, session.coreHash, session.entry?.hasConfirmed == true)
         _state.value = when (val prepared = linkPlay.prepare(gameId, room)) {
             is LinkPlayLauncher.Prepared.Ready -> NetplayJoinState.LaunchReady(prepared.intent, gameId)

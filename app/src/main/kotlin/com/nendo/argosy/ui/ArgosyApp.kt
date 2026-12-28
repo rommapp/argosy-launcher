@@ -777,10 +777,7 @@ fun ArgosyApp(
         it is NetplayJoinState.VerifyingGame &&
             (it.sub is VerifySubState.AmbiguousCandidates || it.sub is VerifySubState.HashMismatchVariants)
     }
-    val netplayJoinModalActive = netplayJoinState !is NetplayJoinState.Idle &&
-        netplayJoinState !is NetplayJoinState.AskingAboutPeople &&
-        netplayJoinState !is NetplayJoinState.Cancelled &&
-        netplayJoinState !is NetplayJoinState.LaunchReady
+    val netplayJoinModalActive = netplayJoinState.showsJoinWindow
 
     val netplayJoinInputHandler = remember(viewModel) {
         NetplayJoinInputHandler(

@@ -43,6 +43,7 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -299,7 +300,7 @@ fun UserProfileScreen(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
         val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
-        val actionsOnTop = profileActionsOnTop(hasPane)
+        val actionsOnTop = isShortScreen()
         LaunchedEffect(actionsOnTop) { viewModel.setActionsOnTop(actionsOnTop) }
         Column(
             modifier = Modifier

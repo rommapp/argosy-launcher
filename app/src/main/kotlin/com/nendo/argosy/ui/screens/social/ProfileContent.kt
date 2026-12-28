@@ -17,7 +17,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -93,10 +95,14 @@ fun ProfileLayout(
     val current = normalizeProfileFocus(focus, actions.size, stops, mostPlayed.size)
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
-    val onTop = profileActionsOnTop(hasPane)
+    val identityScroll = rememberScrollState()
+    val onTop = isShortScreen()
     val inList = !hasPane && !onTop
     val leadingItems = if (inList) 1 else 0
 
+    LaunchedEffect(current.onActions) {
+        identityScroll.scrollTo(if (current.onActions) identityScroll.maxValue else 0)
+    }
     LaunchedEffect(current.stopIndex, current.onActions) {
         when {
             current.onActions -> if (inList) {
@@ -184,13 +190,10 @@ fun ProfileLayout(
         return
     }
     Row(modifier = modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(SocialTokens.columnGapDp.dp)) {
-        if (hasPane) identity(Modifier.width(sideWidth))
+        if (hasPane) identity(Modifier.width(sideWidth).verticalScroll(identityScroll))
         history(Modifier.weight(1f).fillMaxHeight())
     }
 }
-
-@Composable
-internal fun profileActionsOnTop(hasPane: Boolean): Boolean = !hasPane && isShortScreen()
 
 @Composable
 private fun ShortProfileIdentity(

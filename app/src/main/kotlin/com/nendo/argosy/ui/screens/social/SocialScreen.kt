@@ -62,6 +62,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
@@ -157,7 +158,7 @@ fun SocialScreen(
         val sideWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.sideWidthDp.dp else tokens.sideNarrowWidthDp.dp
         val listWidth = if (maxWidth >= tokens.wideMinWidthDp.dp) tokens.friendsListWidthDp.dp else tokens.friendsListNarrowWidthDp.dp
         val hasPane = maxWidth >= tokens.paneMinWidthDp.dp
-        val actionsOnTop = profileActionsOnTop(hasPane)
+        val actionsOnTop = isShortScreen()
         LaunchedEffect(actionsOnTop) { viewModel.setProfileActionsOnTop(actionsOnTop) }
         Column(
             modifier = Modifier

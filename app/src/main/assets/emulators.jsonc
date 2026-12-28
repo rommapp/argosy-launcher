@@ -137,6 +137,23 @@
       },
       "preferredFor": []
     },
+    {
+      "id": "gba_ds_standalone",
+      "displayName": "GBA DS",
+      "platforms": ["gb", "gbc", "gba"],
+      "packageName": "io.github.kyannon.gbads",
+      "drawsBothScreens": true,
+      "downloadUrl": "https://github.com/kyannon/gba-ds/releases",
+      "releaseSource": { "type": "github", "repo": "kyannon/gba-ds" },
+      "launch": {
+        "action": "android.intent.action.MAIN",
+        "activity": "io.github.kyannon.gbads.LauncherActivity",
+        "uriType": "file_path",
+        "extraRomKey": "rom"
+      },
+      "preferredFor": [],
+      "lastFor": ["gb", "gbc", "gba"]
+    },
     // ---- Nintendo DS ----
     {
       "id": "drastic",

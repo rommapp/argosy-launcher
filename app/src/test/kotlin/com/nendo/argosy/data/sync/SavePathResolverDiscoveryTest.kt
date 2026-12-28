@@ -893,6 +893,29 @@ class SavePathResolverDiscoveryTest {
         assertEquals(File(romDir, "Mario Kart DS.dsv").absolutePath, result)
     }
 
+    @Test
+    fun `GBA DS saves are found and written beside the ROM, never the RetroArch one next to them`() = runTest {
+        val romDir = File(tempDir, "roms/gba").apply { mkdirs() }
+        val romFile = File(romDir, "Pokemon Pinball.gba").apply { writeBytes(byteArrayOf(0)) }
+        File(romDir, "Pokemon Pinball.srm").writeBytes(byteArrayOf(2))
+        suspend fun found() = resolver.discoverSavePath(
+            emulatorId = "gba_ds_standalone", gameTitle = "Pokemon Pinball", platformSlug = "gba",
+            romPath = romFile.absolutePath, emulatorPackage = "io.github.kyannon.gbads", gameId = 1L,
+        )
+        val saveFile = File(romDir, "Pokemon Pinball.sav")
+
+        assertNull(found())
+        assertEquals(
+            saveFile.absolutePath,
+            resolver.constructSavePath(
+                emulatorId = "gba_ds_standalone", gameTitle = "Pokemon Pinball", platformSlug = "gba",
+                romPath = romFile.absolutePath, gameId = 1L,
+            )
+        )
+        saveFile.writeBytes(byteArrayOf(1))
+        assertEquals(saveFile.absolutePath, found())
+    }
+
     private fun seedlessFolder(path: String, userChosen: Boolean) {
         coEvery { emulatorSaveConfigDao.getByEmulator("seedlessds") } returns
             com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity(

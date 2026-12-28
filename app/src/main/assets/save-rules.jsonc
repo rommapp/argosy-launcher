@@ -303,6 +303,13 @@
         "sync": false
       }
     },
+    "gba_ds_standalone": {
+      "saves": {
+        "handler": "sram_file",
+        "extensions": ["sav"],
+        "savesBesideRom": true
+      }
+    },
 
     // ---- Nintendo DS ----
     "drastic": {

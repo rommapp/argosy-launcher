@@ -280,6 +280,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".libretro.linkplay.LinkPlayActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment|layoutDirection|locale|mcc|mnc"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.Argosy.Game"
+            android:taskAffinity=""
+            android:exported="false" />
+
+        <activity
             android:name=".libretro.slot.LibretroSlot1Activity"
             android:process=":game1"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment|layoutDirection|locale|mcc|mnc"

@@ -1,0 +1,124 @@
+package com.nendo.argosy.libretro.linkplay
+
+import android.content.Context
+import com.nendo.argosy.data.emulator.ArchiveRomNaming
+import com.nendo.argosy.data.netplay.CoreHashCache
+import com.nendo.argosy.data.netplay.GameVerifyResult
+import com.nendo.argosy.data.netplay.LinkAnswer
+import com.nendo.argosy.data.netplay.LinkGameCard
+import com.nendo.argosy.data.netplay.NetplayPreflightChecker
+import com.nendo.argosy.data.netplay.RomHashComputer
+import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.social.NetplaySession
+import com.nendo.argosy.data.social.NETPLAY_ROOM_VERSION
+import com.nendo.argosy.libretro.LibretroCoreManager
+import com.nendo.argosy.libretro.LibretroCoreRegistry
+import com.nendo.argosy.libretro.NetplayCoreResolution
+import com.nendo.argosy.util.Logger
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.zip.ZipFile
+import javax.inject.Inject
+
+/**
+ * Finds the games and the core a link match needs on this device.
+ */
+class LinkGames @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val coreManager: LibretroCoreManager,
+    private val coreHashes: CoreHashCache,
+    private val preflight: NetplayPreflightChecker,
+    private val games: GameRepository
+) {
+    /**
+     * What the partner brings, with its file on this device when [answer] is ready.
+     */
+    class Checked(val answer: LinkAnswer, val romPath: String? = null)
+
+    /**
+     * The core's newest build for a host, or the very build a room uses when [wantedHash] is given.
+     * Null when there is none to be had.
+     */
+    suspend fun corePath(core: LinkCore, wantedHash: String?): String? = withContext(Dispatchers.IO) {
+        if (wantedHash != null) {
+            return@withContext when (val found = coreManager.resolveNetplayCorePath(core.coreId, wantedHash)) {
+                is NetplayCoreResolution.Matched -> found.corePath
+                is NetplayCoreResolution.Updated -> found.corePath
+                is NetplayCoreResolution.CompatFound -> found.corePath
+                NetplayCoreResolution.Unresolvable -> null
+            }
+        }
+        val info = LibretroCoreRegistry.getCoreById(core.coreId)
+        val hasUpdate = coreManager.getPendingCoreUpdates().any { it.coreInfo.coreId == core.coreId }
+        val installed = coreManager.getCorePathForCoreId(core.coreId)
+        if (info != null && (installed == null || hasUpdate)) {
+            coreManager.downloadCore(info).onFailure { Logger.warn(TAG, "link core ${core.coreId}: ${it.message}") }
+        }
+        coreManager.getCorePathForCoreId(core.coreId)
+    }
+
+    /**
+     * What this player tells the partner about their game, or null for one that can't be linked.
+     */
+    suspend fun cardOf(gameId: Long, romPath: String, corePath: String, core: LinkCore): LinkGameCard? = withContext(Dispatchers.IO) {
+        val game = games.getById(gameId) ?: return@withContext null
+        val rom = File(romPath).takeIf { LinkCartridge.canLink(it, core) } ?: return@withContext null
+        LinkGameCard(
+            title = game.title,
+            igdbId = game.igdbId,
+            platformSlug = game.platformSlug,
+            romHashPrefix = RomHashComputer.computeRomHashPrefix(rom) ?: return@withContext null,
+            romSize = rom.length(),
+            coreHash = coreHashes.getHashForCore(corePath) ?: return@withContext null
+        )
+    }
+
+    suspend fun check(partner: LinkGameCard, own: LinkGameCard, ownRomPath: String, core: LinkCore): Checked = withContext(Dispatchers.IO) {
+        when {
+            partner.coreHash != own.coreHash -> Checked(LinkAnswer.OTHER_CORE)
+            partner.romHashPrefix == own.romHashPrefix && partner.romSize == own.romSize -> Checked(LinkAnswer.READY, ownRomPath)
+            else -> find(partner, core)?.let { rom ->
+                if (LinkCartridge.canLink(rom, core)) Checked(LinkAnswer.READY, rom.path) else Checked(LinkAnswer.CANNOT_LINK)
+            } ?: Checked(LinkAnswer.NO_GAME)
+        }
+    }
+
+    private suspend fun find(card: LinkGameCard, core: LinkCore): File? {
+        if (!core.supports(card.platformSlug)) return null
+        val wanted = NetplaySession(
+            sessionId = "",
+            gameIgdbId = card.igdbId?.toInt(),
+            gameTitle = card.title,
+            coreId = core.coreId,
+            romHashPrefix = card.romHashPrefix,
+            coreHash = card.coreHash,
+            protocolVersion = NETPLAY_ROOM_VERSION
+        )
+        return preflight.findCandidatesStep(wanted).firstNotNullOfOrNull { game ->
+            (preflight.verifyGameStep(game, card.romHashPrefix) as? GameVerifyResult.Matched)
+                ?.let { unpacked(File(it.localPath)) }
+                ?.takeIf { it.length() == card.romSize }
+        }
+    }
+
+    private fun unpacked(file: File): File {
+        if (!file.extension.equals("zip", ignoreCase = true)) return file
+        return ZipFile(file).use { zip ->
+            val entry = ArchiveRomNaming.primaryZipEntry(zip) ?: return file
+            val target = File(partnerGame(), ArchiveRomNaming.launchFileName(entry.name))
+            zip.getInputStream(entry).use { input -> target.outputStream().use { input.copyTo(it) } }
+            target
+        }
+    }
+
+    private fun partnerGame(): File = File(context.cacheDir, "link_play").apply {
+        deleteRecursively()
+        mkdirs()
+    }
+
+    private companion object {
+        const val TAG = "LinkGames"
+    }
+}

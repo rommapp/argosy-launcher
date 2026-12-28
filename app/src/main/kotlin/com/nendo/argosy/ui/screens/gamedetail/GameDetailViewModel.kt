@@ -919,7 +919,8 @@ class GameDetailViewModel @Inject constructor(
     private fun refreshGameMusic(gameId: Long) {
         viewModelScope.launch {
             val hasMusic = gameMusic.hasMusic(gameId)
-            if (currentGameId == gameId) _uiState.update { it.copy(hasGameMusic = hasMusic) }
+            val canLink = moreOptionsDelegate.linkPlay.isOfferedFor(gameId)
+            if (currentGameId == gameId) _uiState.update { it.copy(hasGameMusic = hasMusic, canLinkConsoles = canLink) }
         }
     }
 
@@ -1576,6 +1577,10 @@ class GameDetailViewModel @Inject constructor(
             MoreOptionAction.StartOptions -> {
                 toggleMoreOptions()
                 showPlayOptions()
+            }
+            MoreOptionAction.LinkPlay -> {
+                toggleMoreOptions()
+                moreOptionsDelegate.linkPlay.open(currentGameId, viewModelScope)
             }
             MoreOptionAction.SyncSaves -> {
                 toggleMoreOptions()

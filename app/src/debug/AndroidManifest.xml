@@ -24,6 +24,10 @@
             android:exported="true"
             android:permission="android.permission.DUMP" />
         <receiver
+            android:name=".debugtools.RoomMessageReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+        <receiver
             android:name=".debugtools.GameIdHarnessReceiver"
             android:exported="true"
             android:permission="android.permission.DUMP" />
@@ -61,6 +65,12 @@
             android:permission="android.permission.DUMP"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:theme="@style/Theme.Argosy" />
+        <activity
+            android:name=".debugtools.DirectLinkPlayActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|keyboard|keyboardHidden|navigation"
+            android:theme="@style/Theme.Argosy.Game" />
         <activity
             android:name=".hardware.AudioLevelDebugActivity"
             android:exported="true"

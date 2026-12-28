@@ -35,6 +35,7 @@ enum class GameOptionId {
     DETAILS,
     PLAY_ON_DISPLAY,
     START_OPTIONS,
+    LINK_PLAY,
     LAUNCH_ON_DISPLAY,
     SELECT_DISC,
     SELECT_VARIANT,
@@ -221,6 +222,7 @@ data class GameOptionsDetails(
     val hasFiles: Boolean = false,
     val isLocalOnly: Boolean = false,
     val offersStartOptions: Boolean = false,
+    val offersLinkPlay: Boolean = false,
     val offersSyncSaves: Boolean = false,
     val visibleToFriends: Boolean? = null,
     val offersPerGameSettings: Boolean = false,
@@ -414,6 +416,9 @@ private fun playRows(context: GameOptionsContext): List<GameOptionRow> = buildLi
                     GameOptionIcon.START_OPTIONS
                 )
             )
+        }
+        if (details.offersLinkPlay) {
+            add(row(GameOptionId.LINK_PLAY, GameOptionGroup.PLAY, R.string.link_play_option_label, GameOptionIcon.FRIENDS))
         }
         if (context.game.isDownloaded && details.launchScreenCount > 1) {
             add(

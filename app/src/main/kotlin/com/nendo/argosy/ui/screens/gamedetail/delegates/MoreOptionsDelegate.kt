@@ -15,7 +15,8 @@ data class MoreOptionsState(
 )
 
 class MoreOptionsDelegate @Inject constructor(
-    private val soundManager: SoundFeedbackManager
+    private val soundManager: SoundFeedbackManager,
+    val linkPlay: LinkPlayDelegate
 ) {
     private val _state = MutableStateFlow(MoreOptionsState())
     val state: StateFlow<MoreOptionsState> = _state.asStateFlow()

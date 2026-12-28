@@ -16,6 +16,7 @@ import com.nendo.argosy.data.sync.SaveNameRepair
 import com.nendo.argosy.data.sync.VersionSaveHandover
 import com.nendo.argosy.data.wallpaper.LockScreenArtManager
 import com.nendo.argosy.domain.model.LaunchStep
+import com.nendo.argosy.libretro.linkplay.LinkMatches
 import javax.inject.Inject
 
 /**
@@ -33,7 +34,8 @@ class LaunchGameUseCase @Inject constructor(
     private val gameRepository: GameRepository,
     private val permissionWatch: PermissionWatch,
     private val saveNameRepair: SaveNameRepair,
-    private val versionSaveHandover: VersionSaveHandover
+    private val versionSaveHandover: VersionSaveHandover,
+    private val linkMatches: LinkMatches
 ) {
     suspend operator fun invoke(
         gameId: Long,
@@ -79,6 +81,7 @@ class LaunchGameUseCase @Inject constructor(
         libraryPointerRepair.await()
         if (!forResume && variantFileId == null) saveNameRepair.repair(gameId)
         if (!forResume && !permissionWatch.clearForLaunch()) return LaunchResult.Cancelled
+        if (!forResume) linkMatches.settleLeftovers(gameId)
         if (!forResume && !savesPrepared) versionSaveHandover.beforeSession(gameId, variantFileId)
         val result = gameLauncher.launch(gameId, discId, forResume, selectedDiscPath, variantFileId, skipVariantPrompt, allowVariantPrompt, prefetchedGame)
         if (ticket.isCancelled) return LaunchResult.Cancelled

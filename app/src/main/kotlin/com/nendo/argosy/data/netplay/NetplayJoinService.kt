@@ -16,6 +16,8 @@ import com.nendo.argosy.data.social.NetplaySession
 import com.nendo.argosy.domain.usecase.game.LaunchGameUseCase
 import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.libretro.LibretroCoreManager
+import com.nendo.argosy.libretro.linkplay.LinkPlayLauncher
+import com.nendo.argosy.libretro.linkplay.LinkRoomToJoin
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -44,7 +46,8 @@ class NetplayJoinService @Inject constructor(
     private val downloadManager: DownloadManager,
     private val launchGameUseCase: LaunchGameUseCase,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
-    private val socialService: ArgosSocialService
+    private val socialService: ArgosSocialService,
+    private val linkPlay: LinkPlayLauncher
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var flowJob: Job? = null
@@ -74,7 +77,11 @@ class NetplayJoinService @Inject constructor(
         flowJob?.cancel()
         flowJob = scope.launch {
             _state.value = current.copy(sub = sub.copy(selectedGameId = gameId, downloadProgress = null))
-            verifyOrDownload(current.session, current.friend, current.corePath, candidate)
+            if (sub.isOwnGame) {
+                launchLinkMatch(current.session, current.friend, gameId)
+            } else {
+                verifyOrDownload(current.session, current.friend, current.corePath, candidate)
+            }
         }
     }
 
@@ -380,6 +387,7 @@ class NetplayJoinService @Inject constructor(
         gameId: Long,
         localPath: String
     ) {
+        if (session.entry?.isLink == true) return chooseOwnGame(session, friend, corePath, gameId)
         _state.value = NetplayJoinState.VerifyingGame(
             session = session,
             friend = friend,
@@ -410,5 +418,25 @@ class NetplayJoinService @Inject constructor(
         }
         Logger.info(TAG, "Join flow ready: game=$gameId core=$corePath")
         _state.value = NetplayJoinState.LaunchReady(intent, gameId)
+    }
+
+    private suspend fun chooseOwnGame(session: NetplaySession, friend: Friend, corePath: String?, hostGameId: Long) {
+        val playable = gameDao.getById(hostGameId)?.let { linkPlay.partnersOf(it) }.orEmpty()
+        if (playable.size < 2) return launchLinkMatch(session, friend, hostGameId)
+        val candidates = buildJoinCandidates(playable)
+        _state.value = NetplayJoinState.VerifyingGame(
+            session, friend, corePath, VerifySubState.AmbiguousCandidates(candidates, isOwnGame = true)
+        )
+    }
+
+    private suspend fun launchLinkMatch(session: NetplaySession, friend: Friend, gameId: Long) {
+        _state.value = NetplayJoinState.JoiningSession(session, friend)
+        val room = LinkRoomToJoin(session.sessionId, friend.displayName, session.coreHash, session.entry?.hasConfirmed == true)
+        _state.value = when (val prepared = linkPlay.prepare(gameId, room)) {
+            is LinkPlayLauncher.Prepared.Ready -> NetplayJoinState.LaunchReady(prepared.intent, gameId)
+            LinkPlayLauncher.Prepared.OtherEmulator -> NetplayJoinState.Failed(session, friend, NetplayJoinFailure.OTHER_EMULATOR)
+            LinkPlayLauncher.Prepared.Cancelled -> NetplayJoinState.Idle
+            LinkPlayLauncher.Prepared.Failed -> NetplayJoinState.Failed(session, friend, NetplayJoinFailure.LAUNCH)
+        }
     }
 }

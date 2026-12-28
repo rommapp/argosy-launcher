@@ -43,12 +43,14 @@ import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
 fun NetplayJoinModal(
     state: NetplayJoinState,
     onDismiss: () -> Unit,
-    onConfirmPeople: (always: Boolean) -> Unit
+    onConfirmPeople: (always: Boolean) -> Unit,
+    onPickOwnGame: (Long) -> Unit
 ) {
     ArgosyConfirmModalHost(
         visible = state is NetplayJoinState.AskingAboutPeople,
@@ -94,7 +96,7 @@ fun NetplayJoinModal(
             )
         }
     ) {
-        CurrentStateContent(state)
+        CurrentStateContent(state, onPickOwnGame)
     }
 }
 
@@ -114,6 +116,7 @@ private val NetplayJoinFailure.textRes: Int
         NetplayJoinFailure.GAME_NOT_FOUND -> R.string.ui_netplay_join_error_game_not_found
         NetplayJoinFailure.GAME_NOT_DOWNLOADABLE -> R.string.ui_netplay_join_error_not_downloadable
         NetplayJoinFailure.GAME_DOWNLOAD -> R.string.ui_netplay_join_error_game_download
+        NetplayJoinFailure.OTHER_EMULATOR -> R.string.link_play_refused_builtin
         NetplayJoinFailure.LAUNCH -> R.string.ui_netplay_join_error_launch
     }
 
@@ -126,10 +129,10 @@ private fun NetplayJoinState.gameTitle(): String? = when (this) {
 }
 
 @Composable
-private fun CurrentStateContent(state: NetplayJoinState) {
+private fun CurrentStateContent(state: NetplayJoinState, onPick: (Long) -> Unit) {
     when (state) {
         is NetplayJoinState.MatchingCore -> MatchingCoreContent(state.sub)
-        is NetplayJoinState.VerifyingGame -> VerifyingGameContent(state.sub)
+        is NetplayJoinState.VerifyingGame -> VerifyingGameContent(state.sub, onPick)
         is NetplayJoinState.JoiningSession ->
             StatusLine(stringResource(R.string.ui_netplay_join_status_joining))
         is NetplayJoinState.Failed -> Text(
@@ -157,13 +160,13 @@ private fun MatchingCoreContent(sub: CoreSubState) {
 }
 
 @Composable
-private fun VerifyingGameContent(sub: VerifySubState) {
+private fun VerifyingGameContent(sub: VerifySubState, onPick: (Long) -> Unit) {
     when (sub) {
         VerifySubState.Probing ->
             StatusLine(stringResource(R.string.ui_netplay_join_status_verifying))
         is VerifySubState.Confirmed ->
             StatusLine(stringResource(R.string.ui_netplay_join_status_verified))
-        is VerifySubState.AmbiguousCandidates -> CandidatePicker(sub)
+        is VerifySubState.AmbiguousCandidates -> CandidatePicker(sub, onPick)
         is VerifySubState.HashMismatchVariants -> VariantPicker(sub)
     }
 }
@@ -187,12 +190,13 @@ private fun StatusLine(label: String) {
 }
 
 @Composable
-private fun CandidatePicker(sub: VerifySubState.AmbiguousCandidates) {
+private fun CandidatePicker(sub: VerifySubState.AmbiguousCandidates, onPick: (Long) -> Unit) {
     val listState = rememberLazyListState()
     FocusedScroll(listState = listState, focusedIndex = sub.focusIndex)
     val downloading = sub.selectedGameId != null && sub.downloadProgress != null
 
     val label = when {
+        sub.isOwnGame -> stringResource(R.string.link_play_own_game_title)
         sub.candidates.size == 1 && !sub.candidates[0].isInstalled ->
             stringResource(R.string.ui_netplay_join_candidates_single_missing)
         sub.candidates.size == 1 ->
@@ -223,7 +227,8 @@ private fun CandidatePicker(sub: VerifySubState.AmbiguousCandidates) {
                     candidate = candidate,
                     isFocused = isFocused,
                     dimmed = dimmed,
-                    progress = progress
+                    progress = progress,
+                    modifier = Modifier.clickableNoFocus(enabled = sub.isOwnGame && sub.selectedGameId == null) { onPick(candidate.gameId) }
                 )
             }
         }
@@ -235,7 +240,8 @@ private fun CandidateRow(
     candidate: JoinCandidate,
     isFocused: Boolean,
     dimmed: Boolean,
-    progress: Float?
+    progress: Float?,
+    modifier: Modifier = Modifier
 ) {
     val alpha by animateFloatAsState(if (dimmed) 0.4f else 1f, label = "candidateAlpha")
     val focusAccent = LocalArgosyTheme.current.accent
@@ -256,7 +262,7 @@ private fun CandidateRow(
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(containerColor)

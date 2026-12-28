@@ -54,6 +54,7 @@ enum class NetplayJoinFailure {
     GAME_NOT_FOUND,
     GAME_NOT_DOWNLOADABLE,
     GAME_DOWNLOAD,
+    OTHER_EMULATOR,
     LAUNCH
 }
 
@@ -66,11 +67,15 @@ sealed class CoreSubState {
 sealed class VerifySubState {
     data object Probing : VerifySubState()
 
+    /**
+     * Games to pick the host's from, or with [isOwnGame] the one to play in a link room.
+     */
     data class AmbiguousCandidates(
         val candidates: List<JoinCandidate>,
         val selectedGameId: Long? = null,
         val downloadProgress: Float? = null,
-        val focusIndex: Int = 0
+        val focusIndex: Int = 0,
+        val isOwnGame: Boolean = false
     ) : VerifySubState()
 
     data class HashMismatchVariants(

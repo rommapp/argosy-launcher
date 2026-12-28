@@ -57,7 +57,8 @@ class LaunchGameUseCaseTest {
             mockk(relaxed = true),
             permissionWatch,
             saveNameRepair,
-            handover
+            handover,
+            mockk(relaxed = true)
         )
         coEvery { handover.beforeSession(any(), any()) } returns VersionSaveHandover.Outcome.NOT_NEEDED
     }

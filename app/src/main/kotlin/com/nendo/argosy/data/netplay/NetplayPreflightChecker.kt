@@ -9,6 +9,7 @@ import com.nendo.argosy.libretro.LibretroCoreManager
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.NetplayCoreResolution
 import com.nendo.argosy.libretro.NetplaySupportLevel
+import com.nendo.argosy.libretro.linkplay.LinkCore
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -79,7 +80,7 @@ class NetplayPreflightChecker(
         android.util.Log.d("NetplayPreflight", "check: coreId=${session.coreId} igdbId=${session.gameIgdbId} romHash=${session.romHashPrefix} coreHash=${session.coreHash}")
         val coreInfo = coreRegistry.findCore(session.coreId)
             ?: run { android.util.Log.d("NetplayPreflight", "FAIL: core not found"); return NetplayPreflightResult.CoreNotSupported }
-        if (coreInfo.netplaySupport != NetplaySupportLevel.SUPPORTED) {
+        if (!coreInfo.isPlayableIn(session)) {
             android.util.Log.d("NetplayPreflight", "FAIL: core not supported for netplay"); return NetplayPreflightResult.CoreNotSupported
         }
 
@@ -158,9 +159,12 @@ class NetplayPreflightChecker(
         return resolveCore(session, resolved.localPath!!, game.id)
     }
 
+    private fun CoreDescriptor.isPlayableIn(session: NetplaySession): Boolean =
+        if (session.entry?.isLink == true) LinkCore.of(coreId) != null else netplaySupport == NetplaySupportLevel.SUPPORTED
+
     suspend fun resolveCoreStep(session: NetplaySession): CoreResolveResult {
         val coreInfo = coreRegistry.findCore(session.coreId) ?: return CoreResolveResult.Unsupported
-        if (coreInfo.netplaySupport != NetplaySupportLevel.SUPPORTED) return CoreResolveResult.Unsupported
+        if (!coreInfo.isPlayableIn(session)) return CoreResolveResult.Unsupported
         if (coreManager == null) return CoreResolveResult.Ready("")
         val hash = session.coreHash
         if (hash.isNullOrEmpty()) {

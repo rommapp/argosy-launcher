@@ -253,6 +253,7 @@ data class MoreOptionsContext(
     val isRunning: Boolean = false,
     val moveTargetScreens: List<Int> = emptyList(),
     val offersStartOptions: Boolean = false,
+    val offersLinkPlay: Boolean = false,
     val offersSyncSaves: Boolean = false,
     val visibleToFriends: Boolean? = null,
     val offersPerGameSettings: Boolean = false,
@@ -304,6 +305,7 @@ fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOpti
             hasFiles = ctx.hasManageableFiles || ctx.hasUpdates,
             isLocalOnly = ctx.isLocalOnly,
             offersStartOptions = ctx.offersStartOptions,
+            offersLinkPlay = ctx.offersLinkPlay,
             offersSyncSaves = ctx.offersSyncSaves,
             visibleToFriends = ctx.visibleToFriends,
             offersPerGameSettings = ctx.offersPerGameSettings,
@@ -318,6 +320,7 @@ fun GameOptionRow.moreOptionAction(): MoreOptionAction? = when (id) {
     GameOptionId.CLOSE_GAME -> MoreOptionAction.CloseGame
     GameOptionId.STREAM -> MoreOptionAction.Stream
     GameOptionId.START_OPTIONS -> MoreOptionAction.StartOptions
+    GameOptionId.LINK_PLAY -> MoreOptionAction.LinkPlay
     GameOptionId.SYNC_SAVES -> MoreOptionAction.SyncSaves
     GameOptionId.VISIBLE_TO_FRIENDS -> MoreOptionAction.VisibleToFriends
     GameOptionId.PER_GAME_SETTINGS -> MoreOptionAction.PerGameSettings
@@ -351,6 +354,7 @@ sealed class MoreOptionAction {
     data object CloseGame : MoreOptionAction()
     data object Stream : MoreOptionAction()
     data object StartOptions : MoreOptionAction()
+    data object LinkPlay : MoreOptionAction()
     data object SyncSaves : MoreOptionAction()
     data object VisibleToFriends : MoreOptionAction()
     data object PerGameSettings : MoreOptionAction()
@@ -481,6 +485,7 @@ data class GameDetailUiState(
     val hasVariants: Boolean = false,
     val hasSiblingGroup: Boolean = false,
     val hasGameMusic: Boolean = false,
+    val canLinkConsoles: Boolean = false,
     val hasSocialAccount: Boolean = false,
     val isPrivate: Boolean = false,
     val canMarkPrivate: Boolean = false,
@@ -516,6 +521,10 @@ data class GameDetailUiState(
 
     val offersStartOptions: Boolean
         get() = downloadStatus == GameDownloadStatus.DOWNLOADED && game?.isBuiltInEmulator == true
+
+    private val offersLinkPlay: Boolean
+        get() = canLinkConsoles && offersStartOptions && running == null &&
+            game?.platformSlug?.let(com.nendo.argosy.libretro.linkplay.LinkCore::forPlatform) != null
 
     /**
      * The achievement rows the Achievements section lists under [achievementFilter], unlocked
@@ -568,6 +577,7 @@ data class GameDetailUiState(
         isRunning = running != null,
         moveTargetScreens = runningMoveTargets.map { it.screenNumber },
         offersStartOptions = offersStartOptions,
+        offersLinkPlay = offersLinkPlay,
         offersSyncSaves = canSyncSaves,
         visibleToFriends = (!isPrivate).takeIf { offersPrivacy },
         offersPerGameSettings = offersPerGameSettings,

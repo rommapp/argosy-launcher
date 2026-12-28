@@ -5,6 +5,8 @@ import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.data.social.NetplayRole
+import com.nendo.argosy.data.social.NetplayRoomEntry
 import com.nendo.argosy.data.social.NetplaySession
 import com.nendo.argosy.libretro.NetplaySupportLevel
 import io.mockk.coEvery
@@ -96,6 +98,20 @@ class NetplayPreflightCheckerTest {
         romHashProvider = romHashProvider,
         coreRegistry = coreRegistry
     )
+
+    @Test
+    fun `a link room takes the cores that can link, and an ordinary room doesn't take those`() = runTest {
+        val checker = checker(
+            gameDao = mockk(),
+            gameFileDao = mockk(),
+            coreRegistry = CoreRegistryAdapter { CoreDescriptor(it, NetplaySupportLevel.UNSUPPORTED, setOf("gba")) }
+        )
+        val link = NetplayRoomEntry(NetplayRole.PLAYER, needsConfirmation = false, isLink = true)
+
+        assertTrue(checker.resolveCoreStep(session(coreId = "gpsp").copy(entry = link)) is CoreResolveResult.Ready)
+        assertEquals(CoreResolveResult.Unsupported, checker.resolveCoreStep(session(coreId = "gpsp")))
+        assertEquals(CoreResolveResult.Unsupported, checker.resolveCoreStep(session(coreId = "mgba").copy(entry = link)))
+    }
 
     @Test
     fun `unknown core returns CoreNotSupported`() = runTest {

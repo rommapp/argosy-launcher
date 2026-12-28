@@ -173,6 +173,16 @@ class GameOptionsTest {
     }
 
     @Test
+    fun `Link Play is listed only when it is offered`() {
+        fun offered(offersLinkPlay: Boolean) = ids(
+            context(host = GameOptionsHost.GAME_DETAILS).copy(details = GameOptionsDetails(offersLinkPlay = offersLinkPlay))
+        ).contains(GameOptionId.LINK_PLAY)
+
+        assertTrue(offered(true))
+        assertFalse(offered(false))
+    }
+
+    @Test
     fun `danger rows sit together and only edit home follows them`() {
         val game = installed.copy(canRemoveOriginal = true, canRemoveFromLibrary = true)
         val rows = buildGameOptions(context(game = game, delete = deleteDownload).copy(offersEditHome = true))

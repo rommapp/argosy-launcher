@@ -1628,7 +1628,8 @@ fun ArgosyApp(
             NetplayJoinModal(
                 state = netplayJoinState,
                 onDismiss = { viewModel.cancelNetplayJoin() },
-                onConfirmPeople = { always -> viewModel.netplayJoinService().confirmPeople(always) }
+                onConfirmPeople = { always -> viewModel.netplayJoinService().confirmPeople(always) },
+                onPickOwnGame = viewModel.netplayJoinService()::selectCandidate
             )
 
             val steamLauncherLinkFocusIndex by viewModel.steamLauncherLinkController.focusIndex.collectAsState()

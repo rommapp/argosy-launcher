@@ -138,6 +138,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var playSessionTracker: PlaySessionTracker
 
     @Inject
+    lateinit var linkMatches: dagger.Lazy<com.nendo.argosy.libretro.linkplay.LinkMatches>
+
+    @Inject
     lateinit var processUptime: com.nendo.argosy.util.ProcessUptime
 
     @Inject
@@ -390,6 +393,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             customEmulatorsLoaded.join()
             coreCrashController.runBootDetection()
             playSessionTracker.checkOrphanedSession()
+            linkMatches.get().follow()
         }
         appScope.launch {
             playSessionTracker.activeSession

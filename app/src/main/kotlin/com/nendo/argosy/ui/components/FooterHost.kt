@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 
 private val Cluster = ComponentDefaults.HintCluster
 
@@ -180,6 +181,17 @@ fun FooterHost(
             onWidestCluster = { controller.widestCluster = it }
         )
     }
+}
+
+/**
+ * The bottom space content keeps clear of the corner hints on a short screen, and none on a taller
+ * one or while no hint shows.
+ */
+@Composable
+fun shortScreenHintClearance(): Dp = if (isShortScreen() && LocalFooterHost.current.showsClusters) {
+    (Cluster.edgeMargin + Cluster.pillHeight + Cluster.hintGap).dp
+} else {
+    0.dp
 }
 
 @Composable

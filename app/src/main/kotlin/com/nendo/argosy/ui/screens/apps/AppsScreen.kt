@@ -67,13 +67,15 @@ import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.HeaderActionButton
+import com.nendo.argosy.ui.primitives.HeaderActionsRow
 import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -239,43 +241,55 @@ fun AppsScreen(
 private fun AppsHeader(uiState: AppsUiState, onPress: (AppsHeaderButton) -> Unit) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(Dimens.spacingLg),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-    ) {
-        Text(
-            text = stringResource(
-                if (uiState.isReorderMode) R.string.library_apps_title_reorder else R.string.library_apps_title
-            ),
-            style = type.screenTitle,
-            color = theme.textPrimary
-        )
-        if (uiState.isReorderMode) {
+    if (uiState.isReorderMode) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.spacingLg),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        ) {
+            Text(
+                text = stringResource(R.string.library_apps_title_reorder),
+                style = type.screenTitle,
+                color = theme.textPrimary
+            )
             InputGlyph(button = InputButton.A)
             Text(
                 text = stringResource(R.string.library_apps_reorder_hint),
                 style = type.body,
                 color = theme.textSecondary
             )
-            return@Row
         }
-        Spacer(modifier = Modifier.weight(1f))
-        ActionButton(
-            label = stringResource(R.string.library_apps_header_system_apps),
-            onClick = { onPress(AppsHeaderButton.SYSTEM_APPS) },
-            focused = uiState.headerFocus == AppsHeaderButton.SYSTEM_APPS,
-            icon = Icons.Default.Android
-        )
-        ActionButton(
-            label = stringResource(R.string.library_apps_hint_reorder),
-            onClick = { onPress(AppsHeaderButton.REORDER) },
-            focused = uiState.headerFocus == AppsHeaderButton.REORDER,
-            enabled = uiState.apps.isNotEmpty(),
-            icon = Icons.Default.SwapVert
-        )
+        return
+    }
+    val title = stringResource(R.string.library_apps_title)
+    HeaderActionsRow(
+        titleWidth = rememberTitleWidth(title),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(Dimens.spacingLg),
+        actions = { labelled ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                HeaderActionButton(
+                    label = stringResource(R.string.library_apps_header_system_apps),
+                    icon = Icons.Default.Android,
+                    labelled = labelled,
+                    onClick = { onPress(AppsHeaderButton.SYSTEM_APPS) },
+                    focused = uiState.headerFocus == AppsHeaderButton.SYSTEM_APPS
+                )
+                HeaderActionButton(
+                    label = stringResource(R.string.library_apps_hint_reorder),
+                    icon = Icons.Default.SwapVert,
+                    labelled = labelled,
+                    onClick = { onPress(AppsHeaderButton.REORDER) },
+                    focused = uiState.headerFocus == AppsHeaderButton.REORDER,
+                    enabled = uiState.apps.isNotEmpty()
+                )
+            }
+        }
+    ) {
+        Text(text = title, style = type.screenTitle, color = theme.textPrimary, maxLines = 1)
     }
 }
 

@@ -22,7 +22,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +38,7 @@ import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.domain.model.MusicColumnKind
 import com.nendo.argosy.domain.model.MusicGrouping
 import com.nendo.argosy.ui.components.FooterHints
+import com.nendo.argosy.ui.components.shortScreenHintClearance
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LetterJumpOverlay
 import com.nendo.argosy.ui.components.PageTab
@@ -53,13 +53,16 @@ import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.dualscreen.selectSwapModeState
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
-import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.primitives.HeaderActionButton
+import com.nendo.argosy.ui.primitives.HeaderActionsRow
+import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.screens.home.homeColumnsSlotCount
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.theme.isShortScreen
 
 private const val MUSIC_SLOT_OWNER = "music"
 
@@ -216,6 +219,7 @@ private fun MusicColumnsPane(
     onOpenMusicSettings: () -> Unit,
     onOpenListening: () -> Unit
 ) {
+    val short = isShortScreen()
     Column(modifier = Modifier.fillMaxSize()) {
         MusicHeader(
             uiState = uiState,
@@ -271,7 +275,7 @@ private fun MusicColumnsPane(
                         onFlip = { delta -> viewModel.moveStack(delta) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(if (split) 1f else ComponentDefaults.HomeColumns.stripWeightRatio)
+                            .weight(if (split || short) 1f else ComponentDefaults.HomeColumns.stripWeightRatio)
                             .padding(
                                 top = Dimens.spacingSm,
                                 bottom = if (split) withNavBarClearance(Dimens.spacingLg) else 0.dp
@@ -280,9 +284,16 @@ private fun MusicColumnsPane(
                     if (!split) {
                         MusicDetails(
                             uiState = uiState,
+                            short = short,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .weight(ComponentDefaults.HomeColumns.bandWeightRatio)
+                                .then(
+                                    if (short) {
+                                        Modifier.padding(bottom = shortScreenHintClearance())
+                                    } else {
+                                        Modifier.weight(ComponentDefaults.HomeColumns.bandWeightRatio)
+                                    }
+                                )
                         )
                     }
                 }
@@ -296,7 +307,9 @@ private fun MusicHeader(uiState: MusicUiState, onOpenSearch: () -> Unit, onOpenL
     val theme = LocalArgosyTheme.current
     val headerFocused = uiState.zone == MusicZone.HEADER
     val frame = ComponentDefaults.GamesView
-    Row(
+    val title = stringResource(R.string.music_library_title)
+    HeaderActionsRow(
+        titleWidth = rememberTitleWidth(title),
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -304,29 +317,34 @@ private fun MusicHeader(uiState: MusicUiState, onOpenSearch: () -> Unit, onOpenL
                 end = frame.headerInsetStartDp.dp,
                 top = frame.headerInsetTopDp.dp
             ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        actions = { labelled ->
+            if (uiState.showsChrome) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
+                    HeaderActionButton(
+                        label = stringResource(R.string.music_library_search_button),
+                        icon = Icons.Default.Search,
+                        labelled = labelled,
+                        onClick = onOpenSearch,
+                        focused = headerFocused && uiState.headerButton == MusicHeaderButton.SEARCH
+                    )
+                    HeaderActionButton(
+                        label = stringResource(R.string.music_stats_entry_header),
+                        icon = Icons.Filled.Insights,
+                        labelled = labelled,
+                        onClick = onOpenListening,
+                        focused = headerFocused && uiState.headerButton == MusicHeaderButton.LISTENING
+                    )
+                }
+            }
+        }
     ) {
         Text(
-            text = stringResource(R.string.music_library_title),
+            text = title,
             style = LocalArgosyType.current.screenTitle,
             color = theme.textPrimary,
-            modifier = Modifier.weight(1f)
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-        if (uiState.showsChrome) {
-            ActionButton(
-                label = stringResource(R.string.music_library_search_button),
-                onClick = onOpenSearch,
-                focused = headerFocused && uiState.headerButton == MusicHeaderButton.SEARCH,
-                icon = Icons.Default.Search
-            )
-            ActionButton(
-                label = stringResource(R.string.music_stats_entry_header),
-                onClick = onOpenListening,
-                focused = headerFocused && uiState.headerButton == MusicHeaderButton.LISTENING,
-                icon = Icons.Filled.Insights
-            )
-        }
     }
 }
 
@@ -342,7 +360,7 @@ private fun MusicGroupingTabs(selected: MusicGrouping, focused: Boolean, onSelec
 }
 
 @Composable
-private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
+private fun MusicDetails(uiState: MusicUiState, short: Boolean, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val column = uiState.focusedColumn ?: return
@@ -355,9 +373,9 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = musicColumnTitle(column),
-            style = type.hero,
+            style = if (short) type.sectionTitle else type.hero,
             color = theme.textPrimary,
-            maxLines = ComponentDefaults.MusicColumns.detailsTitleMaxLines,
+            maxLines = if (short) 1 else ComponentDefaults.MusicColumns.detailsTitleMaxLines,
             overflow = TextOverflow.Ellipsis
         )
         Text(
@@ -371,7 +389,7 @@ private fun MusicDetails(uiState: MusicUiState, modifier: Modifier = Modifier) {
         val frontAlbum = uiState.focusedStack?.front
         val frontTitle = frontAlbum?.title ?: column.sleeveTitles.firstOrNull()
             ?.takeIf { column.kind != MusicColumnKind.ALBUM }
-        if (frontTitle != null) {
+        if (frontTitle != null && !short) {
             val year = frontAlbum?.year?.toString()
             Text(
                 text = listOfNotNull(frontTitle, year).joinToString(stringResource(R.string.music_library_separator)),

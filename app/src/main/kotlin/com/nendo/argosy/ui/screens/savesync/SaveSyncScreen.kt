@@ -102,10 +102,13 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.HeaderActionButton
+import com.nendo.argosy.ui.primitives.HeaderActionsRow
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.RowChevron
 import com.nendo.argosy.ui.primitives.RowChevronDirection
 import com.nendo.argosy.ui.primitives.RowText
+import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.primitives.rowIconTint
 import com.nendo.argosy.ui.primitives.rowLabelColor
 import com.nendo.argosy.ui.theme.Dimens
@@ -358,23 +361,32 @@ private fun SaveSyncHeader(
                 contentDescription = stringResource(R.string.savesync_footer_back),
                 onClick = onBack
             )
-            Text(
-                text = stringResource(R.string.savesync_screen_title),
-                style = type.screenTitle,
-                color = theme.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            if (state.scanRow != null) {
-                ActionButton(
-                    label = stringResource(R.string.savesync_action_scan),
-                    onClick = onScan,
-                    focused = scanFocused,
-                    enabled = !running,
-                    glyph = InputButton.Y,
-                    icon = Icons.Default.CloudSync,
-                    raised = true
+            val title = stringResource(R.string.savesync_screen_title)
+            HeaderActionsRow(
+                titleWidth = rememberTitleWidth(title),
+                gap = Dimens.spacingMd,
+                modifier = Modifier.weight(1f),
+                actions = { labelled ->
+                    if (state.scanRow != null) {
+                        HeaderActionButton(
+                            label = stringResource(R.string.savesync_action_scan),
+                            icon = Icons.Default.CloudSync,
+                            labelled = labelled,
+                            onClick = onScan,
+                            focused = scanFocused,
+                            enabled = !running,
+                            glyph = InputButton.Y,
+                            raised = true
+                        )
+                    }
+                }
+            ) {
+                Text(
+                    text = title,
+                    style = type.screenTitle,
+                    color = theme.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

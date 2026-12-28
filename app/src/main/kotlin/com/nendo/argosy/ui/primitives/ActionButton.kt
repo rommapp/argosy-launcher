@@ -94,10 +94,9 @@ fun ActionButton(
         enabled = enabled,
         destructive = destructive,
     )
-    val restFill = LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
     ActionButton(
         onClick = onClick,
-        modifier = if (raised) modifier.background(restFill, RoundedCornerShape(Dimens.radiusControl)) else modifier,
+        modifier = modifier.raisedButtonFill(raised),
         focused = focused,
         primary = primary,
         accentColor = accentColor,
@@ -169,6 +168,13 @@ fun IconActionButton(
             modifier = Modifier.size(ComponentDefaults.ActionButton.iconSize.dp),
         )
     }
+}
+
+@Composable
+internal fun Modifier.raisedButtonFill(raised: Boolean): Modifier {
+    if (!raised) return this
+    val restFill = LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
+    return background(restFill, RoundedCornerShape(Dimens.radiusControl))
 }
 
 @Composable

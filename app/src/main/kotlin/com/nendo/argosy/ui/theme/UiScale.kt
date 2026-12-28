@@ -1,6 +1,10 @@
 package com.nendo.argosy.ui.theme
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalConfiguration
+import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 data class UiScaleConfig(
     val aspectRatioClass: AspectRatioClass = AspectRatioClass.STANDARD,
@@ -29,3 +33,12 @@ fun aspectRatioClassOf(widthDp: Int, heightDp: Int): AspectRatioClass {
 }
 
 val LocalUiScale = staticCompositionLocalOf { UiScaleConfig() }
+
+/**
+ * Whether a screen [heightUnits] tall, in canvas units, is too short for full page chrome.
+ */
+fun isShortHeight(heightUnits: Int): Boolean = heightUnits < ComponentDefaults.Canvas.shortHeightUnits
+
+@Composable
+@ReadOnlyComposable
+fun isShortScreen(): Boolean = isShortHeight(LocalConfiguration.current.screenHeightDp)

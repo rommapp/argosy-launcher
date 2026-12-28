@@ -75,6 +75,7 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
 import com.nendo.argosy.ui.theme.loopingFloat
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -138,7 +139,13 @@ data class StatusBarItems(
     val battery: Boolean = true,
     val network: Boolean = false,
     val compact: Boolean = false
-)
+) {
+    /**
+     * These items on a screen [widthUnits] wide, compact where the full bar would crowd the title.
+     */
+    fun fitting(widthUnits: Int): StatusBarItems =
+        if (widthUnits < ComponentDefaults.FrostedSurface.statusFullMinWidthDp) copy(compact = true) else this
+}
 
 enum class NetworkLink { OFFLINE, WIFI, ETHERNET, CELLULAR }
 
@@ -254,7 +261,8 @@ fun SystemStatusBar(
     showsNowPlayingLabel: Boolean = true
 ) {
     val isScrapingArtwork = LocalArtworkScraping.current
-    val shown = LocalStatusBarItems.current
+    val items = LocalStatusBarItems.current
+    val shown = if (allowWrap) items else items.fitting(LocalConfiguration.current.screenWidthDp)
     if (!hasStatusBarContent(shown, isScrapingArtwork)) return
     val effectiveColor = if (contentColor == Color.Unspecified) {
         MaterialTheme.colorScheme.onSurface

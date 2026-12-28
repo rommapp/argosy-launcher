@@ -75,8 +75,11 @@ import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.GroupHeader
+import com.nendo.argosy.ui.primitives.HeaderActionButton
+import com.nendo.argosy.ui.primitives.HeaderActionsRow
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.ProgressBarStyle
+import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.primitives.rowLabelColor
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -450,47 +453,35 @@ private fun SyncMonitorHeader(
                 contentDescription = stringResource(R.string.syncmonitor_footer_back),
                 onClick = onBack
             )
-            Column(
+            val title = stringResource(R.string.syncmonitor_title)
+            HeaderActionsRow(
+                titleWidth = rememberTitleWidth(title),
+                gap = Dimens.spacingMd,
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-            ) {
-                Text(
-                    text = stringResource(R.string.syncmonitor_title),
-                    style = type.screenTitle,
-                    color = theme.textPrimary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-                ) {
-                    VerdictIcon(verdict)
-                    Text(
-                        text = verdictWord(state, verdict),
-                        style = type.row,
-                        color = if (verdict == SyncMonitorVerdict.FAILED) theme.statusCritical else theme.textPrimary,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = verdictFact(state, verdict),
-                        style = type.fact,
-                        color = theme.textSecondary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                actions = { labelled ->
+                    HeaderActionButton(
+                        label = stringResource(R.string.syncmonitor_action_sync_everything),
+                        icon = Icons.Default.Sync,
+                        labelled = labelled,
+                        onClick = onSyncAll,
+                        focused = state.isHeaderFocused,
+                        enabled = state.canSyncAll,
+                        glyph = InputButton.Y,
+                        raised = true
                     )
                 }
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+                    Text(
+                        text = title,
+                        style = type.screenTitle,
+                        color = theme.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    VerdictLine(state, verdict)
+                }
             }
-            ActionButton(
-                label = stringResource(R.string.syncmonitor_action_sync_everything),
-                onClick = onSyncAll,
-                focused = state.isHeaderFocused,
-                enabled = state.canSyncAll,
-                glyph = InputButton.Y,
-                icon = Icons.Default.Sync,
-                raised = true
-            )
         }
         if (state.isSyncing) {
             Spacer(Modifier.height(Dimens.spacingSm))
@@ -508,6 +499,32 @@ private fun SyncMonitorHeader(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun VerdictLine(state: SyncMonitorUiState, verdict: SyncMonitorVerdict) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+    ) {
+        VerdictIcon(verdict)
+        Text(
+            text = verdictWord(state, verdict),
+            style = type.row,
+            color = if (verdict == SyncMonitorVerdict.FAILED) theme.statusCritical else theme.textPrimary,
+            maxLines = 1
+        )
+        Text(
+            text = verdictFact(state, verdict),
+            style = type.fact,
+            color = theme.textSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
     }
 }
 

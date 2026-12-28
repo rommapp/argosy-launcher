@@ -36,6 +36,9 @@ object ComponentDefaults {
         const val largeScale = 1.4f
         const val extraLargeScale = 1.6f
         const val ydpiPlausibleRatio = 2f
+        const val shortHeightUnits = 480
+        const val minShorterSideUnits = 360
+        const val minLongerSideUnits = 420
     }
 
     object Presentation {
@@ -499,6 +502,8 @@ object ComponentDefaults {
     object MediaDetail {
         const val posterWidthDp = 184
         const val posterHeightDp = 276
+        const val posterMinWidthDp = 104
+        const val infoMinWidthDp = 240
         const val posterGapDp = 32
         const val miniPosterWidthDp = 26
         const val miniPosterHeightDp = 39
@@ -632,7 +637,15 @@ object ComponentDefaults {
         const val coversAcross = 6
     }
 
+    object HomeLayout {
+        const val roomyMinWidthDp = 790
+        const val roomyMinHeightDp = 448
+        const val roomyTallMinWidthDp = 610
+        const val roomyTallMinHeightDp = 520
+    }
+
     object HomeLayoutPreview {
+        const val shortScreenHeightRatio = 0.4f
         const val headerBarWidthRatio = 0.3f
         const val titleBarWidthRatio = 0.42f
         const val subtitleBarWidthRatio = 0.24f
@@ -810,6 +823,8 @@ object ComponentDefaults {
 
     object BuildingLibrary {
         const val wallColumns = 6
+        const val wallColumnsMax = 10
+        const val infoMinWidthDp = 220
         const val wallColumnsPresentation = 8
         const val wallWidthRatio = 0.75f
         const val infoWidthRatio = 0.32f
@@ -1007,6 +1022,8 @@ object ComponentDefaults {
         const val contentGapDp = 33
         const val contentEndDp = 40
         const val contentTopDp = 64
+        const val contentTopShortDp = 48
+        const val railTopShortDp = 56
         const val miniHeaderHeightDp = 64
         const val miniHeaderGapDp = 18
         const val miniCoverWidthDp = 44
@@ -1240,6 +1257,7 @@ object ComponentDefaults {
         const val gapDp = 10
         const val paddingHorizontalDp = 12
         const val paddingVerticalDp = 7
+        const val sideActionsMinWidthDp = 400
         const val pillMaxRowShareRatio = 0.5f
         const val valueMaxWidthDp = 240
     }
@@ -1372,6 +1390,7 @@ object ComponentDefaults {
         const val navigationInactiveFontSizeSp = 18
         const val navigationMaxWidthDp = 480
         const val statusBatteryFontSizeRatio = 0.75f
+        const val statusFullMinWidthDp = 480
         const val statusPaddingHorizontalDp = 24
     }
 
@@ -1548,6 +1567,7 @@ object ComponentDefaults {
         const val coverWidthMediumDp = 131
         const val coverWidthSmallDp = 105
         const val minColumns = 2
+        const val maxColumns = 12
         const val tileTitleHeightDp = 22
         const val tileTitlePaddingTopDp = 6
         const val listRowHeightDp = 90
@@ -1559,7 +1579,9 @@ object ComponentDefaults {
         const val listRatingWidthDp = 46
         const val listTitleMinWidthDp = 140
         const val listTitleMaxLinesNarrow = 2
+        const val narrowMaxWidthDp = 480
         const val paneWidthRatio = 0.4f
+        const val paneMinWidthDp = 160
         const val paneGapDp = 19
         const val paneInsetEndDp = 40
         const val paneTopDp = 110
@@ -1628,6 +1650,8 @@ object ComponentDefaults {
         const val widthDp = 666
         const val drawerMaxScreenRatio = 0.6f
         const val categoryColumnWidthDp = 269
+        const val categoryColumnNarrowDp = 140
+        const val optionsMinWidthDp = 200
         const val columnGapDp = 13
         const val paddingTopDp = 38
         const val paddingHorizontalDp = 18
@@ -1697,6 +1721,10 @@ object ComponentDefaults {
 
     object SettingsFrame {
         const val titleStartDp = 40
+        const val sampleBesideMinWidthDp = 480
+        const val sampleAboveHeightDp = 96
+        const val titleTopShortDp = 14
+        const val contentTopShortDp = 62
         const val titleTopDp = 26
         const val contentTopDp = 90
         const val contentBottomDp = 38
@@ -1820,6 +1848,7 @@ object ComponentDefaults {
         const val qrSizeDp = 180
         const val checkExitHoldMs = 1500
         const val checkTestingRowAlpha = 0.38f
+        const val sideLeadMinWidthDp = 640
         const val checkSideLeadMinWidthDp = 960
         const val checkFullArtMinWidthDp = 500
         const val checkFullArtMinHeightDp = 280

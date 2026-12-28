@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.quaypass
 
 import android.util.Log
+import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.SocialRepository
@@ -21,11 +22,18 @@ import javax.inject.Singleton
  * the next connect. Mirrors [QuayPassAvatarSyncCoordinator].
  */
 @Singleton
-class QuayPassFriendRequestQueueCoordinator @Inject constructor(
+class QuayPassFriendRequestQueueCoordinator(
     private val socialService: ArgosSocialService,
     private val socialRepository: SocialRepository,
-    private val syncPreferencesRepository: SyncPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val isTestServer: Boolean
 ) {
+    @Inject
+    constructor(
+        socialService: ArgosSocialService,
+        socialRepository: SocialRepository,
+        syncPreferencesRepository: SyncPreferencesRepository
+    ) : this(socialService, socialRepository, syncPreferencesRepository, BuildConfig.SOCIAL_IS_TEST_SERVER)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -51,6 +59,7 @@ class QuayPassFriendRequestQueueCoordinator @Inject constructor(
     }
 
     private suspend fun flush(queued: Set<String>) {
+        if (isTestServer) return
         val knownFriendIds = socialRepository.friends.value.mapTo(mutableSetOf()) { it.id }
         val toSend = queued - knownFriendIds
         val unsent = toSend.filterTo(mutableSetOf()) { !socialService.sendFriendRequest(it) }

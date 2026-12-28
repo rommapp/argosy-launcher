@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.quaypass
 
+import com.nendo.argosy.BuildConfig
 import com.nendo.argosy.data.local.dao.QuayPassPendingReportDao
 import com.nendo.argosy.data.quaypass.ble.QuayPassExchangeOrchestrator
 import com.nendo.argosy.data.social.ArgosSocialService
@@ -25,11 +26,18 @@ import javax.inject.Singleton
  * window are dropped rather than sent.
  */
 @Singleton
-class QuayPassEncounterReporter @Inject constructor(
+class QuayPassEncounterReporter(
     private val socialService: ArgosSocialService,
     private val orchestrator: QuayPassExchangeOrchestrator,
-    private val pendingReportDao: QuayPassPendingReportDao
+    private val pendingReportDao: QuayPassPendingReportDao,
+    private val isTestServer: Boolean
 ) {
+    @Inject
+    constructor(
+        socialService: ArgosSocialService,
+        orchestrator: QuayPassExchangeOrchestrator,
+        pendingReportDao: QuayPassPendingReportDao
+    ) : this(socialService, orchestrator, pendingReportDao, BuildConfig.SOCIAL_IS_TEST_SERVER)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val drainMutex = Mutex()
@@ -50,7 +58,7 @@ class QuayPassEncounterReporter @Inject constructor(
     }
 
     private suspend fun drainQueue() = drainMutex.withLock {
-        if (!socialService.isConnected()) return@withLock
+        if (!socialService.isConnected() || isTestServer) return@withLock
         val cutoff = Instant.now().minus(MAX_REPORT_AGE).epochSecond
         pendingReportDao.deleteOlderThan(cutoff)
         for (report in pendingReportDao.all()) {

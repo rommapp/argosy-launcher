@@ -231,6 +231,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_sources(libretrodroid PRIVATE shader_pipeline_test.cpp)
 endif()
 
+set_source_files_properties(linkplay/linkedcore.cpp PROPERTIES COMPILE_OPTIONS "-O2")
+
 # Support 16k pages for Android 15
 target_link_options(libretrodroid PRIVATE "-Wl,-z,max-page-size=16384")
 

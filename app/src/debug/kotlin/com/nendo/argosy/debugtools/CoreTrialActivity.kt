@@ -1,6 +1,7 @@
 package com.nendo.argosy.debugtools
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.system.Os
 import android.util.Log
 import android.view.WindowManager
@@ -28,15 +29,17 @@ import java.util.zip.CRC32
  * --es game <file> [--es options key=value;key=value] [--es second <file> --es presses <name>
  * --es saves <file>;<file> --ei frames <count> --ez paced true --ei export <frame>]`
  *
- * With a second game both run linked and [LinkTrial] replays `<name>.presses`. With `--es role` as well
- * the match is played against another device by [LinkMatchTrial]. `--ei crowded <count>` lets that many
- * loads of a linked core find no free memory near its library, and needs a freshly started app.
+ * One game with `frames` only has the time of that many frames measured. With a second game both run
+ * linked and [LinkTrial] replays `<name>.presses`. With `--es role` as well the match is played against
+ * another device by [LinkMatchTrial]. `--ei crowded <count>` lets that many loads of a linked core find
+ * no free memory near its library, and needs a freshly started app.
  * `--es clocks <seconds>,<offset>;<seconds>,<offset>` gives each linked console its player's time.
  */
 class CoreTrialActivity : ComponentActivity() {
 
     private val folder by lazy { File(filesDir, "core-trial") }
     private lateinit var view: GLRetroView
+    @Volatile private var cpuNanos = 0.0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,6 +81,9 @@ class CoreTrialActivity : ComponentActivity() {
                         saves, intent.getIntExtra("frames", STEPS), intent.getBooleanExtra("paced", false),
                         exportAt = intent.getIntExtra("export", -1).toLong()
                     )
+            } else if (intent.hasExtra("frames")) {
+                step(SETTLE_STEPS)
+                log("steps", step(intent.getIntExtra("frames", STEPS)), "cpu=%.2f".format(cpuNanos / NANOS_PER_MS))
             } else {
                 checkSteps()
                 checkPlay()
@@ -107,14 +113,17 @@ class CoreTrialActivity : ComponentActivity() {
     private suspend fun step(frames: Int): List<Long> {
         val times = ArrayList<Long>(frames)
         val finished = CompletableDeferred<Unit>()
+        var cpuAtStart = 0L
         view.netplayTick = {
+            if (times.isEmpty()) cpuAtStart = SystemClock.currentThreadTimeMillis()
             if (times.size < frames) {
                 val pressed = if (times.size % PRESS_EVERY < PRESS_FRAMES) START or A else 0
                 RealLibretroNetplayOps.setInputPortState(0, pressed)
                 val startedAt = System.nanoTime()
                 RealLibretroNetplayOps.stepForNetplay(view)
                 times += System.nanoTime() - startedAt
-            } else {
+            } else if (!finished.isCompleted) {
+                cpuNanos = (SystemClock.currentThreadTimeMillis() - cpuAtStart) * NANOS_PER_MS / frames
                 finished.complete(Unit)
             }
         }
@@ -169,6 +178,7 @@ class CoreTrialActivity : ComponentActivity() {
     private companion object {
         const val TAG = "CoreTrial"
         const val STEPS = 1800
+        const val SETTLE_STEPS = 300
         const val PRESS_EVERY = 120
         const val PRESS_FRAMES = 6
         const val START = 1 shl 3

@@ -36,8 +36,10 @@ import java.util.concurrent.atomic.AtomicInteger
  *
  * With `start` the host starts from that state of both consoles instead of from their saves. A step is a save file
  * written or a packet about saves sent. At the chosen frame or step this side loses its connection or
- * its app dies. `--ez checks true` logs a checksum for each early frame, and `--ez dump true` writes
- * the cores' memory as the first frames begin.
+ * its app dies. `--ei lag <ms> --ei swing <ms> --ei loss <percent>` makes the connection worse, and
+ * `--ei delay <frames>` sets the input delay.
+ * `--ez checks true` logs a checksum for each early frame, and `--ez dump true` writes the cores'
+ * memory as the first frames begin.
  */
 internal class LinkMatchTrial(private val view: GLRetroView, private val folder: File, private val intent: Intent, private val scope: CoroutineScope) {
 
@@ -45,6 +47,10 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
     private val console = if (isHost) 0 else 1
     private val from = intent.getIntExtra("from", 0).toLong()
     private val frames = intent.getIntExtra("frames", 0).toLong()
+    private val weakness = Weakness(intent.getIntExtra("lag", 0), intent.getIntExtra("swing", 0), intent.getIntExtra("loss", 0), scope)
+        .takeIf { intent.hasExtra("lag") }
+    private val delay = intent.getIntExtra("delay", weakness?.inputDelay ?: LockstepDriver.DEFAULT_DELAY)
+    private val gaps = FrameGaps()
     private val steps = AtomicInteger()
     private val ended = CompletableDeferred<String>()
     @Volatile private var isCut = false
@@ -58,12 +64,13 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
         val save = intent.getStringExtra("saves")?.let { File(folder, it) }?.takeIf(File::isFile)
         val game = Replay(LinkedGame(view, console, OwnSave(save?.readBytes(), null), core))
         Log.i(TAG, "interprets by itself=${view.withLinkedCore { interpretsSome() }}")
-        val link = CuttableLink(openLink())
-        val driver = LockstepDriver(game, link, scope, LockstepDriver.Side(isHost, DELAY, Watched(files)), listener)
+        val link = CuttableLink(openLink().let { weakness?.around(it) ?: it })
+        val driver = LockstepDriver(game, link, scope, LockstepDriver.Side(isHost, delay, Watched(files)), listener)
         val checks = ArrayList<String>()
         val recorded = if (intent.getBooleanExtra("checks", false)) RECORDED_FRAMES else 0
         view.netplayTick = {
-            driver.tick()
+            gaps.measure("tick") { driver.tick() }
+            gaps.onTick(System.nanoTime(), driver.frame)
             if (checks.size.toLong() < minOf(driver.frame, recorded)) checks += "%016x".format(view.withLinkedCore { checksum() })
             if (driver.frame == at("cutFrame")) isCut = true
             if (driver.frame == at("dieFrame")) die()
@@ -72,12 +79,17 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
         val end = ended.await()
         view.netplayTick = RealLibretroNetplayOps::renderFrameOnly
         checks.chunked(CHECKS_PER_LINE).forEachIndexed { line, some -> Log.i(TAG, "checks ${line * CHECKS_PER_LINE + 1}: ${some.joinToString(" ")}") }
+        Log.i(TAG, "pace delay=$delay $gaps")
+        Log.i(TAG, "parts ${gaps.details()}")
         Log.i(
             TAG,
             "match end=$end frame=${driver.frame} checksum=%016x steps=${steps.get()} waits=$waits longest=${longestWait}ms rtt=${driver.lastRttNanos / 1_000_000}ms decided=${files.decidedFrame} prepared=${files.preparedFrames}"
                 .format(view.withLinkedCore { checksum() })
         )
         driver.stop()
+        val stoppedAt = System.nanoTime()
+        driver.awaitFarewell()
+        Log.i(TAG, "farewell took ${(System.nanoTime() - stoppedAt) / 1_000_000}ms")
     }
 
     private fun at(name: String): Long = intent.getIntExtra(name, -1).toLong()
@@ -116,7 +128,7 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
     private inner class Replay(private val game: LinkedGame) : LockstepGame by game {
         private val held = File(folder, "${intent.getStringExtra("presses")}.presses").readLines().map { it.split(' ') }
             .filter { it[2].toInt() == console }.groupBy({ it[0].toLong() }, { 1 shl BUTTONS.indexOf(it[3]) })
-        private var next = from + DELAY
+        private var next = from + delay
 
         override fun makeStart(offer: ByteArray): ByteArray? {
             val start = intent.getStringExtra("start") ?: return game.makeStart(offer)
@@ -131,8 +143,12 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
         override fun step(inputs: Array<IntArray>) {
             if (intent.getBooleanExtra("dump", false) && stepped < DUMPED_FRAMES) dump("frame$stepped")
             stepped++
-            game.step(inputs)
+            gaps.measure("step") { game.step(inputs) }
         }
+
+        override fun redraw() = gaps.measure("redraw") { game.redraw() }
+
+        override fun checksum(): Long = gaps.measure("checksum") { game.checksum() }
 
         private var stepped = 0
 
@@ -179,7 +195,6 @@ internal class LinkMatchTrial(private val view: GLRetroView, private val folder:
         const val TAG = "CoreTrial"
         const val PORT = 47_321
         const val KEY_BYTES = 32
-        const val DELAY = 3
         const val RECORDED_FRAMES = 130L
         const val DUMPED_FRAMES = 2
         const val CHECKS_PER_LINE = 10

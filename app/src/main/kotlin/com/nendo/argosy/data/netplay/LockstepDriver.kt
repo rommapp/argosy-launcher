@@ -3,6 +3,12 @@ package com.nendo.argosy.data.netplay
 import com.nendo.argosy.data.netplay.NetplayPacket.SessionControl
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.util.zip.DeflaterOutputStream
 import java.util.zip.InflaterInputStream
@@ -111,6 +117,9 @@ class LockstepDriver(
     private var snapshotSentAt: Long? = null
     private var hasStarted = false
     @Volatile private var hasEnded = false
+    @Volatile private var ended: End? = null
+    @Volatile private var hasPartnerEnded = false
+    @Volatile private var farewell: Job? = null
     @Volatile private var leavingSince: Long? = null
 
     override fun tick() = synchronized(turn) {
@@ -172,7 +181,7 @@ class LockstepDriver(
 
     private fun fail(): Boolean {
         Logger.warn(TAG, "couldn't make or load the shared start")
-        repeat(LAST_SENDS) { peer.send(LockstepPacket.CannotStart) }
+        peer.send(LockstepPacket.CannotStart)
         end(End.NO_START)
         return false
     }
@@ -271,7 +280,7 @@ class LockstepDriver(
                 is NetplayPacket.Pong -> peer.lastRttNanos = (System.nanoTime() - packet.timestampNanos).coerceAtLeast(0L)
                 is NetplayPacket.SnapshotChunk -> if (!hasStarted) snapshots.onChunk(System.nanoTime(), packet)
                 is SessionControl.SnapshotAck -> peer.snapshots.onAck(packet)
-                is SessionControl.Goodbye -> end(End.LEFT)
+                is SessionControl.Goodbye -> endWithPartner(End.LEFT)
                 is LockstepPacket.StartLoaded -> if (isHost && start != null) begin()
                 is LockstepPacket.Inputs -> learn(packet)
                 is LockstepPacket.Check -> if (hasStarted && packet.frame <= frame + MAX_AHEAD) {
@@ -279,8 +288,8 @@ class LockstepDriver(
                     peerChecks.keys.removeAll { it < frame - KEPT_CHECK_FRAMES }
                     compare(packet.frame)
                 }
-                is LockstepPacket.GamesDiffer -> end(End.DIFFERENT)
-                is LockstepPacket.CannotStart -> end(End.NO_START)
+                is LockstepPacket.GamesDiffer -> endWithPartner(End.DIFFERENT)
+                is LockstepPacket.CannotStart -> endWithPartner(End.NO_START)
                 is LockstepPacket.Save -> agreement?.onPacket(packet)
                 is LockstepPacket.Card -> if (packet.match > side.match) end(End.LEFT)
                 else -> Unit
@@ -317,7 +326,14 @@ class LockstepDriver(
     private fun end(end: End) {
         if (hasEnded) return
         hasEnded = true
+        ended = end
         listener.onEnded(end)
+    }
+
+    private fun endWithPartner(end: End) {
+        hasPartnerEnded = true
+        end(end)
+        peer.send(lastWord())
     }
 
     /**
@@ -325,9 +341,47 @@ class LockstepDriver(
      */
     override fun stop() {
         synchronized(turn) { hasEnded = true }
+        if (farewell != null) return
         nextLink?.close()
-        peer.close(saysGoodbye = true)
+        farewell = scope.launch { sayLastWord() }
     }
+
+    /**
+     * Returns once the partner knows after [stop] that the match is over, or a second later.
+     */
+    suspend fun awaitFarewell() {
+        farewell?.join()
+    }
+
+    private suspend fun sayLastWord() {
+        val word = lastWord()
+        if (hasPartnerEnded) {
+            repeat(LAST_SENDS) { peer.send(word) }
+            delay(LAST_WORD_PAUSE)
+        } else {
+            withTimeoutOrNull(LAST_WORD_LIMIT) {
+                val telling = launch {
+                    while (true) {
+                        synchronized(turn) { if (hasStarted) sendInputs() }
+                        peer.send(word)
+                        delay(LAST_WORD_PAUSE)
+                    }
+                }
+                peer.incoming.receiveAsFlow().first(::isLastWord)
+                telling.cancel()
+            }
+        }
+        peer.close(saysGoodbye = false)
+    }
+
+    private fun lastWord(): NetplayPacket = when (ended) {
+        End.DIFFERENT -> LockstepPacket.GamesDiffer
+        End.NO_START -> LockstepPacket.CannotStart
+        End.LEFT, null -> SessionControl.Goodbye
+    }
+
+    private fun isLastWord(packet: NetplayPacket) =
+        packet is SessionControl.Goodbye || packet is LockstepPacket.GamesDiffer || packet is LockstepPacket.CannotStart
 
     private fun compress(bytes: ByteArray): ByteArray =
         ByteArrayOutputStream().also { out -> DeflaterOutputStream(out).use { it.write(bytes) } }.toByteArray()
@@ -352,6 +406,8 @@ class LockstepDriver(
         private const val TAG = "LockstepDriver"
         private const val NANOS_PER_SECOND = 1_000_000_000.0
         private const val LAST_SENDS = 3
+        private const val LAST_WORD_PAUSE = 50L
+        private const val LAST_WORD_LIMIT = 1000L
         private const val CHECK_FRAMES = 60L
         private const val KEPT_CHECK_FRAMES = 1200L
         private const val MAX_AHEAD = 60L

@@ -76,7 +76,11 @@ class LockstepDriverTest {
             if (accepts(packet)) other.inbox += now + delayTicks() to requireNotNull(NetplayPacket.deserialize(packet.serialize()))
         }
 
-        override fun close() = Unit
+        var isClosed = false
+
+        override fun close() {
+            isClosed = true
+        }
 
         fun deliver() {
             val due = inbox.filter { it.first <= now }
@@ -100,13 +104,15 @@ class LockstepDriverTest {
 
     private class Match(delay: Int = 3, width: Int = 1) {
         private var ticks = 0L
-        private val scope = CoroutineScope(UnconfinedTestDispatcher() + Job())
+        private val dispatcher = UnconfinedTestDispatcher()
+        private val scope = CoroutineScope(dispatcher + Job())
         private var wires = newWires()
         val host = Side(ToyGame(11, width), wires[0], scope, isHost = true, delay) { ticks * TICK_NANOS }
         val guest = Side(ToyGame(22, width), wires[1], scope, isHost = false, DIFFERENT_DELAY) { ticks * TICK_NANOS }
 
         fun run(count: Int, hostRuns: (Long) -> Boolean = { true }) = repeat(count) {
             ticks++
+            dispatcher.scheduler.advanceTimeBy(TICK_NANOS / 1_000_000)
             wires.forEach {
                 it.now = ticks
                 it.deliver()
@@ -308,6 +314,47 @@ class LockstepDriverTest {
         match.guest.driver.stop()
         match.run(10)
         assertEquals(LockstepDriver.End.LEFT, match.host.end)
+        assertTrue("still telling a partner who answered", match.guest.wire.isClosed)
+    }
+
+    @Test
+    fun `a goodbye that got lost is said again until the partner hears it`() {
+        val match = Match()
+        match.run(400)
+        match.link(accepts = { false })
+        match.guest.driver.stop()
+        match.run(60)
+        assertNull(match.host.end)
+        match.link(accepts = { true })
+        match.run(20)
+        assertEquals(LockstepDriver.End.LEFT, match.host.end)
+        assertTrue(match.guest.wire.isClosed)
+    }
+
+    @Test
+    fun `a partner who can't be reached is told for a second`() {
+        val match = Match()
+        match.run(400)
+        match.link(accepts = { false })
+        match.guest.driver.stop()
+        match.run(100)
+        assertFalse(match.guest.wire.isClosed)
+        match.run(50)
+        assertTrue(match.guest.wire.isClosed)
+    }
+
+    @Test
+    fun `the partner hears why it ended when the first word got lost`() {
+        val match = Match()
+        match.host.game.canStart = false
+        var lost = 0
+        match.link(accepts = { it !is LockstepPacket.CannotStart || ++lost > 3 })
+        match.run(100)
+        assertEquals(LockstepDriver.End.NO_START, match.host.end)
+        assertNull(match.guest.end)
+        match.host.driver.stop()
+        match.run(60)
+        assertEquals(LockstepDriver.End.NO_START, match.guest.end)
     }
 
     @Test

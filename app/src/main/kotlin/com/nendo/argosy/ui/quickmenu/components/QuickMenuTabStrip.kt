@@ -81,8 +81,7 @@ fun QuickMenuTabStrip(
                         showRunningDot = dot,
                         showLabel = labelsFit || isSelected,
                         padding = if (tight) Dimens.spacingSm else Dimens.spacingMd,
-                        onClick = { onTabClick(orb) },
-                        modifier = if (labelsFit) Modifier.weight(1f, fill = false) else Modifier
+                        onClick = { onTabClick(orb) }
                     )
                 } else {
                     BottomTab(orb, isSelected, dot, { onTabClick(orb) }, Modifier.weight(1f))

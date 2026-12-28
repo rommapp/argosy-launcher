@@ -67,6 +67,17 @@ class PrivateGameFinderTest {
     }
 
     @Test
+    fun `the library is searched for unsupported versions of a Private game too`() = runTest {
+        val marks = PrivateGameMarks(raGameIds = setOf(228L), coversAllIds = true)
+
+        finder(marks).privatePlay()
+
+        coVerify {
+            gameDao.getWithAnyId(any(), any(), any(), listOf(228L, 1_000_000_228L, 1_100_000_228L, 1_200_000_228L))
+        }
+    }
+
+    @Test
     fun `a visible game that shares an id is noticed`() = runTest {
         val marks = PrivateGameMarks(raGameIds = setOf(9L), coversAllIds = true)
         val sharesWithShown = SocialGameKey(igdbId = 5, otherIds = GameIds(raGameId = 9L))

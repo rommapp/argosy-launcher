@@ -38,7 +38,7 @@ import javax.inject.Singleton
 
 private const val TAG = "RetroAchievementsRepository"
 private const val UNLOCKS_COOLDOWN_MS = 5 * 60 * 1000L
-private const val WARNING_UNLOCK_ID = 101000001L
+private const val FIRST_WARNING_ID = 101000000L
 private val RETRYABLE_HTTP_CODES = setOf(429, 502, 503, 504, 521, 522, 523, 524, 525)
 private val AUTH_HTTP_CODES = setOf(401, 403)
 private val AUTH_SERVER_CODES = setOf("invalid_credentials", "expired_token", "access_denied")
@@ -609,17 +609,25 @@ class RetroAchievementsRepository @Inject constructor(
     )
 
     companion object {
-        fun RomMAchievement.toAchievementDefinition(): AchievementDefinition =
-            AchievementDefinition(
-                raId = raId,
-                title = title,
-                description = description,
-                points = points,
-                type = type,
-                badgeId = badgeId,
-                badgeUrl = badgeUrl,
-                badgeUrlLock = badgeUrlLock
-            )
+        /**
+         * Whether [achievementId] is a message RetroAchievements sends as an achievement, such as
+         * the one for an unsupported ROM version.
+         */
+        fun isWarning(achievementId: Long): Boolean = achievementId >= FIRST_WARNING_ID
+
+        fun List<RomMAchievement>.toAchievementDefinitions(): List<AchievementDefinition> =
+            filterNot { isWarning(it.raId) }.map { achievement ->
+                AchievementDefinition(
+                    raId = achievement.raId,
+                    title = achievement.title,
+                    description = achievement.description,
+                    points = achievement.points,
+                    type = achievement.type,
+                    badgeId = achievement.badgeId,
+                    badgeUrl = achievement.badgeUrl,
+                    badgeUrlLock = achievement.badgeUrlLock
+                )
+            }
 
         fun List<RomMEarnedAchievement>.toRommEarnedByBadgeId(): Map<String?, RommEarnedAchievement> =
             associate { earned ->
@@ -634,7 +642,7 @@ class RetroAchievementsRepository @Inject constructor(
          * an entry with no trigger; neither is a real achievement of the set.
          */
         fun RAAchievementPatch.isArmable(): Boolean =
-            id != WARNING_UNLOCK_ID &&
+            !isWarning(id) &&
                 !title.contains("Unknown Emulator", ignoreCase = true) &&
                 !title.contains("Emulator Warning", ignoreCase = true) &&
                 memAddr.isNotBlank()
@@ -660,7 +668,7 @@ class RetroAchievementsRepository @Inject constructor(
         fun RAWebGameProgress.toAchievementDefinitions(): List<AchievementDefinition> =
             achievements.byId.values.mapNotNull { achievement ->
                 val title = achievement.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                if (achievement.id == WARNING_UNLOCK_ID) return@mapNotNull null
+                if (isWarning(achievement.id)) return@mapNotNull null
                 AchievementDefinition(
                     raId = achievement.id,
                     title = title,
@@ -704,15 +712,9 @@ class RetroAchievementsRepository @Inject constructor(
     private val unlocksFetchMutexes = java.util.concurrent.ConcurrentHashMap<Long, kotlinx.coroutines.sync.Mutex>()
 
     /**
-     * Fetches the user's unlocked achievement IDs for a single game directly
-     * from RA's Connect API (`r=unlocks`). Read-only, unlike `startsession`
-     * which would register a play session. Per-game results are cached for
-     * 5 minutes to bound RA traffic during UI browsing.
-     *
-     * Returns null when the user is not logged in to RA, when the cooldown
-     * is active and no cached result exists, or when the request fails.
-     * The synthetic `101000001` "unsupported emulator" warning unlock that
-     * RA attaches to every unlock query is filtered out.
+     * The user's unlocked achievement ids for one game from RA's read-only `r=unlocks`, without
+     * warnings and at most [UNLOCKS_COOLDOWN_MS] old. Null when signed out, or when the request
+     * fails and nothing is cached.
      */
     suspend fun fetchUnlocksFresh(gameRaId: Long, forceRefresh: Boolean = false): GameUnlocks? {
         val credentials = getCredentials()
@@ -797,10 +799,10 @@ class RetroAchievementsRepository @Inject constructor(
             }
 
             val casual = (casualResponse.body()?.userUnlocks ?: emptyList())
-                .filter { it != WARNING_UNLOCK_ID }
+                .filterNot(::isWarning)
                 .toSet()
             val hardcore = (hardcoreResponse.body()?.userUnlocks ?: emptyList())
-                .filter { it != WARNING_UNLOCK_ID }
+                .filterNot(::isWarning)
                 .toSet()
 
             Logger.info(TAG, "$caller: game=$gameRaId casual=${casual.size} hardcore=${hardcore.size}")

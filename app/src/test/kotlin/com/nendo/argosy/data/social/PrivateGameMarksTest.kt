@@ -81,6 +81,17 @@ class PrivateGameMarksTest {
     }
 
     @Test
+    fun `a game marked Private by an unsupported version's id stays Private`() {
+        val stored = """{"steam_app_ids":[],"android_packages":[],"ra_game_ids":[1000000228]}"""
+
+        val marks = PrivateGameMarks.fromStored(null, stored)
+
+        assertTrue(marks.isPrivate(unmatched.copy(verifiedRaId = 1_000_000_228L, raIdVerified = true)))
+        assertTrue(marks.isPrivate(unmatched.copy(raId = 228L)))
+        assertEquals(setOf(228L), marks.raGameIds)
+    }
+
+    @Test
     fun `stored lists that can't be read leave the IGDB ids`() {
         assertEquals(PrivateGameMarks(igdbIds = setOf(1070)), PrivateGameMarks.fromStored("1070", "{broken"))
     }

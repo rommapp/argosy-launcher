@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.metadata
 
 import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.data.remote.ra.RAGameVersion
 import com.nendo.argosy.data.remote.ra.RAWebClient
 import com.nendo.argosy.data.remote.ra.RAWebResult
 import com.nendo.argosy.data.repository.RetroAchievementsRepository
@@ -44,7 +45,7 @@ class RetroAchievementsLookupImpl @Inject constructor(
     }
 
     override suspend fun gameArt(apiKey: String, raGameId: Long): ProviderResult<RaGameArt> =
-        when (val result = webClient.game(apiKey, raGameId)) {
+        when (val result = webClient.game(apiKey, RAGameVersion.gameIdOf(raGameId))) {
             is RAWebResult.Success -> ProviderResult.Found(
                 RaGameArt(
                     boxArtUrl = mediaUrl(result.value.imageBoxArt),

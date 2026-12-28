@@ -93,7 +93,7 @@ interface LinkMatchKeeper {
 }
 
 /**
- * Counts a match as time played, and syncs the save after it.
+ * Shows that the game is being played, and syncs the save after it. A match counts nowhere as played.
  */
 interface LinkPlaySession {
     fun start()

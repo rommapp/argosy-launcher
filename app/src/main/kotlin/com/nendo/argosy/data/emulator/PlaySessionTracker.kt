@@ -57,6 +57,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * A game that is open. An [isLinkMatch] syncs its save like any other, but counts nowhere as played.
+ */
 data class ActiveSession(
     val gameId: Long,
     val startTime: Instant,
@@ -66,6 +69,7 @@ data class ActiveSession(
     val isNewGame: Boolean = false,
     val channelName: String? = null,
     val isNetplayGuest: Boolean = false,
+    val isLinkMatch: Boolean = false,
     val variantFileId: Long? = null,
     val origin: LaunchOrigin = LaunchOrigin.INTERNAL,
     val streamClaim: StreamClaim? = null
@@ -402,7 +406,8 @@ class PlaySessionTracker @Inject constructor(
             channelName = persisted.channelName,
             variantFileId = persisted.variantFileId,
             origin = persisted.origin,
-            isNetplayGuest = persisted.isNetplayGuest
+            isNetplayGuest = persisted.isNetplayGuest,
+            isLinkMatch = persisted.isLinkMatch
         )
         broadcastSessionChanged(persisted.gameId, persisted.channelName, persisted.isHardcore)
         sessionServiceMutex.withLock {
@@ -447,7 +452,9 @@ class PlaySessionTracker @Inject constructor(
         val endTime = Instant.now()
         val longEnough = Duration.between(orphaned.startTime, endTime).seconds >= MIN_PLAY_SECONDS_FOR_COMPLETION
 
-        if (longEnough) {
+        if (orphaned.isLinkMatch) {
+            Logger.debug(TAG, "[SaveSync] SESSION RECOVER gameId=${orphaned.gameId} | A link match, not counted as played")
+        } else if (longEnough) {
             recordOrphanedPlaySession(orphaned, endTime)
         } else {
             Logger.debug(TAG, "[SaveSync] SESSION RECOVER gameId=${orphaned.gameId} | Too short for play session (${Duration.between(orphaned.startTime, endTime).seconds}s)")
@@ -531,7 +538,8 @@ class PlaySessionTracker @Inject constructor(
         isNewGame: Boolean = false,
         isNetplayGuest: Boolean = false,
         variantFileId: Long? = null,
-        origin: LaunchOrigin = LaunchOrigin.INTERNAL
+        origin: LaunchOrigin = LaunchOrigin.INTERNAL,
+        isLinkMatch: Boolean = false
     ) {
         val running = _activeSession.value
         if (running != null) {
@@ -554,7 +562,7 @@ class PlaySessionTracker @Inject constructor(
 
         val startTime = Instant.now().truncatedTo(ChronoUnit.MILLIS)
         playTimeMeter.start(startTime, emulatorPackage)
-        playSessionRecorder.onSessionStarted(gameId, emulatorPackage, startTime)
+        if (!isLinkMatch) playSessionRecorder.onSessionStarted(gameId, emulatorPackage, startTime)
         _activeSession.value = ActiveSession(
             gameId = gameId,
             startTime = startTime,
@@ -563,6 +571,7 @@ class PlaySessionTracker @Inject constructor(
             isHardcore = isHardcore,
             isNewGame = isNewGame,
             isNetplayGuest = isNetplayGuest,
+            isLinkMatch = isLinkMatch,
             variantFileId = variantFileId,
             origin = origin
         )
@@ -590,14 +599,15 @@ class PlaySessionTracker @Inject constructor(
                     channelName = channelName,
                     variantFileId = variantFileId,
                     origin = origin,
-                    isNetplayGuest = isNetplayGuest
+                    isNetplayGuest = isNetplayGuest,
+                    isLinkMatch = isLinkMatch
                 )
 
                 DualScreenManagerHolder.instance?.assignEmulatorDisplayForSessionStart()
 
                 broadcastSessionChanged(gameId, channelName, isHardcore)
 
-                if (isNewGame && game != null && game.playCount <= 1) {
+                if (isNewGame && !isLinkMatch && game != null && game.playCount <= 1) {
                     socialRepository.get().emitStartedPlaying(game)
                 }
 
@@ -846,13 +856,13 @@ class PlaySessionTracker @Inject constructor(
             Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, playTime=$playTime, emulator=${session.emulatorPackage}")
             val guestPlayed = playTime?.takeIf { session.isNetplayGuest }?.let { Duration.ofMillis(it.activeMs) }
             val playedDuration = guestPlayed ?: sessionDuration
-            if (!isTooShortToCount(playedDuration, sawSaveActivity())) {
+            if (!session.isLinkMatch && !isTooShortToCount(playedDuration, sawSaveActivity())) {
                 val finished = FinishedSession(session.gameId, session.emulatorPackage, session.startTime, endTime)
                 val record = playSessionRecorder.record(finished, playTime)
                 val isExternal = session.emulatorPackage != EmulatorRegistry.BUILTIN_PACKAGE
                 if (isExternal && record == SessionRecord.NOT_MEASURED) _uncountedSessions.tryEmit(Unit)
             }
-            reconcileAchievementsInBackground(session.gameId)
+            if (!session.isLinkMatch) reconcileAchievementsInBackground(session.gameId)
             queueSessionScreenshots(session.gameId, session.emulatorPackage, session.startTime, endTime, "SESSION")
 
             if (isScreenOn) {
@@ -864,7 +874,7 @@ class PlaySessionTracker @Inject constructor(
                 longestMarathonSegment = marathonSegmentDuration
             }
             val marathonMins = longestMarathonSegment.toMinutes()
-            if (marathonMins >= 240) {
+            if (marathonMins >= 240 && !session.isLinkMatch) {
                 try {
                     val game = gameDao.getById(session.gameId)
                     if (game != null) {
@@ -879,8 +889,10 @@ class PlaySessionTracker @Inject constructor(
             val outcome = try {
                 val saveOutcome = coroutineScope {
                     async {
-                        if (playTime != null) playSessionRecorder.addPlayTime(session.gameId, playTime.activeMs)
-                        markGameIncompleteIfNeeded(session, playedDuration)
+                        if (!session.isLinkMatch) {
+                            if (playTime != null) playSessionRecorder.addPlayTime(session.gameId, playTime.activeMs)
+                            markGameIncompleteIfNeeded(session, playedDuration)
+                        }
                         if (effectiveSkipSaveSync) {
                             SessionSaveOutcome.Exempt
                         } else {

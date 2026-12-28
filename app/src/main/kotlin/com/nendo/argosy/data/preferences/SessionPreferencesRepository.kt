@@ -27,6 +27,7 @@ data class PersistedSession(
     val variantFileId: Long? = null,
     val origin: LaunchOrigin = LaunchOrigin.INTERNAL,
     val isNetplayGuest: Boolean = false,
+    val isLinkMatch: Boolean = false,
     val streamClaim: StreamClaim? = null
 ) {
     val isStream: Boolean get() = emulatorPackage == StreamSessionManager.STREAM_PACKAGE
@@ -46,6 +47,7 @@ class SessionPreferencesRepository @Inject constructor(
         val ACTIVE_SESSION_VARIANT_FILE_ID = stringPreferencesKey("active_session_variant_file_id")
         val ACTIVE_SESSION_LAUNCH_ORIGIN = stringPreferencesKey("active_session_launch_origin")
         val ACTIVE_SESSION_NETPLAY_GUEST = booleanPreferencesKey("active_session_netplay_guest")
+        val ACTIVE_SESSION_LINK_MATCH = booleanPreferencesKey("active_session_link_match")
         val ACTIVE_SESSION_RECOVERY_ATTEMPTS = intPreferencesKey("active_session_recovery_attempts")
         val ACTIVE_SESSION_RA_LAUNCH_SNAPSHOT = stringPreferencesKey("active_session_ra_launch_snapshot")
         val ACTIVE_SESSION_STREAM_PLATFORM = stringPreferencesKey("active_session_stream_platform")
@@ -80,6 +82,7 @@ class SessionPreferencesRepository @Inject constructor(
         variantFileId: Long? = null,
         origin: LaunchOrigin = LaunchOrigin.INTERNAL,
         isNetplayGuest: Boolean = false,
+        isLinkMatch: Boolean = false,
         streamClaim: StreamClaim? = null
     ) {
         dataStore.edit { prefs ->
@@ -92,6 +95,7 @@ class SessionPreferencesRepository @Inject constructor(
                 prefs.removeStreamClaim()
             }
             prefs[Keys.ACTIVE_SESSION_NETPLAY_GUEST] = isNetplayGuest
+            prefs[Keys.ACTIVE_SESSION_LINK_MATCH] = isLinkMatch
             prefs[Keys.ACTIVE_SESSION_GAME_ID] = gameId.toString()
             prefs[Keys.ACTIVE_SESSION_EMULATOR] = emulatorPackage
             prefs[Keys.ACTIVE_SESSION_START_TIME] = startTime.toString()
@@ -122,6 +126,7 @@ class SessionPreferencesRepository @Inject constructor(
             prefs.remove(Keys.ACTIVE_SESSION_VARIANT_FILE_ID)
             prefs.remove(Keys.ACTIVE_SESSION_LAUNCH_ORIGIN)
             prefs.remove(Keys.ACTIVE_SESSION_NETPLAY_GUEST)
+            prefs.remove(Keys.ACTIVE_SESSION_LINK_MATCH)
             prefs.remove(Keys.ACTIVE_SESSION_RECOVERY_ATTEMPTS)
             prefs.removeStreamClaim()
         }
@@ -172,6 +177,7 @@ class SessionPreferencesRepository @Inject constructor(
             variantFileId = this[Keys.ACTIVE_SESSION_VARIANT_FILE_ID]?.toLongOrNull(),
             origin = LaunchOrigin.fromString(this[Keys.ACTIVE_SESSION_LAUNCH_ORIGIN]),
             isNetplayGuest = this[Keys.ACTIVE_SESSION_NETPLAY_GUEST] ?: false,
+            isLinkMatch = this[Keys.ACTIVE_SESSION_LINK_MATCH] ?: false,
             streamClaim = toStreamClaim()
         )
     }

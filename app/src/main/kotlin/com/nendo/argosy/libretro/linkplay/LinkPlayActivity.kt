@@ -188,7 +188,8 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
             gameId = game.gameId,
             emulatorPackage = EmulatorRegistry.BUILTIN_PACKAGE,
             coreName = game.coreName,
-            variantFileId = game.variantFileId
+            variantFileId = game.variantFileId,
+            isLinkMatch = true
         )
 
         override suspend fun end() = endBuiltInSessionIfOwned(playSessions, game.gameId, game.variantFileId, skipSaveSync = false)

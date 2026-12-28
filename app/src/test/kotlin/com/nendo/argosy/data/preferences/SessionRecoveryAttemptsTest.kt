@@ -70,6 +70,15 @@ class SessionRecoveryAttemptsTest {
     }
 
     @Test
+    fun `a stored link match is known as one after the app died, and the next session isn't`() = runTest {
+        val repo = repo()
+        repo.persistActiveSession(5L, "builtin", Instant.parse("2026-12-29T10:00:00Z"), coreName = null, isHardcore = false, isLinkMatch = true)
+        assertEquals(true, repo.getPersistedSession()?.isLinkMatch)
+        repo.persist()
+        assertEquals(false, repo.getPersistedSession()?.isLinkMatch)
+    }
+
+    @Test
     fun `a new session starts with a clean count`() = runTest {
         val repo = repo()
         repo.persist()

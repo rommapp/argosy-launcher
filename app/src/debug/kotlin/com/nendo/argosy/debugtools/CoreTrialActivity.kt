@@ -1,6 +1,7 @@
 package com.nendo.argosy.debugtools
 
 import android.os.Bundle
+import android.system.Os
 import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -8,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.nendo.argosy.data.netplay.RealLibretroNetplayOps
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.GLRetroViewData
+import com.swordfish.libretrodroid.LinkedGames
 import com.swordfish.libretrodroid.Variable
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +24,12 @@ import java.util.zip.CRC32
  * folder, without a play session, and logs the results under `CoreTrial`.
  *
  * `am start -n com.nendo.argosy.debug/com.nendo.argosy.debugtools.CoreTrialActivity --es core <file>
- * --es game <file> [--es options key=value;key=value]`
+ * --es game <file> [--es options key=value;key=value] [--es second <file> --es presses <name>
+ * --es saves <file>;<file> --ei frames <count> --ez paced true --ei export <frame>]`
+ *
+ * With a second game both run linked and [LinkTrial] replays `<name>.presses`. With `--es role` as well
+ * the match is played against another device by [LinkMatchTrial]. `--ei crowded <count>` lets that many
+ * loads of a linked core find no free memory near its library, and needs a freshly started app.
  */
 class CoreTrialActivity : ComponentActivity() {
 
@@ -32,6 +39,7 @@ class CoreTrialActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        Os.setenv("LINK_PLAY_CROWDED", intent.getIntExtra("crowded", 0).toString(), true)
         val data = GLRetroViewData(this).apply {
             coreFilePath = File(folder, requireNotNull(intent.getStringExtra("core"))).path
             gameFilePath = File(folder, requireNotNull(intent.getStringExtra("game"))).path
@@ -39,14 +47,40 @@ class CoreTrialActivity : ComponentActivity() {
             savesDirectory = folder.path
             variables = intent.getStringExtra("options").orEmpty().split(';').filter { it.isNotBlank() }
                 .map { Variable(it.substringBefore('='), it.substringAfter('=')) }.toTypedArray()
+            linkedGames = intent.getStringExtra("second")?.let {
+                val localConsole = if (intent.getStringExtra("role") == "guest") 1 else 0
+                LinkedGames(coreFilePath!!, listOf(gameFilePath!!, File(folder, it).path), localConsole)
+            }
         }
         view = GLRetroView(this, data)
+        view.netplayTick = RealLibretroNetplayOps::renderFrameOnly
         lifecycle.addObserver(view)
         setContentView(view)
         lifecycleScope.launch(Dispatchers.Default) {
-            checkSteps()
-            checkPlay()
-            checkRewind()
+            if (intent.hasExtra("role")) {
+                delay(SETTLE_MS)
+                LinkMatchTrial(view, folder, intent, this).run()
+            } else if (intent.hasExtra("rounds")) {
+                delay(SETTLE_MS)
+                LinkTrial(view, folder, intent.getStringExtra("presses").orEmpty()).rounds(
+                    state = File(folder, intent.getStringExtra("start").orEmpty()),
+                    from = intent.getIntExtra("from", 0).toLong(),
+                    frames = intent.getIntExtra("frames", STEPS),
+                    rounds = intent.getIntExtra("rounds", 1)
+                )
+            } else if (data.linkedGames != null) {
+                delay(SETTLE_MS)
+                val saves = intent.getStringExtra("saves").orEmpty().split(';').map { File(folder, it).takeIf(File::isFile) }
+                LinkTrial(view, folder, intent.getStringExtra("presses").orEmpty())
+                    .run(
+                        saves, intent.getIntExtra("frames", STEPS), intent.getBooleanExtra("paced", false),
+                        exportAt = intent.getIntExtra("export", -1).toLong()
+                    )
+            } else {
+                checkSteps()
+                checkPlay()
+                checkRewind()
+            }
             Log.i(TAG, "done")
             withContext(Dispatchers.Main) { finish() }
         }
@@ -79,11 +113,12 @@ class CoreTrialActivity : ComponentActivity() {
             }
         }
         finished.await()
-        view.netplayTick = null
+        view.netplayTick = RealLibretroNetplayOps::renderFrameOnly
         return times
     }
 
     private suspend fun checkPlay() {
+        view.netplayTick = null
         delay(SETTLE_MS)
         val gaps = ArrayList<Long>()
         var last = 0L

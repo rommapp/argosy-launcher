@@ -69,13 +69,13 @@ sealed class RoomPacket : NetplayPacket() {
         private const val NONE = -1L
         private const val NO_PORT = -1
 
-        internal fun read(buffer: ByteBuffer): RoomPacket? = when (buffer.get()) {
+        internal fun read(buffer: ByteBuffer): RoomPacket? = when (val kind = buffer.get()) {
             INPUTS -> readInputs(buffer)
             READY -> Ready(buffer.long.takeIf { it >= 0 })
             SEAT -> readSeat(buffer)
             SEAT_ACK -> SeatAck(buffer.int)
             PASS_TO -> PassTo(String(ByteArray(buffer.get().toInt() and 0xFF).also(buffer::get)))
-            else -> null
+            else -> LockstepPacket.read(kind, buffer)
         }
 
         private fun readInputs(buffer: ByteBuffer): Inputs? {

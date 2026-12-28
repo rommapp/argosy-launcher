@@ -11,6 +11,7 @@ import com.nendo.argosy.core.notification.Notification
 import com.nendo.argosy.core.notification.NotificationCategory
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.preferences.MilestoneIntroduction
@@ -70,6 +71,7 @@ class MilestoneNoticePoster @Inject constructor(
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private val queue = MilestoneQueue()
     private val stage = MutableStateFlow(MilestoneStage())
+    private var recordOf: String? = null
     private var introduction = emptyList<ReachedMilestone>()
     private var showing: Shown? = null
 
@@ -89,6 +91,11 @@ class MilestoneNoticePoster @Inject constructor(
         }
         observeStage()
         observeEndOfBuiltInGames()
+        scope.launch {
+            repository.pinsRefused.collect {
+                notificationManager.show(title = NotificationText.Res(R.string.milestone_pins_failed), type = NotificationType.ERROR)
+            }
+        }
         scope.launch { repository.noticeMode.collect { wake.trySend(Unit) } }
         scope.launch { for (signal in wake) showNext() }
     }
@@ -122,13 +129,29 @@ class MilestoneNoticePoster @Inject constructor(
             if (inFront || !stage.value.afterBuiltInGame) return@collectLatest
             delay(AFTER_BUILT_IN_GAME_MS)
             stage.update { it.copy(afterBuiltInGame = false) }
-            if (!stage.value.takesPushes) queue.leaveForCollection()
+            if (!stage.value.takesPushes) {
+                queue.leaveForCollection()
+                storeRecord()
+            }
         }
     }
 
     private fun forgetEverything() {
         queue.clear()
+        recordOf = null
         introduction = emptyList()
+    }
+
+    private suspend fun restoreRecord() {
+        val userId = syncPreferences.preferences.first().socialUserId ?: return
+        if (userId == recordOf) return
+        if (recordOf != null) queue.clear()
+        queue.restore(preferences.noticeRecord(userId))
+        recordOf = userId
+    }
+
+    private suspend fun storeRecord() {
+        recordOf?.let { preferences.storeNoticeRecord(it, queue.record) }
     }
 
     private fun placeNow(): MilestonePlace? = milestonePlace(
@@ -140,6 +163,7 @@ class MilestoneNoticePoster @Inject constructor(
 
     private suspend fun onList(list: MilestoneList) {
         noteIntroduction(list)
+        restoreRecord()
         val shownUnmarked = queue.onList(list)
         wake.trySend(Unit)
         if (shownUnmarked.isNotEmpty()) repository.markSeen(shownUnmarked)
@@ -190,6 +214,7 @@ class MilestoneNoticePoster @Inject constructor(
         queue.beginShowing(entries)
         val named = show(MilestoneNotice(newId(), entries.map { it.milestone }, mode), place)
         queue.endShowing(named, closed = place == MilestonePlace.LAUNCHER && placeNow() == MilestonePlace.LAUNCHER)
+        storeRecord()
         if (entries.take(named).any { it.marking == MilestoneMarking.AFTER }) repository.refreshOwn()
         wake.trySend(Unit)
     }

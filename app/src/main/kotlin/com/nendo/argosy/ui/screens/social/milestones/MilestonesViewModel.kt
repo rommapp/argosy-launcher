@@ -8,7 +8,6 @@ import com.nendo.argosy.core.notification.NoticeGlyph
 import com.nendo.argosy.core.notification.Notification
 import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
-import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.data.social.milestones.MilestoneRepository
@@ -171,8 +170,8 @@ class MilestonesViewModel @Inject constructor(
         if (!state.canPin || state.isLifted) return
         val limit = state.list?.maxPins ?: 0
         when {
-            state.isFocusedPinned -> savePins(state.pins - key)
-            state.pins.size < limit -> savePins(state.pins + key)
+            state.isFocusedPinned -> repository.changePins(state.pins - key)
+            state.pins.size < limit -> repository.changePins(state.pins + key)
             else -> sayPinsAreFull(state.pins.size, limit)
         }
         _uiState.update { it.copy(focusedKey = key) }
@@ -209,18 +208,10 @@ class MilestonesViewModel @Inject constructor(
         val state = _uiState.value
         val order = state.liftedOrder ?: return
         _uiState.update { it.copy(liftedOrder = null, list = it.list?.copy(pinned = order)) }
-        if (order != state.list?.pinned) savePins(order)
+        if (order != state.list?.pinned) repository.changePins(order)
     }
 
     fun cancelLift() {
         _uiState.update { it.copy(liftedOrder = null) }
-    }
-
-    private fun savePins(keys: List<String>) {
-        viewModelScope.launch {
-            if (!repository.setPins(keys)) {
-                notificationManager.show(title = NotificationText.Res(R.string.milestone_pins_failed), type = NotificationType.ERROR)
-            }
-        }
     }
 }

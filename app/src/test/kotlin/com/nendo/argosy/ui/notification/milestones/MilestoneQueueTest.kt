@@ -151,6 +151,31 @@ class MilestoneQueueTest {
     }
 
     @Test
+    fun `after a restart nothing that was shown or closed comes again, and the shown ones are marked`() {
+        queue.addReached(listOf(live("a", 1), live("b", 1)))
+        queue.beginShowing(queue.waitingFor(MilestonePlace.LAUNCHER))
+        queue.endShowing(named = 1, closed = true)
+
+        val restarted = MilestoneQueue().apply { restore(queue.record) }
+
+        assertEquals(listOf(MilestoneStepKey("a", 1)), restarted.onList(list("a" to listOf(1), "b" to listOf(1))))
+        assertTrue(restarted.waitingFor(MilestonePlace.LAUNCHER).isEmpty())
+        restarted.onList(list("a" to listOf(1, 2)))
+        assertEquals(listOf(2), restarted.waitingFor(MilestonePlace.LAUNCHER).map { it.milestone.step })
+    }
+
+    @Test
+    fun `another account knows nothing of a notice that was still showing`() {
+        queue.addReached(listOf(live("a", 1)))
+        queue.beginShowing(queue.waitingFor(MilestonePlace.LAUNCHER))
+        queue.clear()
+        queue.endShowing(named = 1, closed = false)
+
+        assertTrue(queue.record.shown.isEmpty())
+        assertTrue(waiting().isEmpty())
+    }
+
+    @Test
     fun `a notice that was never seen puts everything back`() {
         queue.addReached(listOf(live("a", 1), live("b", 1)))
         queue.beginShowing(queue.waitingFor(MilestonePlace.LAUNCHER))

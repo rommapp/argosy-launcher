@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.notification.milestones
 
+import com.nendo.argosy.data.preferences.MilestoneNoticeRecord
 import com.nendo.argosy.data.social.milestones.Milestone
 import com.nendo.argosy.data.social.milestones.MilestoneList
 import com.nendo.argosy.data.social.milestones.MilestoneStepKey
@@ -69,8 +70,19 @@ class MilestoneQueue {
     private val shownUpTo = HashMap<String, Int>()
     private val skippedUpTo = HashMap<String, Int>()
 
+    /**
+     * What to keep for the next start of the app, and to give back with [restore].
+     */
+    val record: MilestoneNoticeRecord get() = MilestoneNoticeRecord(shownUpTo.toMap(), skippedUpTo.toMap())
+
+    fun restore(record: MilestoneNoticeRecord) {
+        record.shown.forEach { (key, amount) -> shownUpTo.merge(key, amount, ::maxOf) }
+        record.skipped.forEach { (key, amount) -> skippedUpTo.merge(key, amount, ::maxOf) }
+    }
+
     fun clear() {
         waiting = emptyList()
+        showing = emptyList()
         shownUpTo.clear()
         skippedUpTo.clear()
     }

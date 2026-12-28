@@ -31,7 +31,7 @@ class SettingsBackupKeysTest {
         "social_notify_friend_playing", "social_suppress_notifications_in_game",
         "social_hidden_game_ids", "social_hidden_from_friends", "social_avatar_color", "social_avatar_doodle",
         "social_avatar_use_doodle", "social_milestone_notices", "social_milestone_introduction",
-        "social_milestone_list", "quaypass_enabled", "quaypass_greeting",
+        "social_milestone_list", "social_milestone_notice_record", "social_milestone_unsent", "quaypass_enabled", "quaypass_greeting",
         "quaypass_ticket_balance", "quaypass_pending_friend_requests",
         "quaypass_avatar_sync_pending", "quaypass_message_sync_pending",
         "quaypass_avatar_confirmed_for", "quaypass_greeting_confirmed_for"

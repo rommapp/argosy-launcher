@@ -3,17 +3,20 @@ package com.nendo.argosy.data.social.milestones
 import android.app.Application
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.nendo.argosy.data.preferences.MilestonePreferencesRepository
+import com.nendo.argosy.data.preferences.UnsentMilestones
 import com.nendo.argosy.data.quaypass.ClientFingerprint
 import com.nendo.argosy.data.social.ArgosSocialService
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
@@ -36,6 +39,7 @@ class MilestoneRepositoryTest {
     val folder = TemporaryFolder()
 
     private val scope = CoroutineScope(Dispatchers.Default)
+    private var repositoryScope = CoroutineScope(Dispatchers.Default)
     private val userId = MutableStateFlow<String?>("me")
     private val sent = CopyOnWriteArrayList<JSONObject>()
     private val service = ArgosSocialService(
@@ -69,12 +73,20 @@ class MilestoneRepositoryTest {
         preferences = MilestonePreferencesRepository(
             PreferenceDataStoreFactory.create(scope = scope) { File(folder.root, "milestones.preferences_pb") }
         )
-        repository = MilestoneRepository(service, preferences, userId, scope, answerTimeoutMs = 400L) { 1_000L }
+        repository = newRepository()
         repository.start()
     }
 
+    private fun newRepository() =
+        MilestoneRepository(service, preferences, userId, repositoryScope, answerTimeoutMs = 400L) { 1_000L }
+
     @After
-    fun tearDown() = scope.cancel()
+    fun tearDown() = runBlocking {
+        endRepository()
+        scope.coroutineContext.job.cancelAndJoin()
+    }
+
+    private suspend fun endRepository() = repositoryScope.coroutineContext.job.cancelAndJoin()
 
     private suspend fun ownWhere(condition: (OwnMilestones?) -> Boolean): OwnMilestones? =
         withTimeout(WAIT_MS) { repository.own.first(condition) }
@@ -176,36 +188,105 @@ class MilestoneRepositoryTest {
         assertEquals(1, sent.count { it.getString("type") == "mark_milestones_seen" })
     }
 
-    @Test
-    fun `pins survive a connection that drops while they are sent`() = runBlocking {
-        connected()
+    private suspend fun awaitUnsent(condition: (UnsentMilestones) -> Boolean) = withTimeout(WAIT_MS) {
+        while (!condition(preferences.unsent("me"))) delay(5)
+    }
+
+    private suspend fun restartRepository() {
+        endRepository()
+        repositoryScope = CoroutineScope(Dispatchers.Default)
+        repository = newRepository()
+        repository.start()
+    }
+
+    private fun answerEverything() {
+        answer = { type, payload ->
+            when (type) {
+                "set_milestone_pins" -> """{"type":"milestone_pins_set","payload":$payload}"""
+                "mark_milestones_seen" -> """{"type":"milestones_seen","payload":$payload}"""
+                else -> ownList
+            }
+        }
+    }
+
+    private fun loseConnectionOnPins() {
         answer = { type, _ ->
             if (type == "set_milestone_pins") service.onCarrierConnected(false)
             null
         }
+    }
 
-        assertTrue(repository.setPins(emptyList()))
+    private fun lastPinsSent() =
+        sent.last { it.getString("type") == "set_milestone_pins" }.getJSONObject("payload").getJSONArray("pinned").toString()
+
+    @Test
+    fun `pins survive a connection that drops while they are sent`() = runBlocking {
+        connected()
+        loseConnectionOnPins()
+
+        repository.changePins(emptyList())
+        awaitSent("set_milestone_pins", 1)
+        ownWhere { it?.isLive == false }
         assertEquals(emptyList<String>(), repository.own.value?.list?.pinned)
 
-        answer = { type, payload -> if (type == "set_milestone_pins") """{"type":"milestone_pins_set","payload":$payload}""" else ownList }
+        answerEverything()
         service.onCarrierConnected(true)
         awaitSent("set_milestone_pins", 2)
-        assertEquals("[]", sent.last { it.getString("type") == "set_milestone_pins" }.getJSONObject("payload").getJSONArray("pinned").toString())
+        assertEquals("[]", lastPinsSent())
     }
 
     @Test
-    fun `pins show at once and go back when the server doesn't take them`() = runBlocking {
+    fun `pins and seen steps the server never got are sent after the app was closed`() = runBlocking {
+        connected()
+        loseConnectionOnPins()
+        repository.changePins(emptyList())
+        awaitSent("set_milestone_pins", 1)
+        repository.reportSeen(listOf(step))
+        awaitUnsent { it == UnsentMilestones(setOf(step), emptyList()) }
+        sent.clear()
+
+        answerEverything()
+        restartRepository()
         connected()
 
-        answer = { _, _ -> null }
-        val saving = async(Dispatchers.Default) { repository.setPins(emptyList()) }
-        ownWhere { it?.list?.pinned?.isEmpty() == true }
-        assertFalse(saving.await())
-        assertEquals(listOf("finished"), repository.own.value?.list?.pinned)
+        assertEquals("[]", lastPinsSent())
+        awaitSent("mark_milestones_seen", 1)
+        awaitUnsent { it == UnsentMilestones() }
+    }
 
-        answer = { _, payload -> """{"type":"milestone_pins_set","payload":$payload}""" }
-        assertTrue(repository.setPins(emptyList()))
+    @Test
+    fun `pins show at once and go back with a word about it when the server doesn't take them`() = runBlocking {
+        connected()
+        val refused = async(start = CoroutineStart.UNDISPATCHED) { repository.pinsRefused.first() }
+
+        answer = { _, _ -> null }
+        repository.changePins(emptyList())
         assertEquals(emptyList<String>(), repository.own.value?.list?.pinned)
+
+        withTimeout(WAIT_MS) { refused.await() }
+        assertEquals(listOf("finished"), repository.own.value?.list?.pinned)
+        awaitUnsent { it.pins == null }
+
+        answerEverything()
+        repository.changePins(emptyList())
+        awaitUnsent { it.pins == null }
+        assertEquals(emptyList<String>(), repository.own.value?.list?.pinned)
+    }
+
+    @Test
+    fun `the last of several quick pin changes is what the server keeps`() = runBlocking {
+        connected()
+        answerEverything()
+
+        repository.changePins(emptyList())
+        repository.changePins(listOf("weeks"))
+        repository.changePins(listOf("weeks", "finished"))
+
+        awaitSent("set_milestone_pins", 1)
+        withTimeout(WAIT_MS) { while (lastPinsSent() != """["weeks","finished"]""") delay(5) }
+        delay(100)
+        assertEquals("""["weeks","finished"]""", lastPinsSent())
+        assertEquals(listOf("weeks", "finished"), repository.own.value?.list?.pinned)
     }
 
     @Test

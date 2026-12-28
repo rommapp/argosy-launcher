@@ -16,8 +16,6 @@ import com.nendo.argosy.data.social.milestones.OwnMilestones
 import com.nendo.argosy.ui.input.ConfirmSource
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.screens.social.NavDirection
-import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -61,7 +59,6 @@ class MilestonesViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         every { repository.own } returns own
         every { repository.friends } returns friends
-        coEvery { repository.setPins(any()) } returns true
     }
 
     @After
@@ -115,7 +112,7 @@ class MilestonesViewModelTest {
 
         assertFalse(viewModel.uiState.value.isOwn)
         verify(exactly = 0) { repository.reportSeen(any()) }
-        coVerify(exactly = 0) { repository.setPins(any()) }
+        verify(exactly = 0) { repository.changePins(any()) }
     }
 
     @Test
@@ -127,13 +124,25 @@ class MilestonesViewModelTest {
     fun `Y unpins, and says so when there is no room to pin`() {
         val viewModel = viewModel()
         input(viewModel).onSecondaryAction()
-        coVerify { repository.setPins(listOf("b")) }
+        verify { repository.changePins(listOf("b")) }
 
         viewModel.tap("c", opensDetail = false)
         input(viewModel).onSecondaryAction()
 
-        coVerify(exactly = 1) { repository.setPins(any()) }
+        verify(exactly = 1) { repository.changePins(any()) }
         verify { notifications.post(match { it.glyph == NoticeGlyph.PIN }) }
+    }
+
+    @Test
+    fun `the grid stays under the finger after a tap and follows the cursor again after a button`() {
+        val viewModel = viewModel()
+
+        viewModel.tap("c", opensDetail = false)
+        viewModel.togglePin()
+        assertTrue(viewModel.uiState.value.isTouchMode)
+
+        input(viewModel).onRight()
+        assertFalse(viewModel.uiState.value.isTouchMode)
     }
 
     @Test
@@ -147,12 +156,12 @@ class MilestonesViewModelTest {
         assertEquals(listOf("b", "a"), viewModel.uiState.value.pins)
         input.onBack()
         assertEquals(listOf("a", "b"), viewModel.uiState.value.pins)
-        coVerify(exactly = 0) { repository.setPins(any()) }
+        verify(exactly = 0) { repository.changePins(any()) }
 
         input.onContextMenu()
         input.onRight()
         input.onConfirm()
-        coVerify { repository.setPins(listOf("b", "a")) }
+        verify { repository.changePins(listOf("b", "a")) }
         assertFalse(viewModel.uiState.value.isLifted)
     }
 
@@ -204,7 +213,7 @@ class MilestonesViewModelTest {
             InputDispatcher.currentConfirmSource = ConfirmSource.GAMEPAD
         }
 
-        coVerify { repository.setPins(listOf("b")) }
+        verify { repository.changePins(listOf("b")) }
     }
 
     @Test

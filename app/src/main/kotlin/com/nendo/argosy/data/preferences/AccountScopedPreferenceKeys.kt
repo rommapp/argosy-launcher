@@ -67,6 +67,8 @@ object AccountScopedPreferenceKeys {
         "social_milestone_notices",
         "social_milestone_introduction",
         "social_milestone_list",
+        "social_milestone_notice_record",
+        "social_milestone_unsent",
         "discord_rich_presence_enabled"
     )
 

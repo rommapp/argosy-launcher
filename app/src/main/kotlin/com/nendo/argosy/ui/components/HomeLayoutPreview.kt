@@ -234,8 +234,14 @@ private fun CarouselSchematic(
     animate: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val geometry = remember(screenWidth, screenHeight) {
-        carouselGeometry(width = screenWidth, height = screenHeight, bottomInset = 0f, showsData = true)
+    val geometry = remember(screenWidth, screenHeight, preview.coverAspectRatio) {
+        carouselGeometry(
+            width = screenWidth,
+            height = screenHeight,
+            bottomInset = 0f,
+            showsData = true,
+            coverAspect = preview.coverAspectRatio
+        )
     }
     var focusedIndex by remember { mutableIntStateOf(0) }
     LaunchedEffect(animate) {

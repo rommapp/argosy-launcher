@@ -87,7 +87,7 @@ private fun preprocessTitle(text: String): String {
     return result
 }
 
-private fun buildEndWeightedLines(text: String): List<String> {
+internal fun buildEndWeightedLines(text: String): List<String> {
     val processed = preprocessTitle(text)
     val words = processed.split(" ")
     if (words.size <= 1) return listOf(text)

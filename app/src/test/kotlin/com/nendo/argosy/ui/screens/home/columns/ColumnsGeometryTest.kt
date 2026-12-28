@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.screens.home.columns
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -187,6 +189,23 @@ class ColumnsGeometryTest {
         wideBias = wideBias,
         widthProgress = progress
     )
+
+    @Test
+    fun `the band drops its play data where the title would be squeezed`() {
+        listOf(571f to 429f, 692f to 389f, 536f to 467f, 469f to 409f, 653f to 490f).forEach { (width, height) ->
+            assertNull("$width x $height", bandPlayWidth(width, height))
+        }
+        listOf(914f to 514f, 800f to 450f, 791f to 444f).forEach { (width, height) ->
+            assertNotNull("$width x $height", bandPlayWidth(width, height))
+        }
+    }
+
+    @Test
+    fun `at Default the band keeps its play data on every screen with all scales`() {
+        listOf(914f to 686f, 1107f to 622f, 751f to 654f, 1280f to 720f).forEach { (width, height) ->
+            assertEquals(width * 0.33f, bandPlayWidth(width, height)!!, EPSILON)
+        }
+    }
 
     private companion object {
         const val EPSILON = 0.01f

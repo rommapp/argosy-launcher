@@ -39,6 +39,7 @@ import com.nendo.argosy.ui.components.CoverGlowBackdrop
 import com.nendo.argosy.ui.components.shortScreenHintClearance
 import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.screens.home.carousel.homeTitleComesFirst
 import com.nendo.argosy.ui.screens.home.carousel.sectionWidthBeforeStatusPill
 import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.ui.screens.home.HomeTakeoverProgress
@@ -133,6 +134,7 @@ internal fun HomeColumnsSurface(
         val bandShown = uiState.columnsConfig.showInfoBand
         val bandHeight = if (maxWidth <= maxHeight) Tokens.bandStackedHeightDp.dp else Tokens.bandHeightDp.dp
         val bandBottom = maxOf(Tokens.bandBottomDp.dp, shortScreenHintClearance())
+        val playWidth = bandPlayWidth(maxWidth.value, maxHeight.value)?.dp
         ColumnsStrip(
             state = state,
             metrics = metrics,
@@ -153,8 +155,8 @@ internal fun HomeColumnsSurface(
             shown = { 1f - takeover.push },
             modifier = Modifier.matchParentSize(),
             labelSpot = true,
-            bottomInset = bottomInset,
-            playSpot = bandShown && maxWidth > maxHeight
+            bottomInset = bottomInset + if (bandShown) bandBottom - Tokens.bandBottomDp.dp else 0.dp,
+            playSpot = bandShown && maxWidth > maxHeight && playWidth != null
         )
         ColumnsCurrentLabel(
             state = state,
@@ -172,7 +174,8 @@ internal fun HomeColumnsSurface(
             ColumnsBand(
                 content = content,
                 stacked = stacked,
-                playWidth = maxWidth * Tokens.playWidthRatio,
+                titleFirst = homeTitleComesFirst(maxWidth.value, maxHeight.value),
+                playWidth = playWidth,
                 onCoverLoadFailed = onCoverLoadFailed,
                 onCoverLoaded = onCoverLoaded,
                 modifier = Modifier

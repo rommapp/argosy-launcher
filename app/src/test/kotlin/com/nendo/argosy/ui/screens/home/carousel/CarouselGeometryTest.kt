@@ -10,8 +10,17 @@ import org.junit.Test
 class CarouselGeometryTest {
 
     private val tokens = ComponentDefaults.HomeCarousel
-    private val wide = carouselGeometry(width = 1280f, height = 720f, bottomInset = 0f, showsData = true)
-    private val narrow = carouselGeometry(width = 960f, height = 720f, bottomInset = 0f, showsData = true)
+    private val wide = carousel(1280f, 720f)
+    private val narrow = carousel(960f, 720f)
+
+    private fun carousel(
+        width: Float,
+        height: Float,
+        bottomInset: Float = 0f,
+        showsData: Boolean = true,
+        coverAspect: Float = 0.75f,
+        overlayInset: Float = 0f
+    ) = carouselGeometry(width, height, bottomInset, showsData, coverAspect, overlayInset)
 
     @Test
     fun `the section list keeps its width with no status pill`() {
@@ -61,7 +70,7 @@ class CarouselGeometryTest {
 
     @Test
     fun `a bottom inset lifts the cover floor by the same amount`() {
-        val lifted = carouselGeometry(width = 1280f, height = 720f, bottomInset = 48f, showsData = true)
+        val lifted = carousel(1280f, 720f, bottomInset = 48f)
 
         assertEquals(wide.coverFloor - 48f, lifted.coverFloor, 0.01f)
         assertEquals(wide.focusedCoverHeight, lifted.focusedCoverHeight, 0.01f)
@@ -70,9 +79,7 @@ class CarouselGeometryTest {
     @Test
     fun `a bar taller than the floor margin lifts the covers clear of it`() {
         val bar = tokens.coverFloorDp + 20f
-        val cleared = carouselGeometry(
-            width = 1280f, height = 720f, bottomInset = 0f, showsData = true, overlayInset = bar
-        )
+        val cleared = carousel(1280f, 720f, overlayInset = bar)
 
         assertEquals(720f - bar - tokens.coverNavBarClearDp, cleared.coverFloor, 0.01f)
         assertEquals(wide.focusedCoverHeight, cleared.focusedCoverHeight, 0.01f)
@@ -80,12 +87,8 @@ class CarouselGeometryTest {
 
     @Test
     fun `a bar shorter than the floor margin, or none, leaves the covers where they rest`() {
-        val low = carouselGeometry(
-            width = 1280f, height = 720f, bottomInset = 0f, showsData = true, overlayInset = 10f
-        )
-        val none = carouselGeometry(
-            width = 1280f, height = 720f, bottomInset = 0f, showsData = true, overlayInset = 0f
-        )
+        val low = carousel(1280f, 720f, overlayInset = 10f)
+        val none = carousel(1280f, 720f, overlayInset = 0f)
 
         assertEquals(wide.coverFloor, low.coverFloor, 0.01f)
         assertEquals(wide.coverFloor, none.coverFloor, 0.01f)
@@ -93,16 +96,53 @@ class CarouselGeometryTest {
 
     @Test
     fun `a short surface shrinks the covers so they stay below the section list`() {
-        val short = carouselGeometry(width = 800f, height = 300f, bottomInset = 0f, showsData = true)
+        val short = carousel(800f, 300f)
 
         assertTrue(short.focusedCoverHeight < tokens.coverFocusedHeightDp)
         assertTrue(short.coverRowTop >= short.sectionTop + short.sectionHeight)
-        assertEquals(wide.restingScale, short.restingScale, 0.001f)
+    }
+
+    private val bigScales = listOf(
+        "4.5in 1280x960 Large" to (653f to 490f),
+        "4.5in 1280x960 Extra Large" to (571f to 429f),
+        "5in 1280x720 Large" to (791f to 444f),
+        "5in 1280x720 Extra Large" to (692f to 389f),
+        "3.92in 1240x1080 Large" to (536f to 467f),
+        "3.92in 1240x1080 Extra Large" to (469f to 409f),
+        "6in 1920x1080 Large" to (914f to 514f),
+        "6in 1920x1080 Extra Large" to (800f to 450f)
+    )
+
+    @Test
+    fun `at Large and Extra Large the title has room for three lines beside the focused cover`() {
+        bigScales.forEach { (name, size) ->
+            listOf(0.667f, 0.75f, 1f).forEach { aspect ->
+                val geometry = carousel(size.first, size.second, coverAspect = aspect)
+                val coverRight = geometry.edge + geometry.focusedCoverHeight * aspect
+                val room = geometry.coverFloor - geometry.restingCoverHeight - geometry.dataTop - tokens.blockGapDp
+
+                assertTrue("$name at $aspect starts clear of the cover", geometry.dataLeft >= coverRight)
+                assertTrue("$name at $aspect is ${geometry.dataWidth} wide", geometry.dataWidth >= 165f)
+                assertTrue("$name at $aspect has $room tall", room >= 28f * 3)
+            }
+        }
+    }
+
+    @Test
+    fun `at Default the layout is the reference one on every screen with all scales`() {
+        listOf(914f to 686f, 1107f to 622f, 751f to 654f, 1280f to 720f).forEach { (width, height) ->
+            val geometry = carousel(width, height)
+
+            assertFalse("$width x $height", homeTitleComesFirst(width, height))
+            assertEquals(tokens.dataTopDp.toFloat(), geometry.dataTop, 0f)
+            assertEquals(width * tokens.dataWidthRatio - tokens.edgeDp, geometry.dataWidth, 0.01f)
+            assertEquals(wide.restingScale, geometry.restingScale, 0.001f)
+        }
     }
 
     @Test
     fun `the control screen drops the data column and grows the covers`() {
-        val control = carouselGeometry(width = 1280f, height = 720f, bottomInset = 0f, showsData = false)
+        val control = carousel(1280f, 720f, showsData = false)
 
         assertFalse(control.showsData)
         assertEquals(0f, control.dataWidth, 0f)

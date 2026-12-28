@@ -44,6 +44,7 @@ import com.nendo.argosy.ui.common.alwaysCrossfade
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.stackedScreenshotBackdrop
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.LocalMotionTier
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -173,13 +174,24 @@ internal fun CarouselScrim(
     modifier: Modifier = Modifier
 ) {
     val base = LocalArgosyTheme.current.surfaceBase
+    val coverAspect = LocalBoxArtStyle.current.aspectRatio
     Box(
         modifier = modifier
             .graphicsLayer { alpha = shown() }
             .drawBehind {
-                if (showsData) drawDataScrim(base) else drawControlScrim(base)
+                if (!showsData) {
+                    drawControlScrim(base)
+                    return@drawBehind
+                }
+                drawDataScrim(base, sideReach(size.width.toDp().value, size.height.toDp().value, coverAspect))
             }
     )
+}
+
+private fun sideReach(width: Float, height: Float, coverAspect: Float): Float {
+    if (width <= 0f || !homeTitleComesFirst(width, height)) return 1f
+    val geometry = carouselGeometry(width, height, bottomInset = 0f, showsData = true, coverAspect = coverAspect)
+    return ((1f - geometry.dataLeft / width) / Tokens.dataWidthRatio).coerceAtLeast(1f)
 }
 
 private fun DrawScope.drawControlScrim(base: Color) {
@@ -193,13 +205,14 @@ private fun DrawScope.drawControlScrim(base: Color) {
     )
 }
 
-private fun DrawScope.drawDataScrim(base: Color) {
+private fun DrawScope.drawDataScrim(base: Color, sideReach: Float) {
     val dataOnRight = layoutDirection == LayoutDirection.Ltr
+    val sideStops = Tokens.scrimSideStops.map { (it * sideReach).coerceAtMost(1f) }
     drawVignette(base, dataOnRight)
     drawRect(Brush.verticalGradient(*scrimRamp(Tokens.scrimTopStops, Tokens.scrimTopAlphas, base, fromEnd = false)))
     drawRect(
         Brush.horizontalGradient(
-            *scrimRamp(Tokens.scrimSideStops, Tokens.scrimSideAlphas, base, fromEnd = dataOnRight)
+            *scrimRamp(sideStops, Tokens.scrimSideAlphas, base, fromEnd = dataOnRight)
         )
     )
     drawRect(

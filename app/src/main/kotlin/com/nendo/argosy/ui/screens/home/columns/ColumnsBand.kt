@@ -54,12 +54,14 @@ import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.StatBadge
 import com.nendo.argosy.ui.components.StatBadgeItem
+import com.nendo.argosy.ui.components.WholeGameTitle
 import com.nendo.argosy.ui.components.friends.FriendsActivityBadge
 import com.nendo.argosy.ui.components.gameStatBadges
 import com.nendo.argosy.ui.screens.home.BAND_FACT_SEPARATOR
 import com.nendo.argosy.ui.screens.home.ColumnsGameProgress
 import com.nendo.argosy.ui.screens.home.HomeGameUi
 import com.nendo.argosy.ui.screens.home.HomeRowItem
+import com.nendo.argosy.ui.screens.home.carousel.homeTitleComesFirst
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -120,7 +122,8 @@ fun bandCoverEntry(previous: ColumnsBandContent?, next: ColumnsBandContent?): In
 internal fun ColumnsBand(
     content: ColumnsBandContent,
     stacked: Boolean,
-    playWidth: Dp,
+    titleFirst: Boolean,
+    playWidth: Dp?,
     onCoverLoadFailed: (Long, String) -> Unit,
     onCoverLoaded: (Long, Bitmap) -> Unit,
     modifier: Modifier = Modifier
@@ -147,12 +150,28 @@ internal fun ColumnsBand(
     Row(modifier = padded, horizontalArrangement = Arrangement.spacedBy(gap)) {
         BandCover(content, Tokens.bandCoverWidthDp.dp, onCoverLoadFailed, onCoverLoaded)
         BandSwap(content, Tokens.textLagMs, Modifier.weight(1f).fillMaxHeight()) { shown ->
-            BandTitleBlock(shown, Modifier.fillMaxSize())
+            if (titleFirst) {
+                BandWholeTitle(shown, Modifier.fillMaxSize())
+            } else {
+                BandTitleBlock(shown, Modifier.fillMaxSize())
+            }
         }
-        BandSwap(content, Tokens.playLagMs, Modifier.width(playWidth).fillMaxHeight()) { shown ->
-            BandPlay(shown, Modifier.fillMaxSize())
+        if (playWidth != null) {
+            BandSwap(content, Tokens.playLagMs, Modifier.width(playWidth).fillMaxHeight()) { shown ->
+                BandPlay(shown, Modifier.fillMaxSize())
+            }
         }
     }
+}
+
+/**
+ * The width of the play data in the band on a surface [width] by [height] units, or null where it
+ * would leave the title too little.
+ */
+fun bandPlayWidth(width: Float, height: Float): Float? {
+    val play = width * Tokens.playWidthRatio
+    val title = width - (Tokens.edgeDp + Tokens.bandPadHDp + Tokens.bandGapDp) * 2 - Tokens.bandCoverWidthDp - play
+    return play.takeIf { !homeTitleComesFirst(width, height) || title >= Tokens.titleFirstMinWidthDp }
 }
 
 @Composable
@@ -285,6 +304,39 @@ private fun BandTitleBlock(content: ColumnsBandContent, modifier: Modifier) {
             )
         }
         content.game?.let { BandBadges(game = it, friends = content.friends) }
+    }
+}
+
+@Composable
+private fun BandWholeTitle(content: ColumnsBandContent, modifier: Modifier) {
+    val theme = LocalArgosyTheme.current
+    val type = LocalArgosyType.current
+    BoxWithConstraints(modifier) {
+        val room = maxHeight
+        DropColumn(gap = Tokens.bandLineGapDp.dp, modifier = Modifier.fillMaxSize()) {
+            content.game?.let { BandMetaLine(game = it, modifier = Modifier.dropRank(DROP_SECOND)) }
+            WholeGameTitle(
+                title = content.title,
+                styles = listOf(type.screenTitle, type.sectionTitle),
+                color = theme.textPrimary,
+                maxHeight = room,
+                modifier = Modifier.fillMaxWidth(),
+                seriesScale = Tokens.titleSeriesScale
+            )
+            content.subtitle?.let {
+                Text(
+                    text = it,
+                    style = type.body,
+                    color = theme.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.dropRank(DROP_THIRD)
+                )
+            }
+            content.game?.let {
+                Box(Modifier.dropRank(DROP_FIRST)) { BandBadges(game = it, friends = content.friends) }
+            }
+        }
     }
 }
 

@@ -42,13 +42,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.GameTitle
+import com.nendo.argosy.ui.components.WholeGameTitle
 import com.nendo.argosy.ui.components.gameStatBadges
 import com.nendo.argosy.ui.screens.home.BAND_FACT_SEPARATOR
+import com.nendo.argosy.ui.screens.home.columns.DROP_FIRST
+import com.nendo.argosy.ui.screens.home.columns.DROP_SECOND
+import com.nendo.argosy.ui.screens.home.columns.DROP_THIRD
+import com.nendo.argosy.ui.screens.home.columns.DropColumn
+import com.nendo.argosy.ui.screens.home.columns.dropRank
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -71,6 +78,7 @@ private const val STAGGER_DETAIL = 2
 internal fun CarouselInfoColumn(
     info: CarouselInfo?,
     travel: CarouselTravel,
+    titleRoom: Dp?,
     modifier: Modifier = Modifier
 ) {
     val tier = LocalMotionTier.current
@@ -87,13 +95,18 @@ internal fun CarouselInfoColumn(
         modifier = modifier,
         label = "carousel-info"
     ) { shown ->
-        if (shown != null) InfoBody(shown, travel, tier) else Spacer(Modifier.fillMaxWidth())
+        if (shown != null) InfoBody(shown, travel, tier, titleRoom) else Spacer(Modifier.fillMaxWidth())
     }
 }
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
-private fun AnimatedVisibilityScope.InfoBody(info: CarouselInfo, travel: CarouselTravel, tier: MotionTier) {
+private fun AnimatedVisibilityScope.InfoBody(
+    info: CarouselInfo,
+    travel: CarouselTravel,
+    tier: MotionTier,
+    titleRoom: Dp?
+) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val density = LocalDensity.current
@@ -110,16 +123,25 @@ private fun AnimatedVisibilityScope.InfoBody(info: CarouselInfo, travel: Carouse
             slideIn(tween(Tokens.textSwapMs, delayMillis = delay, easing = Motion.argosyEase)) { startOffset }
         return Modifier.animateEnterExit(enter = Motion.tierEnter(tier, enter), exit = ExitTransition.None)
     }
+    if (titleRoom != null) {
+        DropColumn(gap = Tokens.titleTopGapDp.dp, modifier = Modifier.fillMaxWidth()) {
+            if (info.facts.isNotEmpty()) FactsLine(info.facts, arriving(STAGGER_FACTS).dropRank(DROP_THIRD))
+            WholeGameTitle(
+                title = info.title,
+                styles = listOf(type.hero, type.screenTitle, type.sectionTitle),
+                color = theme.textPrimary,
+                maxHeight = titleRoom,
+                modifier = arriving(STAGGER_TITLE).fillMaxWidth(),
+                seriesScale = Tokens.titleSeriesScale
+            )
+            if (info.hasStats) StatRows(info, arriving(STAGGER_DETAIL).dropRank(DROP_SECOND))
+            info.summary?.let { SummaryText(it, arriving(STAGGER_DETAIL).dropRank(DROP_FIRST)) }
+        }
+        return
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         if (info.facts.isNotEmpty()) {
-            Text(
-                text = info.facts.joinToString(BAND_FACT_SEPARATOR),
-                style = type.fact,
-                color = theme.textSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = arriving(STAGGER_FACTS)
-            )
+            FactsLine(info.facts, arriving(STAGGER_FACTS))
             Spacer(Modifier.height(Tokens.titleTopGapDp.dp))
         }
         GameTitle(
@@ -132,30 +154,49 @@ private fun AnimatedVisibilityScope.InfoBody(info: CarouselInfo, travel: Carouse
             adaptiveSize = true,
             wrapSeriesEntry = true
         )
-        val hasStats = !info.ratings.isEmpty || info.play != null
-        if (!hasStats && info.summary == null) return@Column
+        if (!info.hasStats && info.summary == null) return@Column
         Column(
             modifier = arriving(STAGGER_DETAIL).padding(top = Tokens.blockGapDp.dp),
             verticalArrangement = Arrangement.spacedBy(Tokens.blockGapDp.dp)
         ) {
-            if (hasStats) {
-                Column(verticalArrangement = Arrangement.spacedBy(Tokens.statRowGapDp.dp)) {
-                    if (!info.ratings.isEmpty) RatingsRow(info.ratings)
-                    info.play?.let { PlayRow(it) }
-                }
-            }
-            info.summary?.let { summary ->
-                Text(
-                    text = summary,
-                    style = type.body,
-                    color = theme.textSecondary,
-                    maxLines = Tokens.summaryMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            if (info.hasStats) StatRows(info)
+            info.summary?.let { SummaryText(it) }
         }
     }
+}
+
+private val CarouselInfo.hasStats: Boolean get() = !ratings.isEmpty || play != null
+
+@Composable
+private fun FactsLine(facts: List<String>, modifier: Modifier) {
+    Text(
+        text = facts.joinToString(BAND_FACT_SEPARATOR),
+        style = LocalArgosyType.current.fact,
+        color = LocalArgosyTheme.current.textSecondary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun StatRows(info: CarouselInfo, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Tokens.statRowGapDp.dp)) {
+        if (!info.ratings.isEmpty) RatingsRow(info.ratings)
+        info.play?.let { PlayRow(it) }
+    }
+}
+
+@Composable
+private fun SummaryText(summary: String, modifier: Modifier = Modifier) {
+    Text(
+        text = summary,
+        style = LocalArgosyType.current.body,
+        color = LocalArgosyTheme.current.textSecondary,
+        maxLines = Tokens.summaryMaxLines,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.fillMaxWidth()
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

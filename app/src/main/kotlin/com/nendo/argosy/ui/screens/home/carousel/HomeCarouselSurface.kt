@@ -42,6 +42,7 @@ import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.homeRowFallback
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.motionSpec
@@ -184,6 +185,7 @@ internal fun HomeCarouselSurface(
             height = maxHeight.value,
             bottomInset = bottomInset.value,
             showsData = state.showsData,
+            coverAspect = LocalBoxArtStyle.current.aspectRatio,
             overlayInset = barInset.value
         )
         val reserve = Tokens.coverGlowReserveDp.dp
@@ -220,6 +222,7 @@ internal fun HomeCarouselSurface(
             CarouselInfoColumn(
                 info = state.info,
                 travel = travel,
+                titleRoom = dataRoom.coerceAtLeast(0f).dp.takeIf { homeTitleComesFirst(maxWidth.value, maxHeight.value) },
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .offset(x = geometry.dataLeft.dp, y = geometry.dataTop.dp)

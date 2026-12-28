@@ -5,6 +5,13 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 private val Tokens = ComponentDefaults.HomeCarousel
 
 /**
+ * Whether a Home surface [width] by [height] units gives the focused game's title its room ahead of
+ * every other detail. No screen that offers every UI scale does at Default.
+ */
+fun homeTitleComesFirst(width: Float, height: Float): Boolean =
+    minOf(width, height) < ComponentDefaults.HomeLayout.titleFirstMaxSideDp
+
+/**
  * Where the carousel's parts sit on a surface, in canvas units from its top left. Heights are the
  * same at 16:9 and 4:3; only widths follow the surface. [dataWidth] is zero when the data column
  * is not drawn, and [nameLineBottom] is zero when the single-line name is not.
@@ -36,17 +43,19 @@ data class CarouselGeometry(
 
 /**
  * The carousel on a surface [width] by [height] units with [bottomInset] units kept clear at its
- * foot. [showsData] false is the dual-screen control screen: no data column, taller covers and the
- * focused game's name on one line under them. The covers rest above [overlayInset], the height
- * of a bar that rises over the foot, when that is more than their own margin.
+ * foot and [overlayInset] units covered by a bar that rises over it. [showsData] false is the
+ * dual-screen control screen, with taller covers over a one-line name. Where [homeTitleComesFirst],
+ * the data column reaches the focused cover and the covers under it shrink.
  */
 fun carouselGeometry(
     width: Float,
     height: Float,
     bottomInset: Float,
     showsData: Boolean,
+    coverAspect: Float,
     overlayInset: Float = 0f
 ): CarouselGeometry {
+    val titleFirst = showsData && homeTitleComesFirst(width, height)
     val edge = Tokens.edgeDp.toFloat()
     val sectionTop = Tokens.sectionTopDp.toFloat()
     val sectionHeight = Tokens.sectionHeightDp.toFloat()
@@ -62,9 +71,16 @@ fun carouselGeometry(
     } else {
         height * Tokens.controlCoverHeightRatio
     }
-    val focused = minOf(wanted, room)
-    val resting = focused * Tokens.coverRestingHeightDp / Tokens.coverFocusedHeightDp
-    val dataWidth = if (showsData) (width * Tokens.dataWidthRatio - edge).coerceAtLeast(0f) else 0f
+    val widest = if (titleFirst) width * Tokens.titleFirstCoverMaxWidthRatio / coverAspect else wanted
+    val focused = minOf(wanted, room, widest)
+    val restingHeight = if (titleFirst) Tokens.titleFirstRestingHeightDp else Tokens.coverRestingHeightDp
+    val resting = focused * restingHeight / Tokens.coverFocusedHeightDp
+    val dataWidth = when {
+        !showsData -> 0f
+        titleFirst -> (width - edge * 2 - focused * coverAspect - Tokens.titleFirstDataGapDp)
+            .coerceIn(0f, Tokens.titleFirstDataMaxWidthDp.toFloat())
+        else -> (width * Tokens.dataWidthRatio - edge).coerceAtLeast(0f)
+    }
     return CarouselGeometry(
         edge = edge,
         sectionTop = sectionTop,
@@ -75,7 +91,7 @@ fun carouselGeometry(
         restingCoverHeight = resting,
         coverGap = Tokens.coverGapDp.toFloat(),
         dataLeft = (width - edge - dataWidth).coerceAtLeast(0f),
-        dataTop = Tokens.dataTopDp.toFloat(),
+        dataTop = if (titleFirst) headerBottom else Tokens.dataTopDp.toFloat(),
         dataWidth = dataWidth,
         nameLineBottom = if (showsData) 0f else bottomInset + Tokens.controlNameBottomDp
     )

@@ -12,17 +12,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Owns one preferences file per RomM account and hands out its [DataStore].
- *
- * A `preferencesDataStore` delegate is one instance per file and a second instance over the same
- * file throws, so every account store is created exactly once here and cached for the life of the
- * process. Files are named by RomM user id, which is the account key everywhere else.
- *
- * The first account to ask for a store inherits the per-account values that the pre-multi-account
- * device wrote into `settings`, so an upgrading install keeps its RA login, its sync watermarks
- * and its social link. That adoption happens once for one account; the
- * device-global store records which. A later account starts empty when another account was signed
- * in, and with the device's look and notification choices when none was.
+ * Owns one preferences file per RomM user id and opens each once per process. The first account
+ * takes over every per-account value stored in `settings`. A later one starts empty beside another
+ * account, and with the device's look and notification choices when nobody was signed in.
  */
 class AccountPreferenceStoreRegistry(
     private val globalStore: DataStore<Preferences>,

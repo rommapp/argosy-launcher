@@ -172,7 +172,7 @@ fun PostEditorScreen(
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val artWidth = when {
-            short -> tokens.createArtShortWidthDp.dp
+            short || maxWidth < tokens.paneMinWidthDp.dp -> tokens.createArtShortWidthDp.dp
             maxWidth >= tokens.wideMinWidthDp.dp -> tokens.createArtWidthDp.dp
             else -> tokens.createArtNarrowWidthDp.dp
         }

@@ -58,7 +58,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * A game that is open. An [isLinkMatch] syncs its save like any other, but counts nowhere as played.
+ * A game that is open. An [isLinkMatch] counts as time played and syncs its save like any other, but
+ * asks for no achievements, posts nothing and leaves the game's status alone.
  */
 data class ActiveSession(
     val gameId: Long,
@@ -287,13 +288,17 @@ class PlaySessionTracker @Inject constructor(
         val playTime = playTimeMeter.measureRecovered(orphaned.startTime, orphaned.emulatorPackage)
             ?.takeIf { it.totalMs >= MIN_PLAY_SECONDS_FOR_COMPLETION * 1000L }
         val record = playSessionRecorder.record(
-            FinishedSession(orphaned.gameId, orphaned.emulatorPackage, orphaned.startTime, closedAt), playTime
+            FinishedSession(
+                orphaned.gameId, orphaned.emulatorPackage, orphaned.startTime, closedAt,
+                asksForAchievements = !orphaned.isLinkMatch
+            ),
+            playTime
         )
         Logger.info(TAG, "[SaveSync] ORPHAN gameId=${orphaned.gameId} | Play session record=$record | playTime=$playTime")
         if (record == SessionRecord.RECORDED && playTime != null) {
             playSessionRecorder.addPlayTime(orphaned.gameId, playTime.activeMs)
         }
-        if (record == SessionRecord.RECORDED || record == SessionRecord.NOT_MEASURED) {
+        if (!orphaned.isLinkMatch && (record == SessionRecord.RECORDED || record == SessionRecord.NOT_MEASURED)) {
             reconcileAchievementsInBackground(orphaned.gameId)
         }
     }
@@ -452,9 +457,7 @@ class PlaySessionTracker @Inject constructor(
         val endTime = Instant.now()
         val longEnough = Duration.between(orphaned.startTime, endTime).seconds >= MIN_PLAY_SECONDS_FOR_COMPLETION
 
-        if (orphaned.isLinkMatch) {
-            Logger.debug(TAG, "[SaveSync] SESSION RECOVER gameId=${orphaned.gameId} | A link match, not counted as played")
-        } else if (longEnough) {
+        if (longEnough) {
             recordOrphanedPlaySession(orphaned, endTime)
         } else {
             Logger.debug(TAG, "[SaveSync] SESSION RECOVER gameId=${orphaned.gameId} | Too short for play session (${Duration.between(orphaned.startTime, endTime).seconds}s)")
@@ -562,7 +565,7 @@ class PlaySessionTracker @Inject constructor(
 
         val startTime = Instant.now().truncatedTo(ChronoUnit.MILLIS)
         playTimeMeter.start(startTime, emulatorPackage)
-        if (!isLinkMatch) playSessionRecorder.onSessionStarted(gameId, emulatorPackage, startTime)
+        playSessionRecorder.onSessionStarted(gameId, emulatorPackage, startTime)
         _activeSession.value = ActiveSession(
             gameId = gameId,
             startTime = startTime,
@@ -856,8 +859,11 @@ class PlaySessionTracker @Inject constructor(
             Logger.debug(TAG, "[SaveSync] SESSION gameId=${session.gameId} | Session ended | duration=${sessionDuration.seconds}s, playTime=$playTime, emulator=${session.emulatorPackage}")
             val guestPlayed = playTime?.takeIf { session.isNetplayGuest }?.let { Duration.ofMillis(it.activeMs) }
             val playedDuration = guestPlayed ?: sessionDuration
-            if (!session.isLinkMatch && !isTooShortToCount(playedDuration, sawSaveActivity())) {
-                val finished = FinishedSession(session.gameId, session.emulatorPackage, session.startTime, endTime)
+            if (!isTooShortToCount(playedDuration, sawSaveActivity())) {
+                val finished = FinishedSession(
+                    session.gameId, session.emulatorPackage, session.startTime, endTime,
+                    asksForAchievements = !session.isLinkMatch
+                )
                 val record = playSessionRecorder.record(finished, playTime)
                 val isExternal = session.emulatorPackage != EmulatorRegistry.BUILTIN_PACKAGE
                 if (isExternal && record == SessionRecord.NOT_MEASURED) _uncountedSessions.tryEmit(Unit)
@@ -889,10 +895,8 @@ class PlaySessionTracker @Inject constructor(
             val outcome = try {
                 val saveOutcome = coroutineScope {
                     async {
-                        if (!session.isLinkMatch) {
-                            if (playTime != null) playSessionRecorder.addPlayTime(session.gameId, playTime.activeMs)
-                            markGameIncompleteIfNeeded(session, playedDuration)
-                        }
+                        if (playTime != null) playSessionRecorder.addPlayTime(session.gameId, playTime.activeMs)
+                        if (!session.isLinkMatch) markGameIncompleteIfNeeded(session, playedDuration)
                         if (effectiveSkipSaveSync) {
                             SessionSaveOutcome.Exempt
                         } else {

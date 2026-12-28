@@ -32,8 +32,8 @@ import java.net.InetSocketAddress
  * The link match screen for tests, with a partner at a known address (`--es peer <address>`), or with
  * a room on the test server without one. A match leaves nothing behind but [TrialMatches]' folder.
  * `--el ahead <seconds>` puts this player's clock ahead of the device's. `--ez sync true` runs a match
- * with a known address the way the app does, records included. `lag`, `swing` and `loss` make the
- * connection worse, as in [LinkMatchTrial].
+ * with a known address on the app's own saves and match records. No test match counts as time played.
+ * `lag`, `swing` and `loss` make the connection worse, as in [LinkMatchTrial].
  */
 class DirectLinkPlayActivity : LinkPlayActivity() {
 
@@ -62,10 +62,15 @@ class DirectLinkPlayActivity : LinkPlayActivity() {
         return Weakness(intent.getIntExtra("lag", 0), intent.getIntExtra("swing", 0), intent.getIntExtra("loss", 0), scope).around(link)
     }
 
-    override fun session(): LinkPlaySession = if (isReal) super.session() else object : LinkPlaySession {
-        override fun start() = Unit
-        override suspend fun end() = Unit
-    }
+    override fun session(): LinkPlaySession = NoPlaySession
+}
+
+/**
+ * Keeps a test match out of the play history, which a debug build sends to the live server.
+ */
+internal object NoPlaySession : LinkPlaySession {
+    override fun start() = Unit
+    override suspend fun end() = Unit
 }
 
 private class DirectLinkRoom(

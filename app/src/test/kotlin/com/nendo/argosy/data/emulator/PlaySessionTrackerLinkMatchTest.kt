@@ -108,11 +108,14 @@ class PlaySessionTrackerLinkMatchTest {
         tracker().endSession(stopService = false)
     }
 
-    private fun assertCountedNowhere() {
+    private fun assertRecordedOnceWithoutAchievements() {
+        coVerify(exactly = 1) { recorder.record(match { it.gameId == GAME_ID && !it.asksForAchievements }, FIVE_HOURS) }
+        coVerify(exactly = 1) { recorder.addPlayTime(GAME_ID, FIVE_HOURS.activeMs) }
+        assertNoAchievementsPostsOrStatus()
+    }
+
+    private fun assertNoAchievementsPostsOrStatus() {
         Thread.sleep(300)
-        verify(exactly = 0) { recorder.onSessionStarted(any(), any(), any()) }
-        coVerify(exactly = 0) { recorder.record(any(), any()) }
-        coVerify(exactly = 0) { recorder.addPlayTime(any(), any()) }
         coVerify(exactly = 0) { achievements.invoke(any()) }
         coVerify(exactly = 0) { social.emitStartedPlaying(any()) }
         coVerify(exactly = 0) { social.emitMarathonSession(any(), any()) }
@@ -120,24 +123,34 @@ class PlaySessionTrackerLinkMatchTest {
     }
 
     @Test
-    fun `a link match counts nowhere as played, and its save is still looked after`() = runTest {
+    fun `a link match counts as time played, with no achievements, posts or status`() = runTest {
         play(isLinkMatch = true)
-        assertCountedNowhere()
+        verify(exactly = 1) { recorder.onSessionStarted(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, any()) }
+        assertRecordedOnceWithoutAchievements()
         coVerify(exactly = 1) { finalizer.finalize(match { it.gameId == GAME_ID }) }
     }
 
     @Test
-    fun `a link match whose app died counts nowhere either`() = runTest {
+    fun `a link match whose app died counts the same`() = runTest {
         recover(isLinkMatch = true)
-        assertCountedNowhere()
+        assertRecordedOnceWithoutAchievements()
         coVerify(exactly = 1) { finalizer.finalize(match { it.gameId == GAME_ID }) }
     }
 
     @Test
-    fun `any other session is counted in both cases`() = runTest {
+    fun `a link match that is over at once adds no session`() = runTest {
+        tracker().run {
+            startSession(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE, isLinkMatch = true)
+            endSession(stopService = false)
+        }
+        coVerify(exactly = 0) { recorder.record(any(), any()) }
+    }
+
+    @Test
+    fun `any other session also asks for achievements and posts`() = runTest {
         play(isLinkMatch = false)
         recover(isLinkMatch = false)
-        coVerify(timeout = TIMEOUT_MS, exactly = 2) { recorder.record(any(), FIVE_HOURS) }
+        coVerify(timeout = TIMEOUT_MS, exactly = 2) { recorder.record(match { it.asksForAchievements }, FIVE_HOURS) }
         coVerify(exactly = 2) { recorder.addPlayTime(GAME_ID, FIVE_HOURS.activeMs) }
         coVerify(timeout = TIMEOUT_MS, exactly = 2) { achievements.invoke(GAME_ID) }
         coVerify(exactly = 1) { social.emitStartedPlaying(any()) }
@@ -148,7 +161,7 @@ class PlaySessionTrackerLinkMatchTest {
     @Test
     fun `a link match leaves the game's status alone, where the same time in another session sets it`() = runTest {
         play(isLinkMatch = true, isNetplayGuest = true)
-        assertCountedNowhere()
+        assertNoAchievementsPostsOrStatus()
         play(isLinkMatch = false, isNetplayGuest = true)
         coVerify(exactly = 1) { romM.updateUserStatus(GAME_ID, "incomplete") }
     }

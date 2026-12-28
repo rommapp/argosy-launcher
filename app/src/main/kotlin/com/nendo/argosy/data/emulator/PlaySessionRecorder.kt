@@ -23,13 +23,14 @@ import javax.inject.Singleton
 
 /**
  * A session that is over. [closedAt] is when Argosy closed it, which for a recovered session is
- * later than its game stopped.
+ * later than its game stopped. One that can't earn achievements has [asksForAchievements] false.
  */
 data class FinishedSession(
     val gameId: Long,
     val emulatorPackage: String,
     val startTime: Instant,
-    val closedAt: Instant
+    val closedAt: Instant,
+    val asksForAchievements: Boolean = true
 )
 
 enum class SessionRecord { RECORDED, NOT_MEASURED, ALREADY_RECORDED, FAILED }
@@ -126,9 +127,11 @@ class PlaySessionRecorder @Inject constructor(
                 playTimeMeasured = playTime.measured
             )
         )
-        recapFactsRecorder.onSessionRecorded(
-            scope, sessionId, session.gameId, session.emulatorPackage, facts, session.startTime, endTime
-        )
+        if (session.asksForAchievements) {
+            recapFactsRecorder.onSessionRecorded(
+                scope, sessionId, session.gameId, session.emulatorPackage, facts, session.startTime, endTime
+            )
+        }
         Logger.info(
             TAG,
             "[SaveSync] SESSION gameId=${session.gameId} | Play session recorded | activePlayMs=${playTime.activeMs}, " +

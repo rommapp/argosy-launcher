@@ -13,6 +13,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
+import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -33,6 +34,9 @@ class PlaySessionRecorderTest {
     }
     private val overlay: GameUserOverlayWriter = mockk(relaxed = true)
     private val social: SocialRepository = mockk(relaxed = true)
+    private val recapFacts: SessionRecapFactsRecorder = mockk(relaxed = true) {
+        every { factsFor(any(), any(), any(), any()) } returns SessionRecapFacts(null, null, null)
+    }
 
     private val recorder = PlaySessionRecorder(
         application = mockk(relaxed = true),
@@ -41,9 +45,7 @@ class PlaySessionRecorderTest {
         overlayWriter = overlay,
         gameUpdateBus = mockk(relaxed = true),
         syncPreferencesRepository = mockk { every { preferences } returns flowOf(SyncPreferences(rommUserId = OWNER)) },
-        recapFactsRecorder = mockk(relaxed = true) {
-            every { factsFor(any(), any(), any(), any()) } returns SessionRecapFacts(null, null, null)
-        },
+        recapFactsRecorder = recapFacts,
         socialRepository = { social }
     )
 
@@ -72,6 +74,18 @@ class PlaySessionRecorderTest {
         assertEquals(true, row.playTimeMeasured)
         assertEquals(emptyList<GameRunEntity>(), runs)
         coVerify(exactly = 1) { social.syncPlaySessions() }
+    }
+
+    @Test
+    fun `a session without achievements is stored and sent on, and asks RetroAchievements nothing`() = runTest {
+        recorder.record(session.copy(asksForAchievements = false), wholeTime)
+
+        assertEquals(3_600_000L, rows.single().activePlayMs)
+        coVerify(exactly = 1) { social.syncPlaySessions() }
+        verify(exactly = 0) { recapFacts.onSessionRecorded(any(), any(), any(), any(), any(), any(), any()) }
+
+        recorder.record(session.copy(gameId = GAME_ID + 1), wholeTime)
+        verify(exactly = 1) { recapFacts.onSessionRecorded(any(), any(), any(), any(), any(), any(), any()) }
     }
 
     @Test

@@ -6,16 +6,21 @@ import com.nendo.argosy.data.local.entity.SocialSyncType
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.ArgosSocialService.PlaySessionPayload
+import com.nendo.argosy.data.social.AndroidEntryFacts
 import com.nendo.argosy.data.social.GameIds
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.ZoneId
@@ -101,8 +106,77 @@ class SocialSyncCoordinatorIdsTest {
         )
 
         verify {
-            service.createFeedEvent("started_playing", null, "Game", emptyMap(), GameIds(steamAppId = 620L), any())
+            service.createFeedEvent(
+                "started_playing", null, "Game", emptyMap(), GameIds(steamAppId = 620L), any(), AndroidEntryFacts.NONE
+            )
         }
+    }
+
+    @Test
+    fun `what is known of an Android entry survives the queue, on a session and on a post`() {
+        val fields = "\"android_package\":\"com.android.chrome\",\"android_category\":\"communication\",\"has_image\":false,"
+        drain(SocialSyncType.PLAY_SESSION, session(fields))
+
+        val wire = sent.captured.single().toMap()
+        assertEquals("com.android.chrome", wire["android_package"])
+        assertEquals("communication", wire["android_category"])
+        assertEquals(false, wire["has_image"])
+
+        drain(SocialSyncType.FEED_EVENT, """{"event_type":"started_playing","igdb_id":null,$fields"game_title":"Game","data":{}}""")
+        verify {
+            service.createFeedEvent(
+                "started_playing", null, "Game", emptyMap(), GameIds(androidPackage = "com.android.chrome"), any(),
+                AndroidEntryFacts("communication", hasImage = false)
+            )
+        }
+    }
+
+    @Test
+    fun `a post is done once sent, whatever the server makes of it`() = runBlocking {
+        val answers = listOf(
+            """{"event_id":"","deduped":false}""",
+            """{"event_id":"e1","deduped":true}""",
+            """{"event_id":"e2","deduped":false}"""
+        )
+        for (answer in answers) {
+            val messages = mutableListOf<String>()
+            val live = ArgosSocialService(mockk(relaxed = true), mockk { every { apkSigningCertHash } returns "" })
+            live.carryThrough { messages += it }
+            live.onCarrierConnected(true)
+            val queue = mutableListOf(
+                PendingSocialSyncEntity(
+                    id = 1, syncType = SocialSyncType.FEED_EVENT, occurredAt = Instant.EPOCH,
+                    payloadJson = """{"event_type":"started_playing","igdb_id":null,"game_title":"Chrome","data":{}}"""
+                )
+            )
+            val rows = mockk<PendingSocialSyncDao>(relaxed = true) {
+                coEvery { getPendingByType(any(), any(), any()) } returns emptyList()
+                coEvery { getPendingByType(SocialSyncType.FEED_EVENT, OWNER, any()) } answers { queue.toList() }
+                coEvery { deleteById(any()) } answers { queue.removeAll { it.id == firstArg<Long>() } }
+            }
+            val syncer = SocialSyncCoordinator(
+                rows, mockk<SyncPreferencesRepository> { coEvery { getRommUserId() } returns OWNER }, { live }
+            )
+
+            syncer.processQueue()
+            live.onCarried("""{"type":"create_feed_event","payload":$answer}""")
+            val shown = withTimeout(5_000) { live.incomingMessages.first() }
+            syncer.processQueue()
+
+            assertEquals(1, messages.count { "create_feed_event" in it })
+            assertEquals(emptyList<PendingSocialSyncEntity>(), queue)
+            coVerify(exactly = 0) { rows.markFailed(any(), any()) }
+            assertTrue("$shown", shown is ArgosSocialService.IncomingMessage.Raw)
+        }
+    }
+
+    @Test
+    fun `a session queued by an older version sends neither Android field`() {
+        drain(SocialSyncType.PLAY_SESSION, session("\"android_package\":\"com.example\","))
+
+        val wire = sent.captured.single().toMap()
+        assertFalse("android_category" in wire)
+        assertFalse("has_image" in wire)
     }
 
     private companion object {

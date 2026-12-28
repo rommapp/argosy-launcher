@@ -1225,7 +1225,7 @@ class ArgosSocialService @Inject constructor(
         deviceName: String? = null,
         media: MediaPresence? = null,
         externalNetplay: ExternalNetplay? = null,
-        gameIds: GameIds = GameIds.NONE
+        gameFields: Map<String, Any> = emptyMap()
     ): Boolean {
         return send(MessageTypes.SET_PRESENCE, mapOf(
             "status" to status.value,
@@ -1239,7 +1239,7 @@ class ArgosSocialService @Inject constructor(
             "media_tmdb_id" to media?.tmdbId,
             "media_imdb_id" to media?.imdbId,
             "media_tvdb_id" to media?.tvdbId
-        ) + gameIds.toWire())
+        ) + gameFields)
     }
 
     fun syncPlaySessions(sessions: List<PlaySessionPayload>) {
@@ -1460,12 +1460,14 @@ class ArgosSocialService @Inject constructor(
         gameTitle: String,
         data: Map<String, Any?>,
         gameIds: GameIds,
-        occurredAt: String? = null
+        occurredAt: String? = null,
+        androidFacts: AndroidEntryFacts = AndroidEntryFacts.NONE
     ): Boolean {
         return send(MessageTypes.CREATE_FEED_EVENT, buildMap {
             put("event_type", eventType)
             put("igdb_id", igdbId)
             putAll(gameIds.toWire())
+            putAll(androidFacts.toWire())
             put("game_title", gameTitle)
             put("data", JSONObject(data))
             if (occurredAt != null) put("occurred_at", occurredAt)
@@ -1575,9 +1577,10 @@ class ArgosSocialService @Inject constructor(
         val activePlayMs: Long = 0,
         val playTimeMeasured: Boolean = false,
         val gameIds: GameIds = GameIds.NONE,
+        val androidFacts: AndroidEntryFacts = AndroidEntryFacts.NONE,
         val utcOffsetMinutes: Int? = null
     ) {
-        fun toMap(): Map<String, Any?> = gameIds.toWire() + listOfNotNull(utcOffsetMinutes?.let { UTC_OFFSET to it }) + mapOf(
+        fun toMap(): Map<String, Any?> = gameIds.toWire() + androidFacts.toWire() + listOfNotNull(utcOffsetMinutes?.let { UTC_OFFSET to it }) + mapOf(
             "user_id" to userId,
             "device_id" to deviceId,
             "device_manufacturer" to deviceManufacturer,

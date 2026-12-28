@@ -85,6 +85,7 @@ class SocialRepository @Inject constructor(
     private val quayPassService: Lazy<com.nendo.argosy.data.quaypass.QuayPassService>,
     private val gameArtDao: com.nendo.argosy.data.local.dao.GameArtDao,
     private val presenceNotices: Lazy<FriendPresenceNotices>,
+    private val androidEntryFacts: AndroidEntryFactsReader,
     val privateGames: PrivateGames
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -767,11 +768,12 @@ class SocialRepository @Inject constructor(
         gameTitle: String? = null,
         media: MediaPresence? = null,
         externalNetplay: ExternalNetplay? = null,
-        gameIds: GameIds = GameIds.NONE
+        gameIds: GameIds = GameIds.NONE,
+        androidFacts: AndroidEntryFacts = AndroidEntryFacts.NONE
     ): Boolean {
         if (!socialService.isConnected()) return false
         return socialService.sendPresence(
-            status, gameIgdbId, gameTitle, android.os.Build.MODEL, media, externalNetplay, gameIds
+            status, gameIgdbId, gameTitle, android.os.Build.MODEL, media, externalNetplay, gameIds.toWire() + androidFacts.toWire()
         )
     }
 
@@ -877,6 +879,7 @@ class SocialRepository @Inject constructor(
 
         val cutoffs = playRecordDeletionDao.cutoffsFor(ownerUserId)
         val idsByGame = mutableMapOf<Long, GameIds>()
+        val androidFactsByGame = mutableMapOf<Long, AndroidEntryFacts>()
         var queued = 0
         for (session in sessions) {
             if (cutoffs.blocks(session.gameId, session.startTime)) continue
@@ -897,6 +900,9 @@ class SocialRepository @Inject constructor(
                 playTimeMeasured = session.playTimeMeasured,
                 gameIds = idsByGame.getOrPut(session.gameId) {
                     gameDao.getById(session.gameId)?.let(GameIds::of) ?: GameIds.NONE
+                },
+                androidFacts = androidFactsByGame.getOrPut(session.gameId) {
+                    gameDao.getById(session.gameId)?.let { androidEntryFacts.of(it) } ?: AndroidEntryFacts.NONE
                 },
                 utcOffsetMinutes = ArgosSocialService.PlaySessionPayload.utcOffsetAt(session.startTime)
             )
@@ -1404,10 +1410,12 @@ class SocialRepository @Inject constructor(
             Log.d(TAG, "Skipped feed event with no social account: $eventType for ${game.title}")
             return
         }
+        val androidFacts = androidEntryFacts.of(game)
         val payloadJson = JSONObject(buildMap<String, Any?> {
             put("event_type", eventType)
             put("igdb_id", game.igdbId)
             putAll(GameIds.of(game).toWire())
+            putAll(androidFacts.toWire())
             put("game_title", game.title)
             put("data", JSONObject(data))
         }).toString()

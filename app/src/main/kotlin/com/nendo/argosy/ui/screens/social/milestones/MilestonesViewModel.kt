@@ -113,6 +113,14 @@ class MilestonesViewModel @Inject constructor(
         if (state.isOwn) repository.reportSeen(state.list?.unseen.orEmpty().filter { it.key in keys })
     }
 
+    fun enterTouchMode() {
+        _uiState.update { if (it.isTouchMode) it else it.copy(isTouchMode = true) }
+    }
+
+    fun exitTouchMode() {
+        _uiState.update { if (it.isTouchMode) it.copy(isTouchMode = false) else it }
+    }
+
     fun move(direction: NavDirection) {
         val state = _uiState.value
         val key = state.focused?.key ?: return
@@ -138,6 +146,7 @@ class MilestonesViewModel @Inject constructor(
      * A tap on [key]. While a pin is lifted, a tap on another pin moves it there.
      */
     fun tap(key: String, opensDetail: Boolean) {
+        enterTouchMode()
         val state = _uiState.value
         if (state.isLifted) {
             if (key in state.pins) moveLifted(state.pins.indexOf(key))

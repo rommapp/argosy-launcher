@@ -21,7 +21,8 @@ data class MilestoneDetails(val milestone: Milestone, val isOwn: Boolean, val sh
 
 /**
  * The page of [list], which is the player's own while [isOwn]. [ownList] is always the player's.
- * [liftedOrder] is the order of the pins while one of them is being moved.
+ * [liftedOrder] is the order of the pins while one of them is being moved. [isTouchMode] is true
+ * from a touch until the next button.
  */
 data class MilestonePageState(
     val isOwn: Boolean = true,
@@ -33,7 +34,8 @@ data class MilestonePageState(
     val updatedAtMillis: Long? = null,
     val focusedKey: String? = null,
     val liftedOrder: List<String>? = null,
-    val isDetailOpen: Boolean = false
+    val isDetailOpen: Boolean = false,
+    val isTouchMode: Boolean = false
 ) {
     val pins: List<String> get() = liftedOrder ?: list?.pinned.orEmpty()
 

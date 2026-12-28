@@ -284,6 +284,7 @@ private fun MilestoneHints(state: MilestonePageState, viewModel: MilestonesViewM
     FooterHints(
         hints = hints,
         onHintClick = { button ->
+            viewModel.enterTouchMode()
             when (button) {
                 InputButton.A -> viewModel.drop()
                 InputButton.B -> viewModel.cancelLift()

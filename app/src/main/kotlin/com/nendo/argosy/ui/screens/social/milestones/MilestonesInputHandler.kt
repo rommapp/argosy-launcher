@@ -21,13 +21,12 @@ class MilestonesInputHandler(
 
     private val isRemote: Boolean get() = InputDispatcher.currentConfirmSource == ConfirmSource.REMOTE
 
-    private fun move(direction: NavDirection): InputResult {
+    private fun move(direction: NavDirection): InputResult = handled {
         when {
             !state.isDetailOpen -> viewModel.move(direction)
             direction == NavDirection.UP -> onScroll(-1)
             direction == NavDirection.DOWN -> onScroll(1)
         }
-        return InputResult.HANDLED
     }
 
     override fun onUp(): InputResult = move(NavDirection.UP)
@@ -79,6 +78,7 @@ class MilestonesInputHandler(
     }
 
     private inline fun handled(action: () -> Unit): InputResult {
+        viewModel.exitTouchMode()
         action()
         return InputResult.HANDLED
     }

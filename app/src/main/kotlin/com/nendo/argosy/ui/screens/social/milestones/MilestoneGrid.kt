@@ -18,7 +18,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +35,7 @@ import com.nendo.argosy.data.social.milestones.Milestone
 import com.nendo.argosy.ui.common.localName
 import com.nendo.argosy.ui.components.milestones.rememberMilestoneColors
 import com.nendo.argosy.ui.components.scrollToItemCentered
+import com.nendo.argosy.ui.components.shouldFollowFocus
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.social.SocialHeader
@@ -59,12 +64,16 @@ internal fun MilestoneGrid(
         }
     }
     val focusedKey = state.focused?.key
+    val focusedRow = rows.indexOfFirst { row -> row.milestones.any { it.key == focusedKey } }
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
+    val isTouchMode by rememberUpdatedState(state.isTouchMode)
+    var isInitialPass by remember(listState) { mutableStateOf(true) }
 
-    LaunchedEffect(focusedKey, rows) {
-        val row = rows.indexOfFirst { row -> row.milestones.any { it.key == focusedKey } }
-        if (row >= 0) listState.scrollToItemCentered(row, animate = !reduced)
+    LaunchedEffect(focusedKey, focusedRow) {
+        if (focusedRow < 0 || !shouldFollowFocus(isInitialPass, isTouchMode)) return@LaunchedEffect
+        isInitialPass = false
+        listState.scrollToItemCentered(focusedRow, animate = !reduced)
     }
     LaunchedEffect(rows) {
         snapshotFlow {

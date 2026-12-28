@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.navigation
 
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -18,9 +19,11 @@ internal fun NavController.socialNavigation(): SocialNavigation = SocialNavigati
     openMilestones = { openOwnMilestones() }
 )
 
+internal val NavBackStackEntry?.isOwnMilestones: Boolean
+    get() = this?.destination?.route == Screen.Milestones.route && arguments?.getString(Screen.Milestones.ARG_USER_ID) == null
+
 internal fun NavController.openOwnMilestones() {
-    val isSomebodyElses = currentBackStackEntry?.arguments?.getString(Screen.Milestones.ARG_USER_ID) != null
-    navigate(Screen.Milestones.createRoute()) { launchSingleTop = !isSomebodyElses }
+    if (!currentBackStackEntry.isOwnMilestones) navigate(Screen.Milestones.createRoute())
 }
 
 internal fun NavGraphBuilder.milestonesPage(navController: NavController) {

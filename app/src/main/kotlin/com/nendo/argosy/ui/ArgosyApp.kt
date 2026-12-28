@@ -110,6 +110,7 @@ import com.nendo.argosy.ui.navigation.NavGraph
 import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.navigation.RouteRestore
 import com.nendo.argosy.ui.navigation.concreteRoute
+import com.nendo.argosy.ui.navigation.isOwnMilestones
 import com.nendo.argosy.ui.navigation.openOwnMilestones
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.theme.ReportScreenRoom
@@ -1431,7 +1432,7 @@ fun ArgosyApp(
                             placement = placement,
                             mutedKeys = mutedNotificationKeys,
                             criticalOnly = isOnWizard,
-                            onOpenMilestones = { navController.openOwnMilestones() }.takeUnless { isDrawerOpen },
+                            onOpenMilestones = { navController.openOwnMilestones() }.takeUnless { isDrawerOpen || navBackStackEntry.isOwnMilestones },
                             accepts = { !notificationsOnPresentation || it.milestones != null }
                         )
                     }

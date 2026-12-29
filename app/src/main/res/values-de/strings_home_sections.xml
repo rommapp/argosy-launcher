@@ -13,6 +13,23 @@
     <string name="home_sections_hint_move">Verschieben</string>
     <string name="home_sections_hint_hide">Ausblenden</string>
     <string name="home_sections_hint_show">Einblenden</string>
+    <string name="home_sections_hint_hide_or_all">Ausblenden, halten für alle</string>
+    <string name="home_sections_hint_show_or_all">Einblenden, halten für alle</string>
+    <string name="home_sections_hint_edit">Bearbeiten</string>
+    <string name="home_sections_hint_done">Fertig</string>
+    <string name="home_sections_editor_title">Startseite bearbeiten</string>
+    <plurals name="home_sections_card_game_count">
+        <item quantity="one">%d Spiel</item>
+        <item quantity="other">%d Spiele</item>
+    </plurals>
+    <plurals name="home_sections_card_title_count">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <plurals name="home_sections_overview_facts">
+        <item quantity="one">%d Bereich</item>
+        <item quantity="other">%d Bereiche</item>
+    </plurals>
     <string name="home_sections_hint_held_move">Verschieben</string>
     <string name="home_sections_hint_put_back">Zurücklegen</string>
     <string name="home_sections_hide_desc">%1$s ausblenden</string>

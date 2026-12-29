@@ -56,7 +56,7 @@ data class CarouselInfo(
 fun carouselInfoFor(item: HomeRowItem?, level: CarouselDataLevel): CarouselInfo? = when (item) {
     is HomeRowItem.Game -> carouselInfoFor(item.game, level)
     is HomeRowItem.Media -> carouselInfoFor(item.media)
-    is HomeRowItem.ViewAll, null -> null
+    is HomeRowItem.ViewAll, is HomeRowItem.Section, null -> null
 }
 
 fun carouselInfoFor(game: HomeGameUi, level: CarouselDataLevel): CarouselInfo = CarouselInfo(

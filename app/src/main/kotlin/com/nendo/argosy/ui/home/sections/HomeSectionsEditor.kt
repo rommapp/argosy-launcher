@@ -1,12 +1,15 @@
 package com.nendo.argosy.ui.home.sections
 
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.domain.model.GridDirection2D
+import com.nendo.argosy.domain.model.HomeSectionKey
 import com.nendo.argosy.domain.usecase.home.HomeSectionsUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectIndexed
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -25,14 +28,21 @@ class HomeSectionsEditor @Inject constructor(
     private var scope: CoroutineScope? = null
     private var source: Job? = null
 
-    fun open(scope: CoroutineScope) {
+    /**
+     * Starts editing with the cursor on [focusOn], or on the first section.
+     */
+    fun open(scope: CoroutineScope, focusOn: HomeSectionKey? = null) {
         this.scope = scope
         source?.cancel()
+        _state.value = HomeSectionsEditorState()
         source = scope.launch {
             val layout = displayPreferences.preferences.first().homeLayout
             _state.value = HomeSectionsEditorState(layout = layout.selected, sections = layout.sections)
-            homeSections.offered(layout.selected).collect { offered ->
-                _state.update { it.withSource(offered) }
+            homeSections.offered(layout.selected).collectIndexed { emission, offered ->
+                _state.update { before ->
+                    val next = before.withSource(offered)
+                    if (emission > 0 || focusOn == null) next else next.focusing(next.indexOf(focusOn))
+                }
             }
         }
     }
@@ -55,7 +65,25 @@ class HomeSectionsEditor @Inject constructor(
 
     fun moveHeldBy(delta: Int): Boolean = change { it.heldMovedBy(delta) }
 
+    fun stepOnGrid(direction: GridDirection2D, columns: Int): Boolean = change { it.gridStepped(direction, columns) }
+
     fun moveHeldTo(shown: Boolean, index: Int): Boolean = change { it.heldAt(shown, index) }
+
+    /**
+     * Takes the lifted section to [itemIndex] of a list or grid that draws a heading, the shown
+     * part, another heading and the hidden part.
+     */
+    fun dragHeldTo(itemIndex: Int) {
+        val now = _state.value
+        val held = now.held ?: return
+        val hiddenHeading = now.shown.size + 1
+        val lastShown = if (held.shown) hiddenHeading - 1 else hiddenHeading
+        if (itemIndex <= lastShown) {
+            moveHeldTo(shown = true, index = itemIndex - 1)
+        } else {
+            moveHeldTo(shown = false, index = itemIndex - lastShown - 1)
+        }
+    }
 
     fun drop(): Boolean = change { it.dropped() }
 

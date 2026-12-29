@@ -13,6 +13,29 @@
     <string name="home_sections_hint_move">Переместить</string>
     <string name="home_sections_hint_hide">Скрыть</string>
     <string name="home_sections_hint_show">Показать</string>
+    <string name="home_sections_hint_hide_or_all">Скрыть, удерживать для всех</string>
+    <string name="home_sections_hint_show_or_all">Показать, удерживать для всех</string>
+    <string name="home_sections_hint_edit">Изменить</string>
+    <string name="home_sections_hint_done">Готово</string>
+    <string name="home_sections_editor_title">Настройка главного экрана</string>
+    <plurals name="home_sections_card_game_count">
+        <item quantity="one">%d игра</item>
+        <item quantity="few">%d игры</item>
+        <item quantity="many">%d игр</item>
+        <item quantity="other">%d игры</item>
+    </plurals>
+    <plurals name="home_sections_card_title_count">
+        <item quantity="one">%d название</item>
+        <item quantity="few">%d названия</item>
+        <item quantity="many">%d названий</item>
+        <item quantity="other">%d названия</item>
+    </plurals>
+    <plurals name="home_sections_overview_facts">
+        <item quantity="one">%d раздел</item>
+        <item quantity="few">%d раздела</item>
+        <item quantity="many">%d разделов</item>
+        <item quantity="other">%d раздела</item>
+    </plurals>
     <string name="home_sections_hint_held_move">Переместить</string>
     <string name="home_sections_hint_put_back">Вернуть на место</string>
     <string name="home_sections_hide_desc">Скрыть: %1$s</string>

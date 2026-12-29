@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components
 
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
@@ -100,16 +101,17 @@ class DragReorderState internal constructor(
     }
 }
 
-internal fun edgeScrollSpeed(layout: LazyListLayoutInfo, leading: Float, trailing: Float, edge: Float): Float = when {
-    leading < layout.viewportStartOffset + edge ->
-        -(layout.viewportStartOffset + edge - leading) / edge * MAX_SCROLL_STEP
-    trailing > layout.viewportEndOffset - edge ->
-        (trailing - (layout.viewportEndOffset - edge)) / edge * MAX_SCROLL_STEP
+internal fun edgeScrollSpeed(layout: LazyListLayoutInfo, leading: Float, trailing: Float, edge: Float): Float =
+    edgeScrollSpeed(layout.viewportStartOffset..layout.viewportEndOffset, leading, trailing, edge)
+
+internal fun edgeScrollSpeed(viewport: IntRange, leading: Float, trailing: Float, edge: Float): Float = when {
+    leading < viewport.first + edge -> -(viewport.first + edge - leading) / edge * MAX_SCROLL_STEP
+    trailing > viewport.last - edge -> (trailing - (viewport.last - edge)) / edge * MAX_SCROLL_STEP
     else -> 0f
 }
 
 internal class EdgeAutoscroller(
-    private val listState: LazyListState,
+    private val listState: ScrollableState,
     private val scope: CoroutineScope,
     private val onScrolled: (Float) -> Unit
 ) {

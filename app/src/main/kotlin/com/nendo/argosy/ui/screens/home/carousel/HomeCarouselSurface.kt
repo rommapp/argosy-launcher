@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.home.carousel
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,7 +52,8 @@ private val Tokens = ComponentDefaults.HomeCarousel
 
 /**
  * Everything the carousel draws, mapped from the Home state. [coversActive] is true while the cover
- * row holds focus, and [showsData] false is the dual-screen control screen.
+ * row holds focus, and [showsData] false is the dual-screen control screen. [isPage] is a section
+ * whose placeholder fills the room under the section list.
  */
 data class CarouselSurfaceState(
     val sectionLabels: List<String>,
@@ -61,7 +63,8 @@ data class CarouselSurfaceState(
     val coversActive: Boolean,
     val info: CarouselInfo?,
     val focusedTitle: String?,
-    val showsData: Boolean
+    val showsData: Boolean,
+    val isPage: Boolean = false
 )
 
 /**
@@ -81,7 +84,7 @@ internal fun rememberCarouselSurfaceState(uiState: HomeUiState, showsData: Boole
     val labels = rows.map { row ->
         row.shortLabelRes?.let { stringResource(it) } ?: uiState.carouselSectionLabel(row)
     }
-    val items = if (homeRowFallback(uiState) != null) emptyList() else uiState.currentItems
+    val items = if (uiState.isOverview || homeRowFallback(uiState) != null) emptyList() else uiState.currentItems
     val level = uiState.carouselConfig.dataLevel
     return remember(
         labels, rows, uiState.currentRow, items, uiState.focusedGameIndex, uiState.carouselRow,
@@ -97,7 +100,7 @@ internal fun rememberCarouselSurfaceState(uiState: HomeUiState, showsData: Boole
             dockFocused = uiState.appBarFocused,
             level = level,
             showsData = showsData
-        )
+        ).copy(isPage = uiState.isOverview)
     }
 }
 
@@ -216,6 +219,11 @@ internal fun HomeCarouselSurface(
                     alpha = 1f - gone
                 }
         )
+
+        if (state.isPage) {
+            Box(modifier = Modifier.padding(top = (geometry.sectionTop + geometry.sectionHeight).dp)) { placeholder() }
+            return@BoxWithConstraints
+        }
 
         if (state.showsData) {
             val dataRoom = geometry.coverFloor - geometry.restingCoverHeight - geometry.dataTop - Tokens.blockGapDp

@@ -84,7 +84,6 @@ import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeGameActivation
 import com.nendo.argosy.ui.screens.home.gameActivation
 import com.nendo.argosy.ui.screens.home.toHomePlatformUi
-import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.heldWhile
 import com.nendo.argosy.ui.util.settlingNulls
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -363,7 +362,9 @@ class LibraryViewModel @Inject constructor(
         }
         val systems = cachedPlatformSystems
         val systemCounts = systems.map { system -> system.memberIds.sumOf { counts[it] ?: 0 } }
-        val fans = landingFans(systems)
+        val fans = withContext(listDispatcher) {
+            LandingFanLoader(imageCacheManager).load(systems, gameRepository.observeAllList().firstOrNull().orEmpty())
+        }
         val cells = listOf(allGamesCell(systemCounts.sum(), fans.allGames)) +
             systems.mapIndexed { index, system ->
                 system.platform.toLibraryCellUi(systemCounts[index], fans.bySystem.getOrNull(index).orEmpty())
@@ -380,23 +381,6 @@ class LibraryViewModel @Inject constructor(
             )
         }
     }
-
-    private class LandingFans(val allGames: List<String>, val bySystem: List<List<String>>)
-
-    private suspend fun landingFans(systems: List<PlatformSystem>): LandingFans = withContext(listDispatcher) {
-        val games = gameRepository.observeAllList().firstOrNull().orEmpty()
-        val limit = ComponentDefaults.LibraryLanding.fanCoverCount
-        LandingFans(
-            allGames = fanCoverPaths(games, limit),
-            bySystem = systems.map { system ->
-                val memberIds = system.memberIds.toSet()
-                fanCoverPaths(games.filter { it.platformId in memberIds }, limit)
-            }
-        )
-    }
-
-    private suspend fun fanCoverPaths(games: List<GameListItem>, limit: Int): List<String> =
-        landingFanGameIds(games, limit).mapNotNull { imageCacheManager.artFor(it)?.coverPath }
 
     private fun resetMenus() {
         _uiState.update {

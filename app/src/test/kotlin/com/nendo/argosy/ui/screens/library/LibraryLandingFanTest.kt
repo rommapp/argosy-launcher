@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.library
 
 import com.nendo.argosy.data.local.entity.GameListItem
 import com.nendo.argosy.data.model.GameSource
+import com.nendo.argosy.ui.components.sectionCardColumns
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,9 +39,10 @@ class LibraryLandingFanTest {
 
     @Test
     fun `columns follow the width and never drop under two`() {
-        assertEquals(5, landingColumns(1220f))
-        assertEquals(3, landingColumns(880f))
-        assertEquals(2, landingColumns(200f))
+        assertEquals(5, sectionCardColumns(1220f))
+        assertEquals(5, sectionCardColumns(1199.9999f))
+        assertEquals(3, sectionCardColumns(880f))
+        assertEquals(2, sectionCardColumns(200f))
     }
 
     private fun game(

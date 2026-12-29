@@ -14,6 +14,7 @@ class HomeSectionKindTest {
     fun `leading order is the one both surfaces build against`() {
         assertEquals(
             listOf(
+                HomeSectionKind.OVERVIEW,
                 HomeSectionKind.CONTINUE,
                 HomeSectionKind.RECOMMENDATIONS,
                 HomeSectionKind.FAVORITES,
@@ -27,6 +28,7 @@ class HomeSectionKindTest {
     @Test
     fun `every leading kind is claimed by a row on the single screen`() {
         val rows = listOf(
+            HomeRow.Overview,
             HomeRow.Continue,
             HomeRow.Recommendations,
             HomeRow.Favorites,

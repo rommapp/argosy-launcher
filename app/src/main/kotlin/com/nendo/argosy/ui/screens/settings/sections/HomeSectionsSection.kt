@@ -26,23 +26,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
-import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeSection
 import com.nendo.argosy.domain.model.HomeSectionKey
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.common.kindRes
-import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.DragReorderState
-import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
 import com.nendo.argosy.ui.components.PlatformGlyph
 import com.nendo.argosy.ui.components.SectionFocusedScroll
 import com.nendo.argosy.ui.components.dragReorderContainer
 import com.nendo.argosy.ui.components.dragReorderItem
-import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.components.rememberDragReorderState
 import com.nendo.argosy.ui.home.sections.HomeSectionsEditor
 import com.nendo.argosy.ui.home.sections.HomeSectionsEditorState
+import com.nendo.argosy.ui.home.sections.homeSectionName
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.RowIcon
@@ -116,35 +113,6 @@ fun HomeSectionsSection(viewModel: SettingsViewModel) {
     }
 }
 
-@Composable
-internal fun homeSectionsHints(state: HomeSectionsEditorState): List<Pair<InputButton, String>> =
-    if (state.isHolding) {
-        liftedReorderHints(
-            move = stringResource(R.string.home_sections_hint_held_move),
-            cancel = stringResource(R.string.home_sections_hint_put_back)
-        )
-    } else {
-        listOf(
-            InputButton.Y to stringResource(R.string.home_sections_hint_move),
-            InputButton.X to stringResource(
-                if (state.focusedIsShown) R.string.home_sections_hint_hide else R.string.home_sections_hint_show
-            )
-        )
-    }
-
-private fun HomeSectionsEditor.dragHeldTo(listIndex: Int) {
-    val now = state.value
-    val held = now.held ?: return
-    val hiddenHeader = now.shown.size + HEADERS_ABOVE_SHOWN
-    val lastShown = if (held.shown) hiddenHeader - 1 else hiddenHeader
-    val firstHidden = if (held.shown) hiddenHeader else hiddenHeader + 1
-    if (listIndex <= lastShown) {
-        moveHeldTo(shown = true, index = listIndex - HEADERS_ABOVE_SHOWN)
-    } else {
-        moveHeldTo(shown = false, index = listIndex - firstHidden)
-    }
-}
-
 private fun LazyListScope.sectionRows(
     sections: List<HomeSection>,
     firstIndex: Int,
@@ -215,7 +183,3 @@ private fun SectionRow(
         )
     }
 }
-
-@Composable
-private fun homeSectionName(section: HomeSection, layout: HomeLayoutKind): String =
-    section.name ?: section.key.labelRes(layout)?.let { stringResource(it) }.orEmpty()

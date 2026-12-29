@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SortOption
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -32,6 +33,7 @@ import com.nendo.argosy.ui.screens.home.HomeRow
 import com.nendo.argosy.ui.screens.home.HomeRowFallbackContent
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.HomeViewModel
+import com.nendo.argosy.ui.screens.home.overview.HomeOverviewPage
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -44,6 +46,7 @@ internal fun HomeGamesSurface(
     statusWidth: Dp,
     downloadIndicatorFor: (Long) -> GameDownloadIndicator,
     onConfirm: () -> Unit,
+    onHold: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val controller = viewModel.gamesLayout
@@ -92,7 +95,12 @@ internal fun HomeGamesSurface(
             state = GamesViewState(
                 header = GamesViewHeaderUi(
                     title = row.shortLabelRes?.let { stringResource(it) } ?: uiState.shortLabelFor(row),
-                    facts = headerFacts(set),
+                    facts = if (uiState.isOverview) {
+                        val cards = uiState.currentItems.size
+                        groupedPluralResource(R.plurals.home_sections_overview_facts, cards, cards)
+                    } else {
+                        headerFacts(set)
+                    },
                     platformSlug = uiState.currentPlatform?.slug,
                     hasSwitcher = uiState.availableRows.size > 1,
                     hasViewButton = false
@@ -115,7 +123,20 @@ internal fun HomeGamesSurface(
             callbacks = callbacks,
             modifier = Modifier.padding(bottom = bottomInset),
             topEndReserved = statusWidth,
-            empty = { HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() }) }
+            empty = {
+                if (uiState.isOverview) {
+                    HomeOverviewPage(
+                        uiState = uiState,
+                        viewModel = viewModel,
+                        sidePadding = ComponentDefaults.LibraryLanding.contentPaddingDp.dp,
+                        bottomInset = 0.dp,
+                        onConfirm = onConfirm,
+                        onHold = onHold
+                    )
+                } else {
+                    HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() })
+                }
+            }
         )
     }
 }

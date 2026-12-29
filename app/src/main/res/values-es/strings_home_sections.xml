@@ -13,6 +13,26 @@
     <string name="home_sections_hint_move">Mover</string>
     <string name="home_sections_hint_hide">Ocultar</string>
     <string name="home_sections_hint_show">Mostrar</string>
+    <string name="home_sections_hint_hide_or_all">Ocultar, mantener para todas</string>
+    <string name="home_sections_hint_show_or_all">Mostrar, mantener para todas</string>
+    <string name="home_sections_hint_edit">Editar</string>
+    <string name="home_sections_hint_done">Listo</string>
+    <string name="home_sections_editor_title">Editar Inicio</string>
+    <plurals name="home_sections_card_game_count">
+        <item quantity="one">%d juego</item>
+        <item quantity="many">%d juegos</item>
+        <item quantity="other">%d juegos</item>
+    </plurals>
+    <plurals name="home_sections_card_title_count">
+        <item quantity="one">%d título</item>
+        <item quantity="many">%d títulos</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+    <plurals name="home_sections_overview_facts">
+        <item quantity="one">%d sección</item>
+        <item quantity="many">%d secciones</item>
+        <item quantity="other">%d secciones</item>
+    </plurals>
     <string name="home_sections_hint_held_move">Mover</string>
     <string name="home_sections_hint_put_back">Devolver a su sitio</string>
     <string name="home_sections_hide_desc">Ocultar %1$s</string>

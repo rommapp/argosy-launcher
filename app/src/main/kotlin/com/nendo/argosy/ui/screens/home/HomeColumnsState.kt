@@ -134,7 +134,7 @@ data class ColumnsState(
     private fun itemKey(item: HomeRowItem): String? = when (item) {
         is HomeRowItem.Game -> "$KEY_GAME${item.game.id}"
         is HomeRowItem.Media -> "$KEY_MEDIA${item.media.itemId}"
-        is HomeRowItem.ViewAll -> null
+        is HomeRowItem.ViewAll, is HomeRowItem.Section -> null
     }
 
     private companion object {

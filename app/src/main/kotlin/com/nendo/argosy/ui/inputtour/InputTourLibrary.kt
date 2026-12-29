@@ -111,7 +111,7 @@ private fun sectionFor(row: HomeRow, state: HomeUiState, pool: List<HomeGameUi>)
         }
         is HomeRow.PinnedRegular -> state.pinnedGames[row.pinId].orEmpty()
         is HomeRow.PinnedVirtual -> state.pinnedGames[row.pinId].orEmpty()
-        HomeRow.ContinueWatching, HomeRow.NextUp, is HomeRow.MediaLibrary -> return null
+        HomeRow.Overview, HomeRow.ContinueWatching, HomeRow.NextUp, is HomeRow.MediaLibrary -> return null
     }
     val name = when (row) {
         is HomeRow.PinnedRegular -> row.name

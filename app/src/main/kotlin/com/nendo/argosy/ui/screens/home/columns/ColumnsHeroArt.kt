@@ -51,7 +51,7 @@ internal data class ColumnHeroArt(val path: String?, val isScreenshot: Boolean)
 internal fun rememberColumnHeroArt(item: HomeRowItem): ColumnHeroArt = when (item) {
     is HomeRowItem.Game -> rememberHomeBackgroundArt(item.game)?.let { ColumnHeroArt(it.path, it.isScreenshot) }
     is HomeRowItem.Media -> ColumnHeroArt(item.media.backdropUrl ?: item.media.posterUrl, isScreenshot = false)
-    is HomeRowItem.ViewAll -> null
+    is HomeRowItem.ViewAll, is HomeRowItem.Section -> null
 } ?: ColumnHeroArt(path = null, isScreenshot = false)
 
 @Composable

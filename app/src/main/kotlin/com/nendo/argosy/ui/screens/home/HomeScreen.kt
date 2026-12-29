@@ -102,6 +102,8 @@ import com.nendo.argosy.ui.components.ChangelogModal
 import com.nendo.argosy.ui.components.CollectionItem
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
 import com.nendo.argosy.ui.screens.home.games.HomeGamesSurface
+import com.nendo.argosy.ui.screens.home.overview.HomeOverviewPage
+import com.nendo.argosy.ui.screens.home.overview.HomeSectionsEditPage
 import com.nendo.argosy.ui.components.HomeCustomGridPage
 import com.nendo.argosy.ui.components.pickerUi
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -815,6 +817,7 @@ fun HomeScreen(
                         uiState.isLoading -> {
                             LoadingState()
                         }
+                        uiState.isEditingSections -> HomeSectionsEditPage(uiState, viewModel)
                         isCustomGrid -> {
                             val showsTiles = uiState.customGrid.tiles.isNotEmpty()
                             LaunchedEffect(showsTiles) {
@@ -948,7 +951,7 @@ fun HomeScreen(
                                     is HomeRowItem.Game ->
                                         downloadIndicators.value[item.game.id] ?: GameDownloadIndicator.NONE
                                     is HomeRowItem.Media -> mediaDownloadProgress.value.indicatorFor(item.media)
-                                    is HomeRowItem.ViewAll -> GameDownloadIndicator.NONE
+                                    is HomeRowItem.ViewAll, is HomeRowItem.Section -> GameDownloadIndicator.NONE
                                 }
                             },
                             modifier = Modifier.fillMaxSize(),
@@ -987,7 +990,7 @@ fun HomeScreen(
                                         is HomeRowItem.Game ->
                                             downloadIndicators.value[item.game.id] ?: GameDownloadIndicator.NONE
                                         is HomeRowItem.Media -> mediaDownloadProgress.value.indicatorFor(item.media)
-                                        is HomeRowItem.ViewAll -> GameDownloadIndicator.NONE
+                                        is HomeRowItem.ViewAll, is HomeRowItem.Section -> GameDownloadIndicator.NONE
                                     }
                                 },
                                 actions = carouselActions,
@@ -995,7 +998,18 @@ fun HomeScreen(
                                     uiState.availableRows.getOrNull(index)?.let(viewModel::selectRow)
                                 },
                                 placeholder = {
-                                    HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() })
+                                    if (uiState.isOverview) {
+                                        HomeOverviewPage(
+                                            uiState = uiState,
+                                            viewModel = viewModel,
+                                            sidePadding = ComponentDefaults.HomeCarousel.edgeDp.dp,
+                                            bottomInset = footerHeight,
+                                            onConfirm = { inputHandler.onConfirm() },
+                                            onHold = { inputHandler.onTouchLongPress() }
+                                        )
+                                    } else {
+                                        HomeRowFallbackContent(uiState, onSync = { viewModel.syncFromRomm() })
+                                    }
                                 }
                             )
                         }
@@ -1006,7 +1020,8 @@ fun HomeScreen(
                             bottomInset = footerHeight,
                             statusWidth = headerBlockWidth,
                             downloadIndicatorFor = { downloadIndicators.value[it] ?: GameDownloadIndicator.NONE },
-                            onConfirm = { inputHandler.onConfirm() }
+                            onConfirm = { inputHandler.onConfirm() },
+                            onHold = { inputHandler.onTouchLongPress() }
                         )
                     }
                 }
@@ -1045,7 +1060,15 @@ fun HomeScreen(
                         inputHandler = inputHandler
                     )
                     NavBarClearanceSpacer()
-                } else if (isCarousel && uiState.carouselRow == CarouselFocusRow.SECTIONS) {
+                } else if (uiState.isEditingSections || (isCarousel && uiState.carouselRow == CarouselFocusRow.SECTIONS)) {
+                    NavBarClearanceSpacer()
+                } else if (uiState.isOverview) {
+                    if (!isAutoGrid || uiState.gamesFocus.onGames) {
+                        FooterHints(
+                            hints = listOf(InputButton.Y to stringResource(R.string.home_sections_hint_edit)),
+                            onHintClick = { inputHandler.onSecondaryAction() }
+                        )
+                    }
                     NavBarClearanceSpacer()
                 } else if (uiState.isMediaRow || uiState.focusedMedia != null) {
                     val focusedMedia = uiState.focusedMedia
@@ -1145,7 +1168,7 @@ fun HomeScreen(
             }.orEmpty()
         }
         val canSwapRoles = com.nendo.argosy.ui.dualscreen.selectSwapModeState() != null
-        if (dockOnControl) {
+        if (dockOnControl && !uiState.isEditingSections) {
             com.nendo.argosy.ui.components.LauncherDock(
                 apps = uiState.homeApps,
                 reorder = dockReorder,

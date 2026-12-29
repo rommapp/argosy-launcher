@@ -228,7 +228,7 @@ private data class ReelFrame(val index: Int, val item: HomeRowItem) {
         get() = when (item) {
             is HomeRowItem.Game -> "$REEL_GAME${item.game.id}"
             is HomeRowItem.Media -> "$REEL_MEDIA${item.media.itemId}"
-            is HomeRowItem.ViewAll -> REEL_VIEW_ALL
+            is HomeRowItem.ViewAll, is HomeRowItem.Section -> REEL_VIEW_ALL
         }
 }
 

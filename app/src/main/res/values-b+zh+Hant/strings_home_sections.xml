@@ -13,6 +13,20 @@
     <string name="home_sections_hint_move">移動</string>
     <string name="home_sections_hint_hide">隱藏</string>
     <string name="home_sections_hint_show">顯示</string>
+    <string name="home_sections_hint_hide_or_all">隱藏，長按全部隱藏</string>
+    <string name="home_sections_hint_show_or_all">顯示，長按全部顯示</string>
+    <string name="home_sections_hint_edit">編輯</string>
+    <string name="home_sections_hint_done">完成</string>
+    <string name="home_sections_editor_title">編輯主畫面</string>
+    <plurals name="home_sections_card_game_count">
+        <item quantity="other">%d款遊戲</item>
+    </plurals>
+    <plurals name="home_sections_card_title_count">
+        <item quantity="other">%d 部作品</item>
+    </plurals>
+    <plurals name="home_sections_overview_facts">
+        <item quantity="other">%d個區塊</item>
+    </plurals>
     <string name="home_sections_hint_held_move">移動</string>
     <string name="home_sections_hint_put_back">放回原處</string>
     <string name="home_sections_hide_desc">隱藏%1$s</string>

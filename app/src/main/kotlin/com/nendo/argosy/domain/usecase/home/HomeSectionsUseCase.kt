@@ -50,7 +50,8 @@ class HomeSectionsUseCase @Inject constructor(
             libraries.map { HomeSection(HomeSectionKey.library(it.libraryId), it.name) } +
                 HomeMediaColumnKind.entries.map { HomeSection(HomeSectionKey.media(it)) }
         }
-        inOrderOf(layout, platforms, collections, media).filter { layout.draws(it.key) }.distinctBy { it.key }
+        val overview = listOf(HomeSection(HomeSectionKey.OVERVIEW))
+        (overview + inOrderOf(layout, platforms, collections, media)).filter { layout.draws(it.key) }.distinctBy { it.key }
     }
 
     suspend fun save(sections: HomeSections) = displayPreferences.updateHomeSections { sections }

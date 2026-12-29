@@ -9,6 +9,7 @@ import org.json.JSONObject
  * starts hidden when all the others of its kind are.
  */
 enum class HomeSectionGroup(val prefix: String, val repeat: Boolean, val followsSiblings: Boolean) {
+    OVERVIEW("overview", repeat = false, followsSiblings = false),
     THEME("theme:", repeat = false, followsSiblings = false),
     PLATFORM("platform:", repeat = true, followsSiblings = true),
     COLLECTION("collection:", repeat = true, followsSiblings = false),
@@ -31,6 +32,10 @@ value class HomeSectionKey(val value: String) {
         get() = HomeMediaColumnKind.entries.firstOrNull { this == media(it) }
 
     companion object {
+        /**
+         * The page with a card for every other section. It stays hidden until the player shows it.
+         */
+        val OVERVIEW = HomeSectionKey(HomeSectionGroup.OVERVIEW.prefix)
         val ANDROID = HomeSectionKey(HomeSectionGroup.PLATFORM.prefix + "android")
         val STEAM = HomeSectionKey(HomeSectionGroup.PLATFORM.prefix + "steam")
 
@@ -75,7 +80,7 @@ data class HomeSections(
         if (key in hidden) return true
         val group = key.group ?: return false
         if (key in order) return false
-        if (HomeSectionKey.everyOf(group) in hidden) return true
+        if (key == HomeSectionKey.OVERVIEW || HomeSectionKey.everyOf(group) in hidden) return true
         if (!group.followsSiblings) return false
         val siblings = order.filter { it.group == group }
         return siblings.isNotEmpty() && siblings.all { it in hidden }
@@ -168,6 +173,7 @@ fun HomeLayoutKind.draws(key: HomeSectionKey): Boolean {
         HomeSectionGroup.LIBRARY -> this == HomeLayoutKind.CAROUSEL
         HomeSectionGroup.MEDIA -> isColumns || this == HomeLayoutKind.CAROUSEL
         HomeSectionGroup.PLATFORM, HomeSectionGroup.COLLECTION -> true
+        HomeSectionGroup.OVERVIEW -> this == HomeLayoutKind.CAROUSEL || this == HomeLayoutKind.AUTO_GRID
         null -> false
     }
 }

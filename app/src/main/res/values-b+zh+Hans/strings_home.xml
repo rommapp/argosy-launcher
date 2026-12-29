@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_breadcrumb_continue">最近</string>
+    <string name="home_breadcrumb_overview">总览</string>
     <string name="home_breadcrumb_recommendations">推荐</string>
     <string name="home_breadcrumb_favorites">收藏</string>
     <string name="home_breadcrumb_continue_watching">观看</string>

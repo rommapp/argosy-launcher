@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.HourglassEmpty
@@ -33,7 +34,7 @@ fun HomeSectionKey.labelRes(layout: HomeLayoutKind): Int? =
     if (theme == HomeColumnTheme.CONTINUE && layout != HomeLayoutKind.COLUMNS) {
         R.string.home_breadcrumb_continue
     } else {
-        theme?.labelRes ?: media?.labelRes
+        theme?.labelRes ?: media?.labelRes ?: R.string.home_breadcrumb_overview.takeIf { this == HomeSectionKey.OVERVIEW }
     }
 
 /**
@@ -45,11 +46,12 @@ val HomeSectionGroup.kindRes: Int?
         HomeSectionGroup.PLATFORM -> R.string.home_sections_kind_platform
         HomeSectionGroup.COLLECTION -> R.string.home_sections_kind_collection
         HomeSectionGroup.LIBRARY -> R.string.home_sections_kind_library
-        HomeSectionGroup.THEME, HomeSectionGroup.MEDIA -> null
+        HomeSectionGroup.OVERVIEW, HomeSectionGroup.THEME, HomeSectionGroup.MEDIA -> null
     }
 
 val HomeSectionKey.icon: ImageVector
     get() = when (group) {
+        HomeSectionGroup.OVERVIEW -> Icons.Outlined.GridView
         HomeSectionGroup.THEME -> theme?.icon ?: Icons.Outlined.Category
         HomeSectionGroup.MEDIA -> when (media) {
             HomeMediaColumnKind.NEXT_UP -> Icons.Outlined.SkipNext

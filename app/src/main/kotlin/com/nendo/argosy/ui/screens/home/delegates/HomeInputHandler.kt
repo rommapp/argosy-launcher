@@ -71,6 +71,15 @@ interface HomeInputActions {
     fun confirmGames(): GamesViewConfirm
     fun backGames(): Boolean
     fun jumpGamesGroup(delta: Int): Boolean
+    fun moveOnOverview(direction: GamesViewDirection): Boolean
+    fun openOverviewCard(row: HomeRow)
+
+    /**
+     * Goes back to the Overview card the current section was opened from. False when it wasn't
+     * opened from one.
+     */
+    fun returnToOverview(): Boolean
+    fun editSections()
     fun moveColumn(delta: Int): Boolean
     fun stepColumnGame(delta: Int): Boolean
     fun jumpColumnRun(direction: Int): Boolean
@@ -257,6 +266,7 @@ class HomeInputHandler(
             state.showGameMenu -> InputResult.HANDLED
             inEditor(state) -> actions.editorMove(GridDirection2D.UP).result()
             isCustomGrid(state) -> customMove(GridDirection2D.UP)
+            onOverviewCards(state) -> overviewVertical(state, GamesViewDirection.UP)
             isGrid(state) -> gamesMove(GamesViewDirection.UP)
             isColumns(state) -> columnsStep(-1)
             else -> carouselVertical(state.carouselRow.asTarget(), -1)
@@ -300,6 +310,7 @@ class HomeInputHandler(
             }
             inEditor(state) -> actions.editorMove(GridDirection2D.DOWN).result()
             isCustomGrid(state) -> customMove(GridDirection2D.DOWN)
+            onOverviewCards(state) -> overviewVertical(state, GamesViewDirection.DOWN)
             isGrid(state) -> gamesMove(GamesViewDirection.DOWN)
             isColumns(state) -> columnsStep(1)
             else -> carouselVertical(state.carouselRow.asTarget(), 1)
@@ -332,6 +343,18 @@ class HomeInputHandler(
             }
             CarouselRowTarget.NONE -> InputResult.handled(SoundType.BOUNDARY)
         }
+
+    private fun onOverviewCards(state: HomeUiState): Boolean =
+        state.isOverview && !onCarouselSections(state) && !onGamesChrome(state)
+
+    private fun overviewVertical(state: HomeUiState, direction: GamesViewDirection): InputResult = when {
+        actions.moveOnOverview(direction) -> InputResult.HANDLED
+        isGrid(state) -> gamesMove(direction)
+        else -> carouselVertical(CarouselRowTarget.COVERS, if (direction == GamesViewDirection.UP) -1 else 1)
+    }
+
+    private fun overviewSideways(direction: GamesViewDirection): InputResult =
+        if (actions.moveOnOverview(direction)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
 
     private fun carouselSideways(state: HomeUiState, delta: Int): InputResult {
         val step = if (dockIsRtl) -delta else delta
@@ -373,6 +396,7 @@ class HomeInputHandler(
         if (state.showAddToCollectionModal || state.showGameMenu) return InputResult.HANDLED
         if (inEditor(state)) return editorSideways(state, GridDirection2D.LEFT)
         if (isCustomGrid(state)) return customMove(GridDirection2D.LEFT)
+        if (onOverviewCards(state)) return overviewSideways(if (dockIsRtl) GamesViewDirection.RIGHT else GamesViewDirection.LEFT)
         if (isGrid(state)) return gamesMove(GamesViewDirection.LEFT)
         if (isColumns(state)) return columnsMove(if (dockIsRtl) 1 else -1)
         return carouselSideways(state, -1)
@@ -408,6 +432,7 @@ class HomeInputHandler(
         if (state.showAddToCollectionModal || state.showGameMenu) return InputResult.HANDLED
         if (inEditor(state)) return editorSideways(state, GridDirection2D.RIGHT)
         if (isCustomGrid(state)) return customMove(GridDirection2D.RIGHT)
+        if (onOverviewCards(state)) return overviewSideways(if (dockIsRtl) GamesViewDirection.LEFT else GamesViewDirection.RIGHT)
         if (isGrid(state)) return gamesMove(GamesViewDirection.RIGHT)
         if (isColumns(state)) return columnsMove(if (dockIsRtl) -1 else 1)
         return carouselSideways(state, 1)
@@ -573,7 +598,7 @@ class HomeInputHandler(
         when (val item = state.focusedItem) {
             is HomeRowItem.Game -> pressGame(item.game, GamePress.CONFIRM, state)
             is HomeRowItem.Media -> actions.confirmFocusedMedia()
-            is HomeRowItem.ViewAll -> Unit
+            is HomeRowItem.ViewAll, is HomeRowItem.Section -> Unit
             null -> if (state.serverState == ServerState.ONLINE) actions.syncFromRomm()
         }
     }
@@ -888,6 +913,10 @@ class HomeInputHandler(
                     is HomeRowItem.Game -> pressGame(item.game, GamePress.CONFIRM, state)
                     is HomeRowItem.Media -> actions.confirmFocusedMedia()
                     is HomeRowItem.ViewAll -> actions.navigateToLibrary(item.platformId, item.sourceFilter)
+                    is HomeRowItem.Section -> {
+                        actions.openOverviewCard(item.row)
+                        return InputResult.handled(SoundType.SECTION_CHANGE)
+                    }
                     null -> when {
                         state.isMediaRow -> actions.refreshMediaRails()
                         state.currentRow is HomeRow.PinnedRegular ||
@@ -949,6 +978,7 @@ class HomeInputHandler(
         }
         if (isGrid(state) && actions.backGames()) return InputResult.HANDLED
         if (isCustomGrid(state)) return customGridBack()
+        if (actions.returnToOverview()) return InputResult.handled(SoundType.SECTION_CHANGE)
         if (actions.focusAppBar()) {
             return InputResult.handled(SoundType.SECTION_CHANGE)
         }
@@ -1107,6 +1137,7 @@ class HomeInputHandler(
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
         if (onCarouselSections(state) || onGamesChrome(state)) return InputResult.HANDLED
+        if (state.isOverview) return editSections()
         if (!focusedIsMedia(state)) {
             val game = state.focusedGame ?: return InputResult.UNHANDLED
             return pressGame(game, press, state)
@@ -1134,6 +1165,11 @@ class HomeInputHandler(
         return armsFaceHold(gameButtons(), GameButtonView.HOME, event)
     }
 
+    private fun editSections(): InputResult {
+        actions.editSections()
+        return InputResult.handled(SoundType.OPEN_MODAL)
+    }
+
     private fun faceButton(press: GamePress): InputResult = when (press) {
         GamePress.Y, GamePress.HOLD_Y -> topFaceButton(press)
         else -> leftFaceButton(press)
@@ -1146,6 +1182,7 @@ class HomeInputHandler(
         if (state.appBarFocused) return InputResult.HANDLED
         if (state.showGameMenu || state.showAddToCollectionModal) return InputResult.HANDLED
         if (state.customGrid.mediaSetup != null || state.showTilePicker) return InputResult.HANDLED
+        if (onOverviewCards(state) && focusPicker == null) return editSections()
         if (inEditor(state)) {
             if (gridOverlayOpen(state)) return InputResult.HANDLED
             return actions.editorCycleLook().result()

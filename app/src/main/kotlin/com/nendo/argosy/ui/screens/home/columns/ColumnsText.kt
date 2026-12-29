@@ -81,7 +81,7 @@ internal fun columnItemFact(
     friends: List<FriendActivity>
 ): String? = when (item) {
     is HomeRowItem.Media -> item.media.subtitle
-    is HomeRowItem.ViewAll -> null
+    is HomeRowItem.ViewAll, is HomeRowItem.Section -> null
     is HomeRowItem.Game -> gameFact(column.label, item.game, friends)
 }
 

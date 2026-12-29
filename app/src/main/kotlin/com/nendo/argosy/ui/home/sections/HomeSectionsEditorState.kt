@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.home.sections
 
+import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeSection
 import com.nendo.argosy.domain.model.HomeSectionKey
@@ -63,7 +64,7 @@ data class HomeSectionsEditorState(
         val section = part.getOrNull(if (hiding) index else index - shown.size) ?: return null
         val group = section.key.group?.takeIf { wholeKind && it.repeat }
         val moving = if (group == null) setOf(section.key) else part.map { it.key }.filter { it.group == group }.toSet()
-        if (hiding && moving.size == shown.size) return null
+        if (hiding && shown.none { it.key !in moving && it.key != HomeSectionKey.OVERVIEW }) return null
         val settled = sections.settled(keys)
         val next = copy(
             sections = settled.copy(hidden = if (hiding) settled.hidden + moving else settled.hidden - moving)
@@ -99,9 +100,42 @@ data class HomeSectionsEditorState(
         return heldAt(target.shown, target.index)
     }
 
+    /**
+     * One step of the cursor, or of the lifted section, where each part is a grid of [columns]. The
+     * last row of the shown part leads into the first of the hidden one. Null at an edge.
+     */
+    fun gridStepped(direction: GridDirection2D, columns: Int): HomeSectionsEditorState? {
+        val inShown = focusedIsShown
+        val size = if (inShown) shown.size else hidden.size
+        val index = if (inShown) focusedIndex else focusedIndex - shown.size
+        val forward = direction == GridDirection2D.RIGHT || direction == GridDirection2D.DOWN
+        val sideways = direction == GridDirection2D.LEFT || direction == GridDirection2D.RIGHT
+        val step = if (sideways) 1 else columns
+        val next = if (forward) index + step else index - step
+        val lastRow = (size - 1).coerceAtLeast(0) / columns
+        return when {
+            next in 0 until size -> steppedTo(inShown, next)
+            forward && !sideways && index / columns < lastRow -> steppedTo(inShown, size - 1)
+            forward && inShown -> steppedTo(shown = false, index = if (sideways) 0 else index % columns)
+            !forward && !inShown -> {
+                val rowStart = (shown.size - 1).coerceAtLeast(0) / columns * columns
+                steppedTo(shown = true, index = if (sideways) shown.size else rowStart + index % columns)
+            }
+            else -> null
+        }
+    }
+
+    private fun steppedTo(shown: Boolean, index: Int): HomeSectionsEditorState? {
+        if (isHolding) return heldAt(shown, index.coerceAtMost((if (shown) rest.first else rest.second).size))
+        val part = if (shown) this.shown else hidden
+        if (part.isEmpty()) return null
+        val base = if (shown) 0 else this.shown.size
+        return copy(focusedIndex = base + index.coerceAtMost(part.lastIndex))
+    }
+
     fun heldAt(shown: Boolean, index: Int): HomeSectionsEditorState? {
         val held = held ?: return null
-        if (!shown && rest.first.isEmpty()) return null
+        if (!shown && rest.first.none { it != HomeSectionKey.OVERVIEW }) return null
         if (index !in 0..(if (shown) rest.first else rest.second).size) return null
         val moved = copy(held = held.copy(shown = shown, index = index))
         return moved.copy(focusedIndex = moved.indexOf(held.key))

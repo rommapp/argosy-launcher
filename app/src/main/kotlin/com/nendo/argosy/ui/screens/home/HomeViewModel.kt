@@ -168,6 +168,7 @@ class HomeViewModel @Inject constructor(
     private val monthlyRecap: com.nendo.argosy.ui.components.recap.MonthlyRecapController,
     private val gameActions: com.nendo.argosy.ui.screens.common.GameActionsDelegate,
     runningGames: com.nendo.argosy.data.emulator.background.RunningGames,
+    val overview: com.nendo.argosy.ui.screens.home.overview.HomeOverviewDelegate,
     val runningGameMenu: com.nendo.argosy.ui.screens.running.RunningGameMenu,
     streamLaunch: com.nendo.argosy.ui.screens.stream.StreamLaunchController.Factory
 ) : ViewModel(), HomeInputActions {
@@ -339,6 +340,7 @@ class HomeViewModel @Inject constructor(
             gameMenuOpenJob?.cancel()
             gameMenuDelegate.resetMenu()
             siblingChoice.reset()
+            stopEditingSections()
         }.launchIn(viewModelScope)
 
         runningGames.state
@@ -396,6 +398,7 @@ class HomeViewModel @Inject constructor(
         observeEditorRequests()
         observeTilePrompts()
         columnsDelegate.observe(viewModelScope, _uiState) { transform -> _uiState.update(transform) }
+        overview.observe(viewModelScope, _uiState)
         customGrid.setLocalVideoSupported(true)
         mediaDelegate.observe(viewModelScope)
         gradientExtractionDelegate.startBackgroundProcessing(viewModelScope)
@@ -607,8 +610,8 @@ class HomeViewModel @Inject constructor(
         if (first != state.currentRow) enterRow(first)
     }
 
-    private fun enterRow(row: HomeRow) {
-        _uiState.update { it.copy(currentRow = row, focusedGameIndex = 0) }
+    private fun enterRow(row: HomeRow, index: Int = 0) {
+        _uiState.update { it.copy(currentRow = row, focusedGameIndex = index) }
         syncSelectedMediaLibrary()
         navigationDelegate.loadRow(viewModelScope, row) { loadRowContent(it) }
     }
@@ -1109,7 +1112,31 @@ class HomeViewModel @Inject constructor(
         _uiState.update { it.copy(appBarToolsOpen = false) }
     }
 
+    override fun moveOnOverview(direction: GamesViewDirection): Boolean {
+        val target = overview.moved(_uiState.value, direction) ?: return false
+        _uiState.update { it.copy(focusedGameIndex = target) }
+        saveCurrentState()
+        return true
+    }
+
+    override fun openOverviewCard(row: HomeRow) {
+        overview.openedFrom(_uiState.value, row)
+        selectRow(row)
+    }
+
+    override fun returnToOverview(): Boolean {
+        val index = overview.cardToReturnTo(_uiState.value) ?: return false
+        enterRow(HomeRow.Overview, index)
+        saveCurrentState()
+        return true
+    }
+
+    override fun editSections() = overview.startEditing(viewModelScope, _uiState)
+
+    fun stopEditingSections() = overview.stopEditing(_uiState)
+
     override fun nextRow() {
+        overview.leftRow()
         val result = navigationDelegate.nextRow(_uiState.value) ?: run {
             focusAppBar()
             return
@@ -1130,6 +1157,7 @@ class HomeViewModel @Inject constructor(
     }
 
     override fun previousRow() {
+        overview.leftRow()
         val result = navigationDelegate.previousRow(_uiState.value) ?: return
         _uiState.update { it.copy(currentRow = result.first, focusedGameIndex = result.second) }
         syncSelectedMediaLibrary()
@@ -1157,6 +1185,7 @@ class HomeViewModel @Inject constructor(
                     libraryDelegate.loadPlatformGames(platform)
                 }
             }
+            HomeRow.Overview -> overview.refresh()
             HomeRow.Continue -> libraryDelegate.loadRecentGames()
             HomeRow.Favorites -> libraryDelegate.loadFavorites()
             HomeRow.Recommendations -> libraryDelegate.loadRecommendations()

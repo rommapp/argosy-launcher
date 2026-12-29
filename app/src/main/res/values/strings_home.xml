@@ -11,6 +11,9 @@
          games. Shortened noun ("recent games"), not the verb "to recent". Keep it short: the
          chips sit side by side and long words push their neighbours off screen. -->
     <string name="home_breadcrumb_continue">Recent</string>
+    <!-- Breadcrumb chip naming the page with one card for every row of the home screen. Noun. Keep
+         it short. -->
+    <string name="home_breadcrumb_overview">Overview</string>
     <!-- Breadcrumb chip naming the row of games the launcher suggests. Noun, plural, short for
          "our picks". Keep it short. -->
     <string name="home_breadcrumb_recommendations">Picks</string>

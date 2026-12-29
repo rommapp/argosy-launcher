@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_breadcrumb_continue">Recientes</string>
+    <string name="home_breadcrumb_overview">Resumen</string>
     <string name="home_breadcrumb_recommendations">Sugeridos</string>
     <string name="home_breadcrumb_favorites">Favoritos</string>
     <string name="home_breadcrumb_continue_watching">Ver</string>

@@ -13,6 +13,20 @@
     <string name="home_sections_hint_move">移动</string>
     <string name="home_sections_hint_hide">隐藏</string>
     <string name="home_sections_hint_show">显示</string>
+    <string name="home_sections_hint_hide_or_all">隐藏，长按全部隐藏</string>
+    <string name="home_sections_hint_show_or_all">显示，长按全部显示</string>
+    <string name="home_sections_hint_edit">编辑</string>
+    <string name="home_sections_hint_done">完成</string>
+    <string name="home_sections_editor_title">编辑主页</string>
+    <plurals name="home_sections_card_game_count">
+        <item quantity="other">%d个游戏</item>
+    </plurals>
+    <plurals name="home_sections_card_title_count">
+        <item quantity="other">%d 部作品</item>
+    </plurals>
+    <plurals name="home_sections_overview_facts">
+        <item quantity="other">%d个版块</item>
+    </plurals>
     <string name="home_sections_hint_held_move">移动</string>
     <string name="home_sections_hint_put_back">放回原处</string>
     <string name="home_sections_hide_desc">隐藏%1$s</string>

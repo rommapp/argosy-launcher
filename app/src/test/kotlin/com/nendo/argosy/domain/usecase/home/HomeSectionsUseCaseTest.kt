@@ -70,7 +70,7 @@ class HomeSectionsUseCaseTest {
     fun `each layout offers its sections in its own order`() = runTest {
         assertEquals(
             listOf(
-                "theme:CONTINUE", "theme:RECOMMENDATIONS", "theme:FAVORITES", "platform:android", "platform:snes",
+                "overview", "theme:CONTINUE", "theme:RECOMMENDATIONS", "theme:FAVORITES", "platform:android", "platform:snes",
                 "platform:gba", "collection:9", "library:tv", "media:CONTINUE_WATCHING", "media:NEXT_UP"
             ),
             offered(HomeLayoutKind.CAROUSEL)

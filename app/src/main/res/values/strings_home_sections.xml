@@ -28,6 +28,34 @@
     <string name="home_sections_hint_hide">Hide</string>
     <!-- Button hint: put the selected section on the home screen. Verb. -->
     <string name="home_sections_hint_show">Show</string>
+    <!-- Button hint: a press takes the selected section off the home screen, a hold takes off all
+         sections of its kind, such as every platform. Verb phrase. -->
+    <string name="home_sections_hint_hide_or_all">Hide, hold for all</string>
+    <!-- Button hint: a press puts the selected section on the home screen, a hold puts on all
+         sections of its kind, such as every platform. Verb phrase. -->
+    <string name="home_sections_hint_show_or_all">Show, hold for all</string>
+    <!-- Button hint: start moving, hiding and showing the sections. Verb. -->
+    <string name="home_sections_hint_edit">Edit</string>
+    <!-- Button hint: finish moving, hiding and showing the sections. -->
+    <string name="home_sections_hint_done">Done</string>
+    <!-- Title of the page where the sections are moved, hidden and shown. "Home" is the app's home
+         screen. -->
+    <string name="home_sections_editor_title">Edit Home</string>
+    <!-- On a section's card: how many games it holds. -->
+    <plurals name="home_sections_card_game_count">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
+    <!-- On a section's card: how many films, shows and games it holds together. -->
+    <plurals name="home_sections_card_title_count">
+        <item quantity="one">%d title</item>
+        <item quantity="other">%d titles</item>
+    </plurals>
+    <!-- Under the title of the page with a card for every section: how many there are. -->
+    <plurals name="home_sections_overview_facts">
+        <item quantity="one">%d section</item>
+        <item quantity="other">%d sections</item>
+    </plurals>
     <!-- Direction pad hint while a section is picked up. Verb. -->
     <string name="home_sections_hint_held_move">Move</string>
     <!-- Button hint while a section is picked up: return it to where it was. Verb phrase. -->

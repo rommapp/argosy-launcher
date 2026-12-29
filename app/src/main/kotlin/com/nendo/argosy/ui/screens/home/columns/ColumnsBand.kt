@@ -92,7 +92,7 @@ data class ColumnsBandContent(
         get() = when (item) {
             is HomeRowItem.Game -> item.game.title
             is HomeRowItem.Media -> item.media.title
-            is HomeRowItem.ViewAll -> ""
+            is HomeRowItem.ViewAll, is HomeRowItem.Section -> ""
         }
 
     val subtitle: String? get() = (item as? HomeRowItem.Media)?.media?.subtitle
@@ -101,7 +101,7 @@ data class ColumnsBandContent(
         get() = when (item) {
             is HomeRowItem.Game -> "$KEY_GAME${item.game.id}"
             is HomeRowItem.Media -> "$KEY_MEDIA${item.media.itemId}"
-            is HomeRowItem.ViewAll -> columnId
+            is HomeRowItem.ViewAll, is HomeRowItem.Section -> columnId
         }
 
     private companion object {
@@ -252,7 +252,7 @@ internal fun ColumnCover(
     val path = when (item) {
         is HomeRowItem.Game -> rememberResolvedCoverPath(item.game.id, item.game.coverPath)
         is HomeRowItem.Media -> item.media.posterUrl
-        is HomeRowItem.ViewAll -> null
+        is HomeRowItem.ViewAll, is HomeRowItem.Section -> null
     }
     val slot = modifier.aspectRatio(boxArt.aspectRatio)
     val cover = if (item is HomeRowItem.Media && boxArt.nativeAspectRatio) {

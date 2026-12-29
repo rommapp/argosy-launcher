@@ -25,6 +25,7 @@ private const val KEY_PINNED_TYPE = "home_pinned_type"
 private const val KEY_PINNED_NAME = "home_pinned_name"
 private const val KEY_MEDIA_LIBRARY_INDEX = "home_media_library_index"
 
+private const val ROW_TYPE_OVERVIEW = "overview"
 private const val ROW_TYPE_FAVORITES = "favorites"
 private const val ROW_TYPE_PLATFORM = "platform"
 private const val ROW_TYPE_CONTINUE = "continue"
@@ -52,6 +53,7 @@ class HomeNavigationDelegate @Inject constructor(
         val mediaLibraryIndex = savedStateHandle.get<Int>(KEY_MEDIA_LIBRARY_INDEX) ?: 0
 
         val currentRow = when (rowType) {
+            ROW_TYPE_OVERVIEW -> HomeRow.Overview
             ROW_TYPE_FAVORITES -> HomeRow.Favorites
             ROW_TYPE_PLATFORM -> HomeRow.Platform(platformIndex)
             ROW_TYPE_CONTINUE -> HomeRow.Continue
@@ -72,6 +74,7 @@ class HomeNavigationDelegate @Inject constructor(
 
     fun saveCurrentState(savedStateHandle: SavedStateHandle, currentRow: HomeRow, focusedGameIndex: Int) {
         val (rowType, platformIndex) = when (val row = currentRow) {
+            HomeRow.Overview -> ROW_TYPE_OVERVIEW to 0
             HomeRow.Favorites -> ROW_TYPE_FAVORITES to 0
             is HomeRow.Platform -> ROW_TYPE_PLATFORM to row.index
             HomeRow.Continue -> ROW_TYPE_CONTINUE to 0

@@ -134,7 +134,7 @@ import com.nendo.argosy.ui.screens.settings.sections.RomMSection
 import com.nendo.argosy.ui.screens.settings.sections.SavesSection
 import com.nendo.argosy.ui.screens.settings.sections.ControllerGripSection
 import com.nendo.argosy.ui.home.sections.HomeSectionsEditorState
-import com.nendo.argosy.ui.screens.settings.sections.homeSectionsHints
+import com.nendo.argosy.ui.home.sections.homeSectionsHints
 import com.nendo.argosy.ui.screens.settings.sections.HomeScreenSection
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceSection
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinSection

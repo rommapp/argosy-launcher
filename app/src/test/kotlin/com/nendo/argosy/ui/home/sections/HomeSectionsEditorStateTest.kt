@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.home.sections
 
+import com.nendo.argosy.domain.model.GridDirection2D
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeSection
 import com.nendo.argosy.domain.model.HomeSectionKey
@@ -130,6 +131,53 @@ class HomeSectionsEditorStateTest {
 
         assertFalse(state.isHolding)
         assertEquals(listOf(recent, gba, psx, couch), state.shown)
+    }
+
+    private fun HomeSectionsEditorState.stepping(vararg directions: GridDirection2D) =
+        directions.fold(this) { state, direction -> state.gridStepped(direction, columns = 3) ?: error("stopped at $direction") }
+
+    @Test
+    fun `on a grid the cursor crosses from one part to the other in its column`() {
+        val state = editing(gba, psx, focus = 1)
+
+        val hidden = state.stepping(GridDirection2D.DOWN)
+        assertEquals(psx, hidden.focused)
+        assertEquals(snes, hidden.stepping(GridDirection2D.UP).focused)
+        assertEquals(gba, editing(gba, psx, focus = 2).stepping(GridDirection2D.RIGHT).focused)
+        assertNull(state.gridStepped(GridDirection2D.UP, columns = 3))
+        assertNull(editing(focus = 4).gridStepped(GridDirection2D.DOWN, columns = 3))
+    }
+
+    @Test
+    fun `on a grid a step down to a short row lands on its last section`() {
+        assertEquals(couch, editing(focus = 2).stepping(GridDirection2D.DOWN).focused)
+    }
+
+    @Test
+    fun `on a grid a lifted section goes into the hidden part and back to where Home ends`() {
+        val lifted = editing(focus = 3).lifted()!!
+
+        val hidden = lifted.stepping(GridDirection2D.DOWN)
+        assertEquals(listOf(psx), hidden.hidden)
+
+        val back = hidden.stepping(GridDirection2D.LEFT)
+        assertEquals(listOf(recent, snes, gba, couch, psx), back.shown)
+        assertEquals(psx, back.focused)
+    }
+
+    @Test
+    fun `the Overview alone is not enough to leave on Home`() {
+        val overview = HomeSection(HomeSectionKey.OVERVIEW)
+        val state = HomeSectionsEditorState(
+            offered = listOf(overview, recent, snes),
+            sections = HomeSections(order = listOf(overview.key, recent.key), hidden = setOf(snes.key)),
+            focusedIndex = 1
+        )
+
+        assertEquals(listOf(overview, recent), state.shown)
+        assertNull(state.swapped())
+        assertNull(state.lifted()!!.heldAt(shown = false, index = 0))
+        assertEquals(listOf(recent), state.swapped(index = 0)?.shown)
     }
 
     @Test

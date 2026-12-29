@@ -13,17 +13,21 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.HomeBackground
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeMediaColumnKind
+import com.nendo.argosy.domain.model.HomeSection
 import com.nendo.argosy.domain.model.HomeSectionKey
 import com.nendo.argosy.domain.model.HomeSectionKind
 import com.nendo.argosy.domain.model.HomeSections
 import com.nendo.argosy.domain.model.PinnedCollection
 import com.nendo.argosy.domain.model.customCover
+import com.nendo.argosy.domain.model.draws
 import com.nendo.argosy.domain.model.stackSource
 import com.nendo.argosy.domain.usecase.collection.CategoryType
 import com.nendo.argosy.ui.common.groundGameId
 import com.nendo.argosy.ui.screens.common.DiscPickerState
 import com.nendo.argosy.ui.screens.common.SyncOverlayState
 import com.nendo.argosy.ui.screens.gamedetail.CollectionItemUi
+import com.nendo.argosy.ui.screens.home.overview.HomeSectionSet
+import com.nendo.argosy.ui.screens.home.overview.overviewCards
 
 data class GameDownloadIndicator(
     val isDownloading: Boolean = false,
@@ -238,11 +242,16 @@ sealed class HomeRowItem {
         val sourceFilter: String? = null
     ) : HomeRowItem()
 
+    /**
+     * The Overview card that opens [row].
+     */
+    data class Section(val row: HomeRow, val section: HomeSection) : HomeRowItem()
+
     val artworkGradient: Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color>?
         get() = when (this) {
             is Game -> game.gradientColors
             is Media -> media.gradientColors
-            is ViewAll -> null
+            is ViewAll, is Section -> null
         }
 }
 
@@ -284,6 +293,8 @@ sealed class HomeRow(
     val kind: HomeSectionKind,
     @StringRes val shortLabelRes: Int? = null
 ) {
+    data object Overview :
+        HomeRow(HomeSectionKind.OVERVIEW, R.string.home_breadcrumb_overview)
     data object Favorites :
         HomeRow(HomeSectionKind.FAVORITES, R.string.home_breadcrumb_favorites)
     data class Platform(val index: Int) : HomeRow(HomeSectionKind.PLATFORM)
@@ -341,6 +352,8 @@ data class HomeUiState(
     val isMediaSignedIn: Boolean = false,
     val isMediaLoading: Boolean = false,
     val sections: HomeSections = HomeSections(),
+    val platformSets: Map<HomeSectionKey, HomeSectionSet> = emptyMap(),
+    val isEditingSections: Boolean = false,
     val currentRow: HomeRow = HomeRow.Continue,
     val carouselConfig: com.nendo.argosy.domain.model.CarouselConfig =
         com.nendo.argosy.domain.model.CarouselConfig(),
@@ -453,10 +466,14 @@ data class HomeUiState(
             HomeSectionKind.TRAILING.forEach { kind -> fixedRow(kind)?.let { add(it) } }
         }.mapNotNull { row -> sectionKeyOf(row)?.let { it to row } }
         val byKey = rows.groupBy({ it.first }, { it.second })
-        sections.shown(rows.map { it.first }).flatMap { byKey.getValue(it) }
+        val shown = sections.shown(rows.map { it.first }).flatMap { byKey.getValue(it) }
+        if (shown == listOf(HomeRow.Overview)) emptyList() else shown
     }
 
-    private fun sectionKeyOf(row: HomeRow): HomeSectionKey? = when (row) {
+    val isOverview: Boolean get() = currentRow == HomeRow.Overview && layoutKind.draws(HomeSectionKey.OVERVIEW)
+
+    fun sectionKeyOf(row: HomeRow): HomeSectionKey? = when (row) {
+        HomeRow.Overview -> HomeSectionKey.OVERVIEW
         HomeRow.Continue -> HomeSectionKey.theme(HomeColumnTheme.CONTINUE)
         HomeRow.Recommendations -> HomeSectionKey.theme(HomeColumnTheme.RECOMMENDATIONS)
         HomeRow.Favorites -> HomeSectionKey.theme(HomeColumnTheme.FAVORITES)
@@ -471,6 +488,7 @@ data class HomeUiState(
     }
 
     private fun fixedRow(kind: HomeSectionKind): HomeRow? = when (kind) {
+        HomeSectionKind.OVERVIEW -> HomeRow.Overview.takeIf { layoutKind.draws(HomeSectionKey.OVERVIEW) }
         HomeSectionKind.CONTINUE -> HomeRow.Continue.takeIf { recentGames.isNotEmpty() }
         HomeSectionKind.RECOMMENDATIONS ->
             HomeRow.Recommendations.takeIf { recommendedGames.isNotEmpty() }
@@ -588,13 +606,14 @@ data class HomeUiState(
         game?.igdbId?.let { friendsActivity[it.toInt()] }.orEmpty()
 
     val currentItems: List<HomeRowItem>
-        get() = if (isGamesLayout) gamesSet.items else rowItems
+        get() = if (isGamesLayout && !isOverview) gamesSet.items else rowItems
 
     private val rowItems: List<HomeRowItem>
         get() = if (sectionKeyOf(currentRow)?.let(sections::isHidden) == true) emptyList() else currentRowItems
 
     private val currentRowItems: List<HomeRowItem>
         get() = when (currentRow) {
+            HomeRow.Overview -> overviewCards()
             HomeRow.Favorites -> {
                 if (!hasFavorites) emptyList()
                 else favoriteGames.map { HomeRowItem.Game(it) } +
@@ -812,6 +831,7 @@ data class HomeUiState(
         is HomeRow.MediaLibrary -> mediaLibraries.getOrNull(row.index)?.name?.take(6) ?: "?"
         is HomeRow.PinnedRegular -> row.name.take(6)
         is HomeRow.PinnedVirtual -> row.name.take(6)
+        HomeRow.Overview,
         HomeRow.Continue,
         HomeRow.Recommendations,
         HomeRow.Favorites,

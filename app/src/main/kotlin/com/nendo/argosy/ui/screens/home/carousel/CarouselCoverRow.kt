@@ -105,6 +105,7 @@ private val HomeRowItem.coverKey: String
         is HomeRowItem.Game -> "game-${game.id}"
         is HomeRowItem.Media -> "media-${media.itemId}"
         is HomeRowItem.ViewAll -> "view-all"
+        is HomeRowItem.Section -> "section-${section.key.value}"
     }
 
 @Composable
@@ -400,6 +401,7 @@ private fun Cover(
                 interactionModifier = press
             )
         }
+        is HomeRowItem.Section -> Unit
         is HomeRowItem.ViewAll -> {
             val shownAlpha by animateFloatAsState(
                 targetValue = alpha,

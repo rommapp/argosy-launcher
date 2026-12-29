@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_breadcrumb_continue">हाल का</string>
+    <string name="home_breadcrumb_overview">एक नज़र</string>
     <string name="home_breadcrumb_recommendations">पसंद</string>
     <string name="home_breadcrumb_favorites">पसंदीदा</string>
     <string name="home_breadcrumb_continue_watching">देखें</string>

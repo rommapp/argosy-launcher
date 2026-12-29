@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro.linkplay
 
+import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.netplay.LinkAnswer
 import com.nendo.argosy.data.netplay.LinkGameCard
 import com.nendo.argosy.data.netplay.LinkRoom
@@ -13,6 +14,7 @@ import com.nendo.argosy.data.netplay.SaveMoment
 import com.nendo.argosy.data.social.NetplayAccess
 import com.nendo.argosy.data.social.NetplayOpenPayload
 import com.nendo.argosy.data.social.NetplayPerson
+import com.nendo.argosy.ui.notification.InGameNotice
 import com.swordfish.libretrodroid.GLRetroView
 import com.swordfish.libretrodroid.LinkedGames
 import io.mockk.coEvery
@@ -104,6 +106,7 @@ class LinkPlayEndTest {
     private inner class Player(join: LinkRoomToJoin?, val wire: Wire) {
         val room = Room()
         val stage = Stage()
+        val notices = ConcurrentLinkedQueue<InGameNotice>()
         @Volatile private var folder: LinkMatchFolder? = null
         fun savedFrame(): Long? = folder?.saves?.decidedFrame
         private val matches = object : LinkMatchKeeper {
@@ -123,7 +126,7 @@ class LinkPlayEndTest {
         val controller = LinkPlayController(
             game = LinkPlayGame(1, null, "Emerald", "gba", "/games/emerald.gba", "/saves", "gpsp"),
             join = join,
-            parts = LinkPlayController.Parts(games, { save }, matches),
+            parts = LinkPlayController.Parts(games, { save }, matches, showNotice = notices::add),
             stage = stage,
             session = session,
             openRoom = { onLink -> room.also { it.onLink = onLink } }
@@ -196,6 +199,14 @@ class LinkPlayEndTest {
     private fun lose(percent: Int) = listOf(host, guest).forEach { player ->
         val random = Random(4)
         player.wire.accepts = { random.nextInt(100) >= percent }
+    }
+
+    @Test
+    fun `the host is told once who joined, and both see the other's game and ping`() {
+        until("measured") { listOf(host, guest).all { it.controller.partner.value?.averagePingMs != null } }
+        assertEquals(listOf(NotificationText.Raw("Ben")), host.notices.map { it.body })
+        assertTrue(guest.notices.isEmpty())
+        listOf(host, guest).forEach { assertEquals("Emerald", it.controller.partner.value?.game) }
     }
 
     @Test

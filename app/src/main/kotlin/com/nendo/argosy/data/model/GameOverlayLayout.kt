@@ -20,7 +20,19 @@ enum class OverlayStyle(val token: String) {
     }
 }
 
-enum class OverlayGroup { STATS, PERFORMANCE }
+/**
+ * [PLAYERS] is the list of a netplay or Link Play room. It has no readouts to choose, and its place
+ * is the same for every game.
+ */
+enum class OverlayGroup(val hasReadouts: Boolean = true) {
+    STATS,
+    PERFORMANCE,
+    PLAYERS(hasReadouts = false);
+
+    companion object {
+        val withReadouts: List<OverlayGroup> = entries.filter { it.hasReadouts }
+    }
+}
 
 /**
  * Where one overlay group sits. [corner] is its anchor. A group that is not [floating] stands
@@ -54,16 +66,19 @@ data class GameOverlayLayout(
     val showCpuGpu: Boolean = true,
     val showFramePacing: Boolean = true,
     val stats: OverlayGroupPlacement = OverlayGroupPlacement(NoticeCorner.TOP_START),
-    val performance: OverlayGroupPlacement = OverlayGroupPlacement(NoticeCorner.TOP_END)
+    val performance: OverlayGroupPlacement = OverlayGroupPlacement(NoticeCorner.TOP_END),
+    val players: OverlayGroupPlacement = OverlayGroupPlacement(NoticeCorner.TOP_START)
 ) {
     fun placement(group: OverlayGroup): OverlayGroupPlacement = when (group) {
         OverlayGroup.STATS -> stats
         OverlayGroup.PERFORMANCE -> performance
+        OverlayGroup.PLAYERS -> players
     }
 
     fun withPlacement(group: OverlayGroup, placement: OverlayGroupPlacement): GameOverlayLayout = when (group) {
         OverlayGroup.STATS -> copy(stats = placement)
         OverlayGroup.PERFORMANCE -> copy(performance = placement)
+        OverlayGroup.PLAYERS -> copy(players = placement)
     }
 
     val showsPerformanceGroup: Boolean

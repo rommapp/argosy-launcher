@@ -33,7 +33,7 @@ internal fun SettingsUiState.withOverlayFocus(focus: OverlayPageFocus): Settings
 }
 
 internal fun overlayEditedGroup(page: OverlayPageUi, focus: OverlayPageFocus): OverlayGroup =
-    page.focusedGroup(focus) ?: page.groups.first()
+    page.focusedGroup(focus) ?: page.groups.firstOrNull() ?: OverlayGroup.PLAYERS
 
 internal fun gameOverlayMaxFocusIndex(state: SettingsUiState): Int =
     state.overlay.page.rows.lastIndex.coerceAtLeast(0)

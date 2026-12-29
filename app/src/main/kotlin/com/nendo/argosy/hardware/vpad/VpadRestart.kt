@@ -34,6 +34,20 @@ object VpadRestart {
         requestIn(configJson)?.takeIf { it != ownApk && it == nextApk(dir) }
 
     /**
+     * Why a daemon has to start again, and the code it exits with for the loop.
+     */
+    class Due(val reason: String, val exit: Int)
+
+    /**
+     * The restart [configJson] asks of a daemon in [mode] that runs from [ownApk], or null.
+     */
+    fun due(configJson: String?, ownApk: String, dir: File, mode: VpadMode): Due? {
+        requested(configJson, ownApk, dir)?.let { return Due("APK $it", VpadFiles.EXIT_UPDATED) }
+        val wanted = VpadConfig.mode(configJson)
+        return if (wanted == mode) null else Due("mode ${wanted.token}", VpadFiles.EXIT_RESTART)
+    }
+
+    /**
      * Whether [configJson] holds a request that is fulfilled by the daemon in [statusJson], or
      * names an APK other than [installedApk].
      */

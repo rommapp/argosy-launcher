@@ -58,7 +58,8 @@ internal fun LibretroNetplayCoordinator.hudPeople(): NetplayHudPeople {
 
 private fun NetplayParticipant.toHudPerson() = person.toHudPerson(isHost)
 
-internal fun NetplayPerson.toHudPerson(isHost: Boolean) = NetplayHudPerson(userId, name, avatarColor, isHost, avatarUrl)
+internal fun NetplayPerson.toHudPerson(isHost: Boolean, game: String? = null) =
+    NetplayHudPerson(userId, name, avatarColor, isHost, avatarUrl, game)
 
 internal fun LibretroNetplayCoordinator.menuPlayers(): NetplayPlayers {
     if (!inSession) return NetplayPlayers()

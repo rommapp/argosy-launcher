@@ -1545,6 +1545,7 @@
     <string name="overlay_page_section_readouts">Anzeigen</string>
     <string name="overlay_page_group_stats">Statistik</string>
     <string name="overlay_page_group_performance">Leistung</string>
+    <string name="overlay_page_group_players">Spielerliste</string>
     <string name="overlay_place_left_wall_top">Linker Rand, oben</string>
     <string name="overlay_place_top_left">Oben links</string>
     <string name="overlay_place_top_right">Oben rechts</string>

@@ -43,6 +43,8 @@ class GameOverlayPreferencesRepository @Inject constructor(
         val PERFORMANCE_FLOATING = booleanPreferencesKey("builtin_hud_performance_floating")
         val PERFORMANCE_OFFSET_X = floatPreferencesKey("builtin_hud_performance_offset_x")
         val PERFORMANCE_OFFSET_Y = floatPreferencesKey("builtin_hud_performance_offset_y")
+        val PLAYERS_CORNER = stringPreferencesKey("builtin_hud_players_corner")
+        val PLAYERS_FLOATING = booleanPreferencesKey("builtin_hud_players_floating")
     }
 
     val layout: Flow<GameOverlayLayout> = dataStore.data
@@ -72,6 +74,8 @@ class GameOverlayPreferencesRepository @Inject constructor(
             prefs[Keys.PERFORMANCE_FLOATING] = next.performance.floating
             prefs[Keys.PERFORMANCE_OFFSET_X] = next.performance.offsetX
             prefs[Keys.PERFORMANCE_OFFSET_Y] = next.performance.offsetY
+            prefs[Keys.PLAYERS_CORNER] = next.players.corner.token
+            prefs[Keys.PLAYERS_FLOATING] = next.players.floating
         }
     }
 
@@ -101,6 +105,10 @@ class GameOverlayPreferencesRepository @Inject constructor(
                 floating = this[Keys.PERFORMANCE_FLOATING] ?: defaults.performance.floating,
                 offsetX = this[Keys.PERFORMANCE_OFFSET_X] ?: 0f,
                 offsetY = this[Keys.PERFORMANCE_OFFSET_Y] ?: 0f
+            ),
+            players = OverlayGroupPlacement(
+                corner = overlayCornerFromStored(this[Keys.PLAYERS_CORNER]),
+                floating = this[Keys.PLAYERS_FLOATING] ?: defaults.players.floating
             )
         )
     }

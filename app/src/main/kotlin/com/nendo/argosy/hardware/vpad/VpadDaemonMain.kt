@@ -94,7 +94,7 @@ private class PadDaemon(
             if (now - lastScan >= SCAN_INTERVAL_NANOS) {
                 lastScan = now
                 lastNsoDiscover = now
-                restartReason()?.let { return restart(it) }
+                dueRestart()?.let { return restart(it) }
                 if (mode == VpadMode.GATEKEEPER) scan()
                 if (nsoReady) nso.scan()
             } else if (nsoReady && now - lastNsoDiscover >= NSO_DISCOVER_INTERVAL_NANOS) {
@@ -396,11 +396,9 @@ private class PadDaemon(
         return VpadFiles.EXIT_SUSPENDED
     }
 
-    private fun restartReason(): String? {
+    private fun dueRestart(): VpadRestart.Due? {
         val config = VpadConfig.read(dir)
-        VpadRestart.requested(config, ownApk, dir)?.let { return "APK $it" }
-        val wanted = VpadConfig.mode(config)
-        if (wanted != mode) return "mode ${wanted.token}"
+        VpadRestart.due(config, ownApk, dir, mode)?.let { return it }
         if (mode == VpadMode.GATEKEEPER) {
             applySavedOrder(VpadConfig.savedOrder(config))
             applySession(config)
@@ -453,13 +451,13 @@ private class PadDaemon(
         pad.player = 0
     }
 
-    private fun restart(reason: String): Int {
-        log("restarting from mode ${mode.token} on $ownApk for $reason")
+    private fun restart(due: VpadRestart.Due): Int {
+        log("restarting from mode ${mode.token} on $ownApk for ${due.reason}")
         pads.toList().forEach { removePad(it, releaseSeat = false) }
         nso.closeAll()
         outputs?.destroy()
         writeStatus(VpadState.STARTING)
-        return VpadFiles.EXIT_RESTART
+        return due.exit
     }
 
     private fun startSupervisor() {

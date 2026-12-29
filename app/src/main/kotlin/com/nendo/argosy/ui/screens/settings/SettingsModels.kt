@@ -805,7 +805,7 @@ data class OverlaySettingsState(
     val backdropPath: String? = null
 ) {
     val page: OverlayPageUi
-        get() = OverlayPageUi(layout = layout, canDrag = canDrag, hasRoot = hasRoot)
+        get() = OverlayPageUi(layout = layout, canDrag = canDrag, hasRoot = hasRoot, overlayOn = layout.enabled)
 }
 
 data class EmulatorState(

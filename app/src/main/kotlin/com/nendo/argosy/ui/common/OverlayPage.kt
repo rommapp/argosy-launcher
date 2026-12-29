@@ -55,6 +55,7 @@ val OverlayGroup.nameRes: Int
     get() = when (this) {
         OverlayGroup.STATS -> R.string.overlay_page_group_stats
         OverlayGroup.PERFORMANCE -> R.string.overlay_page_group_performance
+        OverlayGroup.PLAYERS -> R.string.overlay_page_group_players
     }
 
 enum class OverlayPageSection(@StringRes val titleRes: Int?) {
@@ -114,7 +115,7 @@ fun OverlayPageRow.groupOrNull(): OverlayGroup? = when (this) {
 /**
  * What the overlay page shows. [layout] is the layout [scope] edits. [inSession] is true while a
  * game runs, which is the only time [scope] can be This game. [perGame] is true when the running
- * game has its own layout.
+ * game has its own layout. With [overlayOn] false only the player list, which has no switch, is left.
  */
 data class OverlayPageUi(
     val layout: GameOverlayLayout,
@@ -122,17 +123,25 @@ data class OverlayPageUi(
     val inSession: Boolean = false,
     val perGame: Boolean = false,
     val canDrag: Boolean = true,
-    val hasRoot: Boolean = false
+    val hasRoot: Boolean = false,
+    val overlayOn: Boolean = true
 ) {
     val groups: List<OverlayGroup>
-        get() = if (layout.detail == OverlayDetail.EXPANDED) OverlayGroup.entries else listOf(OverlayGroup.STATS)
+        get() = when {
+            !overlayOn -> emptyList()
+            layout.detail == OverlayDetail.EXPANDED -> OverlayGroup.withReadouts
+            else -> listOf(OverlayGroup.STATS)
+        }
 
     val rows: List<OverlayPageRow>
-        get() = buildList {
+        get() = if (overlayOn) overlayRows() else listOf(OverlayPageRow.Position(OverlayGroup.PLAYERS))
+
+    private fun overlayRows(): List<OverlayPageRow> =
+        buildList {
             if (inSession) add(OverlayPageRow.Scope)
             add(OverlayPageRow.Detail)
             add(OverlayPageRow.Style)
-            groups.forEach { add(OverlayPageRow.Position(it)) }
+            (groups + OverlayGroup.PLAYERS).forEach { add(OverlayPageRow.Position(it)) }
             groups.forEach { add(OverlayPageRow.Readouts(it)) }
             if (canDrag) add(OverlayPageRow.Drag)
             if (inSession && scope == OverlayScope.THIS_GAME && perGame) add(OverlayPageRow.ClearPerGame)
@@ -400,6 +409,7 @@ fun overlayPageUi(
         inSession = inSession,
         perGame = resolved.perGame,
         canDrag = canDrag,
-        hasRoot = hasRoot
+        hasRoot = hasRoot,
+        overlayOn = resolved.layout.enabled
     )
 }

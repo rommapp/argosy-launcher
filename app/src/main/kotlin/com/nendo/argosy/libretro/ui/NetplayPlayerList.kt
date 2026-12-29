@@ -35,28 +35,36 @@ import kotlin.time.Duration.Companion.seconds
 
 private val PING_PAUSE = 1.seconds
 
+/**
+ * Someone in a room. [game] is there when players bring different ones.
+ */
 data class NetplayHudPerson(
     val userId: String?,
     val name: String,
     val avatarColor: String?,
     val isHost: Boolean,
-    val avatarUrl: String? = null
+    val avatarUrl: String? = null,
+    val game: String? = null
 )
 
 /**
- * One player of a room. [game] is there when players bring different ones, and [pingMs] when this
- * device measures the connection to them.
+ * One player of a room. [pingMs] is there when this device measures the connection to them.
  */
 data class NetplayPlayer(
     val person: NetplayHudPerson,
     val state: NetplayPlaceState = NetplayPlaceState.CONNECTED,
-    val game: String? = null,
     val isSpectating: Boolean = false,
     val pingMs: Int? = null
 )
 
 data class NetplayPlayers(val players: List<NetplayPlayer> = emptyList(), val openSpots: Int = 0) {
     val isEmpty: Boolean get() = players.isEmpty() && openSpots == 0
+
+    /**
+     * Those who play, for the corner display. Someone who is still connecting isn't there yet.
+     */
+    val inGame: List<NetplayHudPerson>
+        get() = players.filter { it.state != NetplayPlaceState.CONNECTING && !it.isSpectating }.map { it.person }
 }
 
 @Composable
@@ -81,7 +89,7 @@ private fun PlayerRow(player: NetplayPlayer) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
         Column(modifier = Modifier.weight(1f)) {
             NetplayPersonRow(player.person, type.body, theme.textPrimary, Dimens.iconMd)
-            val detail = player.game ?: stringResource(R.string.ingame_netplay_player_watching).takeIf { player.isSpectating }
+            val detail = player.person.game ?: stringResource(R.string.ingame_netplay_player_watching).takeIf { player.isSpectating }
             detail?.let {
                 Text(
                     text = it,

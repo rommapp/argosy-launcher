@@ -411,7 +411,6 @@ class QuickSettingsController(
     }
 
     fun openOverlayPage() {
-        if (!state.value.overlay.layout.enabled) return
         focusItem(QuickSettingsItem.OverlayCustomize)
         overlayPage.openPage()
     }

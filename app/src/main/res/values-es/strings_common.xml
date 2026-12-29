@@ -1594,6 +1594,7 @@
     <string name="overlay_page_section_readouts">Indicadores</string>
     <string name="overlay_page_group_stats">Estadísticas</string>
     <string name="overlay_page_group_performance">Rendimiento</string>
+    <string name="overlay_page_group_players">Lista de jugadores</string>
     <string name="overlay_place_left_wall_top">Borde izquierdo, arriba</string>
     <string name="overlay_place_top_left">Arriba a la izquierda</string>
     <string name="overlay_place_top_right">Arriba a la derecha</string>

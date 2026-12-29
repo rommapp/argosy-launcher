@@ -30,6 +30,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -42,13 +44,17 @@ import com.nendo.argosy.data.model.OverlayGroup
 import com.nendo.argosy.hardware.overlay.FrameBar
 import com.nendo.argosy.hardware.overlay.FramePacing
 import com.nendo.argosy.hardware.overlay.FramePacingWindow
+import com.nendo.argosy.libretro.ui.NetplayBorderHudSample
+import com.nendo.argosy.libretro.ui.playerListPlace
 import com.nendo.argosy.ui.common.OverlayPlace
+import com.nendo.argosy.ui.common.OverlayPlacement
 import com.nendo.argosy.ui.common.nameRes
 import com.nendo.argosy.ui.components.HardwareStatsUi
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import kotlin.math.roundToInt
 
 private const val SAMPLE_SESSION_MS = 84 * 60_000L
 private const val SAMPLE_SINCE_SAVE_MS = 2 * 60_000L
@@ -118,7 +124,8 @@ fun OverlayScreenMap(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val tap by rememberUpdatedState(onPlaceTap)
     var bounds by remember { mutableStateOf(emptyMap<OverlayGroup, GroupRect>()) }
-    val shown = remember(layout) { layout.copy(enabled = true, draggable = false) }
+    var playersBounds by remember { mutableStateOf<GroupRect?>(null) }
+    val shown = remember(layout) { layout.copy(draggable = false) }
 
     BoxWithConstraints(
         modifier = modifier
@@ -159,8 +166,16 @@ fun OverlayScreenMap(
                 }
         ) {
             GameOverlay(layout = shown, readings = readings, onGroupBounds = { bounds = it })
+            if (outlined == OverlayGroup.PLAYERS) {
+                NetplayBorderHudSample(
+                    playerListPlace(OverlayPlacement(layout.players.corner), layout.players.floating).onPlaced {
+                        val at = it.positionInParent()
+                        playersBounds = GroupRect(at.x.roundToInt(), at.y.roundToInt(), it.size.width, it.size.height)
+                    }
+                )
+            }
         }
-        bounds[outlined]?.let { rect ->
+        (if (outlined == OverlayGroup.PLAYERS) playersBounds else bounds[outlined])?.let { rect ->
             val outline = Rect(
                 left = rect.x * scale,
                 top = rect.y * scale,

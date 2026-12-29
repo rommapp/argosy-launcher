@@ -18,7 +18,7 @@ class OverlayPageNavigationTest {
 
     private val stats = page.rows.indexOf(OverlayPageRow.Readouts(OverlayGroup.STATS))
     private val performance = page.rows.indexOf(OverlayPageRow.Readouts(OverlayGroup.PERFORMANCE))
-    private val performancePosition = page.rows.indexOf(OverlayPageRow.Position(OverlayGroup.PERFORMANCE))
+    private val lastPosition = page.rows.indexOf(OverlayPageRow.Position(OverlayGroup.PLAYERS))
     private val drag = page.rows.indexOf(OverlayPageRow.Drag)
 
     private fun at(row: Int, chip: Int = 0) = OverlayPageFocus(row, chip)
@@ -31,6 +31,7 @@ class OverlayPageNavigationTest {
                 OverlayPageRow.Style,
                 OverlayPageRow.Position(OverlayGroup.STATS),
                 OverlayPageRow.Position(OverlayGroup.PERFORMANCE),
+                OverlayPageRow.Position(OverlayGroup.PLAYERS),
                 OverlayPageRow.Readouts(OverlayGroup.STATS),
                 OverlayPageRow.Readouts(OverlayGroup.PERFORMANCE),
                 OverlayPageRow.Drag
@@ -43,7 +44,7 @@ class OverlayPageNavigationTest {
 
     @Test
     fun `Down from the row above a grid enters its top line`() {
-        assertEquals(at(stats, 0), OverlayPageNavigation.down(page, at(performancePosition), MenuWrapMode.OFF))
+        assertEquals(at(stats, 0), OverlayPageNavigation.down(page, at(lastPosition), MenuWrapMode.OFF))
     }
 
     @Test
@@ -71,7 +72,7 @@ class OverlayPageNavigationTest {
 
     @Test
     fun `Up from the top line of a grid moves to the row above`() {
-        assertEquals(at(performancePosition), OverlayPageNavigation.up(page, at(stats, 2), MenuWrapMode.OFF))
+        assertEquals(at(lastPosition), OverlayPageNavigation.up(page, at(stats, 2), MenuWrapMode.OFF))
     }
 
     @Test

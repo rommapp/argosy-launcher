@@ -140,6 +140,18 @@ class NetplayRomSearchTest {
     }
 
     @Test
+    fun `related arcade sets share files, so the game has to be the room's too`() {
+        library.game("Fighter II Champion", zip("sf2ce.zip", "shared.bin", "shared"), platformSlug = "arcade", igdbId = 7)
+        library.game("Dudley's Quest", zip("dudley.zip", "shared.bin", "shared"), platformSlug = "neogeo")
+        fun findSet(title: String, igdbId: Long?) = find("shared", title, igdbId, platforms = setOf("arcade", "neogeo"))
+        assertEquals(RomSearchResult.NotFound, findSet("Fighter II", igdbId = 6))
+        assertEquals(RomSearchResult.NotFound, findSet("Fighter II", igdbId = null))
+        assertEquals("Fighter II Champion", titleOf(findSet("Another Name", igdbId = 7)))
+        assertEquals("Fighter II Champion", titleOf(findSet("Fighter II: Champion", igdbId = null)))
+        assertEquals("Dudley's Quest", titleOf(findSet("Dudley's Quest", igdbId = 9)))
+    }
+
+    @Test
     fun `a room that names no file finds none`() {
         library.game("Zelda", rom("zelda.sfc"))
         val result = runBlocking { search.find(WantedRom("", "Zelda", null)) { true } }

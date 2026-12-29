@@ -19,6 +19,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.sqrt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -362,6 +363,7 @@ class NetplayHandshake(
         peer: InetSocketAddress
     ): Pair<Int, Int>? = coroutineScope {
         val pongChannel = Channel<Pair<Long, Long>>(capacity = Channel.BUFFERED)
+        val unanswered = ConcurrentHashMap.newKeySet<Long>()
         val collectorJob = launch {
             transport.incomingPackets
                 .filter { it.source.address == peer.address && it.source.port == peer.port }
@@ -369,7 +371,7 @@ class NetplayHandshake(
                     when (incoming.packet) {
                         is NetplayPacket.Pong -> {
                             val pong = incoming.packet
-                            pongChannel.trySend(pong.timestampNanos to System.nanoTime())
+                            if (unanswered.remove(pong.timestampNanos)) pongChannel.trySend(pong.timestampNanos to System.nanoTime())
                         }
                         is NetplayPacket.Ping -> {
                             runCatching { transport.send(peer, NetplayPacket.Pong(incoming.packet.timestampNanos)) }
@@ -383,7 +385,7 @@ class NetplayHandshake(
 
         val senderJob = launch(Dispatchers.IO) {
             repeat(RTT_BURST_COUNT) {
-                val sentAt = System.nanoTime()
+                val sentAt = System.nanoTime().also(unanswered::add)
                 runCatching { transport.send(peer, NetplayPacket.Ping(sentAt)) }
                 delay(RTT_BURST_INTERVAL)
             }

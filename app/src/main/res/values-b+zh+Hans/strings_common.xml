@@ -1472,6 +1472,7 @@
     <string name="overlay_page_section_readouts">显示项</string>
     <string name="overlay_page_group_stats">统计信息</string>
     <string name="overlay_page_group_performance">性能</string>
+    <string name="overlay_page_group_players">玩家列表</string>
     <string name="overlay_place_left_wall_top">左侧靠上</string>
     <string name="overlay_place_top_left">左上</string>
     <string name="overlay_place_top_right">右上</string>

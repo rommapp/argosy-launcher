@@ -269,7 +269,9 @@ object SettingsBackupKeys {
         SettingsBackupKey("builtin_hud_performance_corner", SettingsBackupType.STRING),
         SettingsBackupKey("builtin_hud_performance_floating", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("builtin_hud_performance_offset_x", SettingsBackupType.FLOAT),
-        SettingsBackupKey("builtin_hud_performance_offset_y", SettingsBackupType.FLOAT)
+        SettingsBackupKey("builtin_hud_performance_offset_y", SettingsBackupType.FLOAT),
+        SettingsBackupKey("builtin_hud_players_corner", SettingsBackupType.STRING),
+        SettingsBackupKey("builtin_hud_players_floating", SettingsBackupType.BOOLEAN)
     )
 
     private val BUILTIN_SPEEDRUN = listOf(

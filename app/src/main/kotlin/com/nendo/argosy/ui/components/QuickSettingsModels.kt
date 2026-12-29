@@ -386,9 +386,7 @@ sealed class QuickSettingsItem(
 
     data object OverlayCustomize : QuickSettingsItem(
         "overlayCustomize", QuickSettingsPage.PERFORMANCE, QuickSettingsGroup.OVERLAY
-    ) {
-        override fun isFocusable(state: QuickSettingsState): Boolean = state.overlay.layout.enabled
-    }
+    )
 
     data object FriendsPage : QuickSettingsItem(
         "friendsPage", QuickSettingsPage.FRIENDS,

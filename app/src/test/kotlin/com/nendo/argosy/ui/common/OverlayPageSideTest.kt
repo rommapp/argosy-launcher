@@ -28,7 +28,9 @@ class OverlayPageSideTest {
         OverlayGroup.entries.forEach { group ->
             OverlayPlace.entries.forEach { place ->
                 val page = pageWith(group, place)
-                listOf(OverlayPageRow.Position(group), OverlayPageRow.Readouts(group)).forEach { row ->
+                val rows = listOfNotNull(OverlayPageRow.Position(group), OverlayPageRow.Readouts(group).takeIf { group.hasReadouts })
+                assertEquals(rows, page.rows.filter { it.groupOrNull() == group })
+                rows.forEach { row ->
                     val focus = focusOn(page, row)
                     val onLeft = place in leftPlaces
                     assertEquals("$group $place $row start", onLeft, page.focusedGroupOnStartSide(focus))

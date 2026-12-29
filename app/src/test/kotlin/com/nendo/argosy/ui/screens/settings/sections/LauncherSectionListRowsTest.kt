@@ -98,7 +98,7 @@ class LauncherSectionListRowsTest {
                 "statusBarHeader", "statusClock", "statusBattery", "statusNetwork", "compactStatusBar",
                 "notificationsHeader", "notifications", "noticeCorner", "notifyDownloadsFinished", "notifyBattery",
                 "notifyCharging", "notifyControllers", "preLaunchRecaps", "monthlyRecap",
-                "overlayHeader", "overlayEnabled"
+                "overlayHeader", "overlayEnabled", "overlayEditor"
             ),
             interfaceSettings.visibleKeys(ui())
         )

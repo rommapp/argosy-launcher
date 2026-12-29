@@ -307,9 +307,6 @@ internal sealed class InGameControlsItem(
 
 internal enum class InGameOverlayEntry { ENABLED, CUSTOMIZE }
 
-private fun overlayEntriesFor(state: InGameControlsState): List<InGameOverlayEntry> =
-    if (state.overlay.layout.enabled) InGameOverlayEntry.entries else listOf(InGameOverlayEntry.ENABLED)
-
 internal data class InGameOptionList(
     val title: String,
     val options: List<String>,
@@ -427,7 +424,7 @@ fun InGameSettingsScreen(
     val videoLibretroCount = remember(platformSlug, canEnableBFI) {
         libretroSettingsMaxFocusIndex(platformSlug, canEnableBFI) + 1
     }
-    val overlayRows = remember(controlsState.overlay) { overlayEntriesFor(controlsState) }
+    val overlayRows = InGameOverlayEntry.entries
     val maxVideoFocusIndex = videoLibretroCount + overlayRows.size - 1
     var overlayPageOpen by remember { mutableStateOf(false) }
     var overlayChosenScope by remember { mutableStateOf<OverlayScope?>(null) }

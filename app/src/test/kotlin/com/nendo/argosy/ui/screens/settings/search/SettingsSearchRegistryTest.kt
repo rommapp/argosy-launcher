@@ -4,12 +4,14 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.OverlayDetail
+import com.nendo.argosy.data.model.OverlayGroup
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
 import com.nendo.argosy.ui.screens.settings.SoundState
 import com.nendo.argosy.ui.common.DisplayText
+import com.nendo.argosy.ui.common.OverlayPageRow
 import com.nendo.argosy.ui.common.settingTitleRes
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
 import com.nendo.argosy.ui.input.ButtonGlyphs
@@ -419,7 +421,12 @@ class SettingsSearchRegistryTest {
         )
         val builtinOff = buildSettingsSearchIndex(expandedOverlay(builtin = false))
 
-        assertFalse(overlayOff.any { it.target is SettingsSearchTarget.OverlayRow })
+        assertEquals(
+            listOf(SettingsSection.INTERFACE, SettingsSection.BUILTIN_EMULATOR).map {
+                SettingsSearchTarget.OverlayRow(it, OverlayPageRow.Position(OverlayGroup.PLAYERS).key)
+            },
+            overlayOff.mapNotNull { it.target as? SettingsSearchTarget.OverlayRow }
+        )
         assertEquals(
             setOf(SettingsSection.INTERFACE),
             builtinOff.mapNotNull { (it.target as? SettingsSearchTarget.OverlayRow)?.host }.toSet()

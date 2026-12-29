@@ -30,8 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -56,18 +54,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.Placeholder
-import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.em
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.pads.JoyConIds
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.ui.common.BlurredBackdrop
 import com.nendo.argosy.ui.common.ControllerArt
+import com.nendo.argosy.ui.common.ControllerKind
 import com.nendo.argosy.ui.components.BatteryIcon
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.FooterHintsWithState
@@ -81,7 +78,6 @@ import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.rememberOverlayDepth
 import com.nendo.argosy.ui.primitives.FocusIndicators
-import com.nendo.argosy.ui.primitives.InputGlyph
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.Dimens
@@ -126,10 +122,9 @@ fun ControllerOrderModal(
             val isDown = event.action == KeyEvent.ACTION_DOWN
             if (isDown && event.repeatCount > 0) return@listener true
             if (!isDown && event.action != KeyEvent.ACTION_UP) return@listener true
-            val pad = event.device?.takeIf {
-                it.isPhysicalGamepad() || com.nendo.argosy.core.input.VirtualPads.physicalBehind(it) != null
+            val outcome = controller.onKeyEvent(event, isDown) { keyCode ->
+                gamepadInputHandler?.mapKeyToEvent(keyCode, event.deviceId)
             }
-            val outcome = controller.onPadKey(gamepadInputHandler?.mapKeyToEvent(event.keyCode, event.deviceId), isDown, pad)
             playFeedback(outcome)
             when (outcome) {
                 SeatKeyOutcome.READY -> currentOnDismiss.value()
@@ -151,6 +146,19 @@ fun ControllerOrderModal(
     } else {
         SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().background(theme.surfaceBase))
     }
+}
+
+private fun ControllerSeatController.onKeyEvent(
+    event: KeyEvent,
+    isDown: Boolean,
+    eventFor: (keyCode: Int) -> GamepadEvent?
+): SeatKeyOutcome {
+    val device = event.device
+    val half = device?.takeIf { event.scanCode != 0 }?.let(JoyCons::halfOf)
+    if (half != null) {
+        return onJoyConKey(JoyConKey(half, device.name, event.scanCode, JoyCons.isOnlyPad(half)), isDown, eventFor)
+    }
+    return onPadKey(eventFor(event.keyCode), isDown, device?.takeIf { it.isPhysicalGamepad() || VirtualPads.physicalBehind(it) != null })
 }
 
 private class SeatEntrance(slotCount: Int) {
@@ -269,12 +277,7 @@ private fun SeatScreen(
                 .enteringText(entrance)
         )
         Spacer(modifier = Modifier.weight(1f))
-        GlyphSentence(
-            template = stringResource(R.string.settings_controller_order_prompt, GLYPH_1, GLYPH_2, GLYPH_3),
-            glyphs = listOf(InputButton.LB, InputButton.RB, InputButton.A),
-            style = type.screenTitle,
-            modifier = Modifier.enteringText(entrance)
-        )
+        SeatPrompt(state.looseJoyCons, Modifier.enteringText(entrance))
         Spacer(modifier = Modifier.height(Dimens.spacingXl))
         Row(
             modifier = Modifier
@@ -300,8 +303,8 @@ private fun SeatScreen(
         }
         Spacer(modifier = Modifier.height(Dimens.spacingXl))
         GlyphSentence(
-            template = stringResource(R.string.settings_controller_order_ready, GLYPH_1),
-            glyphs = listOf(InputButton.A),
+            textRes = R.string.settings_controller_order_ready,
+            glyphs = listOf(SentenceGlyph.Button(InputButton.A)),
             style = type.row,
             modifier = Modifier
                 .enteringText(entrance)
@@ -325,6 +328,31 @@ private fun SeatScreen(
         }
     }
 }
+
+@Composable
+private fun SeatPrompt(joyCons: LooseJoyCons, modifier: Modifier) {
+    val type = LocalArgosyType.current
+    val anyLoose = joyCons.sides.isNotEmpty()
+    val onlyJoyConsWait = anyLoose && joyCons.nothingElse
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (!onlyJoyConsWait) {
+            GlyphSentence(R.string.settings_controller_order_prompt, ANY_PAD_GLYPHS, type.screenTitle)
+        }
+        if (anyLoose) {
+            val style = if (onlyJoyConsWait) type.screenTitle else type.row
+            if (!onlyJoyConsWait) Spacer(modifier = Modifier.height(Dimens.spacingSm))
+            if (joyCons.canPair) {
+                GlyphSentence(R.string.settings_controller_order_joycon_both, PAIR_GLYPHS + RAIL_GLYPHS, style)
+            } else {
+                GlyphSentence(R.string.settings_controller_order_joycon_single, RAIL_GLYPHS, style)
+            }
+        }
+    }
+}
+
+private val ANY_PAD_GLYPHS = listOf(InputButton.LB, InputButton.RB, InputButton.A).map { SentenceGlyph.Button(it) }
+private val PAIR_GLYPHS = listOf(SentenceGlyph.Printed("L"), SentenceGlyph.Printed("R"))
+private val RAIL_GLYPHS = listOf(SentenceGlyph.Printed("SL"), SentenceGlyph.Printed("SR"))
 
 private fun playFeedback(outcome: SeatKeyOutcome) {
     val event = when (outcome) {
@@ -370,7 +398,10 @@ private fun SeatCard(
         val device = remember(holder.deviceId) {
             holder.deviceId?.let { InputDevice.getDevice(it) }?.let { com.nendo.argosy.core.input.heldDeviceOf(it) }
         }
-        val kind = remember(device) { ControllerArt.kindOf(context, device) }
+        val otherHalf = remember(holder.otherHalfDeviceId) { holder.otherHalfDeviceId?.let { InputDevice.getDevice(it) } }
+        val kind = remember(device, holder.controllerId) {
+            if (JoyConIds.isPair(holder.controllerId)) ControllerKind.JOYCON else ControllerArt.kindOf(context, device)
+        }
         val name = if (holder.builtIn) Build.MODEL else holder.name ?: stringResource(R.string.settings_controller_order_default_name)
         val flash = if (unplugged) unpluggedFlash() else 1f
         Column(
@@ -396,7 +427,7 @@ private fun SeatCard(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
-            if (!unplugged) PadBattery(device = device, tint = theme.textSecondary)
+            if (!unplugged) PadBattery(devices = listOfNotNull(device, otherHalf), tint = theme.textSecondary)
         }
     }
 }
@@ -434,10 +465,11 @@ private fun PlayerDots(port: Int) {
 private data class PadBatteryReading(val level: Int, val isCharging: Boolean)
 
 @Composable
-internal fun PadBattery(device: InputDevice?, tint: Color) {
-    var reading by remember(device) { mutableStateOf<PadBatteryReading?>(null) }
-    LaunchedEffect(device) {
-        reading = withContext(Dispatchers.IO) { device?.let(::readPadBattery) }
+internal fun PadBattery(devices: List<InputDevice>, tint: Color) {
+    val deviceIds = devices.map { it.id }
+    var reading by remember(deviceIds) { mutableStateOf<PadBatteryReading?>(null) }
+    LaunchedEffect(deviceIds) {
+        reading = withContext(Dispatchers.IO) { devices.mapNotNull(::readPadBattery).minByOrNull { it.level } }
     }
     val battery = reading
     if (battery == null) {
@@ -457,53 +489,4 @@ private fun readPadBattery(device: InputDevice): PadBatteryReading? {
     val battery = device.batteryState
     if (!battery.isPresent || battery.capacity.isNaN()) return null
     return PadBatteryReading((battery.capacity * 100).toInt(), battery.status == BatteryState.STATUS_CHARGING)
-}
-
-private const val GLYPH_1 = ""
-private const val GLYPH_2 = ""
-private const val GLYPH_3 = ""
-private val glyphMarkers = listOf(GLYPH_1, GLYPH_2, GLYPH_3)
-private val SHOULDER_GLYPH_WIDTH = 1.8.em
-private val FACE_GLYPH_WIDTH = 1.1.em
-private val GLYPH_HEIGHT = 1.1.em
-
-@Composable
-private fun GlyphSentence(
-    template: String,
-    glyphs: List<InputButton>,
-    style: TextStyle,
-    modifier: Modifier = Modifier
-) {
-    val color = LocalArgosyTheme.current.textPrimary
-    val text = buildAnnotatedString {
-        var rest = template
-        while (rest.isNotEmpty()) {
-            val next = glyphMarkers.take(glyphs.size)
-                .mapNotNull { marker -> rest.indexOf(marker).takeIf { it >= 0 }?.let { it to marker } }
-                .minByOrNull { it.first }
-            if (next == null) {
-                append(rest)
-                break
-            }
-            append(rest.substring(0, next.first))
-            appendInlineContent(next.second)
-            rest = rest.substring(next.first + next.second.length)
-        }
-    }
-    val inline = glyphs.mapIndexed { index, button ->
-        val width = if (button == InputButton.LB || button == InputButton.RB) SHOULDER_GLYPH_WIDTH else FACE_GLYPH_WIDTH
-        glyphMarkers[index] to InlineTextContent(
-            Placeholder(width, GLYPH_HEIGHT, PlaceholderVerticalAlign.Center)
-        ) {
-            InputGlyph(button = button, modifier = Modifier.fillMaxSize(), tint = color)
-        }
-    }.toMap()
-    Text(
-        text = text,
-        inlineContent = inline,
-        style = style,
-        color = color,
-        textAlign = TextAlign.Center,
-        modifier = modifier.padding(horizontal = Dimens.spacingLg)
-    )
 }

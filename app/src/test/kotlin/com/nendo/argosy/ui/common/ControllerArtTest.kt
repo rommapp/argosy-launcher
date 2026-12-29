@@ -37,8 +37,10 @@ class ControllerArtTest {
 
     @Test
     fun `joy-cons and nintendo online pads resolve by product id`() {
-        assertEquals(ControllerKind.JOYCON, kind(0x057e, 0x2006))
-        assertEquals(ControllerKind.JOYCON, kind(0x057e, 0x2066))
+        assertEquals(ControllerKind.JOYCON_LEFT, kind(0x057e, 0x2006))
+        assertEquals(ControllerKind.JOYCON_RIGHT, kind(0x057e, 0x2007))
+        assertEquals(ControllerKind.JOYCON_RIGHT, kind(0x057e, 0x2066))
+        assertEquals(ControllerKind.JOYCON_LEFT, kind(0x057e, 0x2067))
         assertEquals(ControllerKind.SNES, kind(0x057e, 0x2017))
         assertEquals(ControllerKind.N64, kind(0x057e, 0x2019))
         assertEquals(ControllerKind.RETRO, kind(0x057e, 0x201e))

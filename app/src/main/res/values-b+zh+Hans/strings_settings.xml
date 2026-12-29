@@ -2505,6 +2505,8 @@
 
     <string name="settings_controller_order_title">手柄顺序</string>
     <string name="settings_controller_order_prompt">在要使用的手柄上按 %1$s + %2$s 或 %3$s</string>
+    <string name="settings_controller_order_joycon_both">Joy-Con：%1$s + %2$s 合为一个手柄，%3$s + %4$s 横握单个使用</string>
+    <string name="settings_controller_order_joycon_single">Joy-Con：%1$s + %2$s 横握使用</string>
     <string name="settings_controller_order_ready">准备好后按 %1$s</string>
     <string name="settings_controller_order_hint_clear_all">全部清除</string>
     <string name="settings_controller_order_default_name">手柄</string>

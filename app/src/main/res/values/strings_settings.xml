@@ -4985,6 +4985,10 @@
     <string name="settings_controller_order_title">Controller Order</string>
     <!-- Instruction above the player cards. %1$s, %2$s and %3$s are drawn as the L, R and A button icons; keep all three. Pressing L and R together, or A, gives that controller the next player seat. -->
     <string name="settings_controller_order_prompt">Press %1$s + %2$s or %3$s on the controller you want to use</string>
+    <!-- Instruction above the player cards while a left and a right Joy-Con are connected and not in use yet. %1$s and %2$s are drawn as the L and R buttons, one on each Joy-Con, pressed together. %3$s and %4$s are drawn as the SL and SR buttons on the side of one Joy-Con, pressed together. Keep all four. "Joy-Con" is a product name. -->
+    <string name="settings_controller_order_joycon_both">Joy-Cons: %1$s + %2$s for one controller, %3$s + %4$s to hold one sideways</string>
+    <!-- Instruction above the player cards while only a left or only a right Joy-Con is not in use yet. %1$s and %2$s are drawn as the SL and SR buttons on its side, pressed together; keep both. "Joy-Con" is a product name. -->
+    <string name="settings_controller_order_joycon_single">Joy-Con: %1$s + %2$s to hold it sideways</string>
     <!-- Line below the player cards. %1$s is drawn as the A button icon. Pressing it on a seated controller finishes. -->
     <string name="settings_controller_order_ready">Press %1$s when you\'re ready</string>
     <!-- Footer hint. Removes every controller's player seat. -->

@@ -1,9 +1,14 @@
 package com.nendo.argosy.ui.screens.settings.components
 
 import android.view.InputDevice
+import android.view.KeyEvent
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.GrabbedPad
 import com.nendo.argosy.core.input.heldDeviceOf
+import com.nendo.argosy.core.input.pads.JoyConButtons
+import com.nendo.argosy.core.input.pads.JoyConIds
+import com.nendo.argosy.core.input.pads.JoyCons
+import com.nendo.argosy.core.input.pads.SeatScreens
 import com.nendo.argosy.core.input.physicalDeviceOf
 import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.data.repository.InputConfigRepository
@@ -20,22 +25,28 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/**
+ * A seated controller. [otherHalfDeviceId] is the right half of a Joy-Con pair, whose left half is
+ * [deviceId].
+ */
 data class SeatHolder(
     val controllerId: String,
     val name: String?,
     val deviceId: Int? = null,
-    val builtIn: Boolean = false
+    val builtIn: Boolean = false,
+    val otherHalfDeviceId: Int? = null
 )
 
 /**
  * The seat screen's seats. [unplugged] holds seated pads that have left and keep their seat until
  * [UNPLUG_GRACE_MS] passes. [focus] is the seat a remote or D-pad points at, [READY_FOCUS] for
- * the ready line, or null before the D-pad is used.
+ * the ready line, or null before the D-pad is used. [looseJoyCons] are the halves without a seat.
  */
 data class ControllerSeatState(
     val seats: List<SeatHolder?> = List(ControllerSeating.PORT_COUNT) { null },
     val unplugged: Set<String> = emptySet(),
-    val focus: Int? = null
+    val focus: Int? = null,
+    val looseJoyCons: LooseJoyCons = LooseJoyCons()
 )
 
 const val UNPLUG_GRACE_MS = 10_000L
@@ -58,7 +69,7 @@ fun seatsHeldBy(
     }
 
 fun claimSeat(seats: List<SeatHolder?>, holder: SeatHolder): List<SeatHolder?> {
-    if (seats.any { it?.controllerId == holder.controllerId }) return seats
+    if (seats.any { it != null && JoyConIds.sharesPad(it.controllerId, holder.controllerId) }) return seats
     val open = seats.indexOfFirst { it == null }
     if (open < 0) return seats
     return seats.toMutableList().also { it[open] = holder }
@@ -75,6 +86,7 @@ fun claimSeat(seats: List<SeatHolder?>, holder: SeatHolder): List<SeatHolder?> {
 class ControllerSeatController(
     private val repository: InputConfigRepository,
     private val scope: CoroutineScope,
+    private val halvesAmong: (Set<String>) -> Set<String> = JoyCons::halvesAmong,
     private val onSeatsChanged: suspend () -> Unit = {}
 ) {
     private val _state = MutableStateFlow(ControllerSeatState())
@@ -84,6 +96,8 @@ class ControllerSeatController(
     private var replacesSavedOrder = false
     private var openedFresh = false
     private var connected: Set<String> = emptySet()
+    private var connectedHalves: Set<String> = emptySet()
+    private val joyConChords = JoyConSeatChords()
     private var presence: Job? = null
     private val unplugTimers = mutableMapOf<String, Job>()
 
@@ -93,6 +107,7 @@ class ControllerSeatController(
      */
     fun open(keeping: List<SeatHolder?>? = null) {
         close()
+        SeatScreens.onOpened(this)
         replacesSavedOrder = keeping == null
         openedFresh = keeping == null
         _state.value = keeping
@@ -117,16 +132,21 @@ class ControllerSeatController(
         unplugTimers.values.forEach { it.cancel() }
         unplugTimers.clear()
         heldShoulders.clear()
+        joyConChords.clear()
+        SeatScreens.onClosed(this)
     }
 
     /**
      * Takes the pads connected now. A seated pad missing from [controllerIds] is marked unplugged
-     * and loses its seat after [UNPLUG_GRACE_MS] unless it returns first.
+     * and loses its seat after [UNPLUG_GRACE_MS] unless it returns first. A Joy-Con pair is missing
+     * once either half is.
      */
     fun onPadsPresent(controllerIds: Set<String>) {
-        connected = controllerIds
+        connected = JoyConIds.padsOf(controllerIds)
+        connectedHalves = halvesAmong(connected)
+        joyConChords.onLeft(connected)
         val away = _state.value.seats.mapNotNullTo(mutableSetOf()) { holder ->
-            holder?.controllerId?.takeIf { it !in controllerIds }
+            holder?.controllerId?.takeIf { !connected.containsAll(JoyConIds.padsOf(it)) }
         }
         (unplugTimers.keys - away).forEach { unplugTimers.remove(it)?.cancel() }
         (away - unplugTimers.keys).forEach { id ->
@@ -136,8 +156,36 @@ class ControllerSeatController(
                 release(id)
             }
         }
-        _state.update { it.copy(unplugged = away) }
+        updateState { it.copy(unplugged = away) }
     }
+
+    private fun updateState(change: (ControllerSeatState) -> ControllerSeatState) = _state.update { before ->
+        val after = change(before)
+        val seated = JoyConIds.padsOf(after.seats.mapNotNull { it?.controllerId })
+        val loose = (connectedHalves - seated).mapNotNullTo(mutableSetOf(), JoyConIds::sideOf)
+        after.copy(looseJoyCons = LooseJoyCons(loose, nothingElse = connected.isNotEmpty() && connected == connectedHalves))
+    }
+
+    /**
+     * Applies one key transition of a Joy-Con half. [eventFor] reads a keycode the way the player
+     * set up that half. A half without a seat takes one with its chords, never with A.
+     */
+    fun onJoyConKey(key: JoyConKey, isDown: Boolean, eventFor: (keyCode: Int) -> GamepadEvent?): SeatKeyOutcome {
+        val id = key.half.controllerId
+        val asked = joyConChords.onKey(key, isDown) { half -> holderOf(half) == null }
+        if (asked != null) return claim(asked)
+        val holder = holderOf(id)
+        if (holder == null && key.seats) return SeatKeyOutcome.NONE
+        val isTurned = if (holder == null) key.onlyPad else holder.controllerId == id
+        val keyCode = JoyConButtons.keyCodeFor(key.half.side, key.scanCode, isTurned)
+        if (keyCode == KeyEvent.KEYCODE_UNKNOWN) return SeatKeyOutcome.NONE
+        val event = eventFor(keyCode)
+        if (holder == null && event == GamepadEvent.Confirm) return SeatKeyOutcome.NONE
+        return onPadKey(event, isDown, holder ?: SeatHolder(id, key.name, key.half.deviceId))
+    }
+
+    private fun holderOf(controllerId: String): SeatHolder? =
+        _state.value.seats.firstOrNull { it != null && JoyConIds.sharesPad(it.controllerId, controllerId) }
 
     fun onPadKey(event: GamepadEvent?, isDown: Boolean, pad: InputDevice?): SeatKeyOutcome =
         onPadKey(
@@ -216,7 +264,7 @@ class ControllerSeatController(
         val before = _state.value.seats
         val after = claimSeat(before, pad)
         if (after == before) return SeatKeyOutcome.NONE
-        _state.update { it.copy(seats = after) }
+        updateState { it.copy(seats = after) }
         persist(pad.controllerId, pad.name ?: pad.controllerId, after.indexOfFirst { it?.controllerId == pad.controllerId })
         return SeatKeyOutcome.CLAIMED
     }
@@ -229,7 +277,7 @@ class ControllerSeatController(
     fun releaseSeat(port: Int) {
         val holder = _state.value.seats.getOrNull(port) ?: return
         unplugTimers.remove(holder.controllerId)?.cancel()
-        _state.update { state ->
+        updateState { state ->
             state.copy(
                 seats = state.seats.toMutableList().also { it[port] = null },
                 unplugged = state.unplugged - holder.controllerId
@@ -242,7 +290,7 @@ class ControllerSeatController(
         replacesSavedOrder = false
         unplugTimers.values.forEach { it.cancel() }
         unplugTimers.clear()
-        _state.value = ControllerSeatState()
+        updateState { ControllerSeatState() }
         val roster = rosterNow()
         scope.launch {
             writes.withLock {
@@ -253,10 +301,12 @@ class ControllerSeatController(
         }
     }
 
-    private fun rosterNow(): Set<String> =
-        connected + _state.value.seats.mapNotNull { holder ->
+    private fun rosterNow(): Set<String> {
+        val seated = _state.value.seats.mapNotNull { holder ->
             holder?.controllerId?.takeIf { it !in _state.value.unplugged }
         }
+        return JoyConIds.asSeated(connected, seated)
+    }
 
     private fun writeRoster() {
         val roster = rosterNow()

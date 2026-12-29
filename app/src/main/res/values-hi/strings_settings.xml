@@ -2571,6 +2571,8 @@
 
     <string name="settings_controller_order_title">कंट्रोलर क्रम</string>
     <string name="settings_controller_order_prompt">जिस कंट्रोलर का उपयोग करना है उस पर %1$s + %2$s या %3$s दबाएँ</string>
+    <string name="settings_controller_order_joycon_both">Joy-Con: दोनों से एक कंट्रोलर के लिए %1$s + %2$s, एक को आड़ा पकड़ने के लिए %3$s + %4$s</string>
+    <string name="settings_controller_order_joycon_single">Joy-Con: आड़ा पकड़ने के लिए %1$s + %2$s</string>
     <string name="settings_controller_order_ready">तैयार होने पर %1$s दबाएँ</string>
     <string name="settings_controller_order_hint_clear_all">सभी हटाएँ</string>
     <string name="settings_controller_order_default_name">कंट्रोलर</string>

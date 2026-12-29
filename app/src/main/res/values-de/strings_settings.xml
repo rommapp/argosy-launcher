@@ -2581,6 +2581,8 @@
 
     <string name="settings_controller_order_title">Controller-Reihenfolge</string>
     <string name="settings_controller_order_prompt">Drücke %1$s + %2$s oder %3$s auf dem Controller, den du verwenden möchtest</string>
+    <string name="settings_controller_order_joycon_both">Joy-Cons: %1$s + %2$s für einen Controller, %3$s + %4$s, um einen quer zu halten</string>
+    <string name="settings_controller_order_joycon_single">Joy-Con: %1$s + %2$s, um ihn quer zu halten</string>
     <string name="settings_controller_order_ready">Drücke %1$s, wenn du bereit bist</string>
     <string name="settings_controller_order_hint_clear_all">Alle löschen</string>
     <string name="settings_controller_order_default_name">Controller</string>

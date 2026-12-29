@@ -46,7 +46,7 @@ internal fun QuickControllerSeatRow(seat: QuickSeatUi) {
         trailing = {
             if (device != null) {
                 Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                PadBattery(device = device, tint = theme.textSecondary)
+                PadBattery(devices = listOf(device), tint = theme.textSecondary)
             }
         }
     )

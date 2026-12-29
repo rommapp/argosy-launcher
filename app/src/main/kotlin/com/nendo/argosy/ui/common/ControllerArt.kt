@@ -16,6 +16,8 @@ enum class ControllerKind(@DrawableRes val iconRes: Int) {
     XBOX(R.drawable.ic_pad_xbox),
     SWITCH_PRO(R.drawable.ic_pad_switch_pro),
     JOYCON(R.drawable.ic_pad_joycon),
+    JOYCON_LEFT(R.drawable.ic_pad_joycon_left),
+    JOYCON_RIGHT(R.drawable.ic_pad_joycon_right),
     NES(R.drawable.ic_pad_nes),
     SNES(R.drawable.ic_pad_snes),
     N64(R.drawable.ic_pad_n64),
@@ -49,8 +51,8 @@ object ControllerArt {
         0x201e to ControllerKind.RETRO,
         0x0306 to ControllerKind.RETRO,
         0x0330 to ControllerKind.RETRO,
-        0x2066 to ControllerKind.JOYCON,
-        0x2067 to ControllerKind.JOYCON,
+        0x2066 to ControllerKind.JOYCON_RIGHT,
+        0x2067 to ControllerKind.JOYCON_LEFT,
         0x2068 to ControllerKind.JOYCON
     )
 
@@ -65,8 +67,8 @@ object ControllerArt {
         "XBoxEliteController" to ControllerKind.XBOX,
         "SwitchProController" to ControllerKind.SWITCH_PRO,
         "Switch2ProController" to ControllerKind.SWITCH_PRO,
-        "SwitchJoyConLeft" to ControllerKind.JOYCON,
-        "SwitchJoyConRight" to ControllerKind.JOYCON,
+        "SwitchJoyConLeft" to ControllerKind.JOYCON_LEFT,
+        "SwitchJoyConRight" to ControllerKind.JOYCON_RIGHT,
         "SwitchJoyConPair" to ControllerKind.JOYCON
     )
 

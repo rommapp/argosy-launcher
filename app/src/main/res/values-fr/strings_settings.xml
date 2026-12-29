@@ -2641,6 +2641,8 @@
 
     <string name="settings_controller_order_title">Ordre des manettes</string>
     <string name="settings_controller_order_prompt">Appuyez sur %1$s + %2$s ou %3$s sur la manette que vous voulez utiliser</string>
+    <string name="settings_controller_order_joycon_both">Joy-Con : %1$s + %2$s pour une seule manette, %3$s + %4$s pour en tenir un à l\'horizontale</string>
+    <string name="settings_controller_order_joycon_single">Joy-Con : %1$s + %2$s pour le tenir à l\'horizontale</string>
     <string name="settings_controller_order_ready">Appuyez sur %1$s quand vous êtes prêt</string>
     <string name="settings_controller_order_hint_clear_all">Tout effacer</string>
     <string name="settings_controller_order_default_name">Manette</string>

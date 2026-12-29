@@ -24,6 +24,7 @@ class LinkRoomSessionTest {
 
     private class Player(val name: String, server: FakeRoomServer, scope: CoroutineScope, isReachable: () -> Boolean) {
         val links = ArrayList<String>()
+        val takesAnyQuality = ArrayList<Boolean>()
         val presence = ArrayList<String>()
         private val social = mockk<ArgosSocialService> {
             every { sessionMessages } returns server.device(name)
@@ -31,7 +32,10 @@ class LinkRoomSessionTest {
         }
         val session = LinkRoomSession(
             messages = NetplayRoomLink(social),
-            connector = { call -> if (isReachable()) RoomConnected(DeadLink(call.userId), NetplayMeasuredLink(20, 2, "host")) else null },
+            connector = { call ->
+                takesAnyQuality += call.takesAnyQuality
+                if (isReachable()) RoomConnected(DeadLink(call.userId), NetplayMeasuredLink(20, 2, "host")) else null
+            },
             selfId = { name },
             presence = object : HostedRoomPresence {
                 override fun begin(isHidden: Boolean) { presence += "begin after ${server.sent.size} messages, hidden=$isHidden" }
@@ -134,6 +138,15 @@ class LinkRoomSessionTest {
         assertEquals(listOf("ana", "ana"), host.links)
         assertEquals(listOf("host", "host"), ana.links)
         assertEquals("ana", host.partner)
+    }
+
+    @Test
+    fun `an unsteady connection is good enough for both players, a rebuilt one too`() = world {
+        val host = host()
+        val ana = join("ana")
+        ana.session.onLinkLost()
+        assertEquals(listOf(true, true), host.takesAnyQuality)
+        assertEquals(listOf(true, true), ana.takesAnyQuality)
     }
 
     @Test

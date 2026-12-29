@@ -148,7 +148,8 @@ class LinkRoomSession(
         if (!revisions.accepts(next.sessionId, next.revision)) return
         unanswered?.cancel()
         room = next
-        val following = connections ?: NetplayRoomConnections(messages, connector, self, scope).also { connections = it }
+        val following = connections
+            ?: NetplayRoomConnections(messages, connector, self, scope, canPlayersWait = true).also { connections = it }
         val ready = following.follow(next)
         val other = next.participants.firstOrNull { it.person.userId != self }?.person
         if (other == null && linked != null) return end(next.departed?.reason ?: REASON_LEFT)

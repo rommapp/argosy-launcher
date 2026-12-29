@@ -349,6 +349,18 @@ class LockstepDriverTest {
     }
 
     @Test
+    fun `a very unsteady link that loses nine packets in ten slows the match and never stops it`() {
+        val random = Random(5)
+        val match = Match(delay = LockstepDriver.MAX_DELAY)
+        match.run(400)
+        match.link(accepts = { random.nextInt(10) == 0 }, delayTicks = { 6L + random.nextInt(40) })
+        val before = match.host.game.history.size
+        match.run(ticksIn(seconds = 60))
+        match.assertSame(atLeast = before + 60 * 25)
+        assertEquals(0, match.host.lostLinks + match.guest.lostLinks)
+    }
+
+    @Test
     fun `a goodbye that got lost is said again until the partner hears it`() {
         val match = Match()
         match.run(400)
@@ -459,6 +471,8 @@ class LockstepDriverTest {
         assertEquals(3, LockstepDriver.delayFor(rttMs = 40, jitterMs = 5, framesPerSecond = 60.0))
         assertEquals(5, LockstepDriver.delayFor(rttMs = 100, jitterMs = 10, framesPerSecond = 60.0))
         assertEquals(LockstepDriver.MAX_DELAY, LockstepDriver.delayFor(rttMs = 900, jitterMs = 80, framesPerSecond = 60.0))
+        assertEquals(LockstepDriver.MAX_DELAY, LockstepDriver.delayFor(rttMs = 60, jitterMs = 5_000, framesPerSecond = 60.0))
+        assertEquals(15, LockstepDriver.MAX_DELAY)
     }
 
     private companion object {

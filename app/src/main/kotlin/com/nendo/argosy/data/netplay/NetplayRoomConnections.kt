@@ -95,13 +95,15 @@ class HandshakeRoomConnector(
 
 /**
  * Keeps this device's direct connections the same as the list in the latest room state. Called
- * on one thread at a time.
+ * on one thread at a time. [canPlayersWait] is for games that wait for a slow connection, so a
+ * poor one is good enough between players too.
  */
 class NetplayRoomConnections(
     private val messages: NetplayRoomLink,
     private val connector: RoomConnector,
     private val selfId: String,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val canPlayersWait: Boolean = false
 ) {
     class Ready(val connectionId: String, val userId: String, val connected: RoomConnected)
 
@@ -143,7 +145,7 @@ class NetplayRoomConnections(
     private fun begin(room: NetplayRoomState, entry: NetplayRoomConnection, known: Attempt?) {
         val id = NetplayRoomAttempt(room.sessionId, entry.connectionId, entry.attempt)
         val key = entry.key ?: return
-        val takesAnyQuality = listOf(selfId, entry.userId).any { room.participant(it)?.role != NetplayRole.PLAYER }
+        val takesAnyQuality = canPlayersWait || listOf(selfId, entry.userId).any { room.participant(it)?.role != NetplayRole.PLAYER }
         val call = RoomCall(id, entry.userId, key, isFirst = selfId < entry.userId, takesAnyQuality)
         if (known?.connected != null) {
             known.call = call

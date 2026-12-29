@@ -543,8 +543,15 @@
     <string name="ingame_touch_editor_right_stick_widget_label">R</string>
     <string name="ingame_touch_editor_toolbar_save">保存</string>
     <string name="ingame_touch_editor_toolbar_reset">重置</string>
-    <string name="ingame_touch_editor_toolbar_cancel">取消</string>
     <string name="ingame_touch_editor_toolbar_rotate">旋转</string>
+    <string name="ingame_touch_editor_toolbar_close">关闭</string>
+    <string name="ingame_touch_editor_toolbar_add">添加按键</string>
+    <string name="ingame_touch_editor_toolbar_remove">移除</string>
+    <string name="ingame_touch_editor_add_title">添加按键</string>
+    <string name="ingame_touch_editor_discard_title">放弃更改？</string>
+    <string name="ingame_touch_editor_discard_message">对此布局的更改尚未保存。</string>
+    <string name="ingame_touch_editor_discard_confirm">放弃</string>
+    <string name="ingame_touch_editor_discard_keep">继续编辑</string>
 
 
     <string name="ingame_touch_nes_sys_select">Select</string>

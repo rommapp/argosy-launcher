@@ -212,9 +212,6 @@
 
     <string name="touchlayout_editor_title">Настройка сенсорного управления</string>
     <string name="touchlayout_editor_platform_picker_title">Платформа</string>
-    <string name="touchlayout_editor_orientation_portrait">Портретная</string>
-    <string name="touchlayout_editor_orientation_landscape">Альбомная</string>
-    <string name="touchlayout_editor_close">Закрыть</string>
     <string name="collections_cell_installed">Установлено: %1$d</string>
     <string name="collections_cell_achievements">%1$d/%2$d</string>
     <string name="collections_options_pin">Закрепить</string>

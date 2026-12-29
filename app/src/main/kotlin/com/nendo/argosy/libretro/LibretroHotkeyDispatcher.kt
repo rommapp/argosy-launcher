@@ -52,6 +52,7 @@ class LibretroHotkeyDispatcher(
         private set
     var isRewinding: Boolean = false
         private set
+    private val heldTouchHotkeys = mutableSetOf<HotkeyAction>()
 
     private val inner = HotkeyDispatcher(
         videoSettings = videoSettings,
@@ -104,16 +105,38 @@ class LibretroHotkeyDispatcher(
 
     fun onKeyUp(keyCode: Int) {
         hotkeyManager.onKeyUp(keyCode)
-        val holdMode = videoSettings.fastForwardMode == FastForwardMode.HOLD
-        if (holdMode && !hotkeyManager.isHotkeyActive(HotkeyAction.FAST_FORWARD) && isFastForwarding) {
-            isFastForwarding = false
-            getRetroView().frameSpeed = 1
-        }
-        if (!hotkeyManager.isHotkeyActive(HotkeyAction.REWIND) && isRewinding) {
-            isRewinding = false
-            getRetroView().isRewinding = false
-        }
+        endReleasedHolds()
     }
+
+    /**
+     * Runs [action] for a touch button that has just been pressed, under the same rules as its
+     * controller hotkey. The button counts as held until [onTouchHotkeyUp].
+     */
+    fun onTouchHotkeyDown(action: HotkeyAction) {
+        heldTouchHotkeys += action
+        inner.dispatch(
+            HotkeyManager.HotkeyConfig(
+                action = action,
+                keyCodes = emptySet(),
+                controllerId = null,
+                isEnabled = true,
+                holdMs = 0
+            )
+        )
+    }
+
+    fun onTouchHotkeyUp(action: HotkeyAction) {
+        if (heldTouchHotkeys.remove(action)) endReleasedHolds()
+    }
+
+    private fun endReleasedHolds() {
+        val holdMode = videoSettings.fastForwardMode == FastForwardMode.HOLD
+        if (holdMode && !isHeld(HotkeyAction.FAST_FORWARD)) releaseFastForward()
+        if (!isHeld(HotkeyAction.REWIND)) releaseRewind()
+    }
+
+    private fun isHeld(action: HotkeyAction): Boolean =
+        action in heldTouchHotkeys || hotkeyManager.isHotkeyActive(action)
 
     fun releaseFastForward() {
         if (isFastForwarding) {
@@ -128,10 +151,16 @@ class LibretroHotkeyDispatcher(
      */
     fun releaseHeldInput() {
         hotkeyManager.releasePressedKeys()
+        heldTouchHotkeys.clear()
         releaseFastForward()
+        releaseRewind()
+    }
+
+    private fun releaseRewind() {
         if (isRewinding) {
             isRewinding = false
             getRetroView().isRewinding = false
+            if (isFastForwarding) getRetroView().frameSpeed = videoSettings.fastForwardSpeed
         }
     }
 

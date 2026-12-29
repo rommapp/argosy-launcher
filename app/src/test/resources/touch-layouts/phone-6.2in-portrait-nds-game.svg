@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 659.4 1428.7" font-family="sans-serif" font-size="11" text-anchor="middle">
+<style>text{fill:#fff}</style>
+<rect x="0.0" y="0.0" width="659.4" height="1428.7" fill="#000"/>
+<g transform="translate(0.0 769.3)">
+<rect x="0.0" y="0.0" width="659.4" height="659.4" fill="#202020"/>
+<rect x="8.0" y="167.8" width="192.0" height="192.0" rx="96.0" fill="#5574B5" stroke="#E6E6E6" stroke-width="2"/>
+<text x="104.0" y="266.8">dpad</text>
+<rect x="24.0" y="27.4" width="77.0" height="77.0" rx="38.5" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="62.5" y="68.9">shoulder 0</text>
+<rect x="558.4" y="27.4" width="77.0" height="77.0" rx="38.5" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="596.9" y="68.9">shoulder 1</text>
+<rect x="391.4" y="223.8" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="431.4" y="266.8">face 0</text>
+<rect x="481.4" y="133.8" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="521.4" y="176.8">face 1</text>
+<rect x="481.4" y="313.8" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="521.4" y="356.8">face 2</text>
+<rect x="571.4" y="223.8" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="611.4" y="266.8">face 3</text>
+<rect x="228.7" y="605.5" width="93.0" height="42.0" rx="21.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="275.2" y="629.5">system 0</text>
+<rect x="337.7" y="605.5" width="93.0" height="42.0" rx="21.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="384.2" y="629.5">system 1</text>
+<rect x="289.7" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="329.7" y="82.1">FF</text>
+<rect x="157.8" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="197.8" y="82.1">SAVE</text>
+<rect x="421.6" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="461.6" y="82.1">LOAD</text>
+<rect x="289.7" y="461.2" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="329.7" y="504.2">MENU</text>
+<rect x="157.8" y="461.2" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="197.8" y="504.2">NEXT</text>
+</g>
+</svg>

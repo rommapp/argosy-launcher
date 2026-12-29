@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1428.7 659.4" font-family="sans-serif" font-size="11" text-anchor="middle">
+<style>text{fill:#fff}</style>
+<rect x="0.0" y="0.0" width="1428.7" height="659.4" fill="#000"/>
+<g transform="translate(55.0 0.0)">
+<rect x="0.0" y="0.0" width="1373.8" height="659.4" fill="#202020"/>
+<rect x="184.1" y="360.2" width="291.2" height="291.2" rx="145.6" fill="#5574B5" stroke="#E6E6E6" stroke-width="2"/>
+<text x="329.7" y="508.8">left stick</text>
+<rect x="8.0" y="228.3" width="268.8" height="268.8" rx="134.4" fill="#5574B5" stroke="#E6E6E6" stroke-width="2"/>
+<text x="142.4" y="365.7">dpad</text>
+<rect x="898.5" y="360.2" width="291.2" height="291.2" rx="145.6" fill="#5574B5" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1044.1" y="508.8">right stick</text>
+<rect x="150.0" y="25.2" width="107.8" height="107.8" rx="53.9" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="203.9" y="82.1">shoulder 0</text>
+<rect x="24.0" y="25.2" width="107.8" height="107.8" rx="53.9" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="77.9" y="82.1">shoulder 1</text>
+<rect x="1116.0" y="25.2" width="107.8" height="107.8" rx="53.9" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1169.9" y="82.1">shoulder 2</text>
+<rect x="1242.0" y="25.2" width="107.8" height="107.8" rx="53.9" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1295.9" y="82.1">shoulder 3</text>
+<rect x="1001.8" y="306.7" width="112.0" height="112.0" rx="56.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1057.8" y="365.7">face 0</text>
+<rect x="1127.8" y="180.7" width="112.0" height="112.0" rx="56.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1183.8" y="239.7">face 1</text>
+<rect x="1127.8" y="432.7" width="112.0" height="112.0" rx="56.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1183.8" y="491.7">face 2</text>
+<rect x="1253.8" y="306.7" width="112.0" height="112.0" rx="56.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1309.8" y="365.7">face 3</text>
+<rect x="545.5" y="592.6" width="130.2" height="58.8" rx="29.4" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="610.6" y="625.0">system 0</text>
+<rect x="698.1" y="592.6" width="130.2" height="58.8" rx="29.4" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="763.2" y="625.0">system 1</text>
+<rect x="630.9" y="23.1" width="112.0" height="112.0" rx="56.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="686.9" y="82.1">FF</text>
+<rect x="493.5" y="23.1" width="112.0" height="112.0" rx="56.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="549.5" y="82.1">SAVE</text>
+<rect x="768.3" y="23.1" width="112.0" height="112.0" rx="56.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="824.3" y="82.1">LOAD</text>
+<rect x="356.1" y="23.1" width="112.0" height="112.0" rx="56.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<text x="412.1" y="82.1">MENU</text>
+</g>
+</svg>

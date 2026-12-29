@@ -1915,6 +1915,27 @@ object ComponentDefaults {
         const val padTaughtEdgeAlpha = 0.55f
     }
 
+    object TouchControls {
+        const val dpadDp = 192
+        const val stickDp = 208
+        const val faceButtonDp = 80
+        const val faceGapDp = 10
+        const val shoulderButtonDp = 77
+        const val shoulderGapDp = 13
+        const val shoulderInsetDp = 24
+        const val systemButtonWidthDp = 93
+        const val systemButtonHeightDp = 42
+        const val systemGapDp = 16
+        const val hotkeyButtonDp = 80
+        const val hotkeyIconRatio = 0.52f
+        const val edgeInsetDp = 8
+        const val minTouchDp = 77
+        const val minPinchScale = 0.5f
+        const val maxPinchScale = 2f
+        const val snapDistanceDp = 3
+        const val editorDisabledAlpha = 0.3f
+    }
+
     object ControlsGuide {
         const val maxWidthDp = 720
         const val maxArtWidthDp = 280

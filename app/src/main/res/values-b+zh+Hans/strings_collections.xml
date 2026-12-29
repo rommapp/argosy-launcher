@@ -185,9 +185,6 @@
 
     <string name="touchlayout_editor_title">自定义触屏控件</string>
     <string name="touchlayout_editor_platform_picker_title">平台</string>
-    <string name="touchlayout_editor_orientation_portrait">竖屏</string>
-    <string name="touchlayout_editor_orientation_landscape">横屏</string>
-    <string name="touchlayout_editor_close">关闭</string>
     <string name="collections_cell_installed">已安装 %1$d</string>
     <string name="collections_cell_achievements">%1$d/%2$d</string>
     <string name="collections_options_pin">置顶</string>

@@ -542,8 +542,15 @@
     <string name="ingame_touch_editor_right_stick_widget_label">右</string>
     <string name="ingame_touch_editor_toolbar_save">儲存</string>
     <string name="ingame_touch_editor_toolbar_reset">重設</string>
-    <string name="ingame_touch_editor_toolbar_cancel">取消</string>
     <string name="ingame_touch_editor_toolbar_rotate">旋轉</string>
+    <string name="ingame_touch_editor_toolbar_close">關閉</string>
+    <string name="ingame_touch_editor_toolbar_add">新增按鍵</string>
+    <string name="ingame_touch_editor_toolbar_remove">移除</string>
+    <string name="ingame_touch_editor_add_title">新增按鍵</string>
+    <string name="ingame_touch_editor_discard_title">捨棄變更？</string>
+    <string name="ingame_touch_editor_discard_message">您對此配置的變更尚未儲存。</string>
+    <string name="ingame_touch_editor_discard_confirm">捨棄</string>
+    <string name="ingame_touch_editor_discard_keep">繼續編輯</string>
 
 
     <string name="ingame_touch_nes_sys_select">Select</string>

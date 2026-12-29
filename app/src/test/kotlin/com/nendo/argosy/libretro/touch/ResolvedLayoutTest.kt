@@ -1,7 +1,9 @@
 package com.nendo.argosy.libretro.touch
 
 import android.content.res.Configuration
+import com.nendo.argosy.data.local.entity.HotkeyAction
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -59,55 +61,39 @@ class ResolvedLayoutTest {
     }
 
     @Test
-    fun `applySizeScale multiplies all group scales uniformly`() {
-        val r = LayoutDefaults.forOrientation(sample, Configuration.ORIENTATION_LANDSCAPE)
-        val scaled = r.applySizeScale(1.5f)
-        r.placements.forEach { (id, p) ->
-            val s = scaled.placements[id]!!
-            assertEquals(p.scale * 1.5f, s.scale, 0.0001f)
-            assertEquals(p.anchorX, s.anchorX, 0.0001f)
-        }
-    }
-
-    @Test
-    fun `applySizeScale of 1 is identity`() {
-        val r = LayoutDefaults.forOrientation(sample, Configuration.ORIENTATION_LANDSCAPE)
-        val scaled = r.applySizeScale(1.0f)
-        assertEquals(r.placements, scaled.placements)
-    }
-
-    @Test
-    fun `applyMirror180 mirrors only when rotation is 180 off baseline`() {
-        val r = LayoutDefaults.forOrientation(sample, Configuration.ORIENTATION_LANDSCAPE)
-        val noMirror = r.applyMirror180(mirror = true, rotation = 1, baseline = 1)
-        assertEquals(r.placements, noMirror.placements)
-
-        val mirrored = r.applyMirror180(mirror = true, rotation = 3, baseline = 1)
-        r.placements.forEach { (id, p) ->
-            assertEquals(1f - p.anchorX, mirrored.placements[id]!!.anchorX, 0.0001f)
-        }
-    }
-
-    @Test
-    fun `applyMirror180 off is identity regardless of rotation`() {
-        val r = LayoutDefaults.forOrientation(sample, Configuration.ORIENTATION_LANDSCAPE)
-        val identity = r.applyMirror180(mirror = false, rotation = 3, baseline = 1)
-        assertEquals(r.placements, identity.placements)
-    }
-
-    @Test
-    fun `mirror180 works across all rotation pairs`() {
-        val r = LayoutDefaults.forOrientation(sample, Configuration.ORIENTATION_LANDSCAPE)
-        listOf(0 to 2, 1 to 3, 2 to 0, 3 to 1).forEach { (base, rot) ->
-            val out = r.applyMirror180(mirror = true, rotation = rot, baseline = base)
-            r.placements.forEach { (id, p) ->
+    fun `mirror on flip applies only half a turn from the baseline`() {
+        for (baseline in 0..3) {
+            for (rotation in 0..3) {
+                val halfTurn = (rotation + 2) % 4 == baseline
                 assertEquals(
-                    "rotation=$rot base=$base group=$id",
-                    1f - p.anchorX,
-                    out.placements[id]!!.anchorX,
-                    0.0001f
+                    "rotation=$rotation baseline=$baseline",
+                    halfTurn,
+                    controlsMirrored(swapHanded = false, mirror180 = true, rotation = rotation, baseline = baseline)
                 )
             }
         }
+    }
+
+    @Test
+    fun `mirror on flip off never mirrors`() {
+        assertFalse(controlsMirrored(swapHanded = false, mirror180 = false, rotation = 3, baseline = 1))
+    }
+
+    @Test
+    fun `swapped hands and a flipped screen cancel out`() {
+        assertTrue(controlsMirrored(swapHanded = true, mirror180 = true, rotation = 1, baseline = 1))
+        assertFalse(controlsMirrored(swapHanded = true, mirror180 = true, rotation = 3, baseline = 1))
+    }
+
+    @Test
+    fun `mirroring covers moved buttons and hotkey buttons`() {
+        val layout = ResolvedLayout(
+            placements = emptyMap(),
+            buttonOverrides = mapOf("face_0" to GroupPlacement(0.2f, 0.3f, scale = 1.5f)),
+            hotkeys = mapOf(HotkeyAction.REWIND to GroupPlacement(0.1f, 0.4f, scale = 0.5f))
+        )
+        val changed = layout.applyHandedness(swap = true)
+        assertEquals(GroupPlacement(0.8f, 0.3f, scale = 1.5f), changed.buttonOverrides["face_0"])
+        assertEquals(GroupPlacement(0.9f, 0.4f, scale = 0.5f), changed.hotkeys[HotkeyAction.REWIND])
     }
 }

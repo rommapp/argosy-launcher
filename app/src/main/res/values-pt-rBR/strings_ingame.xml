@@ -509,8 +509,15 @@
     <string name="ingame_touch_editor_right_stick_widget_label">R</string>
     <string name="ingame_touch_editor_toolbar_save">Salvar</string>
     <string name="ingame_touch_editor_toolbar_reset">Redefinir</string>
-    <string name="ingame_touch_editor_toolbar_cancel">Cancelar</string>
     <string name="ingame_touch_editor_toolbar_rotate">Girar</string>
+    <string name="ingame_touch_editor_toolbar_close">Fechar</string>
+    <string name="ingame_touch_editor_toolbar_add">Adicionar botão</string>
+    <string name="ingame_touch_editor_toolbar_remove">Remover</string>
+    <string name="ingame_touch_editor_add_title">Adicionar botão</string>
+    <string name="ingame_touch_editor_discard_title">Descartar alterações?</string>
+    <string name="ingame_touch_editor_discard_message">As alterações neste layout não foram salvas.</string>
+    <string name="ingame_touch_editor_discard_confirm">Descartar</string>
+    <string name="ingame_touch_editor_discard_keep">Continuar editando</string>
     <string name="ingame_touch_nes_sys_select">Selecionar</string>
     <string name="ingame_touch_nes_sys_start">Iniciar</string>
     <string name="ingame_touch_gb_sys_select">Selecionar</string>

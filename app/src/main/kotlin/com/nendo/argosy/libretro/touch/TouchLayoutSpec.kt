@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro.touch
 import android.view.KeyEvent
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.nendo.argosy.data.repository.MappingPlatform
 import com.nendo.argosy.data.repository.MappingPlatforms
 import com.nendo.argosy.data.repository.RetroButton
@@ -43,7 +44,8 @@ data class TouchLayoutSpec(
     val system: List<TouchSlot>,
     val analog: AnalogConfig,
     val sixButtonToggle: Boolean = false,
-    val mappingPlatform: MappingPlatform = MappingPlatforms.UNIVERSAL
+    val mappingPlatform: MappingPlatform = MappingPlatforms.UNIVERSAL,
+    val hotkeys: List<HotkeyAction> = emptyList()
 )
 
 internal fun slot(retroBtn: Int, @StringRes label: Int, tint: Color? = null): TouchSlot {

@@ -43,6 +43,7 @@ import com.nendo.argosy.data.local.entity.HotkeyEntity
 import com.nendo.argosy.data.local.entity.HotkeyScopeType
 import com.nendo.argosy.libretro.HotkeyManager
 import com.nendo.argosy.libretro.coreoptions.CoreControlDef
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.Modal
@@ -89,7 +90,7 @@ private sealed interface RecordTarget {
 
     data class System(val action: HotkeyAction) : RecordTarget {
         override val label: String
-            @Composable get() = getActionDisplayName(action)
+            @Composable get() = stringResource(action.labelRes)
     }
 
     data class Core(val def: CoreControlDef) : RecordTarget {
@@ -436,7 +437,7 @@ private fun MenuListContent(
                     is MenuRow.System -> {
                         val fIndex = focusableRows.indexOf(row)
                         HotkeyRow(
-                            title = getActionDisplayName(row.action),
+                            title = stringResource(row.action.labelRes),
                             combo = row.combo,
                             holdMs = row.holdMs,
                             isFocused = fIndex == focusedIndex,
@@ -705,30 +706,6 @@ internal fun RecordingContent(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun getActionDisplayName(action: HotkeyAction): String {
-    return when (action) {
-        HotkeyAction.IN_GAME_MENU -> stringResource(R.string.settings_hotkeys_action_in_game_menu)
-        HotkeyAction.RESET_GAME -> stringResource(R.string.settings_hotkeys_action_reset_game)
-        HotkeyAction.QUICK_SAVE -> stringResource(R.string.settings_hotkeys_action_quick_save)
-        HotkeyAction.QUICK_LOAD -> stringResource(R.string.settings_hotkeys_action_quick_load)
-        HotkeyAction.FAST_FORWARD -> stringResource(R.string.settings_hotkeys_action_fast_forward)
-        HotkeyAction.REWIND -> stringResource(R.string.settings_hotkeys_action_rewind)
-        HotkeyAction.QUICK_SUSPEND -> stringResource(R.string.settings_hotkeys_action_quick_suspend)
-        HotkeyAction.CYCLE_CORE_OPTION -> stringResource(R.string.settings_hotkeys_action_cycle_core_option)
-        HotkeyAction.SEND_CORE_INPUT -> stringResource(R.string.settings_hotkeys_action_core_input)
-        HotkeyAction.SPEEDRUN_SPLIT -> stringResource(R.string.settings_hotkeys_action_split)
-        HotkeyAction.SPEEDRUN_UNDO_SPLIT -> stringResource(R.string.settings_hotkeys_action_undo_split)
-        HotkeyAction.SPEEDRUN_SKIP_SPLIT -> stringResource(R.string.settings_hotkeys_action_skip_split)
-        HotkeyAction.SPEEDRUN_TOGGLE_TIMER -> stringResource(R.string.settings_hotkeys_action_toggle_timer)
-        HotkeyAction.SPEEDRUN_RESET_TIMER -> stringResource(R.string.settings_hotkeys_action_reset_timer)
-        HotkeyAction.SUN_BRIGHTER -> stringResource(R.string.settings_hotkeys_action_sun_brighter)
-        HotkeyAction.SUN_DIMMER -> stringResource(R.string.settings_hotkeys_action_sun_dimmer)
-        HotkeyAction.RECENTER_GYRO_AIM -> stringResource(R.string.settings_hotkeys_action_recenter_gyro_aim)
-        HotkeyAction.NEXT_SCREEN_LAYOUT -> stringResource(R.string.settings_hotkeys_action_next_screen_layout)
     }
 }
 

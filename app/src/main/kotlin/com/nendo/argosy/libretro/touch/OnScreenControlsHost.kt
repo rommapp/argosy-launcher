@@ -2,153 +2,168 @@ package com.nendo.argosy.libretro.touch
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.DpSize
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import com.nendo.argosy.data.repository.TouchLayoutRepository
-import com.swordfish.libretrodroid.GLRetroView
+import com.nendo.argosy.ui.components.FullWindowLayer
+import com.nendo.argosy.ui.components.LocalFullWindowLayer
+import com.nendo.argosy.ui.components.rememberFullWindowLayer
+import com.nendo.argosy.ui.input.InputDispatcher
+import com.nendo.argosy.ui.input.LocalInputDispatcher
 import kotlinx.coroutines.launch
+
+data class TouchControlsSession(
+    val platformSlug: String,
+    val coreId: String?,
+    val hwCoreSaveStatesEnabled: Boolean,
+    val isGamepadConnected: Boolean
+)
+
+data class TouchControlsRotation(val orientation: Int, val rotation: Int, val baseline: Int)
+
+/**
+ * The in-game editor while it is open: where its gamepad input goes, and how it closes.
+ */
+class TouchControlsEditing(val inputDispatcher: InputDispatcher, val onClose: () -> Unit)
 
 @Composable
 fun OnScreenControlsHost(
-    retroView: GLRetroView,
-    platformSlug: String,
-    orientation: Int,
-    isGamepadConnected: Boolean,
+    session: TouchControlsSession,
+    rotation: TouchControlsRotation,
     settings: BuiltinEmulatorSettings,
-    rotationKey: Int,
-    baselineRotation: Int = 0,
-    editMode: Boolean = false,
-    repository: TouchLayoutRepository? = null,
-    onExitEdit: (() -> Unit)? = null,
-    onKey: (Int, Int) -> Unit = { _, _ -> },
-    modifier: Modifier = Modifier
+    repository: TouchLayoutRepository,
+    actions: TouchControlActions,
+    editing: TouchControlsEditing?
 ) {
-    if (!editMode) {
-        if (!settings.showTouchControlsWhenNoGamepad) return
-        if (isGamepadConnected) return
-    }
+    val hidden = !settings.showTouchControlsWhenNoGamepad || session.isGamepadConnected
+    if (editing == null && hidden) return
 
-    val spec = remember(platformSlug, settings.touchControlsGenesis6Button, settings.touchControlsColouredFaceButtons) {
+    val spec = remember(
+        session,
+        settings.touchControlsGenesis6Button,
+        settings.touchControlsColouredFaceButtons
+    ) {
         TouchLayoutRegistry.forPlatform(
-            platformSlug,
+            session.platformSlug,
             genesis6Button = settings.touchControlsGenesis6Button,
             colouredPsx = settings.touchControlsColouredFaceButtons
+        ).copy(
+            hotkeys = touchHotkeysFor(
+                session.platformSlug,
+                listOfNotNull(session.coreId),
+                session.hwCoreSaveStatesEnabled
+            )
         )
     }
+    val mirrored = controlsMirrored(
+        swapHanded = settings.touchControlsSwapHanded,
+        mirror180 = settings.touchControlsMirror180,
+        rotation = rotation.rotation,
+        baseline = rotation.baseline
+    )
 
-    var reloadKey by remember { mutableStateOf(0) }
-    val overrideState by produceState<ResolvedLayout?>(
-        initialValue = null,
-        platformSlug, orientation, spec, repository, reloadKey
-    ) {
-        value = repository?.load(spec, platformSlug, orientation)
-    }
-
-    val baseResolved = overrideState ?: LayoutDefaults.forOrientation(spec, orientation)
-    val resolved = remember(
-        baseResolved,
-        settings.touchControlsSwapHanded,
-        settings.touchControlsSizeScale,
-        settings.touchControlsMirror180,
-        rotationKey,
-        baselineRotation
-    ) {
-        baseResolved
-            .applyHandedness(settings.touchControlsSwapHanded)
-            .applySizeScale(settings.touchControlsSizeScale)
-            .applyMirror180(settings.touchControlsMirror180, rotationKey, baselineRotation)
-    }
-    val opacity = if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-        settings.touchControlsOpacityPortrait
-    } else {
-        settings.touchControlsOpacityLandscape
-    }
-
-    val bottomHalfOnly = orientation == Configuration.ORIENTATION_PORTRAIT &&
-        !isGamepadConnected
-
-    val areaModifier: @Composable (Modifier) -> Modifier = { base ->
-        if (bottomHalfOnly) {
-            base.fillMaxWidth().fillMaxHeight(0.5f)
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (editing != null) {
+            val state = remember(spec, repository) { TouchEditorState(spec, session.platformSlug, repository) }
+            InGameTouchLayoutEditor(state, rotation.orientation, settings.touchControlsSizeScale, mirrored, editing)
         } else {
-            base.fillMaxSize()
-        }
-    }
-    val alignment = if (bottomHalfOnly) Alignment.BottomCenter else Alignment.Center
-
-    Box(modifier = modifier.fillMaxSize()) {
-        val inner = areaModifier(Modifier.align(alignment))
-        if (editMode && repository != null && onExitEdit != null) {
-            val scope = androidx.compose.runtime.rememberCoroutineScope()
-            val editorState = rememberTouchEditorState(baseResolved)
-            TouchLayoutEditor(
-                state = editorState,
-                spec = spec,
-                sizeScale = settings.touchControlsSizeScale,
-                modifier = inner
-            )
-            val toolbarContainer: @Composable (@Composable () -> Unit) -> Unit = { content ->
-                if (bottomHalfOnly) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .fillMaxHeight(0.5f)
-                            .align(Alignment.TopCenter),
-                        contentAlignment = Alignment.Center
-                    ) { content() }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .align(Alignment.Center),
-                        contentAlignment = Alignment.Center
-                    ) { content() }
-                }
+            val stored by produceState<ResolvedLayout?>(null, rotation.orientation, spec, repository) {
+                value = repository.load(spec, session.platformSlug, rotation.orientation)
             }
-            toolbarContainer {
-            TouchEditorToolbar(
-                onSave = {
-                    scope.launch {
-                        repository.save(platformSlug, orientation, editorState.snapshot())
-                        reloadKey++
-                        onExitEdit()
-                    }
-                },
-                onReset = {
-                    editorState.clearOverrides()
-                    scope.launch {
-                        repository.reset(platformSlug, orientation)
-                        reloadKey++
-                        onExitEdit()
-                    }
-                },
-                onCancel = onExitEdit
-            )
-            }
-        } else {
+            val layout = stored ?: LayoutDefaults.forOrientation(spec, rotation.orientation)
             OnScreenControls(
-                retroView = retroView,
                 spec = spec,
-                resolved = resolved,
-                opacity = opacity,
+                layout = remember(layout, mirrored) { layout.applyHandedness(mirrored) },
                 sizeScale = settings.touchControlsSizeScale,
                 haptic = settings.touchControlsHaptic,
-                onKey = onKey,
-                modifier = inner
+                actions = actions,
+                modifier = touchControlsArea(rotation.orientation).alpha(settings.opacityFor(rotation.orientation))
             )
         }
+    }
+}
+
+private fun BuiltinEmulatorSettings.opacityFor(orientation: Int): Float =
+    if (orientation == Configuration.ORIENTATION_PORTRAIT) touchControlsOpacityPortrait else touchControlsOpacityLandscape
+
+/**
+ * The part of a full screen box that the touch controls take: the lower half of an upright screen,
+ * all of a sideways one, less the cutout and system bars.
+ */
+@Composable
+fun BoxScope.touchControlsArea(orientation: Int): Modifier {
+    val placed = if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+        Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.5f)
+    } else {
+        Modifier.fillMaxSize()
+    }
+    return placed.windowInsetsPadding(WindowInsets.safeDrawing)
+}
+
+/**
+ * The part of a full screen box that holds the editor's panel, clear of the controls on an upright
+ * screen and between them on a sideways one.
+ */
+fun BoxScope.touchEditorPanelArea(orientation: Int): Modifier =
+    if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+        Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.5f)
+    } else {
+        Modifier.align(Alignment.Center).fillMaxWidth(0.5f).fillMaxHeight()
+    }
+
+@Composable
+private fun BoxScope.InGameTouchLayoutEditor(
+    state: TouchEditorState,
+    orientation: Int,
+    sizeScale: Float,
+    mirrored: Boolean,
+    editing: TouchControlsEditing
+) {
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(state, orientation) { state.open(orientation) }
+    val draft = state.draft(orientation) ?: return
+    val windowLayer = rememberFullWindowLayer()
+
+    CompositionLocalProvider(
+        LocalInputDispatcher provides editing.inputDispatcher,
+        LocalFullWindowLayer provides windowLayer
+    ) {
+        BoxWithConstraints(modifier = touchControlsArea(orientation)) {
+            TouchLayoutEditor(draft, state.spec, TouchStage(DpSize(maxWidth, maxHeight), sizeScale), mirrored)
+        }
+        Box(modifier = touchEditorPanelArea(orientation), contentAlignment = Alignment.Center) {
+            TouchEditorPanel(
+                state = state,
+                draft = draft,
+                actions = TouchEditorPanelActions(
+                    onSave = {
+                        scope.launch {
+                            state.save()
+                            editing.onClose()
+                        }
+                    },
+                    onClose = editing.onClose
+                )
+            )
+        }
+        FullWindowLayer(windowLayer)
     }
 }

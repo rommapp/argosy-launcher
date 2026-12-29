@@ -574,8 +574,15 @@
     <string name="ingame_touch_editor_right_stick_widget_label">П</string>
     <string name="ingame_touch_editor_toolbar_save">Сохранить</string>
     <string name="ingame_touch_editor_toolbar_reset">Сбросить</string>
-    <string name="ingame_touch_editor_toolbar_cancel">Отмена</string>
     <string name="ingame_touch_editor_toolbar_rotate">Повернуть</string>
+    <string name="ingame_touch_editor_toolbar_close">Закрыть</string>
+    <string name="ingame_touch_editor_toolbar_add">Добавить кнопку</string>
+    <string name="ingame_touch_editor_toolbar_remove">Убрать</string>
+    <string name="ingame_touch_editor_add_title">Добавить кнопку</string>
+    <string name="ingame_touch_editor_discard_title">Отменить изменения?</string>
+    <string name="ingame_touch_editor_discard_message">Изменения в этой раскладке не сохранены.</string>
+    <string name="ingame_touch_editor_discard_confirm">Отменить</string>
+    <string name="ingame_touch_editor_discard_keep">Продолжить редактирование</string>
 
 
     <string name="ingame_touch_nes_sys_select">Select</string>

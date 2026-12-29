@@ -538,18 +538,15 @@
     <string name="ingame_libretro_quickaction_screenshot_success">Capture d\'écran enregistrée</string>
     <string name="ingame_libretro_quickaction_screenshot_failure">Échec de la capture d\'écran</string>
 
-    <string name="ingame_netplay_quality_row_peer_guest">Invité : %1$s</string>
-    <string name="ingame_netplay_quality_row_peer_host">Hôte : %1$s</string>
     <string name="ingame_netplay_quality_row_ping_known">%1$dms  %2$s</string>
-    <string name="ingame_netplay_quality_row_ping_unknown">--  %1$s</string>
+    <string name="ingame_netplay_player_watching">Regarde</string>
+    <string name="ingame_netplay_open_spot">Place libre</string>
     <string name="ingame_netplay_section_title">Netplay</string>
     <string name="ingame_netplay_section_status_idle">Aucune session en cours</string>
     <string name="ingame_netplay_section_role_host">Vous hébergez une session</string>
     <string name="ingame_netplay_section_role_guest">Connecté en tant qu\'invité</string>
     <string name="ingame_netplay_section_seat_playing">Vous avez la manette</string>
     <string name="ingame_netplay_section_seat_spectating">Mode spectateur</string>
-    <string name="ingame_netplay_section_peer_waiting_guest">En attente d\'un ami</string>
-    <string name="ingame_netplay_section_peer_waiting_host">Connexion à l\'hôte</string>
 
     <string name="ingame_settings_controller_type_default_fallback">Par défaut</string>
 

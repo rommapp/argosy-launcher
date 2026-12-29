@@ -1061,15 +1061,13 @@
     <string name="ingame_libretro_quickaction_screenshot_success">Screenshot saved</string>
     <string name="ingame_libretro_quickaction_screenshot_failure">Screenshot failed</string>
 
-    <!-- Peer card in the netplay panel of the in-game menu (libretro/ui/InGameNetplaySection.kt).
-         Names the OTHER player's role, opposite the local player's; %1$s is their display name. -->
-    <string name="ingame_netplay_quality_row_peer_guest">Guest: %1$s</string>
-    <string name="ingame_netplay_quality_row_peer_host">Host: %1$s</string>
-    <!-- Same row's ping/quality line when a round-trip time is known. %1$d is the ping in
-         milliseconds ("ms" is the unit); %2$s is the quality tier word (Excellent/Good/...). -->
+    <!-- Beside a friend's name in the player list of a netplay or Link Play room. %1$d is the ping
+         in milliseconds ("ms" is the unit); %2$s is the quality tier word (Excellent/Good/...). -->
     <string name="ingame_netplay_quality_row_ping_known">%1$dms  %2$s</string>
-    <!-- Same row when no ping has been measured yet. %1$s is the quality tier word. -->
-    <string name="ingame_netplay_quality_row_ping_unknown">--  %1$s</string>
+    <!-- Under a person's name in that list. They watch and don't play. -->
+    <string name="ingame_netplay_player_watching">Watching</string>
+    <!-- A row of that list with nobody in it yet: a friend can still join. -->
+    <string name="ingame_netplay_open_spot">Open spot</string>
 
     <!-- Heading of the netplay panel in the in-game menu (libretro/ui/InGameNetplaySection.kt).
          Noun: playing this game online with friends. -->
@@ -1087,10 +1085,6 @@
     <!-- Status line under that heading in a single-player game, while a friend plays and the
          local player looks on. -->
     <string name="ingame_netplay_section_seat_spectating">Spectating</string>
-    <!-- Peer card in that panel while the host waits for another player to connect. -->
-    <string name="ingame_netplay_section_peer_waiting_guest">Waiting for a friend to join</string>
-    <!-- Peer card in that panel while a guest is still connecting to the host. -->
-    <string name="ingame_netplay_section_peer_waiting_host">Connecting to the host</string>
 
     <!-- Controller-type picker fallback shown when the current selection has no description
          from the core (libretro/ui/InGameSettingsScreen.kt). -->

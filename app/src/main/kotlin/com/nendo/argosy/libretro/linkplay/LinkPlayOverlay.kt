@@ -24,6 +24,8 @@ import androidx.compose.ui.text.style.TextAlign
 import com.nendo.argosy.R
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import com.nendo.argosy.libretro.netplayErrorText
+import com.nendo.argosy.libretro.ui.NetplayPlayerList
+import com.nendo.argosy.libretro.ui.NetplayPlayers
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -37,14 +39,15 @@ import com.nendo.argosy.ui.theme.gripReserveBottomInset
 class LinkPlayAction(@StringRes val label: Int, val icon: ImageVector, val run: () -> Unit)
 
 /**
- * A link match dialog: a title, what is going on and up to two buttons. Back does what the last
- * button does, or [onBack] when it is given.
+ * A link match dialog: a title, what is going on, who is there and up to two buttons. Back does
+ * what the last button does, or [onBack] when it is given.
  */
 @Composable
 fun LinkPlayDialog(
     title: String,
     messages: List<String>,
     actions: List<LinkPlayAction>,
+    players: NetplayPlayers = NetplayPlayers(),
     isBusy: Boolean = false,
     onBack: (() -> Unit)? = null
 ): InputHandler {
@@ -71,6 +74,7 @@ fun LinkPlayDialog(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+        if (!players.isEmpty) NetplayPlayerList(players)
     }
     return remember {
         object : InputHandler {
@@ -98,7 +102,7 @@ fun LinkPlayDialog(
 }
 
 @Composable
-fun LinkPlayWorking(step: LinkPlayStep, core: LinkCore?, onLeave: () -> Unit): InputHandler {
+fun LinkPlayWorking(step: LinkPlayStep, core: LinkCore?, players: NetplayPlayers, onLeave: () -> Unit): InputHandler {
     val text = when (step) {
         LinkPlayStep.GETTING_CORE -> stringResource(R.string.link_play_step_core, nameOf(core))
         LinkPlayStep.OPENING -> stringResource(R.string.link_play_step_opening)
@@ -113,42 +117,39 @@ fun LinkPlayWorking(step: LinkPlayStep, core: LinkCore?, onLeave: () -> Unit): I
         title = stringResource(R.string.link_play_option_label),
         messages = listOf(text),
         actions = if (step == LinkPlayStep.SAVING) emptyList() else listOf(leave),
+        players = players,
         isBusy = true
     )
 }
 
-@Composable
-fun LinkPlayRoomOpen(gameTitle: String, onInvite: () -> Unit, onClose: () -> Unit): InputHandler = LinkPlayDialog(
-    title = stringResource(R.string.link_play_room_title),
-    messages = listOf(stringResource(R.string.link_play_room_body, gameTitle)),
-    actions = listOf(
-        LinkPlayAction(R.string.link_play_room_invite, Icons.Filled.PersonAdd, onInvite),
-        LinkPlayAction(R.string.link_play_room_close, Icons.Filled.Close, onClose)
-    ),
-    isBusy = true
-)
+/**
+ * What a link room is doing while its dialog is open: waiting for someone to join, waiting for the
+ * partner to come back, or paused in the menu.
+ */
+enum class LinkRoomMoment(
+    @StringRes val title: Int,
+    @StringRes val body: Int,
+    @StringRes val stay: Int,
+    val stayIcon: ImageVector,
+    @StringRes val end: Int
+) {
+    OPEN(R.string.link_play_room_title, R.string.link_play_room_body, R.string.link_play_room_invite, Icons.Filled.PersonAdd, R.string.link_play_room_close),
+    WAITING(R.string.link_play_waiting_title, R.string.link_play_waiting_body, R.string.link_play_waiting_keep, Icons.Filled.Groups, R.string.link_play_leave),
+    MENU(R.string.link_play_option_label, R.string.link_play_menu_body, R.string.link_play_menu_continue, Icons.Filled.PlayArrow, R.string.link_play_leave)
+}
 
+/**
+ * The room at one [moment]. [name] is the game's title while the room is open, the partner's after.
+ */
 @Composable
-fun LinkPlayWaiting(partner: String, onKeepWaiting: () -> Unit, onLeave: () -> Unit): InputHandler = LinkPlayDialog(
-    title = stringResource(R.string.link_play_waiting_title, partner),
-    messages = listOf(stringResource(R.string.link_play_waiting_body)),
-    actions = listOf(
-        LinkPlayAction(R.string.link_play_waiting_keep, Icons.Filled.Groups, onKeepWaiting),
-        LinkPlayAction(R.string.link_play_leave, Icons.Filled.Close, onLeave)
-    ),
-    onBack = onKeepWaiting
-)
-
-@Composable
-fun LinkPlayMenu(partner: String, onContinue: () -> Unit, onLeave: () -> Unit): InputHandler = LinkPlayDialog(
-    title = stringResource(R.string.link_play_option_label),
-    messages = listOf(stringResource(R.string.link_play_menu_body, partner)),
-    actions = listOf(
-        LinkPlayAction(R.string.link_play_menu_continue, Icons.Filled.PlayArrow, onContinue),
-        LinkPlayAction(R.string.link_play_leave, Icons.Filled.Close, onLeave)
-    ),
-    onBack = onContinue
-)
+fun LinkPlayRoom(moment: LinkRoomMoment, name: String, players: NetplayPlayers, onStay: () -> Unit, onEnd: () -> Unit): InputHandler =
+    LinkPlayDialog(
+        title = stringResource(moment.title, name),
+        messages = listOf(stringResource(moment.body, name)),
+        actions = listOf(LinkPlayAction(moment.stay, moment.stayIcon, onStay), LinkPlayAction(moment.end, Icons.Filled.Close, onEnd)),
+        players = players,
+        onBack = onStay.takeIf { moment != LinkRoomMoment.OPEN }
+    )
 
 private fun nameOf(core: LinkCore?): String = core?.let { LibretroCoreRegistry.getCoreById(it.coreId)?.displayName }.orEmpty()
 
@@ -156,7 +157,7 @@ private fun nameOf(core: LinkCore?): String = core?.let { LibretroCoreRegistry.g
 fun LinkPlayEnded(ended: LinkPlayState.Ended, core: LinkCore?, onClose: () -> Unit): InputHandler {
     return LinkPlayDialog(
         title = stringResource(R.string.link_play_ended_title),
-        messages = listOfNotNull(endText(ended, nameOf(core)), saveText(ended)),
+        messages = listOf(endText(ended, nameOf(core))) + saveTextsOf(ended).map { stringResource(it, ended.partner) },
         actions = listOf(LinkPlayAction(R.string.ingame_netplay_progress_dismiss, Icons.Filled.Check, onClose))
     )
 }
@@ -177,11 +178,14 @@ private fun endText(ended: LinkPlayState.Ended, coreName: String): String = when
     LinkPlayEnd.ROOM -> stringResource(netplayErrorText(ended.roomReason))
 }
 
-@Composable
-private fun saveText(ended: LinkPlayState.Ended): String? = when (ended.save) {
-    LinkSaveNote.NONE -> null
-    LinkSaveNote.KEPT -> stringResource(R.string.link_play_saves_kept)
-    LinkSaveNote.IN_HISTORY -> stringResource(R.string.link_play_saves_in_history)
-    LinkSaveNote.IN_DOUBT -> stringResource(R.string.link_play_saves_doubt, ended.partner)
-    LinkSaveNote.NOT_KEPT -> stringResource(R.string.link_play_saves_not_kept)
+internal fun saveTextsOf(ended: LinkPlayState.Ended): List<Int> {
+    val isLost = ended.isLastSaveLost
+    val own = when (ended.save) {
+        LinkSaveNote.NONE -> R.string.link_play_saves_unchanged.takeIf { isLost }
+        LinkSaveNote.KEPT -> if (isLost) R.string.link_play_saves_before_last else R.string.link_play_saves_kept
+        LinkSaveNote.IN_HISTORY -> R.string.link_play_saves_in_history
+        LinkSaveNote.IN_DOUBT -> R.string.link_play_saves_doubt
+        LinkSaveNote.NOT_KEPT -> R.string.link_play_saves_not_kept
+    }
+    return listOfNotNull(R.string.link_play_saves_last_lost.takeIf { isLost }, own)
 }

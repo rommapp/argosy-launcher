@@ -41,6 +41,10 @@
     <string name="link_play_ended_core">%1$s has another version of the %2$s core. Update it on both devices, then try again.</string>
     <!-- "Save" is a noun: the player's saved game. -->
     <string name="link_play_saves_kept">Your save has everything the game saved.</string>
+    <!-- "Either of you" is the player and the friend. One of the next two follows it. -->
+    <string name="link_play_saves_last_lost">The last save didn\'t count for either of you.</string>
+    <string name="link_play_saves_before_last">Your save has everything up to the one before it.</string>
+    <string name="link_play_saves_unchanged">Your save is as it was before you started.</string>
     <string name="link_play_saves_in_history">Your save on this device changed in the meantime, so it stays as it is. What the game saved is with this game\'s other saves.</string>
     <!-- %1$s is a friend's name. -->
     <string name="link_play_saves_doubt">The connection dropped while the game was saving. Argosy finds out which save counts once %1$s is online again. Until then you keep your save from before. The other one is with this game\'s saves.</string>

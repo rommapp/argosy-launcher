@@ -527,18 +527,15 @@
     <string name="ingame_libretro_quickaction_screenshot_success">Screenshot gespeichert</string>
     <string name="ingame_libretro_quickaction_screenshot_failure">Screenshot fehlgeschlagen</string>
 
-    <string name="ingame_netplay_quality_row_peer_guest">Gast: %1$s</string>
-    <string name="ingame_netplay_quality_row_peer_host">Host: %1$s</string>
     <string name="ingame_netplay_quality_row_ping_known">%1$dms  %2$s</string>
-    <string name="ingame_netplay_quality_row_ping_unknown">--  %1$s</string>
+    <string name="ingame_netplay_player_watching">Schaut zu</string>
+    <string name="ingame_netplay_open_spot">Freier Platz</string>
     <string name="ingame_netplay_section_title">Netplay</string>
     <string name="ingame_netplay_section_status_idle">Keine Sitzung aktiv</string>
     <string name="ingame_netplay_section_role_host">Du hostest eine Sitzung</string>
     <string name="ingame_netplay_section_role_guest">Als Gast beigetreten</string>
     <string name="ingame_netplay_section_seat_playing">Sie haben den Controller</string>
     <string name="ingame_netplay_section_seat_spectating">Sie schauen zu</string>
-    <string name="ingame_netplay_section_peer_waiting_guest">Warte auf einen Freund</string>
-    <string name="ingame_netplay_section_peer_waiting_host">Verbindung zum Host wird hergestellt</string>
 
     <string name="ingame_settings_controller_type_default_fallback">Standard</string>
 

@@ -4,10 +4,13 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.netplay.NetplaySeat
 import com.nendo.argosy.data.social.NetplayParticipant
+import com.nendo.argosy.data.social.NetplayPerson
 import com.nendo.argosy.data.social.NetplayPlaceState
 import com.nendo.argosy.data.social.NetplayRole
 import com.nendo.argosy.libretro.ui.NetplayHudPerson
 import com.nendo.argosy.libretro.ui.NetplayMenuRole
+import com.nendo.argosy.libretro.ui.NetplayPlayer
+import com.nendo.argosy.libretro.ui.NetplayPlayers
 import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.ui.notification.NotificationSeverity
 
@@ -40,10 +43,7 @@ internal fun LibretroNetplayCoordinator.hudPeople(): NetplayHudPeople {
         val (players, spectators) = current.participants
             .filter { it.state != NetplayPlaceState.CONNECTING }
             .partition { it.role == NetplayRole.PLAYER }
-        fun List<NetplayParticipant>.shown() = map {
-            NetplayHudPerson(it.person.userId, it.person.name, it.person.avatarColor, it.isHost, it.person.avatarUrl)
-        }
-        return NetplayHudPeople(players.shown(), spectators.shown())
+        return NetplayHudPeople(players.map { it.toHudPerson() }, spectators.map { it.toHudPerson() })
     }
     val isHost = role == NetplayMenuRole.Host
     val local = NetplayHudPerson(hudHostUserId, hudHostUsername, hudHostAvatarColor, isHost)
@@ -54,4 +54,37 @@ internal fun LibretroNetplayCoordinator.hudPeople(): NetplayHudPeople {
         seat == NetplaySeat.SPECTATING -> NetplayHudPeople(listOf(peer), listOf(local))
         else -> NetplayHudPeople(if (isHost) listOf(local, peer) else listOf(peer, local), emptyList())
     }
+}
+
+private fun NetplayParticipant.toHudPerson() = person.toHudPerson(isHost)
+
+internal fun NetplayPerson.toHudPerson(isHost: Boolean) = NetplayHudPerson(userId, name, avatarColor, isHost, avatarUrl)
+
+internal fun LibretroNetplayCoordinator.menuPlayers(): NetplayPlayers {
+    if (!inSession) return NetplayPlayers()
+    room?.let { return playersIn(it.participants, hudHostUserId, lastRttMs) }
+    val people = hudPeople()
+    val self = NetplayHudPerson(hudHostUserId, hudHostUsername, hudHostAvatarColor, isHost = role == NetplayMenuRole.Host)
+    if (!peerConnected) {
+        val host = people.players.filterNot { it == self }.map { NetplayPlayer(it, NetplayPlaceState.CONNECTING) }
+        return NetplayPlayers(host + NetplayPlayer(self), openSpots = if (self.isHost) 1 else 0)
+    }
+    fun rowOf(person: NetplayHudPerson, isSpectating: Boolean) =
+        NetplayPlayer(person, isSpectating = isSpectating, pingMs = lastRttMs.takeIf { person != self })
+    return NetplayPlayers(people.players.map { rowOf(it, isSpectating = false) } + people.spectators.map { rowOf(it, isSpectating = true) })
+}
+
+internal fun playersIn(participants: List<NetplayParticipant>, selfId: String?, pingMs: Int?): NetplayPlayers {
+    val onlyOther = participants.singleOrNull { it.person.userId != selfId }
+    return NetplayPlayers(
+        players = participants.map {
+            NetplayPlayer(
+                person = it.toHudPerson(),
+                state = it.state,
+                isSpectating = it.role != NetplayRole.PLAYER,
+                pingMs = pingMs.takeIf { _ -> it === onlyOther }
+            )
+        },
+        openSpots = if (participants.size == 1) 1 else 0
+    )
 }

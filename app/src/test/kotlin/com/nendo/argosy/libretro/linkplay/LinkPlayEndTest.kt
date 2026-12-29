@@ -9,6 +9,7 @@ import com.nendo.argosy.data.netplay.NetplayMeasuredLink
 import com.nendo.argosy.data.netplay.NetplayPacket
 import com.nendo.argosy.data.netplay.RoomConnected
 import com.nendo.argosy.data.netplay.RoomLink
+import com.nendo.argosy.data.netplay.SaveMoment
 import com.nendo.argosy.data.social.NetplayAccess
 import com.nendo.argosy.data.social.NetplayOpenPayload
 import com.nendo.argosy.data.social.NetplayPerson
@@ -31,8 +32,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.concurrent.thread
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LinkPlayEndTest {
@@ -65,12 +69,15 @@ class LinkPlayEndTest {
         }
         override fun answer(userId: String, isAccepted: Boolean) = Unit
         override fun invite(userId: String) = Unit
-        override fun onLinkLost() = Unit
+        override fun onLinkLost() {
+            state.value = LinkRoomState.Ended("connection_failed")
+        }
         override fun leave() = Unit
     }
 
     private class Stage : LinkPlayStage {
         @Volatile var driver: LockstepDriver? = null
+        val saves = ConcurrentLinkedQueue<SaveMoment>()
         override suspend fun load(games: LinkedGames, core: LinkCore): GLRetroView? = mockk()
         override fun consolesIn(view: GLRetroView, localConsole: Int, own: OwnSave, core: LinkCore): LinkedGame = mockk(relaxUnitFun = true) {
             every { framesPerSecond } returns 60.0
@@ -81,7 +88,7 @@ class LinkPlayEndTest {
             every { makeStart(any()) } returns ByteArray(100)
             every { loadStart(any()) } returns true
             every { checksum() } returns 1L
-            every { savedMoment() } returns null
+            every { savedMoment() } answers { saves.poll() }
             every { ownClockStart() } returns null
         }
 
@@ -97,17 +104,22 @@ class LinkPlayEndTest {
     private inner class Player(join: LinkRoomToJoin?, val wire: Wire) {
         val room = Room()
         val stage = Stage()
+        @Volatile private var folder: LinkMatchFolder? = null
+        fun savedFrame(): Long? = folder?.saves?.decidedFrame
         private val matches = object : LinkMatchKeeper {
             override fun nextNumber(room: String) = 1
             override suspend fun begin(match: LinkMatch, live: ByteArray?) =
-                LinkMatchFolder(File(temp.newFolder(), match.key)).also { it.begin(match, live) }
+                LinkMatchFolder(File(temp.newFolder(), match.key)).also {
+                    it.begin(match, live)
+                    folder = it
+                }
             override suspend fun finish(folder: LinkMatchFolder) = folder.settle({ true }, { true })
         }
         private val session = object : LinkPlaySession {
             override fun start() = Unit
             override suspend fun end() = Unit
         }
-        private val save = LinkPlayerSave(temp.newFile(), ByteArray(4), File(temp.root, "none.rtc"), null, isHardcore = false)
+        private val save = LinkPlayerSave(temp.newFile().apply { writeBytes(ByteArray(4)) }, ByteArray(4),File(temp.root, "none.rtc"), null, isHardcore = false)
         val controller = LinkPlayController(
             game = LinkPlayGame(1, null, "Emerald", "gba", "/games/emerald.gba", "/saves", "gpsp"),
             join = join,
@@ -211,6 +223,31 @@ class LinkPlayEndTest {
         guest.wire.accepts = { false }
         host.room.state.value = LinkRoomState.Ended("guest_left")
         assertEquals(LinkPlayEnd.PARTNER_LEFT, host.awaitEnd())
+    }
+
+    @Test
+    fun `a connection that carries nothing any more ends the match by itself`() {
+        val startedAt = TimeSource.Monotonic.markNow()
+        lose(percent = 100)
+        assertEquals(listOf(LinkPlayEnd.LOST, LinkPlayEnd.LOST), listOf(host.awaitEnd(), guest.awaitEnd()))
+        assertTrue("took ${startedAt.elapsedNow()}", startedAt.elapsedNow() < 10.seconds)
+    }
+
+    @Test
+    fun `a save the partner never had is said to count for nobody`() {
+        fun save(frame: Long, owner: String) = SaveMoment(frame, checksum = frame, save = owner.toByteArray())
+        host.stage.saves += save(1, "Ben1")
+        guest.stage.saves += save(1, "Ana1")
+        until("agreed") { host.savedFrame() == 1L && guest.savedFrame() == 1L }
+        host.stage.saves += save(2, "Ben2")
+        until("saved again") { host.stage.saves.isEmpty() }
+        lose(percent = 100)
+        val ended = listOf(host, guest).map {
+            it.awaitEnd()
+            it.controller.state.value as LinkPlayState.Ended
+        }
+        assertEquals(listOf(LinkSaveNote.KEPT, LinkSaveNote.KEPT), ended.map { it.save })
+        assertEquals(listOf(true, false), ended.map { it.isLastSaveLost })
     }
 
     @Test

@@ -107,22 +107,15 @@ enum class NetplayQualityLabel(@StringRes val labelRes: Int) {
     Bad(R.string.ingame_netplay_quality_bad)
 }
 
-data class NetplayQualityInfo(
-    val peerDisplayName: String,
-    val role: NetplayMenuRole,
-    val pingMs: Int?,
-    val label: NetplayQualityLabel
-) {
-    companion object {
-        fun labelForRttMs(pingMs: Int?): NetplayQualityLabel {
-            if (pingMs == null) return NetplayQualityLabel.Bad
-            return when {
-                pingMs < 40 -> NetplayQualityLabel.Excellent
-                pingMs < 80 -> NetplayQualityLabel.Good
-                pingMs < 150 -> NetplayQualityLabel.Fair
-                pingMs < 200 -> NetplayQualityLabel.Poor
-                else -> NetplayQualityLabel.Bad
-            }
+object NetplayQualityInfo {
+    fun labelForRttMs(pingMs: Int?): NetplayQualityLabel {
+        if (pingMs == null) return NetplayQualityLabel.Bad
+        return when {
+            pingMs < 40 -> NetplayQualityLabel.Excellent
+            pingMs < 80 -> NetplayQualityLabel.Good
+            pingMs < 150 -> NetplayQualityLabel.Fair
+            pingMs < 200 -> NetplayQualityLabel.Poor
+            else -> NetplayQualityLabel.Bad
         }
     }
 }

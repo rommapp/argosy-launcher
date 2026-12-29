@@ -42,6 +42,12 @@ class SaveAgreement(
             saves.preparedFrames.isEmpty()
         }
 
+    /**
+     * Whether the host's game saved again after the last save that counts. Once the match is over that
+     * save counts for nobody. A guest can't know, and asks the host.
+     */
+    val hasUndecidedSave: Boolean get() = isHost && latest != null
+
     fun onMoment(moment: SaveMoment) {
         latest = moment
         if (isHost) return

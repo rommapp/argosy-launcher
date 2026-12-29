@@ -527,18 +527,15 @@
     <string name="ingame_libretro_quickaction_screenshot_success">स्क्रीनशॉट सेव हुआ</string>
     <string name="ingame_libretro_quickaction_screenshot_failure">स्क्रीनशॉट विफल</string>
 
-    <string name="ingame_netplay_quality_row_peer_guest">गेस्ट: %1$s</string>
-    <string name="ingame_netplay_quality_row_peer_host">होस्ट: %1$s</string>
     <string name="ingame_netplay_quality_row_ping_known">%1$dms  %2$s</string>
-    <string name="ingame_netplay_quality_row_ping_unknown">--  %1$s</string>
+    <string name="ingame_netplay_player_watching">देख रहे हैं</string>
+    <string name="ingame_netplay_open_spot">खाली जगह</string>
     <string name="ingame_netplay_section_title">नेटप्ले</string>
     <string name="ingame_netplay_section_status_idle">कोई सत्र नहीं चल रहा</string>
     <string name="ingame_netplay_section_role_host">आप सत्र होस्ट कर रहे हैं</string>
     <string name="ingame_netplay_section_role_guest">अतिथि के रूप में जुड़े</string>
     <string name="ingame_netplay_section_seat_playing">कंट्रोलर आपके पास है</string>
     <string name="ingame_netplay_section_seat_spectating">आप दर्शक हैं</string>
-    <string name="ingame_netplay_section_peer_waiting_guest">किसी मित्र के जुड़ने की प्रतीक्षा</string>
-    <string name="ingame_netplay_section_peer_waiting_host">होस्ट से कनेक्ट हो रहा है</string>
 
     <string name="ingame_settings_controller_type_default_fallback">डिफ़ॉल्ट</string>
 

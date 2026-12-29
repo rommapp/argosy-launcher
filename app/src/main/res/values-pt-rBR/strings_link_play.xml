@@ -28,6 +28,9 @@
     <string name="link_play_ended_own_game_missing">%1$s não tem o seu jogo ou tem outra versão dele.</string>
     <string name="link_play_ended_core">%1$s tem outra versão do núcleo %2$s. Atualize nos dois aparelhos e tente de novo.</string>
     <string name="link_play_saves_kept">Seu save tem tudo o que o jogo salvou.</string>
+    <string name="link_play_saves_last_lost">O último save não vale para nenhum de vocês dois.</string>
+    <string name="link_play_saves_before_last">Seu save tem tudo até o save anterior.</string>
+    <string name="link_play_saves_unchanged">Seu save está como antes de começar.</string>
     <string name="link_play_saves_in_history">Seu save neste dispositivo mudou nesse meio-tempo, então ele fica como está. O que o jogo salvou está junto dos outros saves deste jogo.</string>
     <string name="link_play_saves_doubt">A conexão caiu enquanto o jogo salvava. O Argosy vai descobrir qual save vale quando %1$s estiver online de novo. Até lá, você fica com o save anterior. O outro está junto dos saves deste jogo.</string>
     <string name="link_play_saves_not_kept">Seu save ainda não pôde ser atualizado. O Argosy tentará de novo na próxima vez que iniciar.</string>

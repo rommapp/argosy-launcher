@@ -465,14 +465,6 @@ fun mapSessionStateToProgress(
     }
 }
 
-data class NetplayHudPerson(
-    val userId: String?,
-    val name: String,
-    val avatarColor: String?,
-    val isHost: Boolean,
-    val avatarUrl: String? = null
-)
-
 @Composable
 fun NetplayBorderHud(
     gameTitle: String,
@@ -487,6 +479,7 @@ fun NetplayBorderHud(
     val statusColor = Color.White.copy(alpha = 0.4f)
     val tagColor = Color.White.copy(alpha = 0.35f)
     val headerColor = Color.White.copy(alpha = 0.35f)
+    val personColor = Color.White.copy(alpha = 0.6f)
     val accentColor = theme.accent
     val textStyle = type.caption
     val pingStyle = type.caption.copy(fontFamily = type.fact.fontFamily)
@@ -561,7 +554,7 @@ fun NetplayBorderHud(
             seats.forEach { (header, player) ->
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))
                 Text(text = stringResource(header), style = textStyle, color = headerColor)
-                NetplayHudPersonRow(player)
+                NetplayPersonRow(player, textStyle, personColor, Dimens.iconSm)
             }
             if (spectators.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))
@@ -570,7 +563,7 @@ fun NetplayBorderHud(
                     style = textStyle,
                     color = headerColor
                 )
-                spectators.forEach { NetplayHudPersonRow(it) }
+                spectators.forEach { NetplayPersonRow(it, textStyle, personColor, Dimens.iconSm) }
             }
         }
     }
@@ -582,36 +575,4 @@ internal val PLAYER_HEADERS = listOf(
     R.string.ingame_netplay_hud_player3_header,
     R.string.ingame_netplay_hud_player4_header
 )
-
-@Composable
-private fun NetplayHudPersonRow(person: NetplayHudPerson) {
-    val textStyle = LocalArgosyType.current.caption
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SocialAvatar(
-            displayName = person.name,
-            avatarColor = person.avatarColor,
-            size = Dimens.iconSm,
-            avatarUrl = person.avatarUrl,
-            userId = person.userId
-        )
-        Text(
-            text = person.name,
-            style = textStyle,
-            color = Color.White.copy(alpha = 0.6f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        if (person.isHost) {
-            Text(
-                text = stringResource(R.string.ingame_netplay_hud_host_tag),
-                style = textStyle,
-                color = LocalArgosyTheme.current.accent
-            )
-        }
-    }
-}
 

@@ -239,6 +239,11 @@ class LockstepDriver(
         if (leavingSince == null) leavingSince = clock()
     }
 
+    /**
+     * Whether the game's last save was never agreed on. Final once [stop] returned.
+     */
+    val hasUndecidedSave: Boolean get() = synchronized(turn) { agreement?.hasUndecidedSave == true }
+
     private fun canLeave(): Boolean = !hasStarted || !game.isSaving && agreement?.isSettled != false
 
     private fun waitForInput(now: Long) {

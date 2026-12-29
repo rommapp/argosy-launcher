@@ -1,7 +1,6 @@
 package com.nendo.argosy.libretro.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LinkOff
@@ -32,9 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -103,7 +99,7 @@ internal fun netplaySectionActions(session: NetplaySectionSession): List<Netplay
 @Composable
 fun InGameNetplaySection(
     session: NetplaySectionSession,
-    quality: NetplayQualityInfo?,
+    players: NetplayPlayers,
     focusedIndex: Int,
     onFocusChange: (Int) -> Unit,
     onAction: (NetplaySectionAction) -> Unit,
@@ -165,7 +161,7 @@ fun InGameNetplaySection(
                 .padding(Dimens.spacingMd),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            NetplaySessionHeader(session = session, quality = quality)
+            NetplaySessionHeader(session = session, players = players)
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -194,7 +190,7 @@ fun InGameNetplaySection(
 @Composable
 private fun NetplaySessionHeader(
     session: NetplaySectionSession,
-    quality: NetplayQualityInfo?
+    players: NetplayPlayers
 ) {
     val statusRes = when {
         !session.isInSession -> R.string.ingame_netplay_section_status_idle
@@ -235,76 +231,7 @@ private fun NetplaySessionHeader(
                 )
             }
         }
-        if (session.isInSession) {
-            NetplayPeerCard(
-                role = session.role,
-                peerConnected = session.peerConnected,
-                quality = quality
-            )
-        }
-    }
-}
-
-@Composable
-private fun NetplayPeerCard(
-    role: NetplayMenuRole?,
-    peerConnected: Boolean,
-    quality: NetplayQualityInfo?
-) {
-    val theme = LocalArgosyTheme.current
-    val type = com.nendo.argosy.ui.theme.LocalArgosyType.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Dimens.radiusControl))
-            .background(theme.surfaceRaised)
-            .padding(horizontal = Dimens.spacingMd, vertical = Dimens.spacingSm),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
-    ) {
-        if (!peerConnected || quality == null) {
-            val waitingRes = if (role == NetplayMenuRole.Host) {
-                R.string.ingame_netplay_section_peer_waiting_guest
-            } else {
-                R.string.ingame_netplay_section_peer_waiting_host
-            }
-            Text(
-                text = stringResource(waitingRes),
-                style = type.body,
-                color = theme.textSecondary
-            )
-            return@Column
-        }
-        val peerText = if (quality.role == NetplayMenuRole.Host) {
-            stringResource(R.string.ingame_netplay_quality_row_peer_guest, quality.peerDisplayName)
-        } else {
-            stringResource(R.string.ingame_netplay_quality_row_peer_host, quality.peerDisplayName)
-        }
-        val qualityLabel = stringResource(quality.label.labelRes)
-        val pingText = quality.pingMs?.let {
-            stringResource(R.string.ingame_netplay_quality_row_ping_known, it, qualityLabel)
-        } ?: stringResource(R.string.ingame_netplay_quality_row_ping_unknown, qualityLabel)
-        Text(
-            text = peerText,
-            style = type.body,
-            color = theme.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = pingText,
-            style = type.fact,
-            color = qualityColor(quality.label)
-        )
-    }
-}
-
-@Composable
-private fun qualityColor(label: NetplayQualityLabel): Color {
-    val theme = LocalArgosyTheme.current
-    return when (label) {
-        NetplayQualityLabel.Excellent, NetplayQualityLabel.Good -> theme.statusGood
-        NetplayQualityLabel.Fair, NetplayQualityLabel.Poor -> theme.statusWarning
-        NetplayQualityLabel.Bad -> theme.statusCritical
+        if (!players.isEmpty) NetplayPlayerList(players)
     }
 }
 

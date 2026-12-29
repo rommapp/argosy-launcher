@@ -142,7 +142,6 @@ import com.nendo.argosy.libretro.ui.NetplayHostDisconnectPrompt
 import com.nendo.argosy.libretro.ui.NetplayJoinRequestDialog
 import com.nendo.argosy.libretro.ui.NetplayModePickerDialog
 import com.nendo.argosy.libretro.ui.NetplayMenuRole
-import com.nendo.argosy.libretro.ui.NetplayQualityInfo
 import com.nendo.argosy.libretro.ui.NetplayQualityWarningPrompt
 import com.nendo.argosy.libretro.ui.NetplayBorderHud
 import com.nendo.argosy.libretro.ui.NetplayReconnectingOverlay
@@ -2626,14 +2625,6 @@ open class LibretroActivity : ComponentActivity() {
     @androidx.compose.runtime.Composable
     private fun buildNetplaySection(): InputHandler {
         val role = netplay.role
-        val quality = if (netplay.inSession && role != null) {
-            NetplayQualityInfo(
-                peerDisplayName = netplay.peerDisplayName,
-                role = role,
-                pingMs = netplay.lastRttMs,
-                label = NetplayQualityInfo.labelForRttMs(netplay.lastRttMs)
-            )
-        } else null
         return com.nendo.argosy.libretro.ui.InGameNetplaySection(
             session = com.nendo.argosy.libretro.ui.NetplaySectionSession(
                 isInSession = netplay.inSession,
@@ -2644,7 +2635,7 @@ open class LibretroActivity : ComponentActivity() {
                 canInvite = netplay.room?.let { it.canInvite && !it.isHidden } == true,
                 canRemove = role == NetplayMenuRole.Host && netplay.room?.participants.orEmpty().size > 1
             ),
-            quality = quality,
+            players = netplay.menuPlayers(),
             focusedIndex = netplayFocusIndex,
             onFocusChange = { netplayFocusIndex = it },
             onAction = ::handleNetplaySectionAction,

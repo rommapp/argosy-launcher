@@ -28,6 +28,9 @@
     <string name="link_play_ended_own_game_missing">У %1$s нет вашей игры или другая её версия.</string>
     <string name="link_play_ended_core">У %1$s другая версия ядра %2$s. Обновите его на обоих устройствах и попробуйте ещё раз.</string>
     <string name="link_play_saves_kept">В вашем сохранении есть всё, что записала игра.</string>
+    <string name="link_play_saves_last_lost">Последнее сохранение не засчитано ни одному из вас.</string>
+    <string name="link_play_saves_before_last">В вашем сохранении есть всё до предыдущего сохранения включительно.</string>
+    <string name="link_play_saves_unchanged">Ваше сохранение осталось таким, каким было до начала.</string>
     <string name="link_play_saves_in_history">Ваше сохранение на этом устройстве за это время изменилось, поэтому оно остаётся как есть. То, что записала игра, лежит вместе с другими сохранениями этой игры.</string>
     <string name="link_play_saves_doubt">Связь прервалась, когда игра сохранялась. Argosy узнает, какое сохранение верное, когда %1$s снова будет в сети. До этого у вас остаётся прежнее сохранение. Другое лежит вместе с сохранениями этой игры.</string>
     <string name="link_play_saves_not_kept">Пока не удалось обновить ваше сохранение. Argosy попробует снова при следующем запуске.</string>

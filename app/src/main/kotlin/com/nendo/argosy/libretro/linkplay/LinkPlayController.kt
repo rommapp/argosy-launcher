@@ -11,6 +11,7 @@ import com.nendo.argosy.data.netplay.PlayerClock
 import com.nendo.argosy.data.netplay.RoomConnected
 import com.nendo.argosy.data.social.NetplayAccess
 import com.nendo.argosy.data.social.NetplayPerson
+import com.nendo.argosy.data.social.NetplayPlaceState
 import com.nendo.argosy.libretro.linkplay.LinkMatchFolder.Settled
 import com.nendo.argosy.util.Logger
 import com.swordfish.libretrodroid.ConsoleClock
@@ -22,11 +23,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
 
 enum class LinkPlayStep { GETTING_CORE, OPENING, ASKING, CONNECTING, CHECKING, LOADING, SAVING }
 
@@ -45,12 +50,14 @@ sealed class LinkPlayState {
     data class Playing(val partner: String, val isWaiting: Boolean) : LinkPlayState()
 
     /**
-     * [roomReason] is the server's word when [end] is [LinkPlayEnd.ROOM].
+     * [roomReason] is the server's word when [end] is [LinkPlayEnd.ROOM]. [isLastSaveLost] when the
+     * game saved again after what [save] is about, and that counts for neither player.
      */
     data class Ended(
         val end: LinkPlayEnd,
         val partner: String,
         val save: LinkSaveNote = LinkSaveNote.NONE,
+        val isLastSaveLost: Boolean = false,
         val game: String = "",
         val roomReason: String = ""
     ) : LinkPlayState()
@@ -127,11 +134,14 @@ class LinkPlayController(
     private val _state = MutableStateFlow<LinkPlayState>(LinkPlayState.Working(LinkPlayStep.CHECKING))
     val state: StateFlow<LinkPlayState> = _state.asStateFlow()
 
+    private val _partner = MutableStateFlow<LinkPartner?>(null)
+    val partner: StateFlow<LinkPartner?> = _partner.asStateFlow()
+
     private var save: LinkPlayerSave? = null
     private var corePath: String? = null
     private var card: LinkGameCard? = null
-    private var partner = join?.hostName.orEmpty()
-    private var partnerId = ""
+    private val partnerName: String get() = _partner.value?.person?.name ?: join?.hostName.orEmpty()
+    private val partnerId: String get() = _partner.value?.person?.userId.orEmpty()
     private var invited: String? = null
     private var roomId = join?.sessionId
     private var preparing: Job? = null
@@ -182,21 +192,31 @@ class LinkPlayController(
                 roomId = next.sessionId
                 invited?.let(room::invite)
                 invited = null
+                _partner.value = null
                 _state.value = LinkPlayState.Open(next.requests.firstOrNull()?.person)
             }
             LinkRoomState.AskingHost -> show(LinkPlayStep.ASKING)
             is LinkRoomState.Connecting -> {
-                learnPartner(next.partner)
+                learnPartner(next.partner, NetplayPlaceState.CONNECTING)
                 if (driver == null && newestLinkWhileLoading == null) show(LinkPlayStep.CONNECTING)
             }
-            is LinkRoomState.Connected -> learnPartner(next.partner)
+            is LinkRoomState.Connected -> learnPartner(next.partner, NetplayPlaceState.CONNECTED)
             is LinkRoomState.Ended -> onRoomEnded(next.reason)
         }
     }
 
-    private fun learnPartner(person: NetplayPerson) {
-        partner = person.name
-        partnerId = person.userId
+    private fun learnPartner(person: NetplayPerson, place: NetplayPlaceState) = _partner.update {
+        if (it?.person?.userId != person.userId) return@update LinkPartner(person, place)
+        it.copy(person = person, state = if (it.state == NetplayPlaceState.RECONNECTING) it.state else place)
+    }
+
+    private fun followPing(running: LockstepDriver) = network.launch {
+        while (true) {
+            running.lastRttNanos.takeIf { it > 0 }?.let { nanos ->
+                _partner.update { it?.copy(pingMs = nanos.nanoseconds.inWholeMilliseconds.toInt()) }
+            }
+            delay(PING_PAUSE)
+        }
     }
 
     private fun onRoomEnded(reason: String) {
@@ -235,6 +255,7 @@ class LinkPlayController(
         var checked = LinkGames.Checked(LinkAnswer.NO_GAME)
         val clock = parts.clock()
         val result = LinkIntroduction(connected.link, own, parts.matches.nextNumber(id), clock).run { theirs ->
+            _partner.update { it?.copy(game = theirs.title) }
             parts.games.check(theirs, own, game.romPath, core).also { checked = it }.answer
         }
         when (result) {
@@ -245,7 +266,7 @@ class LinkPlayController(
                     partnerRom = checked.romPath ?: return finish(LinkPlayEnd.NO_START),
                     clocks = clock to result.partnerClock
                 ),
-                with = LinkMatchPartner(id, result.number, isHost, partnerId, partner)
+                with = LinkMatchPartner(id, result.number, isHost, partnerId, partnerName)
             )
             is LinkIntroduction.Result.Refused -> finish(
                 end = when {
@@ -285,7 +306,7 @@ class LinkPlayController(
         val inputDelay = LockstepDriver.delayFor(measured.rttMs, measured.jitterMs, core.framesPerSecond)
         val side = LockstepDriver.Side(isHost, inputDelay, saves.saves, with.number)
         linked = consoles
-        driver = LockstepDriver(consoles, newest.link, network, side, listener).also(stage::play)
+        driver = LockstepDriver(consoles, newest.link, network, side, listener).also(stage::play).also(::followPing)
         newestLinkWhileLoading = null
     }
 
@@ -293,12 +314,14 @@ class LinkPlayController(
         override fun onStarted() = later {
             hasStarted = true
             session.start()
-            _state.value = LinkPlayState.Playing(partner, isWaiting = false)
+            _state.value = LinkPlayState.Playing(partnerName, isWaiting = false)
         }
 
         override fun onWaiting(isWaiting: Boolean) = later {
+            val place = if (isWaiting) NetplayPlaceState.RECONNECTING else NetplayPlaceState.CONNECTED
+            _partner.update { it?.copy(state = place) }
             if (isLeaving) return@later
-            _state.value = LinkPlayState.Playing(partner, isWaiting)
+            _state.value = LinkPlayState.Playing(partnerName, isWaiting)
             if (isWaiting) roomEnd?.let(::finish)
         }
 
@@ -341,7 +364,8 @@ class LinkPlayController(
                 val clock = withContext(Dispatchers.IO) { runCatching { linked?.ownClockStart() }.getOrNull() }
                 val note = settle(clock)
                 val isQuiet = end == LinkPlayEnd.YOU_LEFT && !hasStarted
-                _state.value = if (isQuiet) LinkPlayState.Closed else LinkPlayState.Ended(end, partner, note, game, roomReason)
+                val isLastSaveLost = driver?.hasUndecidedSave == true
+                _state.value = if (isQuiet) LinkPlayState.Closed else LinkPlayState.Ended(end, partnerName, note, isLastSaveLost, game, roomReason)
             }
         }
     }
@@ -386,5 +410,6 @@ class LinkPlayController(
     private companion object {
         const val TAG = "LinkPlay"
         const val REASON_CLOSED = "host_closed"
+        val PING_PAUSE = 1.seconds
     }
 }

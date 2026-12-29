@@ -517,18 +517,15 @@
     <string name="ingame_libretro_quickaction_screenshot_success">截圖已儲存</string>
     <string name="ingame_libretro_quickaction_screenshot_failure">截圖失敗</string>
 
-    <string name="ingame_netplay_quality_row_peer_guest">訪客：%1$s</string>
-    <string name="ingame_netplay_quality_row_peer_host">主機：%1$s</string>
     <string name="ingame_netplay_quality_row_ping_known">%1$dms %2$s</string>
-    <string name="ingame_netplay_quality_row_ping_unknown">-- %1$s</string>
+    <string name="ingame_netplay_player_watching">觀戰中</string>
+    <string name="ingame_netplay_open_spot">空位</string>
     <string name="ingame_netplay_section_title">連線對戰</string>
     <string name="ingame_netplay_section_status_idle">沒有進行中的工作階段</string>
     <string name="ingame_netplay_section_role_host">正在主持工作階段</string>
     <string name="ingame_netplay_section_role_guest">已以訪客身分加入</string>
     <string name="ingame_netplay_section_seat_playing">由您操作</string>
     <string name="ingame_netplay_section_seat_spectating">正在觀戰</string>
-    <string name="ingame_netplay_section_peer_waiting_guest">等待好友加入</string>
-    <string name="ingame_netplay_section_peer_waiting_host">正在連線至主機</string>
 
     <string name="ingame_settings_controller_type_default_fallback">預設</string>
 

@@ -43,6 +43,7 @@ import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.FriendshipStatus
 import com.nendo.argosy.data.social.HostedLinkGame
 import com.nendo.argosy.data.social.NetplayAccess
+import com.nendo.argosy.data.social.NetplayPerson
 import com.nendo.argosy.data.social.PresenceStatus
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.libretro.LibretroActivity
@@ -55,6 +56,7 @@ import com.nendo.argosy.libretro.ui.LibretroMenuInputHandler
 import com.nendo.argosy.libretro.ui.NetplayFriendPickerDialog
 import com.nendo.argosy.libretro.ui.NetplayFriendPickerEntry
 import com.nendo.argosy.libretro.ui.NetplayJoinRequestDialog
+import com.nendo.argosy.libretro.ui.NetplayPlayers
 import com.nendo.argosy.libretro.ui.NetplayVisibility
 import com.nendo.argosy.libretro.ui.netplayVisibility
 import com.nendo.argosy.ui.input.GamepadEvent
@@ -118,6 +120,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     private var isWaitingHidden by mutableStateOf(false)
     private var isInviting by mutableStateOf(false)
     private var focus by mutableIntStateOf(0)
+    private var self by mutableStateOf<NetplayPerson?>(null)
     private var dialogInput: InputHandler? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -142,8 +145,14 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         }
         lifecycleScope.launch { playerPreferences.getBuiltinEmulatorSettings().collect { settings = it } }
         lifecycleScope.launch {
+            val account = syncPreferences.preferences.first()
+            self = NetplayPerson(
+                userId = account.socialUserId.orEmpty(),
+                name = account.socialDisplayName ?: account.socialUsername.orEmpty(),
+                avatarColor = account.socialAvatarColor
+            )
             visibility = netplayVisibility(
-                prefs = syncPreferences.preferences.first(),
+                prefs = account,
                 game = library.getById(game.gameId),
                 privateGames = syncPreferences.privateGameMarks().first(),
                 canHideRooms = social.netplayStatus.value?.canHideRooms == true
@@ -278,7 +287,12 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     @Composable
     private fun Dialog(state: LinkPlayState): InputHandler? = when (state) {
         LinkPlayState.Choosing -> if (isInviting) FriendPicker { open(NetplayAccess.INVITE_ONLY, it) } else ModePicker()
-        is LinkPlayState.Working -> LinkPlayWorking(state.step, LinkCore.forPlatform(game.platformSlug), controller::leave)
+        is LinkPlayState.Working -> LinkPlayWorking(
+            step = state.step,
+            core = LinkCore.forPlatform(game.platformSlug),
+            players = if (controller.partner.collectAsState().value == null) NetplayPlayers() else players(),
+            onLeave = controller::leave
+        )
         is LinkPlayState.Open -> {
             val asking = state.asking
             when {
@@ -290,15 +304,16 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
                     onAccept = { controller.answer(asking, isAccepted = true) },
                     onDecline = { controller.answer(asking, isAccepted = false) }
                 )
-                else -> LinkPlayRoomOpen(game.title, onInvite = ::startInviting, onClose = controller::leave)
+                else -> LinkPlayRoom(LinkRoomMoment.OPEN, game.title, players(), onStay = ::startInviting, onEnd = controller::leave)
             }
         }
         is LinkPlayState.Playing -> {
             if (!state.isWaiting) isWaitingHidden = false
             when {
                 state.isWaiting && !isWaitingHidden && !isMenuOpen ->
-                    LinkPlayWaiting(state.partner, onKeepWaiting = { isWaitingHidden = true }, onLeave = controller::leave)
-                isMenuOpen -> LinkPlayMenu(state.partner, onContinue = { isMenuOpen = false }, onLeave = controller::leave)
+                    LinkPlayRoom(LinkRoomMoment.WAITING, state.partner, players(), onStay = { isWaitingHidden = true }, onEnd = controller::leave)
+                isMenuOpen ->
+                    LinkPlayRoom(LinkRoomMoment.MENU, state.partner, players(), onStay = { isMenuOpen = false }, onEnd = controller::leave)
                 else -> null
             }
         }
@@ -307,6 +322,13 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
             finish()
             null
         }
+    }
+
+    @Composable
+    private fun players(): NetplayPlayers {
+        val partner by controller.partner.collectAsState()
+        val own = self ?: return NetplayPlayers()
+        return linkPlayers(own, game.title, isHost = LinkPlayIntents.roomOf(intent) == null, partner)
     }
 
     @Composable

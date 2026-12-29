@@ -28,6 +28,9 @@
     <string name="link_play_ended_own_game_missing">%1$s no tiene tu juego o tiene otra versión.</string>
     <string name="link_play_ended_core">%1$s tiene otra versión del núcleo %2$s. Actualízalo en los dos dispositivos y vuelve a intentarlo.</string>
     <string name="link_play_saves_kept">Tu partida guardada tiene todo lo que guardó el juego.</string>
+    <string name="link_play_saves_last_lost">El último guardado no cuenta para ninguno de los dos.</string>
+    <string name="link_play_saves_before_last">Tu partida guardada tiene todo hasta el guardado anterior.</string>
+    <string name="link_play_saves_unchanged">Tu partida guardada está como antes de empezar.</string>
     <string name="link_play_saves_in_history">Tu partida guardada en este dispositivo cambió mientras tanto, así que se queda como está. Lo que guardó el juego está junto a las demás partidas guardadas de este juego.</string>
     <string name="link_play_saves_doubt">La conexión se cortó mientras el juego guardaba. Argosy averiguará qué partida guardada cuenta cuando %1$s vuelva a estar en línea. Hasta entonces conservas la anterior. La otra está junto a las partidas guardadas de este juego.</string>
     <string name="link_play_saves_not_kept">Tu partida guardada aún no se pudo actualizar. Argosy lo intentará de nuevo la próxima vez que se inicie.</string>

@@ -171,6 +171,17 @@ class SaveAgreementTest {
     }
 
     @Test
+    fun `only the host knows that a save after the last agreed one counts for nobody`() {
+        val host = SaveAgreement(isHost = true, AgreedSaveFiles(temporary.newFolder())) {}
+        val guest = SaveAgreement(isHost = false, AgreedSaveFiles(temporary.newFolder())) {}
+        assertFalse(host.hasUndecidedSave)
+        listOf(host, guest).forEach { it.onMoment(momentOf(100, "either")) }
+        assertEquals(listOf(true, false), listOf(host.hasUndecidedSave, guest.hasUndecidedSave))
+        host.onPacket(LockstepPacket.SavePrepared(100, checksum = 700))
+        assertFalse(host.hasUndecidedSave)
+    }
+
+    @Test
     fun `an unfinished file is not a save`() {
         val folder = temporary.newFolder()
         File(folder, "decided-9.sav.tmp").writeText("half")

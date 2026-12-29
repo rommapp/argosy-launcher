@@ -1,6 +1,5 @@
 package com.nendo.argosy.libretro.slot
 
-import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.PlaySessionTracker
@@ -83,8 +82,7 @@ class LocalGameSessionLink(
     private val tracker: PlaySessionTracker,
     private val tuning: PerformanceProfileSession,
     private val scope: CoroutineScope,
-    private val onGuideKey: (pressed: Boolean) -> Unit,
-    private val onNotice: (ResolvedNotice) -> Unit,
+    private val calls: ResumedGameCalls,
     private val resumeOverlay: () -> ResumeOverlay,
     private val padSessions: () -> VpadSessionPublisher
 ) : GameSessionLink {
@@ -109,7 +107,7 @@ class LocalGameSessionLink(
     override fun hasActiveSession(): Boolean = tracker.activeSession.value != null
 
     override fun onResumed() {
-        ResumedGameRouter.claim(this, onGuideKey, onNotice)
+        ResumedGameRouter.claim(this, calls)
         tracker.onBuiltInGameResumed()
     }
 

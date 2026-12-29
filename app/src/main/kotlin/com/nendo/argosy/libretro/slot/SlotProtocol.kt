@@ -36,6 +36,7 @@ internal object SlotProtocol {
     const val SOCIAL_CONNECTION = 109
     const val SOCIAL_MESSAGE = 110
     const val SOCIAL_FRIENDS = 111
+    const val OPEN_OVERLAY = 112
 
     const val TUNING_PICK = "pick"
     const val TUNING_SET_LIMITS = "setLimits"

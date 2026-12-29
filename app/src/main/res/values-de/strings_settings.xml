@@ -374,7 +374,7 @@
     <string name="settings_navigation_shortcut_capture_hint_cancel">Abbrechen</string>
     <string name="settings_shortcuts_section_other_apps">In Spielen und anderen Apps</string>
     <string name="settings_navigation_system_hotkeys_title">System-Kombinationen</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Controller-Kombinationen für Home, Zurück und Screenshots</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Controller-Kombinationen für Home, Zurück, die Schnellleiste und mehr</string>
     <string name="settings_navigation_home_button_in_games_title">Home halten für Spielwechsler</string>
     <string name="settings_navigation_home_button_in_games_subtitle">In von Argosy gestarteten Spielen. Benötigt Root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Bedienungshilfe-Dienst</string>
@@ -385,6 +385,10 @@
     <string name="settings_navigation_system_home_subtitle">2 Sekunden lang gemeinsam halten. Ein Druck auf die Guide-Taste führt ebenfalls zu Home</string>
     <string name="settings_navigation_system_back_title">Zurück</string>
     <string name="settings_navigation_system_back_subtitle">Die ersten Tasten halten, dann die letzte drücken. Im Spiel öffnet 3 Sekunden Halten der Kombination stattdessen das Schnellmenü</string>
+    <string name="settings_navigation_system_quick_panel_title">Schnellleiste</string>
+    <string name="settings_navigation_system_quick_panel_subtitle">Die ersten Tasten halten, dann die letzte drücken. Funktioniert in Spielen und anderen Apps</string>
+    <string name="settings_navigation_system_resume_title">Spielwechsler</string>
+    <string name="settings_navigation_system_resume_subtitle">Zeigt die offenen Spiele und Apps. Die ersten Tasten halten, dann die letzte drücken</string>
     <string name="settings_navigation_system_screenshot_title">Screenshot</string>
     <string name="settings_navigation_system_screenshot_subtitle">Die ersten Tasten halten, dann die letzte drücken. Funktioniert in jeder App</string>
     <string name="settings_navigation_system_combo_capture_prompt">2 oder 3 Tasten der Reihe nach halten...</string>

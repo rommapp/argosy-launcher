@@ -102,10 +102,15 @@ class SlotHostService : Service() {
             SlotProtocol.RESUMED -> {
                 ResumedGameRouter.claim(
                     owner = resumedOwner(slotIndex),
-                    onGuideKey = { pressed ->
-                        send(slotIndex, SlotProtocol.GUIDE_KEY, bundleOf(SlotProtocol.KEY_PRESSED to pressed))
-                    },
-                    onNotice = { notice -> send(slotIndex, SlotProtocol.NOTICE, notice.toBundle()) }
+                    calls = ResumedGameCalls(
+                        onGuideKey = { pressed ->
+                            send(slotIndex, SlotProtocol.GUIDE_KEY, bundleOf(SlotProtocol.KEY_PRESSED to pressed))
+                        },
+                        onNotice = { notice -> send(slotIndex, SlotProtocol.NOTICE, notice.toBundle()) },
+                        onOverlay = { overlay ->
+                            send(slotIndex, SlotProtocol.OPEN_OVERLAY, bundleOf(SlotProtocol.KEY_NAME to overlay.name))
+                        }
+                    )
                 )
                 if (owns(slotIndex)) tracker.onBuiltInGameResumed()
             }

@@ -565,6 +565,7 @@ data class ControlsState(
     val systemHomeCombo: List<Int>? = null,
     val systemBackCombo: List<Int>? = null,
     val systemScreenshotCombo: List<Int>? = null,
+    val overlayCombos: com.nendo.argosy.data.preferences.OverlayCombos = com.nendo.argosy.data.preferences.OverlayCombos(),
     val systemComboCaptureTarget: com.nendo.argosy.hardware.SystemHotkeyAction? = null,
     val showNavRingModal: Boolean = false,
     val navRingFocusIndex: Int = 0,
@@ -591,6 +592,10 @@ data class ControlsState(
             com.nendo.argosy.hardware.SystemHotkeyCombos.home(systemHomeCombo)
         com.nendo.argosy.hardware.SystemHotkeyAction.BACK ->
             com.nendo.argosy.hardware.SystemHotkeyCombos.back(systemBackCombo, swapAB, swapStartSelect)
+        com.nendo.argosy.hardware.SystemHotkeyAction.QUICK_PANEL ->
+            com.nendo.argosy.hardware.SystemHotkeyCombos.overlay(overlayCombos.quickPanel)
+        com.nendo.argosy.hardware.SystemHotkeyAction.RESUME ->
+            com.nendo.argosy.hardware.SystemHotkeyCombos.overlay(overlayCombos.resume)
         com.nendo.argosy.hardware.SystemHotkeyAction.SCREENSHOT ->
             com.nendo.argosy.hardware.SystemHotkeyCombos.screenshot(systemScreenshotCombo)
     }
@@ -599,6 +604,8 @@ data class ControlsState(
         val stored = when (action) {
             com.nendo.argosy.hardware.SystemHotkeyAction.HOME -> systemHomeCombo
             com.nendo.argosy.hardware.SystemHotkeyAction.BACK -> systemBackCombo
+            com.nendo.argosy.hardware.SystemHotkeyAction.QUICK_PANEL -> overlayCombos.quickPanel
+            com.nendo.argosy.hardware.SystemHotkeyAction.RESUME -> overlayCombos.resume
             com.nendo.argosy.hardware.SystemHotkeyAction.SCREENSHOT -> systemScreenshotCombo
         }
         return stored != null && com.nendo.argosy.hardware.SystemHotkeyCombos.isValid(stored)

@@ -169,6 +169,8 @@ object SettingsBackupKeys {
         SettingsBackupKey("system_home_combo", SettingsBackupType.STRING),
         SettingsBackupKey("system_back_combo", SettingsBackupType.STRING),
         SettingsBackupKey("system_screenshot_combo", SettingsBackupType.STRING),
+        SettingsBackupKey("system_quick_panel_combo", SettingsBackupType.STRING),
+        SettingsBackupKey("system_resume_combo", SettingsBackupType.STRING),
         SettingsBackupKey("grip_reserve_enabled", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("grip_reserve_mode", SettingsBackupType.STRING),
         SettingsBackupKey("grip_reserve_percent", SettingsBackupType.INT)

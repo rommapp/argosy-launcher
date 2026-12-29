@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import android.view.KeyEvent
+import com.nendo.argosy.data.preferences.OverlayCombos
 import com.nendo.argosy.data.preferences.SelectSwapMode
 import com.nendo.argosy.hardware.SystemHotkeyAction
 import com.nendo.argosy.ui.input.InputResult
@@ -38,6 +39,8 @@ class ShortcutsSectionListTest {
     private val combos = mapOf(
         "systemHomeCombo" to SystemHotkeyAction.HOME,
         "systemBackCombo" to SystemHotkeyAction.BACK,
+        "systemQuickPanelCombo" to SystemHotkeyAction.QUICK_PANEL,
+        "systemResumeCombo" to SystemHotkeyAction.RESUME,
         "systemScreenshotCombo" to SystemHotkeyAction.SCREENSHOT
     )
 
@@ -66,7 +69,8 @@ class ShortcutsSectionListTest {
                 "inArgosyHeader", "selectLCombo", "selectRCombo", "openNavigationKey", "openQuickPanelKey",
                 "selectSwap",
                 "otherAppsSpacer", "otherAppsHeader", "systemHotkeysAccess", "quickPanelInEmulators",
-                "homeButtonInGames", "systemHotkeys", "systemHomeCombo", "systemBackCombo", "systemScreenshotCombo"
+                "homeButtonInGames", "systemHotkeys", "systemHomeCombo", "systemBackCombo",
+                "systemQuickPanelCombo", "systemResumeCombo", "systemScreenshotCombo"
             ),
             keys(everything)
         )
@@ -147,7 +151,8 @@ class ShortcutsSectionListTest {
         val recorded = everything.copy(
             systemHomeCombo = custom,
             systemBackCombo = custom,
-            systemScreenshotCombo = custom
+            systemScreenshotCombo = custom,
+            overlayCombos = OverlayCombos(quickPanel = custom, resume = custom)
         )
         combos.forEach { (key, action) ->
             row(key).confirms(openListResult) { verify(exactly = 1) { controls.startSystemComboCapture(action) } }

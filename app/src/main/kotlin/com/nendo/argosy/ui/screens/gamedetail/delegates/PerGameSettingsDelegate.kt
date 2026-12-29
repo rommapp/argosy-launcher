@@ -478,8 +478,7 @@ class PerGameSettingsDelegate @Inject constructor(
                 }
             }
             userSavePath != null -> userSavePath
-            else -> emulatorSaveConfigRepository
-                .resolveEvaluatedSavePath(saveConfig.emulatorId, game.platformSlug, effectivePackage)
+            else -> emulatorSaveConfigRepository.resolveEvaluatedSavePath(saveConfig.emulatorId, game.platformSlug, effectivePackage)
                 ?: SavePathRegistry.resolvePathWithPackage(saveConfig, effectivePackage, context.filesDir.absolutePath).firstOrNull()
         }
 

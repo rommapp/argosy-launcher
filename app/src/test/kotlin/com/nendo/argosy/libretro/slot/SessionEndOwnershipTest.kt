@@ -22,8 +22,7 @@ class SessionEndOwnershipTest {
         tracker = tracker,
         tuning = mockk(relaxed = true),
         scope = mockk(relaxed = true),
-        onGuideKey = {},
-        onNotice = {},
+        calls = ResumedGameCalls(onGuideKey = {}, onNotice = {}, onOverlay = {}),
         resumeOverlay = { mockk() },
         padSessions = { mockk() }
     )

@@ -820,7 +820,7 @@
     <!-- Switch title. On, held button combos act as the Android Home and Back buttons while another app is open, and take a screenshot over any app. -->
     <string name="settings_navigation_system_hotkeys_title">System Combos</string>
     <!-- Second line of that switch. -->
-    <string name="settings_navigation_system_hotkeys_subtitle">Controller combos for Home, Back and screenshots</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Controller combos for Home, Back, the quick panel and more</string>
     <string name="settings_navigation_home_button_in_games_title">Hold Home for Game Switcher</string>
     <string name="settings_navigation_home_button_in_games_subtitle">In games Argosy launched. Needs root</string>
     <!-- Row title. Noun phrase: the Android accessibility service Argosy uses to read buttons in other apps. -->
@@ -839,6 +839,14 @@
     <string name="settings_navigation_system_back_title">Back</string>
     <!-- Second line of that row. The guide button is the logo button in the middle of the controller. -->
     <string name="settings_navigation_system_back_subtitle">Hold the first buttons, then press the last. In a game, holding the combo for 3 seconds opens the quick panel instead</string>
+    <!-- Row title: the combo that opens the quick panel, the small side panel of settings. Noun phrase. -->
+    <string name="settings_navigation_system_quick_panel_title">Quick Panel</string>
+    <!-- Second line of that row. -->
+    <string name="settings_navigation_system_quick_panel_subtitle">Hold the first buttons, then press the last. Works in games and other apps</string>
+    <!-- Row title: the combo that opens the list of open games and apps. Same name as in "Hold Home for Game Switcher". -->
+    <string name="settings_navigation_system_resume_title">Game Switcher</string>
+    <!-- Second line of that row. -->
+    <string name="settings_navigation_system_resume_subtitle">Shows the open games and apps. Hold the first buttons, then press the last</string>
     <!-- Row title: the combo that takes a screenshot of the screen. Noun. -->
     <string name="settings_navigation_system_screenshot_title">Screenshot</string>
     <!-- Second line of that row. -->

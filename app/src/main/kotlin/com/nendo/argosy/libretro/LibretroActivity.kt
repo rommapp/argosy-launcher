@@ -609,13 +609,17 @@ open class LibretroActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val resumedCalls = com.nendo.argosy.libretro.slot.ResumedGameCalls(
+            onGuideKey = ::onSystemGuideKey,
+            onNotice = ::showLauncherNotice,
+            onOverlay = ::onOverlayCombo
+        )
         sessionLink = if (slotIndex > 0) {
             com.nendo.argosy.libretro.slot.RemoteGameSessionLink(
                 this,
                 slotIndex,
                 onCloseRequested = ::saveAndCloseForHost,
-                onGuideKey = ::onSystemGuideKey,
-                onNotice = ::showLauncherNotice
+                calls = resumedCalls
             ).also {
                 it.carrySocial(argosSocialService, socialRepository)
                 it.connect()
@@ -625,8 +629,7 @@ open class LibretroActivity : ComponentActivity() {
                 playSessionTracker,
                 performanceProfileSession,
                 lifecycleScope,
-                onGuideKey = ::onSystemGuideKey,
-                onNotice = ::showLauncherNotice,
+                calls = resumedCalls,
                 resumeOverlay = { resumeOverlay.get() },
                 padSessions = { vpadSessionPublisher.get() }
             )
@@ -4022,6 +4025,14 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun onSystemGuideKey(pressed: Boolean) {
         if (pressed) startGuideHold() else releaseGuideHold()
+    }
+
+    private fun onOverlayCombo(overlay: com.nendo.argosy.libretro.slot.GameOverlay) {
+        if (!gameReady) return
+        when (overlay) {
+            com.nendo.argosy.libretro.slot.GameOverlay.QUICK_PANEL -> onBackHeld()
+            com.nendo.argosy.libretro.slot.GameOverlay.RESUME -> onGuideHeld()
+        }
     }
 
     private fun startGuideHold() {

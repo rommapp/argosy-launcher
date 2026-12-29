@@ -15,6 +15,7 @@ class NavigationSplitTest {
         "homeButtonInGames", "quickPanelInEmulators", "systemHotkeys", "systemHomeCombo", "systemBackCombo",
         "systemScreenshotCombo"
     )
+    private val rowsAddedSince = listOf("systemQuickPanelCombo", "systemResumeCombo")
 
     @Test
     fun `every row of the old navigation page is on exactly one of the three pages`() {
@@ -23,6 +24,6 @@ class NavigationSplitTest {
             .filterIsInstance<SettingsRow>()
             .map { it.key }
 
-        assertEquals(rowsBeforeTheSplit.sorted(), rowsNow.sorted())
+        assertEquals((rowsBeforeTheSplit + rowsAddedSince).sorted(), rowsNow.sorted())
     }
 }

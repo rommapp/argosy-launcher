@@ -367,7 +367,7 @@
     <string name="settings_navigation_shortcut_capture_hint_cancel">Отмена</string>
     <string name="settings_shortcuts_section_other_apps">В играх и других приложениях</string>
     <string name="settings_navigation_system_hotkeys_title">Системные комбинации</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Комбинации кнопок контроллера для Домой, Назад и снимков экрана</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Комбинации кнопок контроллера для Домой, Назад, быстрой панели и не только</string>
     <string name="settings_navigation_home_button_in_games_title">Удерживать Домой для смены игры</string>
     <string name="settings_navigation_home_button_in_games_subtitle">В играх, запущенных из Argosy. Нужен root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Служба специальных возможностей</string>
@@ -378,6 +378,10 @@
     <string name="settings_navigation_system_home_subtitle">Удерживайте вместе 2 секунды. Нажатие кнопки Guide тоже ведёт домой</string>
     <string name="settings_navigation_system_back_title">Назад</string>
     <string name="settings_navigation_system_back_subtitle">Удерживайте первые кнопки, затем нажмите последнюю. В игре удержание комбинации 3 секунды открывает быструю панель</string>
+    <string name="settings_navigation_system_quick_panel_title">Быстрая панель</string>
+    <string name="settings_navigation_system_quick_panel_subtitle">Удерживайте первые кнопки, затем нажмите последнюю. Работает в играх и других приложениях</string>
+    <string name="settings_navigation_system_resume_title">Смена игры</string>
+    <string name="settings_navigation_system_resume_subtitle">Показывает открытые игры и приложения. Удерживайте первые кнопки, затем нажмите последнюю</string>
     <string name="settings_navigation_system_screenshot_title">Снимок экрана</string>
     <string name="settings_navigation_system_screenshot_subtitle">Удерживайте первые кнопки, затем нажмите последнюю. Работает в любом приложении</string>
     <string name="settings_navigation_system_combo_capture_prompt">Удерживайте 2 или 3 кнопки по порядку...</string>

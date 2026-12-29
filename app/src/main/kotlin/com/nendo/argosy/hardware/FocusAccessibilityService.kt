@@ -31,6 +31,7 @@ import com.nendo.argosy.core.input.isRemappedPadKey
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.BackgroundGames
+import com.nendo.argosy.libretro.slot.GameOverlay
 import com.nendo.argosy.libretro.slot.GameSlots
 import com.nendo.argosy.libretro.slot.ResumedGameRouter
 import com.nendo.argosy.hardware.pad.ExternalFront
@@ -119,7 +120,8 @@ class FocusAccessibilityService : AccessibilityService() {
                 perform = ::performSystemHotkey,
                 quickPanelAvailable = ::filtersBack,
                 openQuickPanel = { quickPanelOverlay.show(gameDisplayId(), resultOwner = null) },
-                openRunning = ::openRunningScreen
+                openRunning = ::openRunningScreen,
+                builtInGameInFront = { padSessions.builtInGameTakesKeys }
             )
         },
         playerOf = { deviceId -> comboPlayerOf(InputDevice.getDevice(deviceId)) }
@@ -163,25 +165,10 @@ class FocusAccessibilityService : AccessibilityService() {
         }
         scope.launch {
             controlsPreferencesRepository.preferences
-                .map { prefs ->
-                    Triple(
-                        prefs.systemHotkeysEnabled,
-                        Triple(prefs.systemHomeCombo, prefs.systemBackCombo, prefs.systemScreenshotCombo),
-                        prefs.controllerProfiles
-                    )
-                }
                 .distinctUntilChanged()
-                .collect { (enabled, combos, profiles) ->
+                .collect { prefs ->
                     systemHotkeysFor = { deviceId ->
-                        val profile = profiles.forDevice(deviceId)
-                        SystemHotkeyConfig.resolve(
-                            enabled = enabled,
-                            customHome = combos.first,
-                            customBack = combos.second,
-                            swapAB = profile.swapAB,
-                            swapStartSelect = profile.swapStartSelect,
-                            customScreenshot = combos.third
-                        )
+                        prefs.systemHotkeysFor(prefs.controllerProfiles.forDevice(deviceId))
                     }
                 }
         }
@@ -381,6 +368,12 @@ class FocusAccessibilityService : AccessibilityService() {
             SystemHotkeyAction.HOME ->
                 if (externalGameHoldsHome()) showArgosyWithoutTransition() else performGlobalAction(GLOBAL_ACTION_HOME)
             SystemHotkeyAction.BACK -> performGlobalAction(GLOBAL_ACTION_BACK)
+            SystemHotkeyAction.QUICK_PANEL ->
+                if (!ResumedGameRouter.openOverlay(GameOverlay.QUICK_PANEL)) {
+                    quickPanelOverlay.show(gameDisplayId(), resultOwner = null)
+                }
+            SystemHotkeyAction.RESUME ->
+                if (!ResumedGameRouter.openOverlay(GameOverlay.RESUME)) openRunningScreen()
             SystemHotkeyAction.SCREENSHOT ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)

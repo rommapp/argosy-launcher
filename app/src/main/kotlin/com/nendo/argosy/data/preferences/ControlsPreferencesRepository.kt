@@ -59,6 +59,7 @@ data class ControlsPreferences(
     val systemHomeCombo: List<Int>? = null,
     val systemBackCombo: List<Int>? = null,
     val systemScreenshotCombo: List<Int>? = null,
+    val overlayCombos: OverlayCombos = OverlayCombos(),
     val virtualControllersEnabled: Boolean = false
 ) {
     companion object {
@@ -71,6 +72,11 @@ data class ControlsPreferences(
         const val UNASSIGNED_KEY = KeyEvent.KEYCODE_UNKNOWN
     }
 }
+
+/**
+ * The button combos the player recorded for opening the quick panel and Resume, null when unset.
+ */
+data class OverlayCombos(val quickPanel: List<Int>? = null, val resume: List<Int>? = null)
 
 @Singleton
 class ControlsPreferencesRepository @Inject constructor(
@@ -121,6 +127,8 @@ class ControlsPreferencesRepository @Inject constructor(
         val SYSTEM_HOME_COMBO = stringPreferencesKey("system_home_combo")
         val SYSTEM_BACK_COMBO = stringPreferencesKey("system_back_combo")
         val SYSTEM_SCREENSHOT_COMBO = stringPreferencesKey("system_screenshot_combo")
+        val SYSTEM_QUICK_PANEL_COMBO = stringPreferencesKey("system_quick_panel_combo")
+        val SYSTEM_RESUME_COMBO = stringPreferencesKey("system_resume_combo")
         val VIRTUAL_CONTROLLERS_ENABLED = booleanPreferencesKey("virtual_controllers_enabled")
     }
 
@@ -173,6 +181,10 @@ class ControlsPreferencesRepository @Inject constructor(
             systemHomeCombo = parseKeyCodes(prefs[Keys.SYSTEM_HOME_COMBO]),
             systemBackCombo = parseKeyCodes(prefs[Keys.SYSTEM_BACK_COMBO]),
             systemScreenshotCombo = parseKeyCodes(prefs[Keys.SYSTEM_SCREENSHOT_COMBO]),
+            overlayCombos = OverlayCombos(
+                quickPanel = parseKeyCodes(prefs[Keys.SYSTEM_QUICK_PANEL_COMBO]),
+                resume = parseKeyCodes(prefs[Keys.SYSTEM_RESUME_COMBO])
+            ),
             virtualControllersEnabled = prefs[Keys.VIRTUAL_CONTROLLERS_ENABLED] ?: false
         )
     }.flowOn(Dispatchers.Default)
@@ -449,6 +461,14 @@ class ControlsPreferencesRepository @Inject constructor(
         dataStore.edit { prefs -> writeKeyCodes(prefs, Keys.SYSTEM_SCREENSHOT_COMBO, keyCodes) }
     }
 
+    suspend fun setSystemQuickPanelCombo(keyCodes: List<Int>?) {
+        dataStore.edit { prefs -> writeKeyCodes(prefs, Keys.SYSTEM_QUICK_PANEL_COMBO, keyCodes) }
+    }
+
+    suspend fun setSystemResumeCombo(keyCodes: List<Int>?) {
+        dataStore.edit { prefs -> writeKeyCodes(prefs, Keys.SYSTEM_RESUME_COMBO, keyCodes) }
+    }
+
     private fun writeKeyCodes(
         prefs: MutablePreferences,
         key: Preferences.Key<String>,
@@ -477,40 +497,6 @@ class ControlsPreferencesRepository @Inject constructor(
             } else {
                 prefs[Keys.DRAWER_HIDDEN_PAGES] = tokens.sorted().joinToString(",")
             }
-        }
-    }
-
-    private fun parseSoundConfigs(raw: String?): Map<SoundType, SoundConfig> {
-        if (raw.isNullOrBlank()) return emptyMap()
-        return raw.split(";")
-            .mapNotNull { entry ->
-                val parts = entry.split("=", limit = 2)
-                if (parts.size != 2) return@mapNotNull null
-                val soundType = try { SoundType.valueOf(parts[0]) } catch (_: Exception) { return@mapNotNull null }
-                val value = parts[1]
-                val config = when {
-                    value.startsWith("romm:") -> SoundConfig(
-                        presetName = SoundConfig.ROMM_SOURCE,
-                        customFilePath = value.removePrefix("romm:")
-                    )
-                    value.startsWith("custom:") -> SoundConfig(customFilePath = value.removePrefix("custom:"))
-                    else -> SoundConfig(presetName = value)
-                }
-                soundType to config
-            }
-            .toMap()
-    }
-
-    private fun serializeSoundConfigs(configs: Map<SoundType, SoundConfig>): String {
-        return configs.entries.joinToString(";") { (type, config) ->
-            val value = when {
-                config.customFilePath != null && config.presetName == SoundConfig.ROMM_SOURCE ->
-                    "romm:${config.customFilePath}"
-                config.customFilePath != null -> "custom:${config.customFilePath}"
-                config.presetName != null -> config.presetName
-                else -> return@joinToString ""
-            }
-            "${type.name}=$value"
         }
     }
 

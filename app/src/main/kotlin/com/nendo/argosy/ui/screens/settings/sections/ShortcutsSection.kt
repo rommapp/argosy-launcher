@@ -71,6 +71,8 @@ private val SystemHotkeyAction.rowKey: String
     get() = when (this) {
         SystemHotkeyAction.HOME -> "systemHomeCombo"
         SystemHotkeyAction.BACK -> "systemBackCombo"
+        SystemHotkeyAction.QUICK_PANEL -> "systemQuickPanelCombo"
+        SystemHotkeyAction.RESUME -> "systemResumeCombo"
         SystemHotkeyAction.SCREENSHOT -> "systemScreenshotCombo"
     }
 
@@ -84,6 +86,8 @@ private fun shortcutTitleRes(shortcut: UiShortcut): Int = when (shortcut) {
 private fun systemComboTitleRes(action: SystemHotkeyAction): Int = when (action) {
     SystemHotkeyAction.HOME -> R.string.settings_navigation_system_home_title
     SystemHotkeyAction.BACK -> R.string.settings_navigation_system_back_title
+    SystemHotkeyAction.QUICK_PANEL -> R.string.settings_navigation_system_quick_panel_title
+    SystemHotkeyAction.RESUME -> R.string.settings_navigation_system_resume_title
     SystemHotkeyAction.SCREENSHOT -> R.string.settings_navigation_system_screenshot_title
 }
 
@@ -91,6 +95,8 @@ private fun systemComboTitleRes(action: SystemHotkeyAction): Int = when (action)
 private fun systemComboSubtitleRes(action: SystemHotkeyAction): Int = when (action) {
     SystemHotkeyAction.HOME -> R.string.settings_navigation_system_home_subtitle
     SystemHotkeyAction.BACK -> R.string.settings_navigation_system_back_subtitle
+    SystemHotkeyAction.QUICK_PANEL -> R.string.settings_navigation_system_quick_panel_subtitle
+    SystemHotkeyAction.RESUME -> R.string.settings_navigation_system_resume_subtitle
     SystemHotkeyAction.SCREENSHOT -> R.string.settings_navigation_system_screenshot_subtitle
 }
 
@@ -161,6 +167,8 @@ private fun otherAppShortcutRows(): List<SettingsRow> = listOf(
     ),
     systemComboRow(SystemHotkeyAction.HOME),
     systemComboRow(SystemHotkeyAction.BACK),
+    systemComboRow(SystemHotkeyAction.QUICK_PANEL),
+    systemComboRow(SystemHotkeyAction.RESUME),
     systemComboRow(SystemHotkeyAction.SCREENSHOT)
 )
 

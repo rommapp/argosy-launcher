@@ -15,8 +15,8 @@ object LiveCombos {
     /**
      * [systemFor] gives the system combos of a controller id, null for a pad with no saved profile.
      * [systemReaderBound] says whether the accessibility service reads them at all, and
-     * [foreignAppInFront] whether Back and guide act. [inGame] holds the firing hotkey combos of
-     * the built-in session that takes the keys, null when none does.
+     * [foreignAppInFront] whether Back and guide act. [inGame] holds the firing hotkey combos of the
+     * built-in session that takes the keys, null when none does. The overlay combos act with either.
      */
     fun resolve(
         systemFor: (String?) -> SystemHotkeyConfig,
@@ -28,7 +28,11 @@ object LiveCombos {
         val named = padIds + inGame?.keys.orEmpty() - EatenCombos.ANY_CONTROLLER
         val controllers = named.map<String, String?> { it } + null
         return controllers.associate { controllerId ->
-            val system = if (systemReaderBound) system(systemFor(controllerId), foreignAppInFront) else emptyList()
+            val system = if (systemReaderBound) {
+                system(systemFor(controllerId), foreignAppInFront, overGame = foreignAppInFront || inGame != null)
+            } else {
+                emptyList()
+            }
             val hotkeys = inGame?.let { it[controllerId ?: EatenCombos.ANY_CONTROLLER] ?: it[EatenCombos.ANY_CONTROLLER] }
                 .orEmpty()
                 .map { EatenCombo(ComboKind.ANY_ORDER, it) }
@@ -37,10 +41,11 @@ object LiveCombos {
         }
     }
 
-    private fun system(config: SystemHotkeyConfig, foreignAppInFront: Boolean): List<EatenCombo> {
+    private fun system(config: SystemHotkeyConfig, foreignAppInFront: Boolean, overGame: Boolean): List<EatenCombo> {
         if (!config.enabled) return emptyList()
         return buildList {
             if (config.screenshotCombo.isNotEmpty()) add(EatenCombo(ComboKind.LAST_COMPLETES, config.screenshotCombo))
+            if (overGame) config.overlayCombos.forEach { add(EatenCombo(ComboKind.LAST_COMPLETES, it)) }
             if (foreignAppInFront) {
                 add(EatenCombo(ComboKind.SINGLE, listOf(KeyEvent.KEYCODE_BUTTON_MODE)))
                 if (config.backCombo.isNotEmpty()) add(EatenCombo(ComboKind.LAST_COMPLETES, config.backCombo))

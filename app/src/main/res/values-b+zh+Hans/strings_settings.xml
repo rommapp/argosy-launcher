@@ -362,7 +362,7 @@
     <string name="settings_navigation_shortcut_capture_hint_cancel">取消</string>
     <string name="settings_shortcuts_section_other_apps">在游戏和其他应用中</string>
     <string name="settings_navigation_system_hotkeys_title">系统组合键</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">用于主页、返回和截图的手柄组合键</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">用于主页、返回、快捷面板等的手柄组合键</string>
     <string name="settings_navigation_home_button_in_games_title">长按主页键打开游戏切换器</string>
     <string name="settings_navigation_home_button_in_games_subtitle">适用于 Argosy 启动的游戏。需要 root</string>
     <string name="settings_navigation_system_hotkeys_access_title">无障碍服务</string>
@@ -373,6 +373,10 @@
     <string name="settings_navigation_system_home_subtitle">同时按住 2 秒。按一下 Guide 键也会回到主页</string>
     <string name="settings_navigation_system_back_title">返回</string>
     <string name="settings_navigation_system_back_subtitle">先按住前面的按键，再按最后一个。游戏中按住组合键 3 秒会改为打开快速面板</string>
+    <string name="settings_navigation_system_quick_panel_title">快捷面板</string>
+    <string name="settings_navigation_system_quick_panel_subtitle">先按住前面的按键，再按最后一个。在游戏和其他应用中可用</string>
+    <string name="settings_navigation_system_resume_title">游戏切换器</string>
+    <string name="settings_navigation_system_resume_subtitle">显示已打开的游戏和应用。先按住前面的按键，再按最后一个</string>
     <string name="settings_navigation_system_screenshot_title">截图</string>
     <string name="settings_navigation_system_screenshot_subtitle">先按住前面的按键，再按最后一个。在任何应用中都可用</string>
     <string name="settings_navigation_system_combo_capture_prompt">按顺序按住 2 或 3 个按键...</string>

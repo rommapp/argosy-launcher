@@ -40,8 +40,7 @@ class RemoteGameSessionLink(
     private val context: Context,
     private val slotIndex: Int,
     private val onCloseRequested: () -> Unit,
-    private val onGuideKey: (pressed: Boolean) -> Unit,
-    private val onNotice: (ResolvedNotice) -> Unit
+    private val calls: ResumedGameCalls
 ) : GameSessionLink {
 
     private val handler = Handler(Looper.getMainLooper()) { message -> receive(message) }
@@ -259,8 +258,10 @@ class RemoteGameSessionLink(
             SlotProtocol.SAVE_WRITTEN_PUSH -> _saveWrites.tryEmit(Unit)
             SlotProtocol.REPLY -> awaitingReplies[data.getInt(SlotProtocol.KEY_REQUEST_ID)]?.complete(data)
             SlotProtocol.SAVE_AND_CLOSE -> onCloseRequested()
-            SlotProtocol.GUIDE_KEY -> onGuideKey(data.getBoolean(SlotProtocol.KEY_PRESSED))
-            SlotProtocol.NOTICE -> ResolvedNotice.fromBundle(data)?.let(onNotice)
+            SlotProtocol.GUIDE_KEY -> calls.onGuideKey(data.getBoolean(SlotProtocol.KEY_PRESSED))
+            SlotProtocol.NOTICE -> ResolvedNotice.fromBundle(data)?.let(calls.onNotice)
+            SlotProtocol.OPEN_OVERLAY ->
+                GameOverlay.entries.find { it.name == data.getString(SlotProtocol.KEY_NAME) }?.let(calls.onOverlay)
             SlotProtocol.RESUME_CLOSED -> finishResumeOverlay(data.getBoolean(SlotProtocol.KEY_SHOWN))
             SlotProtocol.TUNING_STATE -> receiveTuningState(data)
             SlotProtocol.SOCIAL_CONNECTION -> socialClient?.onConnection(data.getBoolean(SlotProtocol.KEY_CONNECTED))

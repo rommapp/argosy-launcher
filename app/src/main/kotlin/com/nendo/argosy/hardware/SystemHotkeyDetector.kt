@@ -1,24 +1,35 @@
 package com.nendo.argosy.hardware
 
 import android.view.KeyEvent
+import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.HomeKeys
+import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.preferences.OverlayCombos
 
-enum class SystemHotkeyAction { HOME, BACK, SCREENSHOT }
+enum class SystemHotkeyAction { HOME, BACK, QUICK_PANEL, RESUME, SCREENSHOT }
 
 /**
  * The global combos as physical keycodes. [homeCombo] fires once every key in it has been held
- * for [SystemHotkeyDetector.HOME_HOLD_MS]; [backCombo] and [screenshotCombo] complete when their
- * last key is pressed while all the keys before it are held. An empty [screenshotCombo] is unset.
+ * for [SystemHotkeyDetector.HOME_HOLD_MS]; the others complete when their last key is pressed
+ * while all the keys before it are held. Empty means unset.
  */
 data class SystemHotkeyConfig(
     val enabled: Boolean,
     val homeCombo: Set<Int>,
     val backCombo: List<Int>,
-    val screenshotCombo: List<Int> = emptyList()
+    val screenshotCombo: List<Int> = emptyList(),
+    val quickPanelCombo: List<Int> = emptyList(),
+    val resumeCombo: List<Int> = emptyList()
 ) {
+    /**
+     * The set combos that open an Argosy overlay over a game or another app.
+     */
+    val overlayCombos: List<List<Int>>
+        get() = listOf(quickPanelCombo, resumeCombo).filter { it.isNotEmpty() }
+
     fun tracks(keyCode: Int): Boolean =
         keyCode == KeyEvent.KEYCODE_BUTTON_MODE || keyCode in homeCombo || keyCode in backCombo ||
-            keyCode in screenshotCombo
+            keyCode in screenshotCombo || keyCode in quickPanelCombo || keyCode in resumeCombo
 
     companion object {
         val DISABLED = SystemHotkeyConfig(enabled = false, homeCombo = emptySet(), backCombo = emptyList())
@@ -29,15 +40,31 @@ data class SystemHotkeyConfig(
             customBack: List<Int>?,
             swapAB: Boolean,
             swapStartSelect: Boolean,
-            customScreenshot: List<Int>? = null
+            customScreenshot: List<Int>? = null,
+            customOverlays: OverlayCombos = OverlayCombos()
         ) = SystemHotkeyConfig(
             enabled = enabled,
             homeCombo = SystemHotkeyCombos.home(customHome).toSet(),
             backCombo = SystemHotkeyCombos.back(customBack, swapAB, swapStartSelect),
-            screenshotCombo = SystemHotkeyCombos.screenshot(customScreenshot)
+            screenshotCombo = SystemHotkeyCombos.screenshot(customScreenshot),
+            quickPanelCombo = SystemHotkeyCombos.overlay(customOverlays.quickPanel),
+            resumeCombo = SystemHotkeyCombos.overlay(customOverlays.resume)
         )
     }
 }
+
+/**
+ * The system combos as they apply to a controller that uses [profile].
+ */
+fun ControlsPreferences.systemHotkeysFor(profile: ControllerProfile): SystemHotkeyConfig = SystemHotkeyConfig.resolve(
+    enabled = systemHotkeysEnabled,
+    customHome = systemHomeCombo,
+    customBack = systemBackCombo,
+    swapAB = profile.swapAB,
+    swapStartSelect = profile.swapStartSelect,
+    customScreenshot = systemScreenshotCombo,
+    customOverlays = overlayCombos
+)
 
 object SystemHotkeyCombos {
     const val MIN_KEYS = 2
@@ -57,6 +84,8 @@ object SystemHotkeyCombos {
 
     fun screenshot(custom: List<Int>?): List<Int> = custom?.takeIf(::isValid).orEmpty()
 
+    fun overlay(custom: List<Int>?): List<Int> = custom?.takeIf(::isValid).orEmpty()
+
     fun backIntentKey(swapAB: Boolean): Int =
         if (swapAB) KeyEvent.KEYCODE_BUTTON_A else KeyEvent.KEYCODE_BUTTON_B
 
@@ -72,12 +101,10 @@ object SystemHotkeyCombos {
 }
 
 /**
- * Global Home, Back and quick panel from controller combos while another app is in front, and the
- * screenshot combo over any app; true marks a consumed event. While [quickPanelAvailable], the
- * Back combo fires Back on release and
- * opens the quick panel once held for [BACK_COMBO_HOLD_MS]. A guide tap goes Home and a guide
- * held for [GUIDE_HOLD_MS] calls [openRunning]. [config] receives the input device id of the
- * pressed key, and a chord keeps the config of the key that started it.
+ * Fires the system combos; true marks a consumed event. Home, Back and guide act over another app,
+ * the overlay combos there and while [builtInGameInFront], the screenshot combo anywhere. Holding
+ * the Back combo opens the quick panel while [quickPanelAvailable]. [config] takes the input device
+ * id, and a chord keeps the config of the key that started it.
  */
 class SystemHotkeyDetector(
     private val config: (Int) -> SystemHotkeyConfig,
@@ -87,12 +114,14 @@ class SystemHotkeyDetector(
     private val perform: (SystemHotkeyAction) -> Unit,
     private val quickPanelAvailable: () -> Boolean = { false },
     private val openQuickPanel: () -> Unit = {},
-    private val openRunning: () -> Unit = {}
+    private val openRunning: () -> Unit = {},
+    private val builtInGameInFront: () -> Boolean = { false }
 ) {
     private val held = mutableSetOf<Int>()
     private val consumedUps = mutableSetOf<Int>()
     private var chord: SystemHotkeyConfig? = null
     private var chordOverForeignApp = false
+    private var chordOverGame = false
     private var homeArmed = false
     private var backArmed = false
     private var guideHoldFired = false
@@ -123,7 +152,9 @@ class SystemHotkeyDetector(
         held += keyCode
         val active = chord ?: return false
         return when {
-            completes(active.screenshotCombo, keyCode) -> fireScreenshot(keyCode)
+            completes(active.screenshotCombo, keyCode) -> fire(SystemHotkeyAction.SCREENSHOT, keyCode)
+            chordOverGame && completes(active.quickPanelCombo, keyCode) -> fire(SystemHotkeyAction.QUICK_PANEL, keyCode)
+            chordOverGame && completes(active.resumeCombo, keyCode) -> fire(SystemHotkeyAction.RESUME, keyCode)
             !chordOverForeignApp -> false
             keyCode == KeyEvent.KEYCODE_BUTTON_MODE -> guideDown()
             completes(active.backCombo, keyCode) -> fireBack(keyCode)
@@ -173,16 +204,20 @@ class SystemHotkeyDetector(
 
     private fun startChord(candidate: SystemHotkeyConfig) {
         chordOverForeignApp = candidate.enabled && foreignAppInFront()
-        chord = candidate.takeIf { chordOverForeignApp || (it.enabled && it.screenshotCombo.isNotEmpty()) }
+        chordOverGame = chordOverForeignApp || (candidate.enabled && builtInGameInFront())
+        chord = candidate.takeIf {
+            chordOverForeignApp || (it.enabled && it.screenshotCombo.isNotEmpty()) ||
+                (chordOverGame && it.overlayCombos.isNotEmpty())
+        }
     }
 
     private fun completes(combo: List<Int>, keyCode: Int): Boolean =
         ComboCompletion.lastKeyCompletes(combo, keyCode, held)
 
-    private fun fireScreenshot(keyCode: Int): Boolean {
+    private fun fire(action: SystemHotkeyAction, keyCode: Int): Boolean {
         cancelHome()
         consumedUps += keyCode
-        perform(SystemHotkeyAction.SCREENSHOT)
+        perform(action)
         return true
     }
 

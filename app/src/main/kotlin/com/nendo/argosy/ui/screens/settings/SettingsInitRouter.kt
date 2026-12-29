@@ -921,7 +921,8 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             homeButtonInGames = prefs.controls.homeButtonInGames,
             systemHomeCombo = prefs.controls.systemHomeCombo,
             systemBackCombo = prefs.controls.systemBackCombo,
-            systemScreenshotCombo = prefs.controls.systemScreenshotCombo
+            systemScreenshotCombo = prefs.controls.systemScreenshotCombo,
+            overlayCombos = prefs.controls.overlayCombos
         ))
         vm.controlsDelegate.refreshUsageStatsPermission()
 

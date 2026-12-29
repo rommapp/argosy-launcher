@@ -1,6 +1,7 @@
 package com.nendo.argosy.hardware
 
 import android.view.KeyEvent
+import com.nendo.argosy.data.preferences.OverlayCombos
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -25,6 +26,7 @@ class SystemHotkeyDetectorTest {
         swapStartSelect = false
     )
     private var otherAppInFront = true
+    private var builtInGameInFront = false
     private var quickPanelAvailable = false
     private var quickPanelOpens = 0
     private var runningOpens = 0
@@ -40,7 +42,8 @@ class SystemHotkeyDetectorTest {
         perform = { performed += it },
         quickPanelAvailable = { quickPanelAvailable },
         openQuickPanel = { quickPanelOpens++ },
-        openRunning = { runningOpens++ }
+        openRunning = { runningOpens++ },
+        builtInGameInFront = { builtInGameInFront }
     )
 
     private fun advanceTo(time: Long) {
@@ -363,6 +366,68 @@ class SystemHotkeyDetectorTest {
 
         assertFalse(down(KeyEvent.KEYCODE_BUTTON_L1, at = 0))
         assertFalse(down(KeyEvent.KEYCODE_BUTTON_R1, at = 100))
+        assertTrue(performed.isEmpty())
+    }
+
+    private val l1 = KeyEvent.KEYCODE_BUTTON_L1
+    private val r1 = KeyEvent.KEYCODE_BUTTON_R1
+
+    private fun withOverlays() {
+        config = SystemHotkeyConfig.resolve(
+            enabled = true,
+            customHome = null,
+            customBack = null,
+            swapAB = false,
+            swapStartSelect = false,
+            customOverlays = OverlayCombos(quickPanel = listOf(select, l1), resume = listOf(select, r1))
+        )
+    }
+
+    private fun pressBothOverlays() {
+        assertFalse(down(select, at = 0))
+        assertTrue(down(l1, at = 100))
+        assertTrue(up(l1, at = 150))
+        assertTrue(down(r1, at = 200))
+        assertTrue(up(r1, at = 250))
+        assertFalse(up(select, at = 300))
+    }
+
+    @Test
+    fun `the overlay combos fire over another app and swallow only their last key`() {
+        withOverlays()
+        pressBothOverlays()
+
+        assertEquals(listOf(SystemHotkeyAction.QUICK_PANEL, SystemHotkeyAction.RESUME), performed)
+    }
+
+    @Test
+    fun `the overlay combos fire over a built-in game, where back and home stay off`() {
+        otherAppInFront = false
+        builtInGameInFront = true
+        withOverlays()
+        pressBothOverlays()
+        assertFalse(down(select, at = 400))
+        assertFalse(down(b, at = 500))
+        assertFalse(down(start, at = 600))
+        advanceTo(4000)
+
+        assertEquals(listOf(SystemHotkeyAction.QUICK_PANEL, SystemHotkeyAction.RESUME), performed)
+    }
+
+    @Test
+    fun `the overlay combos do nothing in argosy itself or when unset`() {
+        otherAppInFront = false
+        withOverlays()
+        assertFalse(down(select, at = 0))
+        assertFalse(down(l1, at = 100))
+        up(l1, at = 200)
+        up(select, at = 300)
+
+        builtInGameInFront = true
+        config = config.copy(quickPanelCombo = emptyList(), resumeCombo = emptyList())
+        assertFalse(down(select, at = 400))
+        assertFalse(down(l1, at = 500))
+
         assertTrue(performed.isEmpty())
     }
 

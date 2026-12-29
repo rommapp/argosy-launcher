@@ -620,7 +620,7 @@
     <string name="settings_navigation_shortcut_capture_hint_cancel">Cancelar</string>
     <string name="settings_shortcuts_section_other_apps">Em Jogos e Outros Apps</string>
     <string name="settings_navigation_system_hotkeys_title">Combinações do sistema</string>
-    <string name="settings_navigation_system_hotkeys_subtitle">Combinações do controle para Início, Voltar e capturas de tela</string>
+    <string name="settings_navigation_system_hotkeys_subtitle">Combinações do controle para Início, Voltar, painel rápido e mais</string>
     <string name="settings_navigation_home_button_in_games_title">Segurar Início para trocar de jogo</string>
     <string name="settings_navigation_home_button_in_games_subtitle">Em jogos abertos pelo Argosy. Requer root</string>
     <string name="settings_navigation_system_hotkeys_access_title">Serviço de acessibilidade</string>
@@ -631,6 +631,10 @@
     <string name="settings_navigation_system_home_subtitle">Segure juntos por 2 segundos. Tocar no botão guia também vai para o Início</string>
     <string name="settings_navigation_system_back_title">Voltar</string>
     <string name="settings_navigation_system_back_subtitle">Segure os primeiros botões e depois aperte o último. Em um jogo, segurar a combinação por 3 segundos abre o painel rápido</string>
+    <string name="settings_navigation_system_quick_panel_title">Painel Rápido</string>
+    <string name="settings_navigation_system_quick_panel_subtitle">Segure os primeiros botões e depois aperte o último. Funciona em jogos e outros apps</string>
+    <string name="settings_navigation_system_resume_title">Trocar de jogo</string>
+    <string name="settings_navigation_system_resume_subtitle">Mostra os jogos e apps abertos. Segure os primeiros botões e depois aperte o último</string>
     <string name="settings_navigation_system_screenshot_title">Captura de tela</string>
     <string name="settings_navigation_system_screenshot_subtitle">Segure os primeiros botões e depois aperte o último. Funciona em qualquer app</string>
     <string name="settings_navigation_system_combo_capture_prompt">Segure 2 ou 3 botões em ordem...</string>

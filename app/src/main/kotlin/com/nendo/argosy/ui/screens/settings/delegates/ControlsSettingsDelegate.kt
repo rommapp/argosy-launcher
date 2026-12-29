@@ -566,6 +566,14 @@ class ControlsSettingsDelegate @Inject constructor(
                 controlsPreferences.setSystemBackCombo(keyCodes)
                 _state.update { it.copy(systemBackCombo = keyCodes) }
             }
+            SystemHotkeyAction.QUICK_PANEL -> {
+                controlsPreferences.setSystemQuickPanelCombo(keyCodes)
+                _state.update { it.copy(overlayCombos = it.overlayCombos.copy(quickPanel = keyCodes)) }
+            }
+            SystemHotkeyAction.RESUME -> {
+                controlsPreferences.setSystemResumeCombo(keyCodes)
+                _state.update { it.copy(overlayCombos = it.overlayCombos.copy(resume = keyCodes)) }
+            }
             SystemHotkeyAction.SCREENSHOT -> {
                 controlsPreferences.setSystemScreenshotCombo(keyCodes)
                 _state.update { it.copy(systemScreenshotCombo = keyCodes) }

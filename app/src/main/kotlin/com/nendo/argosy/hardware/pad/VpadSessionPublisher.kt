@@ -4,7 +4,6 @@ import android.content.Context
 import android.view.InputDevice
 import android.view.KeyEvent
 import com.nendo.argosy.DualScreenManagerHolder
-import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyVirtual
@@ -20,6 +19,7 @@ import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.data.repository.MappingPlatforms
 import com.nendo.argosy.hardware.SystemHotkeyConfig
+import com.nendo.argosy.hardware.systemHotkeysFor
 import com.nendo.argosy.hardware.vpad.ActionCodes
 import com.nendo.argosy.hardware.vpad.VpadConfig
 import com.nendo.argosy.hardware.vpad.VpadForeground
@@ -107,6 +107,12 @@ class VpadSessionPublisher @Inject constructor(
         here || reports.values.any { it.inFront && it.seatScreenOpen }
     }.distinctUntilChanged()
 
+    /**
+     * Whether a built-in game is in front with no menu of its own taking the buttons.
+     */
+    val builtInGameTakesKeys: Boolean
+        get() = slotReports.value.values.any { it.inFront && !it.suspended }
+
     fun onAccessibilityBound(bound: Boolean) {
         _accessibilityBound.value = bound
         if (!bound) {
@@ -169,7 +175,7 @@ class VpadSessionPublisher @Inject constructor(
                 inGameCombos()
             ) { prefs, bound, foreign, padIds, inGame ->
                 LiveCombos.resolve(
-                    systemFor = { controllerId -> systemCombos(prefs, prefs.controllerProfiles.forController(controllerId)) },
+                    systemFor = { controllerId -> prefs.systemHotkeysFor(prefs.controllerProfiles.forController(controllerId)) },
                     systemReaderBound = bound,
                     foreignAppInFront = foreign,
                     padIds = padIds,
@@ -190,15 +196,6 @@ class VpadSessionPublisher @Inject constructor(
                 ?.takeIf { !it.suspended && !companionFocus }
                 ?.hotkeyCombos
         }.distinctUntilChanged()
-
-    private fun systemCombos(prefs: ControlsPreferences, profile: ControllerProfile) = SystemHotkeyConfig.resolve(
-        enabled = prefs.systemHotkeysEnabled,
-        customHome = prefs.systemHomeCombo,
-        customBack = prefs.systemBackCombo,
-        swapAB = profile.swapAB,
-        swapStartSelect = profile.swapStartSelect,
-        customScreenshot = prefs.systemScreenshotCombo
-    )
 
     private fun sessionOf(
         reports: Map<Int, PadSessionReport>,
@@ -272,9 +269,10 @@ class VpadSessionPublisher @Inject constructor(
                     customBack = prefs.systemBackCombo,
                     swapAB = swapAB,
                     swapStartSelect = swapStartSelect,
-                    customScreenshot = prefs.systemScreenshotCombo
+                    customScreenshot = prefs.systemScreenshotCombo,
+                    customOverlays = prefs.overlayCombos
                 )
-                keys += combos.homeCombo + combos.backCombo + combos.screenshotCombo
+                keys += combos.homeCombo + combos.backCombo + combos.screenshotCombo + combos.overlayCombos.flatten()
             }
         }
         return keys.filterTo(sortedSetOf()) { it in ActionCodes.KEYCODES }

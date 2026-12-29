@@ -61,6 +61,20 @@ class LiveCombosTest {
     }
 
     @Test
+    fun `the overlay combos are live over another app and a built-in game but not over Argosy`() {
+        val panel = listOf(select, l1)
+        val overlay = EatenCombo(ComboKind.LAST_COMPLETES, panel)
+        val withPanel: (String?) -> SystemHotkeyConfig = { config().copy(quickPanelCombo = panel) }
+
+        assertEquals(listOf(overlay, guide, back), resolve(systemFor = withPanel).getValue(plainPad))
+        assertEquals(
+            listOf(overlay),
+            resolve(systemFor = withPanel, foreign = false, inGame = emptyMap()).getValue(plainPad)
+        )
+        assertTrue(resolve(systemFor = withPanel, foreign = false).values.all { it.isEmpty() })
+    }
+
+    @Test
     fun `no system combo is live while the hotkeys are off or the accessibility service is unbound`() {
         assertTrue(resolve(systemFor = { config(enabled = false, withScreenshot = true) }).values.all { it.isEmpty() })
         assertTrue(resolve(systemFor = { config(withScreenshot = true) }, bound = false).values.all { it.isEmpty() })

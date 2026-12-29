@@ -353,6 +353,35 @@ class InGameControllerNoticesTest {
     }
 
     @Test
+    fun `a half seated alone after its pair broke ends the pause`() {
+        val pair = pad("1406:8206:aa+bb", "Joy-Con Pair")
+        val half = pad("1406:8199:bb", "Right Joy-Con")
+        host.seats[pair.controllerId] = 0
+        disconnectSeated(pair)
+        assertTrue(notices.holdsPause)
+
+        host.seats[half.controllerId] = 0
+        notices.onSeatsChosen(mapOf(0 to half.name))
+        host.dismissLast()
+
+        assertFalse(notices.holdsPause)
+        assertEquals(listOf(true, false), host.pauses)
+    }
+
+    @Test
+    fun `a pair still seated after the seat screen keeps waiting`() {
+        val pair = pad("1406:8206:aa+bb", "Joy-Con Pair")
+        host.seats[pair.controllerId] = 0
+        disconnectSeated(pair)
+        host.seats[pair.controllerId] = 0
+
+        notices.onSeatsChosen(mapOf(0 to pair.name))
+
+        assertTrue(notices.holdsPause)
+        assertEquals(NotificationText.Res(R.string.ingame_controller_paused_title), titleOf(host.last))
+    }
+
+    @Test
     fun `with controller notices off only the pause and seat cards show`() {
         val quiet = InGameControllerNotices(host, informational = false, clock = { now })
         seatedPlayers()

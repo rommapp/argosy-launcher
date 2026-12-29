@@ -5,6 +5,7 @@ import android.view.InputDevice
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.hardware.vpad.VpadConfig
 import com.nendo.argosy.hardware.vpad.VpadLauncher
@@ -24,7 +25,7 @@ import javax.inject.Singleton
 /**
  * Keeps [PadSeats.SAVED_FILE_NAME] matching the controller order settings for the pads connected
  * now, so the pad daemon lights an NSO pad's saved seat outside a game, and gives the daemon the
- * saved order it seats Argosy P1-P4 by.
+ * saved order it seats Argosy P1-P4 by. The launcher's Joy-Con pairs follow the same order.
  */
 @Singleton
 class SavedPadSeatsPublisher @Inject constructor(
@@ -52,6 +53,7 @@ class SavedPadSeatsPublisher @Inject constructor(
                 .map { order -> order.associate { it.controllerId to it.port } }
                 .distinctUntilChanged()
                 .collect { order ->
+                    JoyCons.onSavedOrder(order.keys)
                     runCatching { VpadConfig.writeSavedOrder(VpadLauncher.directory(context), order) }
                 }
         }

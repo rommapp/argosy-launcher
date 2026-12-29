@@ -73,6 +73,8 @@ import com.nendo.argosy.core.input.actionKey
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyKeys
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.pads.JoyCons
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.core.input.isRemappedPadKey
 import com.nendo.argosy.core.input.VirtualPad
 import com.nendo.argosy.core.input.VirtualPads
@@ -546,6 +548,7 @@ open class LibretroActivity : ComponentActivity() {
     private val speedrunTimer = com.nendo.argosy.libretro.speedrun.SpeedrunTimerEngine()
     private var speedrunStartOnReset = true
     private val keyPressGate = KeyPressGate()
+    private val joyConWaitGate = JoyConWaitGate(isMenuOpen = { isAnyMenuOpen }, openMenu = ::showMenu)
     private val actionKeyInput = ActionKeyInput(
         keyPressGate = keyPressGate,
         hotkeys = { if (::hotkeyDispatcher.isInitialized) hotkeyDispatcher else null },
@@ -827,8 +830,10 @@ open class LibretroActivity : ComponentActivity() {
                 if (::retroView.isInitialized) retroView.sunSensorEnabled = SunLevel.isBound(hotkeys)
             },
             onMappingsResolved = padSessionReporter::onMappings,
-            onFiringCombos = padSessionReporter::onHotkeyCombos
+            onFiringCombos = padSessionReporter::onHotkeyCombos,
+            onSeatsChosen = { if (::controllerNotices.isInitialized) controllerNotices.onSeatsChosen(it) }
         )
+        JoyCons.onGameStarted()
         padSessionReporter.start()
         portResolver.setLaunchPad(
             controllerId = intent.getStringExtra(EXTRA_LAUNCH_CONTROLLER_ID),
@@ -942,7 +947,7 @@ open class LibretroActivity : ComponentActivity() {
         if (!::controllerNotices.isInitialized || !device.isPhysicalGamepad()) return false
         return controllerNotices.consumesKey(
             controllerId = controllerIdOf(device),
-            name = device.name.orEmpty(),
+            name = JoyCons.nameOf(device).orEmpty(),
             keyCode = event.keyCode,
             isDown = event.action == KeyEvent.ACTION_DOWN,
             intent = padIntentOf(event)
@@ -3816,11 +3821,7 @@ open class LibretroActivity : ComponentActivity() {
             val roster = inputConfigRepository.seatRoster()
             val known = roster + savedOrder.map { it.controllerId }
             ControllerSeating.soloSeat(connected, known)?.let { solo ->
-                inputConfigRepository.clearControllerOrder()
-                inputConfigRepository.seatController(solo.controllerId, pads.first { it.controllerId == solo.controllerId }.name, 0)
-                inputConfigRepository.setSeatRoster(setOf(solo.controllerId))
-                inputConfig.refreshControllerOrder()
-                return@launch
+                return@launch inputConfig.seatAlone(pads.first { it.controllerId == solo.controllerId })
             }
             if (!ControllerSeating.shouldPromptForSeats(connected, roster, inputConfigRepository.seatsStale())) return@launch
             openSeatScreen(atLaunch = true)
@@ -3868,12 +3869,8 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun cancelSeatPrompt() {
         if (seatPromptClosing || !controllerSeats.canClose()) return
-        if (!seatPromptAtLaunch) {
-            closeSeatPrompt()
-            return
-        }
         closeSeatPrompt()
-        quitWithAutoSave(captureSaves = false) {}
+        if (seatPromptAtLaunch) quitWithAutoSave(captureSaves = false) {}
     }
 
     private val seatPromptInputHandler = object : InputHandler {
@@ -3905,16 +3902,14 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(received: KeyEvent): Boolean {
         if (!gameReady) return true
-        val rawHotkey = event.actionKey()
-        if (rawHotkey != null) {
-            return !VirtualPads.status.value.readsActionKeys || actionKeyInput.onKey(rawHotkey, event)
-        }
+        val event = PadInput.translate(received) ?: return true
+        event.actionKey()?.let { return !VirtualPads.status.value.readsActionKeys || actionKeyInput.onKey(it, event) }
         if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         observeVirtualPad(event)
         connectedControllerTracker.noteInput(event)
-        if (consumedByControllerNotices(event)) return true
+        if (joyConWaitGate.holdsBack(event) || consumedByControllerNotices(event)) return true
         return dispatchKeyFrom(backAsSelect.translate(event), KeyPressGate.Source.Key, coreBound = true)
     }
 
@@ -3991,9 +3986,9 @@ open class LibretroActivity : ComponentActivity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (isAnyMenuOpen) return super.onKeyDown(keyCode, event)
 
-        if (event.repeatCount > 0 && keyPressGate.isWithheld(event.deviceId, keyCode)) return true
-        if (event.repeatCount > 0 && deferredCoreKeys.isHolding(keyCode)) return true
-        if (event.repeatCount == 0) {
+        if (event.repeatCount > 0) {
+            if (keyPressGate.isWithheld(event.deviceId, keyCode) || deferredCoreKeys.isHolding(keyCode)) return true
+        } else {
             val controllerId = event.device?.let { com.nendo.argosy.core.input.seatedControllerIdOf(it) }
             if (hotkeyDispatcher.isPotentialComboKey(keyCode, controllerId)) {
                 deferredCoreKeys.hold(keyCode, event)
@@ -4180,10 +4175,12 @@ open class LibretroActivity : ComponentActivity() {
             super.onKeyUp(keyCode, event)
     }
 
-    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+    override fun onGenericMotionEvent(received: MotionEvent): Boolean {
         if (!gameReady) return true
+        val event = PadInput.translate(received)
         observeVirtualPad(event)
         connectedControllerTracker.noteInput(event)
+        if (joyConWaitGate.holdsBack(event)) return true
         val device = event.device
         if (device != null && ::controllerNotices.isInitialized && device.isPhysicalGamepad() &&
             controllerNotices.consumesMotion(controllerIdOf(device))
@@ -4287,6 +4284,7 @@ open class LibretroActivity : ComponentActivity() {
         reopenPlaySessionIfEnded()
         sessionLink.onResumed()
         padSessionReporter.onInFront(true)
+        JoyCons.setInGame(true)
         refreshKeepsGameOpen()
         autoSaveStateCaptured.set(false)
         window.hideSystemBars()
@@ -4478,6 +4476,7 @@ open class LibretroActivity : ComponentActivity() {
     override fun onPause() {
         sessionLink.onPaused()
         padSessionReporter.onInFront(false)
+        JoyCons.setInGame(false)
         if (::padSeats.isInitialized) padSeats.clear()
         gyroAim.stop()
         releaseCoreHeldKeys()

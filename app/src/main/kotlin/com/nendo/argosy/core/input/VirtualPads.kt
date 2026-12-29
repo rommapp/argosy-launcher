@@ -2,6 +2,7 @@ package com.nendo.argosy.core.input
 
 import android.os.FileObserver
 import android.view.InputDevice
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.PadDeviceIdentity
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout
@@ -67,7 +68,7 @@ fun currentSeatPads(): List<ConnectedPad> {
         InputDevice.getDeviceIds().toList()
             .mapNotNull { InputDevice.getDevice(it) }
             .filter { it.isPhysicalGamepad() }
-            .map { ConnectedPad(controllerIdOf(it), it.name.orEmpty(), ControllerDetector.isBuiltInPad(it)) }
+            .map { ConnectedPad(controllerIdOf(it), JoyCons.nameOf(it).orEmpty(), ControllerDetector.isBuiltInPad(it)) }
     }
     return pads.distinctBy { it.controllerId }
 }

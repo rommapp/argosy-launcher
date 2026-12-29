@@ -35,6 +35,7 @@ import com.nendo.argosy.hardware.ComposeWindowOwner
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.data.music.analysis.TrackAnalysisStore
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
@@ -490,7 +491,8 @@ class QuickPanelOverlay @Inject constructor(
                 if (hasWindowFocus) hideWindowSystemBars()
             }
 
-            override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            override fun dispatchKeyEvent(received: KeyEvent): Boolean {
+                val event = PadInput.translate(received) ?: return true
                 if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
                 if (event.action != KeyEvent.ACTION_DOWN || exiting || !shown.value) return true
                 val gamepadEvent = prefs.value.controllerProfiles.forDevice(event.deviceId)

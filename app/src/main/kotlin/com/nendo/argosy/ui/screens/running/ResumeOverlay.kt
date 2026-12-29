@@ -33,6 +33,7 @@ import com.nendo.argosy.ArgosyHomeIntent
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -379,7 +380,8 @@ class ResumeOverlay @Inject constructor(
                 if (hasWindowFocus) hideWindowSystemBars()
             }
 
-            override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            override fun dispatchKeyEvent(received: KeyEvent): Boolean {
+                val event = PadInput.translate(received) ?: return true
                 if (!shown.value || leaving.value) return true
                 if (HomeKeys.isHome(event)) {
                     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) close(this@Session)

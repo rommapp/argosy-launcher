@@ -9,6 +9,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ControllerChange
 import com.nendo.argosy.core.input.ControllerEvent
 import com.nendo.argosy.core.input.ConnectedPad
+import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.core.notification.CONTROLLERS_NOTICE_KEY
 import com.nendo.argosy.core.notification.ControllerBurst
 import com.nendo.argosy.core.notification.ControllerBurstCard
@@ -77,6 +78,21 @@ class InGameControllerNotices(
 
     fun onSeatsReleased(seats: Map<String, Int>) {
         releasedSeats.putAll(seats)
+    }
+
+    /**
+     * Takes the seats a seat screen saved, by port with each controller's name, and stops waiting
+     * for a lost Joy-Con that isn't among them.
+     */
+    fun onSeatsChosen(nameByPort: Map<Int, String>) {
+        val settled = lostSeats.filter { (port, lost) ->
+            JoyConIds.isJoyCon(lost.controllerId) && host.seatOf(lost.controllerId) != port
+        }
+        val filled = nameByPort.minByOrNull { it.key }
+        if (settled.isEmpty() || filled == null) return
+        settled.keys.forEach(lostSeats::remove)
+        offer = null
+        onSeatFilled(filled.key, filled.value)
     }
 
     fun onSeatClaimed(controllerId: String, port: Int) {

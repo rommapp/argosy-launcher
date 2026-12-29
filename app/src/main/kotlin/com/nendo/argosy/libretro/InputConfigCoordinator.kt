@@ -6,7 +6,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.nendo.argosy.core.input.ConnectedPad
 import com.nendo.argosy.core.input.VirtualPads
+import com.nendo.argosy.core.input.pads.JoyConIds
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.heldDeviceOf
 import com.nendo.argosy.core.input.isArgosyVirtual
@@ -34,7 +37,8 @@ class InputConfigCoordinator(
     private val scope: CoroutineScope,
     private val onHotkeysResolved: (List<HotkeyEntity>) -> Unit = {},
     private val onMappingsResolved: (Map<String, Map<InputSource, Int>>) -> Unit = {},
-    private val onFiringCombos: (Map<String, List<List<Int>>>) -> Unit = {}
+    private val onFiringCombos: (Map<String, List<List<Int>>>) -> Unit = {},
+    private val onSeatsChosen: (nameByPort: Map<Int, String>) -> Unit = {}
 ) {
     lateinit var hotkeyManager: HotkeyManager
         private set
@@ -50,8 +54,9 @@ class InputConfigCoordinator(
         scope.launch {
             inputConfigRepository.clearAutoDetectedMappings()
 
-            val connectedControllers = inputConfigRepository.getConnectedControllers()
             val controllerOrder = inputConfigRepository.getControllerOrder()
+            JoyCons.onSavedOrder(controllerOrder.map { it.controllerId })
+            val connectedControllers = inputConfigRepository.getConnectedControllers()
             controllerOrderCount = controllerOrder.size
             portResolver.setControllerOrder(
                 ControllerSeating.presentSeats(controllerOrder, connectedControllers.map { it.controllerId }.toSet())
@@ -89,10 +94,23 @@ class InputConfigCoordinator(
 
     suspend fun refreshControllerOrder() {
         val order = inputConfigRepository.getControllerOrder()
+        JoyCons.onSavedOrder(order.map { it.controllerId })
         controllerOrderCount = order.size
         portResolver.setControllerOrder(order)
         portResolver.setBenched(benchedPads(order))
         hotkeyManager.setPlayer1ControllerId(portResolver.playerOneControllerId())
+        if (order.any { JoyConIds.isJoyCon(it.controllerId) }) refreshInputMappings()
+        onSeatsChosen(order.associate { it.port to it.controllerName })
+    }
+
+    /**
+     * Saves [pad] as the only seated controller, on player one.
+     */
+    suspend fun seatAlone(pad: ConnectedPad) {
+        inputConfigRepository.clearControllerOrder()
+        inputConfigRepository.seatController(pad.controllerId, pad.name, 0)
+        inputConfigRepository.setSeatRoster(setOf(pad.controllerId))
+        refreshControllerOrder()
     }
 
     private suspend fun benchedPads(order: List<ControllerOrderEntity>): Set<String> =

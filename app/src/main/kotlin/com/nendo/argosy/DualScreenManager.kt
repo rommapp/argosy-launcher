@@ -835,17 +835,10 @@ class DualScreenManager(
         fun onSessionStarted()
         fun onSessionEnded()
         /**
-         * A key from the primary display. [action] and [repeatCount] come straight from the source
-         * event because the companion cannot tell a tap from a hold without them, and a forwarded
-         * down-only stream makes every press look instantaneous. [deviceId] is the source pad, whose
-         * button swaps the companion reads the key through.
+         * A key from the primary display, with the source event's [action], [repeatCount], [scanCode]
+         * and [deviceId], the pad whose button swaps the companion reads the key through.
          */
-        fun onForwardKey(
-            keyCode: Int,
-            action: Int,
-            repeatCount: Int,
-            deviceId: Int
-        )
+        fun onForwardKey(keyCode: Int, action: Int, repeatCount: Int, deviceId: Int, scanCode: Int = 0)
         fun refocusSelf()
         fun finishCompanion()
     }

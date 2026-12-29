@@ -4,6 +4,8 @@ import android.content.Context
 import android.hardware.input.InputManager
 import android.view.InputDevice
 import android.view.InputEvent
+import com.nendo.argosy.core.input.pads.JoyCons
+import com.nendo.argosy.core.input.pads.SeatScreens
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.util.SafeCoroutineScope
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -11,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +35,13 @@ private const val CONTROLLER_EVENT_BUFFER = 16
 private const val BATTERY_POLL_MS = 60_000L
 private const val CONNECT_SETTLE_MS = 1_500L
 
-fun controllerIdOf(device: InputDevice): String =
+/**
+ * The id everything saved for a controller is kept under. Both halves of a seated Joy-Con pair have
+ * the pair's id; any other pad has its own ([hardwareIdOf]).
+ */
+fun controllerIdOf(device: InputDevice): String = JoyCons.pairIdOf(device) ?: hardwareIdOf(device)
+
+internal fun hardwareIdOf(device: InputDevice): String =
     "${device.vendorId}:${device.productId}:${device.descriptor}"
 
 /**
@@ -110,6 +119,12 @@ class ConnectedControllerTracker @Inject constructor(
         scope.launch { pollBattery() }
         scope.launch { MutedPadDevices.devices.drop(1).collect { refresh() } }
         scope.launch { VirtualPads.status.drop(1).collect { refresh() } }
+        scope.launch {
+            combine(JoyCons.seating, SeatScreens.open) { seating, open -> seating to (open && seating.played.isNotEmpty()) }
+                .distinctUntilChanged()
+                .drop(1)
+                .collect { refresh() }
+        }
     }
 
     /**
@@ -137,6 +152,7 @@ class ConnectedControllerTracker @Inject constructor(
     fun refresh(): Job = scope.launch(refreshLane) { refreshNow() }
 
     private fun refreshNow() {
+        JoyCons.noteWholePairs()
         val snapshot = readControllers()
         val events = synchronized(presence) {
             settler.offer(presence.update(snapshot), System.currentTimeMillis())
@@ -181,7 +197,11 @@ class ConnectedControllerTracker @Inject constructor(
         ControllerDetector.detectFor(deviceOf(active))
 
     private fun activePadOf(active: ActiveController?): ActivePad =
-        ActivePad(controllerId = active?.controllerId, layout = detectActive(active).layout)
+        ActivePad(
+            controllerId = active?.controllerId,
+            layout = detectActive(active).layout,
+            isTurned = active != null && deviceOf(active)?.let(JoyCons::halfOf)?.let { JoyCons.isTurned(it) } == true
+        )
 
     private fun connectedPads(): List<InputDevice> =
         InputDevice.getDeviceIds()

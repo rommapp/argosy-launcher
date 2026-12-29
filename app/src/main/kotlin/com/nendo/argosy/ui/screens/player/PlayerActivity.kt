@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.forDevice
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputResult
@@ -270,7 +271,8 @@ class PlayerActivity : ComponentActivity() {
      * both act on it - the transport moves and the panel behind it moves with it.
      */
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(received: KeyEvent): Boolean {
+        val event = PadInput.translate(received) ?: return true
         if (!launcherTriggers.admitKey(event)) return true
         val dsm = DualScreenManagerHolder.instance
         if (dsm != null && !dsm.claimInput(event)) return true
@@ -283,7 +285,8 @@ class PlayerActivity : ComponentActivity() {
         return event.action == KeyEvent.ACTION_UP || super.dispatchKeyEvent(event)
     }
 
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+    override fun dispatchGenericMotionEvent(received: MotionEvent): Boolean {
+        val event = PadInput.translate(received)
         connectedControllerTracker.noteInput(event)
         launcherTriggers.onMotion(event, ::dispatchKeyEvent)
         return super.dispatchGenericMotionEvent(event)

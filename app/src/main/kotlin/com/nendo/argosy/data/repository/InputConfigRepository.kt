@@ -6,6 +6,7 @@ import android.view.KeyEvent
 import com.nendo.argosy.core.input.ConnectedPad
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.currentSeatPads
+import com.nendo.argosy.core.input.pads.JoyCons
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import com.nendo.argosy.data.local.dao.ControllerMappingDao
@@ -330,9 +331,9 @@ class InputConfigRepository @Inject constructor(
         updateOrInsertMapping(
             controllerId = controllerId,
             platformId = platformId,
-            controllerName = device.name ?: "Unknown",
+            controllerName = JoyCons.nameOf(device) ?: "Unknown",
             vendorId = device.vendorId,
-            productId = device.productId,
+            productId = JoyCons.productIdOf(device),
             mappingJson = mappingJson,
             presetName = presetName,
             isAutoDetected = isAutoDetected
@@ -431,9 +432,9 @@ class InputConfigRepository @Inject constructor(
         updateOrInsertMapping(
             controllerId = controllerId,
             platformId = platformId,
-            controllerName = device.name ?: "Unknown",
+            controllerName = JoyCons.nameOf(device) ?: "Unknown",
             vendorId = device.vendorId,
-            productId = device.productId,
+            productId = JoyCons.productIdOf(device),
             mappingJson = mappingJson,
             presetName = presetName,
             isAutoDetected = isAutoDetected,
@@ -677,9 +678,9 @@ class InputConfigRepository @Inject constructor(
                     ControllerInfo(
                         deviceId = deviceId,
                         controllerId = seatedControllerIdOf(device),
-                        name = heldDeviceOf(device).name ?: "Unknown",
+                        name = JoyCons.nameOf(heldDeviceOf(device)) ?: "Unknown",
                         vendorId = device.vendorId,
-                        productId = device.productId,
+                        productId = JoyCons.productIdOf(device),
                         detectedLayout = detection.layout
                     )
                 )

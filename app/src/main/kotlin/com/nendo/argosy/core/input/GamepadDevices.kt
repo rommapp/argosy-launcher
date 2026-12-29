@@ -3,11 +3,15 @@ package com.nendo.argosy.core.input
 import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyEvent
+import com.nendo.argosy.core.input.pads.JoyConIds
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.PadDeviceIdentity
 import com.nendo.argosy.hardware.vpad.VirtualPadLayout
 
 private const val OEM_VIRTUAL_DEVICE_PREFIX = "uinput-"
+private const val OWN_CONTROLS = "own"
+private val MOTION_SENSOR_SUFFIXES = listOf(" IMU", " (IMU)")
 
 /**
  * Firmware that re-injects its built-in controls through Android's virtual device. The device
@@ -65,14 +69,15 @@ fun InputDevice.isConnectedGamepad(): Boolean = isPhysicalGamepad() || (isVirtua
 /**
  * Whether a device is a pad the launcher should act on: a gamepad source, not virtual, not an OEM
  * `uinput-` device, not muted by the pad daemon. While the gatekeeper runs, each seated pad counts
- * once, as its Argosy Pn.
+ * once, as its Argosy Pn. A seated Joy-Con pair counts once, as its left half.
  */
 fun InputDevice.isPhysicalGamepad(): Boolean =
-    isPhysicalGamepadUnder(VirtualPads.status.value, MutedPadDevices.devices.value)
+    isPhysicalGamepadUnder(VirtualPads.status.value, MutedPadDevices.devices.value) && !JoyCons.isHidden(this)
 
 internal fun InputDevice.isPhysicalGamepadUnder(status: VirtualPadStatus, muted: Set<PadDeviceIdentity>): Boolean {
     if (!hasGamepadSource() || isVirtual) return false
     if (name.orEmpty().startsWith(OEM_VIRTUAL_DEVICE_PREFIX, ignoreCase = true)) return false
+    if (isNintendoMotionSensor()) return false
     if (isMutedByPadDriver(muted)) return false
     if (!status.running) return true
     if (isArgosyVirtual()) return status.padOf(productId) != null
@@ -81,6 +86,18 @@ internal fun InputDevice.isPhysicalGamepadUnder(status: VirtualPadStatus, muted:
 
 private fun InputDevice.hasGamepadSource(): Boolean =
     sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
+
+private fun InputDevice.isNintendoMotionSensor(): Boolean =
+    MOTION_SENSOR_SUFFIXES.any { name.orEmpty().endsWith(it) } && vendorId == JoyConIds.VENDOR_ID
+
+/**
+ * The player whose keys add up to a system button combo with those of this device: one per external
+ * controller, and one for the handheld's own controls and keys, however many devices they arrive as.
+ */
+fun comboPlayerOf(device: InputDevice?): String {
+    if (device == null || device.isVirtual || !device.hasGamepadSource()) return OWN_CONTROLS
+    return if (ControllerDetector.isBuiltInPad(device)) OWN_CONTROLS else seatedControllerIdOf(device)
+}
 
 internal fun InputDevice.isMutedByPadDriver(muted: Set<PadDeviceIdentity>): Boolean =
     muted.isNotEmpty() &&

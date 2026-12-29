@@ -26,6 +26,7 @@ import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.forDevice
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.data.preferences.SystemKeyboardPreferencesRepository
 import com.nendo.argosy.data.preferences.SystemKeyboardSize
 import com.nendo.argosy.data.preferences.step
@@ -206,8 +207,9 @@ class ArgosyKeyboardService : InputMethodService() {
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
         handleKey(event) || super.onKeyUp(keyCode, event)
 
-    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
-        if (!isInputViewShown || session.value == null) return super.onGenericMotionEvent(event)
+    override fun onGenericMotionEvent(received: MotionEvent): Boolean {
+        if (!isInputViewShown || session.value == null) return super.onGenericMotionEvent(received)
+        val event = PadInput.translate(received)
         triggers.emitByAxis(event).forEach { (_, key) -> handleKey(key) }
         hat.update(event.getAxisValue(MotionEvent.AXIS_HAT_X), event.getAxisValue(MotionEvent.AXIS_HAT_Y))
             ?.let(::dispatch)
@@ -226,8 +228,9 @@ class ArgosyKeyboardService : InputMethodService() {
         return true
     }
 
-    private fun handleKey(event: KeyEvent): Boolean {
+    private fun handleKey(received: KeyEvent): Boolean {
         if (!isInputViewShown || session.value == null) return false
+        val event = PadInput.translate(received) ?: return true
         val mapped = prefs.value.controllerProfiles.forDevice(event.deviceId).gamepadEventFor(event.keyCode)
             ?: return false
         if (mapped == GamepadEvent.Confirm) return handleConfirm(event)

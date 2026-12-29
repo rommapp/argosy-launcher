@@ -2,6 +2,8 @@ package com.nendo.argosy.core.input
 
 import android.os.Build
 import android.view.InputDevice
+import com.nendo.argosy.core.input.pads.JoyConIds
+import com.nendo.argosy.core.input.pads.JoyCons
 import kotlin.math.roundToInt
 
 private const val PERCENT = 100f
@@ -25,6 +27,7 @@ data class ControllerEvent(val change: ControllerChange, val controller: Connect
  * Turns successive snapshots of the connected pads into connect and disconnect events. The first
  * snapshot is the baseline and produces none. A removed pad is reported with the name and flags it
  * had in the last snapshot that still held it, since the system forgets the device on removal.
+ * Joy-Cons that only change between being a pair and two halves produce none.
  */
 class ControllerPresence {
     private var known: Map<String, ConnectedPad>? = null
@@ -34,11 +37,13 @@ class ControllerPresence {
         val previous = known
         known = current
         if (previous == null) return emptyList()
+        val padsNow = JoyConIds.padsOf(current.keys)
+        val padsBefore = JoyConIds.padsOf(previous.keys)
         val removed = previous.values
-            .filter { it.controllerId !in current }
+            .filter { it.controllerId !in current && !padsNow.containsAll(JoyConIds.padsOf(it.controllerId)) }
             .map { ControllerEvent(ControllerChange.DISCONNECTED, it) }
         val added = current.values
-            .filter { it.controllerId !in previous }
+            .filter { it.controllerId !in previous && !padsBefore.containsAll(JoyConIds.padsOf(it.controllerId)) }
             .map { ControllerEvent(ControllerChange.CONNECTED, it) }
         return removed + added
     }
@@ -48,9 +53,9 @@ fun InputDevice.toConnectedPad(): ConnectedPad {
     val held = heldDeviceOf(this)
     return ConnectedPad(
         controllerId = seatedControllerIdOf(this),
-        name = held.name.orEmpty(),
+        name = JoyCons.nameOf(held).orEmpty(),
         builtIn = ControllerDetector.isBuiltInPad(this),
-        batteryPercent = controllerBatteryPercent(held)
+        batteryPercent = JoyCons.devicesOf(held).mapNotNull(::controllerBatteryPercent).minOrNull()
     )
 }
 

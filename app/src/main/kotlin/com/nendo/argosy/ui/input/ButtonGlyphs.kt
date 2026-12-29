@@ -105,6 +105,7 @@ fun UserPreferences.buttonGlyphs(pad: ActivePad): ButtonGlyphs = controls.button
 
 fun ControlsPreferences.buttonGlyphs(pad: ActivePad): ButtonGlyphs =
     controllerProfiles.forController(pad.controllerId).buttonGlyphs(pad.layout)
+        .let { if (pad.isTurned) it.copy(icons = FaceIcons.POSITION) else it }
 
 /**
  * Supplies the button glyphs to [content] for a surface that is not hosted inside `ArgosyApp`.

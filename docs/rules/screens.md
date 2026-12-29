@@ -6,7 +6,8 @@ has no touch at all.
 ## Input
 
 1. Everything works by touch and by gamepad. Touch uses `clickableNoFocus`. Gamepad uses an
-   `InputHandler` that moves a focus index the view model owns.
+   `InputHandler` that moves a focus index the view model owns. A window that reads gamepad events
+   itself passes each one through `PadInput.translate` first.
 2. Compose focus never decides what's selected. `FocusRequester` is only for typing text.
    `focusable()` belongs only at the root of each display, and every display needs one, or Android
    reports the app as not responding.

@@ -13,6 +13,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import com.nendo.argosy.core.input.HomeKeys
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.ui.dualscreen.media.LauncherWithMediaPanel
 import com.nendo.argosy.ui.dualscreen.media.mediaPanelTakesPresses
 import com.nendo.argosy.ui.util.launcherContent
@@ -411,7 +412,8 @@ class SecondaryHomeActivity :
      * first; typing is the sole exception, and it says so.
      */
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+    override fun dispatchKeyEvent(received: android.view.KeyEvent): Boolean {
+        val event = PadInput.translate(received) ?: return true
         if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         if (yieldsKeysToMediaPlayer()) {
             val forward = dsm.mediaPlayerKeyDispatcher ?: return true
@@ -431,7 +433,8 @@ class SecondaryHomeActivity :
         return super.dispatchKeyEvent(event)
     }
 
-    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+    override fun dispatchGenericMotionEvent(received: android.view.MotionEvent): Boolean {
+        val event = PadInput.translate(received)
         if (pointerGuard.consumes(event)) return true
         val isJoystick = event.isFromSource(android.view.InputDevice.SOURCE_CLASS_JOYSTICK)
         if (yieldsKeysToMediaPlayer()) {
@@ -502,24 +505,15 @@ class SecondaryHomeActivity :
     }
 
     @android.annotation.SuppressLint("RestrictedApi")
-    override fun onForwardKey(
-        keyCode: Int,
-        action: Int,
-        repeatCount: Int,
-        deviceId: Int
-    ) {
+    override fun onForwardKey(keyCode: Int, action: Int, repeatCount: Int, deviceId: Int, scanCode: Int) {
+        val time = android.os.SystemClock.uptimeMillis()
+        val forwarded = android.view.KeyEvent(time, time, action, keyCode, repeatCount, 0, deviceId, scanCode)
         if (yieldsKeysToMediaPlayer()) {
-            dsm.mediaPlayerKeyDispatcher?.invoke(forwardedKeyEvent(keyCode, action, repeatCount, deviceId))
+            dsm.mediaPlayerKeyDispatcher?.invoke(forwarded)
             return
         }
-        val forwarded = forwardedKeyEvent(keyCode, action, repeatCount, deviceId)
         if (gamepadInputHandler.handleKeyEvent(forwarded)) return
         super.dispatchKeyEvent(forwarded)
-    }
-
-    private fun forwardedKeyEvent(keyCode: Int, action: Int, repeatCount: Int, deviceId: Int): android.view.KeyEvent {
-        val time = android.os.SystemClock.uptimeMillis()
-        return android.view.KeyEvent(time, time, action, keyCode, repeatCount, 0, deviceId, 0)
     }
 
     /**

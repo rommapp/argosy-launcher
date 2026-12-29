@@ -51,9 +51,11 @@ data class ControllerProfiles(
 
 /**
  * The pad that last sent input and its detected lettering. [controllerId] is null until a pad has
- * sent input; [layout] then falls back to the first connected pad.
+ * sent input; [layout] then falls back to the first connected pad. [isTurned] marks a Joy-Con half
+ * held sideways, whose buttons act by position and not by what is printed on them.
  */
 data class ActivePad(
     val controllerId: String?,
-    val layout: DetectedLayout?
+    val layout: DetectedLayout?,
+    val isTurned: Boolean = false
 )

@@ -7,6 +7,7 @@ import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyKeys
 import com.nendo.argosy.core.input.isArgosyVirtual
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.data.local.entity.ControllerOrderEntity
 import com.swordfish.libretrodroid.PortResolver
 
@@ -69,6 +70,7 @@ class ControllerPortResolver : PortResolver {
         if (device.isArgosyKeys()) return NO_PORT
         val isGamepad = device.isPhysicalGamepad()
         gatekeeperPortOf(device, isGamepad)?.let { return it }
+        JoyCons.waitingPairOf(device)?.let { pair -> return policy.seatOf(pair) ?: NO_PORT }
         return policy.claim(factsOf(device), isGamepad)
     }
 

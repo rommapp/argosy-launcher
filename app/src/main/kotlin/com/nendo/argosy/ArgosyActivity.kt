@@ -34,6 +34,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.nendo.argosy.core.input.ControllerPointerGuard
 import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.controllerTouchpadGuarding
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.preferences.UserPreferences
@@ -486,7 +487,8 @@ class ArgosyActivity : ComponentActivity() {
     }
 
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(received: KeyEvent): Boolean {
+        val event = PadInput.translate(received) ?: return true
         if (com.nendo.argosy.ui.components.keyboard.ControllerKeyboard.typePhysicalKey(event)) return true
         if (pressesGoToMediaPlayer()) {
             val forward = dualScreenManager.mediaPlayerKeyDispatcher ?: return true
@@ -499,12 +501,9 @@ class ArgosyActivity : ComponentActivity() {
         }
 
         if (dualScreenManager.swappedIsGameActive.value && !isOverlayFocused && isGameOnOtherDisplay()) {
-            val emulatorDispatcher = dualScreenManager.emulatorKeyDispatcher
-            if (emulatorDispatcher != null) {
-                Logger.verbose(TAG) { "dispatchKeyEvent: FORWARDING key=${event.keyCode} to emulator" }
-                return emulatorDispatcher(event)
-            }
-            return true
+            val emulatorDispatcher = dualScreenManager.emulatorKeyDispatcher ?: return true
+            Logger.verbose(TAG) { "dispatchKeyEvent: FORWARDING key=${event.keyCode} to emulator" }
+            return emulatorDispatcher(event)
         }
         if (!launcherTriggers.admitKey(event)) return true
 
@@ -518,7 +517,8 @@ class ArgosyActivity : ComponentActivity() {
                     event.keyCode,
                     event.action,
                     event.repeatCount,
-                    event.deviceId
+                    event.deviceId,
+                    event.scanCode
                 )
             }
             return true
@@ -588,7 +588,8 @@ class ArgosyActivity : ComponentActivity() {
         hostsLauncher = !dualScreenManager.companionHoldsPrimary.value
     )
 
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+    override fun dispatchGenericMotionEvent(received: MotionEvent): Boolean {
+        val event = PadInput.translate(received)
         if (pointerGuard.consumes(event)) return true
         if (pressesGoToMediaPlayer()) {
             gamepadInputHandler.resetStickMotion()
@@ -598,11 +599,7 @@ class ArgosyActivity : ComponentActivity() {
         if (!dualScreenManager.claimInput(event)) return true
         if (dualScreenManager.swappedIsGameActive.value && !isOverlayFocused && isGameOnOtherDisplay()) {
             gamepadInputHandler.resetStickMotion()
-            val emulatorDispatcher = dualScreenManager.emulatorMotionDispatcher
-            if (emulatorDispatcher != null) {
-                return emulatorDispatcher(event)
-            }
-            return true
+            return dualScreenManager.emulatorMotionDispatcher?.invoke(event) ?: true
         }
         launcherTriggers.onMotion(event, ::dispatchKeyEvent)
 

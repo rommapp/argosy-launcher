@@ -24,6 +24,7 @@ import com.nendo.argosy.core.input.ConnectedControllerTracker
 import com.nendo.argosy.core.input.ControllerProfiles
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.forDevice
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.ui.input.ButtonGlyphs
@@ -161,7 +162,8 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
     }
 
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(received: KeyEvent): Boolean {
+        val event = PadInput.translate(received) ?: return true
         if (event.keyCode in PASSED_KEYS) return super.dispatchKeyEvent(event)
         val dsm = DualScreenManagerHolder.instance
         if (dsm != null && !dsm.claimInput(event)) return true

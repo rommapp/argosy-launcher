@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ControllerDetector
+import com.nendo.argosy.core.input.pads.JoyCons
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.netplay.CandidateGatherer
@@ -367,14 +369,16 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         )
     }
 
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    override fun dispatchKeyEvent(received: KeyEvent): Boolean {
+        val event = PadInput.translate(received) ?: return true
         val open = dialogInput
         if (open != null) return dialogs?.handleKeyEvent(event) == true || super.dispatchKeyEvent(event)
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
         return input.onKey(event) || super.dispatchKeyEvent(event)
     }
 
-    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+    override fun onGenericMotionEvent(received: MotionEvent): Boolean {
+        val event = PadInput.translate(received)
         hasPad = hasPad || ControllerDetector.isAnyGamepadConnected()
         if (dialogInput != null) return dialogs?.handleMotionEvent(event) == true || super.onGenericMotionEvent(event)
         return input.onMotion(event) || super.onGenericMotionEvent(event)
@@ -383,10 +387,12 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     override fun onResume() {
         super.onResume()
         window.hideSystemBars()
+        JoyCons.setInGame(true)
         playSessions.onBuiltInGameResumed()
     }
 
     override fun onPause() {
+        JoyCons.setInGame(false)
         playSessions.onBuiltInGamePaused()
         super.onPause()
     }

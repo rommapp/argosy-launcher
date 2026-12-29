@@ -4,6 +4,7 @@ import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import com.nendo.argosy.core.input.isArgosyKeys
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.nendo.argosy.data.repository.InputConfigRepository
@@ -41,6 +42,10 @@ class LinkPlayInput(
     ).also { it.initialize() }
     private var view: GLRetroView? = null
 
+    init {
+        JoyCons.onGameStarted()
+    }
+
     val touch = TouchControlActions(
         onKey = { action, keyCode -> view?.let { sendTouchKey(it, KeyEvent(action, keyCode)) } },
         onHotkey = { action, isPressed -> if (isPressed && action == HotkeyAction.IN_GAME_MENU) onMenu() },
@@ -60,6 +65,7 @@ class LinkPlayInput(
     fun onKey(event: KeyEvent): Boolean {
         val target = view ?: return false
         if (event.device?.isArgosyKeys() == true) return false
+        if (event.device?.let(JoyCons::isWaiting) == true) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             val hotkey = config.hotkeyManager.onKeyDown(event.keyCode, event.device?.let(::seatedControllerIdOf))
             if (hotkey?.action == HotkeyAction.IN_GAME_MENU) {
@@ -75,6 +81,7 @@ class LinkPlayInput(
 
     fun onMotion(event: MotionEvent): Boolean {
         val target = view ?: return false
+        if (event.device?.let(JoyCons::isWaiting) == true) return true
         for (key in mapper.processMotionEvent(event)) target.sendKeyEvent(key.action, key.keyCode, key.port)
         if (event.source and InputDevice.SOURCE_JOYSTICK != InputDevice.SOURCE_JOYSTICK) return false
         val port = event.device?.let(ports::getPort) ?: 0

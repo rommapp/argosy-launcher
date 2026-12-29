@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.nendo.argosy.DualScreenManager
 import com.nendo.argosy.DualScreenManagerHolder
+import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.streaming.StreamEndReason
@@ -444,10 +445,9 @@ class StreamPlayerActivity : ComponentActivity() {
     }
 
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val dsm = DualScreenManagerHolder.instance
-        val claimed = dsm == null || dsm.claimInput(event)
-        if (!claimed) return true
+    override fun dispatchKeyEvent(received: KeyEvent): Boolean {
+        val event = PadInput.translate(received) ?: return true
+        if (DualScreenManagerHolder.instance?.claimInput(event) == false) return true
         connectedControllerTracker.noteInput(event)
         return handleKey(event)
     }
@@ -472,7 +472,8 @@ class StreamPlayerActivity : ComponentActivity() {
         return true
     }
 
-    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+    override fun dispatchGenericMotionEvent(received: MotionEvent): Boolean {
+        val event = PadInput.translate(received)
         if (quickPanelOverlay.isOpen.value) return true
         if (uiState.value.capturesInput) return false
         val fromPad = event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK) ||

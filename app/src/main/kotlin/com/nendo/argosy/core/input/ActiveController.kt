@@ -5,6 +5,7 @@ import android.view.InputEvent
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
+import com.nendo.argosy.core.input.pads.JoyConIds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -62,8 +63,12 @@ class ActiveControllerState {
 
     fun onPadsChanged(connected: List<ActiveController>) {
         val current = _active.value ?: return
-        if (connected.any { it.deviceId == current.deviceId }) return
-        _active.value = connected.firstOrNull()
+        val same = connected.firstOrNull { it.deviceId == current.deviceId }
+        when {
+            same == null -> _active.value =
+                connected.firstOrNull { JoyConIds.sharesPad(it.controllerId, current.controllerId) } ?: connected.firstOrNull()
+            JoyConIds.sharesPad(same.controllerId, current.controllerId) -> _active.value = same
+        }
     }
 
     private fun MotionEvent.isDeflected(): Boolean =

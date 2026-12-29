@@ -2,6 +2,7 @@ package com.nendo.argosy.core.input
 
 import android.annotation.SuppressLint
 import android.view.InputDevice
+import com.nendo.argosy.core.input.pads.HoriSwitchPads
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
@@ -97,6 +98,9 @@ object ControllerDetector {
         VirtualPads.physicalBehind(device)?.let { source ->
             return detect(source.vendorId, source.name) { source.isBuiltIn }
         }
+        if (HoriSwitchPads.isMapperCopy(device.vendorId, device.productId, device.name)) {
+            return DetectionResult(DetectedLayout.NINTENDO, device.name, device.vendorId, DetectionSource.DEVICE_NAME)
+        }
         return detect(device.vendorId, device.name) { isBuiltInPad(device) }
     }
 
@@ -189,7 +193,9 @@ object ControllerDetector {
      * that belongs to the device, so the name is what tells them apart.
      */
     fun isMapperClone(vendorId: Int, productId: Int, name: String?, deviceModel: String?, manufacturer: String?): Boolean =
-        (vendorId to productId) in MAPPER_IDS && !padNamedForDevice(name, deviceModel, manufacturer)
+        isMapperId(vendorId, productId) && !padNamedForDevice(name, deviceModel, manufacturer)
+
+    internal fun isMapperId(vendorId: Int, productId: Int): Boolean = (vendorId to productId) in MAPPER_IDS
 
     private val MAPPER_IDS = setOf(0x2020 to 0x0111, 0x2022 to 0x3001)
 

@@ -1,8 +1,12 @@
 package com.nendo.argosy.ui.input
 
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.ActivePad
 import com.nendo.argosy.core.input.ControllerProfile
+import com.nendo.argosy.core.input.ControllerProfiles
+import com.nendo.argosy.core.input.DetectedLayout
 import com.nendo.argosy.data.model.GameButton
+import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.gamebuttons.labelRes
 import org.junit.Assert.assertEquals
@@ -113,6 +117,18 @@ class ButtonGlyphsTest {
             }
         }
         assertNull(InputButton.SYSTEM_BACK.toGamepadEvent())
+    }
+
+    @Test
+    fun `a Joy-Con held sideways never shows the letters printed on it`() {
+        val letters = ControlsPreferences(
+            controllerProfiles = ControllerProfiles(ControllerProfile(buttonIcons = ControllerProfile.ICONS_LETTERS))
+        )
+        val upright = ActivePad("1406:8199:bb", DetectedLayout.NINTENDO)
+
+        assertEquals(FaceMark.A, InputButton.A.printedMark(letters.buttonGlyphs(upright)))
+        assertEquals(FaceIcons.LETTERS, letters.buttonGlyphs(upright).icons)
+        assertEquals(FaceIcons.POSITION, letters.buttonGlyphs(upright.copy(isTurned = true)).icons)
     }
 
     @Test

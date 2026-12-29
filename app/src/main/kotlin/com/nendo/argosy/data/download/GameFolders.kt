@@ -22,4 +22,15 @@ object GameFolders {
         }
         return File(platformDir, FileNames.gameFolderName(names.first()))
     }
+
+    /**
+     * The folder the discs of one game share, as [resolve] finds it. A new one drops [disc]'s
+     * extension from its name, so it never takes the path of a disc file beside it.
+     */
+    fun resolveForDisc(platformDir: File, names: List<String>, disc: File): File {
+        val existing = resolve(platformDir, names)
+        if (existing.isDirectory) return existing
+        val extension = ".${disc.extension}"
+        return resolve(platformDir, names.map { if (it.endsWith(extension, ignoreCase = true)) it.dropLast(extension.length) else it })
+    }
 }

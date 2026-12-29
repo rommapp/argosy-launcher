@@ -1916,7 +1916,7 @@ class DownloadManager internal constructor(
     }
 
     private fun organizeDiscFile(romFile: File, names: List<String>, platformDir: File): String {
-        val gameFolder = GameFolders.resolve(platformDir, names).apply { mkdirs() }
+        val gameFolder = GameFolders.resolveForDisc(platformDir, names, romFile).apply { mkdirs() }
         val targetFile = File(gameFolder, romFile.name)
 
         if (romFile.absolutePath != targetFile.absolutePath) {

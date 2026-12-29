@@ -88,10 +88,11 @@ private fun InputDevice.hasGamepadSource(): Boolean =
 
 /**
  * The player whose keys add up to a system button combo with those of this device: one per external
- * controller, and one for the handheld's own controls and keys, however many devices they arrive as.
+ * controller, one for the handheld's own controls, or null for a key of no controller, such as a
+ * volume key.
  */
-fun comboPlayerOf(device: InputDevice?): String {
-    if (device == null || device.isVirtual || !device.hasGamepadSource()) return OWN_CONTROLS
+fun comboPlayerOf(device: InputDevice?): String? {
+    if (device == null || device.isVirtual || !device.hasGamepadSource()) return null
     return if (ControllerDetector.isBuiltInPad(device)) OWN_CONTROLS else seatedControllerIdOf(device)
 }
 

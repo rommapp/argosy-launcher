@@ -132,6 +132,18 @@ class ControllerSeatController(
         presence = null
         unplugTimers.values.forEach { it.cancel() }
         unplugTimers.clear()
+        onShown(false)
+    }
+
+    /**
+     * Whether the screen is in front of the player. Behind another app it stops counting as open
+     * and forgets held buttons, and keeps its seats.
+     */
+    fun onShown(shown: Boolean) {
+        if (shown && presence != null) {
+            SeatScreens.onOpened(this)
+            return
+        }
         heldShoulders.clear()
         joyConChords.clear()
         SeatScreens.onClosed(this)

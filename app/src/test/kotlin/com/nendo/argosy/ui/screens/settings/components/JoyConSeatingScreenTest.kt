@@ -213,6 +213,22 @@ class JoyConSeatingScreenTest {
     }
 
     @Test
+    fun `the seat screen counts as open only while the player sees it`() {
+        press(right, PadScanCodes.TL)
+        seats.onShown(false)
+        assertFalse(SeatScreens.open.value)
+
+        seats.onShown(true)
+        assertTrue(SeatScreens.open.value)
+        press(right, PadScanCodes.TL2)
+        assertTrue(seats.state.value.seats.all { it == null })
+
+        seats.close()
+        seats.onShown(true)
+        assertFalse(SeatScreens.open.value)
+    }
+
+    @Test
     fun `the seat screen counts as open only until it closes`() {
         assertTrue(SeatScreens.open.value)
 

@@ -41,8 +41,16 @@ class SystemKeyFilterTest {
                 perform = { performed += it }
             )
         },
-        playerOf = { deviceId -> if (deviceId == leftHalf || deviceId == rightHalf) "pair" else "pad $deviceId" }
+        playerOf = { deviceId ->
+            when (deviceId) {
+                leftHalf, rightHalf -> "pair"
+                sideKeys -> null
+                else -> "pad $deviceId"
+            }
+        }
     )
+
+    private val sideKeys get() = 1
 
     private val pad = 7
     private val otherPad = 8
@@ -71,6 +79,34 @@ class SystemKeyFilterTest {
 
         assertTrue(performed.isEmpty())
         assertTrue(hotkeyHolds.isEmpty())
+    }
+
+    @Test
+    fun `a volume key completes the combo of whoever holds the rest`() {
+        press(pad, KeyEvent.KEYCODE_BUTTON_L1)
+        press(sideKeys, KeyEvent.KEYCODE_BUTTON_R1)
+
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT), performed)
+    }
+
+    @Test
+    fun `a volume key held first counts for the next player who presses, and only for them`() {
+        press(sideKeys, KeyEvent.KEYCODE_BUTTON_L1)
+        press(pad, KeyEvent.KEYCODE_BUTTON_SELECT)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_START)
+        assertTrue(hotkeyHolds.isEmpty())
+
+        press(pad, KeyEvent.KEYCODE_BUTTON_R1)
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT), performed)
+    }
+
+    @Test
+    fun `volume keys alone fire a combo once while two players hold other keys`() {
+        press(pad, KeyEvent.KEYCODE_BUTTON_SELECT)
+        press(sideKeys, KeyEvent.KEYCODE_BUTTON_L1)
+        press(sideKeys, KeyEvent.KEYCODE_BUTTON_R1)
+
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT), performed)
     }
 
     @Test

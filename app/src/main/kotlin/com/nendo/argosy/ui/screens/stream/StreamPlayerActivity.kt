@@ -395,7 +395,7 @@ class StreamPlayerActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) window.hideSystemBars()
+        if (hasFocus) window.hideSystemBars() else joyConStickKeys.clear()
     }
 
     override fun onDestroy() {

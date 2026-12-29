@@ -15,7 +15,9 @@ class JoyConStickKeysTest {
 
     private val sent = mutableListOf<Triple<PadKey, Int, Int>>()
 
-    private fun TestScope.keys() = JoyConStickKeys(backgroundScope) { key: PadKey, action: Int, repeatCount: Int ->
+    private var connected = true
+
+    private fun TestScope.keys() = JoyConStickKeys(backgroundScope, { connected }) { key: PadKey, action: Int, repeatCount: Int ->
         sent += Triple(key, action, repeatCount)
     }
 
@@ -33,6 +35,21 @@ class JoyConStickKeysTest {
         keys.onStick(1, 0f, 0f)
 
         assertEquals(listOf(down(1, KeyEvent.KEYCODE_DPAD_UP), up(1, KeyEvent.KEYCODE_DPAD_UP)), sent)
+    }
+
+    @Test
+    fun `a direction held by a half that disconnects is released and stops`() = runTest {
+        val keys = keys()
+        keys.onStick(1, 0f, 1f)
+        advanceTimeBy(JoyConStickKeys.REPEAT_DELAY_MS + 1)
+        runCurrent()
+
+        connected = false
+        advanceTimeBy(5_000)
+        runCurrent()
+
+        val down = KeyEvent.KEYCODE_DPAD_DOWN
+        assertEquals(listOf(down(1, down), down(1, down, 1), up(1, down)), sent)
     }
 
     @Test

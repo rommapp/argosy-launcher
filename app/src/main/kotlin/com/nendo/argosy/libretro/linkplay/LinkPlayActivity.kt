@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro.linkplay
 import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Bundle
+import android.hardware.input.InputManager
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -449,14 +450,27 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         return input.onMotion(event) || super.onGenericMotionEvent(event)
     }
 
+    private val padListener = object : InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(deviceId: Int) = Unit
+        override fun onInputDeviceChanged(deviceId: Int) = Unit
+        override fun onInputDeviceRemoved(deviceId: Int) = input.releaseHeldButtons()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) joyConStickKeys.clear()
+    }
+
     override fun onResume() {
         super.onResume()
         window.hideSystemBars()
+        getSystemService(InputManager::class.java)?.registerInputDeviceListener(padListener, null)
         JoyCons.setInGame(true)
         playSessions.onBuiltInGameResumed()
     }
 
     override fun onPause() {
+        getSystemService(InputManager::class.java)?.unregisterInputDeviceListener(padListener)
         JoyCons.setInGame(false)
         playSessions.onBuiltInGamePaused()
         super.onPause()

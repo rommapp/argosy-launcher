@@ -19,11 +19,12 @@ import kotlinx.coroutines.launch
  */
 class JoyConStickKeys internal constructor(
     private val scope: CoroutineScope,
+    private val isConnected: (deviceId: Int) -> Boolean = { InputDevice.getDevice(it) != null },
     private val send: (key: PadKey, action: Int, repeatCount: Int) -> Unit
 ) {
     constructor(scope: CoroutineScope, dispatch: (KeyEvent) -> Boolean) : this(
         scope,
-        { key, action, repeatCount ->
+        send = { key, action, repeatCount ->
             val now = SystemClock.uptimeMillis()
             val source = InputDevice.SOURCE_JOYSTICK
             dispatch(KeyEvent(now, now, action, key.keyCode, repeatCount, 0, key.deviceId, 0, 0, source))
@@ -55,15 +56,19 @@ class JoyConStickKeys internal constructor(
         repeats[deviceId] = scope.launch {
             delay(REPEAT_DELAY_MS)
             var count = 1
-            while (isActive) {
+            while (isActive && isConnected(deviceId)) {
                 send(key, KeyEvent.ACTION_DOWN, count++)
                 delay(REPEAT_INTERVAL_MS)
             }
+            if (!isActive) return@launch
+            sticks.remove(deviceId)
+            send(key, KeyEvent.ACTION_UP, 0)
         }
     }
 
     /**
-     * Forgets held directions, once the window's menus stop taking the stick.
+     * Stops and forgets held directions, once the window loses focus or closes, or its menus stop
+     * taking the stick.
      */
     fun clear() {
         repeats.values.forEach { it.cancel() }

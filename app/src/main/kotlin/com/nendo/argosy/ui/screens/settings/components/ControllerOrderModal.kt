@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.VirtualPads
@@ -114,6 +115,10 @@ fun ControllerOrderModal(
 
     DisposableEffect(controller) {
         onDispose { controller.close() }
+    }
+    LifecycleResumeEffect(controller) {
+        controller.onShown(true)
+        onPauseOrDispose { controller.onShown(false) }
     }
 
     DisposableEffect(gamepadInputHandler, controller) {

@@ -158,6 +158,11 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         window.hideSystemBars()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) joyConStickKeys.clear()
+    }
+
     override fun onDestroy() {
         seats.close()
         super.onDestroy()

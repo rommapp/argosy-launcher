@@ -369,6 +369,60 @@ class InGameControllerNoticesTest {
     }
 
     @Test
+    fun `an ordinary pad left out of the seats ends the pause as well`() {
+        host.seats[playerOne.controllerId] = 0
+        disconnectSeated(playerOne)
+        host.seats.clear()
+        host.seats[spare.controllerId] = 0
+
+        notices.onSeatsChosen(mapOf(0 to spare.name))
+        host.dismissLast()
+
+        assertFalse(notices.holdsPause)
+    }
+
+    @Test
+    fun `a pad back while the seat screen is open ends the pause however the screen closes`() {
+        listOf(playerOne, pad("1406:8206:aa+bb", "Joy-Con Pair")).forEach { pad ->
+            host.seats[pad.controllerId] = 0
+            disconnectSeated(pad)
+
+            notices.onSeatScreenOpened()
+            notices.onEvent(ControllerEvent(ControllerChange.CONNECTED, pad))
+            assertTrue(notices.holdsPause)
+            notices.onSeatScreenClosed(listOf(pad), unplugged = emptySet())
+            host.dismissLast()
+
+            assertFalse(notices.holdsPause)
+        }
+    }
+
+    @Test
+    fun `a pad still away after the seat screen keeps waiting`() {
+        host.seats[playerOne.controllerId] = 0
+        disconnectSeated(playerOne)
+
+        notices.onSeatScreenOpened()
+        notices.onSeatScreenClosed(emptyList(), unplugged = setOf(playerOne.controllerId))
+
+        assertTrue(notices.holdsPause)
+    }
+
+    @Test
+    fun `a pad that left behind the seat screen starts a wait only while the screen holds its seat`() {
+        host.seats[playerOne.controllerId] = 0
+        notices.onSeatScreenOpened()
+        notices.onEvent(ControllerEvent(ControllerChange.DISCONNECTED, playerOne))
+        notices.onSeatScreenClosed(emptyList(), unplugged = emptySet())
+        assertFalse(notices.holdsPause)
+
+        notices.onSeatScreenOpened()
+        notices.onEvent(ControllerEvent(ControllerChange.DISCONNECTED, playerOne))
+        notices.onSeatScreenClosed(emptyList(), unplugged = setOf(playerOne.controllerId))
+        assertTrue(notices.holdsPause)
+    }
+
+    @Test
     fun `a pair still seated after the seat screen keeps waiting`() {
         val pair = pad("1406:8206:aa+bb", "Joy-Con Pair")
         host.seats[pair.controllerId] = 0

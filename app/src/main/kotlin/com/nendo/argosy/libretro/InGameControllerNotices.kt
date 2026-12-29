@@ -9,7 +9,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ControllerChange
 import com.nendo.argosy.core.input.ControllerEvent
 import com.nendo.argosy.core.input.ConnectedPad
-import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.core.notification.CONTROLLERS_NOTICE_KEY
 import com.nendo.argosy.core.notification.ControllerBurst
 import com.nendo.argosy.core.notification.ControllerBurstCard
@@ -65,11 +64,54 @@ class InGameControllerNotices(
     private val burst = ControllerBurst()
     private val batteryWatch = PadBatteryWatch()
     private var offer: Offer? = null
+    private val leftMeanwhile = linkedMapOf<String, ConnectedPad>()
+    private var seatScreenOpen = false
+    private var seatsChosen = false
 
     var holdsPause: Boolean = false
         private set
 
+    /**
+     * While the game's seat screen is open it answers for the pads, and events wait for
+     * [onSeatScreenClosed].
+     */
+    fun onSeatScreenOpened() {
+        seatScreenOpen = true
+        seatsChosen = false
+        leftMeanwhile.clear()
+    }
+
+    /**
+     * Goes by the pads in [connected], however the seat screen closed: a lost pad that is back or
+     * lost its seat ends its wait, and one that left meanwhile starts one when the screen still
+     * held its seat, as [unplugged] tells.
+     */
+    fun onSeatScreenClosed(connected: Collection<ConnectedPad>, unplugged: Set<String>) {
+        if (!seatScreenOpen) return
+        seatScreenOpen = false
+        val present = connected.associateBy { it.controllerId }
+        val settled = lostSeats.filterValues { it.controllerId in present }
+        settled.forEach { (port, lost) ->
+            if (!seatsChosen && host.seatOf(lost.controllerId) == null) host.takeSeat(lost.controllerId, port)
+        }
+        settle(settled.keys, settled.entries.firstOrNull()?.let { (port, lost) -> port to lost.name })
+        leftMeanwhile.values.filter { it.controllerId in unplugged && it.controllerId !in present }.forEach(::onDisconnected)
+        leftMeanwhile.clear()
+    }
+
+    private fun settle(ports: Set<Int>, filled: Pair<Int, String>?) {
+        if (ports.isEmpty() || filled == null) return
+        ports.forEach(lostSeats::remove)
+        offer = null
+        onSeatFilled(filled.first, filled.second)
+    }
+
     fun onEvent(event: ControllerEvent) {
+        if (seatScreenOpen) {
+            val pad = event.controller
+            if (event.change == ControllerChange.DISCONNECTED) leftMeanwhile[pad.controllerId] = pad else leftMeanwhile.remove(pad.controllerId)
+            return
+        }
         when (event.change) {
             ControllerChange.CONNECTED -> onConnected(event.controller)
             ControllerChange.DISCONNECTED -> onDisconnected(event.controller)
@@ -82,17 +124,12 @@ class InGameControllerNotices(
 
     /**
      * Takes the seats a seat screen saved, by port with each controller's name, and stops waiting
-     * for a lost Joy-Con that isn't among them.
+     * for a lost pad that isn't among them.
      */
     fun onSeatsChosen(nameByPort: Map<Int, String>) {
-        val settled = lostSeats.filter { (port, lost) ->
-            JoyConIds.isJoyCon(lost.controllerId) && host.seatOf(lost.controllerId) != port
-        }
-        val filled = nameByPort.minByOrNull { it.key }
-        if (settled.isEmpty() || filled == null) return
-        settled.keys.forEach(lostSeats::remove)
-        offer = null
-        onSeatFilled(filled.key, filled.value)
+        seatsChosen = true
+        val settled = lostSeats.filter { (port, lost) -> host.seatOf(lost.controllerId) != port }
+        settle(settled.keys.toSet(), nameByPort.minByOrNull { it.key }?.toPair())
     }
 
     fun onSeatClaimed(controllerId: String, port: Int) {

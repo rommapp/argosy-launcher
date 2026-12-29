@@ -10,7 +10,9 @@ import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.libretro.ControllerInputMapper
 import com.nendo.argosy.libretro.ControllerPortResolver
+import com.nendo.argosy.libretro.ControllerSeating
 import com.nendo.argosy.libretro.InputConfigCoordinator
+import com.nendo.argosy.libretro.JoyConWaitGate
 import com.nendo.argosy.libretro.touch.TouchControlActions
 import com.swordfish.libretrodroid.GLRetroView
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +43,7 @@ class LinkPlayInput(
         scope = scope
     ).also { it.initialize() }
     private var view: GLRetroView? = null
+    private val waitGate = JoyConWaitGate(isMenuOpen = { false }, openMenu = onMenu)
 
     init {
         JoyCons.onGameStarted()
@@ -65,7 +68,7 @@ class LinkPlayInput(
     fun onKey(event: KeyEvent): Boolean {
         val target = view ?: return false
         if (event.device?.isArgosyKeys() == true) return false
-        if (event.device?.let(JoyCons::isWaiting) == true) return true
+        if (event.action != KeyEvent.ACTION_UP && waitGate.holdsBack(event)) return true
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             val hotkey = config.hotkeyManager.onKeyDown(event.keyCode, event.device?.let(::seatedControllerIdOf))
             if (hotkey?.action == HotkeyAction.IN_GAME_MENU) {
@@ -81,7 +84,7 @@ class LinkPlayInput(
 
     fun onMotion(event: MotionEvent): Boolean {
         val target = view ?: return false
-        if (event.device?.let(JoyCons::isWaiting) == true) return true
+        if (waitGate.holdsBack(event)) return true
         for (key in mapper.processMotionEvent(event)) target.sendKeyEvent(key.action, key.keyCode, key.port)
         if (event.source and InputDevice.SOURCE_JOYSTICK != InputDevice.SOURCE_JOYSTICK) return false
         val port = event.device?.let(ports::getPort) ?: 0
@@ -101,8 +104,10 @@ class LinkPlayInput(
     fun releaseHeldButtons() {
         val target = view ?: return
         config.hotkeyManager.clearState()
-        target.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, 0f, 0f, 0)
-        GBA_KEYS.forEach { target.sendKeyEvent(KeyEvent.ACTION_UP, it, 0) }
+        repeat(ControllerSeating.PORT_COUNT) { port ->
+            target.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, 0f, 0f, port)
+            GBA_KEYS.forEach { target.sendKeyEvent(KeyEvent.ACTION_UP, it, port) }
+        }
     }
 
     private companion object {

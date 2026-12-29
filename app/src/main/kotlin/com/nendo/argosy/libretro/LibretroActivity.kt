@@ -569,6 +569,7 @@ open class LibretroActivity : ComponentActivity() {
         )
     }
     private val coreHeldKeys = mutableMapOf<Int, KeyEvent>()
+    private val portSticks = PortSticks({ portResolver.peekPort(it) }, { source, x, y, port -> retroView.sendMotionEvent(source, x, y, port) })
     private val deferredCoreKeys = DeferredCoreKeys<KeyEvent>(
         scope = lifecycleScope,
         comboInFlight = { keyCode -> hotkeyDispatcher.isComboInFlight(keyCode) },
@@ -905,11 +906,7 @@ open class LibretroActivity : ComponentActivity() {
         portResolver.addPortClaimedListener(seatClaimedListener)
         lifecycleScope.launch(Dispatchers.Main) {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
-                launch {
-                    connectedControllerTracker.controllerEvents.collect {
-                        if (!seatPromptVisible) controllerNotices.onEvent(it)
-                    }
-                }
+                launch { connectedControllerTracker.controllerEvents.collect(controllerNotices::onEvent) }
                 launch { connectedControllerTracker.controllers.collect { controllerNotices.onControllers(it) } }
                 launch {
                     seatLoss.run(com.nendo.argosy.core.input.VirtualPads.status, kotlinx.coroutines.flow.flowOf(true)) {
@@ -3837,6 +3834,7 @@ open class LibretroActivity : ComponentActivity() {
         seatPromptAtLaunch = atLaunch
         seatPromptClosing = false
         controllerSeats.open(keeping)
+        if (::controllerNotices.isInitialized) controllerNotices.onSeatScreenOpened()
         seatPromptVisible = true
         captureSeatPromptFrame()
     }
@@ -3863,6 +3861,9 @@ open class LibretroActivity : ComponentActivity() {
     }
 
     private fun hideSeatPrompt() {
+        if (::controllerNotices.isInitialized) {
+            controllerNotices.onSeatScreenClosed(connectedControllerTracker.controllers.value, controllerSeats.state.value.unplugged)
+        }
         seatPromptVisible = false
         seatPromptClosing = false
         seatPromptAtLaunch = false
@@ -4203,6 +4204,7 @@ open class LibretroActivity : ComponentActivity() {
         }
 
         joyConStickKeys.clear()
+        portSticks.onMotion(received)
         val sticksHandled = motionProcessor.processGamepadMotion(event)
         triggerPositions.onMotion(event)
         if (sticksHandled) return true
@@ -4472,9 +4474,7 @@ open class LibretroActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            window.hideSystemBars()
-        }
+        if (hasFocus) window.hideSystemBars() else joyConStickKeys.clear()
     }
 
     override fun onPause() {
@@ -4606,6 +4606,7 @@ open class LibretroActivity : ComponentActivity() {
             }
             override fun onInputDeviceRemoved(deviceId: Int) {
                 releaseCoreHeldKeys()
+                portSticks.onRemoved(deviceId)
                 if (::inputConfig.isInitialized) {
                     val released = inputConfig.releaseDisconnectedControllers()
                     if (::controllerNotices.isInitialized) controllerNotices.onSeatsReleased(released)

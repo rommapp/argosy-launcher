@@ -490,7 +490,12 @@ class QuickPanelOverlay @Inject constructor(
 
             override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
                 super.onWindowFocusChanged(hasWindowFocus)
-                if (hasWindowFocus) hideWindowSystemBars()
+                if (hasWindowFocus) hideWindowSystemBars() else joyConStickKeys.clear()
+            }
+
+            override fun onDetachedFromWindow() {
+                joyConStickKeys.clear()
+                super.onDetachedFromWindow()
             }
 
             private val joyConStickKeys = JoyConStickKeys(scope, ::dispatchKeyEvent)

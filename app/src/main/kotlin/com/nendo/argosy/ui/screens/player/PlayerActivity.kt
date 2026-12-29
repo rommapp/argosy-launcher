@@ -209,6 +209,8 @@ class PlayerActivity : ComponentActivity() {
             window.hideSystemBars()
             reportDisplay()
             registerInputForwarding()
+        } else {
+            joyConStickKeys.clear()
         }
     }
 

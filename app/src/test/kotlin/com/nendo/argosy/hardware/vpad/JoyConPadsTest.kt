@@ -253,6 +253,8 @@ class JoyConPadsTest {
         assertTrue(grabbed.isEmpty())
         assertTrue(held(1).isEmpty())
         assertEquals(1, pads.single().player)
+        send(LEFT, key(310, 0), key(544, 1), abs(0, 32767))
+        assertTrue(held(1).isEmpty())
 
         joyCons.seatScreenOpen = false
         joyCons.update(0)

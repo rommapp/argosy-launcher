@@ -10,6 +10,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.net.DatagramSocket
@@ -24,7 +25,8 @@ open class CandidateGatherer(
     private val stunClient: StunClient = StunClient(),
     private val upnpProbe: UpnpProbe = UpnpProbe(),
     private val stunServers: List<InetSocketAddress> = StunClient.newShuffledServerList(),
-    private val longestUpnpWait: Duration = 3.seconds
+    private val longestUpnpWait: Duration = UpnpProbe.LONGEST,
+    private val socketCheck: Duration = 5.seconds
 ) {
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -33,7 +35,7 @@ open class CandidateGatherer(
 
         val lanDeferred = async { enumerateLocalAddresses(localPort) }
         val stunDeferred = async { queryStunCandidates(localPort, localSocket) }
-        val upnpDeferred = async { queryUpnpCandidate(localPort) }
+        val upnpDeferred = async { queryUpnpCandidate(localSocket) }
 
         val (lan, stun, upnp) = awaitAll(lanDeferred, stunDeferred, upnpDeferred)
 
@@ -106,10 +108,7 @@ open class CandidateGatherer(
         val answer = CompletableDeferred<UpnpProbe.PortMapping?>()
         background.launch {
             val mapping = runCatching { upnpProbe.requestPortMapping(localPort = port) }.getOrNull()
-            if (!answer.complete(mapping) && mapping != null) {
-                val isRemoved = upnpProbe.releaseMapping(mapping)
-                Log.i(TAG, "a late port mapping was ${if (isRemoved) "removed" else "not removed"}")
-            }
+            if (!answer.complete(mapping) && mapping != null) remove(mapping)
         }
         try {
             withTimeoutOrNull(longestUpnpWait) { answer.await() }
@@ -119,9 +118,20 @@ open class CandidateGatherer(
         return answer.await()
     }
 
-    private suspend fun queryUpnpCandidate(port: Int): List<NetplayCandidate> {
+    private suspend fun remove(mapping: UpnpProbe.PortMapping) {
+        val isRemoved = upnpProbe.releaseMapping(mapping)
+        Log.i(TAG, "the port mapping was ${if (isRemoved) "removed" else "not removed"}")
+    }
+
+    private fun removeOnceClosed(mapping: UpnpProbe.PortMapping, socket: DatagramSocket) = background.launch {
+        while (!socket.isClosed) delay(socketCheck)
+        remove(mapping)
+    }
+
+    private suspend fun queryUpnpCandidate(socket: DatagramSocket): List<NetplayCandidate> {
         return try {
-            val mapping = mappingInTime(port) ?: return emptyList()
+            val mapping = mappingInTime(socket.localPort) ?: return emptyList()
+            removeOnceClosed(mapping, socket)
             listOf(
                 NetplayCandidate(
                     type = "upnp",

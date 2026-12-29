@@ -88,10 +88,30 @@ class CandidateGathererTest {
     }
 
     @Test
-    fun `a mapping in use stays`() {
+    fun `a mapping stays while its session runs and is removed once that is over`() = runBlocking {
         val upnp = FakeUpnpProbe { mapping }
-        gather(FakeStunClient { emptyList() }, upnp)
-        Thread.sleep(200)
+        val socket = DatagramSocket(0, InetAddress.getByName("127.0.0.1"))
+        CandidateGatherer(FakeStunClient { emptyList() }, upnp, emptyList(), socketCheck = 20.milliseconds).gatherCandidates(socket)
+        delay(200)
         assertFalse(upnp.released.isCompleted)
+        socket.close()
+        assertEquals(mapping, withTimeout(5.seconds) { upnp.released.await() })
+    }
+
+    @Test
+    fun `a router that answers only the last search is still in time`() = runBlocking {
+        val searching = UpnpProbe.newDiscover().timeout.milliseconds * 3
+        assertTrue("searches for $searching", searching in 3.seconds..4.5.seconds)
+        val upnp = FakeUpnpProbe {
+            delay(searching + 300.milliseconds)
+            mapping
+        }
+        val (found, took) = measureTimedValue {
+            DatagramSocket(0, InetAddress.getByName("127.0.0.1")).use {
+                CandidateGatherer(FakeStunClient { listOf(publicIpv4) }, upnp, emptyList()).gatherCandidates(it)
+            }
+        }
+        assertEquals(listOf("198.51.100.7 55555"), found.of("upnp"))
+        assertTrue("took $took", took < 6.seconds && UpnpProbe.LONGEST < 6.seconds)
     }
 }

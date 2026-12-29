@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -155,6 +156,7 @@ private fun CoverGrid(state: SearchPresentationState, contentPadding: PaddingVal
                     .fillMaxWidth()
                     .aspectRatio(aspectRatio)
                     .zIndex(if (isFocused) FOCUSED_TILE_Z else RESTING_TILE_Z)
+                    .nativeCover(game.card.coverPath, game.gameId)
                     .clickableNoFocus { onTap(index) }
             )
         }

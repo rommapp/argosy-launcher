@@ -7,13 +7,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntSize
 import com.nendo.argosy.data.cache.uprightBox3dFile
+import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.roundToInt
 
 /**
  * Process-wide cache of cover-image aspect ratios (width / height) keyed by the
@@ -96,6 +103,55 @@ fun coverSizeWithin(maxWidth: Dp, maxHeight: Dp, ratio: Float): DpSize {
         DpSize(maxWidth, maxWidth / ratio)
     } else {
         DpSize(maxHeight * ratio, maxHeight)
+    }
+}
+
+/**
+ * The aspect ratio of a cover, from the shape stored for [gameId]'s art where there is one.
+ * [coverPath] is read when nothing is stored.
+ */
+@Composable
+fun rememberStoredCoverAspectRatio(coverPath: String?, gameId: Long?, fallback: Float): Float {
+    val art = gameId?.let { rememberResolvedArt(it) }
+    return art?.coverAspectRatio ?: rememberCoverAspectRatio(art?.coverPath ?: coverPath, fallback)
+}
+
+/**
+ * A game's whole cover, placed at [alignment] in the slot earlier modifiers size, when the Box Art
+ * shape is Native. Any other shape fills the slot. With a [gameId] the cover is that game's
+ * resolved art, and [coverPath] is what stands in for it.
+ */
+@Composable
+fun Modifier.nativeCover(
+    coverPath: String?,
+    gameId: Long? = null,
+    alignment: Alignment = Alignment.Center
+): Modifier {
+    val style = LocalBoxArtStyle.current
+    if (!style.nativeAspectRatio) return this
+    return fitCover(rememberStoredCoverAspectRatio(coverPath, gameId, style.aspectRatio), alignment)
+}
+
+/**
+ * Places content of the given [ratio] (width / height) in the slot earlier modifiers size. Later
+ * modifiers apply to the content alone.
+ */
+fun Modifier.fitCover(ratio: Float, alignment: Alignment = Alignment.Center): Modifier =
+    layout { measurable, constraints ->
+        val slot = IntSize(constraints.maxWidth, constraints.maxHeight)
+        val cover = coverPixelsWithin(slot, ratio)
+        val placeable = measurable.measure(Constraints.fixed(cover.width, cover.height))
+        layout(slot.width, slot.height) {
+            placeable.place(alignment.align(cover, slot, layoutDirection))
+        }
+    }
+
+internal fun coverPixelsWithin(slot: IntSize, ratio: Float): IntSize {
+    if (ratio <= 0f || slot.width <= 0 || slot.height <= 0) return slot
+    return if (ratio >= slot.width.toFloat() / slot.height) {
+        IntSize(slot.width, (slot.width / ratio).roundToInt().coerceIn(1, slot.height))
+    } else {
+        IntSize((slot.height * ratio).roundToInt().coerceIn(1, slot.width), slot.height)
     }
 }
 

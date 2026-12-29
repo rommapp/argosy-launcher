@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.nendo.argosy.ui.common.StateScreenshotViewer
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.common.displayName
@@ -328,7 +329,7 @@ private fun DrawerHeader(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .width(DimensionTokens.Layout.saveOverviewCoverWidth.dp)
-                    .aspectRatio(LocalBoxArtStyle.current.aspectRatio)
+                    .aspectRatio(LocalBoxArtStyle.current.aspectRatio).nativeCover(coverPath)
                     .clip(RoundedCornerShape(Dimens.radiusSmall))
             )
         }

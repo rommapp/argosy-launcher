@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.HomeTile
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.input.InputHandler
@@ -203,10 +204,15 @@ private fun FolderMemberCell(
 ) {
     val theme = LocalArgosyTheme.current
     val boxArtStyle = LocalBoxArtStyle.current
+    val game = content?.game
+    val customCover = content?.customCoverPath
+    val wholeCover = if (game != null) {
+        Modifier.nativeCover(customCover ?: game.coverPath, game.id.takeIf { customCover == null })
+    } else {
+        Modifier
+    }
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickableNoFocus(onClick = onClick),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
@@ -214,6 +220,8 @@ private fun FolderMemberCell(
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(boxArtStyle.aspectRatio)
+                .then(wholeCover)
+                .clickableNoFocus(onClick = onClick)
                 .boxArtFrame(
                     isFocused = isFocused,
                     focusScale = if (isLifted) ComponentDefaults.Focus.scaleFocused else 1f,
@@ -222,9 +230,8 @@ private fun FolderMemberCell(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            val game = content?.game
             val gameCover = game?.let { rememberResolvedCoverPath(it.id, it.coverPath) }
-            val coverPath = content?.customCoverPath
+            val coverPath = customCover
                 ?: gameCover
                 ?: content?.coverPath
                 ?: content?.decor?.path
@@ -262,7 +269,8 @@ private fun FolderMemberCell(
             color = if (isFocused) theme.textPrimary else theme.textSecondary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.clickableNoFocus(onClick = onClick)
         )
     }
 }

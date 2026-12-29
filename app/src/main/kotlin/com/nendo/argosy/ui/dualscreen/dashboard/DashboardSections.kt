@@ -67,6 +67,7 @@ import com.nendo.argosy.core.game.revealing
 import com.nendo.argosy.ui.common.ScreenshotImage
 import com.nendo.argosy.ui.components.runPlayTimeText
 import com.nendo.argosy.ui.components.showsRunPlayTime
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.dualscreen.COVER_ASPECT
 import com.nendo.argosy.ui.common.achievements.AchievementCommentsPane
@@ -356,7 +357,7 @@ private fun SessionHeader(content: DashboardContent, showsCover: Boolean) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .width(SESSION_COVER_WIDTH)
-                    .aspectRatio(COVER_ASPECT)
+                    .aspectRatio(COVER_ASPECT).nativeCover(state.coverPath)
                     .clip(RoundedCornerShape(Dimens.radiusSmall))
             )
         }

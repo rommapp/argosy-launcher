@@ -59,8 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
-import com.nendo.argosy.ui.common.rememberBox3dAspectRatio
-import com.nendo.argosy.ui.common.rememberCoverAspectRatio
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
@@ -255,7 +254,7 @@ private fun GamesViewHorizontalGrid(state: GamesViewState, callbacks: GamesViewC
                     gamesFocused = gamesFocused,
                     state = state,
                     callbacks = callbacks,
-                    coverModifier = Modifier.height(cardHeight),
+                    coverModifier = Modifier.height(cardHeight).wholeTileArt(item.game, state),
                     onClick = { callbacks.onGameClick(item.gameIndex) },
                     onLongClick = { callbacks.onGameLongClick(item.gameIndex) },
                     modifier = Modifier
@@ -300,7 +299,6 @@ private fun GamesViewMasonry(state: GamesViewState, callbacks: GamesViewCallback
     DisposableEffect(Unit) {
         onDispose { currentOnCells(emptyList()) }
     }
-    val fallbackRatio = LocalBoxArtStyle.current.aspectRatio
     val gamesFocused = state.showFocus && state.focus.onGames
     val gap = tokens.gridGapDp.dp
     LazyVerticalStaggeredGrid(
@@ -330,17 +328,13 @@ private fun GamesViewMasonry(state: GamesViewState, callbacks: GamesViewCallback
                 is GamesViewItem.Game -> {
                     val game = item.game
                     val isCursor = item.gameIndex == state.focusedGameIndex
-                    val coverPath = state.coverOverrides[game.id] ?: rememberResolvedCoverPath(game.id, game.coverPath)
-                    val ratio = game.box3dPath?.takeIf { state.settings.boxArt3d }
-                        ?.let { rememberBox3dAspectRatio(it, fallbackRatio) }
-                        ?: rememberCoverAspectRatio(coverPath, fallbackRatio)
                     GamesViewTile(
                         game = game,
                         isCursor = isCursor,
                         gamesFocused = gamesFocused,
                         state = state,
                         callbacks = callbacks,
-                        coverModifier = Modifier.aspectRatio(ratio),
+                        coverModifier = Modifier.aspectRatio(rememberTileArtRatio(game, state)),
                         onClick = { callbacks.onGameClick(item.gameIndex) },
                         onLongClick = { callbacks.onGameLongClick(item.gameIndex) },
                         modifier = Modifier.zIndex(if (isCursor) 1f else 0f)
@@ -578,6 +572,7 @@ private fun GamesViewListRow(
             onLoadFailed = onCoverLoadFailed?.let { failed -> { path: String -> failed(game.id, path) } },
             modifier = Modifier
                 .size(width = tokens.listCoverWidthDp.dp, height = tokens.listCoverHeightDp.dp)
+                .nativeCover(coverPath, game.id)
                 .clip(RoundedCornerShape(LocalBoxArtStyle.current.cornerRadiusDp))
         )
         Column(modifier = Modifier.weight(1f)) {

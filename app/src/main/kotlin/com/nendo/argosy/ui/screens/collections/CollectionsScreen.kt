@@ -62,6 +62,7 @@ import com.nendo.argosy.data.model.CollectionCover
 import com.nendo.argosy.domain.model.CollectionSummary
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.groupedStringResource
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.GameCard
@@ -574,7 +575,7 @@ private fun OpenShelf(
                     showStatusOverlays = false,
                     modifier = Modifier
                         .height(tokens.openCoverHeightDp.dp)
-                        .aspectRatio(coverRatio)
+                        .aspectRatio(coverRatio).nativeCover(cover.path, cover.gameId)
                         .clickableNoFocus(
                             onClick = { onCoverClick(index) },
                             onLongClick = { onCoverLongClick(index) }

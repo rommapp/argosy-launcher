@@ -36,6 +36,7 @@ import com.nendo.argosy.data.model.VariantCategory
 import com.nendo.argosy.ui.common.LocalImageCacheManager
 import com.nendo.argosy.ui.common.ScreenshotImage
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.detail.centerOn
 import com.nendo.argosy.ui.components.GameCard
@@ -231,6 +232,7 @@ internal fun RelatedSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(boxArtStyle.aspectRatio)
+                        .nativeCover(related.coverPath, related.id)
                         .clickableNoFocus { onTap(index) }
                 )
             }

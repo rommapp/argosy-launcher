@@ -23,7 +23,7 @@ class OverlayEditorSectionInputTest {
             SettingsUiState(
                 currentSection = SettingsSection.GAME_OVERLAY,
                 focusedIndex = 0,
-                overlay = overlay.copy(layout = overlay.layout.copy(detail = detail))
+                overlay = overlay.copy(layout = overlay.layout.copy(enabled = true, detail = detail))
             )
         )
         return OverlayEditorSectionInput(vm) to vm

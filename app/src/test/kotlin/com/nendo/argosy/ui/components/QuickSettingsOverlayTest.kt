@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.components
 import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.OverlayDetail
+import com.nendo.argosy.data.model.OverlayGroup
 import com.nendo.argosy.data.model.ResolvedOverlayLayout
 import com.nendo.argosy.data.preferences.ActiveControllerProfile
 import com.nendo.argosy.data.preferences.ActiveControllerProfiles
@@ -17,6 +18,7 @@ import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.hardware.PerformanceTuningControls
 import com.nendo.argosy.ui.common.OverlayPageRow
+import com.nendo.argosy.ui.common.OverlayPlace
 import com.nendo.argosy.ui.components.activity.QuickActivityController
 import com.nendo.argosy.ui.components.activity.QuickActivityState
 import com.nendo.argosy.ui.components.power.QuickPowerController
@@ -138,6 +140,25 @@ class QuickSettingsOverlayTest {
         runCurrent()
 
         assertTrue(controller.state.value.overlay.pageOpen)
+    }
+
+    @Test
+    fun `with the overlay off, Customize opens the page on the player list alone and Right moves it`() = runTest {
+        showing(GameOverlayLayout(enabled = false))
+        val controller = controller()
+        runCurrent()
+        controller.focusItem(QuickSettingsItem.OverlayCustomize)
+        controller.input().onConfirm()
+        runCurrent()
+
+        val players = OverlayPageRow.Position(OverlayGroup.PLAYERS)
+        assertEquals(listOf(players), controller.state.value.overlay.page.rows)
+        assertEquals(players.key, controller.focusedPageRowKey())
+
+        controller.input().onRight()
+        runCurrent()
+
+        assertEquals(OverlayPlace.TOP_RIGHT, OverlayPlace.of(editedUniversal()(GameOverlayLayout()).players))
     }
 
     @Test

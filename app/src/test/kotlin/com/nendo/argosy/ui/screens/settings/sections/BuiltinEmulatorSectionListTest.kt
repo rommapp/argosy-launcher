@@ -60,12 +60,12 @@ class BuiltinEmulatorSectionListTest {
     }
 
     @Test
-    fun `rows and the overlay heading follow the built-in switch and the overlay switch`() {
+    fun `rows and the overlay heading follow the built-in switch, not the overlay switch`() {
         val heading = "builtin_overlay_header"
         val everything = rows.take(8) + heading + rows.drop(8)
 
         assertEquals(everything, builtinEmulatorSettings.visibleKeys(ui()))
-        assertEquals(everything - "builtin_overlay_editor", builtinEmulatorSettings.visibleKeys(ui(overlay = false)))
+        assertEquals(everything, builtinEmulatorSettings.visibleKeys(ui(overlay = false)))
         assertEquals(listOf("builtin_toggle"), builtinEmulatorSettings.visibleKeys(ui(builtin = false)))
     }
 

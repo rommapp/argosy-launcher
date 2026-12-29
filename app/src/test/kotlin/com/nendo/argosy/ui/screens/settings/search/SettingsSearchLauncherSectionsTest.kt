@@ -64,9 +64,9 @@ class SettingsSearchLauncherSectionsTest {
     )
 
     @Test
-    fun `built-in emulator overlay switch follows the fixed rows and the editor row the overlay switch`() {
+    fun `the built-in emulator page ends with the overlay editor row, whether the overlay is on or off`() {
         mapOf(
-            builtinState(builtin = true, overlay = false) to ("builtin_overlay" to 8),
+            builtinState(builtin = true, overlay = false) to ("builtin_overlay_editor" to 9),
             builtinState(builtin = true, overlay = true) to ("builtin_overlay_editor" to 9),
             builtinState(builtin = false, overlay = true) to ("builtin_toggle" to 0)
         ).forEach { (state, last) ->

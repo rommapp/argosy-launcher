@@ -56,20 +56,15 @@ class InterfaceRowLayoutTest {
     }
 
     @Test
-    fun `the overlay group closes the page with its switch, and the editor row only while it is on`() {
-        fun overlay(enabled: Boolean) =
-            SettingsUiState(overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = enabled)))
+    fun `the overlay group closes the page with its switch and the editor row, whether it is on or off`() {
+        listOf(false, true).forEach { enabled ->
+            val state = SettingsUiState(overlay = OverlaySettingsState(layout = GameOverlayLayout(enabled = enabled)))
+            val lastNotification = focusIndex("monthlyRecap", state)
 
-        val off = overlay(false)
-        val on = overlay(true)
-        val lastNotification = focusIndex("monthlyRecap", on)
-
-        assertEquals("overlayEnabled", keyAt(lastNotification + 1, on))
-        assertEquals("overlayEditor", keyAt(lastNotification + 2, on))
-        assertEquals(lastNotification + 2, layout.maxFocusIndex(on))
-        assertFalse(shows("overlayEditor", off))
-        assertEquals("overlayEnabled", keyAt(layout.maxFocusIndex(off), off))
-        assertEquals(focusIndex("monthlyRecap", off) + 1, layout.maxFocusIndex(off))
+            assertEquals("overlayEnabled", keyAt(lastNotification + 1, state))
+            assertEquals("overlayEditor", keyAt(lastNotification + 2, state))
+            assertEquals(lastNotification + 2, layout.maxFocusIndex(state))
+        }
     }
 
     @Test

@@ -655,8 +655,7 @@ private fun QuickSettingsItemRow(
             onClick = {
                 focus()
                 controller.openOverlayPage()
-            },
-            enabled = state.overlay.layout.enabled
+            }
         )
 
         is QuickSettingsItem.ControllerSeat -> state.controllers?.seats?.getOrNull(item.player - 1)?.let { seat ->

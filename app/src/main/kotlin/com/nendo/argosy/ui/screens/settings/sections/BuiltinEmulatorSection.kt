@@ -72,7 +72,7 @@ internal val builtinOverlayEditorRow = SettingsRow.Action(
     labelRes = R.string.overlay_page_customize,
     perform = { it.navigateToGameOverlay() },
     focusesOnTap = true,
-    visibleWhen = { isBuiltinOn(it) && it.overlay.layout.enabled }
+    visibleWhen = { isBuiltinOn(it) }
 )
 
 internal val builtinEmulatorSettings = SettingsSectionList(

@@ -125,7 +125,7 @@ fun OverlayScreenMap(
     val tap by rememberUpdatedState(onPlaceTap)
     var bounds by remember { mutableStateOf(emptyMap<OverlayGroup, GroupRect>()) }
     var playersBounds by remember { mutableStateOf<GroupRect?>(null) }
-    val shown = remember(layout) { layout.copy(enabled = true, draggable = false) }
+    val shown = remember(layout) { layout.copy(draggable = false) }
 
     BoxWithConstraints(
         modifier = modifier

@@ -41,8 +41,7 @@ internal val interfaceOverlayEditorRow = SettingsRow.Link(
     key = "overlayEditor",
     labelRes = R.string.overlay_page_customize,
     icon = Icons.Outlined.Tune,
-    open = { it.navigateToGameOverlay() },
-    visibleWhen = { it.overlay.layout.enabled }
+    open = { it.navigateToGameOverlay() }
 )
 
 internal val interfaceSettings = SettingsSectionList(

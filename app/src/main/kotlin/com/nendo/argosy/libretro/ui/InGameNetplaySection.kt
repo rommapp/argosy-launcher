@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Groups
@@ -90,9 +90,21 @@ internal fun netplaySectionActions(session: NetplaySectionSession): List<Netplay
     }
 }
 
+internal sealed class NetplaySectionRow(val key: String) {
+    class Players(val shown: NetplayPlayers) : NetplaySectionRow("players")
+    class Action(val action: NetplaySectionAction, val index: Int) : NetplaySectionRow(action.name)
+}
+
+internal fun netplaySectionRows(players: NetplayPlayers, actions: List<NetplaySectionAction>): List<NetplaySectionRow> =
+    listOfNotNull(NetplaySectionRow.Players(players).takeUnless { players.isEmpty }) +
+        actions.mapIndexed { index, action -> NetplaySectionRow.Action(action, index) }
+
+internal fun List<NetplaySectionRow>.indexOfAction(focused: Int): Int? =
+    indexOfLast { it is NetplaySectionRow.Action && it.index <= focused }.takeIf { it >= 0 }
+
 /**
- * Netplay panel hosted in the in-game menu shell: a session status header followed by the
- * actions that apply to the current session. Up and down wrap through the actions, confirm
+ * Netplay panel hosted in the in-game menu shell: a session status header, then the players and
+ * the actions that apply to the current session, which scroll together. Up and down wrap through the actions, confirm
  * runs the focused one, back returns to the menu list, and left returns UNHANDLED for the
  * shell to close the section.
  */
@@ -142,12 +154,11 @@ fun InGameNetplaySection(
         }
     }
 
+    val rows = remember(actions, players) { netplaySectionRows(players, actions) }
     val listState = rememberLazyListState()
     val reduced = reducedMotion()
-    LaunchedEffect(focusedIndex, actions.size) {
-        if (actions.isNotEmpty()) {
-            listState.animateScrollToItemCentered(focusedIndex.coerceIn(0, actions.lastIndex), reduced)
-        }
+    LaunchedEffect(focusedIndex, rows.size) {
+        rows.indexOfAction(focusedIndex)?.let { listState.animateScrollToItemCentered(it, reduced) }
     }
 
     Box(
@@ -161,7 +172,7 @@ fun InGameNetplaySection(
                 .padding(Dimens.spacingMd),
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)
         ) {
-            NetplaySessionHeader(session = session, players = players)
+            NetplaySessionHeader(session)
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -170,15 +181,18 @@ fun InGameNetplaySection(
                 contentPadding = PaddingValues(vertical = Dimens.spacingXs),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
-                itemsIndexed(actions, key = { _, action -> action.name }) { index, action ->
-                    NetplayActionRow(
-                        action = action,
-                        isFocused = index == focusedIndex,
-                        onClick = {
-                            onFocusChange(index)
-                            onAction(action)
-                        }
-                    )
+                items(rows, key = { it.key }) { row ->
+                    when (row) {
+                        is NetplaySectionRow.Players -> NetplayPlayerList(row.shown)
+                        is NetplaySectionRow.Action -> NetplayActionRow(
+                            action = row.action,
+                            isFocused = row.index == focusedIndex,
+                            onClick = {
+                                onFocusChange(row.index)
+                                onAction(row.action)
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -188,10 +202,7 @@ fun InGameNetplaySection(
 }
 
 @Composable
-private fun NetplaySessionHeader(
-    session: NetplaySectionSession,
-    players: NetplayPlayers
-) {
+private fun NetplaySessionHeader(session: NetplaySectionSession) {
     val statusRes = when {
         !session.isInSession -> R.string.ingame_netplay_section_status_idle
         session.seat == NetplaySeat.PLAYING -> R.string.ingame_netplay_section_seat_playing
@@ -199,39 +210,33 @@ private fun NetplaySessionHeader(
         session.role == NetplayMenuRole.Host -> R.string.ingame_netplay_section_role_host
         else -> R.string.ingame_netplay_section_role_guest
     }
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            val theme = LocalArgosyTheme.current
-            val type = com.nendo.argosy.ui.theme.LocalArgosyType.current
-            Icon(
-                imageVector = Icons.Filled.Groups,
-                contentDescription = null,
-                tint = theme.textSecondary,
-                modifier = Modifier.size(Dimens.iconMd)
+        val theme = LocalArgosyTheme.current
+        val type = com.nendo.argosy.ui.theme.LocalArgosyType.current
+        Icon(
+            imageVector = Icons.Filled.Groups,
+            contentDescription = null,
+            tint = theme.textSecondary,
+            modifier = Modifier.size(Dimens.iconMd)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.ingame_netplay_section_title),
+                style = type.sectionTitle,
+                color = theme.textPrimary
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.ingame_netplay_section_title),
-                    style = type.sectionTitle,
-                    color = theme.textPrimary
-                )
-                Text(
-                    text = stringResource(statusRes),
-                    style = type.body,
-                    color = theme.textSecondary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Text(
+                text = stringResource(statusRes),
+                style = type.body,
+                color = theme.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        if (!players.isEmpty) NetplayPlayerList(players)
     }
 }
 

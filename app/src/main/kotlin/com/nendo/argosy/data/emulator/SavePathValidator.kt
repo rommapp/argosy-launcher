@@ -1,6 +1,6 @@
 package com.nendo.argosy.data.emulator
 
-import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
+import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
 import com.nendo.argosy.data.storage.FileAccessLayer
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.util.Logger
@@ -19,7 +19,7 @@ enum class PackageDataAccess {
 @Singleton
 class SavePathValidator @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
-    private val emulatorSaveConfigDao: EmulatorSaveConfigDao,
+    private val emulatorSaveConfigRepository: EmulatorSaveConfigRepository,
     private val fileAccessLayer: FileAccessLayer,
     private val androidDataAccessor: com.nendo.argosy.data.storage.AndroidDataAccessor,
     private val saveHandlerRegistry: PlatformSaveHandlerRegistry
@@ -90,11 +90,7 @@ class SavePathValidator @Inject constructor(
         emulatorPackage: String?,
         platformSlug: String? = null
     ): List<String> {
-        val basePath = emulatorSaveConfigDao.getByEmulator(config.emulatorId)
-            ?.takeIf { it.isUserOverride || it.isAutoDetected }
-            ?.savePathPattern
-            ?.takeIf { it.isNotBlank() }
-            ?.let { SavePathRegistry.pathForPackage(it, emulatorPackage) }
+        val basePath = emulatorSaveConfigRepository.resolveEffectiveSavePath(config.emulatorId, platformSlug, emulatorPackage)
         return if (basePath != null) {
             val effectivePath = platformSlug?.let { slug ->
                 saveHandlerRegistry.getFolderHandler(slug)?.resolveBasePath(config, basePath)

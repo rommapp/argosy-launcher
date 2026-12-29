@@ -60,13 +60,13 @@ class EmulatorSaveConfigRepositoryTest {
     @Test
     fun `an evaluated row answers only when it is not a user choice`() = runTest {
         coEvery { dao.getByEmulator("ppsspp") } returns evaluatedRow()
-        assertEquals(SHARED, repo.resolveEvaluatedSavePath("ppsspp", null))
+        assertEquals(SHARED, repo.resolveEvaluatedSavePath("ppsspp", "psp", null))
 
         coEvery { dao.getByEmulator("ppsspp") } returns userRow()
-        assertNull(repo.resolveEvaluatedSavePath("ppsspp", null))
+        assertNull(repo.resolveEvaluatedSavePath("ppsspp", "psp", null))
 
         coEvery { dao.getByEmulator("ppsspp") } returns evaluatedRow(path = "")
-        assertNull(repo.resolveEvaluatedSavePath("ppsspp", null))
+        assertNull(repo.resolveEvaluatedSavePath("ppsspp", "psp", null))
     }
 
     @Test
@@ -86,7 +86,7 @@ class EmulatorSaveConfigRepositoryTest {
     fun `evaluation never overwrites a user choice`() = runTest {
         coEvery { dao.getByEmulator("ppsspp") } returns userRow()
 
-        repo.setEvaluatedSavePath("ppsspp", SHARED)
+        repo.setEvaluatedSavePath("ppsspp", "psp", SHARED)
 
         coVerify(exactly = 0) { dao.upsert(any()) }
     }
@@ -98,7 +98,7 @@ class EmulatorSaveConfigRepositoryTest {
             statePathPattern = "/sd/states", isUserStateOverride = true, selectedMemcardPath = "/sd/card"
         )
 
-        repo.setEvaluatedSavePath("ppsspp", SHARED)
+        repo.setEvaluatedSavePath("ppsspp", "psp", SHARED)
 
         val row = upserted()
         assertEquals(SHARED, row.savePathPattern)
@@ -110,10 +110,10 @@ class EmulatorSaveConfigRepositoryTest {
     }
 
     @Test
-    fun `a user choice replaces the evaluated folder in place`() = runTest {
+    fun `a user choice with no platform replaces the evaluated folder in place`() = runTest {
         coEvery { dao.getByEmulator("ppsspp") } returns evaluatedRow()
 
-        repo.setSavePath("ppsspp", CHOSEN)
+        repo.setSavePath("ppsspp", null, CHOSEN)
 
         val row = upserted()
         assertEquals(CHOSEN, row.savePathPattern)
@@ -125,7 +125,7 @@ class EmulatorSaveConfigRepositoryTest {
     fun `reset clears the evaluated folder and deletes the row when nothing else is in it`() = runTest {
         coEvery { dao.getByEmulator("ppsspp") } returns evaluatedRow()
 
-        repo.resetSavePath("ppsspp")
+        repo.resetSavePath("ppsspp", "psp")
 
         coVerify { dao.delete("ppsspp") }
     }
@@ -148,7 +148,7 @@ class EmulatorSaveConfigRepositoryTest {
             statePathPattern = "/sd/states", isUserStateOverride = true
         )
 
-        repo.resetSavePath("ppsspp")
+        repo.resetSavePath("ppsspp", "psp")
 
         val row = upserted()
         assertEquals("", row.savePathPattern)
@@ -214,7 +214,7 @@ class EmulatorSaveConfigRepositoryTest {
     fun `an evaluated Eden folder follows the build switched to, in both directions`() = runTest {
         coEvery { dao.getByEmulator("eden") } returns edenRow(EDEN_NIGHTLY_SAVES, userChoice = false)
 
-        assertEquals(EDEN_STABLE_SAVES, repo.resolveEvaluatedSavePath("eden", EDEN_STABLE))
+        assertEquals(EDEN_STABLE_SAVES, repo.resolveEvaluatedSavePath("eden", "switch", EDEN_STABLE))
         assertEquals(EDEN_STABLE_SAVES, repo.resolveEffectiveSavePath("eden", "switch", EDEN_STABLE))
         assertEquals(EDEN_NIGHTLY_SAVES, repo.resolveEffectiveSavePath("eden", "switch", EDEN_NIGHTLY))
     }

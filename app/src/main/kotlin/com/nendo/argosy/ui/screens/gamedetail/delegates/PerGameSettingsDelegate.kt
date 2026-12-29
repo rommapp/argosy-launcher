@@ -454,7 +454,9 @@ class PerGameSettingsDelegate @Inject constructor(
 
         val perGamePath = emulatorConfigDao.getSavePathForGame(gameId)?.takeIf { it.isNotBlank() }
         val isRetroArch = emulatorDef?.launchConfig is LaunchConfig.RetroArch
-        val userSaveConfig = saveConfig?.let { emulatorSaveConfigRepository.getByEmulator(it.emulatorId) }
+        val userSavePath = saveConfig?.let {
+            emulatorSaveConfigRepository.resolveUserSavePath(it.emulatorId, game.platformSlug, effectivePackage)
+        }
         val besideRomDir = saveConfig?.takeIf { !isRetroArch }
             ?.let { emulatorSaveConfigRepository.besideRomDir(it, game.platformSlug, game.localPath) }
         val savePath = when {
@@ -475,9 +477,9 @@ class PerGameSettingsDelegate @Inject constructor(
                     RetroArchPathResolver.DisplayPath.Unknown -> null
                 }
             }
-            userSaveConfig?.isUserOverride == true ->
-                SavePathRegistry.pathForPackage(userSaveConfig.savePathPattern, effectivePackage)
-            else -> emulatorSaveConfigRepository.resolveEvaluatedSavePath(saveConfig.emulatorId, effectivePackage)
+            userSavePath != null -> userSavePath
+            else -> emulatorSaveConfigRepository
+                .resolveEvaluatedSavePath(saveConfig.emulatorId, game.platformSlug, effectivePackage)
                 ?: SavePathRegistry.resolvePathWithPackage(saveConfig, effectivePackage, context.filesDir.absolutePath).firstOrNull()
         }
 
@@ -489,8 +491,7 @@ class PerGameSettingsDelegate @Inject constructor(
                 ?: emulatorSaveConfigRepository.resolveEffectiveSavePath(saveConfig.emulatorId, game.platformSlug, effectivePackage)
                 ?: SavePathRegistry.resolvePathWithPackage(saveConfig, effectivePackage, context.filesDir.absolutePath).firstOrNull()
         }
-        val saveBasePathIsInherited = saveBasePath != null &&
-            userSaveConfig?.takeIf { it.isUserOverride }?.savePathPattern.isNullOrBlank()
+        val saveBasePathIsInherited = saveBasePath != null && userSavePath == null
 
         val displayTarget = emulatorConfigDao.getDisplayTargetForGame(gameId)
             ?.let { raw -> EmulatorDisplayTarget.fromString(raw) }

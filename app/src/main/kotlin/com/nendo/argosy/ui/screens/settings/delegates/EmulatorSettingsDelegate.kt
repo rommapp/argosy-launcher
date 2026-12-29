@@ -400,7 +400,7 @@ class EmulatorSettingsDelegate @Inject constructor(
                 target to saveHandlerRegistry.pathIsPresent(target)
             }
             val storageId = savePathStorageId(emulatorId, platformSlug, emulatorPackage)
-            emulatorSaveConfigRepository.setSavePath(storageId, resolved)
+            emulatorSaveConfigRepository.setSavePath(storageId, platformSlug, resolved)
             _state.update { state ->
                 val info = state.savePathModalInfo ?: return@update state
                 if (info.emulatorId != emulatorId) return@update state
@@ -447,7 +447,8 @@ class EmulatorSettingsDelegate @Inject constructor(
     ) {
         scope.launch {
             emulatorSaveConfigRepository.resetSavePath(
-                savePathStorageId(emulatorId, platformSlug, emulatorPackage)
+                savePathStorageId(emulatorId, platformSlug, emulatorPackage),
+                platformSlug
             )
             val request = platformSlug?.let {
                 SavePathRequest(platformSlug = it, emulatorId = emulatorId, emulatorPackage = emulatorPackage)
@@ -509,6 +510,9 @@ class EmulatorSettingsDelegate @Inject constructor(
         return emulatorSaveConfigRepository.getByEmulator(emulatorId)
     }
 
+    suspend fun hasUserSavePath(saveConfigId: String, platformSlug: String): Boolean =
+        emulatorSaveConfigRepository.hasUserSavePath(saveConfigId, platformSlug)
+
     suspend fun savesBesideRom(config: SavePathConfig, platformSlug: String): Boolean =
         emulatorSaveConfigRepository.savesBesideRom(config, platformSlug)
 
@@ -547,7 +551,10 @@ class EmulatorSettingsDelegate @Inject constructor(
         isPreferredReadable: Boolean = true
     ) {
         scope.launch {
-            val config = emulatorSaveConfigRepository.getByEmulator(emulatorId)
+            val savesBesideRom = emulatorSaveConfigRepository.userSavesBesideRom(
+                savePathStorageId(emulatorId, platformSlug, emulatorPackage),
+                platformSlug
+            )
             val alwaysBesideRom = platformSlug?.takeIf { it.isNotBlank() }?.let { slug ->
                 savePathAuthority.configFor(
                     SavePathRequest(platformSlug = slug, emulatorId = emulatorId, emulatorPackage = emulatorPackage)
@@ -577,7 +584,7 @@ class EmulatorSettingsDelegate @Inject constructor(
                         isEvaluatedDefault = isEvaluatedDefault,
                         isFallbackDefault = isFallbackDefault,
                         isPreferredReadable = isPreferredReadable,
-                        savesBesideRom = config?.savesBesideRom == true,
+                        savesBesideRom = savesBesideRom,
                         besideRomSupported = besideRomSupported,
                         pathPresent = pathPresent,
                         shapeWarning = shape?.warning,
@@ -598,6 +605,7 @@ class EmulatorSettingsDelegate @Inject constructor(
             val enabled = !info.savesBesideRom
             emulatorSaveConfigRepository.setSavesBesideRom(
                 savePathStorageId(info.emulatorId, info.platformSlug, info.emulatorPackage),
+                info.platformSlug,
                 enabled
             )
             _state.update { it.copy(savePathModalInfo = it.savePathModalInfo?.copy(savesBesideRom = enabled)) }

@@ -4892,6 +4892,17 @@ object Migration_251_252 : Migration(251, 252) {
     }
 }
 
+object Migration_252_253 : Migration(252, 253) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `emulator_save_config` ADD COLUMN `platformSlug` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("DROP INDEX IF EXISTS `index_emulator_save_config_emulatorId`")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_emulator_save_config_emulatorId_platformSlug` " +
+                "ON `emulator_save_config` (`emulatorId`, `platformSlug`)"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

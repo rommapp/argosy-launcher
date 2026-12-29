@@ -750,9 +750,11 @@ Two consequences that have each already caused a bug:
   (`scripts/ci/smell-rules.json`, `platform-blind-save-config`) refuses new direct
   calls.
 - **The config id is the override key.** A user's custom save path is stored in
-  `emulator_save_config` under `config.emulatorId`, so a shared config id is a shared
-  row, and GameCube and Wii overwrote each other. Reads and writes must derive it the
-  same way; `SavePathAuthority.configIdFor` is that derivation.
+  `emulator_save_config` under `config.emulatorId` and the platform's slug, so DS and DSi
+  can point one emulator at two folders. A platform with no row follows the emulator's
+  own row (blank slug), else the first platform chosen. RetroArch and the built-in player
+  only use the blank slug, and so do state folders and memory cards. Reads and writes must
+  derive the id the same way; `SavePathAuthority.configIdFor` is that derivation.
 
 A platform-qualified config id names a layout, not an installed app. Do not hand one
 to sibling-family logic: `EmulatorRegistry.familyBaseIdFor("dolphin_wii")` resolves to

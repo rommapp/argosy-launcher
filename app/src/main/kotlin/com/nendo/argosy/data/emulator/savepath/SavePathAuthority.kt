@@ -195,8 +195,8 @@ open class SavePathAuthority @Inject constructor(
         val candidates = candidatePaths(config, request.emulatorPackage)
         val preferred = PpssppMemoryStick.liveSaveData(config, candidates, fal) ?: candidates.firstOrNull()
         val evaluated = configId
-            ?.let { emulatorSaveConfigRepository.resolveEvaluatedSavePath(it, request.emulatorPackage) }
-            ?.let { followLiveStick(config, it, candidates) }
+            ?.let { emulatorSaveConfigRepository.resolveEvaluatedSavePath(it, request.platformSlug, request.emulatorPackage) }
+            ?.let { followLiveStick(config, request.platformSlug, it, candidates) }
         if (evaluated != null) {
             val preferredReadable = preferred == null || preferred == evaluated || isReadable(preferred)
             return resolution(
@@ -218,22 +218,27 @@ open class SavePathAuthority @Inject constructor(
         val configId = config.emulatorId
         if (emulatorSaveConfigRepository.resolveUserSavePath(configId, request.platformSlug, request.emulatorPackage) != null) return null
         val candidates = candidatePaths(config, request.emulatorPackage)
-        emulatorSaveConfigRepository.resolveEvaluatedSavePath(configId, request.emulatorPackage)
-            ?.let { return followLiveStick(config, it, candidates) }
+        emulatorSaveConfigRepository.resolveEvaluatedSavePath(configId, request.platformSlug, request.emulatorPackage)
+            ?.let { return followLiveStick(config, request.platformSlug, it, candidates) }
 
         val chosen = PpssppMemoryStick.liveSaveData(config, candidates, fal)
             ?: candidates.firstOrNull { isReadable(it) && holdsEntries(it) }
             ?: candidates.firstOrNull { isReadable(it) && fal.exists(it) }
             ?: candidates.firstOrNull { isReadable(it) }
             ?: return null
-        emulatorSaveConfigRepository.setEvaluatedSavePath(configId, chosen)
+        emulatorSaveConfigRepository.setEvaluatedSavePath(configId, request.platformSlug, chosen)
         return chosen
     }
 
-    private suspend fun followLiveStick(config: SavePathConfig, evaluated: String, candidates: List<String>): String {
+    private suspend fun followLiveStick(
+        config: SavePathConfig,
+        platformSlug: String,
+        evaluated: String,
+        candidates: List<String>
+    ): String {
         val live = PpssppMemoryStick.liveSaveData(config, listOf(evaluated) + candidates, fal)
         if (live == null || live == evaluated.trimEnd('/')) return evaluated
-        emulatorSaveConfigRepository.setEvaluatedSavePath(config.emulatorId, live)
+        emulatorSaveConfigRepository.setEvaluatedSavePath(config.emulatorId, platformSlug, live)
         return live
     }
 

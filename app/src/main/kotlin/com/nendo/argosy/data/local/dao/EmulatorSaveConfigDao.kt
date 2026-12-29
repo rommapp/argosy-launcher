@@ -10,8 +10,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface EmulatorSaveConfigDao {
 
-    @Query("SELECT * FROM emulator_save_config WHERE emulatorId = :emulatorId")
+    @Query("SELECT * FROM emulator_save_config WHERE emulatorId = :emulatorId AND platformSlug = ''")
     suspend fun getByEmulator(emulatorId: String): EmulatorSaveConfigEntity?
+
+    @Query("SELECT * FROM emulator_save_config WHERE emulatorId = :emulatorId AND platformSlug != ''")
+    suspend fun getPlatformRows(emulatorId: String): List<EmulatorSaveConfigEntity>
 
     @Query("SELECT * FROM emulator_save_config")
     suspend fun getAll(): List<EmulatorSaveConfigEntity>
@@ -25,8 +28,11 @@ interface EmulatorSaveConfigDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entity: EmulatorSaveConfigEntity)
 
-    @Query("DELETE FROM emulator_save_config WHERE emulatorId = :emulatorId")
+    @Query("DELETE FROM emulator_save_config WHERE emulatorId = :emulatorId AND platformSlug = ''")
     suspend fun delete(emulatorId: String)
+
+    @Query("DELETE FROM emulator_save_config WHERE emulatorId = :emulatorId AND platformSlug = :platformSlug")
+    suspend fun deletePlatformRow(emulatorId: String, platformSlug: String)
 
     @Query("DELETE FROM emulator_save_config WHERE isAutoDetected = 1")
     suspend fun clearAutoDetected()

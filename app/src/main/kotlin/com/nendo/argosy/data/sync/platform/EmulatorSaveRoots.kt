@@ -58,7 +58,7 @@ class EmulatorSaveRoots(
             ?: reported
             ?: PpssppMemoryStick.liveSaveData(config, registered, fal)
             ?: (if (pcsx2Family) Pcsx2DataFolder.liveCardsDir(registered, fal) else null)
-            ?: emulatorSaveConfigRepository.resolveEvaluatedSavePath(config.emulatorId, emulatorPackage)
+            ?: emulatorSaveConfigRepository.resolveEvaluatedSavePath(config.emulatorId, platformSlug, emulatorPackage)
         val installed = SavePathRegistry.preferInstalledPackage(registered, emulatorPackage)
         val packagedRoot = installed.mapNotNull { SigilSaveHandler.rootFor(it, layout) }
             .let { found -> found.firstOrNull(fal::isDirectory) ?: found.firstOrNull() }

@@ -643,7 +643,6 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             val showSavePath = savePathConfig != null
             val effectiveSaveConfigId = savePathConfig?.emulatorId
 
-            val userSaveConfig = effectiveSaveConfigId?.let { vm.emulatorDelegate.getEmulatorSaveConfig(it) }
             val retroArchSave = if (isRetroArch && emulatorId != null && savePathConfig != null) {
                 vm.retroArchPathResolver.describeSavePath(
                     com.nendo.argosy.data.emulator.RetroArchPathResolver.Request(
@@ -660,7 +659,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             val isUserSavePathOverride = if (effectiveSaveConfigId == EmulatorRegistry.BUILTIN_ID) {
                 savePathResolution?.source == com.nendo.argosy.data.emulator.savepath.SavePathSource.USER_OVERRIDE
             } else {
-                userSaveConfig?.isUserOverride == true
+                effectiveSaveConfigId != null && vm.emulatorDelegate.hasUserSavePath(effectiveSaveConfigId, platform.slug)
             }
             val effectiveSavePath = when {
                 savePathConfig == null -> null

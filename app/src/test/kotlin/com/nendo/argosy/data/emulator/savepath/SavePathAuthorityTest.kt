@@ -60,7 +60,7 @@ class SavePathAuthorityTest {
 
     private fun nothingStored() {
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath(any(), any()) } returns null
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath(any(), any(), any()) } returns null
     }
 
     private fun dirs(path: String, vararg names: String) {
@@ -231,7 +231,7 @@ class SavePathAuthorityTest {
         dirs(PPSSPP_OWN, "ULUS10064DATA00")
 
         assertEquals(PPSSPP_OWN, auth.ensureEvaluatedDefault(psp))
-        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", PPSSPP_OWN) }
+        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", "psp", PPSSPP_OWN) }
     }
 
     @Test
@@ -241,7 +241,7 @@ class SavePathAuthorityTest {
         dirs(PPSSPP_SHARED, "ULUS10064DATA00")
 
         assertEquals(PPSSPP_SHARED, auth.ensureEvaluatedDefault(psp))
-        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", PPSSPP_SHARED) }
+        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", "psp", PPSSPP_SHARED) }
     }
 
     @Test
@@ -269,7 +269,7 @@ class SavePathAuthorityTest {
     fun `resolve reports whether the preferred folder could be read`() = runTest {
         val auth = authority(pspCandidates)
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns PPSSPP_SHARED
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns PPSSPP_SHARED
 
         assertFalse(auth.resolve(psp).preferredReadable)
 
@@ -286,7 +286,7 @@ class SavePathAuthorityTest {
         ini(SD_STICK_INI, 100L)
 
         assertEquals(SD_STICK, auth.ensureEvaluatedDefault(psp))
-        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", SD_STICK) }
+        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", "psp", SD_STICK) }
     }
 
     @Test
@@ -330,7 +330,7 @@ class SavePathAuthorityTest {
     fun `the folder the emulator reports beats the evaluated one and loses to the user's`() = runTest {
         val auth = authority(pspCandidates)
         nothingStored()
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns PPSSPP_SHARED
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns PPSSPP_SHARED
         coEvery { saveConfigRepo.resolveConfigSavePath("ppsspp", any()) } returns SD_STICK
 
         val reported = auth.resolve(psp)
@@ -347,7 +347,7 @@ class SavePathAuthorityTest {
     fun `a stale evaluated ppsspp folder moves to the live stick`() = runTest {
         val auth = authority(listOf(PPSSPP_SHARED, SD_STICK, PPSSPP_OWN))
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns PPSSPP_SHARED
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns PPSSPP_SHARED
         dirs(PPSSPP_SHARED, "ULUS10064DATA00")
         ini(SD_STICK_INI, 100L)
 
@@ -355,30 +355,30 @@ class SavePathAuthorityTest {
 
         assertEquals(SavePathSource.EVALUATED_DEFAULT, resolution.source)
         assertEquals(SD_STICK, resolution.basePath)
-        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", SD_STICK) }
+        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", "psp", SD_STICK) }
     }
 
     @Test
     fun `session start moves a stale evaluated ppsspp folder to the live stick`() = runTest {
         val auth = authority(listOf(PPSSPP_SHARED, SD_STICK, PPSSPP_OWN))
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns PPSSPP_SHARED
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns PPSSPP_SHARED
         dirs(PPSSPP_SHARED, "ULUS10064DATA00")
         ini(SD_STICK_INI, 100L)
 
         assertEquals(SD_STICK, auth.ensureEvaluatedDefault(psp))
-        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", SD_STICK) }
+        coVerify { saveConfigRepo.setEvaluatedSavePath("ppsspp", "psp", SD_STICK) }
     }
 
     @Test
     fun `an evaluated folder that is the live stick is not rewritten`() = runTest {
         val auth = authority(listOf(PPSSPP_SHARED, SD_STICK))
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns SD_STICK
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns SD_STICK
         ini(SD_STICK_INI, 100L)
 
         assertEquals(SD_STICK, auth.resolve(psp).basePath)
-        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any()) }
+        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any(), any()) }
     }
 
     @Test
@@ -392,7 +392,7 @@ class SavePathAuthorityTest {
         assertEquals(SavePathSource.USER_OVERRIDE, resolution.source)
         assertEquals(PPSSPP_SHARED, resolution.basePath)
         assertNull(auth.ensureEvaluatedDefault(psp))
-        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any()) }
+        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any(), any()) }
     }
 
     @Test
@@ -411,7 +411,7 @@ class SavePathAuthorityTest {
         nothingStored()
 
         assertNull(auth.ensureEvaluatedDefault(psp))
-        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any()) }
+        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any(), any()) }
     }
 
     /**
@@ -422,12 +422,12 @@ class SavePathAuthorityTest {
     fun `an evaluated folder holds even when the preferred one becomes readable`() = runTest {
         val auth = authority(pspCandidates)
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns PPSSPP_SHARED
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns PPSSPP_SHARED
         dirs(PPSSPP_ROOT, "files")
         dirs(PPSSPP_OWN, "ULUS10064DATA00")
 
         assertEquals(PPSSPP_SHARED, auth.ensureEvaluatedDefault(psp))
-        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any()) }
+        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any(), any()) }
 
         val resolution = auth.resolve(psp)
         assertEquals(SavePathSource.EVALUATED_DEFAULT, resolution.source)
@@ -440,7 +440,7 @@ class SavePathAuthorityTest {
     fun `an evaluated folder that is the preferred one is not a fallback`() = runTest {
         val auth = authority(pspCandidates)
         coEvery { saveConfigRepo.resolveUserSavePath(any(), any(), any()) } returns null
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns PPSSPP_OWN
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns PPSSPP_OWN
 
         val resolution = auth.resolve(psp)
         assertEquals(SavePathSource.EVALUATED_DEFAULT, resolution.source)
@@ -488,7 +488,7 @@ class SavePathAuthorityTest {
         val auth = builtinAuthority()
 
         assertNull(auth.ensureEvaluatedDefault(builtinPsp))
-        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any()) }
+        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any(), any()) }
     }
 
     @Test
@@ -526,7 +526,7 @@ class SavePathAuthorityTest {
         dirs(PPSSPP_OWN, "ULUS10064DATA00")
 
         assertNull(auth.ensureEvaluatedDefault(psp))
-        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any()) }
+        coVerify(exactly = 0) { saveConfigRepo.setEvaluatedSavePath(any(), any(), any()) }
         assertEquals(SavePathSource.USER_OVERRIDE, auth.resolve(psp).source)
     }
 }

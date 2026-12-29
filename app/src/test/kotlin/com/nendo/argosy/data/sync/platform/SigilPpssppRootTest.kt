@@ -84,7 +84,7 @@ class SigilPpssppRootTest {
 
     private fun stored(user: String?, evaluated: String?) {
         coEvery { saveConfigRepo.resolveUserSavePath("ppsspp", "psp", any()) } returns user
-        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", any()) } returns evaluated
+        coEvery { saveConfigRepo.resolveEvaluatedSavePath("ppsspp", "psp", any()) } returns evaluated
         coEvery { saveConfigRepo.resolveConfigSavePath("ppsspp", any()) } returns null
         coEvery { saveConfigRepo.resolveEffectiveSavePath("ppsspp", "psp", any()) } returns (user ?: evaluated)
     }

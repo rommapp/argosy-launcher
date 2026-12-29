@@ -1,11 +1,13 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.emulator.EmulatorRegistry
+import com.nendo.argosy.data.emulator.RetroArchPathResolver
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.savepath.EmulatorConfigSaveFolders
 import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.entity.EmulatorSaveConfigEntity
+import com.nendo.argosy.data.platform.PlatformDefinitions
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -39,35 +41,66 @@ class EmulatorSaveConfigRepository @Inject constructor(
     }
 
     suspend fun savesBesideRom(config: SavePathConfig, platformSlug: String?): Boolean {
-        if (emulatorSaveConfigDao.getByEmulator(config.emulatorId)?.savesBesideRom == true) return true
+        if (userSavesBesideRom(config.emulatorId, platformSlug)) return true
         return config.savesBesideRom &&
             (config.emulatorId == EmulatorRegistry.BUILTIN_ID ||
                 storedUserSavePath(config.emulatorId, platformSlug) == null)
     }
 
     /**
-     * The save path a user set for [emulatorId], falling back to one they set for a sibling
-     * emulator on the same platform.
-     *
-     * Emulator selection already degrades from a per-game pin to the platform default, so a game
-     * pinned to one 3DS build resolves happily while asking for its save path by exact id finds
-     * nothing and silently takes the packaged default.
-     *
-     * Only builds forked from the same base are treated as siblings, matched on an id prefix.
-     * Note what that does and does not mean: it groups `ppsspp` with `ppsspp_gold`, and `citra`
-     * with `citra_mmj`, which are separate packages with separate data directories. The
-     * justification is not a shared directory, it is that a user who pointed one build of an
-     * emulator somewhere meant that place for that emulator, and forks are close enough that the
-     * guess beats the packaged default. Unrelated emulators are not: borrowing across them points
-     * a game at somewhere its emulator never writes.
-     *
-     * Returns null when no sibling has one, leaving the packaged default in charge.
-     *
-     * The fallback runs only for a genuine emulator id. A platform-qualified save-config id such
-     * as `dolphin_wii` names a layout rather than an installed app, and feeding one to
-     * sibling-family logic resolves it to the base emulator, which is how a GameCube override
-     * became the Wii save base (#380). Siblings are other builds of the same emulator, never other
-     * platforms of the same build.
+     * Whether the user switched on saving beside the ROM for [emulatorId] on [platformSlug].
+     */
+    suspend fun userSavesBesideRom(emulatorId: String, platformSlug: String?): Boolean =
+        rowInCharge(rowsOf(emulatorId), scopeOf(emulatorId, platformSlug))?.savesBesideRom == true
+
+    /**
+     * Whether the folder [emulatorId] saves [platformSlug] games in is one the user picked for that
+     * emulator, for this platform or for one it follows.
+     */
+    suspend fun hasUserSavePath(emulatorId: String, platformSlug: String?): Boolean =
+        rowInCharge(rowsOf(emulatorId), scopeOf(emulatorId, platformSlug))?.hasUserFolder == true
+
+    private suspend fun rowsOf(emulatorId: String): List<EmulatorSaveConfigEntity> =
+        listOfNotNull(emulatorSaveConfigDao.getByEmulator(emulatorId)) + emulatorSaveConfigDao.getPlatformRows(emulatorId)
+
+    private fun rowInCharge(rows: List<EmulatorSaveConfigEntity>, scope: String): EmulatorSaveConfigEntity? =
+        rows.platformRow(scope)
+            ?: rows.filter { it.holdsChoice }
+                .minWithOrNull(compareBy({ it.platformSlug.isNotEmpty() }, { it.id }))
+
+    private fun List<EmulatorSaveConfigEntity>.platformRow(scope: String): EmulatorSaveConfigEntity? =
+        if (scope.isEmpty()) null else firstOrNull { it.platformSlug == scope }
+
+    private val EmulatorSaveConfigEntity.hasUserFolder: Boolean
+        get() = isUserOverride && savePathPattern.isNotBlank()
+
+    private val EmulatorSaveConfigEntity.holdsChoice: Boolean
+        get() = hasUserFolder || savesBesideRom
+
+    private fun scopeOf(emulatorId: String, platformSlug: String?): String = when {
+        platformSlug.isNullOrBlank() -> ""
+        emulatorId == EmulatorRegistry.BUILTIN_ID || RetroArchPathResolver.isRetroArch(emulatorId) -> ""
+        else -> PlatformDefinitions.getCanonicalSlug(platformSlug)
+    }
+
+    private suspend fun platformRowToEdit(emulatorId: String, scope: String): EmulatorSaveConfigEntity {
+        val rows = rowsOf(emulatorId)
+        rows.platformRow(scope)?.let { return it }
+        val followed = rowInCharge(rows, scope)
+        return EmulatorSaveConfigEntity(
+            emulatorId = emulatorId,
+            platformSlug = scope,
+            savePathPattern = followed?.takeIf { it.hasUserFolder }?.savePathPattern.orEmpty(),
+            isAutoDetected = false,
+            isUserOverride = followed?.hasUserFolder == true,
+            savesBesideRom = followed?.savesBesideRom == true
+        )
+    }
+
+    /**
+     * The save path a user set for [emulatorId] on [platformSlug], or on a platform it follows,
+     * else one set for a sibling build of the same emulator, such as `ppsspp_gold` for `ppsspp`.
+     * Null when there is none. A save-config id such as `dolphin_wii` has no siblings.
      */
     suspend fun resolveUserSavePath(emulatorId: String, platformSlug: String?, emulatorPackage: String?): String? =
         storedUserSavePath(emulatorId, platformSlug)?.let { SavePathRegistry.pathForPackage(it, emulatorPackage) }
@@ -78,16 +111,17 @@ class EmulatorSaveConfigRepository @Inject constructor(
      */
     suspend fun resetUserSavePath(emulatorId: String, platformSlug: String?) {
         val source = userSavePathSource(emulatorId, platformSlug) ?: return
-        resetSavePath(source.emulatorId)
+        resetSavePath(source.emulatorId, platformSlug)
     }
 
     private suspend fun storedUserSavePath(emulatorId: String, platformSlug: String?): String? =
         userSavePathSource(emulatorId, platformSlug)?.savePathPattern
 
     private suspend fun userSavePathSource(emulatorId: String, platformSlug: String?): EmulatorSaveConfigEntity? {
-        emulatorSaveConfigDao.getByEmulator(emulatorId)
-            ?.takeIf { it.isUserOverride && it.savePathPattern.isNotBlank() }
-            ?.let { return it }
+        val scope = scopeOf(emulatorId, platformSlug)
+        val rows = rowsOf(emulatorId)
+        rowInCharge(rows, scope)?.takeIf { it.hasUserFolder }?.let { return it }
+        if (rows.platformRow(scope) != null) return null
 
         if (EmulatorRegistry.getById(emulatorId) == null) return null
 
@@ -100,9 +134,10 @@ class EmulatorSaveConfigRepository @Inject constructor(
         if (siblings.isEmpty()) return null
 
         return emulatorSaveConfigDao.getAll()
-            .firstOrNull {
-                it.emulatorId in siblings && it.isUserOverride && it.savePathPattern.isNotBlank()
-            }
+            .filter { it.emulatorId in siblings }
+            .groupBy { it.emulatorId }
+            .values
+            .firstNotNullOfOrNull { rows -> rowInCharge(rows, scope)?.takeIf { it.hasUserFolder } }
     }
 
     /**
@@ -110,9 +145,9 @@ class EmulatorSaveConfigRepository @Inject constructor(
      * emulator reports in its own settings, else the packaged folder Argosy settled on, which
      * [setEvaluatedSavePath] writes once and only [resetSavePath] clears.
      */
-    suspend fun resolveEvaluatedSavePath(emulatorId: String, emulatorPackage: String?): String? =
+    suspend fun resolveEvaluatedSavePath(emulatorId: String, platformSlug: String?, emulatorPackage: String?): String? =
         configSaveFolders.saveRootFor(emulatorId, emulatorPackage)
-            ?: storedEvaluatedSavePath(emulatorId, emulatorPackage)
+            ?: storedEvaluatedSavePath(emulatorId, platformSlug, emulatorPackage)
 
     /**
      * The folder the installed emulator reports in its own settings, or null when it reports none
@@ -121,12 +156,19 @@ class EmulatorSaveConfigRepository @Inject constructor(
     suspend fun resolveConfigSavePath(emulatorId: String, emulatorPackage: String?): String? =
         configSaveFolders.saveRootFor(emulatorId, emulatorPackage)
 
-    private suspend fun storedEvaluatedSavePath(emulatorId: String, emulatorPackage: String?): String? =
-        emulatorSaveConfigDao.getByEmulator(emulatorId)
-            ?.takeIf { it.isAutoDetected && !it.isUserOverride }
-            ?.savePathPattern
-            ?.takeIf { it.isNotBlank() }
-            ?.let { SavePathRegistry.pathForPackage(it, emulatorPackage) }
+    private suspend fun storedEvaluatedSavePath(
+        emulatorId: String,
+        platformSlug: String?,
+        emulatorPackage: String?
+    ): String? {
+        val rows = rowsOf(emulatorId)
+        return listOfNotNull(
+            rows.platformRow(scopeOf(emulatorId, platformSlug)),
+            rows.firstOrNull { it.platformSlug.isEmpty() }
+        )
+            .firstOrNull { it.isAutoDetected && !it.isUserOverride && it.savePathPattern.isNotBlank() }
+            ?.let { SavePathRegistry.pathForPackage(it.savePathPattern, emulatorPackage) }
+    }
 
     /**
      * The base folder every save-path consumer should use: the user's choice first, then the
@@ -135,11 +177,16 @@ class EmulatorSaveConfigRepository @Inject constructor(
      */
     suspend fun resolveEffectiveSavePath(emulatorId: String, platformSlug: String?, emulatorPackage: String?): String? =
         resolveUserSavePath(emulatorId, platformSlug, emulatorPackage)
-            ?: resolveEvaluatedSavePath(emulatorId, emulatorPackage)
+            ?: resolveEvaluatedSavePath(emulatorId, platformSlug, emulatorPackage)
 
-    suspend fun setEvaluatedSavePath(emulatorId: String, path: String) {
-        val existing = emulatorSaveConfigDao.getByEmulator(emulatorId)
-        if (existing?.isUserOverride == true) return
+    suspend fun setEvaluatedSavePath(emulatorId: String, platformSlug: String?, path: String) {
+        val rows = rowsOf(emulatorId)
+        val shared = rows.firstOrNull { it.platformSlug.isEmpty() }
+        val existing = if (shared?.isUserOverride == true) {
+            rows.platformRow(scopeOf(emulatorId, platformSlug))?.takeIf { !it.isUserOverride } ?: return
+        } else {
+            shared
+        }
         val base = existing ?: EmulatorSaveConfigEntity(
             emulatorId = emulatorId,
             savePathPattern = path,
@@ -158,13 +205,21 @@ class EmulatorSaveConfigRepository @Inject constructor(
     suspend fun getAll(): List<EmulatorSaveConfigEntity> =
         emulatorSaveConfigDao.getAll()
 
-    suspend fun setSavePath(emulatorId: String, path: String) {
-        val existing = emulatorSaveConfigDao.getByEmulator(emulatorId)
-        val base = existing ?: EmulatorSaveConfigEntity(
-            emulatorId = emulatorId,
-            savePathPattern = path,
-            isAutoDetected = false
-        )
+    /**
+     * Stores the user's save folder for [emulatorId] on [platformSlug]. Platforms with no folder of
+     * their own keep following the first one chosen. RetroArch has one folder for every platform.
+     */
+    suspend fun setSavePath(emulatorId: String, platformSlug: String?, path: String) {
+        val scope = scopeOf(emulatorId, platformSlug)
+        val base = if (scope.isNotEmpty()) {
+            platformRowToEdit(emulatorId, scope)
+        } else {
+            emulatorSaveConfigDao.getByEmulator(emulatorId) ?: EmulatorSaveConfigEntity(
+                emulatorId = emulatorId,
+                savePathPattern = path,
+                isAutoDetected = false
+            )
+        }
         emulatorSaveConfigDao.upsert(
             base.copy(
                 savePathPattern = path,
@@ -176,13 +231,17 @@ class EmulatorSaveConfigRepository @Inject constructor(
         _savePathChanges.emit(emulatorId)
     }
 
-    suspend fun setSavesBesideRom(emulatorId: String, enabled: Boolean) {
-        val existing = emulatorSaveConfigDao.getByEmulator(emulatorId)
-        val base = existing ?: EmulatorSaveConfigEntity(
-            emulatorId = emulatorId,
-            savePathPattern = "",
-            isAutoDetected = true
-        )
+    suspend fun setSavesBesideRom(emulatorId: String, platformSlug: String?, enabled: Boolean) {
+        val scope = scopeOf(emulatorId, platformSlug)
+        val base = if (scope.isNotEmpty()) {
+            platformRowToEdit(emulatorId, scope)
+        } else {
+            emulatorSaveConfigDao.getByEmulator(emulatorId) ?: EmulatorSaveConfigEntity(
+                emulatorId = emulatorId,
+                savePathPattern = "",
+                isAutoDetected = true
+            )
+        }
         emulatorSaveConfigDao.upsert(
             base.copy(
                 savesBesideRom = enabled,
@@ -191,8 +250,34 @@ class EmulatorSaveConfigRepository @Inject constructor(
         )
     }
 
-    suspend fun resetSavePath(emulatorId: String) {
-        val existing = emulatorSaveConfigDao.getByEmulator(emulatorId) ?: return
+    /**
+     * Puts [platformSlug] back on the default folder. Other platforms of [emulatorId] keep theirs,
+     * unless none was ever chosen apart, when they share one folder and it is cleared for all.
+     */
+    suspend fun resetSavePath(emulatorId: String, platformSlug: String?) {
+        val scope = scopeOf(emulatorId, platformSlug)
+        val rows = rowsOf(emulatorId)
+        val shared = rows.firstOrNull { it.platformSlug.isEmpty() }
+        val platformRows = rows - listOfNotNull(shared).toSet()
+        if (scope.isEmpty() || platformRows.isEmpty()) {
+            if (shared == null) return
+            resetSharedSavePath(shared)
+        } else {
+            val own = platformRows.platformRow(scope)
+            if (rows.any { it != own && it.holdsChoice }) {
+                val base = own ?: platformRowToEdit(emulatorId, scope)
+                emulatorSaveConfigDao.upsert(
+                    base.copy(savePathPattern = "", isAutoDetected = false, isUserOverride = false, savesBesideRom = false)
+                )
+            } else {
+                emulatorSaveConfigDao.deletePlatformRow(emulatorId, scope)
+            }
+            if (shared != null && !shared.holdsChoice) resetSharedSavePath(shared)
+        }
+        _savePathChanges.emit(emulatorId)
+    }
+
+    private suspend fun resetSharedSavePath(existing: EmulatorSaveConfigEntity) {
         if (existing.isUserStateOverride && existing.statePathPattern != null) {
             emulatorSaveConfigDao.upsert(
                 existing.copy(
@@ -202,9 +287,8 @@ class EmulatorSaveConfigRepository @Inject constructor(
                 )
             )
         } else {
-            emulatorSaveConfigDao.delete(emulatorId)
+            emulatorSaveConfigDao.delete(existing.emulatorId)
         }
-        _savePathChanges.emit(emulatorId)
     }
 
     suspend fun setStatePath(emulatorId: String, path: String) {

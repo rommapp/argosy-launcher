@@ -2,9 +2,12 @@ package com.nendo.argosy.data.netplay
 
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,8 +47,9 @@ open class StunClient(
 
     /**
      * The public addresses of [socket], IPv4 before IPv6. Two [servers] are asked at once over both,
-     * and the next two when none answers. After the first answer the rest have [grace] left, so an
-     * address family that stays silent holds nothing up.
+     * and through NAT64 on a network that has it, which can give a second IPv4 address. The next two
+     * are asked when none answers. After the first answer the rest have [grace] left, so a way that
+     * stays silent holds nothing up.
      */
     open suspend fun discoverPublicAddresses(
         servers: List<InetSocketAddress>,
@@ -59,13 +63,17 @@ open class StunClient(
         val waves = servers.chunked(SERVERS_AT_ONCE)
         val asked = mutableListOf<Job>()
         var firstAnswerAt: TimeMark? = null
+        val translators = NAT64_NAMES.map { name -> lookups.async { nat64PrefixIn(addressesOf(name)) } }
         while (startedAt.elapsedNow() < limit && !socket.isClosed) {
             ensureActive()
             val wave = asked.size
             if (wave < waves.size && firstAnswerAt == null && startedAt.elapsedNow() >= WAVE_PAUSE * wave) {
-                asked += lookups.launch { waves[wave].forEach { server -> launch { found += questionsFor(server) } } }
+                asked += lookups.launch { waves[wave].forEach { server -> launch { findTargets(server, translators, found::add) } } }
             }
-            while (true) questions += found.poll() ?: break
+            while (true) {
+                val next = found.poll() ?: break
+                if (questions.none { it.target == next.target }) questions += next
+            }
             questions.filter { it.isOpen }.forEach { ask(it, socket) }
             receive(socket, questions)
             if (firstAnswerAt == null && questions.any { it.answer != null }) firstAnswerAt = TimeSource.Monotonic.markNow()
@@ -74,14 +82,28 @@ open class StunClient(
             if (isDone || answeredAt.elapsedNow() >= grace) break
         }
         logPorts(questions)
-        questions.sortedByDescending { it.isIpv4 }.mapNotNull { it.answer }.distinct()
+        questions.sortedByDescending { it.isIpv4 }.mapNotNull { it.answer }.distinct().sortedByDescending { it.address is Inet4Address }
     }
 
-    private fun questionsFor(server: InetSocketAddress): List<Question> {
-        val addresses = if (server.isUnresolved) runCatching { resolve(server.hostString) }.getOrDefault(emptyList()) else listOf(server.address)
-        return listOfNotNull(addresses.firstOrNull { it is Inet4Address }, addresses.firstOrNull { it is Inet6Address }).map {
-            Question(server, InetSocketAddress(it, server.port), ByteArray(TRANSACTION_ID_BYTES).also(secureRandom::nextBytes))
+    private suspend fun findTargets(server: InetSocketAddress, translators: List<Deferred<ByteArray?>>, onFound: (Question) -> Unit) {
+        fun ask(address: InetAddress) =
+            onFound(Question(server, InetSocketAddress(address, server.port), ByteArray(TRANSACTION_ID_BYTES).also(secureRandom::nextBytes)))
+        val addresses = if (server.isUnresolved) addressesOf(server.hostString) else listOf(server.address)
+        val ipv4 = addresses.firstOrNull { it is Inet4Address }
+        ipv4?.let(::ask)
+        addresses.firstOrNull { it is Inet6Address }?.let(::ask)
+        if (ipv4 == null) return
+        coroutineScope {
+            translators.forEach { prefix -> launch { prefix.await()?.let { ask(InetAddress.getByAddress(it + ipv4.address)) } } }
         }
+    }
+
+    private fun addressesOf(host: String): List<InetAddress> = runCatching { resolve(host) }.getOrDefault(emptyList())
+
+    private fun nat64PrefixIn(addresses: List<InetAddress>): ByteArray? {
+        val ipv4 = addresses.filterIsInstance<Inet4Address>().map { it.address.toList() }
+        return addresses.filterIsInstance<Inet6Address>().map { it.address }
+            .firstOrNull { it.takeLast(IPV4_BYTES) in ipv4 }?.copyOf(NAT64_PREFIX_BYTES)
     }
 
     private fun ask(question: Question, socket: DatagramSocket) {
@@ -124,6 +146,10 @@ open class StunClient(
     companion object {
         private const val TAG = "StunClient"
         private const val SERVERS_AT_ONCE = 2
+        private const val IPV4_BYTES = 4
+        private const val NAT64_PREFIX_BYTES = 12
+        private const val IPV4_ONLY_SERVER = "global.stun.twilio.com"
+        private val NAT64_NAMES = listOf("ipv4only.arpa", IPV4_ONLY_SERVER)
         private const val RECEIVE_PAUSE_MS = 50
         private const val MAX_ANSWER_BYTES = 1500
         private val WAVE_PAUSE = 1.seconds
@@ -143,7 +169,7 @@ open class StunClient(
             InetSocketAddress.createUnresolved("stun3.l.google.com", 19302),
             InetSocketAddress.createUnresolved("stun4.l.google.com", 19302),
             InetSocketAddress.createUnresolved("stun.cloudflare.com", 3478),
-            InetSocketAddress.createUnresolved("global.stun.twilio.com", 3478)
+            InetSocketAddress.createUnresolved(IPV4_ONLY_SERVER, 3478)
         )
 
         val FALLBACK_STUN_SERVERS: List<InetSocketAddress> = listOf(

@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.settings.components
 
+import com.nendo.argosy.core.input.pads.SeatScreens
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.ui.input.GamepadEvent
 import io.mockk.coVerify
@@ -9,7 +10,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ControllerSeatControllerTest {
@@ -20,6 +23,12 @@ class ControllerSeatControllerTest {
 
     private val repository = mockk<InputConfigRepository>(relaxed = true)
     private val seats = ControllerSeatController(repository, CoroutineScope(Dispatchers.Unconfined)).also { it.open() }
+
+    @After
+    fun tearDown() {
+        seats.close()
+        assertFalse(SeatScreens.open.value)
+    }
 
     private fun press(event: GamepadEvent, pad: SeatHolder?) = seats.onPadKey(event, true, pad)
     private fun release(event: GamepadEvent, pad: SeatHolder?) = seats.onPadKey(event, false, pad)

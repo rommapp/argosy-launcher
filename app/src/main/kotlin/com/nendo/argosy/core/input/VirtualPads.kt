@@ -70,7 +70,7 @@ fun physicalDeviceOf(descriptor: String): InputDevice? {
 fun currentSeatPads(): List<ConnectedPad> {
     val gatekeeper = VirtualPads.status.value
     val pads = if (gatekeeper.running) {
-        gatekeeper.pads.map { ConnectedPad(it.controllerId, it.name, it.isBuiltIn) }
+        gatekeeper.pads.map { ConnectedPad(it.controllerId, it.name, it.isBuiltIn) } + untakenPads().map { it.toConnectedPad() }
     } else {
         InputDevice.getDeviceIds().toList()
             .mapNotNull { InputDevice.getDevice(it) }
@@ -81,10 +81,18 @@ fun currentSeatPads(): List<ConnectedPad> {
 }
 
 /**
- * The pad daemon as this process last read it. [state] is a [VpadState] token. [otherPackage]
- * names the build that owns the device for [VpadState.OWNED_BY_OTHER_BUILD]. [actionKeys] says
- * `Argosy Keys` carries the raw hotkey channel ([com.nendo.argosy.hardware.vpad.ActionCodes]).
- * [silentCopies] names a handheld mapper's copies of pads the daemon reads directly.
+ * Whether the gatekeeper runs and can't put this gamepad on an Argosy Pn, so it plays as itself.
+ */
+fun InputDevice.isUntakenPad(): Boolean =
+    VirtualPads.status.value.leavesAlone(descriptor.orEmpty()) && !isArgosyVirtual() && isPhysicalGamepad()
+
+private fun untakenPads(): List<InputDevice> =
+    InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }.filter { it.isUntakenPad() }
+
+/**
+ * The pad daemon as this process last read it. [state] is a [VpadState] token, [otherPackage] the
+ * build that owns the device. [actionKeys] says `Argosy Keys` carries raw hotkeys. [silentCopies]
+ * names a mapper's copies of pads read directly, [untaken] the descriptors of pads on no Pn.
  */
 data class VirtualPadStatus(
     val state: String = VpadState.STOPPED,
@@ -92,7 +100,8 @@ data class VirtualPadStatus(
     val pads: List<GrabbedPad> = emptyList(),
     val otherPackage: String? = null,
     val actionKeys: Boolean = false,
-    val silentCopies: Set<String> = emptySet()
+    val silentCopies: Set<String> = emptySet(),
+    val untaken: Set<String> = emptySet()
 ) {
     /**
      * Whether Argosy P1-P4 stand in for every grabbed pad: the daemon is up in
@@ -123,6 +132,13 @@ data class VirtualPadStatus(
      */
     fun originalIdOf(descriptor: String): String? =
         if (running) pads.firstOrNull { it.isCopy && it.descriptor == descriptor }?.controllerId else null
+
+    fun leavesAlone(descriptor: String): Boolean = running && descriptor in untaken
+
+    /**
+     * The ports the seated Argosy Pn play on.
+     */
+    val heldPorts: Set<Int> = pads.filter { it.player > 0 }.mapTo(mutableSetOf()) { it.player - 1 }
 
     fun padOf(player: Int): GrabbedPad? = pads.firstOrNull { it.player == player }
 }
@@ -183,13 +199,15 @@ object VirtualPads {
         }
         val state = root?.optString("state")?.takeIf { it.isNotEmpty() } ?: VpadState.STOPPED
         val pads = if (state == VpadState.RUNNING) padsOf(root) else emptyList()
-        val copies = root?.optJSONArray("mapperClones")?.let { names -> (0 until names.length()).mapTo(mutableSetOf(), names::optString) }
+        fun textsOf(field: String): Set<String> =
+            root?.optJSONArray(field)?.let { texts -> (0 until texts.length()).mapTo(mutableSetOf(), texts::optString) }.orEmpty()
         return VirtualPadStatus(
             state = state,
             mode = mode,
             pads = pads,
             actionKeys = root?.optBoolean("actionKeys") == true,
-            silentCopies = copies.orEmpty()
+            silentCopies = textsOf("mapperClones"),
+            untaken = textsOf("untaken")
         )
     }
 

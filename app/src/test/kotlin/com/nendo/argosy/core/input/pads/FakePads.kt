@@ -17,10 +17,15 @@ import io.mockk.unmockkStatic
 class FakePads {
     private val range = mockk<InputDevice.MotionRange>()
 
+    @Volatile
+    private var connected: Map<Int, InputDevice> = emptyMap()
+
     fun install() {
         mockkStatic(InputDevice::class)
         mockkObject(ControllerDetector)
         every { ControllerDetector.isBuiltInPad(any()) } returns false
+        every { InputDevice.getDeviceIds() } answers { connected.keys.toIntArray() }
+        every { InputDevice.getDevice(any()) } answers { connected[firstArg<Int>()] }
         connect()
         resetJoyCons()
     }
@@ -32,9 +37,7 @@ class FakePads {
     }
 
     fun connect(vararg devices: InputDevice) {
-        val byDeviceId = devices.associateBy { it.id }
-        every { InputDevice.getDeviceIds() } returns byDeviceId.keys.toIntArray()
-        every { InputDevice.getDevice(any()) } answers { byDeviceId[firstArg<Int>()] }
+        connected = devices.associateBy { it.id }
     }
 
     fun left(deviceId: Int, descriptor: String = "l$deviceId", axes: Set<Int> = LEFT_AXES) =

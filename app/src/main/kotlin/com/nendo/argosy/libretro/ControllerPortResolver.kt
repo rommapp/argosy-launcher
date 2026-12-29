@@ -2,11 +2,13 @@ package com.nendo.argosy.libretro
 
 import android.view.InputDevice
 import com.nendo.argosy.core.input.ControllerDetector
+import com.nendo.argosy.core.input.VirtualPadStatus
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyKeys
 import com.nendo.argosy.core.input.isArgosyVirtual
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.isUntakenPad
 import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.data.local.entity.ControllerOrderEntity
 import com.swordfish.libretrodroid.PortResolver
@@ -16,6 +18,7 @@ import com.swordfish.libretrodroid.PortResolver
  */
 class ControllerPortResolver : PortResolver {
     private val policy = SeatPolicy(::connectedPads)
+    private val untaken = UntakenPadPorts()
 
     /**
      * Runs [listener] on the input path each time a pad takes a seat, with the seat it holds. A
@@ -60,7 +63,8 @@ class ControllerPortResolver : PortResolver {
      */
     fun playerOneControllerId(): String? =
         if (VirtualPads.running) {
-            VirtualPads.status.value.padOf(1)?.controllerId ?: virtualPlayerOne()?.let(::controllerIdOf)
+            VirtualPads.status.value.padOf(1)?.controllerId
+                ?: (untaken.deviceOn(0)?.let { InputDevice.getDevice(it) } ?: virtualPlayerOne())?.let(::controllerIdOf)
         } else {
             policy.playerOneControllerId()
         }
@@ -68,6 +72,7 @@ class ControllerPortResolver : PortResolver {
     override fun getPort(device: InputDevice): Int {
         if (device.id == android.view.KeyCharacterMap.VIRTUAL_KEYBOARD) return 0
         if (device.isArgosyKeys()) return NO_PORT
+        if (device.isUntakenPad()) return untakenPortOf(device)
         val isGamepad = device.isPhysicalGamepad()
         gatekeeperPortOf(device, isGamepad)?.let { return it }
         JoyCons.waitingPairOf(device)?.let { pair -> return policy.seatOf(pair) ?: NO_PORT }
@@ -77,8 +82,26 @@ class ControllerPortResolver : PortResolver {
     /**
      * The port this pad holds right now. Never seats the pad, so it never takes player one.
      */
-    fun peekPort(device: InputDevice): Int? =
-        gatekeeperPortOf(device, device.isPhysicalGamepad())?.takeIf { it >= 0 } ?: policy.seatOf(controllerIdOf(device))
+    fun peekPort(device: InputDevice): Int? {
+        val seat = policy.seatOf(controllerIdOf(device))
+        if (device.isUntakenPad()) return untaken.peek(device.id, seat, VirtualPads.status.value.heldPorts)
+        return gatekeeperPortOf(device, device.isPhysicalGamepad())?.takeIf { it >= 0 } ?: seat
+    }
+
+    /**
+     * Moves the gamepads the gatekeeper can't take off the ports its Pn hold in [status].
+     * [beforeMove] gets the input device id of each while its old port is still in force.
+     */
+    fun settleUntaken(status: VirtualPadStatus, beforeMove: (deviceId: Int) -> Unit) =
+        untaken.settle(status.heldPorts, InputDevice.getDeviceIds().toSet(), beforeMove)
+
+    private fun untakenPortOf(device: InputDevice): Int {
+        val controllerId = controllerIdOf(device)
+        val isNew = !untaken.holds(device.id)
+        val port = untaken.portOf(device.id, policy.seatOf(controllerId), VirtualPads.status.value.heldPorts)
+        if (isNew && port != NO_PORT) policy.notifyClaimed(controllerId, port)
+        return port
+    }
 
     private fun gatekeeperPortOf(device: InputDevice, isGamepad: Boolean): Int? {
         if (!VirtualPads.running) return null

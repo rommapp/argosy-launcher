@@ -40,7 +40,8 @@ class LinkPlayInput(
         gameId = null,
         limitHotkeysToPlayer1 = false,
         controllerTypeForPort = { null },
-        scope = scope
+        scope = scope,
+        beforePortMove = { releaseHeldButtons() }
     ).also { it.initialize() }
     private var view: GLRetroView? = null
     private val waitGate = JoyConWaitGate(isMenuOpen = { false }, openMenu = onMenu)

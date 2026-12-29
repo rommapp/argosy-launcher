@@ -21,8 +21,6 @@ import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.data.repository.MappingPlatform
 import com.nendo.argosy.data.repository.MappingPlatforms
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class InputConfigCoordinator(
@@ -38,7 +36,8 @@ class InputConfigCoordinator(
     private val onHotkeysResolved: (List<HotkeyEntity>) -> Unit = {},
     private val onMappingsResolved: (Map<String, Map<InputSource, Int>>) -> Unit = {},
     private val onFiringCombos: (Map<String, List<List<Int>>>) -> Unit = {},
-    private val onSeatsChosen: (nameByPort: Map<Int, String>) -> Unit = {}
+    private val onSeatsChosen: (nameByPort: Map<Int, String>) -> Unit = {},
+    private val beforePortMove: (deviceId: Int) -> Unit = {}
 ) {
     lateinit var hotkeyManager: HotkeyManager
         private set
@@ -85,10 +84,10 @@ class InputConfigCoordinator(
 
             Log.d(TAG, "Input config loaded: ${controllerOrder.size} port assignments, ${mappings.size} mappings, ${hotkeys.size} hotkeys")
 
-            VirtualPads.status
-                .map { it.running to it.padOf(1)?.controllerId }
-                .distinctUntilChanged()
-                .collect { hotkeyManager.setPlayer1ControllerId(portResolver.playerOneControllerId()) }
+            VirtualPads.status.collect { status ->
+                portResolver.settleUntaken(status, beforePortMove)
+                hotkeyManager.setPlayer1ControllerId(portResolver.playerOneControllerId())
+            }
         }
     }
 

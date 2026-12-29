@@ -46,6 +46,7 @@ private class PadDaemon(
     private val skippedNames = mutableMapOf<String, String>()
     private val unseated = mutableSetOf<String>()
     private var hidden: Set<String> = emptySet()
+    private val untaken = UntakenNodes()
     private val deferred = mutableMapOf<String, Pair<List<String>, Long>>()
     private var hubDevices: Map<String, EventHubDevice> = emptyMap()
     private val policy = SeatPolicy { pads.map { it.facts() } }
@@ -234,6 +235,7 @@ private class PadDaemon(
             .toSet()
         (skipped.keys - present).forEach { skipped.remove(it); skippedNames.remove(it) }
         unseated.retainAll(present)
+        untaken.retain(present)
         hidden = (nodeOwners.keys + joyCons.grabbedPaths).filter { it !in present && MapperCopies.isAlive(it) }.toSet()
         val gone = nodeOwners.filter { (path, pad) ->
             (path !in present && path !in hidden) || pad.nodes.any { it.path == path && it.copyOf in present }
@@ -271,30 +273,27 @@ private class PadDaemon(
         return (1..VirtualPadLayout.PAD_COUNT).all { VirtualPadLayout.padName(it) in names }
     }
 
+    private fun hubDeviceOf(path: String, facts: NodeFacts): EventHubDevice? {
+        if (hubDevices[path]?.describes(facts) != true) hubDevices = readEventHub()
+        return hubDevices[path]?.takeIf { it.describes(facts) }
+    }
+
     private fun consider(path: String, present: Set<String>) {
         val fd = PadShim.openNode(path, true).takeIf { it >= 0 } ?: PadShim.openNode(path, false)
         if (fd < 0) return
-        val facts = NodeReader.facts(path, fd)
-        if (facts == null) {
-            PadShim.closeFd(fd)
-            return
-        }
+        val facts = NodeReader.facts(path, fd) ?: return PadShim.closeFd(fd)
         val verdict = NodeFilter.verdict(facts, Build.MODEL, Build.MANUFACTURER)
         val original = facts.name.takeIf { verdict == NodeVerdict.MAPPER_CLONE }
             ?.let { originalOf(it, MapperCopies.kernelInputs(), present) }
         if (verdict != NodeVerdict.CANDIDATE && original == null) {
             PadShim.closeFd(fd)
+            if (untaken.covers(facts, verdict)) untaken.add(path, hubDeviceOf(path, facts)?.descriptor ?: return)
             if (verdict != NodeVerdict.NOT_GAMEPAD) log("skipped $path ${facts.name}: $verdict")
             skipped[path] = verdict
             skippedNames[path] = facts.name
             return
         }
-        if (hubDevices[path]?.describes(facts) != true) hubDevices = readEventHub()
-        val hub = hubDevices[path]?.takeIf { it.describes(facts) }
-        if (hub == null) {
-            PadShim.closeFd(fd)
-            return
-        }
+        val hub = hubDeviceOf(path, facts) ?: return PadShim.closeFd(fd)
         val ranges = NodeReader.ranges(fd)
         JoyConNode.of(facts, fd, hub.descriptor, ranges, NodeReader.hasRumble(fd))?.let { half ->
             joyCons.adopt(half)
@@ -538,6 +537,7 @@ private class PadDaemon(
             })
             .put("nsoPads", JSONArray(nso.polled.map { "${it.node.model.name} ${it.node.hidraw}" }))
             .put("unseated", JSONArray(unseated.sorted()))
+            .put("untaken", JSONArray(untaken.descriptors(hubDevices.values, skipped)))
             .put("mapperClones", JSONArray(
                 skipped.filterValues { it == NodeVerdict.MAPPER_CLONE }.keys.mapNotNull { skippedNames[it] }.distinct()
             ))

@@ -835,7 +835,8 @@ open class LibretroActivity : ComponentActivity() {
             },
             onMappingsResolved = padSessionReporter::onMappings,
             onFiringCombos = padSessionReporter::onHotkeyCombos,
-            onSeatsChosen = { if (::controllerNotices.isInitialized) controllerNotices.onSeatsChosen(it) }
+            onSeatsChosen = { if (::controllerNotices.isInitialized) controllerNotices.onSeatsChosen(it) },
+            beforePortMove = ::releaseInputOf
         )
         JoyCons.onGameStarted()
         padSessionReporter.start()
@@ -908,11 +909,7 @@ open class LibretroActivity : ComponentActivity() {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
                 launch { connectedControllerTracker.controllerEvents.collect(controllerNotices::onEvent) }
                 launch { connectedControllerTracker.controllers.collect { controllerNotices.onControllers(it) } }
-                launch {
-                    seatLoss.run(com.nendo.argosy.core.input.VirtualPads.status, kotlinx.coroutines.flow.flowOf(true)) {
-                        openSeatScreenForLostPad()
-                    }
-                }
+                launch { seatLoss.run(VirtualPads.status, kotlinx.coroutines.flow.flowOf(true)) { openSeatScreenForLostPad() } }
             }
         }
     }
@@ -4605,8 +4602,7 @@ open class LibretroActivity : ComponentActivity() {
                 refreshMappingsForDeviceChange()
             }
             override fun onInputDeviceRemoved(deviceId: Int) {
-                releaseCoreHeldKeys()
-                portSticks.onRemoved(deviceId)
+                releaseInputOf(deviceId)
                 if (::inputConfig.isInitialized) {
                     val released = inputConfig.releaseDisconnectedControllers()
                     if (::controllerNotices.isInitialized) controllerNotices.onSeatsReleased(released)
@@ -4897,6 +4893,10 @@ open class LibretroActivity : ComponentActivity() {
             retroView.onKeyUp(keyCode, KeyEvent.changeAction(down, KeyEvent.ACTION_UP))
         }
         triggerPositions.releaseAll()
+    }
+
+    private fun releaseInputOf(deviceId: Int) {
+        if (::retroView.isInitialized) releaseCoreHeldKeys().also { portSticks.onRemoved(deviceId) }
     }
 
     private fun triggerHold(device: InputDevice, triggerKeyCode: Int): TriggerPositions.Hold = when {

@@ -143,7 +143,7 @@ class SeatPolicy(private val connectedPads: () -> List<PadFacts>) {
         notifyClaimed(controllerId, seatOf(controllerId) ?: port)
     }
 
-    private fun notifyClaimed(controllerId: String, port: Int) {
+    fun notifyClaimed(controllerId: String, port: Int) {
         portClaimedListeners.forEach { it(controllerId, port) }
     }
 

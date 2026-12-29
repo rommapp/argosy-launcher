@@ -133,6 +133,8 @@ import com.nendo.argosy.ui.screens.settings.sections.coreOptionsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.RomMSection
 import com.nendo.argosy.ui.screens.settings.sections.SavesSection
 import com.nendo.argosy.ui.screens.settings.sections.ControllerGripSection
+import com.nendo.argosy.ui.home.sections.HomeSectionsEditorState
+import com.nendo.argosy.ui.screens.settings.sections.homeSectionsHints
 import com.nendo.argosy.ui.screens.settings.sections.HomeScreenSection
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceSection
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinSection
@@ -203,6 +205,7 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val networkState by viewModel.networkConnections.state.collectAsState()
+    val homeSectionsState by viewModel.homeSections.state.collectAsState()
     val context = LocalContext.current
 
     LaunchedEffect(initialSection, initialAction, initialPlatformId) {
@@ -690,6 +693,7 @@ fun SettingsScreen(
 
             SettingsFooter(
                 uiState = uiState,
+                homeSections = homeSectionsState,
                 customFrameFocused = uiState.currentSection == SettingsSection.FRAME_PICKER &&
                     viewModel.getFrameRegistry().getAllFrames()
                         .getOrNull(uiState.focusedIndex - 2)
@@ -1738,6 +1742,7 @@ private fun AccountModals(uiState: SettingsUiState, viewModel: SettingsViewModel
 @Composable
 private fun SettingsFooter(
     uiState: SettingsUiState,
+    homeSections: HomeSectionsEditorState,
     customFrameFocused: Boolean = false,
     networkForgetFocused: Boolean = false,
     onHintClick: ((InputButton) -> Unit)? = null
@@ -1764,6 +1769,15 @@ private fun SettingsFooter(
             ),
             onHintClick = onHintClick,
             forced = true
+        )
+        NavBarClearanceSpacer()
+        return
+    }
+    if (uiState.currentSection == SettingsSection.HOME_SECTIONS) {
+        FooterHints(
+            hints = homeSectionsHints(homeSections),
+            onHintClick = onHintClick,
+            forced = homeSections.isHolding
         )
         NavBarClearanceSpacer()
         return

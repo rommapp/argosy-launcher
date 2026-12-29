@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_sections_row_title">Sections</string>
+    <string name="home_sections_row_subtitle">Ce que l\'accueil affiche et dans quel ordre</string>
+    <string name="home_sections_search_keywords">ordre, réorganiser, trier, masquer, afficher, lignes, colonnes, plateformes, collections, sélection, bibliothèques multimédias, continuer à regarder, à suivre</string>
+    <string name="home_sections_page_title">Sections</string>
+    <string name="home_sections_part_shown">Sur l\'accueil</string>
+    <string name="home_sections_part_hidden">Masquées</string>
+    <string name="home_sections_nothing_hidden">Rien n\'est masqué</string>
+    <string name="home_sections_kind_platform">Plateforme</string>
+    <string name="home_sections_kind_collection">Collection</string>
+    <string name="home_sections_kind_library">Bibliothèque multimédia</string>
+    <string name="home_sections_hint_move">Déplacer</string>
+    <string name="home_sections_hint_hide">Masquer</string>
+    <string name="home_sections_hint_show">Afficher</string>
+    <string name="home_sections_hint_held_move">Déplacer</string>
+    <string name="home_sections_hint_put_back">Remettre en place</string>
+    <string name="home_sections_hide_desc">Masquer %1$s</string>
+    <string name="home_sections_show_desc">Afficher %1$s</string>
+</resources>

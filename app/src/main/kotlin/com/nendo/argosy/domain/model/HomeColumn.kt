@@ -60,14 +60,16 @@ data class HomeColumn(
 data class HomePinnedCollection(
     val collectionId: Long,
     val name: String,
-    val games: List<GameEntity>
+    val games: List<GameEntity>,
+    val key: HomeSectionKey = HomeSectionKey(HomeSectionGroup.COLLECTION.prefix + collectionId)
 )
 
 data class HomePlatformGames(
     val platformId: Long,
     val name: String,
     val games: List<GameEntity>,
-    val shortName: String
+    val shortName: String,
+    val key: HomeSectionKey = HomeSectionKey(HomeSectionGroup.PLATFORM.prefix + platformId)
 )
 
 data class HomeFriendsPlayingGame(

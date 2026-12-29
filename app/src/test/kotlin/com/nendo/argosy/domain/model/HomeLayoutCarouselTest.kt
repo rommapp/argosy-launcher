@@ -92,16 +92,4 @@ class HomeLayoutCarouselTest {
         assertEquals(GamesLayoutCount.ALL, restored.autoGrid.count)
         assertEquals(GamesLayoutCount.TWENTY, restored.carousel.count)
     }
-
-    @Test
-    fun `the recommendations row defaults on and its switch survives a round trip`() {
-        assertTrue(HomeLayoutSettings.fromJson(null).rails.showRecommendations)
-        assertTrue(HomeLayoutSettings.fromJson("""{"rails":{"showNextUp":false}}""").rails.showRecommendations)
-
-        val off = HomeLayoutSettings(rails = HomeRailSettings(showRecommendations = false))
-        val read = HomeLayoutSettings.fromJson(off.toJson()).rails
-
-        assertFalse(read.showRecommendations)
-        assertTrue(read.showNextUp)
-    }
 }

@@ -695,8 +695,23 @@ class DisplayPreferencesRepository @Inject constructor(
         }
     }
 
+    /**
+     * Stores [settings], keeping the stored sections. Those change through [updateHomeSections].
+     */
     suspend fun setHomeLayout(settings: com.nendo.argosy.domain.model.HomeLayoutSettings) {
-        dataStore.edit { it[Keys.HOME_LAYOUT_CONFIG] = settings.toJson() }
+        dataStore.edit { prefs ->
+            val stored = com.nendo.argosy.domain.model.HomeLayoutSettings.fromJson(prefs[Keys.HOME_LAYOUT_CONFIG])
+            prefs[Keys.HOME_LAYOUT_CONFIG] = settings.copy(sections = stored.sections).toJson()
+        }
+    }
+
+    suspend fun updateHomeSections(
+        change: (com.nendo.argosy.domain.model.HomeSections) -> com.nendo.argosy.domain.model.HomeSections
+    ) {
+        dataStore.edit { prefs ->
+            val stored = com.nendo.argosy.domain.model.HomeLayoutSettings.fromJson(prefs[Keys.HOME_LAYOUT_CONFIG])
+            prefs[Keys.HOME_LAYOUT_CONFIG] = stored.copy(sections = change(stored.sections)).toJson()
+        }
     }
 
     /**

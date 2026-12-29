@@ -36,6 +36,7 @@ import com.nendo.argosy.ui.screens.home.HomeGameUiSortProps
 import com.nendo.argosy.ui.screens.home.HomePlatformUi
 import com.nendo.argosy.ui.screens.home.HomeRow
 import com.nendo.argosy.ui.screens.home.HomeRowItem
+import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.PlatformGameLoader
 import com.nendo.argosy.ui.screens.home.platformRowLimit
 import com.nendo.argosy.ui.screens.home.toHomePlatformUi
@@ -211,14 +212,14 @@ class HomeLibraryDelegate @Inject constructor(
         val favoriteUis = favorites.toUis()
         val androidGameUis = androidGames.toUis()
 
-        val startRow = when {
-            validatedRecent.isNotEmpty() -> HomeRow.Continue
-            favoriteUis.isNotEmpty() -> HomeRow.Favorites
-            androidGameUis.isNotEmpty() -> HomeRow.Android
-            steamGameUis.isNotEmpty() -> HomeRow.Steam
-            platformUis.isNotEmpty() -> HomeRow.Platform(0)
-            else -> HomeRow.Continue
-        }
+        val startRow = HomeUiState(
+            platforms = platformUis,
+            recentGames = validatedRecent,
+            favoriteGames = favoriteUis,
+            androidGames = androidGameUis,
+            steamGames = steamGameUis,
+            sections = prefs.homeLayout.sections
+        ).availableRows.firstOrNull() ?: HomeRow.Continue
 
         _state.update {
             it.copy(

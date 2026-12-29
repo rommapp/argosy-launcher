@@ -17,11 +17,7 @@ import com.nendo.argosy.domain.model.HomeScrollAxis
 import com.nendo.argosy.ui.primitives.SegmentedControl
 
 /**
- * Every adjustable home field, so a caller routes one exhaustive `when` instead of one per layout.
- *
- * Most entries belong to a single layout and are listed by [homeLayoutFieldsFor]. The rail entries
- * are the exception: they say which rows home offers rather than how one layout draws, so they are
- * listed by [homeRailFields] and a host places them among its own content rows.
+ * Every adjustable home field. [homeLayoutFieldsFor] lists the ones each layout has.
  */
 enum class HomeLayoutSettingField {
     CAROUSEL_DATA_LEVEL,
@@ -34,24 +30,8 @@ enum class HomeLayoutSettingField {
     SHOW_TITLES,
     GAMES_PANE,
     COLUMNS_INFO_BAND,
-    COLUMNS_COUNT,
-    COLUMNS_PLATFORMS,
-    RAIL_RECOMMENDATIONS,
-    RAIL_MEDIA_LIBRARIES,
-    RAIL_CONTINUE_WATCHING,
-    RAIL_NEXT_UP
+    COLUMNS_COUNT
 }
-
-/**
- * The row toggles, in render order. Kept apart from the per-layout lists because which rows home
- * offers is not a layout setting; the host decides which of them each layout offers.
- */
-fun homeRailFields(): List<HomeLayoutSettingField> = listOf(
-    HomeLayoutSettingField.RAIL_RECOMMENDATIONS,
-    HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES,
-    HomeLayoutSettingField.RAIL_CONTINUE_WATCHING,
-    HomeLayoutSettingField.RAIL_NEXT_UP
-)
 
 private val GAMES_GRID_ONLY_FIELDS: Set<HomeLayoutSettingField> = setOf(
     HomeLayoutSettingField.GAMES_DENSITY,
@@ -73,11 +53,6 @@ val HomeLayoutSettingField.titleRes: Int
         HomeLayoutSettingField.GAMES_PANE -> R.string.ui_home_layout_games_pane
         HomeLayoutSettingField.COLUMNS_INFO_BAND -> R.string.ui_home_layout_columns_info_band
         HomeLayoutSettingField.COLUMNS_COUNT -> R.string.ui_home_layout_columns_games_count
-        HomeLayoutSettingField.COLUMNS_PLATFORMS -> R.string.ui_home_layout_columns_platforms
-        HomeLayoutSettingField.RAIL_RECOMMENDATIONS -> R.string.ui_home_layout_rail_recommendations
-        HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES -> R.string.ui_home_layout_rail_libraries
-        HomeLayoutSettingField.RAIL_CONTINUE_WATCHING -> R.string.ui_home_layout_rail_continue_watching
-        HomeLayoutSettingField.RAIL_NEXT_UP -> R.string.ui_home_layout_rail_next_up
     }
 
 /**
@@ -101,8 +76,7 @@ fun homeLayoutFieldsFor(kind: HomeLayoutKind): List<HomeLayoutSettingField> = wh
     HomeLayoutKind.CUSTOM_GRID -> emptyList()
     HomeLayoutKind.COLUMNS -> listOf(
         HomeLayoutSettingField.COLUMNS_INFO_BAND,
-        HomeLayoutSettingField.COLUMNS_COUNT,
-        HomeLayoutSettingField.COLUMNS_PLATFORMS
+        HomeLayoutSettingField.COLUMNS_COUNT
     )
 }
 
@@ -192,22 +166,6 @@ fun toggleHomeLayoutField(settings: HomeLayoutSettings, field: HomeLayoutSetting
             settings.copy(autoGrid = settings.autoGrid.copy(showPane = !settings.autoGrid.showPane))
         HomeLayoutSettingField.COLUMNS_INFO_BAND ->
             settings.copy(columns = settings.columns.copy(showInfoBand = !settings.columns.showInfoBand))
-        HomeLayoutSettingField.COLUMNS_PLATFORMS ->
-            settings.copy(
-                columns = settings.columns.copy(showPlatformColumns = !settings.columns.showPlatformColumns)
-            )
-        HomeLayoutSettingField.RAIL_RECOMMENDATIONS ->
-            settings.copy(rails = settings.rails.copy(showRecommendations = !settings.rails.showRecommendations))
-        HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES ->
-            settings.copy(rails = settings.rails.copy(showLibraries = !settings.rails.showLibraries))
-        HomeLayoutSettingField.RAIL_CONTINUE_WATCHING ->
-            settings.copy(
-                rails = settings.rails.copy(
-                    showContinueWatching = !settings.rails.showContinueWatching
-                )
-            )
-        HomeLayoutSettingField.RAIL_NEXT_UP ->
-            settings.copy(rails = settings.rails.copy(showNextUp = !settings.rails.showNextUp))
         else -> settings
     }
 }
@@ -331,41 +289,6 @@ fun HomeLayoutSettingRow(
             selectedIndex = settings.columns.count.ordinal,
             isFocused = isFocused,
             onSelect = { onAdjust(it - settings.columns.count.ordinal) }
-        )
-        HomeLayoutSettingField.COLUMNS_PLATFORMS -> SwitchPreference(
-            title = stringResource(field.titleRes),
-            subtitle = stringResource(R.string.ui_home_layout_columns_platforms_subtitle),
-            isEnabled = settings.columns.showPlatformColumns,
-            isFocused = isFocused,
-            onToggle = { onToggle() }
-        )
-        HomeLayoutSettingField.RAIL_RECOMMENDATIONS -> SwitchPreference(
-            title = stringResource(field.titleRes),
-            subtitle = stringResource(R.string.ui_home_layout_rail_recommendations_subtitle),
-            isEnabled = settings.rails.showRecommendations,
-            isFocused = isFocused,
-            onToggle = { onToggle() }
-        )
-        HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES -> SwitchPreference(
-            title = stringResource(field.titleRes),
-            subtitle = stringResource(R.string.ui_home_layout_rail_libraries_subtitle),
-            isEnabled = settings.rails.showLibraries,
-            isFocused = isFocused,
-            onToggle = { onToggle() }
-        )
-        HomeLayoutSettingField.RAIL_CONTINUE_WATCHING -> SwitchPreference(
-            title = stringResource(field.titleRes),
-            subtitle = stringResource(R.string.ui_home_layout_rail_continue_watching_subtitle),
-            isEnabled = settings.rails.showContinueWatching,
-            isFocused = isFocused,
-            onToggle = { onToggle() }
-        )
-        HomeLayoutSettingField.RAIL_NEXT_UP -> SwitchPreference(
-            title = stringResource(field.titleRes),
-            subtitle = stringResource(R.string.ui_home_layout_rail_next_up_subtitle),
-            isEnabled = settings.rails.showNextUp,
-            isFocused = isFocused,
-            onToggle = { onToggle() }
         )
     }
 }

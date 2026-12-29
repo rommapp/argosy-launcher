@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A "section" is one row, column or group of games on the home screen: Recent, Favorites, a
+         platform, a collection, a media library. -->
+    <!-- Settings row that opens the list of sections. Noun, plural. -->
+    <string name="home_sections_row_title">Sections</string>
+    <!-- Second line under that row. "Home" is the app's home screen. -->
+    <string name="home_sections_row_subtitle">What Home shows and in what order</string>
+    <!-- Extra words that find that row in the settings search. Separate them with commas. -->
+    <string name="home_sections_search_keywords">order, reorder, sort, hide, show, rows, columns, platforms, collections, picks, media libraries, continue watching, next up</string>
+    <!-- Title of the page with the list of sections. Noun, plural. -->
+    <string name="home_sections_page_title">Sections</string>
+    <!-- Heading over the sections the home screen shows. "Home" is the app's home screen. -->
+    <string name="home_sections_part_shown">On Home</string>
+    <!-- Heading over the sections the home screen leaves out. Adjective. -->
+    <string name="home_sections_part_hidden">Hidden</string>
+    <!-- Shown under that heading while no section is hidden. -->
+    <string name="home_sections_nothing_hidden">Nothing hidden</string>
+    <!-- Beside a section's name: it's a game platform, such as SNES. Noun. -->
+    <string name="home_sections_kind_platform">Platform</string>
+    <!-- Beside a section's name: it's a pinned collection of games. Noun. -->
+    <string name="home_sections_kind_collection">Collection</string>
+    <!-- Beside a section's name: it's a library of movies or shows. Noun phrase. -->
+    <string name="home_sections_kind_library">Media library</string>
+    <!-- Button hint: pick up the selected section to move it. Verb. -->
+    <string name="home_sections_hint_move">Move</string>
+    <!-- Button hint: take the selected section off the home screen. Verb. -->
+    <string name="home_sections_hint_hide">Hide</string>
+    <!-- Button hint: put the selected section on the home screen. Verb. -->
+    <string name="home_sections_hint_show">Show</string>
+    <!-- Direction pad hint while a section is picked up. Verb. -->
+    <string name="home_sections_hint_held_move">Move</string>
+    <!-- Button hint while a section is picked up: return it to where it was. Verb phrase. -->
+    <string name="home_sections_hint_put_back">Put back</string>
+    <!-- Spoken name of the minus button on a section. %1$s is the section's name. -->
+    <string name="home_sections_hide_desc">Hide %1$s</string>
+    <!-- Spoken name of the plus button on a section. %1$s is the section's name. -->
+    <string name="home_sections_show_desc">Show %1$s</string>
+</resources>

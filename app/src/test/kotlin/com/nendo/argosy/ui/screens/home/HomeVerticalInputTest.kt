@@ -31,6 +31,9 @@ class HomeVerticalInputTest {
     private val sectionChange = InputResult.handled(SoundType.SECTION_CHANGE)
     private val boundary = InputResult.handled(SoundType.BOUNDARY)
 
+    private fun platform(slug: String) =
+        HomePlatformUi(id = 1, slug = slug, name = slug, shortName = slug, displayName = slug, logoPath = null)
+
     @Test
     fun `up from the covers focuses the section list without changing section`() {
         val fixture = Fixture()
@@ -171,7 +174,7 @@ class HomeVerticalInputTest {
     fun `dual screen triggers wrap tabs regardless of quick navigation and bumpers do not`() {
         for (quickNavigation in listOf(true, false)) {
             val fixture = Fixture(
-                HomeUiState(platforms = listOf(mockk(), mockk()), currentRow = HomeRow.Platform(1)),
+                HomeUiState(platforms = listOf(platform("snes"), platform("gba")), currentRow = HomeRow.Platform(1)),
                 dockAvailable = true
             )
             val navigation = HomeNavigationDelegate(mockk(), mockk())
@@ -208,7 +211,7 @@ class HomeVerticalInputTest {
     @Test
     fun `with the dock on the second screen, triggers keep moving tabs and bumpers do not`() {
         val fixture = Fixture(
-            HomeUiState(platforms = listOf(mockk(), mockk()), currentRow = HomeRow.Platform(1)),
+            HomeUiState(platforms = listOf(platform("snes"), platform("gba")), currentRow = HomeRow.Platform(1)),
             dockOnPresentation = true
         )
         val navigation = HomeNavigationDelegate(mockk(), mockk())

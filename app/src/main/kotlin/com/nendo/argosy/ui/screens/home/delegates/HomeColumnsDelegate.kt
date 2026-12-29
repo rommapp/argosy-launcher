@@ -26,6 +26,8 @@ import com.nendo.argosy.domain.model.HomeMediaRow
 import com.nendo.argosy.domain.model.HomePinnedCollection
 import com.nendo.argosy.domain.model.HomePlatformGames
 import com.nendo.argosy.domain.model.HomePlayedGame
+import com.nendo.argosy.domain.model.HomeSectionKey
+import com.nendo.argosy.domain.model.HomeSections
 import com.nendo.argosy.domain.model.PinnedCollection
 import com.nendo.argosy.domain.usecase.collection.GetGamesForPinnedCollectionUseCase
 import com.nendo.argosy.domain.usecase.collection.GetPinnedCollectionsUseCase
@@ -79,10 +81,6 @@ private val SETTLED_STATUSES = CompletionStatus.entries
     .toSet()
 
 private const val ALL_GAMES = Int.MAX_VALUE
-
-private data class ColumnSourceQuery(val loadsPlatforms: Boolean)
-
-private fun ColumnsConfig.sourceQuery(): ColumnSourceQuery = ColumnSourceQuery(loadsPlatforms = showPlatformColumns)
 
 private data class ColumnGameSources(
     val sources: HomeColumnSources,
@@ -163,11 +161,11 @@ class HomeColumnsDelegate @Inject constructor(
         forgetFullColumns(keep = null)
 
         val active = state.map { it.layoutKind == HomeLayoutKind.COLUMNS }.distinctUntilChanged()
-        val config = state.map { it.columnsConfig }.distinctUntilChanged()
-        val sourceQuery = combine(active, config) { on, columns -> columns.sourceQuery().takeIf { on } }
+        val config = state.map { it.columnsConfig to it.sections }.distinctUntilChanged()
+        val activeSections = combine(active, config) { on, (_, sections) -> sections.takeIf { on } }
             .distinctUntilChanged()
-        val gameSources = sourceQuery.flatMapLatest { query ->
-            if (query == null) {
+        val gameSources = activeSections.flatMapLatest { sections ->
+            if (sections == null) {
                 flowOf<ColumnGameSources?>(null)
             } else {
                 combine(
@@ -176,7 +174,7 @@ class HomeColumnsDelegate @Inject constructor(
                     getPinnedCollectionsUseCase(),
                     refreshes
                 ) { recent, platforms, pinned, _ -> Triple(recent, platforms, pinned) }
-                    .mapLatest { (recent, platforms, pinned) -> loadGameSources(query, recent, platforms, pinned) }
+                    .mapLatest { (recent, platforms, pinned) -> loadGameSources(sections, recent, platforms, pinned) }
             }
         }.onEach { sources ->
             latestSources = sources
@@ -196,7 +194,9 @@ class HomeColumnsDelegate @Inject constructor(
             .mapLatest { inputs -> inputs?.let { resolve(it) } }
             .filterNotNull()
             .let { resolved ->
-                combine(resolved, media, config) { games, rows, columns -> columnsFor(games, rows, columns) }
+                combine(resolved, media, config) { games, rows, (columns, sections) ->
+                    columnsFor(games, rows, columns, sections)
+                }
             }
             .flowOn(Dispatchers.Default)
             .onEach { columns ->
@@ -309,7 +309,7 @@ class HomeColumnsDelegate @Inject constructor(
     }
 
     private suspend fun loadGameSources(
-        query: ColumnSourceQuery,
+        sections: HomeSections,
         recent: List<GameEntity>,
         systems: List<PlatformSystem>,
         pinned: List<PinnedCollection>
@@ -318,18 +318,16 @@ class HomeColumnsDelegate @Inject constructor(
         val limit = HOME_COLUMN_MAX_GAMES
         val (favorites, favoriteCount) = reader.favorites(limit)
         val orderedPins = pinned.sortedByDescending { it.displayOrder }
-        val platforms = systems.map { it.platform }
-        val platformGames = if (!query.loadsPlatforms) {
-            emptyList()
-        } else {
-            platforms.map { platform ->
-                HomePlatformGames(
-                    platformId = platform.id,
-                    name = platform.getDisplayName(),
-                    games = reader.platform(platform.id, PLATFORM_CANDIDATE_LIMIT),
-                    shortName = platform.shortName
-                )
-            }
+        val platformGames = systems.map { it.platform }.mapNotNull { platform ->
+            val key = HomeSectionKey.platform(platform.slug, platform.fsSlug)
+            if (sections.isHidden(key)) return@mapNotNull null
+            HomePlatformGames(
+                platformId = platform.id,
+                name = platform.getDisplayName(),
+                games = reader.platform(platform.id, PLATFORM_CANDIDATE_LIMIT),
+                shortName = platform.shortName,
+                key = key
+            )
         }
         ColumnGameSources(
             sources = HomeColumnSources(
@@ -340,7 +338,12 @@ class HomeColumnsDelegate @Inject constructor(
                 gatheringDust = reader.gatheringDust(limit),
                 favorites = favorites,
                 pinnedCollections = orderedPins.map { pin ->
-                    HomePinnedCollection(collectionId = pin.id, name = pin.displayName, games = reader.pinned(pin, limit))
+                    HomePinnedCollection(
+                        collectionId = pin.id,
+                        name = pin.displayName,
+                        games = reader.pinned(pin, limit),
+                        key = HomeSectionKey.collection(pin)
+                    )
                 },
                 genrePlay = reader.genrePlay(GENRE_CANDIDATE_LIMIT),
                 platforms = platformGames,
@@ -516,10 +519,10 @@ class HomeColumnsDelegate @Inject constructor(
         if (state.layoutKind != HomeLayoutKind.COLUMNS || !state.isMediaSignedIn) {
             return ColumnMediaRows(emptyList(), emptyMap())
         }
-        val items = buildMap {
-            if (state.showContinueWatchingRow) put(HomeMediaColumnKind.CONTINUE_WATCHING, state.continueWatchingMedia)
-            if (state.showNextUpRow) put(HomeMediaColumnKind.NEXT_UP, state.nextUpMedia)
-        }
+        val items = mapOf(
+            HomeMediaColumnKind.CONTINUE_WATCHING to state.continueWatchingMedia,
+            HomeMediaColumnKind.NEXT_UP to state.nextUpMedia
+        )
         val rows = items.map { (kind, media) -> HomeMediaRow(kind.name, kind, media.map { it.itemId }) }
         return ColumnMediaRows(rows, items)
     }
@@ -527,11 +530,12 @@ class HomeColumnsDelegate @Inject constructor(
     private fun columnsFor(
         games: ResolvedGameSources,
         media: ColumnMediaRows,
-        config: ColumnsConfig
+        config: ColumnsConfig,
+        sections: HomeSections
     ): List<HomeColumnUi> {
         val sources = games.games.sources.copy(friendsPlaying = games.friends, media = media.rows)
         val liveFriends = games.friends.filter { it.playingNow }.map { it.game.id }.toSet()
-        return buildHomeColumns(sources, config, games.fullColumns).mapNotNull { column ->
+        return buildHomeColumns(sources, config, sections, games.fullColumns).mapNotNull { column ->
             val items = itemsFor(column, games.resolved, media)
             if (items.isEmpty()) return@mapNotNull null
             HomeColumnUi(

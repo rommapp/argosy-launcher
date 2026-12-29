@@ -21,8 +21,6 @@ class HomeLayoutColumnsTest {
     fun `every columns option survives a round trip`() {
         val columns = ColumnsConfig(
             count = GamesLayoutCount.FORTY,
-            hiddenThemes = setOf(HomeColumnTheme.GATHERING_DUST, HomeColumnTheme.PINNED_COLLECTION),
-            showPlatformColumns = false,
             showInfoBand = false
         )
         val settings = HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS, columns = columns)
@@ -39,74 +37,36 @@ class HomeLayoutColumnsTest {
         assertEquals(HomeLayoutKind.COLUMNS, restored.selected)
         assertEquals(ColumnsConfig(), restored.columns)
         assertEquals(GamesLayoutCount.TWENTY, restored.columns.count)
-        assertTrue(restored.columns.hiddenThemes.isEmpty())
-        assertTrue(restored.columns.showPlatformColumns)
+        assertEquals(HomeSections(), restored.sections)
         assertTrue(restored.columns.showInfoBand)
     }
 
     @Test
     fun `one missing columns key keeps the others`() {
-        val stored = """{"selected":"COLUMNS","columns":{"showAllGames":true,"hiddenThemes":["FAVORITES"]}}"""
-
-        val columns = HomeLayoutSettings.fromJson(stored).columns
+        val columns = HomeLayoutSettings.fromJson("""{"selected":"COLUMNS","columns":{"showAllGames":true}}""").columns
 
         assertEquals(GamesLayoutCount.ALL, columns.count)
-        assertEquals(setOf(HomeColumnTheme.FAVORITES), columns.hiddenThemes)
-        assertTrue(columns.showPlatformColumns)
         assertTrue(columns.showInfoBand)
-    }
-
-    @Test
-    fun `unknown theme tokens are dropped`() {
-        val stored = """{"columns":{"hiddenThemes":["CONTINUE","RETIRED_THEME"]}}"""
-
-        val columns = HomeLayoutSettings.fromJson(stored).columns
-
-        assertEquals(setOf(HomeColumnTheme.CONTINUE), columns.hiddenThemes)
     }
 
     @Test
     fun `a stored column count from an earlier build is ignored and the rest is kept`() {
         listOf("AUTO", "COMPACT", "WIDE", "ULTRA_WIDE", "NINE").forEach { count ->
             val stored = """{"selected":"COLUMNS","columns":{"showAllGames":true,"columnCount":"$count",""" +
-                """"hiddenThemes":["FAVORITES"],"showPlatformColumns":false,"showInfoBand":false}}"""
+                """"showInfoBand":false}}"""
 
             val restored = HomeLayoutSettings.fromJson(stored)
 
             assertEquals(count, HomeLayoutKind.COLUMNS, restored.selected)
-            assertEquals(
-                count,
-                ColumnsConfig(
-                    count = GamesLayoutCount.ALL,
-                    hiddenThemes = setOf(HomeColumnTheme.FAVORITES),
-                    showPlatformColumns = false,
-                    showInfoBand = false
-                ),
-                restored.columns
-            )
+            assertEquals(count, ColumnsConfig(count = GamesLayoutCount.ALL, showInfoBand = false), restored.columns)
         }
     }
 
     @Test
-    fun `columns writes its options under the columns key as tokens`() {
-        val settings = HomeLayoutSettings(
-            columns = ColumnsConfig(hiddenThemes = setOf(HomeColumnTheme.JUST_ADDED))
-        )
+    fun `columns no longer writes the options its sections replaced`() {
+        val json = org.json.JSONObject(HomeLayoutSettings().toJson()).getJSONObject("columns")
 
-        val json = org.json.JSONObject(settings.toJson()).getJSONObject("columns")
-
-        assertEquals("JUST_ADDED", json.getJSONArray("hiddenThemes").getString(0))
-        assertFalse(json.has("columnCount"))
-    }
-
-    @Test
-    fun `a theme switched off and on again leaves nothing hidden`() {
-        val config = ColumnsConfig()
-            .withTheme(HomeColumnTheme.FAVORITES, shown = false)
-            .withTheme(HomeColumnTheme.FAVORITES, shown = true)
-
-        assertTrue(config.hiddenThemes.isEmpty())
-        assertTrue(config.showsTheme(HomeColumnTheme.FAVORITES))
+        listOf("columnCount", "hiddenThemes", "showPlatformColumns").forEach { assertFalse(it, json.has(it)) }
     }
 
     @Test

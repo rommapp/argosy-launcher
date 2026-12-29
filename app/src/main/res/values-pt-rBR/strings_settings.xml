@@ -929,7 +929,6 @@
     <!-- Row title. Noun: how solid the background picture is, the opposite of see-through. -->
     <string name="settings_home_screen_opacity_title">Opacidade</string>
     <string name="settings_home_screen_opacity_subtitle">Diminua para ver mais do fundo do tema</string>
-    <string name="settings_home_screen_columns_title">Colunas</string>
 
     <!-- Row title. Verb phrase: play a moving background. -->
     <string name="settings_home_screen_video_wallpaper_title">Mostrar Vídeo de Fundo</string>

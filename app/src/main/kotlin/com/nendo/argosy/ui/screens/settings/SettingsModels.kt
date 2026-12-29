@@ -138,6 +138,7 @@ enum class SettingsSection {
     GAME_BUTTONS,
     CONTROLS,
     HOME_SCREEN,
+    HOME_SECTIONS,
     PRESENTATION,
     LIBRARY_VIEW,
     DISPLAYS,

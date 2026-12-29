@@ -557,7 +557,6 @@
     <string name="settings_home_screen_saturation_title">饱和度</string>
     <string name="settings_home_screen_opacity_title">不透明度</string>
     <string name="settings_home_screen_opacity_subtitle">调低后能看到更多背景图案</string>
-    <string name="settings_home_screen_columns_title">分栏</string>
 
     <string name="settings_home_screen_video_wallpaper_title">显示视频壁纸</string>
     <string name="settings_home_screen_video_delay_title">播放前延迟</string>

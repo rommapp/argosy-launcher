@@ -344,6 +344,6 @@ class HomeColumnsInputTest {
 
         verify(exactly = 1) { actions.resetColumnsFocus() }
         verify(exactly = 0) { actions.scrollToFirst() }
-        verify(exactly = 0) { actions.navigateToContinuePlaying() }
+        verify(exactly = 0) { actions.returnToFirstRow() }
     }
 }

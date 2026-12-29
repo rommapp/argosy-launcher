@@ -5,7 +5,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.core.input.SoundType
 
 internal enum class InputMethod {
-    UP, DOWN, LEFT, RIGHT, CONFIRM, LONG_CONFIRM, BACK, CONTEXT_MENU, SECONDARY_ACTION,
+    UP, DOWN, LEFT, RIGHT, CONFIRM, LONG_CONFIRM, BACK, CONTEXT_MENU, LONG_CONTEXT_MENU, SECONDARY_ACTION,
     PREV_SECTION, NEXT_SECTION, PREV_TRIGGER, NEXT_TRIGGER,
     MENU, SELECT, LEFT_STICK_CLICK, RIGHT_STICK_CLICK
 }
@@ -686,6 +686,7 @@ internal class ModalInputRouter(private val viewModel: SettingsViewModel) {
             InputMethod.LONG_CONFIRM -> handler.onLongConfirm()
             InputMethod.BACK -> return handler.onBack().takeIf { it.handled }
             InputMethod.CONTEXT_MENU -> handler.onContextMenu()
+            InputMethod.LONG_CONTEXT_MENU -> handler.onLongContextMenu()
             InputMethod.SECONDARY_ACTION -> handler.onSecondaryAction()
             InputMethod.PREV_SECTION -> handler.onPrevSection()
             InputMethod.NEXT_SECTION -> handler.onNextSection()

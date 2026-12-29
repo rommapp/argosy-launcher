@@ -48,18 +48,4 @@ class HomeLayoutCarouselFieldsTest {
         assertEquals(all, adjustHomeLayoutField(all, field, 1))
         assertEquals(carousel, toggleHomeLayoutField(carousel, field))
     }
-
-    @Test
-    fun `the picks switch leads the row switches and flips on confirm`() {
-        val field = HomeLayoutSettingField.RAIL_RECOMMENDATIONS
-
-        val off = toggleHomeLayoutField(carousel, field)
-
-        assertEquals(field, homeRailFields().first())
-        assertTrue(field.isToggle)
-        assertFalse(off.rails.showRecommendations)
-        assertTrue(toggleHomeLayoutField(off, field).rails.showRecommendations)
-        assertEquals(carousel.columns, off.columns)
-        assertEquals(carousel, adjustHomeLayoutField(carousel, field, 1))
-    }
 }

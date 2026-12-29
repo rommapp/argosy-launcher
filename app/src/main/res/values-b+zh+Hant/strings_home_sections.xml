@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_sections_row_title">區塊</string>
+    <string name="home_sections_row_subtitle">主畫面顯示的內容和順序</string>
+    <string name="home_sections_search_keywords">順序, 排序, 重新排列, 隱藏, 顯示, 列, 欄, 平台, 合輯, 精選, 媒體庫, 繼續觀看, 接下來</string>
+    <string name="home_sections_page_title">區塊</string>
+    <string name="home_sections_part_shown">在主畫面上</string>
+    <string name="home_sections_part_hidden">已隱藏</string>
+    <string name="home_sections_nothing_hidden">沒有隱藏的內容</string>
+    <string name="home_sections_kind_platform">平台</string>
+    <string name="home_sections_kind_collection">合輯</string>
+    <string name="home_sections_kind_library">媒體庫</string>
+    <string name="home_sections_hint_move">移動</string>
+    <string name="home_sections_hint_hide">隱藏</string>
+    <string name="home_sections_hint_show">顯示</string>
+    <string name="home_sections_hint_held_move">移動</string>
+    <string name="home_sections_hint_put_back">放回原處</string>
+    <string name="home_sections_hide_desc">隱藏%1$s</string>
+    <string name="home_sections_show_desc">顯示%1$s</string>
+</resources>

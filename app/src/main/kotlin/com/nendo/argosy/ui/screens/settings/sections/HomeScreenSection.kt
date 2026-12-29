@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -24,16 +25,13 @@ import com.nendo.argosy.data.preferences.NewBadgePlacement
 import com.nendo.argosy.data.preferences.RecentNewGamesLimit
 import com.nendo.argosy.data.preferences.VideoWallpaperDim
 import com.nendo.argosy.data.preferences.VideoWallpaperStyle
-import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.common.labelRes
-import com.nendo.argosy.ui.common.settingTitleRes
 import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.HomeLayoutSelectorRow
 import com.nendo.argosy.ui.components.HomeLayoutSettingField
 import com.nendo.argosy.ui.components.HomeLayoutSettingRow
 import com.nendo.argosy.ui.components.homeLayoutFieldsFor
-import com.nendo.argosy.ui.components.homeRailFields
 import com.nendo.argosy.ui.components.isHomeLayoutFieldAtBound
 import com.nendo.argosy.ui.components.isHomeLayoutFieldShown
 import com.nendo.argosy.ui.components.isToggle
@@ -47,6 +45,7 @@ import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.ui.screens.home.playsHomeVideo
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
+import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
@@ -56,7 +55,6 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRowText
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
-import com.nendo.argosy.ui.screens.settings.menu.resourceLabel
 import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundOpacity
 import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundSaturation
 import com.nendo.argosy.ui.screens.settings.routeAdjustHomeArtBlur
@@ -98,6 +96,15 @@ internal val homeScreenSettings = SettingsSectionList(
             key = "content",
             titleRes = R.string.settings_home_screen_section_content,
             items = listOf(
+                SettingsRow.Link(
+                    key = "homeSections",
+                    labelRes = R.string.home_sections_row_title,
+                    icon = Icons.Outlined.ViewAgenda,
+                    open = { it.navigateToSection(SettingsSection.HOME_SECTIONS) },
+                    subtitle = { stringResource(R.string.home_sections_row_subtitle) },
+                    keywordsRes = R.string.home_sections_search_keywords,
+                    visibleWhen = { it.display.homeLayout.selected != HomeLayoutKind.CUSTOM_GRID }
+                ),
                 SettingsRow.Toggle(
                     key = "installedOnly",
                     labelRes = R.string.settings_home_screen_installed_only_title,
@@ -126,9 +133,7 @@ internal val homeScreenSettings = SettingsSectionList(
                     },
                     visibleWhen = { it.display.homeLayout.selected == HomeLayoutKind.CAROUSEL }
                 )
-            ) + homeRailFields().map { field ->
-                layoutFieldRow(field) { showsRail(it.display.homeLayout.selected, field) }
-            }
+            )
         ),
         SettingsGroup(
             key = "background",
@@ -295,25 +300,7 @@ private fun layoutSelectorRow() = SettingsRow.Custom(
 private fun layoutFieldRows(): List<SettingsRow> = HomeLayoutKind.entries
     .flatMap { homeLayoutFieldsFor(it) }
     .distinct()
-    .flatMap { field ->
-        val row = layoutFieldRow(field) { isHomeLayoutFieldShown(it.display.homeLayout, field) }
-        if (field == HomeLayoutSettingField.COLUMNS_PLATFORMS) listOf(columnsRow(), row) else listOf(row)
-    }
-
-private fun columnsRow() = SettingsRow.CheckList<HomeColumnTheme>(
-    key = "homeColumns",
-    labelRes = R.string.settings_home_screen_columns_title,
-    options = { HomeColumnTheme.entries },
-    optionLabel = resourceLabel { it.settingTitleRes },
-    isOn = { state, theme -> state.display.homeLayout.columns.showsTheme(theme) },
-    toggle = { vm, theme ->
-        val layout = vm.uiState.value.display.homeLayout
-        val columns = layout.columns
-        vm.setHomeLayout(layout.copy(columns = columns.withTheme(theme, shown = !columns.showsTheme(theme))))
-    },
-    optionNamesRes = HomeColumnTheme.entries.map { it.settingTitleRes },
-    visibleWhen = { it.display.homeLayout.selected == HomeLayoutKind.COLUMNS }
-)
+    .map { field -> layoutFieldRow(field) { isHomeLayoutFieldShown(it.display.homeLayout, field) } }
 
 private fun layoutFieldRow(
     field: HomeLayoutSettingField,
@@ -387,13 +374,6 @@ private fun drawsBackgroundArt(display: DisplayState): Boolean = when (display.h
 private fun offersRecentNewGames(display: DisplayState): Boolean = when (display.homeLayout.selected) {
     HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
     HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
-}
-
-private fun showsRail(kind: HomeLayoutKind, field: HomeLayoutSettingField): Boolean = when (kind) {
-    HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
-    HomeLayoutKind.CUSTOM_GRID -> false
-    HomeLayoutKind.COLUMNS -> field != HomeLayoutSettingField.RAIL_MEDIA_LIBRARIES &&
-        field != HomeLayoutSettingField.RAIL_RECOMMENDATIONS
 }
 
 private fun playsHomeScreenVideo(display: DisplayState): Boolean = playsHomeVideo(display.homeLayout.selected)

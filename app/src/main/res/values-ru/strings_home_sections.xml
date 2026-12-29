@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_sections_row_title">Разделы</string>
+    <string name="home_sections_row_subtitle">Что показывать на главном экране и в каком порядке</string>
+    <string name="home_sections_search_keywords">порядок, сортировка, переместить, скрыть, показать, ряды, столбцы, платформы, коллекции, подборка, медиатеки, продолжить просмотр, далее</string>
+    <string name="home_sections_page_title">Разделы</string>
+    <string name="home_sections_part_shown">На главном экране</string>
+    <string name="home_sections_part_hidden">Скрытые</string>
+    <string name="home_sections_nothing_hidden">Ничего не скрыто</string>
+    <string name="home_sections_kind_platform">Платформа</string>
+    <string name="home_sections_kind_collection">Коллекция</string>
+    <string name="home_sections_kind_library">Медиатека</string>
+    <string name="home_sections_hint_move">Переместить</string>
+    <string name="home_sections_hint_hide">Скрыть</string>
+    <string name="home_sections_hint_show">Показать</string>
+    <string name="home_sections_hint_held_move">Переместить</string>
+    <string name="home_sections_hint_put_back">Вернуть на место</string>
+    <string name="home_sections_hide_desc">Скрыть: %1$s</string>
+    <string name="home_sections_show_desc">Показать: %1$s</string>
+</resources>

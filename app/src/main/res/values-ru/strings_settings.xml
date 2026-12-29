@@ -574,7 +574,6 @@
     <string name="settings_home_screen_saturation_title">Насыщенность</string>
     <string name="settings_home_screen_opacity_title">Непрозрачность</string>
     <string name="settings_home_screen_opacity_subtitle">Чем ниже, тем лучше виден фон экрана</string>
-    <string name="settings_home_screen_columns_title">Колонки</string>
 
     <string name="settings_home_screen_video_wallpaper_title">Показывать видеообои</string>
     <string name="settings_home_screen_video_delay_title">Задержка перед воспроизведением</string>

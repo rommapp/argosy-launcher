@@ -563,7 +563,6 @@
     <string name="settings_home_screen_saturation_title">सैचुरेशन</string>
     <string name="settings_home_screen_opacity_title">ओपैसिटी</string>
     <string name="settings_home_screen_opacity_subtitle">कम करने पर बैकड्रॉप ज़्यादा दिखता है</string>
-    <string name="settings_home_screen_columns_title">कॉलम</string>
 
     <string name="settings_home_screen_video_wallpaper_title">वीडियो वॉलपेपर दिखाएँ</string>
     <string name="settings_home_screen_video_delay_title">प्लेबैक से पहले देरी</string>

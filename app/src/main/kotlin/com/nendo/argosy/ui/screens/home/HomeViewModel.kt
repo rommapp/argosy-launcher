@@ -215,6 +215,8 @@ class HomeViewModel @Inject constructor(
     private val tileShowcaseOwner = com.nendo.argosy.ui.dualscreen.SlotOwner.of("home.tile", this)
     private var previousTileSlot: com.nendo.argosy.ui.dualscreen.PresentationSlot? = null
     private var isDescribing = false
+    private var awaitsFirstSection =
+        firstFrameCache.focus == null && !navigationDelegate.hasSavedRow(savedStateHandle)
 
     private val _uiState = MutableStateFlow(restoreInitialState())
     override val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -422,6 +424,7 @@ class HomeViewModel @Inject constructor(
                     ).clampedToCompletePlatformRow(lib.platformItemsComplete)
                         .keepingFocusOn(it.focusedGame?.id)
                 }
+                openOnFirstSection()
             }
         }
         inputTourDelegate.bind(viewModelScope)
@@ -481,10 +484,7 @@ class HomeViewModel @Inject constructor(
                         mediaLibraryItemsFor = media.libraryItemsFor,
                         mediaLibrariesLoaded = media.librariesLoaded,
                         isMediaSignedIn = media.isSignedIn,
-                        isMediaLoading = media.isLoading,
-                        showNextUpRow = media.showNextUp,
-                        showContinueWatchingRow = media.showContinueWatching,
-                        showMediaLibraryRows = media.showLibraries
+                        isMediaLoading = media.isLoading
                     )
                     if (updated.holdsCurrentRow && updated.isPlatformRowLoading) {
                         updated
@@ -501,6 +501,7 @@ class HomeViewModel @Inject constructor(
                     }
                 }
                 syncSelectedMediaLibrary()
+                openOnFirstSection()
                 customGrid.setMediaAvailable(media.isSignedIn)
             }
         }
@@ -588,13 +589,28 @@ class HomeViewModel @Inject constructor(
         videoWallpaperStyle = prefs.display.videoWallpaperStyle,
         videoWallpaperDim = prefs.display.videoWallpaperDim,
         columnsConfig = prefs.display.homeLayout.columns,
-        showRecommendationsRow = prefs.display.homeLayout.rails.showRecommendations,
+        sections = prefs.display.homeLayout.sections,
         layoutKind = displayPreferencesRepository.homeLayoutOnScreen(prefs.display.homeLayout).selected
     )
 
     private fun saveCurrentState() {
+        awaitsFirstSection = false
         val state = _uiState.value
         navigationDelegate.saveCurrentState(savedStateHandle, state.currentRow, state.focusedGameIndex)
+    }
+
+    private fun openOnFirstSection() {
+        if (!awaitsFirstSection) return
+        val state = _uiState.value
+        if (state.isLoading || state.sections.order.isEmpty()) return
+        val first = state.availableRows.firstOrNull() ?: return
+        if (first != state.currentRow) enterRow(first)
+    }
+
+    private fun enterRow(row: HomeRow) {
+        _uiState.update { it.copy(currentRow = row, focusedGameIndex = 0) }
+        syncSelectedMediaLibrary()
+        navigationDelegate.loadRow(viewModelScope, row) { loadRowContent(it) }
     }
 
     private fun flushLibraryState() {
@@ -986,7 +1002,11 @@ class HomeViewModel @Inject constructor(
     private fun loadData() {
         libraryDelegate.loadInitialData(viewModelScope) { startRow ->
             flushLibraryState()
-            _uiState.update { it.copy(isLoading = false).movedTo(startRow) }
+            _uiState.update { state ->
+                val row = startRow.takeIf { it in state.availableRows } ?: state.availableRows.firstOrNull() ?: startRow
+                state.copy(isLoading = false).movedTo(row)
+            }
+            openOnFirstSection()
             viewModelScope.launch {
                 downloadDelegate.observeDownloadState(viewModelScope) {
                     libraryDelegate.invalidateRecentGamesCache()
@@ -1105,9 +1125,7 @@ class HomeViewModel @Inject constructor(
     fun selectRow(row: HomeRow) {
         val state = _uiState.value
         if (row == state.currentRow || row !in state.availableRows) return
-        _uiState.update { it.copy(currentRow = row, focusedGameIndex = 0) }
-        syncSelectedMediaLibrary()
-        navigationDelegate.loadRow(viewModelScope, row) { loadRowContent(it) }
+        enterRow(row)
         saveCurrentState()
     }
 
@@ -2815,10 +2833,9 @@ class HomeViewModel @Inject constructor(
         return true
     }
 
-    override fun navigateToContinuePlaying(): Boolean {
-        val state = _uiState.value
-        if (!navigationDelegate.navigateToContinuePlaying(state)) return false
-        _uiState.update { it.copy(currentRow = HomeRow.Continue, focusedGameIndex = 0) }
+    override fun returnToFirstRow(): Boolean {
+        val first = navigationDelegate.firstRowToReturnTo(_uiState.value) ?: return false
+        enterRow(first)
         saveCurrentState()
         return true
     }

@@ -10,8 +10,11 @@ import com.nendo.argosy.domain.model.HomeColumnWindow
 import com.nendo.argosy.domain.model.HomeColumnSources
 import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeFriendsPlayingGame
+import com.nendo.argosy.domain.model.HomeMediaRow
 import com.nendo.argosy.domain.model.HomePlatformGames
 import com.nendo.argosy.domain.model.HomePlayedGame
+import com.nendo.argosy.domain.model.HomeSectionKey
+import com.nendo.argosy.domain.model.HomeSections
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -42,10 +45,8 @@ fun homeColumnGameLimit(count: GamesLayoutCount, fetchedInFull: Boolean): Int {
 }
 
 /**
- * The ordered Columns loop: themes, then platforms, then media. Empty columns, themes in
- * [ColumnsConfig.hiddenThemes] and, with [ColumnsConfig.showPlatformColumns] off, platforms are
- * dropped. Each column holds at most [homeColumnGameLimit] games, where [fullColumns] names the
- * column ids whose sources carry every game. A platform column leads with its most recently played
+ * The Columns loop in the order [HomeSections] gives it, without empty and hidden columns. A column
+ * holds at most [homeColumnGameLimit] games. A platform column leads with its most recently played
  * game, else its best rated, passing over any game that already leads an earlier column.
  */
 class BuildHomeColumnsUseCase @Inject constructor() {
@@ -53,34 +54,31 @@ class BuildHomeColumnsUseCase @Inject constructor() {
     operator fun invoke(
         sources: HomeColumnSources,
         config: ColumnsConfig = ColumnsConfig(),
+        sections: HomeSections = HomeSections(),
         fullColumns: Set<String> = emptySet()
     ): List<HomeColumn> {
         val limit = { id: String -> homeColumnGameLimit(config.count, id in fullColumns) }
-        val themes = themeColumns(sources, limit).filter { column ->
-            (column.label as? HomeColumnLabel.Theme)?.let { config.showsTheme(it.theme) } ?: true
-        }
-        val leads = themes.mapTo(mutableSetOf()) { it.games.first().id }
-        val platforms = if (!config.showPlatformColumns) {
-            emptyList()
-        } else {
-            sources.platforms.mapNotNull { platform ->
-                platformColumn(platform, leads, sources.otherVersionGames, limit)?.also { leads += it.games.first().id }
+        val leads = mutableSetOf<Long>()
+        val builders = buildList<Pair<HomeSectionKey, () -> HomeColumn?>> {
+            themeColumns(sources, limit).forEach { (key, column) -> add(key to { column }) }
+            sources.platforms.forEach { platform ->
+                add(platform.key to { platformColumn(platform, leads, sources.otherVersionGames, limit) })
             }
+            sources.media.forEach { row -> add(HomeSectionKey.media(row.mediaKind) to { mediaColumn(row, limit) }) }
         }
-        val media = sources.media.mapNotNull { row ->
-            val id = "$ID_MEDIA${row.id}"
-            row.itemIds.distinct().take(limit(id)).takeIf { it.isNotEmpty() }?.let { ids ->
-                HomeColumn(
-                    id = id,
-                    label = HomeColumnLabel.Media(row.mediaKind),
-                    mediaItemIds = ids
-                )
-            }
+        val byKey = builders.groupBy({ it.first }, { it.second })
+        return sections.shown(builders.map { it.first }).flatMap { byKey.getValue(it) }.mapNotNull { build ->
+            build()?.also { column -> column.games.firstOrNull()?.let { leads += it.id } }
         }
-        return themes + platforms + media
     }
 
-    private fun themeColumns(sources: HomeColumnSources, limit: (String) -> Int): List<HomeColumn> {
+    private fun mediaColumn(row: HomeMediaRow, limit: (String) -> Int): HomeColumn? {
+        val id = "$ID_MEDIA${row.id}"
+        val ids = row.itemIds.distinct().take(limit(id)).ifEmpty { return null }
+        return HomeColumn(id = id, label = HomeColumnLabel.Media(row.mediaKind), mediaItemIds = ids)
+    }
+
+    private fun themeColumns(sources: HomeColumnSources, limit: (String) -> Int): List<Pair<HomeSectionKey, HomeColumn>> {
         val genre = mostPlayedGenre(sources.genrePlay)
         return listOfNotNull(
             theme(HomeColumnTheme.CONTINUE, sources.recent, limit),
@@ -91,20 +89,22 @@ class BuildHomeColumnsUseCase @Inject constructor() {
             theme(HomeColumnTheme.JUST_ADDED, sources.newlyAdded, limit),
             theme(HomeColumnTheme.GATHERING_DUST, sources.gatheringDust, limit),
             theme(HomeColumnTheme.FAVORITES, sources.favorites, limit)
-        ) + sources.pinnedCollections.mapNotNull { collection ->
+        ).map { it.themeKey() to it } + sources.pinnedCollections.mapNotNull { collection ->
             theme(
                 HomeColumnTheme.PINNED_COLLECTION,
                 collection.games,
                 limit,
                 subject = collection.name,
                 id = collectionColumnId(collection.collectionId)
-            )
+            )?.let { collection.key to it }
         } + listOfNotNull(
             genre?.let { (name, games) ->
                 theme(HomeColumnTheme.MOST_PLAYED_GENRE, games, limit, subject = name)
             }
-        )
+        ).map { it.themeKey() to it }
     }
+
+    private fun HomeColumn.themeKey(): HomeSectionKey = HomeSectionKey(id)
 
     private fun theme(
         theme: HomeColumnTheme,

@@ -1,6 +1,9 @@
 package com.nendo.argosy.ui.screens.home
 
+import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.HomeSectionKey
+import com.nendo.argosy.domain.model.HomeSections
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -39,8 +42,10 @@ class HomeRecommendationsRowTest {
         recentGames = listOf(game(1), game(2)),
         recommendedGames = listOf(game(11), game(12), game(13)),
         favoriteGames = listOf(game(21)),
-        showRecommendationsRow = showRecommendations
+        sections = if (showRecommendations) HomeSections() else picksHidden
     )
+
+    private val picksHidden = HomeSections(hidden = setOf(HomeSectionKey.theme(HomeColumnTheme.RECOMMENDATIONS)))
 
     @Test
     fun `the picks row stands on the carousel and the games layout while switched on`() {
@@ -76,7 +81,7 @@ class HomeRecommendationsRowTest {
             focusedIndex = 2
         )
 
-        val after = before.copy(showRecommendationsRow = false).leavingWithdrawnRow(before)
+        val after = before.copy(sections = picksHidden).leavingWithdrawnRow(before)
 
         assertEquals(HomeRow.Continue, after.currentRow)
         assertEquals(0, after.focusedGameIndex)
@@ -92,7 +97,7 @@ class HomeRecommendationsRowTest {
             focusedIndex = 0
         )
 
-        val after = before.copy(showRecommendationsRow = false).leavingWithdrawnRow(before)
+        val after = before.copy(sections = picksHidden).leavingWithdrawnRow(before)
 
         assertEquals(HomeRow.Favorites, after.currentRow)
         assertEquals(21L, after.focusedGame?.id)
@@ -102,7 +107,7 @@ class HomeRecommendationsRowTest {
     fun `a row not yet on offer before the change is left alone`() {
         val before = home(HomeLayoutKind.CAROUSEL, showRecommendations = true, row = HomeRow.Steam)
 
-        val after = before.copy(showRecommendationsRow = false).leavingWithdrawnRow(before)
+        val after = before.copy(sections = picksHidden).leavingWithdrawnRow(before)
 
         assertEquals(HomeRow.Steam, after.currentRow)
     }

@@ -14,6 +14,9 @@ import com.nendo.argosy.domain.model.HomeMediaRow
 import com.nendo.argosy.domain.model.HomePinnedCollection
 import com.nendo.argosy.domain.model.HomePlatformGames
 import com.nendo.argosy.domain.model.HomePlayedGame
+import com.nendo.argosy.domain.model.HomeSectionGroup
+import com.nendo.argosy.domain.model.HomeSectionKey
+import com.nendo.argosy.domain.model.HomeSections
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -158,7 +161,7 @@ class BuildHomeColumnsUseCaseTest {
             "media:next"
         )
 
-        val columns = build(sources, ColumnsConfig(count = GamesLayoutCount.ALL), full)
+        val columns = build(sources, ColumnsConfig(count = GamesLayoutCount.ALL), fullColumns = full)
 
         assertEquals(listOf(10, 15, 15, 0), columns.map { it.games.size })
         assertEquals(15, columns.last().mediaItemIds.size)
@@ -170,7 +173,7 @@ class BuildHomeColumnsUseCaseTest {
         val full = setOf(BuildHomeColumnsUseCase.themeColumnId(HomeColumnTheme.CONTINUE))
 
         val sizes = GamesLayoutCount.entries.associateWith { count ->
-            build(HomeColumnSources(recent = many), ColumnsConfig(count = count), full).single().games.size
+            build(HomeColumnSources(recent = many), ColumnsConfig(count = count), fullColumns = full).single().games.size
         }
 
         assertEquals(
@@ -213,9 +216,14 @@ class BuildHomeColumnsUseCaseTest {
                 HomePinnedCollection(collectionId = 5, name = "Party", games = listOf(game(5)))
             )
         )
-        val config = ColumnsConfig(hiddenThemes = setOf(HomeColumnTheme.GATHERING_DUST, HomeColumnTheme.PINNED_COLLECTION))
+        val sections = HomeSections(
+            hidden = setOf(
+                HomeSectionKey.theme(HomeColumnTheme.GATHERING_DUST),
+                HomeSectionKey.everyOf(HomeSectionGroup.COLLECTION)
+            )
+        )
 
-        val columns = build(sources, config)
+        val columns = build(sources, sections = sections)
 
         assertEquals(listOf(HomeColumnTheme.CONTINUE, HomeColumnTheme.FAVORITES), columns.map { themeOf(it.label) })
     }
@@ -229,9 +237,34 @@ class BuildHomeColumnsUseCaseTest {
             platforms = listOf(HomePlatformGames(platformId = 2, name = "SNES", games = listOf(newest, older), shortName = "SNES"))
         )
 
-        val platform = build(sources, ColumnsConfig(hiddenThemes = setOf(HomeColumnTheme.CONTINUE))).single()
+        val hidden = HomeSections(hidden = setOf(HomeSectionKey.theme(HomeColumnTheme.CONTINUE)))
+        val platform = build(sources, sections = hidden).single()
 
         assertEquals(listOf(1L, 2L), platform.games.map { it.id })
+    }
+
+    @Test
+    fun `columns follow the player's order, and a platform ahead of a theme keeps its own lead`() {
+        val newest = game(1, platformId = 2, lastPlayed = at(300))
+        val older = game(2, platformId = 2, lastPlayed = at(200))
+        val snes = HomeSectionKey.platform("snes", "snes")
+        val sources = HomeColumnSources(
+            recent = listOf(newest),
+            pinnedCollections = listOf(HomePinnedCollection(collectionId = 4, name = "Couch", games = listOf(game(4)))),
+            platforms = listOf(HomePlatformGames(2, "SNES", listOf(newest, older), "SNES", key = snes)),
+            media = listOf(HomeMediaRow(id = "next", mediaKind = HomeMediaColumnKind.NEXT_UP, itemIds = listOf("a")))
+        )
+        val order = listOf(
+            HomeSectionKey.media(HomeMediaColumnKind.NEXT_UP),
+            snes,
+            HomeSectionKey("collection:4"),
+            HomeSectionKey.theme(HomeColumnTheme.CONTINUE)
+        )
+
+        val columns = build(sources, sections = HomeSections(order = order))
+
+        assertEquals(listOf("media:next", "platform:2", "collection:4", "theme:CONTINUE"), columns.map { it.id })
+        assertEquals(listOf(1L, 2L), columns[1].games.map { it.id })
     }
 
     @Test
@@ -272,14 +305,15 @@ class BuildHomeColumnsUseCaseTest {
     }
 
     @Test
-    fun `platform columns off drops every platform and keeps themes and media`() {
+    fun `every platform hidden drops them all and keeps themes and media`() {
         val sources = HomeColumnSources(
             recent = listOf(game(1)),
             platforms = listOf(HomePlatformGames(platformId = 2, name = "SNES", games = listOf(game(2, platformId = 2)), shortName = "SNES")),
             media = listOf(HomeMediaRow(id = "next", mediaKind = HomeMediaColumnKind.NEXT_UP, itemIds = listOf("a")))
         )
 
-        val columns = build(sources, ColumnsConfig(showPlatformColumns = false))
+        val hidden = HomeSections(hidden = setOf(HomeSectionKey.everyOf(HomeSectionGroup.PLATFORM)))
+        val columns = build(sources, sections = hidden)
 
         assertEquals(listOf(HomeColumnKind.THEME, HomeColumnKind.MEDIA), columns.map { it.kind })
     }

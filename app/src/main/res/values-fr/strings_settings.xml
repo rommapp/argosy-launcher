@@ -569,7 +569,6 @@
     <string name="settings_home_screen_saturation_title">Saturation</string>
     <string name="settings_home_screen_opacity_title">Opacité</string>
     <string name="settings_home_screen_opacity_subtitle">Baissez-la pour mieux voir le fond du thème</string>
-    <string name="settings_home_screen_columns_title">Colonnes</string>
 
     <string name="settings_home_screen_video_wallpaper_title">Afficher le fond animé</string>
     <string name="settings_home_screen_video_delay_title">Délai avant lecture</string>

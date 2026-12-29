@@ -164,7 +164,7 @@ interface HomeInputActions {
     fun navigateToLibrary(platformId: Long?, sourceFilter: String?)
     fun setNavigationContext(gameIds: List<Long>)
     fun scrollToFirst(): Boolean
-    fun navigateToContinuePlaying(): Boolean
+    fun returnToFirstRow(): Boolean
     fun syncFromRomm()
     fun confirmFocusedMedia()
     fun openMediaMenu()
@@ -956,7 +956,7 @@ class HomeInputHandler(
         if (actions.scrollToFirst()) {
             return InputResult.HANDLED
         }
-        if (actions.navigateToContinuePlaying()) {
+        if (actions.returnToFirstRow()) {
             return InputResult.handled(SoundType.SECTION_CHANGE)
         }
         if (!isDefaultView) {

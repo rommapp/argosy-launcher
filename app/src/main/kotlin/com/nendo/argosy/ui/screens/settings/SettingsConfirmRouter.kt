@@ -190,6 +190,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.GAME_BUTTONS -> gameButtonsSettings.confirm(vm, state)
         SettingsSection.CONTROLS -> controlsGuideSettings.confirm(vm, state)
         SettingsSection.HOME_SCREEN -> homeScreenSettings.confirm(vm, state)
+        SettingsSection.HOME_SECTIONS -> InputResult.HANDLED
         SettingsSection.PRESENTATION -> presentationSettings.confirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> librarySettings.confirm(vm, state)
         SettingsSection.BOX_ART -> boxArtSettings.confirm(vm, state)
@@ -778,6 +779,9 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.currentSection == SettingsSection.PERFORMANCE_PROFILE_EDITOR && performance.editor?.dirty == true -> {
             vm.requestPerformanceProfileDiscard(); true
         }
+        state.currentSection == SettingsSection.HOME_SECTIONS && vm.homeSections.state.value.isHolding -> {
+            vm.homeSections.putBack(); true
+        }
         state.playTime.engagedFigure != null -> { vm.setPlayTimeEngagedFigure(null); true }
         state.changelog.visible -> { vm.closeChangelog(); true }
         state.rootScriptDialog != null -> { vm.dismissRootScriptDialog(); true }
@@ -968,6 +972,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.GAME_BUTTONS -> gameButtonsSettings.layout.maxFocusIndex(state)
     SettingsSection.CONTROLS -> controlsGuideSettings.layout.maxFocusIndex(state)
     SettingsSection.HOME_SCREEN -> homeScreenSettings.layout.maxFocusIndex(state)
+    SettingsSection.HOME_SECTIONS -> 0
     SettingsSection.PRESENTATION -> presentationSettings.layout.maxFocusIndex(state)
     SettingsSection.LIBRARY_VIEW -> librarySettings.layout.maxFocusIndex(state)
     SettingsSection.BOX_ART -> boxArtSettings.layout.maxFocusIndex(state)

@@ -25,6 +25,7 @@ import com.nendo.argosy.ui.screens.settings.sections.EmulatorsSection
 import com.nendo.argosy.ui.screens.settings.sections.FrameSection
 import com.nendo.argosy.ui.screens.settings.sections.GameButtonsSection
 import com.nendo.argosy.ui.screens.settings.sections.HomeScreenSection
+import com.nendo.argosy.ui.screens.settings.sections.HomeSectionsSection
 import com.nendo.argosy.ui.screens.settings.sections.InterfaceSection
 import com.nendo.argosy.ui.screens.settings.sections.JellyfinSection
 import com.nendo.argosy.ui.screens.settings.sections.LaunchTargetsSection
@@ -103,6 +104,7 @@ internal fun SettingsSectionContent(
         SettingsSection.GAME_BUTTONS -> GameButtonsSection(uiState, viewModel)
         SettingsSection.CONTROLS -> ControlsGuideSection(uiState, viewModel)
         SettingsSection.HOME_SCREEN -> HomeScreenSection(uiState, viewModel)
+        SettingsSection.HOME_SECTIONS -> HomeSectionsSection(viewModel)
         SettingsSection.PRESENTATION -> PresentationSection(uiState, viewModel)
         SettingsSection.LIBRARY_VIEW -> LibrarySection(uiState, viewModel)
         SettingsSection.DISPLAYS -> DisplaysSection(uiState, viewModel)

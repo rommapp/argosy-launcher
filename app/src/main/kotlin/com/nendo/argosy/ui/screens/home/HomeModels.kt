@@ -11,7 +11,11 @@ import com.nendo.argosy.data.media.MediaAvailability
 import com.nendo.argosy.data.model.SortableProps
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.HomeBackground
+import com.nendo.argosy.domain.model.HomeColumnTheme
+import com.nendo.argosy.domain.model.HomeMediaColumnKind
+import com.nendo.argosy.domain.model.HomeSectionKey
 import com.nendo.argosy.domain.model.HomeSectionKind
+import com.nendo.argosy.domain.model.HomeSections
 import com.nendo.argosy.domain.model.PinnedCollection
 import com.nendo.argosy.domain.model.customCover
 import com.nendo.argosy.domain.model.stackSource
@@ -249,8 +253,11 @@ data class HomePlatformUi(
     val shortName: String,
     val displayName: String,
     val logoPath: String?,
-    val hasEmulator: Boolean = true
-)
+    val hasEmulator: Boolean = true,
+    val fsSlug: String? = null
+) {
+    val sectionKey: HomeSectionKey get() = HomeSectionKey.platform(slug, fsSlug)
+}
 
 fun PlatformEntity.toHomePlatformUi(emulatorDetector: EmulatorDetector) = HomePlatformUi(
     id = id,
@@ -259,7 +266,8 @@ fun PlatformEntity.toHomePlatformUi(emulatorDetector: EmulatorDetector) = HomePl
     shortName = shortName,
     displayName = getDisplayName(),
     logoPath = logoPath,
-    hasEmulator = emulatorDetector.hasAnyEmulator(slug)
+    hasEmulator = emulatorDetector.hasAnyEmulator(slug),
+    fsSlug = fsSlug
 )
 
 /**
@@ -332,10 +340,7 @@ data class HomeUiState(
     val mediaLibrariesLoaded: Boolean = false,
     val isMediaSignedIn: Boolean = false,
     val isMediaLoading: Boolean = false,
-    val showNextUpRow: Boolean = true,
-    val showContinueWatchingRow: Boolean = false,
-    val showMediaLibraryRows: Boolean = true,
-    val showRecommendationsRow: Boolean = true,
+    val sections: HomeSections = HomeSections(),
     val currentRow: HomeRow = HomeRow.Continue,
     val carouselConfig: com.nendo.argosy.domain.model.CarouselConfig =
         com.nendo.argosy.domain.model.CarouselConfig(),
@@ -438,27 +443,43 @@ data class HomeUiState(
         get() = layoutKind == com.nendo.argosy.domain.model.HomeLayoutKind.COLUMNS && videoPreviewPhase.isExpanded
 
     /**
-     * The rows on offer, in the order [HomeSectionKind] declares them: the fixed opening run, then
-     * every repeating run, then the fixed closing run. Walking the three lists rather than hardcoding
-     * the sequence here is what keeps this screen and the companion agreeing on order.
+     * The rows on offer, in the player's order. The order [HomeSectionKind] declares stands until
+     * they change it.
      */
-    val availableRows: List<HomeRow>
-        get() = buildList {
+    val availableRows: List<HomeRow> by lazy {
+        val rows = buildList {
             HomeSectionKind.LEADING.forEach { kind -> fixedRow(kind)?.let { add(it) } }
             HomeSectionKind.REPEATING.forEach { kind -> addAll(repeatingRows(kind)) }
             HomeSectionKind.TRAILING.forEach { kind -> fixedRow(kind)?.let { add(it) } }
-        }
+        }.mapNotNull { row -> sectionKeyOf(row)?.let { it to row } }
+        val byKey = rows.groupBy({ it.first }, { it.second })
+        sections.shown(rows.map { it.first }).flatMap { byKey.getValue(it) }
+    }
+
+    private fun sectionKeyOf(row: HomeRow): HomeSectionKey? = when (row) {
+        HomeRow.Continue -> HomeSectionKey.theme(HomeColumnTheme.CONTINUE)
+        HomeRow.Recommendations -> HomeSectionKey.theme(HomeColumnTheme.RECOMMENDATIONS)
+        HomeRow.Favorites -> HomeSectionKey.theme(HomeColumnTheme.FAVORITES)
+        HomeRow.Android -> HomeSectionKey.ANDROID
+        HomeRow.Steam -> HomeSectionKey.STEAM
+        is HomeRow.Platform -> platforms.getOrNull(row.index)?.sectionKey
+        is HomeRow.PinnedRegular -> pinnedCollections.firstOrNull { it.id == row.pinId }?.let(HomeSectionKey::collection)
+        is HomeRow.PinnedVirtual -> pinnedCollections.firstOrNull { it.id == row.pinId }?.let(HomeSectionKey::collection)
+        is HomeRow.MediaLibrary -> mediaLibraries.getOrNull(row.index)?.let { HomeSectionKey.library(it.libraryId) }
+        HomeRow.ContinueWatching -> HomeSectionKey.media(HomeMediaColumnKind.CONTINUE_WATCHING)
+        HomeRow.NextUp -> HomeSectionKey.media(HomeMediaColumnKind.NEXT_UP)
+    }
 
     private fun fixedRow(kind: HomeSectionKind): HomeRow? = when (kind) {
         HomeSectionKind.CONTINUE -> HomeRow.Continue.takeIf { recentGames.isNotEmpty() }
         HomeSectionKind.RECOMMENDATIONS ->
-            HomeRow.Recommendations.takeIf { recommendationsShown.isNotEmpty() }
+            HomeRow.Recommendations.takeIf { recommendedGames.isNotEmpty() }
         HomeSectionKind.FAVORITES -> HomeRow.Favorites.takeIf { hasFavorites }
         HomeSectionKind.ANDROID -> HomeRow.Android.takeIf { androidGames.isNotEmpty() }
         HomeSectionKind.STEAM -> HomeRow.Steam.takeIf { steamGames.isNotEmpty() }
         HomeSectionKind.CONTINUE_WATCHING ->
-            HomeRow.ContinueWatching.takeIf { showsMediaRow(showContinueWatchingRow) }
-        HomeSectionKind.NEXT_UP -> HomeRow.NextUp.takeIf { showsMediaRow(showNextUpRow) }
+            HomeRow.ContinueWatching.takeIf { showsMediaRows }
+        HomeSectionKind.NEXT_UP -> HomeRow.NextUp.takeIf { showsMediaRows }
         else -> null
     }
 
@@ -474,7 +495,7 @@ data class HomeUiState(
         HomeSectionKind.PINNED_REGULAR -> pinnedRows
         HomeSectionKind.PINNED_VIRTUAL -> emptyList()
         HomeSectionKind.MEDIA_LIBRARY ->
-            if (showsMediaRow(showMediaLibraryRows)) {
+            if (showsMediaRows) {
                 mediaLibraries.indices.map { HomeRow.MediaLibrary(it) }
             } else {
                 emptyList()
@@ -492,21 +513,10 @@ data class HomeUiState(
             }
         }
 
-    /**
-     * A media row stands whether or not it has anything in it, so long as it is switched on and an
-     * account is signed in: an empty row is worth saying out loud, because "nothing up next" is an
-     * answer, whereas a row that quietly disappears reads as media being broken.
-     *
-     * Being signed out removes it instead, since offering a media row to someone with no media
-     * server is advertising a feature they have not asked for.
-     */
-    private fun showsMediaRow(enabled: Boolean): Boolean = enabled && isMediaSignedIn && !isGamesLayout
+    private val showsMediaRows: Boolean get() = isMediaSignedIn && !isGamesLayout
 
     private val isGamesLayout: Boolean
         get() = layoutKind == com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID
-
-    private val recommendationsShown: List<HomeGameUi>
-        get() = if (showRecommendationsRow) recommendedGames else emptyList()
 
     /**
      * The door under the cursor as the Games layout shows it. Built once per state.
@@ -581,6 +591,9 @@ data class HomeUiState(
         get() = if (isGamesLayout) gamesSet.items else rowItems
 
     private val rowItems: List<HomeRowItem>
+        get() = if (sectionKeyOf(currentRow)?.let(sections::isHidden) == true) emptyList() else currentRowItems
+
+    private val currentRowItems: List<HomeRowItem>
         get() = when (currentRow) {
             HomeRow.Favorites -> {
                 if (!hasFavorites) emptyList()
@@ -596,7 +609,7 @@ data class HomeUiState(
                         HomeRowItem.ViewAll(sourceFilter = "PLAYABLE")
                 else -> continueGames.map { HomeRowItem.Game(it) }
             }
-            HomeRow.Recommendations -> recommendationsShown.map { HomeRowItem.Game(it) }
+            HomeRow.Recommendations -> recommendedGames.map { HomeRowItem.Game(it) }
             HomeRow.Android -> {
                 if (androidGames.isEmpty()) emptyList()
                 else androidGames.map { HomeRowItem.Game(it) } + HomeRowItem.ViewAll(

@@ -28,7 +28,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.InputButton
-import com.nendo.argosy.ui.components.PlatformIconAssets
+import com.nendo.argosy.ui.components.PlatformGlyph
 import com.nendo.argosy.ui.components.PlayBarRow
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.screens.settings.PlayTimeEntryUi
@@ -195,7 +195,7 @@ fun PlayTimeListSection(uiState: SettingsUiState, viewModel: SettingsViewModel, 
                                 { PlayTimeRowCover(coverPath = entry.coverPath) }
                             }
                             PlayTimeListKind.PLATFORMS -> {
-                                { PlayTimeRowGlyph(platformSlug = entry.platformSlug) }
+                                { PlatformGlyph(entry.platformSlug, ComponentDefaults.PlayTimeChart.listCoverWidth.dp) }
                             }
                             PlayTimeListKind.DEVICES -> null
                         },
@@ -277,23 +277,6 @@ private fun PlayTimeRowCover(coverPath: String?) {
                 model = model,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
-    }
-}
-
-@Composable
-private fun PlayTimeRowGlyph(platformSlug: String) {
-    val context = LocalContext.current
-    val size = ComponentDefaults.PlayTimeChart.listCoverWidth.dp
-    val glyph = remember(platformSlug) { PlatformIconAssets.resolveAssetUri(context, platformSlug) }
-    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
-        if (glyph != null) {
-            AsyncImage(
-                model = glyph,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize()
             )
         }

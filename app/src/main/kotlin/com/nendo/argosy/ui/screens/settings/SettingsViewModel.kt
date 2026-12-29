@@ -149,6 +149,7 @@ class SettingsViewModel @Inject constructor(
     internal val retroArchPathResolver: com.nendo.argosy.data.emulator.RetroArchPathResolver,
     internal val savePathAuthority: com.nendo.argosy.data.emulator.savepath.SavePathAuthority,
     val displayDelegate: DisplaySettingsDelegate,
+    val homeSections: com.nendo.argosy.ui.home.sections.HomeSectionsEditor,
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
     val argosyKeyboardDelegate: com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate,

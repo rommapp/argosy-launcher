@@ -14,7 +14,6 @@ import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.ui.components.HomeLayoutSettingField
 import com.nendo.argosy.ui.components.adjustHomeLayoutField
 import com.nendo.argosy.ui.components.homeLayoutFieldsFor
-import com.nendo.argosy.ui.components.homeRailFields
 import com.nendo.argosy.ui.components.isToggle
 import com.nendo.argosy.ui.components.toggleHomeLayoutField
 import com.nendo.argosy.ui.input.InputResult
@@ -274,8 +273,12 @@ class SectionListInputTest {
             val layout = HomeLayoutSettings(selected = kind, autoGrid = GamesLayoutConfig())
             homeLayoutFieldsFor(kind).forEach { field -> assertLayoutField(layout, field) }
         }
-        homeRailFields().forEach { field ->
-            assertLayoutField(HomeLayoutSettings(selected = HomeLayoutKind.CAROUSEL), field)
+    }
+
+    @Test
+    fun `the sections row opens the list of sections`() {
+        home("homeSections").confirms(InputResult.HANDLED) {
+            verify(exactly = 1) { vm.navigateToSection(SettingsSection.HOME_SECTIONS) }
         }
     }
 

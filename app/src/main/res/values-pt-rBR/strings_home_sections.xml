@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_sections_row_title">Seções</string>
+    <string name="home_sections_row_subtitle">O que o Início mostra e em que ordem</string>
+    <string name="home_sections_search_keywords">ordem, reordenar, ordenar, ocultar, mostrar, linhas, colunas, plataformas, coleções, sugestões, bibliotecas de mídia, continuar assistindo, a seguir</string>
+    <string name="home_sections_page_title">Seções</string>
+    <string name="home_sections_part_shown">No Início</string>
+    <string name="home_sections_part_hidden">Ocultas</string>
+    <string name="home_sections_nothing_hidden">Nada oculto</string>
+    <string name="home_sections_kind_platform">Plataforma</string>
+    <string name="home_sections_kind_collection">Coleção</string>
+    <string name="home_sections_kind_library">Biblioteca de mídia</string>
+    <string name="home_sections_hint_move">Mover</string>
+    <string name="home_sections_hint_hide">Ocultar</string>
+    <string name="home_sections_hint_show">Mostrar</string>
+    <string name="home_sections_hint_held_move">Mover</string>
+    <string name="home_sections_hint_put_back">Devolver ao lugar</string>
+    <string name="home_sections_hide_desc">Ocultar %1$s</string>
+    <string name="home_sections_show_desc">Mostrar %1$s</string>
+</resources>

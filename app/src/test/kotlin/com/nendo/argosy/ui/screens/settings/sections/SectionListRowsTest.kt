@@ -18,17 +18,11 @@ import org.junit.Test
 class SectionListRowsTest {
 
     private val artRows = listOf("backgroundHeader", "homeBackground", "blur", "saturation", "opacity")
-    private val railRows = listOf(
-        "layoutField_RAIL_RECOMMENDATIONS",
-        "layoutField_RAIL_MEDIA_LIBRARIES",
-        "layoutField_RAIL_CONTINUE_WATCHING",
-        "layoutField_RAIL_NEXT_UP"
-    )
     private val carouselRows = listOf(
         "layoutHeader", "layoutPreview", "layoutSelector",
         "layoutField_CAROUSEL_DATA_LEVEL", "layoutField_PLATFORM_BADGE", "layoutField_CAROUSEL_COUNT",
-        "contentHeader", "installedOnly", "recentNewGames", "newBadge"
-    ) + railRows
+        "contentHeader", "homeSections", "installedOnly", "recentNewGames", "newBadge"
+    )
 
     private fun keys(section: SettingsSectionList, display: DisplayState = DisplayState()): List<String> =
         section.layout.visibleItems(SettingsUiState(display = display)).map { it.key }
@@ -77,7 +71,7 @@ class SectionListRowsTest {
 
     @Test
     fun `games home rows follow the grid and list modes`() {
-        val content = listOf("contentHeader", "installedOnly", "recentNewGames") + railRows
+        val content = listOf("contentHeader", "homeSections", "installedOnly", "recentNewGames")
         val top = listOf("layoutHeader", "layoutPreview", "layoutSelector")
         val grid = display(HomeLayoutKind.AUTO_GRID)
         val list = grid.copy(
@@ -111,9 +105,8 @@ class SectionListRowsTest {
         assertEquals(
             listOf(
                 "layoutHeader", "layoutPreview", "layoutSelector",
-                "layoutField_COLUMNS_INFO_BAND", "layoutField_COLUMNS_COUNT", "homeColumns",
-                "layoutField_COLUMNS_PLATFORMS",
-                "contentHeader", "installedOnly", "layoutField_RAIL_CONTINUE_WATCHING", "layoutField_RAIL_NEXT_UP",
+                "layoutField_COLUMNS_INFO_BAND", "layoutField_COLUMNS_COUNT",
+                "contentHeader", "homeSections", "installedOnly",
                 "videoHeader", "videoWallpaper"
             ),
             homeKeys(display(HomeLayoutKind.COLUMNS))

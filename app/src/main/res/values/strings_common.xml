@@ -1212,25 +1212,6 @@
     <!-- Second line under that row. "View All" names the card that ends a row and matches
          ui_view_all_outline_label. -->
     <string name="ui_home_layout_show_all_games_subtitle">Scroll a platform\'s whole library instead of stopping at View All</string>
-    <!-- Settings row: whether the home screen shows a row per media library. Noun, plural. -->
-    <string name="ui_home_layout_rail_libraries">Media Libraries</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_rail_libraries_subtitle">A row for each library on your media server</string>
-    <!-- Settings row: whether the home screen shows part-watched titles. Verb phrase naming the
-         row; matches home_breadcrumb_continue_watching. -->
-    <string name="ui_home_layout_rail_continue_watching">Continue Watching</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_rail_continue_watching_subtitle">A row of movies and episodes you are part way through</string>
-    <!-- Settings row: whether the home screen shows the next episode of each series. Noun
-         phrase naming the row; matches home_breadcrumb_next_up. -->
-    <string name="ui_home_layout_rail_next_up">Next Up</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_rail_next_up_subtitle">A row of the next episode of each show you are watching</string>
-    <!-- Settings row: whether the home screen shows its row of recommended games. Noun naming the
-         row; matches home_breadcrumb_recommendations. -->
-    <string name="ui_home_layout_rail_recommendations">Picks</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_rail_recommendations_subtitle">A row of games picked from your library</string>
     <!-- Settings row: how many columns the Columns home layout shows across the screen. Noun
          phrase. -->
     <string name="ui_home_layout_columns_count">Columns on Screen</string>
@@ -1245,31 +1226,6 @@
     <string name="ui_home_layout_columns_games_count">Games per Column</string>
     <!-- Value of the Games per Column row: every game of the column. -->
     <string name="ui_home_layout_columns_games_count_all">All</string>
-    <!-- Settings row: whether the Columns home layout shows its Continue column. Noun phrase;
-         "Continue" matches home_columns_theme_continue. -->
-    <string name="ui_home_layout_columns_theme_continue">Continue Column</string>
-    <!-- Settings row: whether the Picks column of recommended games shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_recommendations">Picks Column</string>
-    <!-- Settings row: whether the Play it again column shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_play_it_again">Play It Again Column</string>
-    <!-- Settings row: whether the Almost there column shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_almost_there">Almost There Column</string>
-    <!-- Settings row: whether the Friends playing column shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_friends_playing">Friends Playing Column</string>
-    <!-- Settings row: whether the Just added column shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_just_added">Just Added Column</string>
-    <!-- Settings row: whether the Gathering dust column shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_gathering_dust">Gathering Dust Column</string>
-    <!-- Settings row: whether the Favorites column shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_favorites">Favorites Column</string>
-    <!-- Settings row: whether a column shows for each pinned collection. Noun phrase, plural. -->
-    <string name="ui_home_layout_columns_theme_pinned_collection">Pinned Collection Columns</string>
-    <!-- Settings row: whether the Most played genre column shows. Noun phrase. -->
-    <string name="ui_home_layout_columns_theme_most_played_genre">Most Played Genre Column</string>
-    <!-- Settings row: whether a column shows for each platform. Noun phrase, plural. -->
-    <string name="ui_home_layout_columns_platforms">Platform Columns</string>
-    <!-- Second line under that row. -->
-    <string name="ui_home_layout_columns_platforms_subtitle">A column for each platform after the picked columns</string>
     <!-- Name of the home layout that lays games out in scrolling rows. Noun. -->
     <string name="ui_home_layout_kind_carousel">Carousel</string>
     <!-- Name of the home layout that fills a grid by itself. Noun phrase. -->

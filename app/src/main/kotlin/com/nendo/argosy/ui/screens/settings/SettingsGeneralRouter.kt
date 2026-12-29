@@ -146,6 +146,7 @@ internal fun routeApplySectionExit(vm: SettingsViewModel, section: SettingsSecti
             routeRefreshScreenPins(vm)
         }
         SettingsSection.LAUNCH_TARGETS -> routeLeaveLaunchTargets(vm)
+        SettingsSection.HOME_SECTIONS -> vm.homeSections.close()
         SettingsSection.EMULATOR_OPTIONS -> vm.emulatorOptionsDelegate.close()
         SettingsSection.PERFORMANCE_PROFILE_EDITOR -> vm.performanceProfilesDelegate.closeEditor(vm.viewModelScope)
         else -> {}
@@ -164,6 +165,7 @@ internal fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSect
             vm.accountsDelegate.dismissNotice()
         }
         SettingsSection.PLATFORMS -> vm.refreshEmulators()
+        SettingsSection.HOME_SECTIONS -> vm.homeSections.open(vm.viewModelScope)
         SettingsSection.ROMM -> {
             vm.serverDelegate.checkRommConnection(vm.viewModelScope)
             vm.syncDelegate.loadLibrarySettings(vm.viewModelScope)

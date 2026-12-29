@@ -573,7 +573,6 @@
     <string name="settings_home_screen_saturation_title">Sättigung</string>
     <string name="settings_home_screen_opacity_title">Deckkraft</string>
     <string name="settings_home_screen_opacity_subtitle">Je niedriger, desto mehr siehst du vom Hintergrundmuster</string>
-    <string name="settings_home_screen_columns_title">Spalten</string>
 
     <string name="settings_home_screen_video_wallpaper_title">Video-Hintergrund anzeigen</string>
     <string name="settings_home_screen_video_delay_title">Verzögerung vor Wiedergabe</string>

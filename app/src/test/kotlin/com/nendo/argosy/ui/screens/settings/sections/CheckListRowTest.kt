@@ -3,10 +3,6 @@ package com.nendo.argosy.ui.screens.settings.sections
 import android.content.Context
 import android.content.res.Resources
 import com.nendo.argosy.R
-import com.nendo.argosy.domain.model.ColumnsConfig
-import com.nendo.argosy.domain.model.HomeColumnTheme
-import com.nendo.argosy.domain.model.HomeLayoutKind
-import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.domain.model.PresentationStat
 import com.nendo.argosy.domain.model.PresentationStyle
 import com.nendo.argosy.ui.input.InputResult
@@ -48,24 +44,11 @@ class CheckListRowTest {
         }
     }
 
-    private fun columnsUi(hidden: Set<HomeColumnTheme> = emptySet()) = SettingsUiState(
-        display = DisplayState(
-            homeLayout = HomeLayoutSettings(
-                selected = HomeLayoutKind.COLUMNS,
-                columns = ColumnsConfig(hiddenThemes = hidden)
-            )
-        )
-    )
-
     private fun statsUi(hidden: Set<PresentationStat> = emptySet()) =
         SettingsUiState(display = DisplayState(presentationStyle = PresentationStyle(hiddenStats = hidden)))
 
     private fun regionUi(chosen: Set<String> = emptySet(), offered: List<String> = listOf("Europe", "Japan", "USA")) =
         SettingsUiState(display = DisplayState(libraryRegionOptions = offered, libraryDefaultRegions = chosen))
-
-    private fun columns(ui: SettingsUiState = columnsUi()) = SectionListHarness(
-        SettingsSection.HOME_SCREEN, homeScreenSettings, "homeColumns", ui, SettingsSection.PRESENTATION_PAGES
-    )
 
     private fun stats(ui: SettingsUiState = statsUi()) = SectionListHarness(
         SettingsSection.PRESENTATION, presentationSettings, "presentationStats", ui, SettingsSection.DISPLAYS
@@ -86,7 +69,6 @@ class CheckListRowTest {
     @Test
     fun `A opens the list, changes nothing, and Right does nothing`() {
         listOf<Pair<String, () -> SectionListHarness>>(
-            "homeColumns" to { columns() },
             "presentationStats" to { stats() },
             "libraryDefaultRegion" to { region() }
         ).forEach { (key, harness) ->
@@ -101,46 +83,19 @@ class CheckListRowTest {
 
     @Test
     fun `the row shows how many are on`() {
-        val columns = homeScreenSettings.checkList("homeColumns")
         val stats = presentationSettings.checkList("presentationStats")
 
-        assertEquals(count(10, 10), columns.valueText(context, columnsUi()))
-        assertEquals(
-            count(8, 10),
-            columns.valueText(context, columnsUi(setOf(HomeColumnTheme.CONTINUE, HomeColumnTheme.FAVORITES)))
-        )
-        assertEquals(count(0, 10), columns.valueText(context, columnsUi(HomeColumnTheme.entries.toSet())))
         assertEquals(count(11, 11), stats.valueText(context, statsUi()))
+        assertEquals(count(0, 11), stats.valueText(context, statsUi(PresentationStat.entries.toSet())))
         assertEquals(count(10, 11), stats.valueText(context, statsUi(PresentationStyle.DEFAULT_HIDDEN_STATS)))
     }
 
     @Test
     fun `check marks sit on the options that are on`() {
         assertEquals(
-            (1..9).toSet(),
-            homeScreenSettings.checkList("homeColumns").checkedIndices(columnsUi(setOf(HomeColumnTheme.CONTINUE)))
-        )
-        assertEquals(
             setOf(1),
             librarySettings.checkList("libraryDefaultRegion").checkedIndices(regionUi(setOf("Japan", "Gone")))
         )
-    }
-
-    @Test
-    fun `every column can be switched off and on again, the last one included`() {
-        HomeColumnTheme.entries.forEachIndexed { index, theme ->
-            val others = HomeColumnTheme.entries.toSet() - theme
-            val lastOn = columnsUi(others)
-            val allOff = columnsUi(HomeColumnTheme.entries.toSet())
-
-            val off = columns(lastOn)
-            off.toggleAt(index)
-            verify(exactly = 1) { off.vm.setHomeLayout(allOff.display.homeLayout) }
-
-            val on = columns(allOff)
-            on.toggleAt(index)
-            verify(exactly = 1) { on.vm.setHomeLayout(lastOn.display.homeLayout) }
-        }
     }
 
     @Test
@@ -164,19 +119,17 @@ class CheckListRowTest {
 
     @Test
     fun `two flips in a row both count`() {
-        val harness = columns()
-        every { harness.vm.setHomeLayout(any()) } answers {
-            val layout = firstArg<HomeLayoutSettings>()
-            harness.state.value = harness.state.value.let { it.copy(display = it.display.copy(homeLayout = layout)) }
+        val harness = stats()
+        every { harness.delegate.setPresentationStyle(any(), any()) } answers {
+            val style = secondArg<PresentationStyle>()
+            harness.state.value = harness.state.value.let { it.copy(display = it.display.copy(presentationStyle = style)) }
         }
+        val options = presentationSettings.checkList("presentationStats").options(statsUi())
 
         harness.toggleAt(0)
         harness.toggleAt(1)
 
-        assertEquals(
-            setOf(HomeColumnTheme.CONTINUE, HomeColumnTheme.RECOMMENDATIONS),
-            harness.state.value.display.homeLayout.columns.hiddenThemes
-        )
+        assertEquals(options.take(2).toSet(), harness.state.value.display.presentationStyle.hiddenStats)
     }
 
     @Test

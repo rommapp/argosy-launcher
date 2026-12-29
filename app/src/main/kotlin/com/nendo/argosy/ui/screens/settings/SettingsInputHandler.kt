@@ -1,6 +1,8 @@
 package com.nendo.argosy.ui.screens.settings
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.home.sections.HomeSectionsListInput
+import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowHorizontal
@@ -149,6 +151,10 @@ class SettingsInputHandler(
             SettingsSection.NETWORK_BLUETOOTH,
             NetworkSectionInput(viewModel.networkConnectionsInput, viewModel.networkConnections)
         )
+        put(
+            SettingsSection.HOME_SECTIONS,
+            HomeSectionsListInput(viewModel.homeSections) { viewModel.uiState.value.controls.menuWrapMode }
+        )
         put(SettingsSection.FRAME_PICKER, FrameSectionInput(viewModel))
         val performanceInput = PerformanceProfilesSectionInput(viewModel)
         put(SettingsSection.PERFORMANCE_PROFILES, performanceInput)
@@ -183,6 +189,7 @@ class SettingsInputHandler(
                 InputMethod.CONFIRM -> it.onConfirm()
                 InputMethod.BACK -> it.onBack()
                 InputMethod.CONTEXT_MENU -> it.onContextMenu()
+                InputMethod.LONG_CONTEXT_MENU -> it.onLongContextMenu()
                 InputMethod.SECONDARY_ACTION -> it.onSecondaryAction()
                 InputMethod.PREV_SECTION -> it.onPrevSection()
                 InputMethod.NEXT_SECTION -> it.onNextSection()
@@ -284,6 +291,15 @@ class SettingsInputHandler(
 
     override fun onContextMenu(): InputResult = dispatch(InputMethod.CONTEXT_MENU) {
         InputResult.UNHANDLED
+    }
+
+    override fun onLongContextMenu(): InputResult = dispatch(InputMethod.LONG_CONTEXT_MENU) {
+        InputResult.UNHANDLED
+    }
+
+    override fun armsHold(event: GamepadEvent): Boolean {
+        val state = viewModel.uiState.value
+        return !state.railFocused && handlers[state.currentSection]?.armsHold(event) == true
     }
 
     override fun onSecondaryAction(): InputResult = dispatch(InputMethod.SECONDARY_ACTION) {

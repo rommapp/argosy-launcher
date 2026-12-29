@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_sections_row_title">सेक्शन</string>
+    <string name="home_sections_row_subtitle">होम पर क्या और किस क्रम में दिखे</string>
+    <string name="home_sections_search_keywords">क्रम, क्रम बदलें, छिपाएँ, दिखाएँ, पंक्तियाँ, कॉलम, प्लेटफ़ॉर्म, कलेक्शन, पसंद, मीडिया लाइब्रेरी, देखना जारी रखें, आगे क्या</string>
+    <string name="home_sections_page_title">सेक्शन</string>
+    <string name="home_sections_part_shown">होम पर</string>
+    <string name="home_sections_part_hidden">छिपे हुए</string>
+    <string name="home_sections_nothing_hidden">कुछ भी छिपा नहीं है</string>
+    <string name="home_sections_kind_platform">प्लेटफ़ॉर्म</string>
+    <string name="home_sections_kind_collection">कलेक्शन</string>
+    <string name="home_sections_kind_library">मीडिया लाइब्रेरी</string>
+    <string name="home_sections_hint_move">खिसकाएँ</string>
+    <string name="home_sections_hint_hide">छिपाएँ</string>
+    <string name="home_sections_hint_show">दिखाएँ</string>
+    <string name="home_sections_hint_held_move">खिसकाएँ</string>
+    <string name="home_sections_hint_put_back">वापस रखें</string>
+    <string name="home_sections_hide_desc">%1$s छिपाएँ</string>
+    <string name="home_sections_show_desc">%1$s दिखाएँ</string>
+</resources>

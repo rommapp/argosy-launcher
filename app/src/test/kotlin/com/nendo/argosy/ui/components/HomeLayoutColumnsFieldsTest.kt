@@ -44,7 +44,7 @@ class HomeLayoutColumnsFieldsTest {
     fun `columns leads with the info band and the games per column`() {
         assertEquals(
             listOf(HomeLayoutSettingField.COLUMNS_INFO_BAND, HomeLayoutSettingField.COLUMNS_COUNT),
-            homeLayoutFieldsFor(HomeLayoutKind.COLUMNS).take(2)
+            homeLayoutFieldsFor(HomeLayoutKind.COLUMNS)
         )
     }
 
@@ -70,14 +70,10 @@ class HomeLayoutColumnsFieldsTest {
     }
 
     @Test
-    fun `confirm flips the info band and platform columns`() {
-        val flipped = listOf(
-            HomeLayoutSettingField.COLUMNS_INFO_BAND,
-            HomeLayoutSettingField.COLUMNS_PLATFORMS
-        ).fold(columns) { settings, field -> toggleHomeLayoutField(settings, field) }
+    fun `confirm flips the info band`() {
+        val flipped = toggleHomeLayoutField(columns, HomeLayoutSettingField.COLUMNS_INFO_BAND)
 
         assertFalse(flipped.columns.showInfoBand)
-        assertFalse(flipped.columns.showPlatformColumns)
         assertEquals(columns.autoGrid, flipped.autoGrid)
     }
 }

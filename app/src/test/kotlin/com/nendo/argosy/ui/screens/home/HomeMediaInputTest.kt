@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.home
 
+import com.nendo.argosy.domain.model.HomeSections
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputActions
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputHandler
 import io.mockk.every
@@ -24,7 +25,7 @@ class HomeMediaInputTest {
             currentRow = row,
             continueWatchingMedia = listOf(film),
             favoriteMedia = listOf(film),
-            showContinueWatchingRow = true,
+            sections = HomeSections(hidden = emptySet()),
             isMediaSignedIn = true
         )
         check(state.focusedMedia == film) { "$row holds no film" }

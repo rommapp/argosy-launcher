@@ -5,14 +5,12 @@ import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.OverlayDetail
 import com.nendo.argosy.data.model.OverlayGroup
-import com.nendo.argosy.domain.model.HomeColumnTheme
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.ui.screens.settings.OverlaySettingsState
 import com.nendo.argosy.ui.screens.settings.SoundState
 import com.nendo.argosy.ui.common.DisplayText
 import com.nendo.argosy.ui.common.OverlayPageRow
-import com.nendo.argosy.ui.common.settingTitleRes
 import com.nendo.argosy.ui.input.ButtonGlyphSwaps
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.FaceIcons
@@ -238,22 +236,16 @@ class SettingsSearchRegistryTest {
             Triple(SettingsSection.SHORTCUTS, "selectRCombo", R.string.settings_search_keywords_quick_settings),
             Triple(SettingsSection.AUDIO, "uiSoundsToggle", R.string.settings_search_keywords_sounds),
             Triple(SettingsSection.AUDIO, "bgmToggle", R.string.settings_search_keywords_music),
-            Triple(SettingsSection.HOME_SCREEN, "homeBackground", R.string.settings_search_keywords_home_background)
+            Triple(SettingsSection.HOME_SCREEN, "homeBackground", R.string.settings_search_keywords_home_background),
+            Triple(SettingsSection.HOME_SCREEN, "homeSections", R.string.home_sections_search_keywords)
         ).forEach { (section, key, keywords) -> assertEquals(key, keywords, keywordsOf(section, key)) }
     }
 
     @Test
-    fun `every column and stat name finds the row that lists it`() {
-        val columns = SettingsUiState(
-            display = DisplayState(homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.COLUMNS))
-        )
+    fun `every stat name finds the row that lists it`() {
         fun foundIn(state: SettingsUiState, section: SettingsSection, key: String): List<DisplayText> =
             buildSettingsSearchIndex(state).single { it.target == SettingsSearchTarget.Row(section, key) }.keywords
 
-        assertEquals(
-            HomeColumnTheme.entries.map { DisplayText.Res(it.settingTitleRes) },
-            foundIn(columns, SettingsSection.HOME_SCREEN, "homeColumns")
-        )
         assertEquals(
             listOf(
                 R.string.settings_presentation_stat_developer, R.string.settings_presentation_stat_release_year,

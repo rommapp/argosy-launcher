@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_sections_row_title">版块</string>
+    <string name="home_sections_row_subtitle">主页显示的内容和顺序</string>
+    <string name="home_sections_search_keywords">顺序, 排序, 重新排列, 隐藏, 显示, 行, 列, 平台, 合集, 推荐, 媒体库, 继续观看, 接下来播放</string>
+    <string name="home_sections_page_title">版块</string>
+    <string name="home_sections_part_shown">在主页上</string>
+    <string name="home_sections_part_hidden">已隐藏</string>
+    <string name="home_sections_nothing_hidden">没有隐藏的内容</string>
+    <string name="home_sections_kind_platform">平台</string>
+    <string name="home_sections_kind_collection">合集</string>
+    <string name="home_sections_kind_library">媒体库</string>
+    <string name="home_sections_hint_move">移动</string>
+    <string name="home_sections_hint_hide">隐藏</string>
+    <string name="home_sections_hint_show">显示</string>
+    <string name="home_sections_hint_held_move">移动</string>
+    <string name="home_sections_hint_put_back">放回原处</string>
+    <string name="home_sections_hide_desc">隐藏%1$s</string>
+    <string name="home_sections_show_desc">显示%1$s</string>
+</resources>

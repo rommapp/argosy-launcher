@@ -133,7 +133,6 @@ class HomeGamesSetTest {
         val carousel = HomeUiState(
             layoutKind = HomeLayoutKind.CAROUSEL,
             isMediaSignedIn = true,
-            showNextUpRow = true,
             favoriteMedia = listOf(media)
         )
         val games = carousel.copy(layoutKind = HomeLayoutKind.AUTO_GRID)

@@ -6,7 +6,6 @@ import com.nendo.argosy.data.local.entity.MediaItemEntity
 import com.nendo.argosy.data.local.entity.MediaItemType
 import com.nendo.argosy.data.media.MediaAvailability
 import com.nendo.argosy.data.media.MediaAvailabilityVerifier
-import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.repository.MediaRepository
 import com.nendo.argosy.data.repository.MediaTransferProgress
 import com.nendo.argosy.domain.model.MediaPlayTarget
@@ -65,10 +64,7 @@ data class HomeMediaState(
      */
     val downloadProgress: Map<String, MediaTransferProgress> = emptyMap(),
     val isSignedIn: Boolean = false,
-    val isLoading: Boolean = false,
-    val showNextUp: Boolean = true,
-    val showContinueWatching: Boolean = false,
-    val showLibraries: Boolean = true
+    val isLoading: Boolean = false
 )
 
 /**
@@ -95,7 +91,6 @@ data class HomeMediaState(
 class HomeMediaDelegate @Inject constructor(
     @ApplicationContext private val context: Context,
     private val mediaRepository: MediaRepository,
-    private val displayPreferencesRepository: DisplayPreferencesRepository,
     private val availabilityVerifier: MediaAvailabilityVerifier,
     private val gradientExtractionDelegate: GradientExtractionDelegate,
     private val resolveMediaPlayTarget: ResolveMediaPlayTargetUseCase,
@@ -119,17 +114,6 @@ class HomeMediaDelegate @Inject constructor(
         scope.launch {
             mediaRepository.isSignedIn.collect { signedIn ->
                 _state.update { it.copy(isSignedIn = signedIn, isLoading = signedIn && it.isEmptyRails) }
-            }
-        }
-        scope.launch {
-            displayPreferencesRepository.preferences.collect { prefs ->
-                _state.update {
-                    it.copy(
-                        showNextUp = prefs.homeLayout.rails.showNextUp,
-                        showContinueWatching = prefs.homeLayout.rails.showContinueWatching,
-                        showLibraries = prefs.homeLayout.rails.showLibraries
-                    )
-                }
             }
         }
         scope.launch {

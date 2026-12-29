@@ -270,51 +270,14 @@ data class CustomGridConfig(
     }
 }
 
-/**
- * @param hiddenThemes the picked columns switched off. [HomeColumnTheme.PINNED_COLLECTION] covers
- *   every pinned collection at once.
- */
 data class ColumnsConfig(
     val count: GamesLayoutCount = GamesLayoutCount.TWENTY,
-    val hiddenThemes: Set<HomeColumnTheme> = emptySet(),
-    val showPlatformColumns: Boolean = true,
     val showInfoBand: Boolean = true
 ) : HomeLayoutConfig {
     override val kind: HomeLayoutKind get() = HomeLayoutKind.COLUMNS
-
-    fun showsTheme(theme: HomeColumnTheme): Boolean = theme !in hiddenThemes
-
-    fun withTheme(theme: HomeColumnTheme, shown: Boolean): ColumnsConfig =
-        copy(hiddenThemes = if (shown) hiddenThemes - theme else hiddenThemes + theme)
 }
 
 const val DEFAULT_LANE_COUNT = 3
-
-/**
- * Which of the optional rows home offers. These are not a property of any one layout -- a row is
- * either on the home surface or it is not -- so they sit beside the layout choice rather than inside
- * one of the per-layout configs.
- *
- * [showRecommendations] governs the Picks row of the carousel and the Games layout. Columns keeps
- * its own switch for its Picks column in [ColumnsConfig.hiddenThemes].
- *
- * The media rows show nothing without a signed-in media account, so their defaults cost someone with
- * no media server nothing either way.
- *
- * [showLibraries] governs the whole run of per-library rows rather than one row each, matching the
- * platform rows it sits beside: a platform is a row because it has games, not because it was
- * switched on, and a library is a row because the server has it.
- *
- * [showContinueWatching] defaults off. The server's resume list accumulates every abandoned item for
- * as long as the account exists, so the row is correct and still mostly noise; it stays available for
- * anyone who wants it and stays out of the way of everyone who does not.
- */
-data class HomeRailSettings(
-    val showContinueWatching: Boolean = false,
-    val showNextUp: Boolean = true,
-    val showLibraries: Boolean = true,
-    val showRecommendations: Boolean = true
-)
 
 /**
  * The layout in use plus every layout's settings. On a screen without room for the player's own
@@ -327,7 +290,7 @@ data class HomeLayoutSettings(
     val autoGrid: GamesLayoutConfig = GamesLayoutConfig(),
     val customGrid: CustomGridConfig = CustomGridConfig(),
     val columns: ColumnsConfig = ColumnsConfig(),
-    val rails: HomeRailSettings = HomeRailSettings(),
+    val sections: HomeSections = HomeSections(),
     val boxArt3d: Boolean = false,
     val fitsEveryLayout: Boolean = true,
     val keptChoice: HomeLayoutKind? = null
@@ -436,25 +399,10 @@ data class HomeLayoutSettings(
             KEY_COLUMNS_LAYOUT,
             JSONObject().apply {
                 put(KEY_GAMES_COUNT, columns.count.name)
-                put(
-                    KEY_HIDDEN_THEMES,
-                    JSONArray().apply {
-                        HomeColumnTheme.entries.filter { it in columns.hiddenThemes }.forEach { put(it.name) }
-                    }
-                )
-                put(KEY_PLATFORM_COLUMNS, columns.showPlatformColumns)
                 put(KEY_INFO_BAND, columns.showInfoBand)
             }
         )
-        put(
-            KEY_RAILS,
-            JSONObject().apply {
-                put(KEY_CONTINUE_WATCHING, rails.showContinueWatching)
-                put(KEY_NEXT_UP, rails.showNextUp)
-                put(KEY_LIBRARIES, rails.showLibraries)
-                put(KEY_RECOMMENDATIONS, rails.showRecommendations)
-            }
-        )
+        put(KEY_SECTIONS, sections.toJson())
     }.toString()
 
     companion object {
@@ -486,13 +434,14 @@ data class HomeLayoutSettings(
         private const val KEY_LANES_ON_SHORT_EDGE = "lanesOnShortEdge"
         private const val TOKEN_FILL = "FILL"
         private const val TOKEN_SCROLL = "SCROLL"
-        private const val KEY_RAILS = "rails"
-        private const val KEY_CONTINUE_WATCHING = "showContinueWatching"
-        private const val KEY_NEXT_UP = "showNextUp"
-        private const val KEY_LIBRARIES = "showLibraries"
-        private const val KEY_RECOMMENDATIONS = "showRecommendations"
-        private const val KEY_HIDDEN_THEMES = "hiddenThemes"
-        private const val KEY_PLATFORM_COLUMNS = "showPlatformColumns"
+        private const val KEY_SECTIONS = "sections"
+        private const val KEY_LEGACY_RAILS = "rails"
+        private const val KEY_LEGACY_CONTINUE_WATCHING = "showContinueWatching"
+        private const val KEY_LEGACY_NEXT_UP = "showNextUp"
+        private const val KEY_LEGACY_LIBRARIES = "showLibraries"
+        private const val KEY_LEGACY_RECOMMENDATIONS = "showRecommendations"
+        private const val KEY_LEGACY_HIDDEN_THEMES = "hiddenThemes"
+        private const val KEY_LEGACY_PLATFORM_COLUMNS = "showPlatformColumns"
         private const val KEY_INFO_BAND = "showInfoBand"
 
         /**
@@ -507,10 +456,10 @@ data class HomeLayoutSettings(
             val carousel = root.optJSONObject(KEY_CAROUSEL)
             val autoGrid = root.optJSONObject(KEY_AUTO_GRID)
             val customGrid = root.optJSONObject(KEY_CUSTOM_GRID)
-            val rails = root.optJSONObject(KEY_RAILS)
             val columns = root.optJSONObject(KEY_COLUMNS_LAYOUT)
+            val selected = enumOrDefault(root.optString(KEY_SELECTED), defaults.selected)
             return HomeLayoutSettings(
-                selected = enumOrDefault(root.optString(KEY_SELECTED), defaults.selected),
+                selected = selected,
                 carousel = CarouselConfig(
                     dataLevel = enumOrDefault(
                         carousel?.optString(KEY_DATA_LEVEL),
@@ -546,29 +495,11 @@ data class HomeLayoutSettings(
                         GamesLayoutCount.ALL.takeIf { columns?.optBoolean(KEY_SHOW_ALL_GAMES, false) == true }
                             ?: defaults.columns.count
                     ),
-                    hiddenThemes = hiddenThemesOrDefault(
-                        columns?.optJSONArray(KEY_HIDDEN_THEMES),
-                        defaults.columns.hiddenThemes
-                    ),
-                    showPlatformColumns = columns?.optBoolean(
-                        KEY_PLATFORM_COLUMNS,
-                        defaults.columns.showPlatformColumns
-                    ) ?: defaults.columns.showPlatformColumns,
                     showInfoBand = columns?.optBoolean(KEY_INFO_BAND, defaults.columns.showInfoBand)
                         ?: defaults.columns.showInfoBand
                 ),
-                rails = HomeRailSettings(
-                    showContinueWatching = rails?.optBoolean(
-                        KEY_CONTINUE_WATCHING,
-                        defaults.rails.showContinueWatching
-                    ) ?: defaults.rails.showContinueWatching,
-                    showNextUp = rails?.optBoolean(KEY_NEXT_UP, defaults.rails.showNextUp)
-                        ?: defaults.rails.showNextUp,
-                    showLibraries = rails?.optBoolean(KEY_LIBRARIES, defaults.rails.showLibraries)
-                        ?: defaults.rails.showLibraries,
-                    showRecommendations = rails?.optBoolean(KEY_RECOMMENDATIONS, defaults.rails.showRecommendations)
-                        ?: defaults.rails.showRecommendations
-                ),
+                sections = root.optJSONObject(KEY_SECTIONS)?.let(HomeSections::fromJson)
+                    ?: legacySections(selected, root.optJSONObject(KEY_LEGACY_RAILS), columns),
                 boxArt3d = if (root.has(KEY_BOX_ART_3D)) {
                     root.optBoolean(KEY_BOX_ART_3D, defaults.boxArt3d)
                 } else {
@@ -611,11 +542,28 @@ data class HomeLayoutSettings(
             }
         }
 
-        private fun hiddenThemesOrDefault(json: JSONArray?, fallback: Set<HomeColumnTheme>): Set<HomeColumnTheme> {
-            if (json == null) return fallback
-            return (0 until json.length())
-                .mapNotNull { index -> HomeColumnTheme.entries.firstOrNull { it.name == json.optString(index) } }
-                .toSet()
+        private fun legacySections(selected: HomeLayoutKind, rails: JSONObject?, columns: JSONObject?): HomeSections {
+            fun off(json: JSONObject?, key: String, default: Boolean = true) = json?.optBoolean(key, default)?.not() ?: !default
+            val hiddenThemes = columns?.optJSONArray(KEY_LEGACY_HIDDEN_THEMES).let { json ->
+                HomeColumnTheme.entries.filter { theme -> json != null && (0 until json.length()).any { json.optString(it) == theme.name } }
+            }
+            val isColumns = selected == HomeLayoutKind.COLUMNS
+            val hidden = buildSet {
+                hiddenThemes.map(HomeSectionKey::theme).filterTo(this) { isColumns || !HomeLayoutKind.CAROUSEL.draws(it) }
+                remove(HomeSectionKey.theme(HomeColumnTheme.PINNED_COLLECTION))
+                if (isColumns) {
+                    if (HomeColumnTheme.PINNED_COLLECTION in hiddenThemes) add(HomeSectionKey.everyOf(HomeSectionGroup.COLLECTION))
+                    if (off(columns, KEY_LEGACY_PLATFORM_COLUMNS)) add(HomeSectionKey.everyOf(HomeSectionGroup.PLATFORM))
+                } else if (off(rails, KEY_LEGACY_RECOMMENDATIONS)) {
+                    add(HomeSectionKey.theme(HomeColumnTheme.RECOMMENDATIONS))
+                }
+                if (off(rails, KEY_LEGACY_LIBRARIES)) add(HomeSectionKey.everyOf(HomeSectionGroup.LIBRARY))
+                if (off(rails, KEY_LEGACY_NEXT_UP)) add(HomeSectionKey.media(HomeMediaColumnKind.NEXT_UP))
+                if (off(rails, KEY_LEGACY_CONTINUE_WATCHING, default = false)) {
+                    add(HomeSectionKey.media(HomeMediaColumnKind.CONTINUE_WATCHING))
+                }
+            }
+            return HomeSections(hidden = hidden)
         }
 
         private fun scrollArrangementOrNull(json: JSONObject?): ScrollArrangement? {

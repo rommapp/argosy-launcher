@@ -1160,8 +1160,6 @@
     <string name="settings_home_screen_opacity_title">Opacity</string>
     <!-- Second line of that row. "It" is the opacity; the backdrop is what lies under the picture. -->
     <string name="settings_home_screen_opacity_subtitle">Lower it to see more of the backdrop</string>
-    <!-- Row opening the list of columns the Columns layout shows. Noun, plural. -->
-    <string name="settings_home_screen_columns_title">Columns</string>
 
     <!-- Row title. Verb phrase: play a moving background. -->
     <string name="settings_home_screen_video_wallpaper_title">Show Video Wallpaper</string>

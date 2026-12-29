@@ -38,7 +38,7 @@ class HomeTileMenuInputTest {
 
         verify(exactly = 0) { actions.focusAppBar() }
         verify(exactly = 0) { actions.scrollToFirst() }
-        verify(exactly = 0) { actions.navigateToContinuePlaying() }
+        verify(exactly = 0) { actions.returnToFirstRow() }
         verify(exactly = 0) { actions.turnCustomGridPage(any()) }
     }
 

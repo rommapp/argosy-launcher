@@ -153,11 +153,10 @@ class HomeNavigationDelegate @Inject constructor(
         return currentFocusedIndex != 0
     }
 
-    fun navigateToContinuePlaying(state: HomeUiState): Boolean {
-        if (state.currentRow == HomeRow.Continue) return false
-        if (state.recentGames.isEmpty()) return false
+    fun firstRowToReturnTo(state: HomeUiState): HomeRow? {
+        val first = state.availableRows.firstOrNull()?.takeIf { it != state.currentRow } ?: return null
         rowGameIndexes[state.currentRow] = state.focusedGameIndex
-        return true
+        return first
     }
 
     fun clearRowIndexes() {
@@ -174,11 +173,8 @@ class HomeNavigationDelegate @Inject constructor(
         newPlatforms: List<HomePlatformUi>
     ): PlatformChangeResult {
         if (currentPlatforms.isEmpty() && newPlatforms.isNotEmpty()) {
-            val newRow = when {
-                state.recentGames.isNotEmpty() -> state.currentRow
-                state.hasFavorites -> state.currentRow
-                else -> HomeRow.Platform(0)
-            }
+            val updated = state.copy(platforms = newPlatforms)
+            val newRow = if (updated.holdsCurrentRow) state.currentRow else updated.firstRow()
             return PlatformChangeResult.Initial(newRow, newPlatforms)
         }
 
@@ -193,10 +189,10 @@ class HomeNavigationDelegate @Inject constructor(
             val newIndex = currentPlatformId?.let { id ->
                 newPlatforms.indexOfFirst { it.id == id }
             }?.takeIf { it >= 0 }
+            val updated = state.copy(platforms = newPlatforms)
             when {
                 newIndex != null -> HomeRow.Platform(newIndex)
-                newPlatforms.isNotEmpty() -> HomeRow.Platform(0)
-                else -> state.availableRows.firstOrNull() ?: HomeRow.Continue
+                else -> updated.availableRows.firstOrNull { it is HomeRow.Platform } ?: updated.firstRow()
             }
         } else {
             row
@@ -204,6 +200,8 @@ class HomeNavigationDelegate @Inject constructor(
         return PlatformChangeResult.StructuralChange(newRow, newPlatforms)
     }
 }
+
+private fun HomeUiState.firstRow(): HomeRow = availableRows.firstOrNull() ?: HomeRow.Continue
 
 sealed class PlatformChangeResult {
     data class Initial(val row: HomeRow, val platforms: List<HomePlatformUi>) : PlatformChangeResult()

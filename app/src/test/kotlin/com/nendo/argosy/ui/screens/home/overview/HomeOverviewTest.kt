@@ -165,6 +165,17 @@ class HomeOverviewTest {
     }
 
     @Test
+    fun `the left button opens the focused card's picture, and only on the cards`() {
+        val (handler, actions) = handler(home.copy(focusedGameIndex = 1))
+        handler.onContextMenu()
+        verify { actions.openCardArt(match { it.key == snesKey }) }
+
+        val (onStrip, stripActions) = handler(home.copy(carouselRow = CarouselFocusRow.SECTIONS))
+        onStrip.onContextMenu()
+        verify(exactly = 0) { stripActions.openCardArt(any()) }
+    }
+
+    @Test
     fun `back from an opened section returns to its card before anything else`() {
         val (handler, actions) = handler(home.copy(currentRow = HomeRow.Continue)) {
             every { returnToOverview() } returns true

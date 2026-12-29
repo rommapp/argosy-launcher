@@ -9,6 +9,7 @@ import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.local.entity.getDisplayName
 import com.nendo.argosy.data.model.GameListItemProps
 import com.nendo.argosy.data.model.ownershipTier
+import com.nendo.argosy.domain.model.HomeSectionKey
 
 private const val NAME_MAX_LENGTH = 16
 
@@ -51,7 +52,8 @@ data class LibraryCellUi(
     val itemCount: Int,
     val logoPath: String?,
     val mediaKind: MediaCellKind? = null,
-    val fanCoverPaths: List<String> = emptyList()
+    val fanCoverPaths: List<String> = emptyList(),
+    val artKey: HomeSectionKey = HomeSectionKey.ALL_GAMES
 ) {
     val key: String
         get() = when (target) {
@@ -128,7 +130,8 @@ fun PlatformEntity.toLibraryCellUi(gameCount: Int, fanCoverPaths: List<String> =
         slugs = platformSlugCoverage(slug, fsSlug, name, shortName),
         itemCount = gameCount,
         logoPath = logoPath,
-        fanCoverPaths = fanCoverPaths
+        fanCoverPaths = fanCoverPaths,
+        artKey = HomeSectionKey.platform(slug, fsSlug)
     )
 
 /**
@@ -170,7 +173,8 @@ fun MediaLibraryEntity.toLibraryCellUi(itemCount: Int): LibraryCellUi? {
         slugs = emptyList(),
         itemCount = itemCount,
         logoPath = null,
-        mediaKind = kind
+        mediaKind = kind,
+        artKey = HomeSectionKey.library(libraryId)
     )
 }
 

@@ -1131,6 +1131,10 @@ class HomeViewModel @Inject constructor(
         return true
     }
 
+    override fun openCardArt(section: com.nendo.argosy.domain.model.HomeSection) {
+        viewModelScope.launch { _events.emit(HomeEvent.OpenCardArt(section)) }
+    }
+
     override fun editSections() = overview.startEditing(viewModelScope, _uiState)
 
     fun stopEditingSections() = overview.stopEditing(_uiState)

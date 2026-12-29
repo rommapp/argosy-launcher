@@ -210,7 +210,10 @@ internal class LibraryInputHandler(
 
     override fun onContextMenu(): InputResult {
         val current = state
-        if (current.isPlatformGrid) return InputResult.HANDLED
+        if (current.isPlatformGrid) {
+            if (isLiftingPlatform || current.hasOverlay) return InputResult.HANDLED
+            return if (viewModel.openCardArt()) InputResult.handled(SoundType.OPEN_MODAL) else InputResult.HANDLED
+        }
         if (current.showAddToCollectionModal || current.showQuickMenu || current.showSetSwitcher) {
             return InputResult.HANDLED
         }

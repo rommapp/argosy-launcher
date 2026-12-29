@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.home.games
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -14,7 +15,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SortOption
+import com.nendo.argosy.data.preferences.CardArt
 import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.HomeSectionKey
+import com.nendo.argosy.ui.cardart.UnnamedCardTitle
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.materialColor
@@ -31,15 +35,18 @@ import com.nendo.argosy.ui.gamesview.GamesViewState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeRow
 import com.nendo.argosy.ui.screens.home.HomeRowFallbackContent
+import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.HomeViewModel
 import com.nendo.argosy.ui.screens.home.overview.HomeOverviewPage
+import com.nendo.argosy.ui.screens.home.overview.sectionCard
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 @Composable
 internal fun HomeGamesSurface(
     uiState: HomeUiState,
+    arts: Map<HomeSectionKey, CardArt>,
     viewModel: HomeViewModel,
     dimsArt: Boolean,
     bottomInset: Dp,
@@ -81,7 +88,7 @@ internal fun HomeGamesSurface(
         )
     }
     val row = uiState.currentRow
-    Box(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (dimsArt) {
             Box(
                 modifier = Modifier
@@ -127,6 +134,7 @@ internal fun HomeGamesSurface(
                 if (uiState.isOverview) {
                     HomeOverviewPage(
                         uiState = uiState,
+                        arts = arts,
                         viewModel = viewModel,
                         sidePadding = ComponentDefaults.LibraryLanding.contentPaddingDp.dp,
                         bottomInset = 0.dp,
@@ -138,6 +146,10 @@ internal fun HomeGamesSurface(
                 }
             }
         )
+        val card = uiState.focusedItem as? HomeRowItem.Section
+        if (card != null && uiState.gamesFocus.onGames) {
+            UnnamedCardTitle(card = uiState.sectionCard(card.section, arts), pageWidth = maxWidth)
+        }
     }
 }
 

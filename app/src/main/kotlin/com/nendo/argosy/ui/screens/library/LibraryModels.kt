@@ -235,8 +235,11 @@ data class LibraryUiState(
     val isReorderingPlatforms: Boolean
         get() = platformReorder != null
 
+    val focusedCell: LibraryCellUi?
+        get() = platformCells.getOrNull(platformGridFocusedIndex)?.takeIf { landingHeaderStop == null }
+
     val focusedPlatformCell: LibraryCellUi?
-        get() = platformCells.getOrNull(platformGridFocusedIndex)?.takeIf { it.isPlatform && landingHeaderStop == null }
+        get() = focusedCell?.takeIf { it.isPlatform }
 
     val platformGridColumns: Int
         get() = landingColumns.coerceAtLeast(1)
@@ -311,4 +314,5 @@ sealed class LibraryEvent {
     data class LaunchIntent(val intent: Intent) : LibraryEvent()
     data object OpenSearchKeyboard : LibraryEvent()
     data object OpenSearch : LibraryEvent()
+    data class OpenCardArt(val cell: LibraryCellUi) : LibraryEvent()
 }

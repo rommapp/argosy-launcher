@@ -79,6 +79,7 @@ interface HomeInputActions {
      * opened from one.
      */
     fun returnToOverview(): Boolean
+    fun openCardArt(section: com.nendo.argosy.domain.model.HomeSection)
     fun editSections()
     fun moveColumn(delta: Int): Boolean
     fun stepColumnGame(delta: Int): Boolean
@@ -1282,6 +1283,11 @@ class HomeInputHandler(
             boundGamePress(press)?.let { return it }
         }
         if (press == GamePress.HOLD_X) return InputResult.handled(SoundType.BOUNDARY)
+        if (onOverviewCards(state) && focusPicker == null) {
+            val card = state.focusedItem as? HomeRowItem.Section ?: return InputResult.handled(SoundType.BOUNDARY)
+            actions.openCardArt(card.section)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         if (state.customGrid.engagedLibraryStack) return InputResult.handled(SoundType.BOUNDARY)
         if (state.customGrid.engagedTileId != null) {
             actions.openEngagedFullscreen()

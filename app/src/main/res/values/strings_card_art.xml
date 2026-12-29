@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A "card" stands for a platform, a collection or another group of games on the home screen and
+         in the library. Players can put a picture of their own on one. -->
+
+    <!-- Button hint on the home screen: choose the picture of the selected card. Noun phrase. -->
+    <string name="card_art_hint_home">Card Art</string>
+    <!-- Button hint in the library: choose the picture of the selected card. Noun phrase. -->
+    <string name="card_art_hint_library">Card Art</string>
+    <!-- Menu row: pick a picture from this device for the card. Verb phrase. -->
+    <string name="card_art_menu_choose">Choose Picture</string>
+    <!-- Menu row, on or off: whether the card's name and count are written over the picture. -->
+    <string name="card_art_menu_show_name">Show Name</string>
+    <!-- Value of that row. -->
+    <string name="card_art_on">On</string>
+    <!-- Value of that row. -->
+    <string name="card_art_off">Off</string>
+    <!-- Menu row: take the picture off, so the card shows game covers again. Verb phrase. -->
+    <string name="card_art_menu_covers">Back to Covers</string>
+    <!-- Title of the page where the picture file is picked. Verb phrase. -->
+    <string name="card_art_browser_title">Choose a picture</string>
+</resources>

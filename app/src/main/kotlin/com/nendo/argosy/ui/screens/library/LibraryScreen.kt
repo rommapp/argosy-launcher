@@ -38,6 +38,8 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.CollectionItem
 import com.nendo.argosy.ui.components.DiscPickerModal
+import com.nendo.argosy.ui.cardart.CardArtHost
+import com.nendo.argosy.ui.cardart.CardArtViewModel
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.MemcardPickerModal
@@ -79,7 +81,8 @@ fun LibraryScreen(
     initialPlatformId: Long? = null,
     initialSource: String? = null,
     initialTileFilters: String? = null,
-    viewModel: LibraryViewModel = hiltViewModel()
+    viewModel: LibraryViewModel = hiltViewModel(),
+    cardArt: CardArtViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val serverState by viewModel.serverState.collectAsState()
@@ -129,6 +132,10 @@ fun LibraryScreen(
                 }
                 LibraryEvent.OpenSearchKeyboard -> searchKeyboardOpen = true
                 LibraryEvent.OpenSearch -> openSearch(null)
+                is LibraryEvent.OpenCardArt -> cardArt.open(
+                    event.cell.artKey,
+                    if (event.cell.isAllGames) context.getString(R.string.library_cell_all_games) else event.cell.name
+                )
             }
         }
     }
@@ -205,6 +212,7 @@ fun LibraryScreen(
                         uiState = uiState,
                         serverState = serverState,
                         viewModel = viewModel,
+                        cardArt = cardArt,
                         onMediaLibrarySelect = onMediaLibrarySelect
                     )
                     else -> LibraryGamesHost(
@@ -279,6 +287,8 @@ fun LibraryScreen(
 
             LibraryPickerHosts(uiState = uiState, viewModel = viewModel)
 
+            CardArtHost(cardArt)
+
             com.nendo.argosy.ui.screens.common.SiblingChoiceModalHost(
                 state = siblingChoiceState,
                 onMove = viewModel::moveSiblingChoiceFocus,
@@ -295,8 +305,10 @@ private fun LibraryLandingHost(
     uiState: LibraryUiState,
     serverState: ServerState,
     viewModel: LibraryViewModel,
+    cardArt: CardArtViewModel,
     onMediaLibrarySelect: (String) -> Unit
 ) {
+    val arts by cardArt.arts.collectAsState()
     if (uiState.platformGridIsEmpty) {
         LibraryLandingEmpty(serverConfigured = serverState.isConfigured)
         return
@@ -305,6 +317,7 @@ private fun LibraryLandingHost(
     val gridState = rememberLazyGridState()
     LibraryLanding(
         cells = uiState.platformCells,
+        arts = arts,
         platformCount = uiState.platformCellCount,
         mediaLibraryCount = uiState.mediaCellCount,
         focusedIndex = if (uiState.landingHeaderStop == null) uiState.platformGridFocusedIndex else -1,
@@ -435,16 +448,20 @@ private fun LibraryHints(uiState: LibraryUiState, viewModel: LibraryViewModel) {
             moveButton = InputButton.DPAD
         )
         val reorderHint = stringResource(R.string.library_landing_hint_reorder)
+        val artHint = stringResource(R.string.card_art_hint_library)
         FooterHints(
             hints = when {
                 uiState.isReorderingPlatforms -> liftedHints
-                uiState.focusedPlatformCell != null -> listOf(InputButton.Y to reorderHint)
-                else -> emptyList()
+                else -> listOfNotNull(
+                    (InputButton.Y to reorderHint).takeIf { uiState.focusedPlatformCell != null },
+                    (InputButton.X to artHint).takeIf { uiState.focusedCell != null }
+                )
             },
             onHintClick = { button ->
                 when (button) {
                     InputButton.A -> viewModel.dropPlatformCell()
                     InputButton.B -> viewModel.cancelPlatformCellLift()
+                    InputButton.X -> viewModel.openCardArt()
                     InputButton.Y -> if (uiState.isReorderingPlatforms) {
                         viewModel.dropPlatformCell()
                     } else {

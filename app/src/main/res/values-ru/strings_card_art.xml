@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_art_hint_home">Картинка карточки</string>
+    <string name="card_art_hint_library">Картинка карточки</string>
+    <string name="card_art_menu_choose">Выбрать картинку</string>
+    <string name="card_art_menu_show_name">Показывать название</string>
+    <string name="card_art_on">Вкл.</string>
+    <string name="card_art_off">Выкл.</string>
+    <string name="card_art_menu_covers">Вернуть обложки</string>
+    <string name="card_art_browser_title">Выберите картинку</string>
+</resources>

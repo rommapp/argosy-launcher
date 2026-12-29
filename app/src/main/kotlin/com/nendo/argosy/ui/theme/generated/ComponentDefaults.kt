@@ -1692,6 +1692,8 @@ object ComponentDefaults {
         const val fanCoverCount = 3
         const val fanGlyphDp = 64
         const val fanGlyphAlpha = 0.5f
+        const val pictureShadeAlpha = 0.85f
+        const val pictureShadeHeightRatio = 0.55f
         const val heldScale = 1.05f
     }
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_art_hint_home">कार्ड की तस्वीर</string>
+    <string name="card_art_hint_library">कार्ड की तस्वीर</string>
+    <string name="card_art_menu_choose">तस्वीर चुनें</string>
+    <string name="card_art_menu_show_name">नाम दिखाएँ</string>
+    <string name="card_art_on">चालू</string>
+    <string name="card_art_off">बंद</string>
+    <string name="card_art_menu_covers">वापस कवर दिखाएँ</string>
+    <string name="card_art_browser_title">एक तस्वीर चुनें</string>
+</resources>

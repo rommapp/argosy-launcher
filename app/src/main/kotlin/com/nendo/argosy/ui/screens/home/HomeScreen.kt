@@ -101,6 +101,9 @@ import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.ChangelogModal
 import com.nendo.argosy.ui.components.CollectionItem
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
+import com.nendo.argosy.ui.cardart.CardArtHost
+import com.nendo.argosy.ui.cardart.CardArtViewModel
+import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.screens.home.games.HomeGamesSurface
 import com.nendo.argosy.ui.screens.home.overview.HomeOverviewPage
 import com.nendo.argosy.ui.screens.home.overview.HomeSectionsEditPage
@@ -166,8 +169,10 @@ fun HomeScreen(
     videoPreviewBlocked: Boolean = false,
     videoPreviewMenuOpen: Boolean = false,
     videoPreviewMuted: Boolean = false,
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    cardArt: CardArtViewModel = hiltViewModel()
 ) {
+    val arts by cardArt.arts.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
     val videoMuted = uiState.muteVideoPreview || videoPreviewMuted
     val hasPresentationScreen by (
@@ -251,6 +256,11 @@ fun HomeScreen(
                 is HomeEvent.NavigateToSettings -> onNavigateToSettings(event.section)
                 HomeEvent.NavigateToApps -> onNavigateToApps()
                 HomeEvent.OpenSearch -> openSearch(null)
+                is HomeEvent.OpenCardArt -> cardArt.open(
+                    event.section.key,
+                    event.section.name
+                        ?: event.section.key.labelRes(viewModel.uiState.value.layoutKind)?.let(context::getString).orEmpty()
+                )
                 is HomeEvent.PlayMedia -> onPlayMedia(event.itemId, event.startOver)
                 is HomeEvent.NavigateToMediaDetail -> onMediaSelect(event.itemId)
                 is HomeEvent.OpenGameAchievements -> onOpenGameAchievements(event.gameId, event.achievementRaId)
@@ -817,7 +827,7 @@ fun HomeScreen(
                         uiState.isLoading -> {
                             LoadingState()
                         }
-                        uiState.isEditingSections -> HomeSectionsEditPage(uiState, viewModel)
+                        uiState.isEditingSections -> HomeSectionsEditPage(uiState, arts, viewModel)
                         isCustomGrid -> {
                             val showsTiles = uiState.customGrid.tiles.isNotEmpty()
                             LaunchedEffect(showsTiles) {
@@ -1001,6 +1011,7 @@ fun HomeScreen(
                                     if (uiState.isOverview) {
                                         HomeOverviewPage(
                                             uiState = uiState,
+                                            arts = arts,
                                             viewModel = viewModel,
                                             sidePadding = ComponentDefaults.HomeCarousel.edgeDp.dp,
                                             bottomInset = footerHeight,
@@ -1015,6 +1026,7 @@ fun HomeScreen(
                         }
                         isAutoGrid -> HomeGamesSurface(
                             uiState = uiState,
+                            arts = arts,
                             viewModel = viewModel,
                             dimsArt = showArtLayer,
                             bottomInset = footerHeight,
@@ -1065,8 +1077,13 @@ fun HomeScreen(
                 } else if (uiState.isOverview) {
                     if (!isAutoGrid || uiState.gamesFocus.onGames) {
                         FooterHints(
-                            hints = listOf(InputButton.Y to stringResource(R.string.home_sections_hint_edit)),
-                            onHintClick = { inputHandler.onSecondaryAction() }
+                            hints = listOf(
+                                InputButton.Y to stringResource(R.string.home_sections_hint_edit),
+                                InputButton.X to stringResource(R.string.card_art_hint_home)
+                            ),
+                            onHintClick = { button ->
+                                if (button == InputButton.X) inputHandler.onContextMenu() else inputHandler.onSecondaryAction()
+                            }
                         )
                     }
                     NavBarClearanceSpacer()
@@ -1222,6 +1239,7 @@ fun HomeScreen(
             wrapMode = { viewModel.menuWrapMode }
         )
 
+        CardArtHost(cardArt)
         com.nendo.argosy.ui.screens.home.games.HomeSettingsPanelHost(uiState, viewModel.gamesLayout)
         com.nendo.argosy.ui.common.GameConfirmHost(viewModel.gameConfirm)
         com.nendo.argosy.ui.screens.running.RunningGameCloseHost(viewModel.runningGameMenu)

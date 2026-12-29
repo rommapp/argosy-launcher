@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -11,29 +12,36 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.CardArt
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeSection
+import com.nendo.argosy.domain.model.HomeSectionKey
+import com.nendo.argosy.ui.cardart.UnnamedCardLine
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.icon
 import com.nendo.argosy.ui.components.GridFocusedScroll
 import com.nendo.argosy.ui.components.SectionCard
 import com.nendo.argosy.ui.components.SectionCardUi
 import com.nendo.argosy.ui.components.sectionCardColumns
+import com.nendo.argosy.ui.components.withArt
 import com.nendo.argosy.ui.home.sections.homeSectionName
 import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.HomeViewModel
 import com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow
+import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 @Composable
 internal fun HomeOverviewPage(
     uiState: HomeUiState,
+    arts: Map<HomeSectionKey, CardArt>,
     viewModel: HomeViewModel,
     sidePadding: Dp,
     bottomInset: Dp,
@@ -72,7 +80,7 @@ internal fun HomeOverviewPage(
         ) {
             itemsIndexed(items = cards, key = { _, card -> card.section.key.value }) { index, card ->
                 SectionCard(
-                    card = uiState.sectionCard(card.section),
+                    card = uiState.sectionCard(card.section, arts),
                     isFocused = hasFocus && index == uiState.focusedGameIndex,
                     isHeld = false,
                     onClick = { if (focusForTap(index)) onConfirm() },
@@ -84,11 +92,19 @@ internal fun HomeOverviewPage(
                 )
             }
         }
+        if (hasFocus && uiState.layoutKind != HomeLayoutKind.AUTO_GRID) {
+            UnnamedCardLine(
+                card = cards.getOrNull(uiState.focusedGameIndex)?.let { uiState.sectionCard(it.section, arts) },
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = sidePadding, bottom = bottomInset + Dimens.spacingMd)
+            )
+        }
     }
 }
 
 @Composable
-internal fun HomeUiState.sectionCard(section: HomeSection): SectionCardUi {
+internal fun HomeUiState.sectionCard(section: HomeSection, arts: Map<HomeSectionKey, CardArt>): SectionCardUi {
     val set = remember(section.key, this) { sectionSetOf(section.key) }
     return SectionCardUi(
         name = homeSectionName(section, layoutKind),
@@ -100,5 +116,5 @@ internal fun HomeUiState.sectionCard(section: HomeSection): SectionCardUi {
         platformSlug = section.platformSlug.orEmpty(),
         logoPath = platforms.firstOrNull { it.sectionKey == section.key }?.logoPath,
         covers = set?.covers.orEmpty()
-    )
+    ).withArt(arts[section.key])
 }

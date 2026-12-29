@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_art_hint_home">卡片图片</string>
+    <string name="card_art_hint_library">卡片图片</string>
+    <string name="card_art_menu_choose">选择图片</string>
+    <string name="card_art_menu_show_name">显示名称</string>
+    <string name="card_art_on">开</string>
+    <string name="card_art_off">关</string>
+    <string name="card_art_menu_covers">恢复为封面</string>
+    <string name="card_art_browser_title">选择一张图片</string>
+</resources>

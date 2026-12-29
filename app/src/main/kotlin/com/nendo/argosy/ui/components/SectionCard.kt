@@ -19,10 +19,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -32,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.nendo.argosy.data.preferences.CardArt
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -42,14 +47,15 @@ import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.util.clickableNoFocus
-import kotlin.math.roundToInt
+import kotlin.math.ceil
 
 private const val INITIALS_LENGTH = 3
 private const val MIN_CARD_COLUMNS = 2
 
 /**
  * What a card shows for a platform or another set of games. [covers] fan out front cover first, and
- * without any the [glyph] takes their place.
+ * without any the [glyph] takes their place. A [picture] of the player's own fills the card instead,
+ * with the name and count over it only when [namesPicture].
  */
 @Immutable
 data class SectionCardUi(
@@ -58,15 +64,22 @@ data class SectionCardUi(
     val glyph: ImageVector? = null,
     val platformSlug: String = "",
     val logoPath: String? = null,
-    val covers: List<String> = emptyList()
-)
+    val covers: List<String> = emptyList(),
+    val picture: String? = null,
+    val namesPicture: Boolean = false
+) {
+    val hidesName: Boolean get() = picture != null && !namesPicture
+}
+
+fun SectionCardUi.withArt(art: CardArt?): SectionCardUi =
+    if (art == null) this else copy(picture = art.path, namesPicture = art.showName)
 
 /**
  * How many cards fit a row [contentWidthDp] wide at their minimum width.
  */
 fun sectionCardColumns(contentWidthDp: Float): Int {
     val tokens = ComponentDefaults.LibraryLanding
-    val fit = (contentWidthDp.roundToInt() + tokens.cellGapDp) / (tokens.cellMinWidthDp + tokens.cellGapDp)
+    val fit = (ceil(contentWidthDp).toInt() + tokens.cellGapDp) / (tokens.cellMinWidthDp + tokens.cellGapDp)
     return fit.coerceAtLeast(MIN_CARD_COLUMNS)
 }
 
@@ -109,15 +122,48 @@ fun SectionCard(
                 }
             )
     ) {
-        CardFan(card = card, modifier = Modifier.align(Alignment.BottomEnd))
-        CardHeading(
-            card = card,
-            nameWraps = corner != null,
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(end = if (corner == null) 0.dp else ComponentDefaults.ActionButton.iconOnlySize.dp)
-        )
+        var unreadable by remember(card.picture) { mutableStateOf(false) }
+        val picture = card.picture?.takeUnless { unreadable }
+        if (picture == null) {
+            CardFan(card = card, modifier = Modifier.align(Alignment.BottomEnd))
+        } else {
+            CardPicture(path = picture, shaded = card.namesPicture, onUnreadable = { unreadable = true })
+        }
+        if (picture == null || card.namesPicture) {
+            CardHeading(
+                card = card,
+                nameWraps = corner != null,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(end = if (corner == null) 0.dp else ComponentDefaults.ActionButton.iconOnlySize.dp)
+            )
+        }
         corner?.invoke(this)
+    }
+}
+
+@Composable
+private fun CardPicture(path: String, shaded: Boolean, onUnreadable: () -> Unit) {
+    val tokens = ComponentDefaults.LibraryLanding
+    val shade = LocalArgosyTheme.current.surfaceBase
+    AsyncImage(
+        model = rememberFileImageModel(path),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        onError = { onUnreadable() },
+        modifier = Modifier.fillMaxSize()
+    )
+    if (shaded) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to shade.copy(alpha = tokens.pictureShadeAlpha),
+                        tokens.pictureShadeHeightRatio to shade.copy(alpha = 0f)
+                    )
+                )
+        )
     }
 }
 

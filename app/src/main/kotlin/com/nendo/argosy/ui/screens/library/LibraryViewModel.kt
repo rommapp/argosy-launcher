@@ -1127,6 +1127,12 @@ class LibraryViewModel @Inject constructor(
         return lifted
     }
 
+    fun openCardArt(): Boolean {
+        val cell = _uiState.value.focusedCell ?: return false
+        viewModelScope.launch { _events.emit(LibraryEvent.OpenCardArt(cell)) }
+        return true
+    }
+
     fun liftPlatformCellAt(cellIndex: Int): Boolean {
         val state = _uiState.value
         if (state.isReorderingPlatforms || state.platformCells.getOrNull(cellIndex)?.isPlatform != true) return false

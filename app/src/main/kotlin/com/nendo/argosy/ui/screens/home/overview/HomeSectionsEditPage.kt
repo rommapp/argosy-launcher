@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.CardArt
 import com.nendo.argosy.domain.model.HomeSection
 import com.nendo.argosy.domain.model.HomeSectionKey
 import com.nendo.argosy.ui.components.FooterHints
@@ -35,6 +36,7 @@ import com.nendo.argosy.ui.components.GridDragReorderState
 import com.nendo.argosy.ui.components.GridFocusedScroll
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.SectionCard
+import com.nendo.argosy.ui.components.SectionCardUi
 import com.nendo.argosy.ui.components.gridDragReorderContainer
 import com.nendo.argosy.ui.components.gridDragReorderItem
 import com.nendo.argosy.ui.components.rememberGridDragReorderState
@@ -59,7 +61,8 @@ private const val HEADERS_ABOVE_SHOWN = 1
 private const val HEADERS_ABOVE_HIDDEN = 2
 
 @Composable
-internal fun HomeSectionsEditPage(uiState: HomeUiState, viewModel: HomeViewModel) {
+internal fun HomeSectionsEditPage(uiState: HomeUiState, arts: Map<HomeSectionKey, CardArt>, viewModel: HomeViewModel) {
+    val cardOf: @Composable (HomeSection) -> SectionCardUi = { uiState.sectionCard(it, arts).copy(namesPicture = true) }
     val tokens = ComponentDefaults.LibraryLanding
     val overview = viewModel.overview
     val editor = overview.editor
@@ -111,9 +114,9 @@ internal fun HomeSectionsEditPage(uiState: HomeUiState, viewModel: HomeViewModel
                 .gridDragReorderContainer(dragState, sidePadding = inset)
         ) {
             partHeader("shownHeader") { stringResource(R.string.home_sections_part_shown) }
-            sectionCards(state.shown, firstIndex = 0, uiState, state, editor, dragState)
+            sectionCards(state.shown, firstIndex = 0, cardOf, state, editor, dragState)
             partHeader(HIDDEN_HEADER) { stringResource(R.string.home_sections_part_hidden) }
-            sectionCards(state.hidden, firstIndex = state.shown.size, uiState, state, editor, dragState)
+            sectionCards(state.hidden, firstIndex = state.shown.size, cardOf, state, editor, dragState)
             if (state.hidden.isEmpty()) {
                 item(key = "nothingHidden", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
@@ -159,14 +162,14 @@ private fun LazyGridScope.partHeader(key: String, title: @Composable () -> Strin
 private fun LazyGridScope.sectionCards(
     sections: List<HomeSection>,
     firstIndex: Int,
-    uiState: HomeUiState,
+    cardOf: @Composable (HomeSection) -> SectionCardUi,
     state: HomeSectionsEditorState,
     editor: HomeSectionsEditor,
     dragState: GridDragReorderState
 ) = itemsIndexed(sections, key = { _, section -> section.key.value }) { offset, section ->
     val index = firstIndex + offset
     val isShown = index < state.shown.size
-    val card = uiState.sectionCard(section)
+    val card = cardOf(section)
     SectionCard(
         card = card,
         isFocused = state.focusedIndex == index,

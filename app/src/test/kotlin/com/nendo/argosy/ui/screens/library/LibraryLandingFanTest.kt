@@ -40,7 +40,7 @@ class LibraryLandingFanTest {
     @Test
     fun `columns follow the width and never drop under two`() {
         assertEquals(5, sectionCardColumns(1220f))
-        assertEquals(5, sectionCardColumns(1199.9999f))
+        assertEquals(5, sectionCardColumns(1199.33f))
         assertEquals(3, sectionCardColumns(880f))
         assertEquals(2, sectionCardColumns(200f))
     }

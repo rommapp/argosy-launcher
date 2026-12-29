@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_art_hint_home">Kartenbild</string>
+    <string name="card_art_hint_library">Kartenbild</string>
+    <string name="card_art_menu_choose">Bild wählen</string>
+    <string name="card_art_menu_show_name">Namen anzeigen</string>
+    <string name="card_art_on">Ein</string>
+    <string name="card_art_off">Aus</string>
+    <string name="card_art_menu_covers">Zurück zu Covern</string>
+    <string name="card_art_browser_title">Bild wählen</string>
+</resources>

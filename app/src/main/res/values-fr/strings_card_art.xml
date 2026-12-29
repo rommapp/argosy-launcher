@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="card_art_hint_home">Image de la carte</string>
+    <string name="card_art_hint_library">Image de la carte</string>
+    <string name="card_art_menu_choose">Choisir une image</string>
+    <string name="card_art_menu_show_name">Afficher le nom</string>
+    <string name="card_art_on">Oui</string>
+    <string name="card_art_off">Non</string>
+    <string name="card_art_menu_covers">Revenir aux jaquettes</string>
+    <string name="card_art_browser_title">Choisissez une image</string>
+</resources>

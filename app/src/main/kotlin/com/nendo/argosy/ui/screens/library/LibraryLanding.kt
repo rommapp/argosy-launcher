@@ -29,11 +29,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.CardArt
+import com.nendo.argosy.domain.model.HomeSectionKey
+import com.nendo.argosy.ui.cardart.UnnamedCardTitle
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.components.GridFocusedScroll
 import com.nendo.argosy.ui.components.SectionCard
 import com.nendo.argosy.ui.components.SectionCardUi
 import com.nendo.argosy.ui.components.sectionCardColumns
+import com.nendo.argosy.ui.components.withArt
 import com.nendo.argosy.ui.components.withNavBarClearance
 import com.nendo.argosy.ui.gamesview.GamesViewFilterButtons
 import com.nendo.argosy.ui.gamesview.GamesViewHeaderFilters
@@ -49,6 +53,7 @@ internal data class LibraryLandingHeader(val filters: GamesViewHeaderFilters, va
 @Composable
 internal fun LibraryLanding(
     cells: List<LibraryCellUi>,
+    arts: Map<HomeSectionKey, CardArt>,
     platformCount: Int,
     mediaLibraryCount: Int,
     focusedIndex: Int,
@@ -88,7 +93,7 @@ internal fun LibraryLanding(
         ) {
             itemsIndexed(items = cells, key = { _, cell -> cell.key }) { index, cell ->
                 SectionCard(
-                    card = cell.toSectionCardUi(),
+                    card = cell.toSectionCardUi().withArt(arts[cell.artKey]),
                     isFocused = index == focusedIndex,
                     isHeld = index == heldIndex,
                     onClick = { onCellClick(index) },
@@ -97,6 +102,12 @@ internal fun LibraryLanding(
                 )
             }
         }
+
+        UnnamedCardTitle(
+            card = cells.getOrNull(focusedIndex)?.let { it.toSectionCardUi().withArt(arts[it.artKey]) },
+            pageWidth = maxWidth,
+            modifier = Modifier.align(Alignment.TopStart)
+        )
 
         Column(
             modifier = Modifier

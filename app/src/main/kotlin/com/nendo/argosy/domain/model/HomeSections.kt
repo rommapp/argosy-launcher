@@ -36,6 +36,11 @@ value class HomeSectionKey(val value: String) {
          * The page with a card for every other section. It stays hidden until the player shows it.
          */
         val OVERVIEW = HomeSectionKey(HomeSectionGroup.OVERVIEW.prefix)
+
+        /**
+         * The Library's card for every game, which Home has no section for.
+         */
+        val ALL_GAMES = HomeSectionKey("all-games")
         val ANDROID = HomeSectionKey(HomeSectionGroup.PLATFORM.prefix + "android")
         val STEAM = HomeSectionKey(HomeSectionGroup.PLATFORM.prefix + "steam")
 

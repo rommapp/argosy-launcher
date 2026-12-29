@@ -1125,6 +1125,7 @@ sealed class HomeEvent {
     data class NavigateToCollections(val collectionId: Long) : HomeEvent()
     data object NavigateToApps : HomeEvent()
     data object OpenSearch : HomeEvent()
+    data class OpenCardArt(val section: HomeSection) : HomeEvent()
     data class NavigateToLibrary(
         val platformId: Long? = null,
         val sourceFilter: String? = null,

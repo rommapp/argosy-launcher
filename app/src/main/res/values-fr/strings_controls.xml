@@ -19,6 +19,7 @@
     <string name="controls_guide_remote_hold_ok">Maintenir OK</string>
     <string name="controls_guide_remote_back">Retour</string>
     <string name="controls_guide_remote_hold_back">Maintenir Retour</string>
+    <string name="controls_guide_remote_back_home">Retour sur l\'accueil</string>
     <string name="controls_guide_remote_left_edge">Gauche au bord</string>
     <string name="controls_guide_view_title">Écran</string>
     <string name="controls_guide_view_home">Accueil</string>

@@ -10,15 +10,18 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeTileMenuInputTest {
 
+    private var drawerToggles = 0
+
     private fun handler(state: HomeUiState): Pair<HomeInputHandler, HomeInputActions> {
         val actions = mockk<HomeInputActions>(relaxed = true)
         every { actions.uiState } returns MutableStateFlow(state)
-        return HomeInputHandler(actions, true, {}, {}, {}) to actions
+        return HomeInputHandler(actions, true, {}, {}, { drawerToggles++ }) to actions
     }
 
     @Test
@@ -34,8 +37,9 @@ class HomeTileMenuInputTest {
         val (handler, actions) = handler(HomeUiState(layoutKind = HomeLayoutKind.CUSTOM_GRID))
         every { actions.focusAppBar() } returns true
 
-        assertTrue(!handler.onBack().handled)
+        handler.onBack()
 
+        assertEquals(1, drawerToggles)
         verify(exactly = 0) { actions.focusAppBar() }
         verify(exactly = 0) { actions.scrollToFirst() }
         verify(exactly = 0) { actions.returnToFirstRow() }

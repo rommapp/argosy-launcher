@@ -605,17 +605,7 @@ class HomeInputHandler(
 
     private fun columnsBack(): InputResult = when {
         actions.resetColumnsFocus() -> InputResult.handled(SoundType.SECTION_CHANGE)
-        !isDefaultView -> {
-            onNavigateToDefault()
-            InputResult.HANDLED
-        }
-        else -> InputResult.UNHANDLED
-    }
-
-    private fun customGridBack(): InputResult {
-        if (isDefaultView) return InputResult.UNHANDLED
-        onNavigateToDefault()
-        return InputResult.HANDLED
+        else -> backFromStart()
     }
 
     private fun confirmCustomGridCell() {
@@ -977,7 +967,7 @@ class HomeInputHandler(
             return InputResult.handled(SoundType.SECTION_CHANGE)
         }
         if (isGrid(state) && actions.backGames()) return InputResult.HANDLED
-        if (isCustomGrid(state)) return customGridBack()
+        if (isCustomGrid(state)) return backFromStart()
         if (actions.returnToOverview()) return InputResult.handled(SoundType.SECTION_CHANGE)
         if (actions.focusAppBar()) {
             return InputResult.handled(SoundType.SECTION_CHANGE)
@@ -989,11 +979,17 @@ class HomeInputHandler(
         if (actions.returnToFirstRow()) {
             return InputResult.handled(SoundType.SECTION_CHANGE)
         }
-        if (!isDefaultView) {
-            onNavigateToDefault()
-            return InputResult.HANDLED
+        return backFromStart()
+    }
+
+    private fun backFromStart(): InputResult {
+        val secondScreenUp = actions.rowsFollowTriggers()
+        when {
+            !isDefaultView -> onNavigateToDefault()
+            secondScreenUp -> return InputResult.UNHANDLED
+            else -> onDrawerToggle()
         }
-        return InputResult.UNHANDLED
+        return InputResult.HANDLED
     }
 
     override fun onMenu(): InputResult {

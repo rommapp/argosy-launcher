@@ -19,6 +19,7 @@
     <string name="controls_guide_remote_hold_ok">長按OK</string>
     <string name="controls_guide_remote_back">返回</string>
     <string name="controls_guide_remote_hold_back">長按返回</string>
+    <string name="controls_guide_remote_back_home">在主畫面按返回</string>
     <string name="controls_guide_remote_left_edge">在最左側按左</string>
     <string name="controls_guide_view_title">畫面</string>
     <string name="controls_guide_view_home">主畫面</string>

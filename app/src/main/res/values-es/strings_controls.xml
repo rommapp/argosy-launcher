@@ -19,6 +19,7 @@
     <string name="controls_guide_remote_hold_ok">Mantener OK</string>
     <string name="controls_guide_remote_back">Atrás</string>
     <string name="controls_guide_remote_hold_back">Mantener Atrás</string>
+    <string name="controls_guide_remote_back_home">Atrás en Inicio</string>
     <string name="controls_guide_remote_left_edge">Izquierda en el borde</string>
     <string name="controls_guide_view_title">Pantalla</string>
     <string name="controls_guide_view_home">Inicio</string>

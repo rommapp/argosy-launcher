@@ -19,6 +19,7 @@
     <string name="controls_guide_remote_hold_ok">OK दबाए रखें</string>
     <string name="controls_guide_remote_back">वापस</string>
     <string name="controls_guide_remote_hold_back">वापस दबाए रखें</string>
+    <string name="controls_guide_remote_back_home">होम पर वापस</string>
     <string name="controls_guide_remote_left_edge">किनारे पर बायाँ</string>
     <string name="controls_guide_view_title">स्क्रीन</string>
     <string name="controls_guide_view_home">होम</string>

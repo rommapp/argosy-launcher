@@ -19,6 +19,7 @@
     <string name="controls_guide_remote_hold_ok">Удерживать OK</string>
     <string name="controls_guide_remote_back">Назад</string>
     <string name="controls_guide_remote_hold_back">Удерживать «Назад»</string>
+    <string name="controls_guide_remote_back_home">«Назад» на главном экране</string>
     <string name="controls_guide_remote_left_edge">Влево у края</string>
     <string name="controls_guide_view_title">Экран</string>
     <string name="controls_guide_view_home">Главная</string>

@@ -19,6 +19,7 @@
     <string name="controls_guide_remote_hold_ok">Segurar OK</string>
     <string name="controls_guide_remote_back">Voltar</string>
     <string name="controls_guide_remote_hold_back">Segurar Voltar</string>
+    <string name="controls_guide_remote_back_home">Voltar no Início</string>
     <string name="controls_guide_remote_left_edge">Esquerda na borda</string>
     <string name="controls_guide_view_title">Tela</string>
     <string name="controls_guide_view_home">Início</string>

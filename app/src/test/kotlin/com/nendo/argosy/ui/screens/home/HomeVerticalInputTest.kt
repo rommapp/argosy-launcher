@@ -82,6 +82,41 @@ class HomeVerticalInputTest {
     }
 
     @Test
+    fun `with a second screen back goes to the dock, or nowhere without one, and never opens the drawer`() {
+        var toggles = 0
+        val withDock = Fixture(dockAvailable = true)
+        assertEquals(sectionChange, withDock.handler(onDrawerToggle = { toggles++ }).onBack())
+        assertEquals(true, withDock.state.value.appBarFocused)
+
+        listOf(HomeLayoutKind.CAROUSEL, HomeLayoutKind.CUSTOM_GRID).forEach { layout ->
+            val dockElsewhere = Fixture(HomeUiState(layoutKind = layout), dockOnPresentation = true)
+            assertEquals(InputResult.UNHANDLED, dockElsewhere.handler(onDrawerToggle = { toggles++ }).onBack())
+        }
+
+        assertEquals(0, toggles)
+    }
+
+    @Test
+    fun `back returns to the start of Home, then opens the drawer`() {
+        listOf(HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID, HomeLayoutKind.COLUMNS).forEach { layout ->
+            var toggles = 0
+            val fixture = Fixture(HomeUiState(layoutKind = layout))
+            val handler = fixture.handler(onDrawerToggle = { toggles++ })
+            every { fixture.actions.scrollToFirst() } returns true
+            every { fixture.actions.resetColumnsFocus() } returns true
+
+            handler.onBack()
+            assertEquals("$layout", 0, toggles)
+
+            every { fixture.actions.scrollToFirst() } returns false
+            every { fixture.actions.resetColumnsFocus() } returns false
+            assertEquals(InputResult.HANDLED, handler.onBack())
+
+            assertEquals("$layout", 1, toggles)
+        }
+    }
+
+    @Test
     fun `left and right on the covers step games and stop at an end without falling through`() {
         val fixture = Fixture()
         every { fixture.actions.nextGame() } returns true
@@ -417,12 +452,12 @@ class HomeVerticalInputTest {
             }
         }
 
-        fun handler(wrap: MenuWrapMode = MenuWrapMode.HARD_STOP) = HomeInputHandler(
+        fun handler(wrap: MenuWrapMode = MenuWrapMode.HARD_STOP, onDrawerToggle: () -> Unit = {}) = HomeInputHandler(
             actions = actions,
             isDefaultView = true,
             onGameSelect = {},
             onNavigateToDefault = {},
-            onDrawerToggle = {},
+            onDrawerToggle = onDrawerToggle,
             wrapMode = { wrap }
         )
     }

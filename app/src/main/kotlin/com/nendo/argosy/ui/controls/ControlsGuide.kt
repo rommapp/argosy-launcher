@@ -71,6 +71,7 @@ fun remoteGuide(state: ControlsGuideState): List<RemoteJob> = listOf(
     RemoteJob(R.string.controls_guide_remote_hold_ok, GameButtonAction.OPTIONS.labelRes),
     RemoteJob(R.string.controls_guide_remote_back, R.string.controls_guide_job_back),
     RemoteJob(R.string.controls_guide_remote_hold_back, R.string.controls_guide_job_quick_panel),
+    RemoteJob(R.string.controls_guide_remote_back_home, R.string.controls_guide_job_navigation),
     RemoteJob(R.string.controls_guide_remote_left_edge, R.string.controls_guide_job_navigation)
 )
 

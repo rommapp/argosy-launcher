@@ -40,6 +40,8 @@
     <string name="controls_guide_remote_back">Back</string>
     <!-- TV remote: pressing the Back key and keeping it down. Verb. -->
     <string name="controls_guide_remote_hold_back">Hold Back</string>
+    <!-- TV remote: pressing the Back key on the Home screen, with nothing left to go back from. -->
+    <string name="controls_guide_remote_back_home">Back on Home</string>
     <!-- TV remote: pressing the left direction key while the leftmost item is highlighted. -->
     <string name="controls_guide_remote_left_edge">Left at the edge</string>
 

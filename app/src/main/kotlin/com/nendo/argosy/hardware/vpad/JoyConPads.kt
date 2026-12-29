@@ -110,6 +110,11 @@ class JoyConPads(
         regroup()
     }
 
+    /**
+     * The nodes read here alone, which stay readable when the mapper removes them from `/dev/input`.
+     */
+    val grabbedPaths: List<String> get() = halves.values.filter { it.grabbed }.map { it.path }
+
     fun missingFrom(present: Set<String>): List<String> = halves.keys.filter { it !in present }
 
     fun onSavedOrder(controllerIds: Collection<String>) {
@@ -152,6 +157,7 @@ class JoyConPads(
     }
 
     private fun letGo(pad: SourcePad, nodes: List<JoyConNode>) {
+        nodes.forEach { it.heldSince = null }
         if (nodes.none { it.grabbed }) return
         host.release(pad)
         nodes.forEach(::ungrab)

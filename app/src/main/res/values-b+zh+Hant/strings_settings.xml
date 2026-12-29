@@ -2393,6 +2393,8 @@
     <string name="settings_controller_order_prompt">在要使用的控制器上按 %1$s + %2$s 或 %3$s</string>
     <string name="settings_controller_order_joycon_both">Joy-Con：%1$s + %2$s 合為一個控制器，%3$s + %4$s 橫握單支使用</string>
     <string name="settings_controller_order_joycon_single">Joy-Con：%1$s + %2$s 橫握使用</string>
+    <string name="settings_controller_order_joycon_reconnect">請關閉 Joy-Con 後重新開啟，即可使用</string>
+    <string name="settings_controller_order_joycon_held">本掌機內建的控制器服務正在使用一支 Joy-Con，因此它在這裡無法完全正常使用</string>
     <string name="settings_controller_order_ready">準備好後按 %1$s</string>
     <string name="settings_controller_order_hint_clear_all">全部清除</string>
     <string name="settings_controller_order_default_name">控制器</string>

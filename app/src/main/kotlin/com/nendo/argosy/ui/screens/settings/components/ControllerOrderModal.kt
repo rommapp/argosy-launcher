@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -63,6 +64,8 @@ import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.isPhysicalGamepad
 import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.core.input.pads.JoyCons
+import com.nendo.argosy.hardware.vpad.HeldJoyCon
+import com.nendo.argosy.hardware.vpad.MapperSkipList
 import com.nendo.argosy.ui.common.BlurredBackdrop
 import com.nendo.argosy.ui.common.ControllerArt
 import com.nendo.argosy.ui.components.BatteryIcon
@@ -352,8 +355,37 @@ private fun SeatPrompt(joyCons: LooseJoyCons, modifier: Modifier) {
                 GlyphSentence(R.string.settings_controller_order_joycon_single, RAIL_GLYPHS, style)
             }
         }
+        rememberHeldJoyCon()?.let { held ->
+            Spacer(modifier = Modifier.height(Dimens.spacingSm))
+            Text(
+                text = stringResource(
+                    when (held) {
+                        HeldJoyCon.RECONNECT -> R.string.settings_controller_order_joycon_reconnect
+                        HeldJoyCon.UNKNOWN -> R.string.settings_controller_order_joycon_held
+                    }
+                ),
+                style = type.row,
+                color = LocalArgosyTheme.current.statusWarning,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
+
+@Composable
+private fun rememberHeldJoyCon(): HeldJoyCon? {
+    val context = LocalContext.current.applicationContext
+    val held by produceState<HeldJoyCon?>(null, context) {
+        val skipList = MapperSkipList(context)
+        while (true) {
+            value = withContext(Dispatchers.IO) { skipList.heldJoyCon() }
+            delay(HELD_JOY_CON_CHECK_MS)
+        }
+    }
+    return held
+}
+
+private const val HELD_JOY_CON_CHECK_MS = 1_000L
 
 private val ANY_PAD_GLYPHS = listOf(InputButton.LB, InputButton.RB, InputButton.A).map { SentenceGlyph.Button(it) }
 private val PAIR_GLYPHS = listOf(SentenceGlyph.Printed("L"), SentenceGlyph.Printed("R"))

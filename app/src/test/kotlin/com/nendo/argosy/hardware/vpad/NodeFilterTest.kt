@@ -32,6 +32,11 @@ class NodeFilterTest {
     }
 
     @Test
+    fun `a pad whose only direction control is a d-pad of buttons is a candidate`() {
+        assertEquals(NodeVerdict.CANDIDATE, verdict(node(keys = gamepadKeys + (0x220..0x223), hasAbs = false)))
+    }
+
+    @Test
     fun `a node with letter keys is never grabbed`() {
         assertEquals(NodeVerdict.HAS_LETTER_KEYS, verdict(node(keys = gamepadKeys + 30)))
     }

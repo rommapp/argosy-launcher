@@ -33,13 +33,14 @@ enum class NodeVerdict {
  */
 object NodeFilter {
     private val GAMEPAD_BUTTONS = 0x130..0x13e
+    private val DPAD_KEYS = 0x220..0x223
     private val LETTER_KEYS = (16..25) + (30..38) + (44..50)
     private const val OTHER_VIRTUAL_PREFIX = "uinput-"
 
     fun verdict(node: NodeFacts, deviceModel: String?, manufacturer: String?): NodeVerdict = when {
         node.phys.startsWith(VirtualPadLayout.PHYS_PREFIX) || node.vendor == VirtualPadLayout.VENDOR_ID -> NodeVerdict.OURS
         node.vendor == NsoPadModel.VENDOR_ID && NsoPadModel.forProduct(node.product) != null -> NodeVerdict.NSO_PAD
-        node.keys.none { it in GAMEPAD_BUTTONS } || !node.hasAbs -> NodeVerdict.NOT_GAMEPAD
+        node.keys.none { it in GAMEPAD_BUTTONS } || !(node.hasAbs || node.keys.any { it in DPAD_KEYS }) -> NodeVerdict.NOT_GAMEPAD
         node.keys.any { it in LETTER_KEYS } -> NodeVerdict.HAS_LETTER_KEYS
         node.name.startsWith(OTHER_VIRTUAL_PREFIX) -> NodeVerdict.OTHER_VIRTUAL
         isMapperClone(node, deviceModel, manufacturer) -> NodeVerdict.MAPPER_CLONE

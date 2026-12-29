@@ -46,8 +46,23 @@ object HandheldMapperBlacklist {
      */
     fun transactions(context: Context): MapperTransactions? {
         val pkg = installedPackage(context) ?: return null
-        val build = runCatching { context.packageManager.getPackageInfo(pkg, 0).versionName }.getOrNull()
-        return TRANSACTIONS_BY_BUILD[pkg to build]
+        return TRANSACTIONS_BY_BUILD[pkg to versionOf(context, pkg)]
+    }
+
+    private fun versionOf(context: Context, pkg: String): String? =
+        runCatching { context.packageManager.getPackageInfo(pkg, 0).versionName }.getOrNull()
+
+    /**
+     * The installed mapper's skip list, usable only on a build whose calls are pinned.
+     */
+    fun names(context: Context): MapperNames = object : MapperNames {
+        override val build: String? by lazy {
+            transactions(context)?.let { installedPackage(context) }?.let { "$it ${versionOf(context, it)}" }
+        }
+
+        override fun list(): List<String>? = list(context)
+        override fun add(name: String): Boolean = add(context, listOf(name))
+        override fun remove(name: String): Boolean = remove(context, listOf(name))
     }
 
     fun add(context: Context, names: Collection<String>): Boolean = withBinder(context) { binder, codes ->

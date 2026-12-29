@@ -2710,6 +2710,8 @@
     <string name="settings_controller_order_prompt">Нажмите %1$s + %2$s или %3$s на контроллере, который хотите использовать</string>
     <string name="settings_controller_order_joycon_both">Joy-Con: %1$s + %2$s — один контроллер из двух, %3$s + %4$s — один Joy-Con горизонтально</string>
     <string name="settings_controller_order_joycon_single">Joy-Con: %1$s + %2$s, чтобы держать его горизонтально</string>
+    <string name="settings_controller_order_joycon_reconnect">Выключите и снова включите Joy-Con, чтобы им пользоваться</string>
+    <string name="settings_controller_order_joycon_held">Joy-Con занят собственной службой контроллеров этой консоли, поэтому здесь он будет работать не полностью</string>
     <string name="settings_controller_order_ready">Нажмите %1$s, когда будете готовы</string>
     <string name="settings_controller_order_hint_clear_all">Очистить все</string>
     <string name="settings_controller_order_default_name">Контроллер</string>

@@ -80,6 +80,10 @@ internal fun InputDevice.isPhysicalGamepadUnder(status: VirtualPadStatus, muted:
     if (!status.running) return true
     if (isArgosyVirtual()) return status.padOf(productId) != null
     if (JoyConIds.sideOf(vendorId, productId) != null) return hardwareIdOf(this) !in status.seatedJoyCons
+    if (ControllerDetector.isMapperId(vendorId, productId)) {
+        if (name in status.silentCopies) return false
+        if (status.pads.any { it.isCopy && it.player > 0 && it.descriptor == descriptor }) return false
+    }
     return !isMutedByPadDriver(status.seatedIdentities)
 }
 

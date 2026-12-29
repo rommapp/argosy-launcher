@@ -8,6 +8,7 @@ import com.nendo.argosy.data.emulator.background.BackgroundGames
 import com.nendo.argosy.data.emulator.config.binding.BindingRestoreSummary
 import com.nendo.argosy.data.emulator.config.binding.ControllerBindings
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.hardware.vpad.MapperSkipList
 import com.nendo.argosy.hardware.vpad.VpadConfig
 import com.nendo.argosy.hardware.vpad.VpadLauncher
 import com.nendo.argosy.hardware.vpad.VpadMode
@@ -54,6 +55,7 @@ class VirtualControllersSwitch @Inject constructor(
     private val backgroundGames: dagger.Lazy<BackgroundGames>
 ) {
     private val passLock = Mutex()
+    private val skipList by lazy { MapperSkipList(context) }
     private val failedBootFile: File get() = File(VpadLauncher.directory(context), FAILED_BOOT_FILE)
 
     private val _restoreConfirmed = MutableStateFlow(false)
@@ -71,6 +73,7 @@ class VirtualControllersSwitch @Inject constructor(
     suspend fun startDaemon(): VpadStartRefusal? = withContext(Dispatchers.IO) {
         val enabled = controlsPreferences.preferences.first().virtualControllersEnabled
         val running = VpadConfig.mode(VpadConfig.read(VpadLauncher.directory(context)))
+        skipList.sync(withVirtualPads = enabled || running == VpadMode.GATEKEEPER)
         VpadLauncher.start(context, startMode(enabled, running))
     }
 
@@ -79,8 +82,12 @@ class VirtualControllersSwitch @Inject constructor(
      * every installed emulator Argosy writes a binding for. Returns why the daemon did not start.
      */
     suspend fun turnOn(): VpadStartRefusal? = withContext(Dispatchers.IO) {
+        skipList.sync(withVirtualPads = true)
         val refusal = VpadLauncher.start(context, VpadMode.GATEKEEPER)
-        if (refusal != null) return@withContext refusal
+        if (refusal != null) {
+            skipList.sync(withVirtualPads = false)
+            return@withContext refusal
+        }
         controlsPreferences.setVirtualControllersEnabled(true)
         _restoreConfirmed.value = false
         bindings.bindInstalled()
@@ -118,9 +125,18 @@ class VirtualControllersSwitch @Inject constructor(
 
     /**
      * Follows the switch, the daemon state and the play session for the life of [scope], applying a
-     * deferred turn-off and restoring bindings when layer 6 calls for it.
+     * deferred turn-off and restoring bindings when layer 6 calls for it. The handheld's own key
+     * mapper leaves the virtual pads alone for as long as they exist.
      */
     fun start(scope: CoroutineScope) {
+        scope.launch(Dispatchers.IO) {
+            combine(
+                controlsPreferences.preferences.map { it.virtualControllersEnabled },
+                VirtualPads.status.map { it.running }
+            ) { enabled, running -> enabled || running }
+                .distinctUntilChanged()
+                .collect { skipList.sync(withVirtualPads = it) }
+        }
         scope.launch(Dispatchers.IO) {
             bindings.loadRestoreOwed()
             combine(

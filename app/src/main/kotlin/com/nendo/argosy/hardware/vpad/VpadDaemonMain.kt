@@ -2,6 +2,7 @@ package com.nendo.argosy.hardware.vpad
 
 import android.os.Build
 import android.util.Log
+import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.NsoHidNode
 import com.nendo.argosy.hardware.pad.NsoHidPad
@@ -44,6 +45,7 @@ private class PadDaemon(
     private val skipped = mutableMapOf<String, NodeVerdict>()
     private val skippedNames = mutableMapOf<String, String>()
     private val unseated = mutableSetOf<String>()
+    private var hidden: Set<String> = emptySet()
     private val deferred = mutableMapOf<String, Pair<List<String>, Long>>()
     private var hubDevices: Map<String, EventHubDevice> = emptyMap()
     private val policy = SeatPolicy { pads.map { it.facts() } }
@@ -179,20 +181,18 @@ private class PadDaemon(
 
     private fun assignPlayers() {
         val out = outputs ?: return
-        pads.forEach { pad ->
-            val seat = policy.seatOf(pad.controllerId) ?: return@forEach
-            val player = seat + 1
-            if (pad.player != player) {
-                if (pad.player > 0) {
-                    out.emit(pad.player, pad.neutral())
-                    PadShim.ffForget(out.padFds[pad.player - 1])
-                }
-                PadShim.ffForget(out.padFds[player - 1])
-                log("${pad.name} seated as P$player")
-                pad.player = player
-                pad.hid?.let { lightPlayer(it.pad, player) }
-                    ?: pad.nodes.forEach { PlayerLights.light(it.path, player) }
+        val changes = PadSeating.changes(pads, policy::seatOf)
+        changes.leaving.forEach(::unseat)
+        changes.moving.forEach { (pad, player) ->
+            if (pad.player > 0) {
+                out.emit(pad.player, pad.neutral())
+                PadShim.ffForget(out.padFds[pad.player - 1])
             }
+            PadShim.ffForget(out.padFds[player - 1])
+            log("${pad.name} seated as P$player")
+            pad.player = player
+            pad.hid?.let { lightPlayer(it.pad, player) }
+                ?: pad.nodes.forEach { PlayerLights.light(it.copyOf ?: it.path, player) }
         }
     }
 
@@ -233,11 +233,13 @@ private class PadDaemon(
             .toSet()
         (skipped.keys - present).forEach { skipped.remove(it); skippedNames.remove(it) }
         unseated.retainAll(present)
-        nodeOwners.keys.filter { it !in present }.forEach { path ->
-            val pad = nodeOwners[path] ?: return@forEach
-            pad.nodes.firstOrNull { it.path == path }?.let { dropNode(pad, it) }
+        hidden = (nodeOwners.keys + joyCons.grabbedPaths).filter { it !in present && MapperCopies.isAlive(it) }.toSet()
+        val gone = nodeOwners.filter { (path, pad) ->
+            (path !in present && path !in hidden) || pad.nodes.any { it.path == path && it.copyOf in present }
         }
-        joyCons.missingFrom(present).forEach(::dropJoyCon)
+        gone.forEach { (path, pad) -> pad.nodes.firstOrNull { it.path == path }?.let { dropNode(pad, it) } }
+        joyCons.missingFrom(present + hidden).forEach(::dropJoyCon)
+        reconsiderCopies(present)
         val nsoNodes = nso.kernelNodes
         val fresh = present.filter {
             it !in nodeOwners && it !in skipped && it !in unseated && it !in nsoNodes && !joyCons.owns(it)
@@ -246,7 +248,21 @@ private class PadDaemon(
         hubDevices = hubDevices.filterKeys { it in present }
         if (fresh.any { it !in hubDevices } || !virtualPadsListed()) hubDevices = readEventHub()
         if (!virtualPadsListed()) return
-        fresh.sorted().forEach(::consider)
+        fresh.sorted().forEach { consider(it, present) }
+    }
+
+    private fun isHidden(pad: SourcePad): Boolean = pad.nodes.any { it.path in hidden }
+
+    private fun reconsiderCopies(present: Set<String>) {
+        val copies = skipped.filterValues { it == NodeVerdict.MAPPER_CLONE }.keys
+        if (copies.isEmpty()) return
+        val inputs = MapperCopies.kernelInputs()
+        copies.filter { originalOf(skippedNames[it].orEmpty(), inputs, present) != null }.forEach(skipped::remove)
+    }
+
+    private fun originalOf(copyName: String, inputs: List<KernelInput>, present: Set<String>): KernelInput? {
+        val read = nodeOwners.keys + joyCons.grabbedPaths + pads.flatMap { pad -> pad.nodes.mapNotNull { it.copyOf } }
+        return MapperCopies.originalOf(copyName, inputs, present, read)
     }
 
     private fun virtualPadsListed(): Boolean {
@@ -254,7 +270,7 @@ private class PadDaemon(
         return (1..VirtualPadLayout.PAD_COUNT).all { VirtualPadLayout.padName(it) in names }
     }
 
-    private fun consider(path: String) {
+    private fun consider(path: String, present: Set<String>) {
         val fd = PadShim.openNode(path, true).takeIf { it >= 0 } ?: PadShim.openNode(path, false)
         if (fd < 0) return
         val facts = NodeReader.facts(path, fd)
@@ -263,15 +279,17 @@ private class PadDaemon(
             return
         }
         val verdict = NodeFilter.verdict(facts, Build.MODEL, Build.MANUFACTURER)
-        if (verdict != NodeVerdict.CANDIDATE) {
+        val original = facts.name.takeIf { verdict == NodeVerdict.MAPPER_CLONE }
+            ?.let { originalOf(it, MapperCopies.kernelInputs(), present) }
+        if (verdict != NodeVerdict.CANDIDATE && original == null) {
             PadShim.closeFd(fd)
             if (verdict != NodeVerdict.NOT_GAMEPAD) log("skipped $path ${facts.name}: $verdict")
             skipped[path] = verdict
             skippedNames[path] = facts.name
             return
         }
-        if (hubDevices[path]?.name != facts.name) hubDevices = readEventHub()
-        val hub = hubDevices[path]?.takeIf { it.name == facts.name }
+        if (hubDevices[path]?.describes(facts) != true) hubDevices = readEventHub()
+        val hub = hubDevices[path]?.takeIf { it.describes(facts) }
         if (hub == null) {
             PadShim.closeFd(fd)
             return
@@ -303,10 +321,10 @@ private class PadDaemon(
             skipped[path] = NodeVerdict.OTHER_VIRTUAL
             return
         }
-        val node = SourceNode(path, fd, PadTranslator(layout, ranges), NodeReader.hasRumble(fd))
-        val pad = pads.firstOrNull { it.descriptor == hub.descriptor } ?: SourcePad(
+        val node = SourceNode(path, fd, PadTranslator(layout, ranges), NodeReader.hasRumble(fd), copyOf = original?.path)
+        val pad = pads.firstOrNull { it.descriptor == hub.descriptor && !it.isJoyCon && !isHidden(it) } ?: SourcePad(
             descriptor = hub.descriptor,
-            controllerId = "${facts.vendor}:${facts.product}:${hub.descriptor}",
+            controllerId = idFor(facts, hub.descriptor, original),
             name = facts.name,
             isBuiltIn = NodeFilter.isBuiltIn(facts, Build.MODEL, Build.MANUFACTURER),
             nodes = mutableListOf(),
@@ -316,7 +334,18 @@ private class PadDaemon(
         nodeOwners[path] = pad
         configure(pad)
         log("grabbed $path ${facts.name} descriptor=${hub.descriptor} layout=${hub.keyLayoutFile.ifEmpty { "Generic" }}")
-        if (pad.player == 0 && policy.seatOf(pad.controllerId) != null) assignPlayers()
+        if (pad.player == 0 && policy.seatOf(pad.controllerId) != null) {
+            policy.releaseDisconnected(pads.mapTo(mutableSetOf()) { it.controllerId })
+            assignPlayers()
+        }
+    }
+
+    private fun idFor(facts: NodeFacts, descriptor: String, original: KernelInput?): String {
+        val taken = pads.map { it.controllerId }
+        val named = original?.takeIf { JoyConIds.sideOf(it.vendor, it.product) == null }
+            ?: return PadSeating.freeId(facts.vendor, facts.product, "", descriptor, taken)
+        val real = InputDescriptor.of(named.vendor, named.product, named.uniq)
+        return PadSeating.freeId(named.vendor, named.product, named.uniq, real, taken)
     }
 
     private fun loadLayout(path: String): KeyLayout {
@@ -349,6 +378,7 @@ private class PadDaemon(
 
     private fun dropJoyCon(path: String) {
         joyCons.drop(path)
+        hubDevices -= path
         policy.releaseDisconnected(pads.mapTo(mutableSetOf()) { it.controllerId })
         assignPlayers()
     }
@@ -359,6 +389,7 @@ private class PadDaemon(
         PadShim.closeFd(node.fd)
         pad.nodes.remove(node)
         nodeOwners.remove(node.path)
+        hubDevices -= node.path
         log("released ${node.path} (${pad.name})")
         if (pad.nodes.isEmpty() && pad.hid == null) removePad(pad, releaseSeat = true)
     }
@@ -497,7 +528,7 @@ private class PadDaemon(
                 pads.forEach { pad ->
                     put(JSONObject()
                         .put("controllerId", pad.controllerId)
-                        .put("descriptor", pad.descriptor)
+                        .put("descriptor", if (isHidden(pad)) "" else pad.descriptor)
                         .put("name", pad.name)
                         .put("builtIn", pad.isBuiltIn)
                         .put("player", pad.player)

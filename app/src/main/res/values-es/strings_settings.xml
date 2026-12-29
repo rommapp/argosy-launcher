@@ -2653,6 +2653,8 @@
     <string name="settings_controller_order_prompt">Pulsa %1$s + %2$s o %3$s en el mando que quieras usar</string>
     <string name="settings_controller_order_joycon_both">Joy-Con: %1$s + %2$s para un solo mando, %3$s + %4$s para usar uno en horizontal</string>
     <string name="settings_controller_order_joycon_single">Joy-Con: %1$s + %2$s para usarlo en horizontal</string>
+    <string name="settings_controller_order_joycon_reconnect">Apaga y enciende el Joy-Con para usarlo</string>
+    <string name="settings_controller_order_joycon_held">El servicio de mandos de esta consola está usando un Joy-Con, así que aquí no funcionará del todo</string>
     <string name="settings_controller_order_ready">Pulsa %1$s cuando estés listo</string>
     <string name="settings_controller_order_hint_clear_all">Borrar todo</string>
     <string name="settings_controller_order_default_name">Mando</string>

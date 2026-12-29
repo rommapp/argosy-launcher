@@ -4989,6 +4989,10 @@
     <string name="settings_controller_order_joycon_both">Joy-Cons: %1$s + %2$s for one controller, %3$s + %4$s to hold one sideways</string>
     <!-- Instruction above the player cards while only a left or only a right Joy-Con is not in use yet. %1$s and %2$s are drawn as the SL and SR buttons on its side, pressed together; keep both. "Joy-Con" is a product name. -->
     <string name="settings_controller_order_joycon_single">Joy-Con: %1$s + %2$s to hold it sideways</string>
+    <!-- Warning above the player cards while a Joy-Con can't be used until it is switched off and on again. "Joy-Con" is a product name. -->
+    <string name="settings_controller_order_joycon_reconnect">Turn the Joy-Con off and on to use it</string>
+    <!-- Warning above the player cards while the handheld's own controller software has taken over a Joy-Con and Argosy can't change that. "Joy-Con" is a product name. -->
+    <string name="settings_controller_order_joycon_held">This handheld\'s own controller service is using a Joy-Con, so it won\'t fully work here</string>
     <!-- Line below the player cards. %1$s is drawn as the A button icon. Pressing it on a seated controller finishes. -->
     <string name="settings_controller_order_ready">Press %1$s when you\'re ready</string>
     <!-- Footer hint. Removes every controller's player seat. -->

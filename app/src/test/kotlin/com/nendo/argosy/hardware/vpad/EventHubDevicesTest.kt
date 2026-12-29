@@ -23,6 +23,7 @@ class EventHubDevicesTest {
               Descriptor: 8e1073ea5832500672194344d81498833991c43c
               Location:
               ControllerNumber: 1
+              Identifier: bus=0x0003, vendor=0x2020, product=0x0111, version=0x0000
               KeyLayoutFile: /system/usr/keylayout/Vendor_2020_Product_0111.kl
             -1: Virtual
               Path: <virtual>
@@ -42,6 +43,16 @@ class EventHubDevicesTest {
         assertEquals(1, pad.controllerNumber)
         assertEquals("/system/usr/keylayout/Vendor_2020_Product_0111.kl", pad.keyLayoutFile)
         assertEquals("", devices.getValue("/dev/input/event10").keyLayoutFile)
+    }
+
+    @Test
+    fun `a pad that got the path of its own copy is not taken for it`() {
+        val listed = EventHubDevices.parse(dump).first { it.path == "/dev/input/event9" }
+        fun node(vendor: Int, product: Int) =
+            NodeFacts("/dev/input/event9", "Odin Controller", "", vendor, product, emptySet(), hasAbs = true, underVirtualSysfs = true)
+
+        assertEquals(true, listed.describes(node(0x2020, 0x0111)))
+        assertEquals(false, listed.describes(node(0x057e, 0x2007)))
     }
 
     @Test

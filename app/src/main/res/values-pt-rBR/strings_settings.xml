@@ -3823,6 +3823,8 @@
     <string name="settings_controller_order_prompt">Pressione %1$s + %2$s ou %3$s no controle que deseja usar</string>
     <string name="settings_controller_order_joycon_both">Joy-Con: %1$s + %2$s para um só controle, %3$s + %4$s para usar um na horizontal</string>
     <string name="settings_controller_order_joycon_single">Joy-Con: %1$s + %2$s para usar na horizontal</string>
+    <string name="settings_controller_order_joycon_reconnect">Desligue e ligue o Joy-Con para usá-lo</string>
+    <string name="settings_controller_order_joycon_held">O serviço de controles deste portátil está usando um Joy-Con, então ele não vai funcionar por completo aqui</string>
     <string name="settings_controller_order_ready">Pressione %1$s quando estiver pronto</string>
     <string name="settings_controller_order_hint_clear_all">Limpar tudo</string>
     <string name="settings_controller_order_default_name">Controle</string>

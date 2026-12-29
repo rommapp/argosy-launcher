@@ -15,6 +15,8 @@ import io.mockk.unmockkStatic
  * Input devices as Android lists them, and the Joy-Cons seated on them.
  */
 class FakePads {
+    private val range = mockk<InputDevice.MotionRange>()
+
     fun install() {
         mockkStatic(InputDevice::class)
         mockkObject(ControllerDetector)
@@ -57,7 +59,7 @@ class FakePads {
         every { this@mockk.vendorId } returns vendorId
         every { this@mockk.productId } returns productId
         every { this@mockk.descriptor } returns descriptor
-        every { getMotionRange(any()) } answers { if (firstArg<Int>() in axes) mockk<InputDevice.MotionRange>() else null }
+        every { getMotionRange(any()) } answers { range.takeIf { firstArg<Int>() in axes } }
     }
 
     fun key(device: InputDevice?, scanCode: Int, keyCode: Int, action: Int = KeyEvent.ACTION_DOWN, deviceId: Int = device?.id ?: 0) =

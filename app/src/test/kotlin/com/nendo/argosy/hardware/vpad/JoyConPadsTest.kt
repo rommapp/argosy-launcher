@@ -308,6 +308,22 @@ class JoyConPadsTest {
     }
 
     @Test
+    fun `a button held before a seat screen opened starts over after it`() {
+        joyCons.adopt(left())
+        save(leftId)
+        heldKeys[LEFT_FD] = setOf(317)
+        joyCons.update(0)
+        joyCons.seatScreenOpen = true
+        joyCons.update(1_000_000_000)
+        joyCons.seatScreenOpen = false
+
+        joyCons.update(5_000_000_000)
+        assertTrue(grabbed.isEmpty())
+        joyCons.update(7_000_000_000)
+        assertEquals(setOf(LEFT_FD), grabbed)
+    }
+
+    @Test
     fun `a refused grab leaves neither half grabbed`() {
         refusedGrab = RIGHT_FD
         seatedPair()

@@ -37,9 +37,14 @@ private const val CONNECT_SETTLE_MS = 1_500L
 
 /**
  * The id everything saved for a controller is kept under. Both halves of a seated Joy-Con pair have
- * the pair's id; any other pad has its own ([hardwareIdOf]).
+ * the pair's id, a mapper's copy the gatekeeper reads has that of the pad behind it, and any other
+ * pad has its own ([hardwareIdOf]).
  */
-fun controllerIdOf(device: InputDevice): String = JoyCons.pairIdOf(device) ?: hardwareIdOf(device)
+fun controllerIdOf(device: InputDevice): String =
+    JoyCons.pairIdOf(device) ?: copiedIdOf(device) ?: hardwareIdOf(device)
+
+private fun copiedIdOf(device: InputDevice): String? =
+    if (VirtualPads.running) VirtualPads.status.value.originalIdOf(device.descriptor) else null
 
 internal fun hardwareIdOf(device: InputDevice): String =
     "${device.vendorId}:${device.productId}:${device.descriptor}"

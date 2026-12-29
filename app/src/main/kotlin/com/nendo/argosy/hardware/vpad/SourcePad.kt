@@ -8,7 +8,8 @@ import com.nendo.argosy.padshim.PadShim
 /**
  * One `/dev/input/event*` node of a physical pad, with its translator. A Joy-Con [half] sends
  * nothing until it is grabbed, and shares its translator with the other half of its pair, which
- * tells their codes apart by [codeShift].
+ * tells their codes apart by [codeShift]. [copyOf] is the hidden node of the pad a mapper's copy
+ * stands for.
  */
 class SourceNode(
     val path: String,
@@ -16,7 +17,8 @@ class SourceNode(
     val translator: PadTranslator,
     val hasRumble: Boolean,
     private val codeShift: Int = 0,
-    private val half: JoyConNode? = null
+    private val half: JoyConNode? = null,
+    val copyOf: String? = null
 ) {
     fun onEvent(type: Int, code: Int, value: Int): List<OutEvent> = when {
         half?.grabbed == false -> emptyList()

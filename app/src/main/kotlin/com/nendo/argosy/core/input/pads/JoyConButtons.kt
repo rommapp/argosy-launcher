@@ -72,10 +72,16 @@ object JoyConButtons {
      * The keycode for a press of [scanCode], or [KeyEvent.KEYCODE_UNKNOWN] for a button without a
      * job, such as Capture, or the rail of a half that isn't [turned].
      */
-    fun keyCodeFor(side: JoyConSide, scanCode: Int, turned: Boolean): Int = when (side) {
+    fun keyCodeFor(side: JoyConSide, scanCode: Int, turned: Boolean): Int =
+        keyCodesOf(side, turned)[scanCode] ?: KeyEvent.KEYCODE_UNKNOWN
+
+    /**
+     * Every button of the half with a job, by scan code.
+     */
+    fun keyCodesOf(side: JoyConSide, turned: Boolean): Map<Int, Int> = when (side) {
         JoyConSide.LEFT -> if (turned) turnedLeft else uprightLeft
         JoyConSide.RIGHT -> if (turned) turnedRight else uprightRight
-    }[scanCode] ?: KeyEvent.KEYCODE_UNKNOWN
+    }
 
     /**
      * The codes of SL and SR on this half.

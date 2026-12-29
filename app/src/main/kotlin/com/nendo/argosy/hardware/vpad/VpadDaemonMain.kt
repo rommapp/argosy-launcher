@@ -47,6 +47,7 @@ private class PadDaemon(
     private val deferred = mutableMapOf<String, Pair<List<String>, Long>>()
     private var hubDevices: Map<String, EventHubDevice> = emptyMap()
     private val policy = SeatPolicy { pads.map { it.facts() } }
+    private val joyCons = JoyConPads(pads, JoyConSeats())
     private var outputs: VirtualOutputs? = null
     private var lastScan = 0L
     private var lastNsoDiscover = 0L
@@ -102,6 +103,10 @@ private class PadDaemon(
                 nso.discover()
             }
             nso.adoptWoken(System.nanoTime())
+            if (!joyCons.isEmpty) {
+                refreshSession()
+                joyCons.update(now)
+            }
             pollOnce()
             lastTick = System.nanoTime()
             if (pads.any { it.player > 0 && it.chord.update(it.held, lastTick) }) return panic()
@@ -142,7 +147,7 @@ private class PadDaemon(
             if (count == 0) return
             for (i in 0 until count) {
                 val base = i * PadShim.EVENT_FIELDS
-                val out = node.translator.onEvent(readBuffer[base], readBuffer[base + 1], readBuffer[base + 2])
+                val out = node.onEvent(readBuffer[base], readBuffer[base + 1], readBuffer[base + 2])
                 if (out.isNotEmpty()) deliver(pad, out)
             }
             if (count < READ_BATCH) return
@@ -150,7 +155,7 @@ private class PadDaemon(
     }
 
     private fun deliver(pad: SourcePad, events: List<OutEvent>) {
-        if (pad.player == 0 && events.any(::claimsSeat)) seat(pad)
+        if (pad.player == 0 && !pad.isJoyCon && events.any(::claimsSeat)) seat(pad)
         outputs?.emit(pad.player, events)
     }
 
@@ -160,6 +165,7 @@ private class PadDaemon(
                 event.code == VirtualPadLayout.ABS_HAT0X || event.code == VirtualPadLayout.ABS_HAT0Y)
 
     private fun seat(pad: SourcePad) {
+        policy.setBenched(pads.filter { it.isJoyCon }.mapTo(mutableSetOf()) { it.controllerId })
         val seat = policy.claim(pad.facts(), isGamepad = true)
         if (seat !in 0 until VirtualPadLayout.PAD_COUNT) {
             log("${pad.name} unseated: all ${VirtualPadLayout.PAD_COUNT} players taken")
@@ -231,8 +237,11 @@ private class PadDaemon(
             val pad = nodeOwners[path] ?: return@forEach
             pad.nodes.firstOrNull { it.path == path }?.let { dropNode(pad, it) }
         }
+        joyCons.missingFrom(present).forEach(::dropJoyCon)
         val nsoNodes = nso.kernelNodes
-        val fresh = present.filter { it !in nodeOwners && it !in skipped && it !in unseated && it !in nsoNodes }
+        val fresh = present.filter {
+            it !in nodeOwners && it !in skipped && it !in unseated && it !in nsoNodes && !joyCons.owns(it)
+        }
         if (fresh.isEmpty()) return
         hubDevices = hubDevices.filterKeys { it in present }
         if (fresh.any { it !in hubDevices } || !virtualPadsListed()) hubDevices = readEventHub()
@@ -248,7 +257,7 @@ private class PadDaemon(
     private fun consider(path: String) {
         val fd = PadShim.openNode(path, true).takeIf { it >= 0 } ?: PadShim.openNode(path, false)
         if (fd < 0) return
-        val facts = factsOf(path, fd)
+        val facts = NodeReader.facts(path, fd)
         if (facts == null) {
             PadShim.closeFd(fd)
             return
@@ -267,8 +276,14 @@ private class PadDaemon(
             PadShim.closeFd(fd)
             return
         }
-        val layout = loadLayout(hub.keyLayoutFile).correctedFor(facts, rangesOf(fd).keys)
-        val held = heldLabels(fd, layout)
+        val ranges = NodeReader.ranges(fd)
+        JoyConNode.of(facts, fd, hub.descriptor, ranges, NodeReader.hasRumble(fd))?.let { half ->
+            joyCons.adopt(half)
+            log("found $path ${facts.name} descriptor=${hub.descriptor}")
+            return assignPlayers()
+        }
+        val layout = loadLayout(hub.keyLayoutFile).correctedFor(facts)
+        val held = NodeReader.heldKeys(fd).mapNotNull(layout::keyLabel)
         val now = System.nanoTime()
         val since = deferred[path]?.takeIf { it.first == held }?.second
         if (held.isNotEmpty() && (since == null || now - since < STALE_HOLD_NANOS)) {
@@ -288,7 +303,7 @@ private class PadDaemon(
             skipped[path] = NodeVerdict.OTHER_VIRTUAL
             return
         }
-        val node = SourceNode(path, fd, PadTranslator(layout, rangesOf(fd)), hasRumble(fd))
+        val node = SourceNode(path, fd, PadTranslator(layout, ranges), NodeReader.hasRumble(fd))
         val pad = pads.firstOrNull { it.descriptor == hub.descriptor } ?: SourcePad(
             descriptor = hub.descriptor,
             controllerId = "${facts.vendor}:${facts.product}:${hub.descriptor}",
@@ -302,38 +317,6 @@ private class PadDaemon(
         configure(pad)
         log("grabbed $path ${facts.name} descriptor=${hub.descriptor} layout=${hub.keyLayoutFile.ifEmpty { "Generic" }}")
         if (pad.player == 0 && policy.seatOf(pad.controllerId) != null) assignPlayers()
-    }
-
-    private fun factsOf(path: String, fd: Int): NodeFacts? {
-        val id = PadShim.identity(fd) ?: return null
-        val types = PadShim.bits(fd, 0, EV_MAX) ?: return null
-        val keys = PadShim.bits(fd, VirtualPadLayout.EV_KEY, KEY_MAX)
-        val sysfs = runCatching { File("$SYSFS_INPUT/${path.substringAfterLast('/')}").canonicalPath }.getOrDefault("")
-        return NodeFacts(
-            path = path,
-            name = PadShim.name(fd).orEmpty(),
-            phys = PadShim.phys(fd).orEmpty(),
-            vendor = id[1],
-            product = id[2],
-            keys = keys?.let(::setBits).orEmpty(),
-            hasAbs = isSet(types, VirtualPadLayout.EV_ABS),
-            underVirtualSysfs = "/devices/virtual/" in sysfs
-        )
-    }
-
-    private fun heldLabels(fd: Int, layout: KeyLayout): List<String> {
-        val state = PadShim.keyState(fd) ?: return emptyList()
-        return setBits(state).mapNotNull(layout::keyLabel)
-    }
-
-    private fun hasRumble(fd: Int): Boolean =
-        PadShim.bits(fd, 0, EV_MAX)?.let { isSet(it, VirtualPadLayout.EV_FF) } == true
-
-    private fun rangesOf(fd: Int): Map<Int, AbsRange> {
-        val abs = PadShim.bits(fd, VirtualPadLayout.EV_ABS, ABS_MAX) ?: return emptyMap()
-        return setBits(abs).mapNotNull { code ->
-            PadShim.absInfo(fd, code)?.let { code to AbsRange(it[1], it[2]) }
-        }.toMap()
     }
 
     private fun loadLayout(path: String): KeyLayout {
@@ -364,7 +347,14 @@ private class PadDaemon(
             .first { it !in taken }
     }
 
+    private fun dropJoyCon(path: String) {
+        joyCons.drop(path)
+        policy.releaseDisconnected(pads.mapTo(mutableSetOf()) { it.controllerId })
+        assignPlayers()
+    }
+
     private fun dropNode(pad: SourcePad, node: SourceNode) {
+        if (pad.isJoyCon) return dropJoyCon(node.path)
         if (pad.player > 0) outputs?.emit(pad.player, node.translator.neutral())
         PadShim.closeFd(node.fd)
         pad.nodes.remove(node)
@@ -420,6 +410,7 @@ private class PadDaemon(
         if (next == session) return
         val remapsBefore = session.foreground.remaps
         session = next
+        joyCons.seatScreenOpen = next.seatScreenOpen
         if (remapsBefore != next.foreground.remaps) log("session remaps ${if (next.foreground.remaps) "on" else "off"}")
         pads.forEach(::configure)
     }
@@ -436,6 +427,7 @@ private class PadDaemon(
         appliedOrder = order
         val seats = order.filterValues { it in 0 until VirtualPadLayout.PAD_COUNT }
         policy.setSavedOrder(seats)
+        joyCons.onSavedOrder(seats.keys)
         val leftOut = pads.filter { it.player > 0 && it.controllerId !in seats }
         policy.releaseClaims(leftOut.mapTo(mutableSetOf()) { it.controllerId })
         leftOut.forEach(::unseat)
@@ -444,10 +436,10 @@ private class PadDaemon(
     }
 
     private fun unseat(pad: SourcePad) {
-        val out = outputs ?: return
+        val out = outputs?.takeIf { pad.player > 0 } ?: return
         out.emit(pad.player, pad.neutral())
         PadShim.ffForget(out.padFds[pad.player - 1])
-        log("${pad.name} left out of the saved order, unseated from P${pad.player}")
+        log("${pad.name} unseated from P${pad.player}")
         pad.player = 0
     }
 
@@ -566,6 +558,17 @@ private class PadDaemon(
         println(message)
     }
 
+    private inner class JoyConSeats : JoyConHost {
+        override fun unseat(pad: SourcePad) = this@PadDaemon.unseat(pad)
+
+        override fun release(pad: SourcePad) {
+            if (pad.player > 0) outputs?.emit(pad.player, pad.neutral())
+        }
+
+        override fun configure(pad: SourcePad) = this@PadDaemon.configure(pad)
+        override fun log(message: String) = this@PadDaemon.log(message)
+    }
+
     private inner class SeatedNsoOutput : NsoOutput {
         override fun attach(pad: NsoHidPad, kernelNodes: List<String>): Boolean {
             val descriptor = nsoDescriptor(pad.node, kernelNodes)
@@ -602,30 +605,17 @@ private class PadDaemon(
     private companion object {
         const val TAG = "VpadDaemon"
         const val INPUT_DIR = "/dev/input"
-        const val SYSFS_INPUT = "/sys/class/input"
         const val GENERIC_KL = "/system/usr/keylayout/Generic.kl"
         const val READ_BATCH = 64
         const val POLL_TIMEOUT_MS = 250
         const val POLLIN = 0x1
         const val POLLERR = 0x8
         const val POLLHUP = 0x10
-        const val EV_MAX = 0x1f
-        const val KEY_MAX = 0x2ff
-        const val ABS_MAX = 0x3f
         const val SCAN_INTERVAL_NANOS = 1_000_000_000L
         const val NSO_DISCOVER_INTERVAL_NANOS = 250_000_000L
         const val SUPERVISOR_MS = 250L
         const val WEDGED_NANOS = 2_000_000_000L
         const val HEARTBEAT_NANOS = 1_000_000_000L
         const val STALE_HOLD_NANOS = 2_000_000_000L
-
-        fun isSet(bits: ByteArray, bit: Int): Boolean =
-            bit / 8 < bits.size && (bits[bit / 8].toInt() shr (bit % 8)) and 1 == 1
-
-        fun setBits(bits: ByteArray): Set<Int> = buildSet {
-            bits.forEachIndexed { index, byte ->
-                for (b in 0 until 8) if ((byte.toInt() shr b) and 1 == 1) add(index * 8 + b)
-            }
-        }
     }
 }

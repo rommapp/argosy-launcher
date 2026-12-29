@@ -31,13 +31,14 @@ data class VpadPadSession(
 
 /**
  * What the daemon reads from `config.json` for remaps, raw hotkeys and the live combos whose
- * completing press stays off the Pn.
+ * completing press stays off the Pn. While [seatScreenOpen], Joy-Cons go to the app ungrabbed.
  */
 data class VpadSessionConfig(
     val foreground: VpadForeground = VpadForeground(),
     val pads: VpadPadSession? = null,
     val hotkeys: Set<Int> = emptySet(),
-    val liveCombos: Map<String, List<EatenCombo>> = emptyMap()
+    val liveCombos: Map<String, List<EatenCombo>> = emptyMap(),
+    val seatScreenOpen: Boolean = false
 ) {
     fun combosFor(controllerId: String): List<EatenCombo> = EatenCombos.forController(liveCombos, controllerId)
 
@@ -79,7 +80,8 @@ object VpadSessionJson {
             hotkeys = root.optJSONArray(VpadConfig.HOTKEYS_KEY)?.let { array ->
                 (0 until array.length()).mapNotNull { array.optInt(it, -1).takeIf { code -> code > 0 } }.toSet()
             }.orEmpty(),
-            liveCombos = EatenCombos.parse(root.optJSONObject(VpadConfig.LIVE_COMBOS_KEY))
+            liveCombos = EatenCombos.parse(root.optJSONObject(VpadConfig.LIVE_COMBOS_KEY)),
+            seatScreenOpen = root.optBoolean(VpadConfig.SEAT_SCREEN_KEY)
         )
     }
 

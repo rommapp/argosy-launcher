@@ -146,6 +146,19 @@ class VpadConfigTest {
     }
 
     @Test
+    fun `an open seat screen reads back, and a config without the field has none open`() {
+        val dir = createTempDirectory("vpad_seat_screen").toFile()
+        assertFalse(VpadSessionJson.parse(VpadConfig.read(dir)).seatScreenOpen)
+
+        VpadConfig.writeSeatScreen(dir, true)
+        assertTrue(VpadSessionJson.parse(VpadConfig.read(dir)).seatScreenOpen)
+
+        VpadConfig.writeSeatScreen(dir, false)
+        assertFalse(VpadSessionJson.parse(VpadConfig.read(dir)).seatScreenOpen)
+        dir.deleteRecursively()
+    }
+
+    @Test
     fun `an unknown kind or malformed key list is dropped and a missing field reads as none`() {
         val config = JSONObject().put(
             VpadConfig.LIVE_COMBOS_KEY,

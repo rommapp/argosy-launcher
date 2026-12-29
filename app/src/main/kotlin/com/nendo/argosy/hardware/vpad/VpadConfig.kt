@@ -30,7 +30,8 @@ enum class ConfigOwner(val keys: Set<String>) {
             VpadRestart.KEY,
             VpadConfig.HOTKEYS_KEY,
             VpadConfig.FOREGROUND_KEY,
-            VpadConfig.LIVE_COMBOS_KEY
+            VpadConfig.LIVE_COMBOS_KEY,
+            VpadConfig.SEAT_SCREEN_KEY
         )
     ),
     SLOT(setOf(VpadConfig.MAPPINGS_KEY, VpadConfig.SESSION_INTENT_KEY))
@@ -46,6 +47,7 @@ object VpadConfig {
     const val HOTKEYS_KEY = "hotkeys"
     const val FOREGROUND_KEY = "foreground"
     const val LIVE_COMBOS_KEY = "liveCombos"
+    const val SEAT_SCREEN_KEY = "seatScreen"
     const val MAPPINGS_KEY = "mappings"
     const val SESSION_INTENT_KEY = "sessionIntent"
     const val SEQ_KEY = "seq"
@@ -84,6 +86,10 @@ object VpadConfig {
 
     fun writeLiveCombos(dir: File, combos: Map<String, List<EatenCombo>>) = update(dir) { config ->
         merge(config, ConfigOwner.MAIN, mapOf(LIVE_COMBOS_KEY to EatenCombos.toJson(combos)))
+    }
+
+    fun writeSeatScreen(dir: File, open: Boolean) = update(dir) { config ->
+        merge(config, ConfigOwner.MAIN, mapOf(SEAT_SCREEN_KEY to open))
     }
 
     /**

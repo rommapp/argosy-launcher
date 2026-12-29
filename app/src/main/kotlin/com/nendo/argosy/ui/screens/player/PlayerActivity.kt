@@ -22,6 +22,7 @@ import com.nendo.argosy.core.input.pads.PadInput
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.JoyConStickKeys
 import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.buttonGlyphs
@@ -97,6 +98,7 @@ class PlayerActivity : ComponentActivity() {
 
     @Volatile
     private var controllerProfiles = ControllerProfiles()
+    private val joyConStickKeys = JoyConStickKeys(lifecycleScope, ::dispatchKeyEvent)
     private var glyphs by mutableStateOf(ButtonGlyphs())
     private var wasStopped = false
 
@@ -289,7 +291,7 @@ class PlayerActivity : ComponentActivity() {
         val event = PadInput.translate(received)
         connectedControllerTracker.noteInput(event)
         launcherTriggers.onMotion(event, ::dispatchKeyEvent)
-        return super.dispatchGenericMotionEvent(event)
+        return joyConStickKeys.onMotion(event) || super.dispatchGenericMotionEvent(event)
     }
 
     private fun route(event: GamepadEvent): InputResult = when (event) {

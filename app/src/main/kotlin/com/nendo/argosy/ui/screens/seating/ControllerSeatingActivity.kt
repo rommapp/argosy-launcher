@@ -29,6 +29,7 @@ import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.GamepadEvent
+import com.nendo.argosy.ui.input.JoyConStickKeys
 import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.RawInputInterceptor
@@ -83,6 +84,7 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
     lateinit var saveScreenshotCapture: SaveScreenshotCapture
 
     private val seats by lazy { ControllerSeatController(inputConfigRepository, lifecycleScope) }
+    private val joyConStickKeys = JoyConStickKeys(lifecycleScope, ::dispatchKeyEvent)
     private var gameFrame by mutableStateOf<Bitmap?>(null)
     private var closing by mutableStateOf(false)
     private var awaitingFrame by mutableStateOf(false)
@@ -171,6 +173,9 @@ class ControllerSeatingActivity : ComponentActivity(), RawInputInterceptor {
         val listener = rawKeyListener ?: return super.dispatchKeyEvent(event)
         return listener(event) || super.dispatchKeyEvent(event)
     }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+        joyConStickKeys.onMotion(PadInput.translate(event)) || super.dispatchGenericMotionEvent(event)
 
     override fun setRawKeyEventListener(listener: ((KeyEvent) -> Boolean)?) {
         rawKeyListener = listener

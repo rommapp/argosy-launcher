@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -48,6 +49,7 @@ import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.ui.input.ButtonGlyphs
 import com.nendo.argosy.ui.input.GamepadEvent
+import com.nendo.argosy.ui.input.JoyConStickKeys
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.buttonGlyphs
@@ -127,6 +129,7 @@ class StreamPlayerActivity : ComponentActivity() {
     private var pendingPermission: PermissionRequest? = null
 
     private val forwardedKeyDispatcher: (KeyEvent) -> Boolean = { event -> handleKey(event) }
+    private val joyConStickKeys = JoyConStickKeys(lifecycleScope) { event -> uiState.value.capturesInput && dispatchKeyEvent(event) }
     private val forwardedMotionDispatcher: (MotionEvent) -> Boolean = { event -> dispatchGenericMotionEvent(event) }
 
     private val microphoneRequest =
@@ -475,9 +478,8 @@ class StreamPlayerActivity : ComponentActivity() {
     override fun dispatchGenericMotionEvent(received: MotionEvent): Boolean {
         val event = PadInput.translate(received)
         if (quickPanelOverlay.isOpen.value) return true
-        if (uiState.value.capturesInput) return false
-        val fromPad = event.isFromSource(android.view.InputDevice.SOURCE_JOYSTICK) ||
-            event.isFromSource(android.view.InputDevice.SOURCE_GAMEPAD)
+        if (uiState.value.capturesInput) return joyConStickKeys.onMotion(event)
+        val fromPad = event.isFromSource(InputDevice.SOURCE_JOYSTICK) || event.isFromSource(InputDevice.SOURCE_GAMEPAD)
         if (fromPad && event.action == MotionEvent.ACTION_MOVE) {
             pad.onMotion { axis -> event.getAxisValue(axis) }
             pushPad()

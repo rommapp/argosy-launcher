@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.compose.LocalActivityResultRegistryOwner
@@ -85,6 +86,7 @@ import com.nendo.argosy.ui.components.musicplayer.QuickSettingsMusicPage
 import com.nendo.argosy.ui.input.GamepadInput
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputDispatcher
+import com.nendo.argosy.ui.input.JoyConStickKeys
 import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.LocalModalPresence
@@ -490,6 +492,11 @@ class QuickPanelOverlay @Inject constructor(
                 super.onWindowFocusChanged(hasWindowFocus)
                 if (hasWindowFocus) hideWindowSystemBars()
             }
+
+            private val joyConStickKeys = JoyConStickKeys(scope, ::dispatchKeyEvent)
+
+            override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+                joyConStickKeys.onMotion(PadInput.translate(event)) || super.dispatchGenericMotionEvent(event)
 
             override fun dispatchKeyEvent(received: KeyEvent): Boolean {
                 val event = PadInput.translate(received) ?: return true

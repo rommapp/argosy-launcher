@@ -8,6 +8,7 @@ import android.provider.Settings
 import android.util.Log
 import android.view.Display
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.compose.foundation.background
@@ -50,6 +51,7 @@ import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.GamepadInput
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputDispatcher
+import com.nendo.argosy.ui.input.JoyConStickKeys
 import com.nendo.argosy.ui.input.LONG_PRESS_THRESHOLD_MS
 import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.LocalInputDispatcher
@@ -379,6 +381,11 @@ class ResumeOverlay @Inject constructor(
                 super.onWindowFocusChanged(hasWindowFocus)
                 if (hasWindowFocus) hideWindowSystemBars()
             }
+
+            private val joyConStickKeys = JoyConStickKeys(scope, ::dispatchKeyEvent)
+
+            override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean =
+                joyConStickKeys.onMotion(PadInput.translate(event)) || super.dispatchGenericMotionEvent(event)
 
             override fun dispatchKeyEvent(received: KeyEvent): Boolean {
                 val event = PadInput.translate(received) ?: return true

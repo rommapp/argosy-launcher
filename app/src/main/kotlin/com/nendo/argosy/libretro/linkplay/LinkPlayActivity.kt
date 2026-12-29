@@ -81,6 +81,7 @@ import com.nendo.argosy.ui.input.GamepadInput
 import com.nendo.argosy.ui.input.HapticFeedbackManager
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.InputHandler
+import com.nendo.argosy.ui.input.JoyConStickKeys
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.input.applyFeedbackPreferences
@@ -147,6 +148,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     private var noticeCorner by mutableStateOf(NoticeCorner.DEFAULT)
     private val notices = InGameNoticeHost()
     private var dialogInput: InputHandler? = null
+    private val joyConStickKeys = JoyConStickKeys(lifecycleScope) { event -> dialogInput != null && dispatchKeyEvent(event) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -438,7 +440,10 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     override fun onGenericMotionEvent(received: MotionEvent): Boolean {
         val event = PadInput.translate(received)
         hasPad = hasPad || ControllerDetector.isAnyGamepadConnected()
-        if (dialogInput != null) return dialogs?.handleMotionEvent(event) == true || super.onGenericMotionEvent(event)
+        if (dialogInput != null) {
+            return dialogs?.handleMotionEvent(event) == true || joyConStickKeys.onMotion(event) || super.onGenericMotionEvent(event)
+        }
+        joyConStickKeys.clear()
         return input.onMotion(event) || super.onGenericMotionEvent(event)
     }
 

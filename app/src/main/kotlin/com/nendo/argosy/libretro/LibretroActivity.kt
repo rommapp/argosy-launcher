@@ -161,6 +161,7 @@ import com.nendo.argosy.libretro.ui.LibretroGamepadInputHandler
 import com.nendo.argosy.libretro.ui.LibretroMenuInputHandler
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.input.JoyConStickKeys
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.screens.settings.libretro.InGameLibretroSettingsAccessor
 import com.nendo.argosy.libretro.frame.FrameDownloader
@@ -550,6 +551,7 @@ open class LibretroActivity : ComponentActivity() {
     private var speedrunStartOnReset = true
     private val keyPressGate = KeyPressGate()
     private val joyConWaitGate = JoyConWaitGate(isMenuOpen = { isAnyMenuOpen }, openMenu = ::showMenu)
+    private val joyConStickKeys = JoyConStickKeys(lifecycleScope) { event -> isAnyMenuOpen && dispatchKeyEvent(event) }
     private val actionKeyInput = ActionKeyInput(
         keyPressGate = keyPressGate,
         hotkeys = { if (::hotkeyDispatcher.isInitialized) hotkeyDispatcher else null },
@@ -4196,10 +4198,11 @@ open class LibretroActivity : ComponentActivity() {
         }
 
         if (isAnyMenuOpen) {
-            if (gamepadInputBridge.handleMotionEvent(event)) return true
+            if (gamepadInputBridge.handleMotionEvent(event) || joyConStickKeys.onMotion(event)) return true
             return super.onGenericMotionEvent(event)
         }
 
+        joyConStickKeys.clear()
         val sticksHandled = motionProcessor.processGamepadMotion(event)
         triggerPositions.onMotion(event)
         if (sticksHandled) return true

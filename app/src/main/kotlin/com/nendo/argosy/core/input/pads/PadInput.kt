@@ -31,8 +31,13 @@ object PadInput {
         )
     }
 
+    /**
+     * Whether [event] is a Joy-Con's stick as [translate] returned it.
+     */
+    fun isTranslated(event: MotionEvent): Boolean = event.edgeFlags and TRANSLATED_MOTION != 0
+
     fun translate(event: MotionEvent): MotionEvent {
-        if (!event.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK) || event.edgeFlags and TRANSLATED_MOTION != 0) return event
+        if (!event.isFromSource(InputDevice.SOURCE_CLASS_JOYSTICK) || isTranslated(event)) return event
         val half = event.device?.let(JoyCons::halfOf) ?: return event
         val (x, y) = ownStick(half.side, event)
         val role = JoyCons.roleOf(half)

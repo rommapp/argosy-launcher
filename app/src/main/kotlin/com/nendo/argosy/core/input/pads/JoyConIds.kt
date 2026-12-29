@@ -26,6 +26,12 @@ object JoyConIds {
     fun isPair(controllerId: String): Boolean =
         controllerId.startsWith(PAIR_PREFIX) && HALF_SEPARATOR in controllerId
 
+    /**
+     * A half's own name. Android joins a half and its motion sensor into one device, which carries
+     * the name of whichever the kernel registered first.
+     */
+    fun padName(deviceName: String?): String? = deviceName?.removeSuffix(" (IMU)")?.removeSuffix(" IMU")
+
     fun isJoyCon(controllerId: String): Boolean = isPair(controllerId) || sideOf(controllerId) != null
 
     /**

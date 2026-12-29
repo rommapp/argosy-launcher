@@ -211,12 +211,28 @@ class PadInputTest {
             vendorId = JoyConIds.VENDOR_ID,
             productId = JoyConSide.LEFT.productId,
             name = "Nintendo Switch Left Joy-Con IMU",
-            axes = FakePads.LEFT_AXES + FakePads.RIGHT_AXES
+            sources = InputDevice.SOURCE_SENSOR
         )
         pads.connect(sensor)
 
         assertNull(JoyCons.halfOf(sensor))
         assertFalse(sensor.isPhysicalGamepad())
+    }
+
+    @Test
+    fun `a half joined with its sensor under the sensor's name is still that half`() {
+        val joined = pads.pad(
+            deviceId = 14,
+            vendorId = JoyConIds.VENDOR_ID,
+            productId = JoyConSide.LEFT.productId,
+            name = "Joy-Con (L) (IMU)",
+            sources = InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK or InputDevice.SOURCE_SENSOR
+        )
+        pads.connect(joined)
+
+        assertEquals(JoyConSide.LEFT, JoyCons.halfOf(joined)?.side)
+        assertTrue(joined.isPhysicalGamepad())
+        assertEquals("Joy-Con (L)", JoyCons.nameOf(joined))
     }
 
     @Test

@@ -113,7 +113,8 @@ object JoyCons {
         return listOfNotNull(InputDevice.getDevice(role.leftDeviceId), InputDevice.getDevice(role.rightDeviceId))
     }
 
-    fun nameOf(device: InputDevice): String? = if (pairIdOf(device) != null) JoyConIds.PAIR_NAME else device.name
+    fun nameOf(device: InputDevice): String? =
+        if (pairIdOf(device) != null) JoyConIds.PAIR_NAME else JoyConIds.padName(device.name)
 
     /**
      * The product id mappings are shared by, which for a seated pair is the pair's own.

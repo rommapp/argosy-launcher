@@ -3,7 +3,6 @@ package com.nendo.argosy.core.input
 import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyEvent
-import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.PadDeviceIdentity
@@ -11,7 +10,6 @@ import com.nendo.argosy.hardware.vpad.VirtualPadLayout
 
 private const val OEM_VIRTUAL_DEVICE_PREFIX = "uinput-"
 private const val OWN_CONTROLS = "own"
-private val MOTION_SENSOR_SUFFIXES = listOf(" IMU", " (IMU)")
 
 /**
  * Firmware that re-injects its built-in controls through Android's virtual device. The device
@@ -77,7 +75,6 @@ fun InputDevice.isPhysicalGamepad(): Boolean =
 internal fun InputDevice.isPhysicalGamepadUnder(status: VirtualPadStatus, muted: Set<PadDeviceIdentity>): Boolean {
     if (!hasGamepadSource() || isVirtual) return false
     if (name.orEmpty().startsWith(OEM_VIRTUAL_DEVICE_PREFIX, ignoreCase = true)) return false
-    if (isNintendoMotionSensor()) return false
     if (isMutedByPadDriver(muted)) return false
     if (!status.running) return true
     if (isArgosyVirtual()) return status.padOf(productId) != null
@@ -86,9 +83,6 @@ internal fun InputDevice.isPhysicalGamepadUnder(status: VirtualPadStatus, muted:
 
 private fun InputDevice.hasGamepadSource(): Boolean =
     sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
-
-private fun InputDevice.isNintendoMotionSensor(): Boolean =
-    MOTION_SENSOR_SUFFIXES.any { name.orEmpty().endsWith(it) } && vendorId == JoyConIds.VENDOR_ID
 
 /**
  * The player whose keys add up to a system button combo with those of this device: one per external

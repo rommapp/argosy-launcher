@@ -156,7 +156,8 @@ private fun ControllerSeatController.onKeyEvent(
     val device = event.device
     val half = device?.takeIf { event.scanCode != 0 }?.let(JoyCons::halfOf)
     if (half != null) {
-        return onJoyConKey(JoyConKey(half, device.name, event.scanCode, JoyCons.isOnlyPad(half)), isDown, eventFor)
+        val key = JoyConKey(half, JoyConIds.padName(device.name), event.scanCode, JoyCons.isOnlyPad(half))
+        return onJoyConKey(key, isDown, eventFor)
     }
     return onPadKey(eventFor(event.keyCode), isDown, device?.takeIf { it.isPhysicalGamepad() || VirtualPads.physicalBehind(it) != null })
 }

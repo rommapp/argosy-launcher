@@ -47,10 +47,11 @@ class FakePads {
         productId: Int = 0x028e,
         name: String = "Gamepad",
         descriptor: String = "pad$deviceId",
-        axes: Set<Int> = LEFT_AXES
+        axes: Set<Int> = LEFT_AXES,
+        sources: Int = InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK
     ): InputDevice = mockk {
         every { id } returns deviceId
-        every { sources } returns (InputDevice.SOURCE_GAMEPAD or InputDevice.SOURCE_JOYSTICK)
+        every { this@mockk.sources } returns sources
         every { isVirtual } returns false
         every { this@mockk.name } returns name
         every { this@mockk.vendorId } returns vendorId

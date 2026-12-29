@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.ui.common.LocalRunningGames
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.GameTitle
 import com.nendo.argosy.ui.components.WholeGameTitle
@@ -182,6 +183,7 @@ private fun PaneCover(game: GamesViewGame) {
         modifier = Modifier
             .width(ComponentDefaults.GamesView.paneCoverWidthDp.dp)
             .aspectRatio(boxArt.aspectRatio)
+            .nativeCover(game.coverPath, game.id)
             .clip(RoundedCornerShape(boxArt.cornerRadiusDp))
     )
 }

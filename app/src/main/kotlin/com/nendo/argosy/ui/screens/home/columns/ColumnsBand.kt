@@ -47,9 +47,10 @@ import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.domain.model.CompletionStatus
 import com.nendo.argosy.ui.common.color
 import com.nendo.argosy.ui.common.icon
+import com.nendo.argosy.ui.common.fitCover
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.playerCountGlyph
-import com.nendo.argosy.ui.common.rememberCoverAspectRatio
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.GameTitle
@@ -253,33 +254,25 @@ internal fun ColumnCover(
         is HomeRowItem.Media -> item.media.posterUrl
         is HomeRowItem.ViewAll -> null
     }
-    val ratio = if (boxArt.nativeAspectRatio) nativeCoverRatio(item, path, boxArt.aspectRatio) else boxArt.aspectRatio
-    Box(modifier.aspectRatio(boxArt.aspectRatio), contentAlignment = Alignment.BottomStart) {
-        AsyncImage(
-            model = rememberFileImageModel(path),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .aspectRatio(ratio, matchHeightConstraintsFirst = ratio < boxArt.aspectRatio)
-                .clip(RoundedCornerShape(boxArt.cornerRadiusDp))
-                .background(LocalArgosyTheme.current.surfaceRaised),
-            onSuccess = { result ->
-                val bitmap = (result.result.drawable as? BitmapDrawable)?.bitmap
-                if (game != null && bitmap != null) onCoverLoaded(game.id, bitmap)
-            },
-            onError = { if (game != null && path != null) onCoverLoadFailed(game.id, path) }
-        )
+    val slot = modifier.aspectRatio(boxArt.aspectRatio)
+    val cover = if (item is HomeRowItem.Media && boxArt.nativeAspectRatio) {
+        slot.fitCover(mediaPosterAspectRatio, Alignment.BottomStart)
+    } else {
+        slot.nativeCover(path, game?.id, Alignment.BottomStart)
     }
-}
-
-@Composable
-private fun nativeCoverRatio(item: HomeRowItem, path: String?, fallback: Float): Float {
-    val known = when (item) {
-        is HomeRowItem.Game -> item.game.coverAspectRatio
-        is HomeRowItem.Media -> mediaPosterAspectRatio
-        is HomeRowItem.ViewAll -> fallback
-    }
-    return known?.takeIf { it > 0f } ?: rememberCoverAspectRatio(path, fallback)
+    AsyncImage(
+        model = rememberFileImageModel(path),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = cover
+            .clip(RoundedCornerShape(boxArt.cornerRadiusDp))
+            .background(LocalArgosyTheme.current.surfaceRaised),
+        onSuccess = { result ->
+            val bitmap = (result.result.drawable as? BitmapDrawable)?.bitmap
+            if (game != null && bitmap != null) onCoverLoaded(game.id, bitmap)
+        },
+        onError = { if (game != null && path != null) onCoverLoadFailed(game.id, path) }
+    )
 }
 
 @Composable

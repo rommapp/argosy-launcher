@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
+import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.quickmenu.PLAY_STRIP_MIN_WEEKS
 import com.nendo.argosy.ui.quickmenu.QuickMenuOrb
 import com.nendo.argosy.ui.quickmenu.QuickMenuPreview
@@ -113,11 +115,12 @@ fun QuickMenuPreviewPane(
                         )
                     } else {
                         QuickMenuCover(
-                            path = shown.game.coverPath,
+                            path = rememberResolvedCoverPath(shown.game.id, shown.game.coverPath),
                             title = shown.game.title,
                             modifier = Modifier
                                 .width(sideWidth)
                                 .aspectRatio(RandomTokens.coverAspectRatio)
+                                .nativeCover(shown.game.coverPath, shown.game.id)
                                 .then(tap)
                         )
                     }

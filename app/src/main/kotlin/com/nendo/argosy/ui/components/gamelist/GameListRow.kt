@@ -37,6 +37,7 @@ import com.nendo.argosy.data.social.FriendActivity
 import com.nendo.argosy.domain.model.SaveListState
 import com.nendo.argosy.ui.common.GameListDetails
 import com.nendo.argosy.ui.common.RunningGameUi
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.shownState
 import com.nendo.argosy.ui.components.DownloadStateMark
@@ -308,6 +309,7 @@ private fun GameListCover(title: String, coverPath: String?, onLoadFailed: ((Str
         modifier = Modifier
             .fillMaxHeight()
             .aspectRatio(LocalBoxArtStyle.current.aspectRatio, matchHeightConstraintsFirst = true)
+            .nativeCover(coverPath)
             .background(MaterialTheme.colorScheme.surface)
     )
 }

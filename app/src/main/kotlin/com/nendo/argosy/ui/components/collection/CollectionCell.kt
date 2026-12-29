@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.CollectionSummary
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.gamelist.ListRowTabs
 import com.nendo.argosy.ui.theme.Dimens
@@ -233,6 +234,7 @@ private fun MosaicCover(path: String, coverWidth: Dp) {
         modifier = Modifier
             .width(coverWidth)
             .fillMaxHeight()
+            .nativeCover(path)
     )
 }
 

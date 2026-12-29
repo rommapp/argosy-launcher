@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.min
 import coil.compose.AsyncImage
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.domain.model.LaunchProgress
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.LaunchCancelButton
@@ -75,6 +76,7 @@ fun CalmLaunchContent(
     val cover = rememberFileImageModel(resolvedCover)
     val hasArt = cover != null
     val shownCover = rememberLastShown(cover, hasArt)
+    val shownCoverPath = rememberLastShown(resolvedCover, hasArt)
     var artBitmap by remember(progress.gameId) { mutableStateOf<Bitmap?>(null) }
     val artColor = rememberArtGlowColor(artBitmap)
     val title = progress.gameTitle
@@ -106,6 +108,7 @@ fun CalmLaunchContent(
                         modifier = Modifier
                             .height(artHeight)
                             .aspectRatio(BoxArtShape.TALL.aspectRatio, matchHeightConstraintsFirst = true)
+                            .nativeCover(shownCoverPath, progress.gameId)
                             .launchBreathGlow(artColor, progress.gameId)
                             .clip(RoundedCornerShape(Dimens.radiusContainer))
                             .background(MaterialTheme.colorScheme.surfaceVariant)

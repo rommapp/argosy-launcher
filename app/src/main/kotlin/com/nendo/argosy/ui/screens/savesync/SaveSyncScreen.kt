@@ -73,6 +73,7 @@ import com.nendo.argosy.data.repository.SaveSyncApiClient
 import com.nendo.argosy.data.sync.SyncDirection
 import com.nendo.argosy.ui.common.groupedStringResource
 import com.nendo.argosy.ui.common.icon
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.savechannel.SaveHistoryNode
 import com.nendo.argosy.ui.common.savechannel.saveHistoryNodeLines
@@ -1121,7 +1122,7 @@ private fun GameCover(coverPath: String?) {
     Box(
         modifier = Modifier
             .width(COVER_WIDTH)
-            .aspectRatio(LocalBoxArtStyle.current.aspectRatio)
+            .aspectRatio(LocalBoxArtStyle.current.aspectRatio).nativeCover(coverPath)
             .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(theme.surfaceSunken),
         contentAlignment = Alignment.Center

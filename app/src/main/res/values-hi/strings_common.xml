@@ -1545,6 +1545,7 @@
     <string name="overlay_page_section_readouts">जानकारी</string>
     <string name="overlay_page_group_stats">स्टैट्स</string>
     <string name="overlay_page_group_performance">परफ़ॉर्मेंस</string>
+    <string name="overlay_page_group_players">खिलाड़ियों की सूची</string>
     <string name="overlay_place_left_wall_top">बायाँ किनारा, ऊपर</string>
     <string name="overlay_place_top_left">ऊपर बाएँ</string>
     <string name="overlay_place_top_right">ऊपर दाएँ</string>

@@ -9,7 +9,6 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -27,6 +27,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
+import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.netplay.CandidateGatherer
 import com.nendo.argosy.data.netplay.HandshakeRoomConnector
 import com.nendo.argosy.data.netplay.HostedRoomPresence
@@ -42,6 +43,7 @@ import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.data.repository.GameOverlayLayoutRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.data.repository.TouchLayoutRepository
@@ -65,8 +67,8 @@ import com.nendo.argosy.libretro.ui.NetplayFriendPickerEntry
 import com.nendo.argosy.libretro.ui.NetplayJoinRequestDialog
 import com.nendo.argosy.libretro.ui.NetplayPlayers
 import com.nendo.argosy.libretro.ui.NetplayVisibility
-import com.nendo.argosy.libretro.ui.netplayHudCorner
 import com.nendo.argosy.libretro.ui.netplayVisibility
+import com.nendo.argosy.libretro.ui.playerListPlace
 import com.nendo.argosy.ui.common.OverlayKind
 import com.nendo.argosy.ui.common.OverlayRequest
 import com.nendo.argosy.ui.common.overlayAlignment
@@ -98,6 +100,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -118,6 +121,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     @Inject lateinit var preferences: UserPreferencesRepository
     @Inject lateinit var playerPreferences: BuiltinEmulatorPreferencesRepository
     @Inject lateinit var touchLayouts: TouchLayoutRepository
+    @Inject lateinit var overlayLayouts: GameOverlayLayoutRepository
     @Inject lateinit var inputConfig: InputConfigRepository
     @Inject lateinit var playSessions: PlaySessionTracker
     @Inject lateinit var haptics: HapticFeedbackManager
@@ -304,8 +308,15 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
                 }
                 dialogInput = Dialog(state)
                 Box(modifier = Modifier.fillMaxSize()) {
-                    if (state is LinkPlayState.Playing && !isMenuOpen) RoomHud()
-                    val placement = placeOverlays(listOf(OverlayRequest(OverlayKind.NOTICES, noticeCorner))).getValue(OverlayKind.NOTICES)
+                    val list by remember { overlayLayouts.universal.map { it.players } }.collectAsState(GameOverlayLayout().players)
+                    val placements = placeOverlays(
+                        listOfNotNull(
+                            OverlayRequest(OverlayKind.PLAYER_LIST, list.corner).takeIf { state is LinkPlayState.Playing },
+                            OverlayRequest(OverlayKind.NOTICES, noticeCorner)
+                        )
+                    )
+                    placements[OverlayKind.PLAYER_LIST]?.takeUnless { isMenuOpen }?.let { RoomHud(playerListPlace(it, list.floating)) }
+                    val placement = placements.getValue(OverlayKind.NOTICES)
                     InGameNoticeOverlay(
                         host = notices,
                         corner = placement.corner,
@@ -317,7 +328,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     }
 
     @Composable
-    private fun BoxScope.RoomHud() {
+    private fun RoomHud(modifier: Modifier) {
         val partner by controller.partner.collectAsState()
         NetplayBorderHud(
             gameTitle = game.title,
@@ -325,7 +336,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
             averagePingMs = partner?.averagePingMs,
             players = players().inGame,
             spectators = emptyList(),
-            modifier = netplayHudCorner()
+            modifier = modifier
         )
     }
 

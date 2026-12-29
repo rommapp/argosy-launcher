@@ -1496,6 +1496,7 @@
     <string name="overlay_page_section_readouts">顯示項目</string>
     <string name="overlay_page_group_stats">統計資訊</string>
     <string name="overlay_page_group_performance">效能</string>
+    <string name="overlay_page_group_players">玩家清單</string>
     <string name="overlay_place_left_wall_top">左側靠上</string>
     <string name="overlay_place_top_left">左上</string>
     <string name="overlay_place_top_right">右上</string>

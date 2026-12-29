@@ -1619,6 +1619,7 @@
     <string name="overlay_page_section_readouts">Показатели</string>
     <string name="overlay_page_group_stats">Статистика</string>
     <string name="overlay_page_group_performance">Производительность</string>
+    <string name="overlay_page_group_players">Список игроков</string>
     <string name="overlay_place_left_wall_top">Левый край, вверху</string>
     <string name="overlay_place_top_left">Вверху слева</string>
     <string name="overlay_place_top_right">Вверху справа</string>

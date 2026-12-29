@@ -39,7 +39,7 @@ class GameOverlayLayoutRepository @Inject constructor(
     fun resolved(gameId: Long?): Flow<ResolvedOverlayLayout> {
         if (gameId == null) return preferences.layout.map { ResolvedOverlayLayout(it) }
         return combine(preferences.layout, dao.observe(gameId)) { universal, own ->
-            own?.let { ResolvedOverlayLayout(it.toModel(), perGame = true) } ?: ResolvedOverlayLayout(universal)
+            own?.let { ResolvedOverlayLayout(it.toModel(universal), perGame = true) } ?: ResolvedOverlayLayout(universal)
         }.distinctUntilChanged()
     }
 
@@ -60,11 +60,15 @@ class GameOverlayLayoutRepository @Inject constructor(
     suspend fun editUniversal(transform: (GameOverlayLayout) -> GameOverlayLayout) = preferences.update(transform)
 
     /**
-     * Edits [gameId]'s own layout, which starts as a copy of the universal one.
+     * Edits [gameId]'s own layout, which starts as a copy of the universal one. The player list has
+     * one place for every game, so moving it changes the universal layout.
      */
     suspend fun editGame(gameId: Long, transform: (GameOverlayLayout) -> GameOverlayLayout) = ownLayouts.withLock {
-        val current = dao.get(gameId)?.toModel() ?: preferences.layout.first()
-        dao.upsert(transform(current).toEntity(gameId))
+        val universal = preferences.layout.first()
+        val current = dao.get(gameId)?.toModel(universal) ?: universal
+        val next = transform(current)
+        if (next.players != current.players) preferences.update { it.copy(players = next.players) }
+        dao.upsert(next.toEntity(gameId))
     }
 
     /**
@@ -76,13 +80,17 @@ class GameOverlayLayoutRepository @Inject constructor(
      * Removes [gameId]'s own layout when it is the same as the universal one.
      */
     suspend fun clearUnchangedPerGame(gameId: Long) = ownLayouts.withLock {
-        if (dao.get(gameId)?.toModel() == preferences.layout.first()) dao.delete(gameId)
+        val universal = preferences.layout.first()
+        if (dao.get(gameId)?.toModel(universal) == universal) dao.delete(gameId)
     }
 
     suspend fun clearPerGame(gameId: Long) = ownLayouts.withLock { dao.delete(gameId) }
 
     companion object {
-        fun GameOverlayLayoutEntity.toModel(): GameOverlayLayout = GameOverlayLayout(
+        /**
+         * A game's own layout, with what every game shares from [universal].
+         */
+        fun GameOverlayLayoutEntity.toModel(universal: GameOverlayLayout = GameOverlayLayout()): GameOverlayLayout = GameOverlayLayout(
             enabled = enabled,
             detail = OverlayDetail.fromToken(detail),
             style = OverlayStyle.fromToken(style),
@@ -100,7 +108,8 @@ class GameOverlayLayoutRepository @Inject constructor(
                 performanceFloating,
                 performanceOffsetX,
                 performanceOffsetY
-            )
+            ),
+            players = universal.players
         )
 
         fun GameOverlayLayout.toEntity(gameId: Long, now: Long = System.currentTimeMillis()) = GameOverlayLayoutEntity(

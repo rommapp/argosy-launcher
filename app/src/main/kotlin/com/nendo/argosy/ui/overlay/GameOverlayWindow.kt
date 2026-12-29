@@ -188,7 +188,7 @@ class GameOverlayWindow @Inject constructor(
             layout.value = initial
             lifecycle.start()
             val theme = ViewModelProvider(lifecycle.viewModelStore, owner.ThemeFactory())[ThemeViewModel::class.java]
-            OverlayGroup.entries.forEach { group ->
+            OverlayGroup.withReadouts.forEach { group ->
                 val view = ComposeView(windowContext).apply {
                     setViewTreeLifecycleOwner(lifecycle)
                     setViewTreeSavedStateRegistryOwner(lifecycle)
@@ -267,6 +267,7 @@ class GameOverlayWindow @Inject constructor(
                         snapped = !placement.floating,
                         outlined = current.draggable
                     )
+                    OverlayGroup.PLAYERS -> Unit
                 }
             }
         }

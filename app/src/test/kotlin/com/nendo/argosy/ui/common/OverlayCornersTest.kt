@@ -7,6 +7,7 @@ import com.nendo.argosy.data.preferences.NoticeCorner.TOP_END
 import com.nendo.argosy.data.preferences.NoticeCorner.TOP_START
 import com.nendo.argosy.ui.common.OverlayKind.LAUNCH_STATUS
 import com.nendo.argosy.ui.common.OverlayKind.NOTICES
+import com.nendo.argosy.ui.common.OverlayKind.PLAYER_LIST
 import com.nendo.argosy.ui.common.OverlayKind.SAVE_WRITTEN
 import com.nendo.argosy.ui.common.OverlayKind.SCREEN_SET_PROMPT
 import org.junit.Assert.assertEquals
@@ -19,7 +20,8 @@ class OverlayCornersTest {
 
     private val launcherKinds = listOf(SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS)
     private val inGameKinds = listOf(NOTICES, LAUNCH_STATUS, SAVE_WRITTEN)
-    private val surfaces = listOf(launcherKinds, inGameKinds)
+    private val roomKinds = listOf(PLAYER_LIST) + inGameKinds
+    private val surfaces = listOf(launcherKinds, inGameKinds, roomKinds)
 
     private fun arrangements(kinds: List<OverlayKind>): List<List<OverlayRequest>> =
         kinds.fold(listOf(emptyList<OverlayRequest>())) { prefixes, kind ->
@@ -31,17 +33,29 @@ class OverlayCornersTest {
     private fun List<OverlayRequest>.preferred(kind: OverlayKind): NoticeCorner = first { it.kind == kind }.preferred
 
     @Test
-    fun `the arrangement space covers every preference combination on both surfaces`() {
+    fun `the arrangement space covers every preference combination on every surface`() {
         assertEquals(64, arrangements(launcherKinds).toSet().size)
         assertEquals(64, arrangements(inGameKinds).toSet().size)
+        assertEquals(256, arrangements(roomKinds).toSet().size)
     }
 
     @Test
-    fun `the kinds rank prompt, notices, launch status, save mark`() {
+    fun `the kinds rank prompt, player list, notices, launch status, save mark`() {
         assertEquals(
-            listOf(SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN),
+            listOf(SCREEN_SET_PROMPT, PLAYER_LIST, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN),
             OverlayKind.entries.toList()
         )
+    }
+
+    @Test
+    fun `the player list keeps its corner and whatever wants it moves away, below the game overlay`() {
+        corners.forEach { corner ->
+            val reserve = ChromeReserve(gameOverlayDp = mapOf(corner to 48f))
+            val placed = placeOverlays(roomKinds.map { OverlayRequest(it, corner) }, reserve)
+            assertEquals(OverlayPlacement(corner, clearanceDp = 48f), placed[PLAYER_LIST])
+            assertEquals(corner.acrossEdge(), placed[NOTICES]?.corner)
+            assertEquals(roomKinds.toSet(), placed.keys)
+        }
     }
 
     @Test
@@ -142,9 +156,9 @@ class OverlayCornersTest {
     @Test
     fun `every kind asking for one corner fills all four`() {
         corners.forEach { corner ->
-            val allocated = allocateOverlayCorners(OverlayKind.entries.map { OverlayRequest(it, corner) })
+            val allocated = allocateOverlayCorners(roomKinds.map { OverlayRequest(it, corner) })
             assertEquals(corners.toSet(), allocated.values.toSet())
-            assertEquals(OverlayKind.entries.toSet(), allocated.keys)
+            assertEquals(roomKinds.toSet(), allocated.keys)
         }
     }
 

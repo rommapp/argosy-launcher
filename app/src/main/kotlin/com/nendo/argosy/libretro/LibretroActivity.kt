@@ -145,7 +145,7 @@ import com.nendo.argosy.libretro.ui.NetplayMenuRole
 import com.nendo.argosy.libretro.ui.NetplayQualityWarningPrompt
 import com.nendo.argosy.libretro.ui.NetplayBorderHud
 import com.nendo.argosy.libretro.ui.NetplayReconnectingOverlay
-import com.nendo.argosy.libretro.ui.netplayHudCorner
+import com.nendo.argosy.libretro.ui.playerListPlace
 import com.nendo.argosy.libretro.ui.InGameStateManager
 import com.nendo.argosy.libretro.ui.QuickHistoryFocus
 import com.nendo.argosy.libretro.ui.StateManagerViewMode
@@ -2189,8 +2189,10 @@ open class LibretroActivity : ComponentActivity() {
                     mutableStateOf(saveWrittenAt != 0L)
                 }
                 com.nendo.argosy.ui.common.OverlayPanelEffect(open = resumeOverlayOpen)
+                val playerList = overlayLayout.layout.players
                 val overlayPlacements = placeOverlays(
                     listOfNotNull(
+                        OverlayRequest(OverlayKind.PLAYER_LIST, playerList.corner).takeIf { netplay.inSession },
                         OverlayRequest(OverlayKind.NOTICES, launchPreferences.app.noticeCorner),
                         OverlayRequest(OverlayKind.LAUNCH_STATUS, NoticeCorner.BOTTOM_START)
                             .takeIf { launchStatus != null },
@@ -2210,7 +2212,7 @@ open class LibretroActivity : ComponentActivity() {
                             averagePingMs = netplay.hudAveragePingMs,
                             players = people.players,
                             spectators = people.spectators,
-                            modifier = netplayHudCorner()
+                            modifier = playerListPlace(overlayPlacements.getValue(OverlayKind.PLAYER_LIST), playerList.floating)
                         )
                     }
                     val noticePlacement = overlayPlacements.getValue(OverlayKind.NOTICES)

@@ -1382,6 +1382,9 @@
     <string name="overlay_page_group_stats">Stats</string>
     <!-- Overlay group holding the CPU, GPU and frame pacing meters. -->
     <string name="overlay_page_group_performance">Performance</string>
+    <!-- The list of who is playing together, shown over the game during netplay and Link Play. The
+         label of the setting for its place on the screen. -->
+    <string name="overlay_page_group_players">Player List</string>
     <!-- Places an overlay group can stand. A wall place sits flat against the screen's side
          edge; the others float in a corner. -->
     <string name="overlay_place_left_wall_top">Left wall, top</string>

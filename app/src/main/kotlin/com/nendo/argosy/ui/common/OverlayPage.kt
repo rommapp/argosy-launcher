@@ -55,6 +55,7 @@ val OverlayGroup.nameRes: Int
     get() = when (this) {
         OverlayGroup.STATS -> R.string.overlay_page_group_stats
         OverlayGroup.PERFORMANCE -> R.string.overlay_page_group_performance
+        OverlayGroup.PLAYERS -> R.string.overlay_page_group_players
     }
 
 enum class OverlayPageSection(@StringRes val titleRes: Int?) {
@@ -125,14 +126,14 @@ data class OverlayPageUi(
     val hasRoot: Boolean = false
 ) {
     val groups: List<OverlayGroup>
-        get() = if (layout.detail == OverlayDetail.EXPANDED) OverlayGroup.entries else listOf(OverlayGroup.STATS)
+        get() = if (layout.detail == OverlayDetail.EXPANDED) OverlayGroup.withReadouts else listOf(OverlayGroup.STATS)
 
     val rows: List<OverlayPageRow>
         get() = buildList {
             if (inSession) add(OverlayPageRow.Scope)
             add(OverlayPageRow.Detail)
             add(OverlayPageRow.Style)
-            groups.forEach { add(OverlayPageRow.Position(it)) }
+            (groups + OverlayGroup.PLAYERS).forEach { add(OverlayPageRow.Position(it)) }
             groups.forEach { add(OverlayPageRow.Readouts(it)) }
             if (canDrag) add(OverlayPageRow.Drag)
             if (inSession && scope == OverlayScope.THIS_GAME && perGame) add(OverlayPageRow.ClearPerGame)

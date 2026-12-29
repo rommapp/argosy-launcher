@@ -1605,6 +1605,7 @@
     <string name="overlay_page_section_readouts">Indicateurs</string>
     <string name="overlay_page_group_stats">Statistiques</string>
     <string name="overlay_page_group_performance">Performances</string>
+    <string name="overlay_page_group_players">Liste des joueurs</string>
     <string name="overlay_place_left_wall_top">Bord gauche, en haut</string>
     <string name="overlay_place_top_left">En haut à gauche</string>
     <string name="overlay_place_top_right">En haut à droite</string>

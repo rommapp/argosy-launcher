@@ -5,7 +5,9 @@ import com.nendo.argosy.data.local.dao.GameOverlayLayoutDao
 import com.nendo.argosy.data.local.entity.GameOverlayLayoutEntity
 import com.nendo.argosy.data.model.GameOverlayLayout
 import com.nendo.argosy.data.model.OverlayDetail
+import com.nendo.argosy.data.model.OverlayGroupPlacement
 import com.nendo.argosy.data.preferences.GameOverlayPreferencesRepository
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.repository.GameOverlayLayoutRepository.Companion.toEntity
 import com.nendo.argosy.data.repository.GameOverlayLayoutRepository.Companion.toModel
 import com.nendo.argosy.ui.common.OverlayScope
@@ -27,10 +29,11 @@ class GameOverlayLayoutRepositoryScopeTest {
 
     private val gameId = 7L
     private val universal = GameOverlayLayout(enabled = true)
+    private val shared = MutableStateFlow(universal)
     private val row = MutableStateFlow<GameOverlayLayoutEntity?>(null)
 
     private val preferences = mockk<GameOverlayPreferencesRepository>(relaxed = true) {
-        every { layout } returns MutableStateFlow(universal)
+        every { layout } returns shared
     }
     private val dao = mockk<GameOverlayLayoutDao> {
         every { observe(gameId) } returns row
@@ -55,6 +58,21 @@ class GameOverlayLayoutRepositoryScopeTest {
         assertEquals(false, stored?.showClock)
         assertTrue(repository.resolved(gameId).first().perGame)
         coVerify(exactly = 0) { preferences.update(any()) }
+    }
+
+    @Test
+    fun `the player list has one place, also for a game with its own layout and when moved from there`() = runTest {
+        val edits = mutableListOf<(GameOverlayLayout) -> GameOverlayLayout>()
+        coEvery { preferences.update(capture(edits)) } returns Unit
+        val moved = OverlayGroupPlacement(NoticeCorner.BOTTOM_END, floating = false)
+        shared.value = universal.copy(players = moved)
+        repository.editIn(OverlayScope.THIS_GAME, gameId, expand)
+        assertEquals(moved, repository.resolved(gameId).first().layout.players)
+        assertTrue(edits.isEmpty())
+
+        val back = moved.copy(corner = NoticeCorner.TOP_END)
+        repository.editIn(OverlayScope.THIS_GAME, gameId) { it.copy(players = back) }
+        assertEquals(listOf(universal.copy(players = back)), edits.map { it(universal) })
     }
 
     @Test

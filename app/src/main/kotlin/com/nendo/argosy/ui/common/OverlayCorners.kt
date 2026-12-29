@@ -4,9 +4,10 @@ import com.nendo.argosy.data.preferences.NoticeCorner
 
 /**
  * The overlays that compete for a screen corner, highest priority first: an earlier kind always
- * keeps the corner it asks for over a later one.
+ * keeps the corner it asks for over a later one. The player list stays up for a whole session, so
+ * what comes and goes makes room for it.
  */
-enum class OverlayKind { SCREEN_SET_PROMPT, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN }
+enum class OverlayKind { SCREEN_SET_PROMPT, PLAYER_LIST, NOTICES, LAUNCH_STATUS, SAVE_WRITTEN }
 
 data class OverlayRequest(val kind: OverlayKind, val preferred: NoticeCorner)
 

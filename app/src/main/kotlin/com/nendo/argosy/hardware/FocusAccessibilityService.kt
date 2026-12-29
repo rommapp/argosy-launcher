@@ -26,7 +26,6 @@ import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.actionKey
 import com.nendo.argosy.core.input.comboPlayerOf
 import com.nendo.argosy.core.input.pads.PadInput
-import com.nendo.argosy.core.input.pads.SeatScreens
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.core.input.isRemappedPadKey
 import com.nendo.argosy.data.emulator.EmulatorRegistry
@@ -192,8 +191,7 @@ class FocusAccessibilityService : AccessibilityService() {
                 .collect { publishPadSessionFront() }
         }
         scope.launch {
-            combine(SeatScreens.open, padSessions.seatScreenInGame) { here, inGame -> here || inGame }
-                .collect(keyFilter::onSeatScreen)
+            padSessions.seatScreenOpen.collect(keyFilter::onSeatScreen)
         }
         Logger.info(TAG, "Accessibility service connected in $packageName")
     }

@@ -7,6 +7,7 @@ import androidx.annotation.DrawableRes
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.ControllerDetector
 import com.nendo.argosy.core.input.VirtualPads
+import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.domain.model.DeviceKind
 import com.nendo.argosy.util.ScreenCatalog
 
@@ -96,6 +97,12 @@ object ControllerArt {
     )
 
     @Volatile private var table: Map<Int, String>? = null
+
+    /**
+     * The kind of the seated controller [controllerId], held as [device].
+     */
+    fun kindOf(context: Context, controllerId: String?, device: InputDevice?): ControllerKind =
+        if (controllerId != null && JoyConIds.isPair(controllerId)) ControllerKind.JOYCON else kindOf(context, device)
 
     fun kindOf(context: Context, device: InputDevice?): ControllerKind = when {
         device == null -> ControllerKind.MODERN

@@ -8,6 +8,7 @@ import com.nendo.argosy.core.input.ControllerProfile
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.controllerIdOf
 import com.nendo.argosy.core.input.isArgosyVirtual
+import com.nendo.argosy.core.input.pads.SeatScreens
 import com.nendo.argosy.data.emulator.ActiveSession
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PlaySessionTracker
@@ -100,10 +101,11 @@ class VpadSessionPublisher @Inject constructor(
     val externalInFront: StateFlow<ExternalFront?> = externalFront.asStateFlow()
 
     /**
-     * Whether the built-in game in front shows its seat screen.
+     * Whether a seat screen is open, the launcher's or that of the built-in game in front.
      */
-    val seatScreenInGame: Flow<Boolean> =
-        slotReports.map { reports -> reports.values.any { it.inFront && it.seatScreenOpen } }.distinctUntilChanged()
+    val seatScreenOpen: Flow<Boolean> = combine(SeatScreens.open, slotReports) { here, reports ->
+        here || reports.values.any { it.inFront && it.seatScreenOpen }
+    }.distinctUntilChanged()
 
     fun onAccessibilityBound(bound: Boolean) {
         _accessibilityBound.value = bound
@@ -141,6 +143,12 @@ class VpadSessionPublisher @Inject constructor(
                     runCatching { VpadConfig.writeHotkeys(dir, keys) }
                         .onFailure { Logger.warn(TAG, "hotkey keys not written", it) }
                 }
+        }
+        scope.launch {
+            seatScreenOpen.collectLatest { open ->
+                runCatching { VpadConfig.writeSeatScreen(dir, open) }
+                    .onFailure { Logger.warn(TAG, "seat screen not written", it) }
+            }
         }
         scope.launch {
             combine(slotReports, externalFront, externalPads(), companionKeyFocus()) { reports, front, external, companion ->

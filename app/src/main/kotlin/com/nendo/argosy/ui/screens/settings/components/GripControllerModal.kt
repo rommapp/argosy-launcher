@@ -32,6 +32,7 @@ import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.actsAsGamepad
 import com.nendo.argosy.core.input.heldDeviceOf
 import com.nendo.argosy.core.input.isPhysicalGamepad
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.domain.model.GripAutoController
 import com.nendo.argosy.ui.components.InputButton
@@ -93,7 +94,7 @@ fun GripControllerModal(
 
                     capturing && device != null && device.actsAsGamepad() &&
                         (device.isPhysicalGamepad() || VirtualPads.physicalBehind(device) != null) -> {
-                        currentOnAdd.value(seatedControllerIdOf(device), heldDeviceOf(device).name ?: defaultControllerName)
+                        currentOnAdd.value(seatedControllerIdOf(device), JoyCons.nameOf(heldDeviceOf(device)) ?: defaultControllerName)
                         capturing = false
                         focusedIndex = entries.size
                     }

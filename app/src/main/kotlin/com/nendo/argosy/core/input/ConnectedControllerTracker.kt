@@ -200,7 +200,7 @@ class ConnectedControllerTracker @Inject constructor(
         ActivePad(
             controllerId = active?.controllerId,
             layout = detectActive(active).layout,
-            isTurned = active != null && deviceOf(active)?.let(JoyCons::halfOf)?.let { JoyCons.isTurned(it) } == true
+            isTurned = active != null && deviceOf(active)?.let(::heldDeviceOf)?.let(JoyCons::halfOf)?.let { JoyCons.isTurned(it) } == true
         )
 
     private fun connectedPads(): List<InputDevice> =

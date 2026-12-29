@@ -3,6 +3,7 @@ package com.nendo.argosy.core.input
 import android.view.InputDevice
 import android.view.InputEvent
 import android.view.KeyEvent
+import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.PadDeviceIdentity
@@ -78,6 +79,7 @@ internal fun InputDevice.isPhysicalGamepadUnder(status: VirtualPadStatus, muted:
     if (isMutedByPadDriver(muted)) return false
     if (!status.running) return true
     if (isArgosyVirtual()) return status.padOf(productId) != null
+    if (JoyConIds.sideOf(vendorId, productId) != null) return hardwareIdOf(this) !in status.seatedJoyCons
     return !isMutedByPadDriver(status.seatedIdentities)
 }
 

@@ -2,9 +2,9 @@ package com.nendo.argosy.core.input.pads
 
 import android.view.InputDevice
 import android.view.MotionEvent
-import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.hardwareIdOf
 import com.nendo.argosy.core.input.isConnectedGamepad
+import com.nendo.argosy.core.input.seatedControllerIdOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.update
 /**
  * The Joy-Con halves Android lists, and how they are seated in this process. Only halves the
  * kernel's hid-nintendo driver reports count; a half behind another driver stays an ordinary pad.
- * While the gatekeeper runs, every half is one of its pads and none counts here.
+ * While the gatekeeper runs, a seated half plays through its Argosy Pn, and only a half it hasn't
+ * grabbed sends keys of its own.
  */
 object JoyCons {
     private val _seating = MutableStateFlow(JoyConSeating())
@@ -49,7 +50,6 @@ object JoyCons {
      */
     fun halfOf(device: InputDevice): JoyConHalf? {
         val side = JoyConIds.sideOf(device.vendorId, device.productId) ?: return null
-        if (VirtualPads.running) return null
         if (device.sources and InputDevice.SOURCE_GAMEPAD != InputDevice.SOURCE_GAMEPAD) return null
         val hasLeftStick = device.reports(MotionEvent.AXIS_X)
         val hasRightStick = device.reports(MotionEvent.AXIS_RX) || device.reports(MotionEvent.AXIS_Z)
@@ -103,7 +103,7 @@ object JoyCons {
     }
 
     fun isOnlyPad(half: JoyConHalf): Boolean =
-        devices().none { it.id != half.deviceId && it.isConnectedGamepad() }
+        devices().none { it.id != half.deviceId && it.isConnectedGamepad() && seatedControllerIdOf(it) != half.controllerId }
 
     /**
      * The input devices a player holds as [device]: both halves of a pair, left first, else itself.

@@ -64,7 +64,6 @@ import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.ui.common.BlurredBackdrop
 import com.nendo.argosy.ui.common.ControllerArt
-import com.nendo.argosy.ui.common.ControllerKind
 import com.nendo.argosy.ui.components.BatteryIcon
 import com.nendo.argosy.ui.components.FooterHintItem
 import com.nendo.argosy.ui.components.FooterHintsWithState
@@ -401,7 +400,7 @@ private fun SeatCard(
         }
         val otherHalf = remember(holder.otherHalfDeviceId) { holder.otherHalfDeviceId?.let { InputDevice.getDevice(it) } }
         val kind = remember(device, holder.controllerId) {
-            if (JoyConIds.isPair(holder.controllerId)) ControllerKind.JOYCON else ControllerArt.kindOf(context, device)
+            ControllerArt.kindOf(context, holder.controllerId, device)
         }
         val name = if (holder.builtIn) Build.MODEL else holder.name ?: stringResource(R.string.settings_controller_order_default_name)
         val flash = if (unplugged) unpluggedFlash() else 1f

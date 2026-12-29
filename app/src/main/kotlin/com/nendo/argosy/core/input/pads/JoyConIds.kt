@@ -44,6 +44,11 @@ object JoyConIds {
         return listOf(halfPrefix(JoyConSide.LEFT) + left, halfPrefix(JoyConSide.RIGHT) + right)
     }
 
+    /**
+     * The input descriptors behind a controller's [descriptor]: both halves' of a pair, left first.
+     */
+    fun descriptorsOf(descriptor: String): List<String> = descriptor.split(HALF_SEPARATOR, limit = 2)
+
     fun padsOf(controllerIds: Collection<String>): Set<String> = controllerIds.flatMapTo(mutableSetOf(), ::padsOf)
 
     fun sharesPad(controllerId: String, other: String): Boolean = padsOf(other).any { it in padsOf(controllerId) }

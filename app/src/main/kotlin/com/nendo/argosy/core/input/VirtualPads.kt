@@ -2,6 +2,7 @@ package com.nendo.argosy.core.input
 
 import android.os.FileObserver
 import android.view.InputDevice
+import com.nendo.argosy.core.input.pads.JoyConIds
 import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.hardware.pad.MutedPadDevices
 import com.nendo.argosy.hardware.pad.PadDeviceIdentity
@@ -49,12 +50,15 @@ fun heldDeviceOf(device: InputDevice): InputDevice {
 }
 
 /**
- * The input device Android lists for a grabbed pad's [descriptor], or null when it lists none.
+ * The input device Android lists for a grabbed pad's [descriptor], or null when it lists none. For
+ * a Joy-Con pair it is the left half's.
  */
-fun physicalDeviceOf(descriptor: String): InputDevice? =
-    InputDevice.getDeviceIds().asSequence()
+fun physicalDeviceOf(descriptor: String): InputDevice? {
+    val own = JoyConIds.descriptorsOf(descriptor).first()
+    return InputDevice.getDeviceIds().asSequence()
         .mapNotNull { InputDevice.getDevice(it) }
-        .firstOrNull { it.descriptor == descriptor && !it.isArgosyVirtual() }
+        .firstOrNull { it.descriptor == own && !it.isArgosyVirtual() }
+}
 
 /**
  * The pads a seating counts right now, built-in pads included: the gatekeeper's grabbed pads while
@@ -100,6 +104,13 @@ data class VirtualPadStatus(
     val seatedIdentities: Set<PadDeviceIdentity> = pads
         .filter { it.player > 0 }
         .mapTo(mutableSetOf()) { PadDeviceIdentity(it.vendorId, it.productId, it.name) }
+
+    /**
+     * The seated Joy-Con halves by their own controller ids, as two alike may be seated apart.
+     */
+    val seatedJoyCons: Set<String> = pads
+        .filter { it.player > 0 && JoyConIds.isJoyCon(it.controllerId) }
+        .flatMapTo(mutableSetOf()) { JoyConIds.padsOf(it.controllerId) }
 
     fun padOf(player: Int): GrabbedPad? = pads.firstOrNull { it.player == player }
 }

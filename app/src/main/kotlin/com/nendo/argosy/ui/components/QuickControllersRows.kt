@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
+import com.nendo.argosy.core.input.pads.JoyCons
 import com.nendo.argosy.core.input.physicalDeviceOf
 import com.nendo.argosy.ui.common.ControllerArt
 import com.nendo.argosy.ui.common.PadArt
@@ -24,7 +25,7 @@ internal fun QuickControllerSeatRow(seat: QuickSeatUi) {
     val theme = LocalArgosyTheme.current
     val context = LocalContext.current
     val device = remember(seat.descriptor) { seat.descriptor?.let(::physicalDeviceOf) }
-    val kind = remember(device) { ControllerArt.kindOf(context, device) }
+    val kind = remember(device, seat.controllerId) { ControllerArt.kindOf(context, seat.controllerId, device) }
     val padName = when {
         seat.controllerId == null -> stringResource(R.string.ui_quick_settings_controllers_open_seat)
         seat.builtIn -> Build.MODEL
@@ -46,7 +47,7 @@ internal fun QuickControllerSeatRow(seat: QuickSeatUi) {
         trailing = {
             if (device != null) {
                 Spacer(modifier = Modifier.width(Dimens.spacingSm))
-                PadBattery(devices = listOf(device), tint = theme.textSecondary)
+                PadBattery(devices = remember(device) { JoyCons.devicesOf(device) }, tint = theme.textSecondary)
             }
         }
     )

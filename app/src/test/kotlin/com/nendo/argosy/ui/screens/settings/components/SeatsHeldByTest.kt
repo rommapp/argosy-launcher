@@ -29,6 +29,13 @@ class SeatsHeldByTest {
     }
 
     @Test
+    fun `a Joy-Con pair carries both halves' devices`() {
+        val pair = seats(GrabbedPad(1, 0x57e, 0x200e, "a+c", "pair", false)).first()
+
+        assertEquals(11 to 13, pair?.deviceId to pair?.otherHalfDeviceId)
+    }
+
+    @Test
     fun `a pad with no seat yet takes no port`() {
         assertEquals(List(4) { null }, seats(pad(0, "a")))
     }

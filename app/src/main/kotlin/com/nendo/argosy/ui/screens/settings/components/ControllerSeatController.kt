@@ -64,7 +64,8 @@ fun seatsHeldBy(
 ): List<SeatHolder?> =
     List(ControllerSeating.PORT_COUNT) { port ->
         pads.firstOrNull { it.player == port + 1 }?.let { pad ->
-            SeatHolder(pad.controllerId, pad.name, deviceIdOf(pad.descriptor), pad.isBuiltIn)
+            val deviceIds = JoyConIds.descriptorsOf(pad.descriptor).map(deviceIdOf)
+            SeatHolder(pad.controllerId, pad.name, deviceIds.first(), pad.isBuiltIn, deviceIds.getOrNull(1))
         }
     }
 
@@ -192,7 +193,7 @@ class ControllerSeatController(
             event,
             isDown,
             pad?.let {
-                SeatHolder(seatedControllerIdOf(it), heldDeviceOf(it).name, it.id, ControllerDetector.isBuiltInPad(it))
+                SeatHolder(seatedControllerIdOf(it), JoyCons.nameOf(heldDeviceOf(it)), it.id, ControllerDetector.isBuiltInPad(it))
             }
         )
 

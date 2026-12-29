@@ -37,6 +37,17 @@ class SeatLossDetectorTest {
     }
 
     @Test
+    fun `a Joy-Con pair that loses a half loses its seat though the other half stays`() {
+        val pair = GrabbedPad(1, 0x057e, 0x200e, "l+r", "Pair", isBuiltIn = false)
+        val right = GrabbedPad(0, 0x057e, 0x2007, "r", "Right", isBuiltIn = false)
+        watching(pair)
+
+        detector.onStatus(running(right), afterQuiet)
+
+        assertEquals(1, detector.takeDue(afterQuiet + 2_000L))
+    }
+
+    @Test
     fun `a flap shorter than the grace never comes due`() {
         watching(padA)
         detector.onStatus(running(), afterQuiet)

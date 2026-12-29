@@ -3,11 +3,11 @@ package com.nendo.argosy.libretro.linkplay
 import android.content.Context
 import com.nendo.argosy.data.emulator.ArchiveRomNaming
 import com.nendo.argosy.data.netplay.CoreHashCache
-import com.nendo.argosy.data.netplay.GameVerifyResult
 import com.nendo.argosy.data.netplay.LinkAnswer
 import com.nendo.argosy.data.netplay.LinkGameCard
 import com.nendo.argosy.data.netplay.NetplayPreflightChecker
 import com.nendo.argosy.data.netplay.RomHashComputer
+import com.nendo.argosy.data.netplay.RomSearchResult
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.social.NetplaySession
 import com.nendo.argosy.data.social.NETPLAY_ROOM_VERSION
@@ -116,11 +116,9 @@ class LinkGames @Inject constructor(
             coreHash = card.coreHash,
             protocolVersion = NETPLAY_ROOM_VERSION
         )
-        return preflight.findCandidatesStep(wanted).firstNotNullOfOrNull { game ->
-            (preflight.verifyGameStep(game, card.romHashPrefix) as? GameVerifyResult.Matched)
-                ?.let { unpacked(File(it.localPath)) }
-                ?.takeIf { it.length() == card.romSize }
-        }
+        return (preflight.findRomStep(wanted, card.romSize) as? RomSearchResult.Found)
+            ?.let { unpacked(File(it.path)) }
+            ?.takeIf { it.length() == card.romSize }
     }
 
     private fun unpacked(file: File): File {

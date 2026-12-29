@@ -6,6 +6,7 @@ import com.nendo.argosy.libretro.NetplaySupportLevel
 import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 
 object RomHashComputer {
@@ -31,7 +32,18 @@ object RomHashComputer {
 
     fun computeRomHashPrefix(path: String): String? = computeRomHashPrefix(File(path))
 
-    private fun hashFirstRomInZip(file: File): String? = try {
+    /**
+     * The size of the ROM [computeRomHashPrefix] reads, unpacked. Null when there is none.
+     */
+    fun romSize(file: File): Long? {
+        if (!file.isFile) return null
+        if (file.extension.lowercase() !in ARCHIVE_EXTENSIONS) return file.length()
+        return firstRomInZip(file) { _, entry -> entry.size } ?: file.length()
+    }
+
+    private fun hashFirstRomInZip(file: File): String? = firstRomInZip(file) { zip, entry -> hashStream(zip.getInputStream(entry)) }
+
+    private fun <T> firstRomInZip(file: File, read: (ZipFile, ZipEntry) -> T): T? = try {
         ZipFile(file).use { zf ->
             val entry = zf.entries().asSequence()
                 .filter { !it.isDirectory }
@@ -41,7 +53,7 @@ object RomHashComputer {
                     val inner = name.substringAfterLast('.', "")
                     inner.isNotEmpty() && inner !in ARCHIVE_EXTENSIONS
                 }
-            entry?.let { hashStream(zf.getInputStream(it)) }
+            entry?.let { read(zf, it) }
         }
     } catch (_: Exception) { null }
 

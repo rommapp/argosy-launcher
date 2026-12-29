@@ -2036,7 +2036,7 @@ class ArgosSocialService @Inject constructor(
         return try {
             NetplaySession(
                 sessionId = obj.getString("session_id"),
-                gameIgdbId = if (obj.has("game_igdb_id")) obj.optInt("game_igdb_id") else null,
+                gameIgdbId = parseGameIgdbId(obj),
                 gameTitle = obj.getString("game_title"),
                 coreId = obj.getString("core_id"),
                 romHashPrefix = obj.getString("rom_hash_prefix"),

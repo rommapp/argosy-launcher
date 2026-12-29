@@ -502,6 +502,7 @@
     <string name="ui_netplay_join_error_game_not_found">你没有与之匹配的游戏文件。</string>
     <string name="ui_netplay_join_error_not_downloadable">此游戏无法下载。</string>
     <string name="ui_netplay_join_error_game_download">无法下载游戏，请重试。</string>
+    <string name="ui_netplay_join_error_room_closed">目前无法加入此房间。</string>
     <string name="ui_netplay_join_error_launch">无法启动游戏。</string>
     <string name="ui_netplay_join_people_title">加入此会话？</string>
     <string name="ui_netplay_join_people_message">这里可能有人不是你的好友。他们将能看到你的 IP 地址。</string>

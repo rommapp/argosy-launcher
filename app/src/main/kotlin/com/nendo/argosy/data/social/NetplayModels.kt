@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.social
 
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
@@ -38,7 +39,16 @@ data class NetplayOpenPayload(
     @Json(name = "core_id") val coreId: String,
     @Json(name = "rom_hash_prefix") val romHashPrefix: String,
     @Json(name = "core_hash") val coreHash: String
-)
+) {
+    companion object {
+        /**
+         * The room's game under the title and IGDB id presence shows for [game], which the server
+         * compares to tell that the host still plays it. [launchTitle] is for a game not in the library.
+         */
+        fun of(game: GameEntity?, launchTitle: String, coreId: String, romHashPrefix: String, coreHash: String) =
+            NetplayOpenPayload(game?.igdbId?.toInt(), game?.title ?: launchTitle, coreId, romHashPrefix, coreHash)
+    }
+}
 
 @JsonClass(generateAdapter = true)
 data class NetplayReadyPayload(

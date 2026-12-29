@@ -3,10 +3,10 @@ package com.nendo.argosy.libretro.linkplay
 import android.content.Context
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.netplay.CoreHashCache
-import com.nendo.argosy.data.netplay.GameVerifyResult
 import com.nendo.argosy.data.netplay.LinkAnswer
 import com.nendo.argosy.data.netplay.LinkGameCard
 import com.nendo.argosy.data.netplay.NetplayPreflightChecker
+import com.nendo.argosy.data.netplay.RomSearchResult
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.libretro.CoreUpdateCheck
 import com.nendo.argosy.libretro.LibretroCoreManager
@@ -126,9 +126,8 @@ class LinkGamesTest {
     private fun card(hash: String, size: Long) = LinkGameCard("Robopon", 1, "gbc", hash, size, "core")
 
     private fun answerTo(theirs: File): LinkAnswer = runBlocking {
-        val here = mockk<GameEntity> { every { localPath } returns theirs.path }
-        coEvery { preflight.findCandidatesStep(any()) } returns listOf(here)
-        coEvery { preflight.verifyGameStep(here, "theirs") } returns GameVerifyResult.Matched(gameId = 2, localPath = theirs.path)
+        coEvery { preflight.findRomStep(match { it.romHashPrefix == "theirs" }, theirs.length()) } returns
+            RomSearchResult.Found(mockk<GameEntity>(), theirs.path, variantFileId = null)
         games.check(card("theirs", theirs.length()), card("mine", 1), "/games/mine.gbc", LinkCore.GAMBATTE).answer
     }
 

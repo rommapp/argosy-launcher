@@ -10,7 +10,6 @@ import com.nendo.argosy.data.netplay.LockstepDriver
 import com.nendo.argosy.data.netplay.PlayerClock
 import com.nendo.argosy.data.netplay.RoomConnected
 import com.nendo.argosy.data.social.NetplayAccess
-import com.nendo.argosy.data.social.NetplayOpenPayload
 import com.nendo.argosy.data.social.NetplayPerson
 import com.nendo.argosy.libretro.linkplay.LinkMatchFolder.Settled
 import com.nendo.argosy.util.Logger
@@ -167,7 +166,7 @@ class LinkPlayController(
         val own = card ?: return
         invited = friendId
         _state.value = LinkPlayState.Working(LinkPlayStep.OPENING)
-        room.open(NetplayOpenPayload(own.igdbId?.toInt(), own.title, core.coreId, own.romHashPrefix, own.coreHash), access, isHidden)
+        room.open(own.toOpenPayload(core.coreId), access, isHidden)
     }
 
     fun invite(friendId: String) = room.invite(friendId)

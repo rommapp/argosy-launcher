@@ -521,6 +521,7 @@
     <string name="ui_netplay_join_error_game_not_found">आपके पास इस गेम की मेल खाती कॉपी नहीं है।</string>
     <string name="ui_netplay_join_error_not_downloadable">यह गेम डाउनलोड नहीं किया जा सकता।</string>
     <string name="ui_netplay_join_error_game_download">गेम डाउनलोड नहीं हो सका। फिर कोशिश करें।</string>
+    <string name="ui_netplay_join_error_room_closed">अभी इस रूम में शामिल नहीं हो सकते।</string>
     <string name="ui_netplay_join_error_launch">गेम शुरू नहीं हो सका।</string>
     <string name="ui_netplay_join_people_title">इस सेशन में शामिल हों?</string>
     <string name="ui_netplay_join_people_message">हो सकता है कि यहाँ हर कोई आपका दोस्त न हो। वे आपका IP पता देख सकेंगे।</string>

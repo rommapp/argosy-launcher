@@ -702,16 +702,8 @@ class LibretroNetplayCoordinator(
         val romHash = RomHashComputer.computeRomHashPrefix(romFile) ?: return null
         val coreHash = coreHashCache.getHashForCore(getCorePath()) ?: return null
         val gameId = getGameId()
-        val igdbId = if (gameId != -1L) {
-            runBlocking { gameDao.getById(gameId) }?.igdbId?.toInt()
-        } else null
-        return NetplayOpenPayload(
-            gameIgdbId = igdbId,
-            gameTitle = getGameName(),
-            coreId = coreId,
-            romHashPrefix = romHash,
-            coreHash = coreHash
-        )
+        val game = if (gameId != -1L) runBlocking { gameDao.getById(gameId) } else null
+        return NetplayOpenPayload.of(game, getGameName(), coreId, romHash, coreHash)
     }
 
     fun handleOpenWithMode(mode: NetplaySessionMode) {

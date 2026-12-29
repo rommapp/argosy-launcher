@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameFileEntity
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -166,6 +167,23 @@ interface GameFileDao {
         WHERE g.platformId = :platformId AND gf.localPath IS NOT NULL
     """)
     suspend fun getFilesWithLocalPathByPlatform(platformId: Long): List<GameFileEntity>
+
+    @Query("""
+        SELECT gf.* FROM game_files gf
+        INNER JOIN games g ON gf.gameId = g.id
+        WHERE g.platformSlug IN (:platformSlugs) AND gf.localPath IS NOT NULL
+    """)
+    suspend fun getLocalFilesOfPlatforms(platformSlugs: List<String>): List<GameFileEntity>
+
+    @Query("SELECT DISTINCT platformSlug FROM games")
+    suspend fun getPlatformSlugsInUse(): List<String>
+
+    @Query("""
+        SELECT * FROM games
+        WHERE platformSlug IN (:platformSlugs)
+        AND (localPath IS NOT NULL OR id IN (SELECT gameId FROM game_files WHERE localPath IS NOT NULL))
+    """)
+    suspend fun getGamesWithLocalFiles(platformSlugs: List<String>): List<GameEntity>
 
     @Query("UPDATE game_files SET localPath = NULL, downloadedAt = NULL WHERE id = :fileId")
     suspend fun clearLocalPath(fileId: Long)

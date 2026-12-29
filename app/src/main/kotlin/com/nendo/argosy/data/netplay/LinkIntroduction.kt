@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.netplay
 
+import com.nendo.argosy.data.social.NetplayOpenPayload
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -35,6 +36,8 @@ data class LinkGameCard(
     fun toJson(): JSONObject = JSONObject()
         .put("title", title).put("igdb_id", igdbId ?: JSONObject.NULL).put("platform", platformSlug)
         .put("rom_hash_prefix", romHashPrefix).put("rom_size", romSize).put("core_hash", coreHash)
+
+    fun toOpenPayload(coreId: String) = NetplayOpenPayload(igdbId?.toInt(), title, coreId, romHashPrefix, coreHash)
 
     companion object {
         fun of(json: JSONObject) = LinkGameCard(

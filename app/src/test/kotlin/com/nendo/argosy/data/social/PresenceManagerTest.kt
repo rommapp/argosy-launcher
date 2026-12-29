@@ -15,6 +15,8 @@ import com.nendo.argosy.data.preferences.JellyfinPreferences
 import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
+import com.nendo.argosy.libretro.linkplay.LinkCore
+import com.nendo.argosy.libretro.linkplay.LinkGames
 import com.nendo.argosy.libretro.slot.GameSlots
 import io.mockk.coEvery
 import io.mockk.every
@@ -23,12 +25,18 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.time.Instant
 
 class PresenceManagerTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
 
     private val social = mockk<SocialRepository>(relaxed = true)
 
@@ -171,6 +179,34 @@ class PresenceManagerTest {
     fun `a normal game with a room open to friends is shown`() {
         play(isPrivate = false, hostsVisibleRoom = true)
         verifyGameShown()
+    }
+
+    @Test
+    fun `a host is shown in the same game as its room, whichever kind of room and with or without an IGDB id`() {
+        for (igdbId in listOf(null, IGDB_ID)) {
+            val hosted = GameEntity(
+                id = GAME_ID, platformId = 1L, platformSlug = "gba", title = "Renamed in the library", sortTitle = "", localPath = null,
+                rommId = null, igdbId = igdbId?.toLong(), source = GameSource.ROMM_SYNCED
+            )
+            val card = runBlocking {
+                LinkGames(
+                    mockk(), mockk(), mockk(), mockk { coEvery { getHashForCore(any()) } returns "core" }, mockk(),
+                    mockk { coEvery { getById(GAME_ID) } returns hosted }
+                ).cardOf(GAME_ID, temp.newFile().path, "/cores/gpsp.so", LinkCore.GPSP)
+            }
+            val rooms = listOf(
+                NetplayOpenPayload.of(hosted, "Title at launch", "snes9x", "rom", "core"),
+                requireNotNull(card).toOpenPayload("gpsp")
+            )
+            every { social.privateGames.marks } returns MutableStateFlow(PrivateGameMarks())
+            every { social.hostsVisibleRoom } returns MutableStateFlow(true)
+            start(hosted)
+            for (room in rooms) {
+                verify(timeout = TIMEOUT_MS) {
+                    social.sendPresence(PresenceStatus.IN_GAME, room.gameIgdbId, room.gameTitle, any(), any(), any(), any())
+                }
+            }
+        }
     }
 
     private fun verifyNothingButTheGame() {

@@ -67,6 +67,7 @@ enum class NetplayJoinFailure {
     GAME_NOT_DOWNLOADABLE,
     GAME_DOWNLOAD,
     OTHER_EMULATOR,
+    ROOM_CLOSED,
     LAUNCH
 }
 

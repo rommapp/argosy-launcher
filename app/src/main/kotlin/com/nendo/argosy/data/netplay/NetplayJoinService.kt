@@ -136,6 +136,10 @@ class NetplayJoinService @Inject constructor(
     }
 
     private suspend fun runFlow(session: NetplaySession, friend: Friend) {
+        if (session.romHashPrefix.isEmpty()) {
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.ROOM_CLOSED)
+            return
+        }
         _state.value = NetplayJoinState.MatchingCore(session, friend, CoreSubState.Resolving)
         val corePath = when (val result = preflight.resolveCoreStep(session)) {
             is CoreResolveResult.Ready -> result.corePath
@@ -160,15 +164,15 @@ class NetplayJoinService @Inject constructor(
         _state.value = NetplayJoinState.MatchingCore(session, friend, CoreSubState.Ready(corePath))
 
         _state.value = NetplayJoinState.VerifyingGame(session, friend, corePath, VerifySubState.Probing)
-        val candidates = preflight.findCandidatesStep(session)
-        if (candidates.isEmpty()) {
-            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
+        val found = preflight.findRomStep(session)
+        if (found is RomSearchResult.Found) {
+            completeVerify(session, friend, corePath, GameVerifyResult.Matched(found.game.id, found.path, found.variantFileId))
             return
         }
 
-        val autoMatched = tryAutoMatch(candidates, session.romHashPrefix)
-        if (autoMatched != null) {
-            completeVerify(session, friend, corePath, autoMatched.first, autoMatched.second)
+        val candidates = preflight.findCandidatesStep(session)
+        if (candidates.isEmpty()) {
+            _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_NOT_FOUND)
             return
         }
 
@@ -179,18 +183,6 @@ class NetplayJoinService @Inject constructor(
             corePath = corePath,
             sub = VerifySubState.AmbiguousCandidates(joinCandidates)
         )
-    }
-
-    private suspend fun tryAutoMatch(
-        candidates: List<GameEntity>,
-        expectedHash: String?
-    ): Pair<Long, String>? {
-        if (expectedHash.isNullOrEmpty()) return null
-        for (game in candidates) {
-            val result = preflight.verifyGameStep(game, expectedHash)
-            if (result is GameVerifyResult.Matched) return game.id to result.localPath
-        }
-        return null
     }
 
     private suspend fun buildJoinCandidates(candidates: List<GameEntity>): List<JoinCandidate> {
@@ -299,7 +291,7 @@ class NetplayJoinService @Inject constructor(
     ) {
         val result = preflight.verifyGameStep(game, session.romHashPrefix)
         when (result) {
-            is GameVerifyResult.Matched -> completeVerify(session, friend, corePath, game.id, result.localPath)
+            is GameVerifyResult.Matched -> completeVerify(session, friend, corePath, result)
             is GameVerifyResult.NoMatch -> offerVariants(session, friend, corePath, game)
             is GameVerifyResult.NeedsDownload -> {
                 _state.value = NetplayJoinState.Failed(session, friend, NetplayJoinFailure.GAME_DOWNLOAD)
@@ -364,7 +356,8 @@ class NetplayJoinService @Inject constructor(
             computed
         }
         if (hash != null && hash.equals(session.romHashPrefix, ignoreCase = true)) {
-            completeVerify(session, friend, corePath, gameId, localPath)
+            val variantFileId = gameDao.getById(gameId)?.let(file::launchIdIn)
+            completeVerify(session, friend, corePath, GameVerifyResult.Matched(gameId, localPath, variantFileId))
             return
         }
         val remaining = sub.variants.filter { it.fileId != variant.fileId }
@@ -384,18 +377,18 @@ class NetplayJoinService @Inject constructor(
         session: NetplaySession,
         friend: Friend,
         corePath: String?,
-        gameId: Long,
-        localPath: String
+        rom: GameVerifyResult.Matched
     ) {
+        val gameId = rom.gameId
         if (session.entry?.isLink == true) return chooseOwnGame(session, friend, corePath, gameId)
         _state.value = NetplayJoinState.VerifyingGame(
             session = session,
             friend = friend,
             corePath = corePath,
-            sub = VerifySubState.Confirmed(gameId, localPath)
+            sub = VerifySubState.Confirmed(gameId, rom.localPath)
         )
         _state.value = NetplayJoinState.JoiningSession(session, friend)
-        val launch = launchGameUseCase(gameId = gameId, allowVariantPrompt = false)
+        val launch = launchGameUseCase(gameId = gameId, variantFileId = rom.variantFileId, allowVariantPrompt = false)
         if (launch is LaunchResult.Cancelled) {
             _state.value = NetplayJoinState.Idle
             return

@@ -247,7 +247,7 @@ class SocialViewModel @Inject constructor(
                 return@launch
             }
             val gameId = preflight.gameId
-            when (val result = launchGameUseCase(gameId = gameId, allowVariantPrompt = false)) {
+            when (val result = launchGameUseCase(gameId = gameId, variantFileId = preflight.variantFileId, allowVariantPrompt = false)) {
                 is LaunchResult.Success -> {
                     val decorated = Intent(result.intent).apply {
                         putExtra(LibretroActivity.EXTRA_NETPLAY_JOIN_SESSION_ID, session.sessionId)

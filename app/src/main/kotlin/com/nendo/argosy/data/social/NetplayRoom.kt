@@ -135,7 +135,7 @@ data class NetplayRoomSummary(
         coreId = game.coreId,
         romHashPrefix = game.romHashPrefix,
         coreHash = game.coreHash,
-        joinable = joinAs != null && (isLink || !game.isLink && game.peerVersion == NETPLAY_PEER_VERSION),
+        joinable = joinAs != null && game.romHashPrefix.isNotEmpty() && (isLink || !game.isLink && game.peerVersion == NETPLAY_PEER_VERSION),
         protocolVersion = NETPLAY_ROOM_VERSION,
         entry = NetplayRoomEntry(joinAs, confirmBeforeJoin, canSpectate = taken.spectators < size.spectators, isLink = isLink)
     )

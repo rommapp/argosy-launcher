@@ -547,6 +547,7 @@
     <string name="ui_netplay_join_error_game_not_found">Vous n\'avez pas de copie correspondante de ce jeu.</string>
     <string name="ui_netplay_join_error_not_downloadable">Ce jeu ne peut pas être téléchargé.</string>
     <string name="ui_netplay_join_error_game_download">Le jeu n\'a pas pu être téléchargé. Réessayez.</string>
+    <string name="ui_netplay_join_error_room_closed">Impossible de rejoindre ce salon pour le moment.</string>
     <string name="ui_netplay_join_error_launch">Le jeu n\'a pas pu démarrer.</string>
     <string name="ui_netplay_join_people_title">Rejoindre cette session ?</string>
     <string name="ui_netplay_join_people_message">Tout le monde ici n\'est peut-être pas votre ami. Ces personnes pourront voir votre adresse IP.</string>

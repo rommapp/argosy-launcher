@@ -68,9 +68,9 @@ class NetplayRoomJsonTest {
 
     @Test
     fun `only rooms this app speaks the language of can be joined, and link rooms are told apart`() {
-        fun session(peerVersion: Int, link: Boolean = false, joinAs: String = "\"player\"") = NetplayRoomJson.summary(
+        fun session(peerVersion: Int, link: Boolean = false, joinAs: String = "\"player\"", rom: String = "b19e") = NetplayRoomJson.summary(
             JSONObject(
-                """{"session_id": "room-1", "game_title": "Emerald", "core_id": "gpsp", "peer_version": $peerVersion,
+                """{"session_id": "room-1", "game_title": "Emerald", "core_id": "gpsp", "rom_hash_prefix": "$rom", "peer_version": $peerVersion,
                 "link": $link, "access": "open", "players": 1, "max_players": 2, "spectators": 0, "max_spectators": 0, "join_as": $joinAs}"""
             )
         ).toSession()
@@ -81,6 +81,8 @@ class NetplayRoomJsonTest {
         assertFalse(session(LINK_PEER_VERSION).joinable)
         assertFalse(session(NETPLAY_PEER_VERSION, link = true).joinable)
         assertFalse(session(3).joinable)
+        assertFalse("a room that names no file", session(NETPLAY_PEER_VERSION, rom = "").joinable)
+        assertNull(session(NETPLAY_PEER_VERSION).gameIgdbId)
     }
 
     @Test

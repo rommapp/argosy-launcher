@@ -113,6 +113,7 @@ private val NetplayJoinFailure.textRes: Int
         NetplayJoinFailure.GAME_NOT_DOWNLOADABLE -> R.string.ui_netplay_join_error_not_downloadable
         NetplayJoinFailure.GAME_DOWNLOAD -> R.string.ui_netplay_join_error_game_download
         NetplayJoinFailure.OTHER_EMULATOR -> R.string.link_play_refused_builtin
+        NetplayJoinFailure.ROOM_CLOSED -> R.string.ui_netplay_join_error_room_closed
         NetplayJoinFailure.LAUNCH -> R.string.ui_netplay_join_error_launch
     }
 

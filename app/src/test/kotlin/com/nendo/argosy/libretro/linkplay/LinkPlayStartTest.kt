@@ -18,10 +18,10 @@ import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.netplay.CoreResolveResult
-import com.nendo.argosy.data.netplay.GameVerifyResult
 import com.nendo.argosy.data.netplay.NetplayJoinService
 import com.nendo.argosy.data.netplay.NetplayJoinState
 import com.nendo.argosy.data.netplay.NetplayPreflightChecker
+import com.nendo.argosy.data.netplay.RomSearchResult
 import com.nendo.argosy.data.preferences.SyncPreferences
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.repository.HardcoreResolutionChoice
@@ -239,8 +239,9 @@ class LinkPlayStartTest {
         context = mockk(),
         preflight = mockk<NetplayPreflightChecker> {
             coEvery { resolveCoreStep(any()) } returns CoreResolveResult.Ready("/cores/gpsp.so")
-            coEvery { findCandidatesStep(any()) } coAnswers { listOf(gameDao.getById(GAME)!!) }
-            coEvery { verifyGameStep(any(), any()) } returns GameVerifyResult.Matched(GAME, "/games/emerald.gba")
+            coEvery { findRomStep(any(), any()) } coAnswers {
+                RomSearchResult.Found(gameDao.getById(GAME)!!, "/games/emerald.gba", variantFileId = null)
+            }
         },
         gameDao = gameDao,
         gameFileDao = mockk(),

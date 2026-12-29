@@ -521,6 +521,7 @@
     <string name="ui_netplay_join_error_game_not_found">Sie haben keine passende Kopie dieses Spiels.</string>
     <string name="ui_netplay_join_error_not_downloadable">Dieses Spiel kann nicht heruntergeladen werden.</string>
     <string name="ui_netplay_join_error_game_download">Das Spiel konnte nicht heruntergeladen werden. Versuchen Sie es erneut.</string>
+    <string name="ui_netplay_join_error_room_closed">Sie können diesem Raum gerade nicht beitreten.</string>
     <string name="ui_netplay_join_error_launch">Das Spiel konnte nicht gestartet werden.</string>
     <string name="ui_netplay_join_people_title">Dieser Sitzung beitreten?</string>
     <string name="ui_netplay_join_people_message">Hier sind vielleicht nicht nur Freunde. Alle hier können Ihre IP-Adresse sehen.</string>

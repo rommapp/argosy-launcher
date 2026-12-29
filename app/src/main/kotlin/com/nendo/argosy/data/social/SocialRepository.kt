@@ -883,7 +883,7 @@ class SocialRepository @Inject constructor(
         var queued = 0
         for (session in sessions) {
             if (cutoffs.blocks(session.gameId, session.startTime)) continue
-            val userId = session.userId ?: continue
+            val userId = session.userId?.takeIf { it == prefs.socialUserId } ?: continue
             val payload = ArgosSocialService.PlaySessionPayload(
                 userId = userId,
                 deviceId = session.deviceId,

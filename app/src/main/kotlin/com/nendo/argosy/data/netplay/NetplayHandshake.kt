@@ -316,17 +316,17 @@ class NetplayHandshake(
         }
         if (resolved.isEmpty()) { Log.w(TAG, "no resolved candidates"); return@coroutineScope null }
 
-        val firstResponse = Channel<NetplayTransport.Incoming>(capacity = Channel.BUFFERED)
+        val reached = Channel<Pair<NetplayCandidate, InetSocketAddress>>(capacity = Channel.BUFFERED)
+        val unannounced = UnannouncedAddresses()
         val collectorJob = launch {
-            transport.incomingPackets
-                .filter { incoming ->
-                    resolved.any { (_, addr) ->
-                        addr.address == incoming.source.address && addr.port == incoming.source.port
-                    }
+            transport.incomingPackets.collect { (source, packet) ->
+                val announced = resolved.firstOrNull { (_, addr) -> addr == source }
+                when {
+                    announced != null -> reached.trySend(announced)
+                    unannounced.isProvenBy(source, packet) -> reached.trySend(seenFrom(source) to source)
+                    else -> unannounced.replyTo(source, packet)?.let { runCatching { transport.send(source, it) } }
                 }
-                .collect { incoming ->
-                    firstResponse.trySend(incoming)
-                }
+            }
         }
 
         delay(10)
@@ -345,18 +345,17 @@ class NetplayHandshake(
         }
 
         val latched = withTimeoutOrNull(PUNCH_RESPONSE_TIMEOUT) {
-            firstResponse.receive()
+            reached.receive()
         }
         senderJob.cancel()
         collectorJob.cancel()
 
-        Log.d(TAG, "punch result: ${if (latched != null) "latched from ${latched.source}" else "TIMEOUT - no response"}")
-        if (latched == null) return@coroutineScope null
-        val match = resolved.first { (_, addr) ->
-            addr.address == latched.source.address && addr.port == latched.source.port
-        }
-        match
+        Log.d(TAG, "punch result: ${if (latched != null) "latched from ${latched.second}" else "TIMEOUT - no response"}")
+        latched
     }
+
+    private fun seenFrom(source: InetSocketAddress) =
+        NetplayCandidate(type = CANDIDATE_SEEN_FROM_OUTSIDE, address = source.address.hostAddress.orEmpty(), port = source.port)
 
     private suspend fun runRttBurst(
         transport: NetplayTransport,
@@ -415,6 +414,7 @@ class NetplayHandshake(
 
     companion object {
         private const val TAG = "NetplayHandshake"
+        private const val CANDIDATE_SEEN_FROM_OUTSIDE = "stun"
         private val PEER_CANDIDATES_TIMEOUT = 10.seconds
         private val PUNCH_START_TIMEOUT = 10.seconds
         private val PUNCH_RESPONSE_TIMEOUT = 3.seconds

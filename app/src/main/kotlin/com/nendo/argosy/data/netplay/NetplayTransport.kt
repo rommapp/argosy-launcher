@@ -76,13 +76,13 @@ class NetplayTransport(
 
     private suspend fun handleDatagram(wire: ByteArray, source: InetSocketAddress) {
         if (wire.size < AEAD.XCHACHA20POLY1305_IETF_NPUBBYTES + AEAD.XCHACHA20POLY1305_IETF_ABYTES) return
+        val plaintext = crypto.decrypt(wire, peerDirection) ?: run {
+            Log.d(TAG, "dropped datagram with bad AEAD tag from $source")
+            return
+        }
         val nonce = wire.copyOfRange(0, AEAD.XCHACHA20POLY1305_IETF_NPUBBYTES)
         if (!replayWindow.checkAndRecord(nonce)) {
             Log.d(TAG, "dropped replayed datagram from $source")
-            return
-        }
-        val plaintext = crypto.decrypt(wire, peerDirection) ?: run {
-            Log.d(TAG, "dropped datagram with bad AEAD tag from $source")
             return
         }
         val packet = NetplayPacket.deserialize(plaintext) ?: run {

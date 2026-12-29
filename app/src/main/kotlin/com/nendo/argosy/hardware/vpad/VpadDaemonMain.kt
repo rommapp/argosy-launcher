@@ -267,7 +267,7 @@ private class PadDaemon(
             PadShim.closeFd(fd)
             return
         }
-        val layout = loadLayout(hub.keyLayoutFile)
+        val layout = loadLayout(hub.keyLayoutFile).correctedFor(facts, rangesOf(fd).keys)
         val held = heldLabels(fd, layout)
         val now = System.nanoTime()
         val since = deferred[path]?.takeIf { it.first == held }?.second

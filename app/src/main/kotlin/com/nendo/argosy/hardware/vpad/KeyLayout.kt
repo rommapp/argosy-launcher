@@ -32,6 +32,14 @@ class KeyLayout(
     fun absCodeFor(axisLabel: String): Int? =
         axes.entries.filter { it.value.mode == AxisMode.NORMAL && it.value.axis == axisLabel }.minOfOrNull { it.key }
 
+    /**
+     * This layout with the keys in [labels] renamed, or removed where the label is null.
+     */
+    fun withKeyLabels(labels: Map<Int, String?>): KeyLayout {
+        val named = labels.mapNotNull { (scanCode, label) -> label?.let { scanCode to it } }
+        return KeyLayout(keys - labels.keys + named, axes)
+    }
+
     val mappedAxisLabels: Set<String>
         get() = axes.values.flatMap { listOfNotNull(it.axis, it.highAxis) }.toSet()
 

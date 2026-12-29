@@ -6,9 +6,7 @@ import com.nendo.argosy.util.RootShell
  * The root parent loop (watchdog layer 4) that runs [VpadFiles.DAEMON_CLASS] and restarts it. It
  * claims the device-wide owner file, kills a daemon that misses its heartbeat for three seconds,
  * stops after three counted exits within a minute, and exits once its package is uninstalled. A
- * restart onto an updated APK counts when the daemon ran for less than [QUICK_RESTART_SECONDS], and
- * one for another mode never does. Exits are kept as uptimes, so those later than now are from
- * before a reboot and don't count.
+ * restart onto an updated APK counts within [QUICK_RESTART_SECONDS], one for another mode never does.
  */
 object VpadLoopScript {
     const val FIRST_BEAT_SECONDS = 10

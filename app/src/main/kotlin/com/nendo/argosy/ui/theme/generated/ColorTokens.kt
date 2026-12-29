@@ -181,6 +181,22 @@ object ColorTokens {
         object Code {
             val background = Color(0x1A888888)
         }
+        object TouchControls {
+            val padFace = Color(0xFFE6E6E6)
+            val padEdge = Color(0xFF1A1A1A)
+            val padPressed = Color(0xFF7AA8FF)
+            val stickBase = Color(0x66000000)
+            val stickRing = Color(0xCCCCCCCC)
+            val buttonFill = Color(0xCC1A1A1A)
+            val buttonEdge = Color(0xFFE6E6E6)
+            val buttonPressed = Color(0xFF3A6FC8)
+            val triggerButton = Color(0xFF6F4FCD)
+            val editorPad = Color(0x995574B5)
+            val editorDisabledFill = Color(0x55444444)
+            val editorDisabledMark = Color(0xFFFF6464)
+            val editorStage = Color(0xFF202020)
+            val editorBackground = Color(0xFF000000)
+        }
         object Chart {
             object Series1 {
                 val dark = Color(0xFF3987E5)

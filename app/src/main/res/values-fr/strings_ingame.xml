@@ -563,8 +563,15 @@
     <string name="ingame_touch_editor_right_stick_widget_label">D</string>
     <string name="ingame_touch_editor_toolbar_save">Enregistrer</string>
     <string name="ingame_touch_editor_toolbar_reset">Réinitialiser</string>
-    <string name="ingame_touch_editor_toolbar_cancel">Annuler</string>
     <string name="ingame_touch_editor_toolbar_rotate">Pivoter</string>
+    <string name="ingame_touch_editor_toolbar_close">Fermer</string>
+    <string name="ingame_touch_editor_toolbar_add">Ajouter un bouton</string>
+    <string name="ingame_touch_editor_toolbar_remove">Retirer</string>
+    <string name="ingame_touch_editor_add_title">Ajouter un bouton</string>
+    <string name="ingame_touch_editor_discard_title">Abandonner les modifications ?</string>
+    <string name="ingame_touch_editor_discard_message">Les modifications de cette disposition ne sont pas enregistrées.</string>
+    <string name="ingame_touch_editor_discard_confirm">Abandonner</string>
+    <string name="ingame_touch_editor_discard_keep">Continuer à modifier</string>
 
 
     <string name="ingame_touch_nes_sys_select">Select</string>

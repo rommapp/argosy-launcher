@@ -552,8 +552,15 @@
     <string name="ingame_touch_editor_right_stick_widget_label">R</string>
     <string name="ingame_touch_editor_toolbar_save">सेव</string>
     <string name="ingame_touch_editor_toolbar_reset">रीसेट</string>
-    <string name="ingame_touch_editor_toolbar_cancel">रद्द करें</string>
     <string name="ingame_touch_editor_toolbar_rotate">घुमाएं</string>
+    <string name="ingame_touch_editor_toolbar_close">बंद करें</string>
+    <string name="ingame_touch_editor_toolbar_add">बटन जोड़ें</string>
+    <string name="ingame_touch_editor_toolbar_remove">हटाएं</string>
+    <string name="ingame_touch_editor_add_title">बटन जोड़ें</string>
+    <string name="ingame_touch_editor_discard_title">बदलाव छोड़ें?</string>
+    <string name="ingame_touch_editor_discard_message">इस लेआउट के बदलाव सेव नहीं हुए हैं।</string>
+    <string name="ingame_touch_editor_discard_confirm">छोड़ें</string>
+    <string name="ingame_touch_editor_discard_keep">संपादन जारी रखें</string>
 
 
     <string name="ingame_touch_nes_sys_select">सेलेक्ट</string>

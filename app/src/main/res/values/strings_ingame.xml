@@ -1113,8 +1113,24 @@
     <!-- Touch layout editor toolbar buttons. -->
     <string name="ingame_touch_editor_toolbar_save">Save</string>
     <string name="ingame_touch_editor_toolbar_reset">Reset</string>
-    <string name="ingame_touch_editor_toolbar_cancel">Cancel</string>
     <string name="ingame_touch_editor_toolbar_rotate">Rotate</string>
+    <!-- Toolbar button. Verb: leaves the touch layout editor. -->
+    <string name="ingame_touch_editor_toolbar_close">Close</string>
+    <!-- Toolbar button. Verb phrase: puts one more on-screen button in the touch layout, such as
+         fast forward. -->
+    <string name="ingame_touch_editor_toolbar_add">Add Button</string>
+    <!-- Toolbar button. Verb: takes the selected on-screen button out of the touch layout. -->
+    <string name="ingame_touch_editor_toolbar_remove">Remove</string>
+    <!-- Title of the list of on-screen buttons that can be added to the touch layout. -->
+    <string name="ingame_touch_editor_add_title">Add Button</string>
+    <!-- Title of the question before the touch layout editor closes with unsaved changes. -->
+    <string name="ingame_touch_editor_discard_title">Discard changes?</string>
+    <!-- Body of that question. "Layout" is how the on-screen touch buttons are arranged. -->
+    <string name="ingame_touch_editor_discard_message">Changes to this layout have not been saved.</string>
+    <!-- Button of that question. Verb: throws the changes away and leaves. -->
+    <string name="ingame_touch_editor_discard_confirm">Discard</string>
+    <!-- Button of that question. Verb phrase: goes back to the editor. -->
+    <string name="ingame_touch_editor_discard_keep">Keep editing</string>
 
     <!--
       Touch overlay button captions (libretro/touch/TouchLayoutRegistry.kt). Each console

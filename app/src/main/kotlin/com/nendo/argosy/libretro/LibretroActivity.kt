@@ -123,6 +123,13 @@ import com.nendo.argosy.libretro.ui.cheats.CheatDisplayItem
 import com.nendo.argosy.libretro.ui.cheats.CheatVariantInfo
 import com.nendo.argosy.libretro.ui.cheats.CheatsScreen
 import com.nendo.argosy.libretro.ui.cheats.CheatsTab
+import com.nendo.argosy.data.local.entity.HotkeyAction
+import com.nendo.argosy.libretro.touch.OnScreenControlsHost
+import com.nendo.argosy.libretro.touch.TouchControlActions
+import com.nendo.argosy.libretro.touch.TouchControlsEditing
+import com.nendo.argosy.libretro.touch.TouchControlsRotation
+import com.nendo.argosy.libretro.touch.TouchControlsSession
+import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.libretro.ui.AutoRestorePrompt
 import com.nendo.argosy.data.emulator.M3uManager
 import com.nendo.argosy.libretro.ui.DiscMenu
@@ -575,6 +582,10 @@ open class LibretroActivity : ComponentActivity() {
     private var speedrunPickerFocusIndex by mutableStateOf(0)
     private var speedrunPickerCategories by mutableStateOf<List<com.nendo.argosy.data.local.entity.SpeedrunCategoryEntity>>(emptyList())
     private var touchEditMode by mutableStateOf(false)
+    private val touchControlActions = TouchControlActions(::dispatchTouchKey, ::dispatchTouchHotkey)
+    private val touchControlsEditing by lazy {
+        TouchControlsEditing(InputDispatcher(hapticManager, soundManager)) { touchEditMode = false }
+    }
     private var baselineRotation by mutableStateOf(0)
     private var onSecondaryDisplayState by mutableStateOf(false)
     private var hostDisplayId = android.view.Display.INVALID_DISPLAY
@@ -585,7 +596,7 @@ open class LibretroActivity : ComponentActivity() {
     private val isAnyMenuOpen: Boolean
         get() = menuVisible || shaderChainEditorVisible || frameEditorVisible || autoRestorePromptVisible || discMenuVisible ||
             seatPromptVisible || returnPromptVisible || leavingForHome || quickPanelOpen || resumeOverlayOpen ||
-            speedrunPickerVisible || readerKind != null || isClosing || netplay.isAnyDialogVisible
+            speedrunPickerVisible || readerKind != null || touchEditMode || isClosing || netplay.isAnyDialogVisible
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -1195,8 +1206,9 @@ open class LibretroActivity : ComponentActivity() {
         com.nendo.argosy.ui.input.applyFeedbackPreferences(inputPrefs, hapticManager, soundManager)
         gamepadInputBridge = LibretroGamepadInputHandler(
             menuInputHandler = menuInputHandler,
-            dispatcher = com.nendo.argosy.ui.input.InputDispatcher(hapticManager, soundManager),
-            getActiveHandler = { keyboardMenuHandler ?: activeMenuHandler }
+            dispatcher = InputDispatcher(hapticManager, soundManager),
+            getActiveHandler = { keyboardMenuHandler ?: activeMenuHandler },
+            touchEditorDispatcher = { touchControlsEditing.inputDispatcher.takeIf { touchEditMode } }
         )
     }
 
@@ -1884,18 +1896,14 @@ open class LibretroActivity : ComponentActivity() {
                     backdropPath = arrival.backdropPath,
                     contentReady = arrival.ready
                 )
-                com.nendo.argosy.libretro.touch.OnScreenControlsHost(
+                OnScreenControlsHost(
                     retroView = retroView,
-                    platformSlug = platformSlug,
-                    orientation = currentOrientationState,
-                    isGamepadConnected = isGamepadConnectedState,
+                    session = TouchControlsSession(platformSlug, resolvedCoreId, hwCoreSaveStatesEnabled, isGamepadConnectedState),
+                    rotation = TouchControlsRotation(currentOrientationState, currentRotationState, baselineRotation),
                     settings = touchSettingsState,
-                    rotationKey = currentRotationState,
-                    baselineRotation = baselineRotation,
-                    editMode = touchEditMode,
                     repository = touchLayoutRepository,
-                    onExitEdit = { exitTouchEditMode() },
-                    onKey = { action, kc -> dispatchTouchKey(action, kc) }
+                    actions = touchControlActions,
+                    editing = touchControlsEditing.takeIf { touchEditMode }
                 )
                 val speedrunState by speedrunTimer.state.collectAsState()
                 val documents by inGameDocuments.available.collectAsState()
@@ -3884,17 +3892,7 @@ open class LibretroActivity : ComponentActivity() {
     fun enterTouchEditMode() {
         menuVisible = false
         closeMenuSection()
-        retroView.pauseEmulation()
-        retroView.suppressAutoResume = true
         touchEditMode = true
-    }
-
-    private fun exitTouchEditMode() {
-        touchEditMode = false
-        if (!netplay.inSession && !controllerPauseHeld) {
-            retroView.suppressAutoResume = false
-            retroView.resumeEmulation()
-        }
     }
 
     /**
@@ -3951,7 +3949,7 @@ open class LibretroActivity : ComponentActivity() {
             if (!forward) return true
         }
         if (isAnyMenuOpen) {
-            if (isMenuHotkeyEvent(event)) {
+            if (!touchEditMode && isMenuHotkeyEvent(event)) {
                 if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && menuVisible) hideMenu()
                 return true
             }
@@ -3988,6 +3986,12 @@ open class LibretroActivity : ComponentActivity() {
             coreHeldKeys.remove(keyCode)
             retroView.onKeyUp(keyCode, event)
         }
+    }
+
+    private fun dispatchTouchHotkey(action: HotkeyAction, pressed: Boolean) {
+        if (!gameReady) return
+        if (!pressed) hotkeyDispatcher.onTouchHotkeyUp(action)
+        else if (!isAnyMenuOpen) hotkeyDispatcher.onTouchHotkeyDown(action)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {

@@ -1,6 +1,7 @@
 package com.nendo.argosy.libretro.touch
 
 import android.content.res.Configuration
+import com.nendo.argosy.data.local.entity.HotkeyAction
 
 data class GroupPlacement(
     val anchorX: Float,
@@ -11,7 +12,8 @@ data class GroupPlacement(
 
 data class ResolvedLayout(
     val placements: Map<GroupId, GroupPlacement>,
-    val buttonOverrides: Map<String, GroupPlacement> = emptyMap()
+    val buttonOverrides: Map<String, GroupPlacement> = emptyMap(),
+    val hotkeys: Map<HotkeyAction, GroupPlacement> = emptyMap()
 ) {
     fun get(id: GroupId): GroupPlacement? = placements[id]
     fun getButton(key: String): GroupPlacement? = buttonOverrides[key]
@@ -71,28 +73,23 @@ object LayoutDefaults {
     }
 }
 
-fun ResolvedLayout.applyHandedness(swap: Boolean): ResolvedLayout {
-    if (!swap) return this
-    return ResolvedLayout(
-        placements = placements.mapValues { (_, p) -> p.copy(anchorX = 1f - p.anchorX) },
-        buttonOverrides = buttonOverrides.mapValues { (_, p) -> p.copy(anchorX = 1f - p.anchorX) }
-    )
-}
+fun GroupPlacement.mirrored(): GroupPlacement = copy(anchorX = 1f - anchorX)
 
-fun ResolvedLayout.applySizeScale(scale: Float): ResolvedLayout {
-    if (scale == 1.0f) return this
-    return ResolvedLayout(
-        placements = placements.mapValues { (_, p) -> p.copy(scale = p.scale * scale) },
-        buttonOverrides = buttonOverrides.mapValues { (_, p) -> p.copy(scale = p.scale * scale) }
-    )
-}
+fun ResolvedLayout.applyHandedness(swap: Boolean): ResolvedLayout =
+    if (swap) mapPlacements(GroupPlacement::mirrored) else this
 
-fun ResolvedLayout.applyMirror180(mirror: Boolean, rotation: Int, baseline: Int = 0): ResolvedLayout {
-    if (!mirror) return this
-    val flipped = ((rotation - baseline) % 4 + 4) % 4 == 2
-    if (!flipped) return this
-    return ResolvedLayout(
-        placements = placements.mapValues { (_, p) -> p.copy(anchorX = 1f - p.anchorX) },
-        buttonOverrides = buttonOverrides.mapValues { (_, p) -> p.copy(anchorX = 1f - p.anchorX) }
-    )
-}
+fun ResolvedLayout.applySizeScale(scale: Float): ResolvedLayout =
+    if (scale == 1.0f) this else mapPlacements { it.copy(scale = it.scale * scale) }
+
+/**
+ * Whether the controls draw on the opposite side from where the layout stores them: the hands are
+ * swapped, or the screen is turned half way round from [baseline] with [mirror180] on, but not both.
+ */
+fun controlsMirrored(swapHanded: Boolean, mirror180: Boolean, rotation: Int, baseline: Int): Boolean =
+    swapHanded != (mirror180 && (rotation - baseline).mod(4) == 2)
+
+private fun ResolvedLayout.mapPlacements(change: (GroupPlacement) -> GroupPlacement) = ResolvedLayout(
+    placements = placements.mapValues { (_, placement) -> change(placement) },
+    buttonOverrides = buttonOverrides.mapValues { (_, placement) -> change(placement) },
+    hotkeys = hotkeys.mapValues { (_, placement) -> change(placement) }
+)

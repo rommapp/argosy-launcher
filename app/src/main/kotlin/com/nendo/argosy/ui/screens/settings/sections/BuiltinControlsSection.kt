@@ -77,6 +77,8 @@ fun BuiltinControlsSection(
         if (controlsState.showTouchLayoutEditorModal) {
             TouchLayoutEditorModal(
                 repository = viewModel.touchLayoutRepository,
+                controls = controlsState,
+                hwCoreSaveStatesEnabled = uiState.builtinVideo.hwCoreSaveStatesEnabled,
                 onDismiss = { viewModel.hideTouchLayoutEditor() }
             )
         }

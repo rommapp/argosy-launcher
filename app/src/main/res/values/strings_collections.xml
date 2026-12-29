@@ -343,10 +343,6 @@
     <!-- === touchlayout/TouchLayoutEditorModal.kt === -->
     <string name="touchlayout_editor_title">Customize touch controls</string>
     <string name="touchlayout_editor_platform_picker_title">Platform</string>
-    <string name="touchlayout_editor_orientation_portrait">Portrait</string>
-    <string name="touchlayout_editor_orientation_landscape">Landscape</string>
-    <!-- Button. Verb: close the touch layout editor. -->
-    <string name="touchlayout_editor_close">Close</string>
 
     <!-- Footer stat on a collection card: how many of its games are installed on this
          device. Keep it short; it shares one line with other stats. -->

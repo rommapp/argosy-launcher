@@ -552,8 +552,15 @@
     <string name="ingame_touch_editor_right_stick_widget_label">R</string>
     <string name="ingame_touch_editor_toolbar_save">Speichern</string>
     <string name="ingame_touch_editor_toolbar_reset">Zurücksetzen</string>
-    <string name="ingame_touch_editor_toolbar_cancel">Abbrechen</string>
     <string name="ingame_touch_editor_toolbar_rotate">Drehen</string>
+    <string name="ingame_touch_editor_toolbar_close">Schließen</string>
+    <string name="ingame_touch_editor_toolbar_add">Taste hinzufügen</string>
+    <string name="ingame_touch_editor_toolbar_remove">Entfernen</string>
+    <string name="ingame_touch_editor_add_title">Taste hinzufügen</string>
+    <string name="ingame_touch_editor_discard_title">Änderungen verwerfen?</string>
+    <string name="ingame_touch_editor_discard_message">Die Änderungen an diesem Layout sind nicht gespeichert.</string>
+    <string name="ingame_touch_editor_discard_confirm">Verwerfen</string>
+    <string name="ingame_touch_editor_discard_keep">Weiter bearbeiten</string>
 
 
     <string name="ingame_touch_nes_sys_select">Select</string>

@@ -19,6 +19,7 @@
 #define LIBRETRODROID_AUDIO_H
 
 #include <array>
+#include <atomic>
 #include <unistd.h>
 #include <oboe/Oboe.h>
 #include <oboe/FifoBuffer.h>
@@ -39,7 +40,13 @@ private:
     const AudioLatencySettings LOW_LATENCY_SETTINGS { 4, true };
 
 public:
-    Audio(int32_t sampleRate, double refreshRate, bool preferLowLatencyAudio, int32_t audioLatencyMs);
+    Audio(
+        int32_t sampleRate,
+        double refreshRate,
+        bool preferLowLatencyAudio,
+        int32_t audioLatencyMs,
+        const std::atomic<bool>& held
+    );
     ~Audio() override;
 
     void start();
@@ -75,6 +82,8 @@ private:
     const double ki = 0.00002;
     const double maxp = 0.003;
     const double maxi = 0.02;
+
+    const std::atomic<bool>& held;
 
     LinearResampler resampler;
     std::unique_ptr<oboe::FifoBuffer> fifoBuffer = nullptr;

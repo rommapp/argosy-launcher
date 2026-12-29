@@ -284,6 +284,10 @@ class GLRetroView(
 
     private var isGameLoaded = false
     @Volatile private var isEmulationReady = false
+        set(value) {
+            field = value
+            LibretroDroid.setAudioHeld(!value)
+        }
     private var isNativeResumed = false
     var suppressAutoResume = false
     private var isAborted = false
@@ -292,6 +296,9 @@ class GLRetroView(
 
     private val retroGLEventsSubject = MutableSharedFlow<GLRetroEvents>(1)
     private val retroGLIssuesErrors = MutableSharedFlow<Int>(1)
+
+    val isCustomVulkanDriverRejected: Boolean
+        get() = LibretroDroid.isCustomVulkanDriverRejected()
 
     /** True if the on-disk SRAM couldn't be applied to the core at load (e.g. size mismatch). */
     @Volatile

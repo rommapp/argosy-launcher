@@ -1474,6 +1474,9 @@ open class LibretroActivity : ComponentActivity() {
                             readCoreDiscCount()
                             enforceHardcoreCoreSettings()
                             cheatManager.applyAllEnabledCheats(hardcoreMode)
+                            if (retroView.isCustomVulkanDriverRejected) {
+                                showNotice(NotificationSeverity.WARNING, R.string.ingame_libretro_gpu_driver_rejected)
+                            }
                             if (retroView.sramLoadFailed) {
                                 Log.w(TAG, "[Startup] SRAM failed to load (size mismatch); booting with a fresh save")
                                 lifecycleScope.launch {

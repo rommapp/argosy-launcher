@@ -466,6 +466,7 @@
     <string name="ingame_libretro_core_error_unknown">Une erreur inattendue s\'est produite</string>
 
     <string name="ingame_libretro_sram_load_failed_fresh_save">Échec du chargement de la sauvegarde, utilisation d\'une nouvelle sauvegarde</string>
+    <string name="ingame_libretro_gpu_driver_rejected">Échec du chargement du pilote GPU, utilisation du pilote système</string>
     <string name="ingame_libretro_hardcore_off_core_setting">Le mode hardcore est désactivé pour cette session : %1$s vaut %2$s</string>
     <string name="ingame_libretro_core_option_blocked_hardcore">Cette valeur n\'est pas autorisée en mode hardcore</string>
     <string name="ingame_libretro_casual_save_in_hardcore">Poursuite d\'une sauvegarde casual en hardcore</string>

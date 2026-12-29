@@ -807,6 +807,21 @@ JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setVulkanC
     });
 }
 
+JNIEXPORT jboolean JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_isCustomVulkanDriverRejected(
+    JNIEnv* env,
+    jclass obj
+) {
+    return VulkanBackend::getInstance().isCustomDriverRejected();
+}
+
+JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setAudioHeld(
+    JNIEnv* env,
+    jclass obj,
+    jboolean held
+) {
+    LibretroDroid::getInstance().setAudioHeld(held);
+}
+
 JNIEXPORT void JNICALL Java_com_swordfish_libretrodroid_LibretroDroid_setRumbleEnabled(
     JNIEnv* env,
     jclass obj,

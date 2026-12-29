@@ -173,6 +173,11 @@ public:
     void setAudioVolume(float volume);
     void setAudioLatency(int32_t latencyMs);
 
+    /**
+     * Plays silence and keeps the queued audio as it is while the game stands still.
+     */
+    void setAudioHeld(bool held) { audioHeld = held; }
+
     void setShaderConfig(ShaderManager::Config shaderConfig);
     void setSensorReadings(
         const std::array<float, 3>& gyroscope,
@@ -250,6 +255,7 @@ protected:
 private:
     unsigned int frameSpeed = 1;
     bool audioEnabled = true;
+    std::atomic<bool> audioHeld{false};
     bool pitchPreservationEnabled = false;
     float audioVolume = 1.0f;
     bool preferLowLatencyAudio = false;

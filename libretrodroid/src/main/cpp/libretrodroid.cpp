@@ -526,17 +526,17 @@ void LibretroDroid::create(
     core = LinkedCore::takePrepared();
     if (!core) core = std::make_unique<Core>(soFilePath);
 
+    std::for_each(variables.begin(), variables.end(), [&](const Variable& v) {
+        updateVariable(v);
+    });
+    Environment::getInstance().markVariablesApplied();
+
     core->retro_set_video_refresh(&callback_hw_video_refresh);
     core->retro_set_environment(&Environment::callback_environment);
     core->retro_set_audio_sample(&callback_audio_sample);
     core->retro_set_audio_sample_batch(&callback_set_audio_sample_batch);
     core->retro_set_input_poll(&callback_retro_set_input_poll);
     core->retro_set_input_state(&callback_set_input_state);
-
-    std::for_each(variables.begin(), variables.end(), [&](const Variable& v) {
-        updateVariable(v);
-    });
-    Environment::getInstance().markVariablesApplied();
 
     core->retro_init();
 
@@ -1323,7 +1323,8 @@ void LibretroDroid::afterGameLoad() {
         (int32_t) std::lround(inputSampleRate),
         system_av_info.timing.fps,
         preferLowLatencyAudio,
-        audioLatencyMs
+        audioLatencyMs,
+        audioHeld
     );
     audio->setPitchPreservation(pitchPreservationEnabled);
     audio->setOutputVolume(audioVolume);

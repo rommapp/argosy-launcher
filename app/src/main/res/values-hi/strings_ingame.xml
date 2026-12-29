@@ -455,6 +455,7 @@
     <string name="ingame_libretro_core_error_unknown">एक अनपेक्षित त्रुटि हुई</string>
 
     <string name="ingame_libretro_sram_load_failed_fresh_save">सेव लोड करने में विफल, इसके बजाय नई सेव इस्तेमाल हो रही है</string>
+    <string name="ingame_libretro_gpu_driver_rejected">GPU ड्राइवर लोड नहीं हो सका, सिस्टम ड्राइवर इस्तेमाल हो रहा है</string>
     <string name="ingame_libretro_hardcore_off_core_setting">इस सत्र के लिए हार्डकोर बंद है: %1$s का मान %2$s है</string>
     <string name="ingame_libretro_core_option_blocked_hardcore">हार्डकोर में यह मान अनुमत नहीं है</string>
     <string name="ingame_libretro_casual_save_in_hardcore">हार्डकोर में कैज़ुअल सेव जारी है</string>

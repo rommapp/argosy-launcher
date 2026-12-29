@@ -386,6 +386,7 @@
     <string name="ingame_libretro_core_error_cheat">Erro no sistema de hacks</string>
     <string name="ingame_libretro_core_error_unknown">Ocorreu um erro inesperado</string>
     <string name="ingame_libretro_sram_load_failed_fresh_save">Falha ao carregar o save; será usado um novo save</string>
+    <string name="ingame_libretro_gpu_driver_rejected">Não foi possível carregar o driver de GPU; usando o driver do sistema</string>
     <string name="ingame_libretro_hardcore_off_core_setting">Hardcore está desativado para esta sessão: %1$s definido como %2$s</string>
     <string name="ingame_libretro_core_option_blocked_hardcore">Esse valor não é permitido no Hardcore</string>
     <string name="ingame_libretro_casual_save_in_hardcore">Continuando salva casual no Hardcore</string>

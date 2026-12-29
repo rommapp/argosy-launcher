@@ -31,7 +31,13 @@ namespace {
     constexpr double kStretchBypassEpsilon = 0.02;
 }
 
-Audio::Audio(int32_t sampleRate, double refreshRate, bool preferLowLatencyAudio, int32_t audioLatencyMs) {
+Audio::Audio(
+    int32_t sampleRate,
+    double refreshRate,
+    bool preferLowLatencyAudio,
+    int32_t audioLatencyMs,
+    const std::atomic<bool>& held
+) : held(held) {
     LOGI("Audio initialization has been called with input sample rate %d", sampleRate);
 
     contentRefreshRate = refreshRate;
@@ -200,6 +206,11 @@ void Audio::setRequestedLatency(int32_t latencyMs) {
 }
 
 oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream *oboeStream, void *audioData, int32_t numFrames) {
+    if (held) {
+        std::fill_n(reinterpret_cast<int16_t *>(audioData), numFrames * 2, (int16_t) 0);
+        return oboe::DataCallbackResult::Continue;
+    }
+
     double dynamicBufferFactor = computeDynamicBufferConversionFactor(0.001 * numFrames);
     const bool stretchActive = pitchPreservationEnabled && timeStretcher != nullptr &&
         std::abs(playbackSpeed - 1.0) > kStretchBypassEpsilon;

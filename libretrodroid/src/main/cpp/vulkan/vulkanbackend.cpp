@@ -74,6 +74,7 @@ void VulkanBackend::configure(bool prefer, const DriverConfig& driver) {
     if (driver == driverConfig || isStarted()) return;
 
     driverConfig = driver;
+    customDriverRejected = false;
     availability = -1;
     vk = Dispatch {};
     if (loaderHandle != nullptr) {
@@ -119,6 +120,7 @@ bool VulkanBackend::loadLoader() {
 
     if (driverConfig.isCustom() && !driverConfig.hookDirectory.empty()) {
         loaderHandle = openCustomDriver();
+        customDriverRejected = loaderHandle == nullptr;
     }
     if (loaderHandle == nullptr) {
         loaderHandle = dlopen("libvulkan.so", RTLD_NOW | RTLD_LOCAL);

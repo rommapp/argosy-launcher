@@ -27,6 +27,7 @@
 
 #include <vulkan/vulkan.h>
 #include <android/hardware_buffer.h>
+#include <atomic>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -70,6 +71,11 @@ public:
 
     void configure(bool preferVulkan, const DriverConfig& driver);
     bool isPreferred() const { return preferVulkan; }
+
+    /**
+     * Whether the configured custom driver was tried and could not be loaded.
+     */
+    bool isCustomDriverRejected() const { return preferVulkan && customDriverRejected; }
     bool isAvailable();
     void setNegotiationInterface(const retro_hw_render_context_negotiation_interface_vulkan* negotiation);
     bool start();
@@ -175,6 +181,7 @@ private:
 
     void* loaderHandle = nullptr;
     bool preferVulkan = false;
+    std::atomic<bool> customDriverRejected{false};
     DriverConfig driverConfig;
     Dispatch vk;
     const retro_hw_render_context_negotiation_interface_vulkan* negotiation = nullptr;

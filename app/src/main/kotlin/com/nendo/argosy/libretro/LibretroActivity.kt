@@ -1587,14 +1587,14 @@ open class LibretroActivity : ComponentActivity() {
             val categories = withContext(kotlinx.coroutines.Dispatchers.IO) {
                 speedrunRepository.getCategoriesForGame(gameId)
             }
-            when {
-                categories.isEmpty() -> armSpeedrunCategory(null)
-                categories.size == 1 -> armSpeedrunCategory(categories.first().id)
-                else -> {
-                    speedrunPickerCategories = categories
-                    speedrunPickerFocusIndex = 0
-                    speedrunPickerVisible = true
-                }
+            if (categories.size <= 1) {
+                hideMenu()
+                armSpeedrunCategory(categories.firstOrNull()?.id)
+            } else {
+                speedrunPickerCategories = categories
+                speedrunPickerFocusIndex = 0
+                menuVisible = false
+                speedrunPickerVisible = true
             }
         }
     }
@@ -2774,7 +2774,6 @@ open class LibretroActivity : ComponentActivity() {
                 onReset = videoSettings::resetVideoSetting,
                 onActionCallback = { setting ->
                     if (setting.key == "filter" && videoSettings.currentShader == "Custom") {
-                        menuVisible = false
                         openInGameShaderChainEditor()
                     } else if (setting.key == "frame") {
                         menuVisible = false
@@ -3159,10 +3158,10 @@ open class LibretroActivity : ComponentActivity() {
                 if (speedrunTimer.isArmed) {
                     speedrunTimer.disarm()
                     if (sidePanelContent == com.nendo.argosy.libretro.ui.SidePanelContent.SPEEDRUN) setSidePanel(null)
+                    hideMenu()
                 } else {
                     requestSpeedrunArm()
                 }
-                hideMenu()
             }
             InGameMenuAction.Quit -> quitWithAutoSave {
                 awaitSaveFlushWindow()
@@ -3531,9 +3530,10 @@ open class LibretroActivity : ComponentActivity() {
         lifecycleScope.launch {
             val settings =
                 effectiveLibretroSettingsResolver.getEffectiveSettings(platformId, platformSlug, touchSettingsState)
-            if (isClosing || coreDestroyed) return@launch
+            if (isClosing || coreDestroyed || !menuVisible) return@launch manager.destroy()
             manager.loadChain(settings.shaderChainJson)
             inGameShaderChainManager = manager
+            menuVisible = false
             shaderChainEditorVisible = true
         }
     }

@@ -19,7 +19,8 @@ internal object PadSessionWire {
         }.toString(),
         SlotProtocol.KEY_HOTKEY_COMBOS to JSONObject().apply {
             report.hotkeyCombos.forEach { (controllerId, combos) -> put(controllerId, JSONArray(combos.map { JSONArray(it) })) }
-        }.toString()
+        }.toString(),
+        SlotProtocol.KEY_SEAT_SCREEN to report.seatScreenOpen
     )
 
     fun fromBundle(data: Bundle): PadSessionReport? = runCatching {
@@ -32,7 +33,8 @@ internal object PadSessionWire {
             inFront = data.getBoolean(SlotProtocol.KEY_IN_FRONT),
             suspended = data.getBoolean(SlotProtocol.KEY_SUSPENDED),
             mappings = mappings.keys().asSequence().associateWith { MappingJson.decode(mappings.getJSONObject(it)) },
-            hotkeyCombos = combos.keys().asSequence().associateWith { decodeCombos(combos.getJSONArray(it)) }
+            hotkeyCombos = combos.keys().asSequence().associateWith { decodeCombos(combos.getJSONArray(it)) },
+            seatScreenOpen = data.getBoolean(SlotProtocol.KEY_SEAT_SCREEN)
         )
     }.getOrNull()
 

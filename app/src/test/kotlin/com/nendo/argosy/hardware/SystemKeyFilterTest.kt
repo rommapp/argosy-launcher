@@ -23,24 +23,101 @@ class SystemKeyFilterTest {
             onTap = { backTaps++ },
             onHold = { backHolds++ }
         ),
-        hotkeys = SystemHotkeyDetector(
-            config = {
-                SystemHotkeyConfig.resolve(
-                    enabled = true,
-                    customHome = null,
-                    customBack = null,
-                    swapAB = false,
-                    swapStartSelect = false
-                )
-            },
-            foreignAppInFront = { true },
-            scheduleHold = { task, _ -> hotkeyHolds += task },
-            cancelHold = { task -> hotkeyHolds.remove(task) },
-            perform = { performed += it }
-        )
+        newHotkeys = {
+            SystemHotkeyDetector(
+                config = {
+                    SystemHotkeyConfig.resolve(
+                        enabled = true,
+                        customHome = null,
+                        customBack = null,
+                        swapAB = false,
+                        swapStartSelect = false,
+                        customScreenshot = listOf(KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1)
+                    )
+                },
+                foreignAppInFront = { true },
+                scheduleHold = { task, _ -> hotkeyHolds += task },
+                cancelHold = { task -> hotkeyHolds.remove(task) },
+                perform = { performed += it }
+            )
+        },
+        playerOf = { deviceId -> if (deviceId == leftHalf || deviceId == rightHalf) "pair" else "pad $deviceId" }
     )
 
     private val pad = 7
+    private val otherPad = 8
+    private val leftHalf get() = 11
+    private val rightHalf get() = 12
+
+    private fun press(deviceId: Int, keyCode: Int) = filter.onKey(keyCode, KeyEvent.ACTION_DOWN, 0, deviceId)
+
+    private fun release(deviceId: Int, keyCode: Int) = filter.onKey(keyCode, KeyEvent.ACTION_UP, 0, deviceId)
+
+    @Test
+    fun `a combo made from both halves of a pair fires`() {
+        press(leftHalf, KeyEvent.KEYCODE_BUTTON_L1)
+        press(rightHalf, KeyEvent.KEYCODE_BUTTON_R1)
+
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT), performed)
+    }
+
+    @Test
+    fun `keys held by two players never add up to a combo`() {
+        press(pad, KeyEvent.KEYCODE_BUTTON_L1)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_R1)
+        press(pad, KeyEvent.KEYCODE_BUTTON_SELECT)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_B)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_START)
+
+        assertTrue(performed.isEmpty())
+        assertTrue(hotkeyHolds.isEmpty())
+    }
+
+    @Test
+    fun `each player still fires a combo while another holds one of its keys`() {
+        press(pad, KeyEvent.KEYCODE_BUTTON_L1)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_L1)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_R1)
+
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT), performed)
+    }
+
+    @Test
+    fun `no combo fires while a seat screen is open`() {
+        filter.onSeatScreen(open = true)
+
+        press(leftHalf, KeyEvent.KEYCODE_BUTTON_L1)
+        press(rightHalf, KeyEvent.KEYCODE_BUTTON_R1)
+        press(pad, KeyEvent.KEYCODE_BUTTON_SELECT)
+        press(pad, KeyEvent.KEYCODE_BUTTON_B)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_SELECT)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_START)
+        press(otherPad, KeyEvent.KEYCODE_BUTTON_MODE)
+
+        assertTrue(performed.isEmpty())
+        assertTrue(hotkeyHolds.isEmpty())
+    }
+
+    @Test
+    fun `combos work again after the seat screen and nothing stays held`() {
+        press(pad, KeyEvent.KEYCODE_BUTTON_SELECT)
+        press(pad, KeyEvent.KEYCODE_BUTTON_START)
+        assertEquals(1, hotkeyHolds.size)
+
+        filter.onSeatScreen(open = true)
+        assertTrue(hotkeyHolds.isEmpty())
+        press(pad, KeyEvent.KEYCODE_BUTTON_L1)
+        filter.onSeatScreen(open = false)
+
+        press(pad, KeyEvent.KEYCODE_BUTTON_R1)
+        assertTrue(performed.isEmpty())
+        release(pad, KeyEvent.KEYCODE_BUTTON_L1)
+        release(pad, KeyEvent.KEYCODE_BUTTON_R1)
+
+        press(pad, KeyEvent.KEYCODE_BUTTON_L1)
+        press(pad, KeyEvent.KEYCODE_BUTTON_R1)
+        assertEquals(listOf(SystemHotkeyAction.SCREENSHOT), performed)
+    }
 
     private fun down(keyCode: Int, repeatCount: Int = 0) =
         filter.onKey(keyCode, KeyEvent.ACTION_DOWN, repeatCount, pad)

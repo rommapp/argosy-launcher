@@ -54,8 +54,9 @@ data class ExternalFront(val packageName: String, val displayId: Int)
 
 /**
  * What a game slot reports about its session's pads: whether its game screen is in front, whether
- * a menu or capture there takes the keys, the mapping of each physical pad by controller id, and
- * the hotkey combos that fire for each pad, as HotkeyManager.firingCombos gives them.
+ * a menu or capture there takes the keys, the mapping of each physical pad by controller id, the
+ * hotkey combos that fire for each pad, as HotkeyManager.firingCombos gives them, and whether a
+ * seat screen is open there.
  */
 data class PadSessionReport(
     val gameId: Long,
@@ -64,7 +65,8 @@ data class PadSessionReport(
     val inFront: Boolean,
     val suspended: Boolean,
     val mappings: Map<String, Map<InputSource, Int>>,
-    val hotkeyCombos: Map<String, List<List<Int>>> = emptyMap()
+    val hotkeyCombos: Map<String, List<List<Int>>> = emptyMap(),
+    val seatScreenOpen: Boolean = false
 )
 
 /**
@@ -96,6 +98,12 @@ class VpadSessionPublisher @Inject constructor(
      * The external emulator in front during its own session, or null while anything else is.
      */
     val externalInFront: StateFlow<ExternalFront?> = externalFront.asStateFlow()
+
+    /**
+     * Whether the built-in game in front shows its seat screen.
+     */
+    val seatScreenInGame: Flow<Boolean> =
+        slotReports.map { reports -> reports.values.any { it.inFront && it.seatScreenOpen } }.distinctUntilChanged()
 
     fun onAccessibilityBound(bound: Boolean) {
         _accessibilityBound.value = bound

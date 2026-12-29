@@ -14,6 +14,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.Display
+import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityEvent
@@ -23,6 +24,9 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.HomeKeys
 import com.nendo.argosy.core.input.VirtualPads
 import com.nendo.argosy.core.input.actionKey
+import com.nendo.argosy.core.input.comboPlayerOf
+import com.nendo.argosy.core.input.pads.PadInput
+import com.nendo.argosy.core.input.pads.SeatScreens
 import com.nendo.argosy.core.input.forDevice
 import com.nendo.argosy.core.input.isRemappedPadKey
 import com.nendo.argosy.data.emulator.EmulatorRegistry
@@ -107,16 +111,19 @@ class FocusAccessibilityService : AccessibilityService() {
             onTap = { performGlobalAction(GLOBAL_ACTION_BACK) },
             onHold = { quickPanelOverlay.show(gameDisplayId(), resultOwner = null) }
         ),
-        hotkeys = SystemHotkeyDetector(
-            config = { deviceId -> systemHotkeysFor(deviceId) },
-            foreignAppInFront = ::foreignAppInFront,
-            scheduleHold = { task, delayMs -> handler.postDelayed(task, delayMs) },
-            cancelHold = handler::removeCallbacks,
-            perform = ::performSystemHotkey,
-            quickPanelAvailable = ::filtersBack,
-            openQuickPanel = { quickPanelOverlay.show(gameDisplayId(), resultOwner = null) },
-            openRunning = ::openRunningScreen
-        )
+        newHotkeys = {
+            SystemHotkeyDetector(
+                config = { deviceId -> systemHotkeysFor(deviceId) },
+                foreignAppInFront = ::foreignAppInFront,
+                scheduleHold = { task, delayMs -> handler.postDelayed(task, delayMs) },
+                cancelHold = handler::removeCallbacks,
+                perform = ::performSystemHotkey,
+                quickPanelAvailable = ::filtersBack,
+                openQuickPanel = { quickPanelOverlay.show(gameDisplayId(), resultOwner = null) },
+                openRunning = ::openRunningScreen
+            )
+        },
+        playerOf = { deviceId -> comboPlayerOf(InputDevice.getDevice(deviceId)) }
     )
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -184,6 +191,10 @@ class FocusAccessibilityService : AccessibilityService() {
             combine(quickPanelOverlay.isOpen, resumeOverlay.isOpen, playSessionTracker.activeSession) { _, _, _ -> }
                 .collect { publishPadSessionFront() }
         }
+        scope.launch {
+            combine(SeatScreens.open, padSessions.seatScreenInGame) { here, inGame -> here || inGame }
+                .collect(keyFilter::onSeatScreen)
+        }
         Logger.info(TAG, "Accessibility service connected in $packageName")
     }
 
@@ -233,7 +244,7 @@ class FocusAccessibilityService : AccessibilityService() {
             systemHome && passesHomeDoubleTap(event) -> false
             systemHome && takesHomeFromExternalGame(event) -> true
             systemHome && takesHomeFromArgosy(event) -> true
-            else -> keyFilter.onKey(event.keyCode, event.action, event.repeatCount, event.deviceId)
+            else -> keyFilter.onKey(PadInput.systemKeyCodeOf(event), event.action, event.repeatCount, event.deviceId)
         }
     }
 

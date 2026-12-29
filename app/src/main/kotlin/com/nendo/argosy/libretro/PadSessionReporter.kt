@@ -1,6 +1,7 @@
 package com.nendo.argosy.libretro
 
 import androidx.compose.runtime.snapshotFlow
+import com.nendo.argosy.core.input.pads.SeatScreens
 import com.nendo.argosy.data.repository.InputSource
 import com.nendo.argosy.hardware.pad.PadSessionReport
 import com.nendo.argosy.libretro.slot.GameSessionLink
@@ -12,8 +13,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps the main process told whether this game screen is in front, whether a menu or capture on
- * it takes the keys ([keysTaken], read as snapshot state), the mapping of each physical pad, and
- * the hotkey combos that fire for each pad.
+ * it takes the keys ([keysTaken], read as snapshot state), the mapping of each physical pad, the
+ * hotkey combos that fire for each pad, and whether its seat screen is open.
  */
 class PadSessionReporter(
     private val scope: CoroutineScope,
@@ -32,7 +33,13 @@ class PadSessionReporter(
         if (started) return
         started = true
         scope.launch {
-            combine(inFront, mappings, hotkeyCombos, snapshotFlow { keysTaken() }) { front, padMappings, combos, taken ->
+            combine(
+                inFront,
+                mappings,
+                hotkeyCombos,
+                snapshotFlow { keysTaken() },
+                SeatScreens.open
+            ) { front, padMappings, combos, taken, seating ->
                 PadSessionReport(
                     gameId = gameId(),
                     platformSlug = platformSlug().takeIf { it.isNotEmpty() },
@@ -40,7 +47,8 @@ class PadSessionReporter(
                     inFront = front,
                     suspended = taken,
                     mappings = padMappings,
-                    hotkeyCombos = combos
+                    hotkeyCombos = combos,
+                    seatScreenOpen = seating
                 )
             }
                 .distinctUntilChanged()

@@ -83,6 +83,7 @@ internal object SlotProtocol {
     const val KEY_SUSPENDED = "suspended"
     const val KEY_MAPPINGS = "mappings"
     const val KEY_HOTKEY_COMBOS = "hotkeyCombos"
+    const val KEY_SEAT_SCREEN = "seatScreen"
     const val KEY_CONNECTED = "connected"
     const val KEY_TEXT = "text"
     const val KEY_NOTICE_ID = "noticeId"

@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface CoreOptionOverrideDao {
 
+    @Query("SELECT * FROM core_option_overrides")
+    suspend fun getAll(): List<CoreOptionOverrideEntity>
+
     @Query("SELECT * FROM core_option_overrides WHERE coreId = :coreId")
     suspend fun getOverridesForCore(coreId: String): List<CoreOptionOverrideEntity>
 

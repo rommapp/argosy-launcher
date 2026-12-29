@@ -894,7 +894,7 @@
     <string name="settings_about_beta_updates_title">Actualizaciones beta</string>
 
     <string name="settings_about_export_title">Exportar ajustes</string>
-    <string name="settings_about_export_subtitle">Escribe tus ajustes de apariencia y navegación en %1$s. No se incluyen cuentas, servidores ni el estado de sincronización.</string>
+    <string name="settings_about_export_subtitle">Escribe tus ajustes de apariencia, navegación y emuladores en %1$s. No se incluyen cuentas, servidores ni el estado de sincronización.</string>
     <string name="settings_about_import_title">Importar ajustes</string>
 
     <string name="settings_about_systemize_title">Evitar cierres con emuladores exigentes</string>

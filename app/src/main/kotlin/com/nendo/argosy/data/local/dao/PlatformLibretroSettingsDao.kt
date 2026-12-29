@@ -33,6 +33,9 @@ interface PlatformLibretroSettingsDao {
     }
 
     @Query("SELECT * FROM platform_libretro_settings")
+    suspend fun getAll(): List<PlatformLibretroSettingsEntity>
+
+    @Query("SELECT * FROM platform_libretro_settings")
     fun observeAll(): Flow<List<PlatformLibretroSettingsEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

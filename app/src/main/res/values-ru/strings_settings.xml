@@ -900,7 +900,7 @@
     <string name="settings_about_beta_updates_title">Бета-обновления</string>
 
     <string name="settings_about_export_title">Экспорт настроек</string>
-    <string name="settings_about_export_subtitle">Записывает настройки внешнего вида и навигации в %1$s. Аккаунты, серверы и статус синхронизации не включаются.</string>
+    <string name="settings_about_export_subtitle">Записывает настройки внешнего вида, навигации и эмуляторов в %1$s. Аккаунты, серверы и статус синхронизации не включаются.</string>
     <string name="settings_about_import_title">Импорт настроек</string>
 
     <string name="settings_about_systemize_title">Остановить сбои на тяжёлых эмуляторах</string>

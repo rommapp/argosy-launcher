@@ -884,7 +884,7 @@
     <string name="settings_about_beta_updates_title">Mises à jour bêta</string>
 
     <string name="settings_about_export_title">Exporter les paramètres</string>
-    <string name="settings_about_export_subtitle">Écrit vos paramètres d\'apparence et de navigation dans %1$s. Aucun compte, serveur ou état de synchro n\'est inclus.</string>
+    <string name="settings_about_export_subtitle">Écrit vos paramètres d\'apparence, de navigation et d\'émulateurs dans %1$s. Aucun compte, serveur ou état de synchro n\'est inclus.</string>
     <string name="settings_about_import_title">Importer les paramètres</string>
 
     <string name="settings_about_systemize_title">Empêcher les plantages sur émulateurs lourds</string>

@@ -111,14 +111,7 @@ class PlatformSetupBackup @Inject constructor(
         return true
     }
 
-    private suspend fun resolvePlatform(row: JSONObject): PlatformEntity? {
-        val slug = row.optStringOrNull(FIELD_SLUG) ?: return null
-        return platformDao.getBySlugAndFsSlug(slug, row.optStringOrNull(FIELD_FS_SLUG))
-    }
-
-    private fun platformKey(platform: PlatformEntity): JSONObject = JSONObject()
-        .put(FIELD_SLUG, platform.slug)
-        .apply { platform.fsSlug?.let { put(FIELD_FS_SLUG, it) } }
+    private suspend fun resolvePlatform(row: JSONObject): PlatformEntity? = platformDao.platformOf(row)
 
     private fun configJson(config: EmulatorConfigEntity): JSONObject = JSONObject().apply {
         config.packageName?.let { put("package_name", it) }
@@ -167,20 +160,30 @@ class PlatformSetupBackup @Inject constructor(
         args.customExtras?.let { put("custom_extras", it) }
     }
 
-    private fun JSONObject.optStringOrNull(name: String): String? =
-        if (has(name) && !isNull(name)) optString(name) else null
-
-    private fun JSONArray?.objects(): List<JSONObject> =
-        if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
-
     companion object {
         const val FIELD_SECTION = "platform_setup"
         private const val FIELD_PLATFORMS = "platforms"
         private const val FIELD_GAMES = "games"
         private const val FIELD_LAUNCH_ARGS = "launch_args"
         private const val FIELD_CONFIG = "config"
-        private const val FIELD_SLUG = "slug"
-        private const val FIELD_FS_SLUG = "fs_slug"
         private const val FIELD_ROMM_ID = "romm_id"
     }
 }
+
+private const val FIELD_SLUG = "slug"
+private const val FIELD_FS_SLUG = "fs_slug"
+
+internal fun platformKey(platform: PlatformEntity): JSONObject = JSONObject()
+    .put(FIELD_SLUG, platform.slug)
+    .apply { platform.fsSlug?.let { put(FIELD_FS_SLUG, it) } }
+
+internal suspend fun PlatformDao.platformOf(row: JSONObject): PlatformEntity? {
+    val slug = row.optStringOrNull(FIELD_SLUG) ?: return null
+    return getBySlugAndFsSlug(slug, row.optStringOrNull(FIELD_FS_SLUG))
+}
+
+internal fun JSONObject.optStringOrNull(name: String): String? =
+    if (has(name) && !isNull(name)) optString(name) else null
+
+internal fun JSONArray?.objects(): List<JSONObject> =
+    if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }

@@ -1459,7 +1459,7 @@
     <!-- Row that writes the settings out to a file. Verb phrase. -->
     <string name="settings_about_export_title">Exportar Configurações</string>
     <!-- Second line of that row. %1$s is the file name it writes; leave it as it comes. -->
-    <string name="settings_about_export_subtitle">Salva suas configurações de aparência e navegação em %1$s. Nenhuma conta, servidor ou state de sincronização é incluído.</string>
+    <string name="settings_about_export_subtitle">Salva suas configurações de aparência, navegação e emuladores em %1$s. Nenhuma conta, servidor ou state de sincronização é incluído.</string>
     <!-- Row that reads settings back in from a file. Verb phrase. -->
     <string name="settings_about_import_title">Importar Configurações</string>
 

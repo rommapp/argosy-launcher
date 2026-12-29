@@ -850,7 +850,7 @@
     <string name="settings_about_beta_updates_title">测试版更新</string>
 
     <string name="settings_about_export_title">导出设置</string>
-    <string name="settings_about_export_subtitle">将你的外观与导航设置写入%1$s。不包含账户、服务器或同步状态。</string>
+    <string name="settings_about_export_subtitle">将你的外观、导航与模拟器设置写入%1$s。不包含账户、服务器或同步状态。</string>
     <string name="settings_about_import_title">导入设置</string>
 
     <string name="settings_about_systemize_title">防止高负载模拟器崩溃</string>

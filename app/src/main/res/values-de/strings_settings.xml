@@ -877,7 +877,7 @@
     <string name="settings_about_beta_updates_title">Beta-Updates</string>
 
     <string name="settings_about_export_title">Einstellungen exportieren</string>
-    <string name="settings_about_export_subtitle">Schreibt Ihre Erscheinungsbild- und Navigationseinstellungen nach %1$s. Konten, Server und Sync-Status sind nicht enthalten.</string>
+    <string name="settings_about_export_subtitle">Schreibt Ihre Erscheinungsbild-, Navigations- und Emulatoreinstellungen nach %1$s. Konten, Server und Sync-Status sind nicht enthalten.</string>
     <string name="settings_about_import_title">Einstellungen importieren</string>
 
     <string name="settings_about_systemize_title">Abstürze bei anspruchsvollen Emulatoren verhindern</string>

@@ -30,18 +30,16 @@ sealed interface SettingsImportResult {
 }
 
 /**
- * Reads and writes the plain-text settings backup described by [SettingsBackupKeys] and
- * [PlatformSetupBackup].
- *
- * Import is a merge rather than a replace. Only the keys the file names are written, so a value
- * the file omits keeps whatever the device already had, and a value the file carries under a name
- * or a type this build does not recognise is counted and dropped. That leaves a file hand-edited
- * by a user, or written by a different version, safe to apply without a schema negotiation.
+ * Reads and writes the plain-text settings backup described by [SettingsBackupKeys],
+ * [PlatformSetupBackup] and [BuiltinSetupBackup].
+ * Import writes the values the file names, keeps the device's own for the others, and counts the
+ * ones it does not recognise as skipped.
  */
 @Singleton
 class SettingsBackupRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
-    private val platformSetup: PlatformSetupBackup
+    private val platformSetup: PlatformSetupBackup,
+    private val builtinSetup: BuiltinSetupBackup
 ) {
 
     suspend fun exportToFile(): SettingsExportResult = withContext(Dispatchers.IO) {
@@ -53,15 +51,18 @@ class SettingsBackupRepository @Inject constructor(
                 if (matches(entry.type, value)) values.put(entry.name, value)
             }
             val setup = platformSetup.export()
+            val builtin = builtinSetup.export()
             val document = JSONObject().apply {
                 put(FIELD_VERSION, FORMAT_VERSION)
                 put(FIELD_APP_VERSION, BuildConfig.VERSION_NAME)
                 put(FIELD_SETTINGS, values)
                 put(PlatformSetupBackup.FIELD_SECTION, setup)
+                put(BuiltinSetupBackup.FIELD_SECTION, builtin)
             }
             val target = File(targetPath())
             target.writeText(document.toString(2))
-            SettingsExportResult.Success(target.absolutePath, values.length() + platformSetup.count(setup))
+            val count = values.length() + platformSetup.count(setup) + builtinSetup.count(builtin)
+            SettingsExportResult.Success(target.absolutePath, count)
         } catch (e: Exception) {
             SettingsExportResult.Error(e.message ?: "Could not write the backup")
         }
@@ -87,6 +88,11 @@ class SettingsBackupRepository @Inject constructor(
                 val setup = platformSetup.import(section)
                 applied += setup.applied
                 skipped += setup.skipped
+            }
+            document.optJSONObject(BuiltinSetupBackup.FIELD_SECTION)?.let { section ->
+                val builtin = builtinSetup.import(section)
+                applied += builtin.applied
+                skipped += builtin.skipped
             }
             SettingsImportResult.Success(applied, skipped)
         } catch (e: Exception) {

@@ -819,7 +819,7 @@
     <string name="settings_about_beta_updates_title">搶先版更新</string>
 
     <string name="settings_about_export_title">匯出設定</string>
-    <string name="settings_about_export_subtitle">將您的外觀與導覽設定寫入%1$s，不包含帳號、伺服器或同步狀態。</string>
+    <string name="settings_about_export_subtitle">將您的外觀、導覽與模擬器設定寫入%1$s，不包含帳號、伺服器或同步狀態。</string>
     <string name="settings_about_import_title">匯入設定</string>
 
     <string name="settings_about_systemize_title">防止高負載模擬器當機</string>

@@ -1,0 +1,10 @@
+- Link Play: link cable netplay for Game Boy and GBA
+- Joy-Con support, as a pair or one per player (experimental)
+- Taiko drum controller support (experimental)
+- Hotkey buttons for touch controls
+- Bigger touch controls, with resizable d-pad and sticks
+- Player list position setting for netplay
+- More reliable netplay connections
+- Netplay for games without an IGDB match
+- Fix covers getting cropped when Box Art is set to Native
+- Fix d-pad staying pressed after connecting a controller

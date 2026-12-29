@@ -5,9 +5,7 @@ import android.content.res.Configuration.ORIENTATION_PORTRAIT
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.local.entity.HotkeyAction
-import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.libretro.LibretroCoreRegistry
-import com.nendo.argosy.ui.theme.canvasPxPerUnit
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
@@ -18,22 +16,6 @@ import java.util.Locale
  * drawings, so a change to a size or a place shows up as a diff and as a picture.
  */
 class TouchLayoutSnapshotTest {
-
-    private class Phone(val name: String, val shortPx: Int, val longPx: Int, val dpi: Float, val cutoutPx: Int) {
-        private val pxPerUnit = canvasPxPerUnit(shortPx, longPx, dpi, dpi.toInt(), UiScaleStep.DEFAULT)
-        val mmPerUnit = pxPerUnit / dpi * 25.4f
-
-        fun screen(orientation: Int): DpSize {
-            val short = (shortPx / pxPerUnit).dp
-            val long = (longPx / pxPerUnit).dp
-            return if (orientation == ORIENTATION_PORTRAIT) DpSize(short, long) else DpSize(long, short)
-        }
-
-        fun insets(orientation: Int): DpSize {
-            val cutout = (cutoutPx / pxPerUnit).dp
-            return if (orientation == ORIENTATION_PORTRAIT) DpSize(0.dp, cutout) else DpSize(cutout, 0.dp)
-        }
-    }
 
     private fun specFor(slug: String) = TouchLayoutRegistry.forPlatform(slug).let { spec ->
         val cores = LibretroCoreRegistry.getCoresForPlatform(slug).map { it.coreId }
@@ -94,7 +76,7 @@ class TouchLayoutSnapshotTest {
         appendLine("</svg>")
     }
 
-    private fun held(phone: Phone, slug: String, orientation: Int, sizeScale: Float, editor: Boolean): String {
+    private fun held(phone: TestPhone, slug: String, orientation: Int, sizeScale: Float, editor: Boolean): String {
         val screen = phone.screen(orientation)
         val insets = phone.insets(orientation)
         val area = fitTouchStage(screen, insets, orientation).area
@@ -110,7 +92,7 @@ class TouchLayoutSnapshotTest {
         }
     }
 
-    private fun turned(phone: Phone, slug: String, heldAs: Int, sizeScale: Float): String {
+    private fun turned(phone: TestPhone, slug: String, heldAs: Int, sizeScale: Float): String {
         val screen = phone.screen(heldAs)
         val edited = if (heldAs == ORIENTATION_PORTRAIT) ORIENTATION_LANDSCAPE else ORIENTATION_PORTRAIT
         val fit = fitTouchStage(screen, phone.insets(heldAs), edited)
@@ -144,7 +126,7 @@ class TouchLayoutSnapshotTest {
 
     @Test
     fun `controls and editors match the recorded drawings on phones`() {
-        for (phone in PHONES) {
+        for (phone in DRAWN_PHONES) {
             for ((orientation, side) in SIDES) {
                 for (slug in listOf("snes", "psx", "nds")) {
                     matchGolden(
@@ -170,7 +152,7 @@ class TouchLayoutSnapshotTest {
 
     @Test
     fun `the editor shows a control at the size it has in the game when the phone is held that way`() {
-        for (phone in PHONES) {
+        for (phone in DRAWN_PHONES) {
             for ((orientation, _) in SIDES) {
                 assertEquals(1f, fitTouchStage(phone.screen(orientation), phone.insets(orientation), orientation).zoom, 0f)
             }
@@ -178,25 +160,21 @@ class TouchLayoutSnapshotTest {
     }
 
     @Test
-    fun `the default d-pad measures 12 mm on phones`() {
+    fun `the default d-pad measures 19 mm on phones`() {
         val spec = TouchLayoutRegistry.forPlatform("snes")
-        for (phone in PHONES) {
+        for (phone in DRAWN_PHONES) {
             val area = fitTouchStage(phone.screen(ORIENTATION_PORTRAIT), DpSize.Zero, ORIENTATION_PORTRAIT).area
             val dpad = layoutTouchControls(
                 spec,
                 LayoutDefaults.forOrientation(spec, ORIENTATION_PORTRAIT),
                 TouchStage(area)
             ).first { it.kind == TouchControlKind.DPAD }
-            assertEquals(phone.name, 12f, dpad.size.width.value * phone.mmPerUnit, 0.1f)
+            assertEquals(phone.name, 19.2f, dpad.size.width.value * phone.mmPerUnit, 0.2f)
         }
     }
 
     private companion object {
         const val RECORD = "ARGOSY_RECORD_GOLDEN"
         val SIDES = listOf(ORIENTATION_PORTRAIT to "portrait", ORIENTATION_LANDSCAPE to "landscape")
-        val PHONES = listOf(
-            Phone("phone-6.2in", shortPx = 1080, longPx = 2340, dpi = 416f, cutoutPx = 90),
-            Phone("phone-6.8in", shortPx = 1440, longPx = 3120, dpi = 505f, cutoutPx = 120)
-        )
     }
 }

@@ -43,17 +43,16 @@ data class TouchControl(
  * shows it. A later control draws over an earlier one.
  */
 fun layoutTouchControls(spec: TouchLayoutSpec, layout: ResolvedLayout, stage: TouchStage): List<TouchControl> {
-    val sized = layout.applySizeScale(stage.sizeScale)
     val pads = listOfNotNull(
-        padControl(TouchControlKind.LEFT_STICK, sized.get(GroupId.LEFT_ANALOG), stage),
-        padControl(TouchControlKind.DPAD, sized.get(GroupId.DPAD), stage),
-        padControl(TouchControlKind.RIGHT_STICK, sized.get(GroupId.RIGHT_ANALOG), stage)
+        padControl(TouchControlKind.LEFT_STICK, layout.get(GroupId.LEFT_ANALOG), stage),
+        padControl(TouchControlKind.DPAD, layout.get(GroupId.DPAD), stage),
+        padControl(TouchControlKind.RIGHT_STICK, layout.get(GroupId.RIGHT_ANALOG), stage)
     )
     val hotkeys = spec.hotkeys.mapNotNull { action ->
-        sized.hotkeys[action]?.let { hotkeyControl(action, it, stage) }
+        layout.hotkeys[action]?.let { hotkeyControl(action, it, stage) }
     }
-    return pads + shoulderControls(spec, sized, stage) + faceControls(spec, sized, stage) +
-        systemControls(spec, sized, stage) + hotkeys
+    return pads + shoulderControls(spec, layout, stage) + faceControls(spec, layout, stage) +
+        systemControls(spec, layout, stage) + hotkeys
 }
 
 /**
@@ -64,7 +63,7 @@ fun freeHotkeyPlacement(spec: TouchLayoutSpec, layout: ResolvedLayout, stage: To
     return FREE_ROWS
         .flatMap { y -> FREE_COLUMNS.map { x -> GroupPlacement(x, y) } }
         .minBy { spot ->
-            val button = hotkeyControl(HotkeyAction.IN_GAME_MENU, spot.copy(scale = stage.sizeScale), stage)
+            val button = hotkeyControl(HotkeyAction.IN_GAME_MENU, spot, stage)
             taken.fold(0f) { covered, control -> covered + control.sharedArea(button) }
         }
 }
@@ -136,14 +135,15 @@ private class ButtonGroup(
 
 private fun faceControls(spec: TouchLayoutSpec, layout: ResolvedLayout, stage: TouchStage): List<TouchControl> {
     val placement = layout.get(GroupId.FACE) ?: return emptyList()
-    val scale = stage.sizeScale * placement.scale
+    val cells = faceCells(spec.face, spec.faceSlots.size)
+    val columns = cells.maxOfOrNull { it.first } ?: 0
+    val rows = cells.maxOfOrNull { it.second } ?: 0
+    val baseWidth = TouchControls.faceButtonDp.dp * (columns + 1) + TouchControls.faceGapDp.dp * columns
+    val room = stage.size.width - TouchControls.edgeInsetDp.dp * 2
+    val scale = (stage.sizeScale * placement.scale).coerceAtMost(room / baseWidth)
     val side = TouchControls.faceButtonDp.dp * scale
     val step = side + TouchControls.faceGapDp.dp * scale
-    val cells = faceCells(spec.face, spec.faceSlots.size)
-    val group = DpSize(
-        width = step * (cells.maxOfOrNull { it.first } ?: 0) + side,
-        height = step * (cells.maxOfOrNull { it.second } ?: 0) + side
-    )
+    val group = DpSize(width = step * columns + side, height = step * rows + side)
     val origin = stage.offsetFor(placement, group)
     return ButtonGroup(TouchControlKind.FACE, "face", spec.faceSlots, DpSize(side, side), placement)
         .controls(layout, stage, cells.map { (column, row) -> origin + DpOffset(step * column, step * row) })
@@ -167,7 +167,7 @@ private fun shoulderControls(spec: TouchLayoutSpec, layout: ResolvedLayout, stag
     val step = side + TouchControls.shoulderGapDp.dp * scale
     val left = TouchControls.shoulderInsetDp.dp
     val right = stage.size.width - left - side
-    val top = stage.size.height * placement.anchorY - side / 2
+    val top = stage.offsetFor(placement, DpSize(side, side)).y
     val resting = when (spec.shoulders) {
         ShoulderShape.None -> emptyList()
         ShoulderShape.TopPair -> listOf(DpOffset(left, top), DpOffset(right, top))

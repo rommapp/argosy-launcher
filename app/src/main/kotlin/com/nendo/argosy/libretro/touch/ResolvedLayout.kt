@@ -33,13 +33,13 @@ object LayoutDefaults {
             placements[GroupId.DPAD] = GroupPlacement(0.10f, 0.55f)
         }
         if (hasLeftStick) {
-            val stickAnchorX = if (hasDpad) 0.18f else 0.10f
+            val stickAnchorX = if (hasDpad) 0.24f else 0.10f
             val stickAnchorY = if (hasDpad) 0.85f else 0.78f
             placements[GroupId.LEFT_ANALOG] = GroupPlacement(stickAnchorX, stickAnchorY)
         }
         placements[GroupId.FACE] = GroupPlacement(0.90f, 0.55f)
         if (hasRightStick) {
-            placements[GroupId.RIGHT_ANALOG] = GroupPlacement(0.82f, 0.85f)
+            placements[GroupId.RIGHT_ANALOG] = GroupPlacement(0.76f, 0.85f)
         }
         if (spec.shoulders != ShoulderShape.None) {
             placements[GroupId.SHOULDERS] = GroupPlacement(0.5f, 0.12f)
@@ -57,16 +57,22 @@ object LayoutDefaults {
             placements[GroupId.DPAD] = GroupPlacement(0.12f, 0.40f)
         }
         if (hasLeftStick) {
-            val stickAnchorX = if (hasDpad) 0.22f else 0.12f
+            val stickAnchorX = if (hasDpad) 0.20f else 0.12f
             val stickAnchorY = if (hasDpad) 0.80f else 0.62f
             placements[GroupId.LEFT_ANALOG] = GroupPlacement(stickAnchorX, stickAnchorY)
         }
-        placements[GroupId.FACE] = GroupPlacement(0.88f, 0.40f)
+        val hasThirdShoulder = spec.shoulders == ShoulderShape.TopPairPlusZ
+        val faceAnchorY = when {
+            spec.face == FaceShape.Row6 -> 0.15f
+            hasThirdShoulder -> 0.43f
+            else -> 0.40f
+        }
+        placements[GroupId.FACE] = GroupPlacement(0.88f, faceAnchorY)
         if (hasRightStick) {
-            placements[GroupId.RIGHT_ANALOG] = GroupPlacement(0.78f, 0.80f)
+            placements[GroupId.RIGHT_ANALOG] = GroupPlacement(0.80f, if (hasThirdShoulder) 0.83f else 0.80f)
         }
         if (spec.shoulders != ShoulderShape.None) {
-            placements[GroupId.SHOULDERS] = GroupPlacement(0.5f, 0.10f)
+            placements[GroupId.SHOULDERS] = GroupPlacement(0.5f, if (hasThirdShoulder) 0.09f else 0.10f)
         }
         placements[GroupId.SYSTEM] = GroupPlacement(0.5f, 0.95f)
         return ResolvedLayout(placements)
@@ -76,10 +82,15 @@ object LayoutDefaults {
 fun GroupPlacement.mirrored(): GroupPlacement = copy(anchorX = 1f - anchorX)
 
 fun ResolvedLayout.applyHandedness(swap: Boolean): ResolvedLayout =
-    if (swap) mapPlacements(GroupPlacement::mirrored) else this
-
-fun ResolvedLayout.applySizeScale(scale: Float): ResolvedLayout =
-    if (scale == 1.0f) this else mapPlacements { it.copy(scale = it.scale * scale) }
+    if (!swap) {
+        this
+    } else {
+        ResolvedLayout(
+            placements = placements.mapValues { (_, placement) -> placement.mirrored() },
+            buttonOverrides = buttonOverrides.mapValues { (_, placement) -> placement.mirrored() },
+            hotkeys = hotkeys.mapValues { (_, placement) -> placement.mirrored() }
+        )
+    }
 
 /**
  * Whether the controls draw on the opposite side from where the layout stores them: the hands are
@@ -87,9 +98,3 @@ fun ResolvedLayout.applySizeScale(scale: Float): ResolvedLayout =
  */
 fun controlsMirrored(swapHanded: Boolean, mirror180: Boolean, rotation: Int, baseline: Int): Boolean =
     swapHanded != (mirror180 && (rotation - baseline).mod(4) == 2)
-
-private fun ResolvedLayout.mapPlacements(change: (GroupPlacement) -> GroupPlacement) = ResolvedLayout(
-    placements = placements.mapValues { (_, placement) -> change(placement) },
-    buttonOverrides = buttonOverrides.mapValues { (_, placement) -> change(placement) },
-    hotkeys = hotkeys.mapValues { (_, placement) -> change(placement) }
-)

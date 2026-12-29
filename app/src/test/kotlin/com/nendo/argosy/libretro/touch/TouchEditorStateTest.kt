@@ -53,9 +53,9 @@ class TouchEditorStateTest {
         state.save()
 
         val reloaded = opened().draft(ORIENTATION_LANDSCAPE)!!
-        assertEquals(210.dp, reloaded.control(TouchControlKind.DPAD).size.width)
-        assertEquals(65.dp, reloaded.control(TouchControlKind.LEFT_STICK).size.width)
-        assertEquals(260.dp, reloaded.control(TouchControlKind.RIGHT_STICK).size.width)
+        assertEquals(336.dp, reloaded.control(TouchControlKind.DPAD).size.width)
+        assertEquals(104.dp, reloaded.control(TouchControlKind.LEFT_STICK).size.width)
+        assertEquals(416.dp, reloaded.control(TouchControlKind.RIGHT_STICK).size.width)
     }
 
     @Test

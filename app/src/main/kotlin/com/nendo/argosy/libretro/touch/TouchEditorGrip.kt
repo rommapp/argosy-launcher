@@ -14,14 +14,14 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults.TouchControls
 import kotlin.math.abs
 
-internal fun storedScale(layout: ResolvedLayout, control: TouchControl, sizeScale: Float): Float =
+internal fun storedScale(layout: ResolvedLayout, control: TouchControl): Float =
     when (control.kind) {
         TouchControlKind.DPAD -> layout.get(GroupId.DPAD)?.scale
         TouchControlKind.LEFT_STICK -> layout.get(GroupId.LEFT_ANALOG)?.scale
         TouchControlKind.RIGHT_STICK -> layout.get(GroupId.RIGHT_ANALOG)?.scale
         TouchControlKind.HOTKEY -> layout.hotkeys[control.hotkey]?.scale
         TouchControlKind.FACE, TouchControlKind.SHOULDER, TouchControlKind.SYSTEM ->
-            layout.getButton(control.key)?.scale ?: (1f / sizeScale)
+            layout.getButton(control.key)?.scale
     } ?: 1f
 
 internal class TouchEditorGrip(

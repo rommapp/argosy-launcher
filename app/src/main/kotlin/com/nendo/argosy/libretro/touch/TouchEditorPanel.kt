@@ -25,9 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.touchButtonIcon
 import com.nendo.argosy.ui.components.EnumPickerModal
+import com.nendo.argosy.ui.components.InFullWindowLayer
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
@@ -62,6 +64,7 @@ fun TouchEditorPanel(
     leading: @Composable RowScope.() -> Unit = {}
 ) {
     var listOpen by remember { mutableStateOf(false) }
+    var listed by remember { mutableStateOf(emptyList<HotkeyAction>()) }
     val addable = state.spec.hotkeys.filterNot { it in draft.layout.hotkeys }
 
     TouchEditorBackEffect { state.leave(actions.onClose) }
@@ -83,7 +86,10 @@ fun TouchEditorPanel(
             ActionButton(
                 label = stringResource(R.string.ingame_touch_editor_toolbar_add),
                 icon = Icons.Default.Add,
-                onClick = { listOpen = true },
+                onClick = {
+                    listed = addable
+                    listOpen = true
+                },
                 enabled = addable.isNotEmpty()
             )
             if (draft.selectedHotkey != null) {
@@ -113,20 +119,20 @@ fun TouchEditorPanel(
         }
     }
 
-    if (addable.isNotEmpty()) {
+    if (listed.isNotEmpty()) {
         EnumPickerModal(
             title = stringResource(R.string.ingame_touch_editor_add_title),
-            options = addable.map { stringResource(it.labelRes) },
+            options = listed.map { stringResource(it.labelRes) },
             selectedIndex = NO_SELECTION,
             onSelect = { index ->
+                if (listOpen) draft.addHotkey(listed[index], state.spec)
                 listOpen = false
-                draft.addHotkey(addable[index], state.spec)
             },
             onDismiss = { listOpen = false },
             visible = listOpen,
             optionLeading = { index ->
                 Icon(
-                    imageVector = addable[index].touchButtonIcon,
+                    imageVector = listed[index].touchButtonIcon,
                     contentDescription = null,
                     tint = LocalArgosyTheme.current.textSecondary,
                     modifier = Modifier.size(Dimens.iconSm)
@@ -134,16 +140,19 @@ fun TouchEditorPanel(
             }
         )
     }
-    ArgosyConfirmModalHost(
-        visible = state.asksToDiscard,
-        title = stringResource(R.string.ingame_touch_editor_discard_title),
-        message = stringResource(R.string.ingame_touch_editor_discard_message),
-        confirmLabel = stringResource(R.string.ingame_touch_editor_discard_confirm),
-        cancelLabel = stringResource(R.string.ingame_touch_editor_discard_keep),
-        destructive = true,
-        onConfirm = state::discardAndLeave,
-        onDismiss = state::keepEditing
-    )
+    InFullWindowLayer {
+        ArgosyConfirmModalHost(
+            visible = state.asksToDiscard,
+            title = stringResource(R.string.ingame_touch_editor_discard_title),
+            message = stringResource(R.string.ingame_touch_editor_discard_message),
+            confirmLabel = stringResource(R.string.ingame_touch_editor_discard_confirm),
+            cancelLabel = stringResource(R.string.ingame_touch_editor_discard_keep),
+            destructive = true,
+            confirmIcon = Icons.Default.Delete,
+            onConfirm = state::discardAndLeave,
+            onDismiss = state::keepEditing
+        )
+    }
 }
 
 private const val NO_SELECTION = -1

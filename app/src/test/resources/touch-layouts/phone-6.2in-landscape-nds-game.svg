@@ -3,33 +3,33 @@
 <rect x="0.0" y="0.0" width="1428.7" height="659.4" fill="#000"/>
 <g transform="translate(55.0 0.0)">
 <rect x="0.0" y="0.0" width="1373.8" height="659.4" fill="#202020"/>
-<rect x="77.4" y="302.7" width="120.0" height="120.0" rx="60.0" fill="#5574B5" stroke="#E6E6E6" stroke-width="2"/>
+<rect x="41.4" y="266.7" width="192.0" height="192.0" rx="96.0" fill="#5574B5" stroke="#E6E6E6" stroke-width="2"/>
 <text x="137.4" y="365.7">dpad</text>
-<rect x="24.0" y="55.1" width="48.0" height="48.0" rx="24.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="48.0" y="82.1">shoulder 0</text>
-<rect x="1301.8" y="55.1" width="48.0" height="48.0" rx="24.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="1325.8" y="82.1">shoulder 1</text>
-<rect x="1155.4" y="337.7" width="50.0" height="50.0" rx="25.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="1180.4" y="365.7">face 0</text>
-<rect x="1211.4" y="281.7" width="50.0" height="50.0" rx="25.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="1236.4" y="309.7">face 1</text>
-<rect x="1211.4" y="393.7" width="50.0" height="50.0" rx="25.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="1236.4" y="421.7">face 2</text>
-<rect x="1267.4" y="337.7" width="50.0" height="50.0" rx="25.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="1292.4" y="365.7">face 3</text>
-<rect x="623.9" y="613.5" width="58.0" height="26.0" rx="13.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="652.9" y="629.5">system 0</text>
-<rect x="691.9" y="613.5" width="58.0" height="26.0" rx="13.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
-<text x="720.9" y="629.5">system 1</text>
-<rect x="661.9" y="54.1" width="50.0" height="50.0" rx="25.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<rect x="24.0" y="40.6" width="77.0" height="77.0" rx="38.5" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="62.5" y="82.1">shoulder 0</text>
+<rect x="1272.8" y="40.6" width="77.0" height="77.0" rx="38.5" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1311.3" y="82.1">shoulder 1</text>
+<rect x="1105.8" y="322.7" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1145.8" y="365.7">face 0</text>
+<rect x="1195.8" y="232.7" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1235.8" y="275.7">face 1</text>
+<rect x="1195.8" y="412.7" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1235.8" y="455.7">face 2</text>
+<rect x="1285.8" y="322.7" width="80.0" height="80.0" rx="40.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="1325.8" y="365.7">face 3</text>
+<rect x="585.9" y="605.5" width="93.0" height="42.0" rx="21.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="632.4" y="629.5">system 0</text>
+<rect x="694.9" y="605.5" width="93.0" height="42.0" rx="21.0" fill="#1A1A1A" stroke="#E6E6E6" stroke-width="2"/>
+<text x="741.4" y="629.5">system 1</text>
+<rect x="646.9" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
 <text x="686.9" y="82.1">FF</text>
-<rect x="524.5" y="54.1" width="50.0" height="50.0" rx="25.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<rect x="509.5" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
 <text x="549.5" y="82.1">SAVE</text>
-<rect x="799.3" y="54.1" width="50.0" height="50.0" rx="25.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<rect x="784.3" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
 <text x="824.3" y="82.1">LOAD</text>
-<rect x="387.1" y="54.1" width="50.0" height="50.0" rx="25.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<rect x="372.1" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
 <text x="412.1" y="82.1">MENU</text>
-<rect x="936.7" y="54.1" width="50.0" height="50.0" rx="25.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
+<rect x="921.7" y="39.1" width="80.0" height="80.0" rx="40.0" fill="#3A6FC8" stroke="#E6E6E6" stroke-width="2"/>
 <text x="961.7" y="82.1">NEXT</text>
 </g>
 </svg>

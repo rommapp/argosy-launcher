@@ -123,13 +123,14 @@ fun BoxScope.touchControlsArea(orientation: Int): Modifier {
 
 /**
  * The part of a full screen box that holds the editor's panel, clear of the controls on an upright
- * screen and in the middle of a sideways one.
+ * screen and between them on a sideways one.
  */
 fun BoxScope.touchEditorPanelArea(orientation: Int): Modifier =
-    Modifier
-        .align(Alignment.TopCenter)
-        .fillMaxWidth()
-        .fillMaxHeight(if (orientation == Configuration.ORIENTATION_PORTRAIT) 0.5f else 1f)
+    if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+        Modifier.align(Alignment.TopCenter).fillMaxWidth().fillMaxHeight(0.5f)
+    } else {
+        Modifier.align(Alignment.Center).fillMaxWidth(0.5f).fillMaxHeight()
+    }
 
 @Composable
 private fun BoxScope.InGameTouchLayoutEditor(
@@ -156,7 +157,12 @@ private fun BoxScope.InGameTouchLayoutEditor(
                 state = state,
                 draft = draft,
                 actions = TouchEditorPanelActions(
-                    onSave = { scope.launch { state.save() } },
+                    onSave = {
+                        scope.launch {
+                            state.save()
+                            editing.onClose()
+                        }
+                    },
                     onClose = editing.onClose
                 )
             )

@@ -26,7 +26,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.touchButtonIcon
@@ -53,7 +52,7 @@ fun TouchLayoutEditor(
         layoutTouchControls(spec, layout.applyHandedness(mirrored), stage)
     }
     val grip = remember(layout, stage, controls, density) {
-        TouchEditorGrip(stage, controls, density) { storedScale(layout, it, stage.sizeScale) }
+        TouchEditorGrip(stage, controls, density) { storedScale(layout, it) }
     }
     val currentGrip by rememberUpdatedState(grip)
     val place: (TouchControl, GroupPlacement) -> Unit = { control, placement ->
@@ -104,13 +103,8 @@ private fun ControlHandle(
         modifier = Modifier
             .offset(control.offset.x, control.offset.y)
             .size(control.size)
-            .background(handleFill(control))
-            .drawBehind {
-                drawHandleFrame(control.disabled)
-                if (selected) {
-                    drawRect(color = accent, style = Stroke(width = TouchControls.editorSelectedEdgeDp.dp.toPx()))
-                }
-            }
+            .background(if (selected) accent else handleFill(control))
+            .drawBehind { drawHandleFrame(control.disabled) }
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { currentOnTap() }, onDoubleTap = { currentOnDoubleTap() })
             },

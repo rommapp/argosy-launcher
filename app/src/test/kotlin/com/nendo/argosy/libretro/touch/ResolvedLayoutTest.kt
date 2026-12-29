@@ -61,24 +61,6 @@ class ResolvedLayoutTest {
     }
 
     @Test
-    fun `applySizeScale multiplies all group scales uniformly`() {
-        val r = LayoutDefaults.forOrientation(sample, Configuration.ORIENTATION_LANDSCAPE)
-        val scaled = r.applySizeScale(1.5f)
-        r.placements.forEach { (id, p) ->
-            val s = scaled.placements[id]!!
-            assertEquals(p.scale * 1.5f, s.scale, 0.0001f)
-            assertEquals(p.anchorX, s.anchorX, 0.0001f)
-        }
-    }
-
-    @Test
-    fun `applySizeScale of 1 is identity`() {
-        val r = LayoutDefaults.forOrientation(sample, Configuration.ORIENTATION_LANDSCAPE)
-        val scaled = r.applySizeScale(1.0f)
-        assertEquals(r.placements, scaled.placements)
-    }
-
-    @Test
     fun `mirror on flip applies only half a turn from the baseline`() {
         for (baseline in 0..3) {
             for (rotation in 0..3) {
@@ -104,14 +86,14 @@ class ResolvedLayoutTest {
     }
 
     @Test
-    fun `mirroring and sizing cover moved buttons and hotkey buttons`() {
+    fun `mirroring covers moved buttons and hotkey buttons`() {
         val layout = ResolvedLayout(
             placements = emptyMap(),
             buttonOverrides = mapOf("face_0" to GroupPlacement(0.2f, 0.3f, scale = 1.5f)),
             hotkeys = mapOf(HotkeyAction.REWIND to GroupPlacement(0.1f, 0.4f, scale = 0.5f))
         )
-        val changed = layout.applyHandedness(swap = true).applySizeScale(2f)
-        assertEquals(GroupPlacement(0.8f, 0.3f, scale = 3f), changed.buttonOverrides["face_0"])
-        assertEquals(GroupPlacement(0.9f, 0.4f, scale = 1f), changed.hotkeys[HotkeyAction.REWIND])
+        val changed = layout.applyHandedness(swap = true)
+        assertEquals(GroupPlacement(0.8f, 0.3f, scale = 1.5f), changed.buttonOverrides["face_0"])
+        assertEquals(GroupPlacement(0.9f, 0.4f, scale = 0.5f), changed.hotkeys[HotkeyAction.REWIND])
     }
 }

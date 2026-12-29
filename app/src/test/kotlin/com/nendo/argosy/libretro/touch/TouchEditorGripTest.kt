@@ -19,7 +19,7 @@ class TouchEditorGripTest {
     private fun controls(layout: ResolvedLayout, stage: TouchStage) = layoutTouchControls(spec, layout, stage)
 
     private fun grip(layout: ResolvedLayout, stage: TouchStage) =
-        TouchEditorGrip(stage, controls(layout, stage), density) { storedScale(layout, it, stage.sizeScale) }
+        TouchEditorGrip(stage, controls(layout, stage), density) { storedScale(layout, it) }
 
     private fun ResolvedLayout.placing(control: TouchControl, placement: GroupPlacement): ResolvedLayout =
         TouchLayoutDraft(this, this).also { it.place(control, placement) }.layout
@@ -54,6 +54,23 @@ class TouchEditorGripTest {
                 assertEquals("${control.key} at $sizeScale", control.size.width.value, moved.size.width.value, 0.01f)
             }
         }
+    }
+
+    @Test
+    fun `a pinch or a drag saves the same scale whatever the button size is`() {
+        val layout = LayoutDefaults.forOrientation(spec, ORIENTATION_LANDSCAPE)
+            .copy(hotkeys = mapOf(HotkeyAction.REWIND to GroupPlacement(0.5f, 0.3f)))
+        val saved = listOf(0.7f, 1f, 1.4f).map { sizeScale ->
+            val stage = TouchStage(DpSize(1400.dp, 640.dp), sizeScale)
+            controls(layout, stage).associate { control ->
+                val pinched = grip(layout, stage).placementAfter(control, Offset.Zero, 1.25f)
+                val dragged = grip(layout, stage).placementAfter(control, Offset(30f, 10f), 1f)
+                control.key to (pinched.scale to dragged.scale)
+            }
+        }
+        assertTrue(saved.first().values.all { it == 1.25f to 1f })
+        assertEquals(saved.first(), saved[1])
+        assertEquals(saved.first(), saved[2])
     }
 
     @Test

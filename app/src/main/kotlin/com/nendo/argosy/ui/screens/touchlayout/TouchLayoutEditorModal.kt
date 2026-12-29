@@ -235,7 +235,10 @@ private fun BoxScope.EditorBackdrop(platformSlug: String, orientation: Int, matc
     val picture by produceState<Bitmap?>(null, platformSlug, orientation) {
         value = withContext(Dispatchers.IO) { TouchBackdropCache.load(context, platformSlug, orientation) }
     }
-    val area = touchEditorPanelArea(orientation)
+    val area = Modifier
+        .align(Alignment.TopCenter)
+        .fillMaxWidth()
+        .fillMaxHeight(if (orientation == Configuration.ORIENTATION_PORTRAIT) 0.5f else 1f)
     picture?.let {
         Image(
             bitmap = it.asImageBitmap(),
@@ -253,12 +256,12 @@ private fun RowScope.PlatformChoice(platforms: List<String>, selectedIndex: Int,
         text = stringResource(R.string.touchlayout_editor_title),
         style = LocalArgosyType.current.row,
         color = LocalArgosyTheme.current.textPrimary,
-        modifier = Modifier.align(Alignment.CenterVertically)
+        modifier = Modifier.align(Alignment.CenterVertically).padding(start = Dimens.spacingSm)
     )
     RowValue(
         text = platforms[selectedIndex],
         focused = false,
-        modifier = Modifier.align(Alignment.CenterVertically),
+        modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = Dimens.spacingSm),
         onOpen = { listOpen = true }
     )
     EnumPickerModal(

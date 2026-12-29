@@ -16,7 +16,19 @@ class LinkPlayRoomTest {
     private val ana = NetplayPerson("ana", "Ana", avatarColor = null)
     private val partner = LinkPartner(ana, NetplayPlaceState.CONNECTED, game = "Silver", pingMs = 63)
 
-    private fun NetplayPlayers.rows() = players.map { listOf(it.person.name, it.person.isHost, it.game, it.state, it.pingMs) }
+    private fun NetplayPlayers.rows() = players.map { listOf(it.person.name, it.person.isHost, it.person.game, it.state, it.pingMs) }
+
+    @Test
+    fun `the corner display lists both players of a match with their games, also while one reconnects`() {
+        fun shownWith(state: NetplayPlaceState) =
+            linkPlayers(ben, "Gold", isHost = true, partner.copy(state = state)).inGame.map { listOf(it.name, it.isHost, it.game) }
+        val both = listOf(listOf("Ben", true, "Gold"), listOf("Ana", false, "Silver"))
+        assertEquals(both, shownWith(NetplayPlaceState.CONNECTED))
+        assertEquals(both, shownWith(NetplayPlaceState.RECONNECTING))
+        assertEquals(both.take(1), shownWith(NetplayPlaceState.CONNECTING))
+        val atGuest = linkPlayers(ana, "Silver", isHost = false, LinkPartner(ben, NetplayPlaceState.CONNECTED, game = "Gold")).inGame
+        assertEquals(listOf("Ben" to true, "Ana" to false), atGuest.map { it.name to it.isHost })
+    }
 
     @Test
     fun `a host alone sees themselves and one open spot`() {

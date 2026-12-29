@@ -8,6 +8,10 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.addCallback
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -15,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
@@ -34,6 +39,7 @@ import com.nendo.argosy.data.netplay.RealLibretroNetplayOps
 import com.nendo.argosy.data.netplay.RoomConnected
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
+import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -53,12 +59,19 @@ import com.nendo.argosy.libretro.touch.TouchControlsRotation
 import com.nendo.argosy.libretro.touch.TouchControlsSession
 import com.nendo.argosy.libretro.ui.LibretroGamepadInputHandler
 import com.nendo.argosy.libretro.ui.LibretroMenuInputHandler
+import com.nendo.argosy.libretro.ui.NetplayBorderHud
 import com.nendo.argosy.libretro.ui.NetplayFriendPickerDialog
 import com.nendo.argosy.libretro.ui.NetplayFriendPickerEntry
 import com.nendo.argosy.libretro.ui.NetplayJoinRequestDialog
 import com.nendo.argosy.libretro.ui.NetplayPlayers
 import com.nendo.argosy.libretro.ui.NetplayVisibility
+import com.nendo.argosy.libretro.ui.netplayHudCorner
 import com.nendo.argosy.libretro.ui.netplayVisibility
+import com.nendo.argosy.ui.common.OverlayKind
+import com.nendo.argosy.ui.common.OverlayRequest
+import com.nendo.argosy.ui.common.overlayAlignment
+import com.nendo.argosy.ui.common.placeOverlays
+import com.nendo.argosy.ui.components.friends.LocalPersonAvatars
 import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.GamepadInput
 import com.nendo.argosy.ui.input.HapticFeedbackManager
@@ -67,6 +80,9 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.LocalGamepadInputHandler
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.input.applyFeedbackPreferences
+import com.nendo.argosy.ui.notification.InGameNoticeHost
+import com.nendo.argosy.ui.notification.InGameNoticeOverlay
+import com.nendo.argosy.ui.notification.bandEdgeInsets
 import com.nendo.argosy.ui.theme.ALauncherTheme
 import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.util.hideSystemBars
@@ -121,6 +137,9 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     private var isInviting by mutableStateOf(false)
     private var focus by mutableIntStateOf(0)
     private var self by mutableStateOf<NetplayPerson?>(null)
+    private var openedAs by mutableStateOf<NetplayAccess?>(null)
+    private var noticeCorner by mutableStateOf(NoticeCorner.DEFAULT)
+    private val notices = InGameNoticeHost()
     private var dialogInput: InputHandler? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -141,6 +160,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         lifecycleScope.launch {
             val prefs = preferences.preferences.first()
             applyFeedbackPreferences(prefs, haptics, sounds)
+            noticeCorner = prefs.app.noticeCorner
             dialogs = LibretroGamepadInputHandler(LibretroMenuInputHandler(prefs.controls.controllerProfiles), InputDispatcher(haptics, sounds), { dialogInput })
         }
         lifecycleScope.launch { playerPreferences.getBuiltinEmulatorSettings().collect { settings = it } }
@@ -170,7 +190,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         controller.start()
     }
 
-    protected open fun parts() = LinkPlayController.Parts(games, saves, matches)
+    protected open fun parts() = LinkPlayController.Parts(games, saves, matches, showNotice = { notices.show(it) })
 
     protected open fun room(onLink: (RoomConnected) -> Unit): LinkRoom {
         val messages = NetplayRoomLink(social)
@@ -255,7 +275,10 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
     @Composable
     private fun Overlay() {
         ALauncherTheme {
-            CompositionLocalProvider(LocalGamepadInputHandler provides dialogs) {
+            CompositionLocalProvider(
+                LocalGamepadInputHandler provides dialogs,
+                LocalPersonAvatars provides friends.avatars.collectAsState().value
+            ) {
                 val state by controller.state.collectAsState()
                 val shown = settings
                 if (retroView != null && shown != null && state is LinkPlayState.Playing) {
@@ -280,8 +303,30 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
                     )
                 }
                 dialogInput = Dialog(state)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (state is LinkPlayState.Playing && !isMenuOpen) RoomHud()
+                    val placement = placeOverlays(listOf(OverlayRequest(OverlayKind.NOTICES, noticeCorner))).getValue(OverlayKind.NOTICES)
+                    InGameNoticeOverlay(
+                        host = notices,
+                        corner = placement.corner,
+                        modifier = Modifier.align(placement.corner.overlayAlignment).padding(placement.bandEdgeInsets())
+                    )
+                }
             }
         }
+    }
+
+    @Composable
+    private fun BoxScope.RoomHud() {
+        val partner by controller.partner.collectAsState()
+        NetplayBorderHud(
+            gameTitle = game.title,
+            sessionMode = openedAs?.shownMode(),
+            averagePingMs = partner?.averagePingMs,
+            players = players().inGame,
+            spectators = emptyList(),
+            modifier = netplayHudCorner()
+        )
     }
 
     @Composable
@@ -338,8 +383,10 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         onDismiss = controller::leave
     )
 
-    private fun open(access: NetplayAccess, friendId: String? = null) =
+    private fun open(access: NetplayAccess, friendId: String? = null) {
+        openedAs = access
         controller.open(access, isHidden = visibility == NetplayVisibility.HIDDEN, friendId)
+    }
 
     private fun startInviting() {
         focus = 0

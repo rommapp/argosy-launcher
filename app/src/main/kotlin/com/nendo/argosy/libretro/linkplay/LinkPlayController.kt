@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro.linkplay
 
+import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.netplay.LinkAnswer
 import com.nendo.argosy.data.netplay.LinkGameCard
 import com.nendo.argosy.data.netplay.LinkIntroduction
@@ -12,7 +13,10 @@ import com.nendo.argosy.data.netplay.RoomConnected
 import com.nendo.argosy.data.social.NetplayAccess
 import com.nendo.argosy.data.social.NetplayPerson
 import com.nendo.argosy.data.social.NetplayPlaceState
+import com.nendo.argosy.libretro.NetplayPingWatch
 import com.nendo.argosy.libretro.linkplay.LinkMatchFolder.Settled
+import com.nendo.argosy.libretro.netplayJoinedNotice
+import com.nendo.argosy.ui.notification.InGameNotice
 import com.nendo.argosy.util.Logger
 import com.swordfish.libretrodroid.ConsoleClock
 import com.swordfish.libretrodroid.GLRetroView
@@ -31,7 +35,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.nanoseconds
-import kotlin.time.Duration.Companion.seconds
 
 enum class LinkPlayStep { GETTING_CORE, OPENING, ASKING, CONNECTING, CHECKING, LOADING, SAVING }
 
@@ -122,7 +125,8 @@ class LinkPlayController(
         val games: LinkGames,
         val saves: LinkSaveSource,
         val matches: LinkMatchKeeper,
-        val clock: () -> PlayerClock = { PlayerClock.now() }
+        val clock: () -> PlayerClock = { PlayerClock.now() },
+        val showNotice: (InGameNotice) -> Unit = {}
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -210,12 +214,14 @@ class LinkPlayController(
         it.copy(person = person, state = if (it.state == NetplayPlaceState.RECONNECTING) it.state else place)
     }
 
-    private fun followPing(running: LockstepDriver) = network.launch {
+    private fun followPing(running: LockstepDriver, measuredMs: Int) = network.launch {
+        val watch = NetplayPingWatch().apply { startAt(measuredMs) }
+        _partner.update { it?.copy(pingMs = measuredMs) }
         while (true) {
-            running.lastRttNanos.takeIf { it > 0 }?.let { nanos ->
-                _partner.update { it?.copy(pingMs = nanos.nanoseconds.inWholeMilliseconds.toInt()) }
-            }
-            delay(PING_PAUSE)
+            delay(NetplayPingWatch.PAUSE)
+            val ping = running.lastRttNanos.takeIf { it > 0 }?.nanoseconds?.inWholeMilliseconds?.toInt() ?: continue
+            watch.onPing(ping)?.let(parts.showNotice)
+            _partner.update { it?.copy(pingMs = ping, averagePingMs = watch.averageMs) }
         }
     }
 
@@ -306,7 +312,7 @@ class LinkPlayController(
         val inputDelay = LockstepDriver.delayFor(measured.rttMs, measured.jitterMs, core.framesPerSecond)
         val side = LockstepDriver.Side(isHost, inputDelay, saves.saves, with.number)
         linked = consoles
-        driver = LockstepDriver(consoles, newest.link, network, side, listener).also(stage::play).also(::followPing)
+        driver = LockstepDriver(consoles, newest.link, network, side, listener).also(stage::play).also { followPing(it, measured.rttMs) }
         newestLinkWhileLoading = null
     }
 
@@ -314,6 +320,7 @@ class LinkPlayController(
         override fun onStarted() = later {
             hasStarted = true
             session.start()
+            if (isHost) parts.showNotice(netplayJoinedNotice(_partner.value?.pingMs, NotificationText.Raw(partnerName)))
             _state.value = LinkPlayState.Playing(partnerName, isWaiting = false)
         }
 
@@ -410,6 +417,5 @@ class LinkPlayController(
     private companion object {
         const val TAG = "LinkPlay"
         const val REASON_CLOSED = "host_closed"
-        val PING_PAUSE = 1.seconds
     }
 }

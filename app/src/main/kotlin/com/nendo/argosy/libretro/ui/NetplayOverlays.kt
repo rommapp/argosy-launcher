@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.social.NetplaySessionMode
 import com.nendo.argosy.ui.components.Modal
@@ -465,6 +467,11 @@ fun mapSessionStateToProgress(
     }
 }
 
+/**
+ * Where [NetplayBorderHud] sits over a game.
+ */
+fun BoxScope.netplayHudCorner(): Modifier = Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 4.dp)
+
 @Composable
 fun NetplayBorderHud(
     gameTitle: String,
@@ -555,6 +562,16 @@ fun NetplayBorderHud(
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))
                 Text(text = stringResource(header), style = textStyle, color = headerColor)
                 NetplayPersonRow(player, textStyle, personColor, Dimens.iconSm)
+                player.game?.let {
+                    Text(
+                        text = it,
+                        style = textStyle,
+                        color = statusColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(start = Dimens.iconSm + Dimens.spacingXs)
+                    )
+                }
             }
             if (spectators.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(Dimens.spacingXs))

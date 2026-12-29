@@ -145,6 +145,7 @@ import com.nendo.argosy.libretro.ui.NetplayMenuRole
 import com.nendo.argosy.libretro.ui.NetplayQualityWarningPrompt
 import com.nendo.argosy.libretro.ui.NetplayBorderHud
 import com.nendo.argosy.libretro.ui.NetplayReconnectingOverlay
+import com.nendo.argosy.libretro.ui.netplayHudCorner
 import com.nendo.argosy.libretro.ui.InGameStateManager
 import com.nendo.argosy.libretro.ui.QuickHistoryFocus
 import com.nendo.argosy.libretro.ui.StateManagerViewMode
@@ -2209,9 +2210,7 @@ open class LibretroActivity : ComponentActivity() {
                             averagePingMs = netplay.hudAveragePingMs,
                             players = people.players,
                             spectators = people.spectators,
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(start = 4.dp, top = 4.dp)
+                            modifier = netplayHudCorner()
                         )
                     }
                     val noticePlacement = overlayPlacements.getValue(OverlayKind.NOTICES)

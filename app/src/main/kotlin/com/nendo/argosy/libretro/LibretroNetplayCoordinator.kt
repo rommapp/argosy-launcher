@@ -47,7 +47,6 @@ import com.nendo.argosy.libretro.ui.NetplayMenuRole
 import com.nendo.argosy.libretro.ui.NetplayProgressStage
 import com.nendo.argosy.libretro.ui.NetplayProgressState
 import com.nendo.argosy.libretro.ui.NetplayQualityInfo
-import com.nendo.argosy.libretro.ui.NetplayQualityLabel
 import com.nendo.argosy.libretro.ui.NetplaySizeChoice
 import com.nendo.argosy.libretro.ui.NetplayVisibility
 import com.nendo.argosy.libretro.ui.netplayVisibility
@@ -108,11 +107,7 @@ class LibretroNetplayCoordinator(
     private var savedOrientation: Int = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     private var guestSessionEverStarted: Boolean = false
     private var lastJoinedToastPeerId: String? = null
-    private var lastAnnouncedTier: NetplayQualityLabel? = null
-    private var tierChangeTimestamp: Long = 0L
-    private val rttRingBuffer = IntArray(RTT_RING_BUFFER_SIZE)
-    private var rttRingIndex = 0
-    private var rttRingCount = 0
+    private val pingWatch = NetplayPingWatch()
     private var scratchDir: File? = null
     private val names = HashMap<String, String>()
 
@@ -353,17 +348,7 @@ class LibretroNetplayCoordinator(
                             lastJoinedToastPeerId != state.peerUserId
                         ) {
                             lastJoinedToastPeerId = state.peerUserId
-                            showNotice(
-                                InGameNotice(
-                                    severity = NotificationSeverity.SUCCESS,
-                                    title = if (initRtt != null) {
-                                        NotificationText.Res(R.string.ingame_netplay_notice_joined_ping_title, listOf(initRtt))
-                                    } else {
-                                        NotificationText.Res(R.string.ingame_netplay_notice_joined_title)
-                                    },
-                                    body = peerNameText(state.peerUserId)
-                                )
-                            )
+                            showNotice(netplayJoinedNotice(initRtt, peerNameText(state.peerUserId)))
                         }
                         if (progressState?.stage != NetplayProgressStage.Failed) {
                             val label = NetplayQualityInfo.labelForRttMs(initRtt)
@@ -371,8 +356,7 @@ class LibretroNetplayCoordinator(
                                 activity.getString(R.string.ingame_netplay_progress_ready_ping, it, activity.getString(label.labelRes))
                             }
                             progressState = NetplayProgressState(NetplayProgressStage.Ready, readyMsg)
-                            lastAnnouncedTier = if (initRtt != null) label else null
-                            tierChangeTimestamp = System.currentTimeMillis()
+                            pingWatch.startAt(initRtt)
                             delay(800)
                             if (progressState?.stage == NetplayProgressStage.Ready) {
                                 progressState = null
@@ -388,7 +372,7 @@ class LibretroNetplayCoordinator(
                         peerConnected = false
                         sessionIsReserved = false
                         lastJoinedToastPeerId = null
-                        lastAnnouncedTier = null
+                        pingWatch.startAt(null)
                         reconnecting = false
                         disconnectPromptVisible = false
                         if (isGuestJoinedSession && guestSessionEverStarted) {
@@ -487,45 +471,15 @@ class LibretroNetplayCoordinator(
 
     private fun observeRttQuality() {
         scope.launch {
-            var candidateTier: NetplayQualityLabel? = null
-            var candidateStartMs = 0L
             while (true) {
-                delay(500)
+                delay(NetplayPingWatch.PAUSE)
                 val driver = sessionManager?.currentDriver()
                 val rtt = driver?.lastRttNanos ?: 0L
                 val rttMs = if (rtt > 0L) (rtt / 1_000_000L).toInt() else null
                 lastRttMs = rttMs
-                if (!inSession || rttMs == null) {
-                    candidateTier = null
-                    rttRingCount = 0
-                    rttRingIndex = 0
-                    hudAveragePingMs = null
-                    continue
-                }
-                rttRingBuffer[rttRingIndex] = rttMs
-                rttRingIndex = (rttRingIndex + 1).mod(RTT_RING_BUFFER_SIZE)
-                if (rttRingCount < RTT_RING_BUFFER_SIZE) rttRingCount++
-                hudAveragePingMs = rttRingBuffer.take(rttRingCount).average().toInt()
-                val currentTier = NetplayQualityInfo.labelForRttMs(rttMs)
-                if (currentTier != lastAnnouncedTier) {
-                    if (currentTier != candidateTier) {
-                        candidateTier = currentTier
-                        candidateStartMs = System.currentTimeMillis()
-                    } else if (System.currentTimeMillis() - candidateStartMs >= TIER_CHANGE_DEBOUNCE_MS) {
-                        lastAnnouncedTier = currentTier
-                        tierChangeTimestamp = System.currentTimeMillis()
-                        showNotice(
-                            InGameNotice(
-                                severity = currentTier.noticeSeverity(),
-                                title = NotificationText.Res(R.string.ingame_netplay_notice_quality_title, listOf(rttMs)),
-                                body = NotificationText.Res(currentTier.labelRes),
-                                key = QUALITY_NOTICE_KEY
-                            )
-                        )
-                    }
-                } else {
-                    candidateTier = null
-                }
+                val notice = pingWatch.onPing(rttMs.takeIf { inSession })
+                hudAveragePingMs = pingWatch.averageMs
+                notice?.let(showNotice)
             }
         }
     }
@@ -633,12 +587,6 @@ class LibretroNetplayCoordinator(
         knownName(userId)
             ?.let { NotificationText.Raw(it) }
             ?: NotificationText.Res(R.string.ingame_netplay_notice_peer_fallback)
-
-    private fun NetplayQualityLabel.noticeSeverity(): NotificationSeverity = when (this) {
-        NetplayQualityLabel.Excellent, NetplayQualityLabel.Good -> NotificationSeverity.SUCCESS
-        NetplayQualityLabel.Fair, NetplayQualityLabel.Poor -> NotificationSeverity.WARNING
-        NetplayQualityLabel.Bad -> NotificationSeverity.ERROR
-    }
 
     private fun notify(severity: NotificationSeverity, @StringRes title: Int, body: NotificationText? = null) {
         showNotice(
@@ -983,8 +931,5 @@ class LibretroNetplayCoordinator(
         private const val TAG = "NetplayCoordinator"
         private const val NETPLAY_CLOSE_TIMEOUT_MS = 500L
         private const val NETPLAY_STATUS_TIMEOUT_MS = 10_000L
-        private const val TIER_CHANGE_DEBOUNCE_MS = 2000L
-        private const val RTT_RING_BUFFER_SIZE = 6
-        private const val QUALITY_NOTICE_KEY = "netplay-quality"
     }
 }

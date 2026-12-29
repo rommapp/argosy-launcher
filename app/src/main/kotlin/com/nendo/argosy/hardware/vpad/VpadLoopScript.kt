@@ -6,7 +6,9 @@ import com.nendo.argosy.util.RootShell
  * The root parent loop (watchdog layer 4) that runs [VpadFiles.DAEMON_CLASS] and restarts it. It
  * claims the device-wide owner file, kills a daemon that misses its heartbeat for three seconds,
  * stops after three counted exits within a minute, and exits once its package is uninstalled. A
- * restart the daemon asks for counts when it ran for less than [QUICK_RESTART_SECONDS].
+ * restart onto an updated APK counts when the daemon ran for less than [QUICK_RESTART_SECONDS], and
+ * one for another mode never does. Exits are kept as uptimes, so those later than now are from
+ * before a reboot and don't count.
  */
 object VpadLoopScript {
     const val FIRST_BEAT_SECONDS = 10
@@ -68,9 +70,10 @@ object VpadLoopScript {
         |    ${VpadFiles.EXIT_SUSPENDED}) state ${VpadState.SUSPENDED}; release; exit 0 ;;
         |  esac
         |  now=${'$'}(cut -d. -f1 $UPTIME)
-        |  if [ ${'$'}rc -eq ${VpadFiles.EXIT_RESTART} ] && [ ${'$'}((now - began)) -ge $QUICK_RESTART_SECONDS ]; then continue; fi
+        |  if [ ${'$'}rc -eq ${VpadFiles.EXIT_RESTART} ]; then continue; fi
+        |  if [ ${'$'}rc -eq ${VpadFiles.EXIT_UPDATED} ] && [ ${'$'}((now - began)) -ge $QUICK_RESTART_SECONDS ]; then continue; fi
         |  recent=""
-        |  [ -f "${'$'}DIR/${VpadFiles.BREAKER}" ] && for t in ${'$'}(cat "${'$'}DIR/${VpadFiles.BREAKER}"); do [ ${'$'}((now - t)) -lt $BREAKER_WINDOW_SECONDS ] && recent="${'$'}recent ${'$'}t"; done
+        |  [ -f "${'$'}DIR/${VpadFiles.BREAKER}" ] && for t in ${'$'}(cat "${'$'}DIR/${VpadFiles.BREAKER}"); do [ ${'$'}t -le ${'$'}now ] && [ ${'$'}((now - t)) -lt $BREAKER_WINDOW_SECONDS ] && recent="${'$'}recent ${'$'}t"; done
         |  recent="${'$'}recent ${'$'}now"
         |  echo ${'$'}recent > "${'$'}DIR/${VpadFiles.BREAKER}"
         |  chmod 644 "${'$'}DIR/${VpadFiles.BREAKER}"

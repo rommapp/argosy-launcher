@@ -55,6 +55,19 @@ class VpadRestartTest {
     }
 
     @Test
+    fun `the loop is told whether a restart is for an update or for another mode`() {
+        val dir = env(NEW)
+        fun exitFor(request: String?, wanted: VpadMode, ownApk: String = OLD): Int? {
+            val config = JSONObject(config(request)).put("mode", wanted.token).toString()
+            return VpadRestart.due(config, ownApk, dir, VpadMode.NSO_ONLY)?.exit
+        }
+        assertEquals(VpadFiles.EXIT_UPDATED, exitFor(NEW, VpadMode.NSO_ONLY))
+        assertEquals(VpadFiles.EXIT_RESTART, exitFor(null, VpadMode.GATEKEEPER))
+        assertEquals(VpadFiles.EXIT_RESTART, exitFor(NEW, VpadMode.GATEKEEPER, ownApk = NEW))
+        assertNull(exitFor(null, VpadMode.NSO_ONLY))
+    }
+
+    @Test
     fun `after two updates in a row the daemon settles on the installed APK, whatever the first asked for`() {
         assertNull(VpadRestart.requested(config(NEW), NEWEST, env(NEWEST)))
         assertNull(VpadRestart.requested(config(OLD), NEWEST, env(NEWEST)))

@@ -52,7 +52,22 @@ class VpadLoopRunTest {
         assertTrue("the loop still ran after $starts starts: ${File(dir, "output").readText().takeLast(500)}", hasEnded)
     }
 
-    private fun restart(after: Int) = Run(after, VpadFiles.EXIT_RESTART)
+    private fun restart(after: Int) = Run(after, VpadFiles.EXIT_UPDATED)
+
+    @Test
+    fun `turning the pads on and off quickly never stops the helper`() {
+        run(*Array(6) { Run(seconds = 1, VpadFiles.EXIT_RESTART) }, Run(seconds = 1, VpadFiles.EXIT_STOPPED))
+        assertEquals(7, starts)
+        assertEquals(VpadState.STOPPED, state)
+    }
+
+    @Test
+    fun `exits from before a reboot don't count`() {
+        File(dir, VpadFiles.BREAKER).writeText("5000 5010\n")
+        run(Run(seconds = 1, VpadFiles.EXIT_FAILED), Run(seconds = 1, VpadFiles.EXIT_FAILED), Run(seconds = 1, VpadFiles.EXIT_STOPPED))
+        assertEquals(3, starts)
+        assertEquals(VpadState.STOPPED, state)
+    }
 
     @Test
     fun `a daemon that keeps asking for a restart right away is stopped`() {

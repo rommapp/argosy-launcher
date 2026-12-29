@@ -30,6 +30,7 @@ object VpadFiles {
     const val EXIT_FAILED = 1
     const val EXIT_RESTART = 75
     const val EXIT_SUSPENDED = 76
+    const val EXIT_UPDATED = 77
 }
 
 /**

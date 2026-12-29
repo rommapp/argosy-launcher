@@ -84,6 +84,7 @@ fun OnScreenControlsHost(
             val state = remember(spec, repository) { TouchEditorState(spec, session.platformSlug, repository) }
             InGameTouchLayoutEditor(state, rotation.orientation, settings.touchControlsSizeScale, mirrored, editing)
         } else {
+            @Suppress("ProduceStateDoesNotAssignValue")
             val stored by produceState<ResolvedLayout?>(null, rotation.orientation, spec, repository) {
                 value = repository.load(spec, session.platformSlug, rotation.orientation)
             }

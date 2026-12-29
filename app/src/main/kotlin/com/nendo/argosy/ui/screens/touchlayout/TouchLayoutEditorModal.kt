@@ -235,6 +235,7 @@ private fun BoxScope.panelArea(screen: DpSize, orientation: Int, matchesScreen: 
 private fun BoxScope.EditorBackdrop(platformSlug: String, orientation: Int, matchesScreen: Boolean) {
     if (!matchesScreen) return
     val context = LocalContext.current
+    @Suppress("ProduceStateDoesNotAssignValue")
     val picture by produceState<Bitmap?>(null, platformSlug, orientation) {
         value = withContext(Dispatchers.IO) { TouchBackdropCache.load(context, platformSlug, orientation) }
     }

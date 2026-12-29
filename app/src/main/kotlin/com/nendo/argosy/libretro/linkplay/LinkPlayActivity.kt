@@ -1,5 +1,6 @@
 package com.nendo.argosy.libretro.linkplay
 
+import android.annotation.SuppressLint
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
@@ -429,6 +430,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         )
     }
 
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(received: KeyEvent): Boolean {
         val event = PadInput.translate(received) ?: return true
         val open = dialogInput

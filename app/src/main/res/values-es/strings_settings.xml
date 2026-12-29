@@ -2438,7 +2438,11 @@
 
     <string name="settings_jellyfin_config_server_address_label">Dirección del servidor</string>
     <string name="settings_jellyfin_config_server_address_placeholder">https://jellyfin.example.com</string>
+    <string name="settings_jellyfin_config_second_address_label">Segunda dirección (opcional)</string>
+    <string name="settings_jellyfin_config_second_address_hint">Otra forma de llegar al mismo servidor, como una dirección VPN para cuando estás fuera. Argosy usa la que responda.</string>
+    <string name="settings_jellyfin_delegate_config_error_second_elsewhere">La segunda dirección lleva a otro servidor Jellyfin</string>
     <string name="settings_jellyfin_config_save_title">Guardar</string>
+    <string name="settings_jellyfin_config_checking_title">Comprobando la dirección…</string>
     <string name="settings_jellyfin_config_cancel_title">Cancelar</string>
 
     <!-- ===== Jellyfin sign-in form (Settings > components > JellyfinSignInForm) ===== -->

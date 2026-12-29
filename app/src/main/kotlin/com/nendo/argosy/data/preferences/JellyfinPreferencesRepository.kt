@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.preferences
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -152,6 +153,8 @@ enum class MediaSubtitleLanguage(val codes: List<String>) {
 
 data class JellyfinPreferences(
     val serverUrl: String? = null,
+    val secondServerUrl: String? = null,
+    val serverId: String? = null,
     val deviceId: String? = null,
     val accessToken: String? = null,
     val userId: String? = null,
@@ -174,7 +177,9 @@ class JellyfinPreferencesRepository @Inject constructor(
 ) {
     private object Keys {
         val SERVER_URL = stringPreferencesKey("jellyfin_server_url")
-        val DEVICE_ID = stringPreferencesKey("jellyfin_device_id")
+        val SECOND_SERVER_URL = stringPreferencesKey("jellyfin_second_server_url")
+        val SERVER_ID = stringPreferencesKey("jellyfin_server_id")
+        val DEVICE_ID =stringPreferencesKey("jellyfin_device_id")
         val ACCESS_TOKEN = stringPreferencesKey("jellyfin_access_token")
         val USER_ID = stringPreferencesKey("jellyfin_user_id")
         val USER_NAME = stringPreferencesKey("jellyfin_user_name")
@@ -194,6 +199,8 @@ class JellyfinPreferencesRepository @Inject constructor(
     val preferences: Flow<JellyfinPreferences> = dataStore.data.map { prefs ->
         JellyfinPreferences(
             serverUrl = prefs[Keys.SERVER_URL],
+            secondServerUrl = prefs[Keys.SECOND_SERVER_URL],
+            serverId = prefs[Keys.SERVER_ID],
             deviceId = prefs[Keys.DEVICE_ID],
             accessToken = prefs[Keys.ACCESS_TOKEN],
             userId = prefs[Keys.USER_ID],
@@ -210,11 +217,23 @@ class JellyfinPreferencesRepository @Inject constructor(
     }
 
     suspend fun setServerUrl(url: String?) {
+        dataStore.edit { it.setAddress(Keys.SERVER_URL, url) }
+    }
+
+    suspend fun setServerAddresses(url: String, second: String?) {
         dataStore.edit { prefs ->
-            val trimmed = url?.trim()?.trimEnd('/')
-            if (trimmed.isNullOrBlank()) prefs.remove(Keys.SERVER_URL)
-            else prefs[Keys.SERVER_URL] = trimmed
+            prefs.setAddress(Keys.SERVER_URL, url)
+            prefs.setAddress(Keys.SECOND_SERVER_URL, second)
         }
+    }
+
+    suspend fun setServerId(serverId: String) {
+        dataStore.edit { it[Keys.SERVER_ID] = serverId }
+    }
+
+    private fun MutablePreferences.setAddress(key: Preferences.Key<String>, url: String?) {
+        val trimmed = url?.trim()?.trimEnd('/')
+        if (trimmed.isNullOrBlank()) remove(key) else this[key] = trimmed
     }
 
     suspend fun setDeviceId(deviceId: String) {

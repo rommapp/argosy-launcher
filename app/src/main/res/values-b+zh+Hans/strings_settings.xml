@@ -2308,7 +2308,11 @@
 
     <string name="settings_jellyfin_config_server_address_label">服务器地址</string>
     <string name="settings_jellyfin_config_server_address_placeholder">https://jellyfin.example.com</string>
+    <string name="settings_jellyfin_config_second_address_label">第二个地址（可选）</string>
+    <string name="settings_jellyfin_config_second_address_hint">访问同一服务器的另一种方式，例如外出时使用的 VPN 地址。Argosy 会使用有响应的那个。</string>
+    <string name="settings_jellyfin_delegate_config_error_second_elsewhere">第二个地址指向另一台 Jellyfin 服务器</string>
     <string name="settings_jellyfin_config_save_title">保存</string>
+    <string name="settings_jellyfin_config_checking_title">正在检查地址…</string>
     <string name="settings_jellyfin_config_cancel_title">取消</string>
 
     <!-- ===== Jellyfin sign-in form ===== -->

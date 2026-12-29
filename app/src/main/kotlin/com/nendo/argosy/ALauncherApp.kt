@@ -80,6 +80,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var rommConnectionManager: com.nendo.argosy.data.remote.romm.RomMConnectionManager
 
     @Inject
+    lateinit var jellyfinConnectionManager: com.nendo.argosy.data.remote.jellyfin.JellyfinConnectionManager
+
+    @Inject
     lateinit var socialSyncCoordinator: com.nendo.argosy.data.sync.SocialSyncCoordinator
 
     @Inject
@@ -512,6 +515,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         return ImageLoader.Builder(this)
             .okHttpClient(okHttpClient)
             .components {
+                add(com.nendo.argosy.ui.coil.JellyfinArtworkInterceptor(jellyfinConnectionManager))
                 add(AppIconFetcher.Factory(packageManager, iconPackRepository))
                 add(com.nendo.argosy.ui.coil.AppIconKeyer(iconPackRepository))
                 add(UprightBox3dFetcher.Factory())

@@ -39,7 +39,7 @@ class ClientCertCoordinator @Inject constructor(
         }
         scope.launch {
             jellyfinPreferences.preferences
-                .map { listOfNotNull(it.serverUrl) }
+                .map { listOfNotNull(it.serverUrl, it.secondServerUrl) }
                 .distinctUntilChanged()
                 .collect { store.updateHosts(ClientCertTarget.JELLYFIN, it) }
         }

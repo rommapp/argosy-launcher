@@ -100,7 +100,8 @@ private fun serverItems(): List<SettingsItem> = listOf(
         icon = Icons.Default.Dns,
         open = { it.startJellyfinConfig() },
         subtitle = {
-            it.jellyfin.serverUrl.ifBlank { stringResource(R.string.settings_jellyfin_server_unconfigured) }
+            listOf(it.jellyfin.serverUrl, it.jellyfin.secondServerUrl).filter(String::isNotBlank).joinToString("\n")
+                .ifBlank { stringResource(R.string.settings_jellyfin_server_unconfigured) }
         }
     ),
     SettingsRow.StatusAction(

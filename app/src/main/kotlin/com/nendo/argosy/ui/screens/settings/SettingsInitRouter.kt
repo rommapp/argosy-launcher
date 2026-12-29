@@ -999,7 +999,10 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
         val jellyfinInFlight = vm.jellyfinDelegate.state.value
         vm.jellyfinDelegate.updateState(JellyfinState(
             serverUrl = prefs.jellyfin.serverUrl ?: "",
-            configUrl = prefs.jellyfin.serverUrl ?: "",
+            secondServerUrl = prefs.jellyfin.secondServerUrl ?: "",
+            configUrl = if (jellyfinInFlight.configuring) jellyfinInFlight.configUrl else prefs.jellyfin.serverUrl ?: "",
+            configSecondUrl = if (jellyfinInFlight.configuring) jellyfinInFlight.configSecondUrl else prefs.jellyfin.secondServerUrl ?: "",
+            configChecking = jellyfinInFlight.configChecking,
             isSignedIn = prefs.isJellyfinSignedIn,
             userName = prefs.jellyfin.userName ?: "",
             quickConnectRequested = jellyfinInFlight.quickConnectRequested,

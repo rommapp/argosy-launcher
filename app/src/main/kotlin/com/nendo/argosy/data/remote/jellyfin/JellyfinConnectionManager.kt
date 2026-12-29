@@ -7,6 +7,7 @@ import android.net.Network
 import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
+import com.nendo.argosy.data.preferences.JellyfinPreferences
 import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.remote.ssl.isClientCertificateRejection
 import com.nendo.argosy.util.Logger
@@ -15,6 +16,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -26,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,6 +40,7 @@ private const val QUICK_CONNECT_POLL_INTERVAL_MS = 2_000L
 private const val QUICK_CONNECT_TIMEOUT_MS = 300_000L
 private const val QUICK_CONNECT_MAX_CONSECUTIVE_FAILURES = 5
 private const val RECENT_CONNECT_MS = 5_000L
+private const val ADDRESS_CHECK_TIMEOUT_MS = 15_000L
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403
 private const val HTTP_NOT_FOUND = 404
@@ -101,7 +106,9 @@ class JellyfinConnectionManager @Inject constructor(
     private val serverDiscovery: JellyfinServerDiscovery
 ) {
     private var api: JellyfinApi? = null
-    private var baseUrl: String = ""
+    @Volatile private var baseUrl: String = ""
+    @Volatile var addresses: JellyfinAddresses? = null
+        private set
     private var userId: String? = null
     private var deviceId: String? = null
 
@@ -144,11 +151,44 @@ class JellyfinConnectionManager @Inject constructor(
     suspend fun initialize(force: Boolean = false) {
         val prefs = jellyfinPreferencesRepository.preferences.first()
         deviceId = prefs.deviceId ?: ensureDeviceId()
-        val server = prefs.serverUrl
-        if (server.isNullOrBlank()) return
-        adoptStoredIdentity(server, prefs.userId)
+        val stored = adoptStoredIdentity(prefs) ?: return
         registerNetworkCallback()
-        connect(server, prefs.accessToken, prefs.userId, force)
+        if (!force && isRecentConnect(baseUrl, prefs.accessToken)) return
+        val pick = pickAddress(stored, prefs.serverId)
+        if (pick !is JellyfinAddressPick.Found) Logger.info(TAG, "no address leads to the server: ${pick::class.simpleName}")
+        when (pick) {
+            is JellyfinAddressPick.Found -> connect(pick.address, prefs.accessToken, prefs.userId, force)
+            JellyfinAddressPick.DifferentServer -> failConnection(SIGN_IN_EXPIRED_MESSAGE)
+            JellyfinAddressPick.Unreachable -> failConnection(UNREACHABLE_MESSAGE)
+        }
+    }
+
+    private suspend fun pickAddress(stored: JellyfinAddresses, serverId: String?): JellyfinAddressPick =
+        if (stored.second == null) {
+            JellyfinAddressPick.Found(stored.primary)
+        } else {
+            stored.pick(serverId, ::publicInfoAt)
+        }
+
+    private suspend fun publicInfoAt(address: String): JellyfinPublicSystemInfo? =
+        withTimeoutOrNull(ADDRESS_CHECK_TIMEOUT_MS) { (validateServer(address) as? JellyfinResult.Success)?.data }
+
+    suspend fun answersAt(address: String): Boolean = publicInfoAt(address) != null
+
+    /**
+     * Whether [second] is known to lead to another server than [primary] does. False when either
+     * cannot be asked.
+     */
+    suspend fun leadsElsewhere(primary: String, second: String): Boolean = coroutineScope {
+        val probes = listOf(primary, second).map { async { publicInfoAt(it) } }
+        val known = probes.first().await()?.id ?: jellyfinPreferencesRepository.preferences.first().serverId
+        val other = probes.last().await()?.id
+        known != null && other != null && known != other
+    }
+
+    private suspend fun failConnection(reason: String) = connectMutex.withLock {
+        api = null
+        _connectionState.value = JellyfinConnectionState.Failed(reason)
     }
 
     /**
@@ -158,16 +198,15 @@ class JellyfinConnectionManager @Inject constructor(
      * would otherwise produce relative addresses: no artwork offline, and a cache keyed on those
      * addresses missing bytes it already holds for the same images.
      */
-    private fun adoptStoredIdentity(serverUrl: String, storedUserId: String?) {
-        baseUrl = normalizeServerUrl(serverUrl)
-        if (userId == null) userId = storedUserId
+    private fun adoptStoredIdentity(prefs: JellyfinPreferences): JellyfinAddresses? {
+        val primary = prefs.serverUrl?.takeIf { it.isNotBlank() }?.let(::normalizeServerUrl) ?: return null
+        val stored = JellyfinAddresses(primary, prefs.secondServerUrl?.takeIf { it.isNotBlank() }?.let(::normalizeServerUrl))
+        addresses = stored
+        if (baseUrl !in stored.inOrder) baseUrl = primary
+        if (userId == null) userId = prefs.userId
+        return stored
     }
 
-    /**
-     * Retries the stored session when a network arrives. An app launched with no connectivity would
-     * otherwise stay disconnected for the whole foreground session, no matter what the device does
-     * afterwards.
-     */
     private fun registerNetworkCallback() {
         if (networkCallbackRegistered) return
         val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
@@ -175,16 +214,20 @@ class JellyfinConnectionManager @Inject constructor(
         networkCallbackRegistered = true
         connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                if (isConnected()) return
-                scope.launch {
-                    val prefs = jellyfinPreferencesRepository.preferences.first()
-                    val server = prefs.serverUrl
-                    if (server.isNullOrBlank() || prefs.accessToken.isNullOrBlank()) return@launch
-                    Logger.info(TAG, "network available, retrying the stored session")
-                    connect(server, prefs.accessToken, prefs.userId)
-                }
+                if (isConnected() && addresses?.second == null) return
+                scope.launch { reconnectStoredSession() }
             }
         })
+    }
+
+    private suspend fun reconnectStoredSession() {
+        val prefs = jellyfinPreferencesRepository.preferences.first()
+        val stored = adoptStoredIdentity(prefs) ?: return
+        if (prefs.accessToken.isNullOrBlank() || isRecentConnect(baseUrl, prefs.accessToken)) return
+        val found = pickAddress(stored, prefs.serverId) as? JellyfinAddressPick.Found ?: return
+        if (isConnected() && found.address == baseUrl) return
+        Logger.info(TAG, "network available, retrying the stored session")
+        connect(found.address, prefs.accessToken, prefs.userId)
     }
 
     suspend fun discoverServers(): List<JellyfinDiscoveredServer> = serverDiscovery.discover()
@@ -228,7 +271,7 @@ class JellyfinConnectionManager @Inject constructor(
         serverUrl: String,
         callbacks: JellyfinSignInCallbacks = JellyfinSignInCallbacks()
     ): JellyfinSignInResult {
-        val normalized = normalizeServerUrl(serverUrl)
+        val normalized = signInAddress(serverUrl)
         val device = ensureDeviceId()
         val client = apiFactory.create(normalized, device, getDeviceName(), null)
 
@@ -266,7 +309,7 @@ class JellyfinConnectionManager @Inject constructor(
         password: String,
         callbacks: JellyfinSignInCallbacks = JellyfinSignInCallbacks()
     ): JellyfinSignInResult {
-        val normalized = normalizeServerUrl(serverUrl)
+        val normalized = signInAddress(serverUrl)
         val client = apiFactory.create(normalized, ensureDeviceId(), getDeviceName(), null)
         return try {
             val response = client.authenticateByName(
@@ -293,6 +336,13 @@ class JellyfinConnectionManager @Inject constructor(
         }
     }
 
+    private suspend fun signInAddress(serverUrl: String): String {
+        val primary = normalizeServerUrl(serverUrl)
+        val prefs = jellyfinPreferencesRepository.preferences.first()
+        val stored = adoptStoredIdentity(prefs)?.takeIf { it.primary == primary } ?: return primary
+        return (pickAddress(stored, prefs.serverId) as? JellyfinAddressPick.Found)?.address ?: primary
+    }
+
     private fun Throwable.failureReason(url: String, fallback: String): String =
         if (isClientCertificateRejection(apiFactory.requestedClientCertificate(url))) {
             JELLYFIN_CLIENT_CERTIFICATE_REQUIRED
@@ -308,6 +358,7 @@ class JellyfinConnectionManager @Inject constructor(
             api = null
             userId = null
             baseUrl = ""
+            addresses = null
             _connectionState.value = JellyfinConnectionState.Disconnected
             _quickConnectState.value = JellyfinQuickConnectState.Idle
         }
@@ -354,7 +405,8 @@ class JellyfinConnectionManager @Inject constructor(
         val token = auth.accessToken.orEmpty()
         val signedInUser = auth.user
             ?: return failQuickConnect(callbacks, "The server did not identify the signed-in user")
-        jellyfinPreferencesRepository.setServerUrl(normalizedUrl)
+        if (normalizedUrl != addresses?.second) jellyfinPreferencesRepository.setServerUrl(normalizedUrl)
+        adoptStoredIdentity(jellyfinPreferencesRepository.preferences.first())
         jellyfinPreferencesRepository.setCredentials(token, signedInUser.id, signedInUser.name)
         connect(normalizedUrl, token, signedInUser.id)
         callbacks.onSignedIn(signedInUser.name)
@@ -441,12 +493,7 @@ class JellyfinConnectionManager @Inject constructor(
     private suspend fun connectOnIo(serverUrl: String, token: String?, signedInUserId: String?, force: Boolean) {
         connectMutex.withLock {
             val normalized = normalizeServerUrl(serverUrl)
-            val recent = lastConnect
-            if (!force && isConnected() && recent != null && recent.serverUrl == normalized && recent.token == token &&
-                SystemClock.elapsedRealtime() - recent.at < RECENT_CONNECT_MS
-            ) {
-                return
-            }
+            if (!force && isRecentConnect(normalized, token)) return
             _connectionState.value = JellyfinConnectionState.Connecting
             baseUrl = normalized
             val device = ensureDeviceId()
@@ -477,6 +524,7 @@ class JellyfinConnectionManager @Inject constructor(
                 _connectionState.value = JellyfinConnectionState.Failed(UNREACHABLE_MESSAGE)
                 return
             }
+            if (identity is TokenCheck.Valid) rememberServerId(info.id)
             api = client
             userId = (identity as? TokenCheck.Valid)?.userId ?: signedInUserId ?: userId
             _connectionState.value = JellyfinConnectionState.Connected(
@@ -492,6 +540,17 @@ class JellyfinConnectionManager @Inject constructor(
     }
 
     private data class RecentConnect(val serverUrl: String, val token: String?, val at: Long)
+
+    private fun isRecentConnect(serverUrl: String, token: String?): Boolean {
+        val recent = lastConnect ?: return false
+        return isConnected() && recent.serverUrl == serverUrl && recent.token == token &&
+            SystemClock.elapsedRealtime() - recent.at < RECENT_CONNECT_MS
+    }
+
+    private suspend fun rememberServerId(serverId: String?) {
+        if (serverId.isNullOrBlank() || jellyfinPreferencesRepository.preferences.first().serverId == serverId) return
+        jellyfinPreferencesRepository.setServerId(serverId)
+    }
 
     private sealed class TokenCheck {
         data object Skipped : TokenCheck()

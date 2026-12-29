@@ -4592,8 +4592,16 @@
     <string name="settings_jellyfin_config_server_address_label">Server Address</string>
     <!-- Placeholder text illustrating the expected URL format. Not a real address. -->
     <string name="settings_jellyfin_config_server_address_placeholder">https://jellyfin.example.com</string>
+    <!-- Text field label for another address of the same Jellyfin server. The field may stay empty. -->
+    <string name="settings_jellyfin_config_second_address_label">Second Address (optional)</string>
+    <!-- Line under that field. "It" is the same server. VPN is never translated. -->
+    <string name="settings_jellyfin_config_second_address_hint">Another way to reach the same server, like a VPN address for when you\'re away. Argosy picks the one that answers.</string>
+    <!-- Error under the address fields when saving, because the two addresses reach two servers. -->
+    <string name="settings_jellyfin_delegate_config_error_second_elsewhere">The second address leads to a different Jellyfin server</string>
     <!-- Button title. Verb: commit the typed server address. -->
     <string name="settings_jellyfin_config_save_title">Save</string>
+    <!-- Title of the Save button while Argosy tries the typed addresses. -->
+    <string name="settings_jellyfin_config_checking_title">Checking the address…</string>
     <!-- Button title. Verb: abandon this configuration screen. -->
     <string name="settings_jellyfin_config_cancel_title">Cancel</string>
 

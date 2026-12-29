@@ -3643,7 +3643,11 @@
     <string name="settings_romm_config_verify_failed_keep">Manter</string>
     <string name="settings_jellyfin_config_server_address_label">Endereço do servidor</string>
     <string name="settings_jellyfin_config_server_address_placeholder">https://jellyfin.example.com</string>
+    <string name="settings_jellyfin_config_second_address_label">Segundo endereço (opcional)</string>
+    <string name="settings_jellyfin_config_second_address_hint">Outro caminho para o mesmo servidor, como um endereço de VPN para quando você está fora. O Argosy usa o que responder.</string>
+    <string name="settings_jellyfin_delegate_config_error_second_elsewhere">O segundo endereço leva a outro servidor Jellyfin</string>
     <string name="settings_jellyfin_config_save_title">Salvar</string>
+    <string name="settings_jellyfin_config_checking_title">Verificando o endereço…</string>
     <string name="settings_jellyfin_config_cancel_title">Cancelar</string>
     <string name="settings_jellyfin_signin_username_label">Nome de usuário</string>
     <string name="settings_jellyfin_signin_password_label">Senha</string>

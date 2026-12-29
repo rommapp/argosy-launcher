@@ -78,7 +78,6 @@ class JellyfinSettingsDelegate @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val _state = MutableStateFlow(JellyfinState())
-    private var resolvingAddress = false
     val state: StateFlow<JellyfinState> = _state.asStateFlow()
 
     val librarySyncProgress: StateFlow<JellyfinSyncProgress> = mediaRepository.syncProgress
@@ -102,6 +101,7 @@ class JellyfinSettingsDelegate @Inject constructor(
             it.copy(
                 configuring = true,
                 configUrl = it.serverUrl,
+                configSecondUrl = it.secondServerUrl,
                 configError = null,
                 configFocusField = null
             )
@@ -111,6 +111,10 @@ class JellyfinSettingsDelegate @Inject constructor(
 
     fun setConfigUrl(url: String) {
         _state.update { it.copy(configUrl = url, configError = null) }
+    }
+
+    fun setConfigSecondUrl(url: String) {
+        _state.update { it.copy(configSecondUrl = url, configError = null) }
     }
 
     fun setConfigFocusField(field: Int?) {
@@ -128,27 +132,38 @@ class JellyfinSettingsDelegate @Inject constructor(
 
     fun commitServerConfig(scope: CoroutineScope, onFocusReset: () -> Unit, onSaved: () -> Unit) {
         val typed = _state.value.configUrl
+        val typedSecond = _state.value.configSecondUrl
         if (typed.isBlank()) {
             _state.update {
                 it.copy(configError = context.getString(R.string.settings_jellyfin_delegate_config_error_empty))
             }
             return
         }
-        if (resolvingAddress) return
-        resolvingAddress = true
+        if (_state.value.configChecking) return
+        _state.update { it.copy(configChecking = true) }
         scope.launch {
-            val url = try {
-                ServerAddress.resolve(typed) { connectionManager.validateServer(it) is JellyfinResult.Success }
-                    .trimEnd('/')
+            val url: String
+            val second: String?
+            try {
+                url = resolveAddress(typed)
+                second = resolveAddress(typedSecond).takeIf { it.isNotBlank() && it != url }
+                if (second != null && connectionManager.leadsElsewhere(url, second)) {
+                    val error = context.getString(R.string.settings_jellyfin_delegate_config_error_second_elsewhere)
+                    _state.update { it.copy(configError = error) }
+                    return@launch
+                }
             } finally {
-                resolvingAddress = false
+                _state.update { it.copy(configChecking = false) }
             }
-            jellyfinPreferences.setServerUrl(url)
+            if (!_state.value.configuring) return@launch
+            jellyfinPreferences.setServerAddresses(url, second)
             _state.update {
                 it.copy(
                     serverUrl = url,
+                    secondServerUrl = second.orEmpty(),
                     configuring = false,
                     configUrl = url,
+                    configSecondUrl = second.orEmpty(),
                     configError = null,
                     configFocusField = null,
                     signInError = null,
@@ -159,6 +174,9 @@ class JellyfinSettingsDelegate @Inject constructor(
             onSaved()
         }
     }
+
+    private suspend fun resolveAddress(typed: String): String =
+        ServerAddress.resolve(typed, connectionManager::answersAt).trimEnd('/')
 
     /**
      * Sends the user down whichever sign-in path the server actually offers. Quick Connect is the

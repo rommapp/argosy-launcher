@@ -29,7 +29,8 @@ class DiagnosticsRedactorTest {
             "romm_token", "romm_url", "romm_username", "romm_device_id", "romm_snapshots_server",
             "ra_token", "ra_web_api_key", "ra_username", "ra_proxy_address", "social_session_token",
             "social_user_id", "social_username", "social_display_name", "jellyfin_access_token",
-            "jellyfin_device_id", "jellyfin_server_url", "jellyfin_user_id", "jellyfin_user_name",
+            "jellyfin_device_id", "jellyfin_server_url", "jellyfin_second_server_url", "jellyfin_server_id",
+            "jellyfin_user_id", "jellyfin_user_name",
             "quaypass_credential", "quaypass_client_install_id", "quaypass_install_key_alias",
             "quaypass_pending_friend_requests", "social_hidden_from_friends"
         ).forEach { assertTrue("$it should be sensitive", DiagnosticsRedactor.isSensitiveName(it)) }

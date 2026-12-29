@@ -1932,8 +1932,11 @@ data class SteamSettingsState(
  */
 data class JellyfinState(
     val serverUrl: String = "",
+    val secondServerUrl: String = "",
     val configuring: Boolean = false,
     val configUrl: String = "",
+    val configSecondUrl: String = "",
+    val configChecking: Boolean = false,
     val configFocusField: Int? = null,
     val configError: String? = null,
     val isSignedIn: Boolean = false,

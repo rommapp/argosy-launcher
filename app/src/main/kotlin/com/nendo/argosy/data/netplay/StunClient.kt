@@ -1,8 +1,14 @@
 package com.nendo.argosy.data.netplay
 
+import android.util.Log
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.Inet4Address
@@ -12,51 +18,116 @@ import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.SecureRandom
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
-open class StunClient {
+/**
+ * Asks STUN servers for this device's public addresses. [resolve] gives every address of a server.
+ */
+open class StunClient(
+    private val resolve: (host: String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() }
+) {
+    private class Question(val server: InetSocketAddress, val target: InetSocketAddress, val id: ByteArray) {
+        val isIpv4 = target.address is Inet4Address
+        var answer: InetSocketAddress? = null
+        var hasFailed = false
+        var sentAt: TimeMark? = null
+        val isOpen: Boolean get() = answer == null && !hasFailed
+    }
 
     private val secureRandom = SecureRandom()
+    private val lookups = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    open suspend fun discoverReflexiveAddress(
-        server: InetSocketAddress,
-        localSocket: DatagramSocket? = null,
-        timeout: Duration = 3.seconds
-    ): InetSocketAddress? = withContext(Dispatchers.IO) {
-        withTimeoutOrNull(timeout) {
-            val socket = localSocket ?: DatagramSocket()
-            val owningSocket = localSocket == null
-            try {
-                socket.soTimeout = timeout.inWholeMilliseconds.toInt()
-                val resolved = if (server.isUnresolved) {
-                    InetSocketAddress(InetAddress.getByName(server.hostString), server.port)
-                } else {
-                    server
-                }
-                val txid = ByteArray(TRANSACTION_ID_BYTES)
-                secureRandom.nextBytes(txid)
-                val request = buildBindingRequest(txid)
-                socket.send(DatagramPacket(request, request.size, resolved))
-
-                val buf = ByteArray(1500)
-                val dgram = DatagramPacket(buf, buf.size)
-                socket.receive(dgram)
-                parseBindingResponse(buf, dgram.offset, dgram.length, txid)
-            } catch (_: Throwable) {
-                null
-            } finally {
-                if (owningSocket) {
-                    try {
-                        socket.close()
-                    } catch (_: Throwable) {
-                    }
-                }
+    /**
+     * The public addresses of [socket], IPv4 before IPv6. Two [servers] are asked at once over both,
+     * and the next two when none answers. After the first answer the rest have [grace] left, so an
+     * address family that stays silent holds nothing up.
+     */
+    open suspend fun discoverPublicAddresses(
+        servers: List<InetSocketAddress>,
+        socket: DatagramSocket,
+        limit: Duration = 4.seconds,
+        grace: Duration = 1.seconds
+    ): List<InetSocketAddress> = withContext(Dispatchers.IO) {
+        val startedAt = TimeSource.Monotonic.markNow()
+        val found = ConcurrentLinkedQueue<Question>()
+        val questions = mutableListOf<Question>()
+        val waves = servers.chunked(SERVERS_AT_ONCE)
+        val asked = mutableListOf<Job>()
+        var firstAnswerAt: TimeMark? = null
+        while (startedAt.elapsedNow() < limit && !socket.isClosed) {
+            ensureActive()
+            val wave = asked.size
+            if (wave < waves.size && firstAnswerAt == null && startedAt.elapsedNow() >= WAVE_PAUSE * wave) {
+                asked += lookups.launch { waves[wave].forEach { server -> launch { found += questionsFor(server) } } }
             }
+            while (true) questions += found.poll() ?: break
+            questions.filter { it.isOpen }.forEach { ask(it, socket) }
+            receive(socket, questions)
+            if (firstAnswerAt == null && questions.any { it.answer != null }) firstAnswerAt = TimeSource.Monotonic.markNow()
+            val answeredAt = firstAnswerAt ?: continue
+            val isDone = asked.all { it.isCompleted } && found.isEmpty() && questions.none { it.isOpen }
+            if (isDone || answeredAt.elapsedNow() >= grace) break
+        }
+        logPorts(questions)
+        questions.sortedByDescending { it.isIpv4 }.mapNotNull { it.answer }.distinct()
+    }
+
+    private fun questionsFor(server: InetSocketAddress): List<Question> {
+        val addresses = if (server.isUnresolved) runCatching { resolve(server.hostString) }.getOrDefault(emptyList()) else listOf(server.address)
+        return listOfNotNull(addresses.firstOrNull { it is Inet4Address }, addresses.firstOrNull { it is Inet6Address }).map {
+            Question(server, InetSocketAddress(it, server.port), ByteArray(TRANSACTION_ID_BYTES).also(secureRandom::nextBytes))
         }
     }
 
+    private fun ask(question: Question, socket: DatagramSocket) {
+        if (question.sentAt?.let { it.elapsedNow() < RESEND_PAUSE } == true) return
+        question.sentAt = TimeSource.Monotonic.markNow()
+        val request = buildBindingRequest(question.id)
+        try {
+            socket.send(DatagramPacket(request, request.size, question.target))
+        } catch (_: IOException) {
+            question.hasFailed = true
+        }
+    }
+
+    private fun receive(socket: DatagramSocket, questions: List<Question>) {
+        val packet = DatagramPacket(ByteArray(MAX_ANSWER_BYTES), MAX_ANSWER_BYTES)
+        try {
+            socket.soTimeout = RECEIVE_PAUSE_MS
+            socket.receive(packet)
+        } catch (_: IOException) {
+            return
+        }
+        for (question in questions) {
+            val answer = parseBindingResponse(packet.data, packet.offset, packet.length, question.id) ?: continue
+            question.answer = answer
+            return
+        }
+    }
+
+    private fun logPorts(questions: List<Question>) {
+        val ports = questions.filter { it.isIpv4 && it.answer != null }.distinctBy { it.target.address }
+            .mapNotNull { question -> question.answer?.port?.let { question.server.hostString to it } }
+        if (ports.size < 2) {
+            Log.i(TAG, "public IPv4 port seen by ${ports.size} server(s)")
+            return
+        }
+        val isSame = ports.map { it.second }.distinct().size == 1
+        Log.i(TAG, "public IPv4 port is ${if (isSame) "the same" else "different"} for each server: ${ports.joinToString { "${it.first}=${it.second}" }}")
+    }
+
     companion object {
+        private const val TAG = "StunClient"
+        private const val SERVERS_AT_ONCE = 2
+        private const val RECEIVE_PAUSE_MS = 50
+        private const val MAX_ANSWER_BYTES = 1500
+        private val WAVE_PAUSE = 1.seconds
+        private val RESEND_PAUSE = 500.milliseconds
         private const val TRANSACTION_ID_BYTES = 12
         private const val MAGIC_COOKIE = 0x2112A442.toInt()
         private const val MSG_BINDING_REQUEST: Short = 0x0001
@@ -79,8 +150,14 @@ open class StunClient {
             InetSocketAddress.createUnresolved("stun.nextcloud.com", 443)
         )
 
-        fun newShuffledServerList(): List<InetSocketAddress> =
-            PRIMARY_STUN_SERVERS.shuffled() + FALLBACK_STUN_SERVERS
+        /**
+         * The servers in random order, with two providers first, as one provider's names can share an address.
+         */
+        fun newShuffledServerList(): List<InetSocketAddress> {
+            val shuffled = PRIMARY_STUN_SERVERS.shuffled()
+            val firstOfEach = shuffled.distinctBy { it.hostString.split('.').takeLast(2) }.take(SERVERS_AT_ONCE)
+            return firstOfEach + (shuffled - firstOfEach.toSet()) + FALLBACK_STUN_SERVERS
+        }
 
         internal fun buildBindingRequest(txid: ByteArray): ByteArray {
             require(txid.size == TRANSACTION_ID_BYTES)

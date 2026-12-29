@@ -1,26 +1,38 @@
 package com.nendo.argosy.data.netplay
 
+import android.util.Log
 import com.nendo.argosy.data.social.NetplayCandidate
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 open class CandidateGatherer(
     private val stunClient: StunClient = StunClient(),
     private val upnpProbe: UpnpProbe = UpnpProbe(),
-    private val stunServers: List<InetSocketAddress> = StunClient.newShuffledServerList()
+    private val stunServers: List<InetSocketAddress> = StunClient.newShuffledServerList(),
+    private val longestUpnpWait: Duration = 3.seconds
 ) {
+    private val background = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     open suspend fun gatherCandidates(localSocket: DatagramSocket): List<NetplayCandidate> = coroutineScope {
         val localPort = localSocket.localPort
 
         val lanDeferred = async { enumerateLocalAddresses(localPort) }
-        val stunDeferred = async { queryStunCandidate(localPort, localSocket) }
+        val stunDeferred = async { queryStunCandidates(localPort, localSocket) }
         val upnpDeferred = async { queryUpnpCandidate(localPort) }
 
         val (lan, stun, upnp) = awaitAll(lanDeferred, stunDeferred, upnpDeferred)
@@ -75,29 +87,41 @@ open class CandidateGatherer(
         return out
     }
 
-    private suspend fun queryStunCandidate(port: Int, localSocket: DatagramSocket): List<NetplayCandidate> {
-        for (server in stunServers) {
-            try {
-                val mapped = stunClient.discoverReflexiveAddress(server, localSocket = localSocket) ?: continue
-                val host = mapped.address?.hostAddress ?: continue
-                return listOf(
-                    NetplayCandidate(
-                        type = "stun",
-                        address = host,
-                        port = mapped.port.takeIf { it > 0 } ?: port,
-                        priority = PRIORITY_STUN
-                    )
-                )
-            } catch (_: Throwable) {
-                continue
+    private suspend fun queryStunCandidates(port: Int, localSocket: DatagramSocket): List<NetplayCandidate> = try {
+        stunClient.discoverPublicAddresses(stunServers, localSocket).mapNotNull { mapped ->
+            NetplayCandidate(
+                type = "stun",
+                address = mapped.address?.hostAddress ?: return@mapNotNull null,
+                port = mapped.port.takeIf { it > 0 } ?: port,
+                priority = PRIORITY_STUN
+            )
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        emptyList()
+    }
+
+    private suspend fun mappingInTime(port: Int): UpnpProbe.PortMapping? {
+        val answer = CompletableDeferred<UpnpProbe.PortMapping?>()
+        background.launch {
+            val mapping = runCatching { upnpProbe.requestPortMapping(localPort = port) }.getOrNull()
+            if (!answer.complete(mapping) && mapping != null) {
+                val isRemoved = upnpProbe.releaseMapping(mapping)
+                Log.i(TAG, "a late port mapping was ${if (isRemoved) "removed" else "not removed"}")
             }
         }
-        return emptyList()
+        try {
+            withTimeoutOrNull(longestUpnpWait) { answer.await() }
+        } finally {
+            answer.complete(null)
+        }
+        return answer.await()
     }
 
     private suspend fun queryUpnpCandidate(port: Int): List<NetplayCandidate> {
         return try {
-            val mapping = upnpProbe.requestPortMapping(localPort = port) ?: return emptyList()
+            val mapping = mappingInTime(port) ?: return emptyList()
             listOf(
                 NetplayCandidate(
                     type = "upnp",
@@ -112,6 +136,8 @@ open class CandidateGatherer(
     }
 
     companion object {
+        private const val TAG = "CandidateGatherer"
+
         // RFC 8445 higher-is-better ordering. Phase 2b's candidate pair
         // selection latches the highest-priority successful pair first.
         // Ordering rationale: LAN (same subnet) > IPv6 (no NAT) > UPnP

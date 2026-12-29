@@ -60,6 +60,7 @@ private class PadDaemon(
     private var configStamp = 0L to 0L
     private var actionCodesFree = false
     private val ownApk: String = System.getProperty("java.class.path").orEmpty()
+    private val lastStatusFile = LastStatus(dir, mode, ownApk)
     private val readBuffer = IntArray(READ_BATCH * PadShim.EVENT_FIELDS)
     private val mutedFile = File(dir.parentFile, MutedPadDevices.FILE_NAME)
     private val genericLayout by lazy { loadLayout("") }
@@ -492,7 +493,7 @@ private class PadDaemon(
                 if (now - lastTick > WEDGED_NANOS) {
                     log("main loop silent for ${(now - lastTick) / 1_000_000} ms, exiting")
                     NsoPads.clearMuted(mutedFile)
-                    writeFinalStatus(VpadState.FAILED, VpadError.WEDGED)
+                    lastStatusFile.write(VpadState.FAILED, VpadError.WEDGED)
                     Runtime.getRuntime().halt(VpadFiles.EXIT_FAILED)
                 }
                 if (now - lastBeat >= HEARTBEAT_NANOS) {
@@ -503,8 +504,8 @@ private class PadDaemon(
                     } catch (e: IOException) {
                         log("parent loop gone (${e.message}), exiting")
                         NsoPads.clearMuted(mutedFile)
-                        writeFinalStatus(VpadState.STOPPED, VpadError.LOOP_GONE)
-                        writeLoopState(VpadState.STOPPED)
+                        lastStatusFile.write(VpadState.STOPPED, VpadError.LOOP_GONE)
+                        lastStatusFile.writeLoopState(VpadState.STOPPED)
                         Runtime.getRuntime().halt(VpadFiles.EXIT_STOPPED)
                     }
                 }
@@ -549,39 +550,6 @@ private class PadDaemon(
             tmp.setReadable(true, false)
             if (!tmp.renameTo(File(dir, VpadFiles.STATUS))) throw IOException("rename failed")
         }.onFailure { log("status not written: ${it.message}") }
-    }
-
-    private fun writeFinalStatus(state: String, error: String) {
-        val json = JSONObject()
-            .put("schema", 1)
-            .put("state", state)
-            .put("mode", mode.token)
-            .put("pid", android.os.Process.myPid())
-            .put("lastError", error)
-            .put("apk", ownApk)
-            .put("pads", JSONArray())
-            .toString()
-        runCatching {
-            val tmp = File(dir, "${VpadFiles.STATUS}.final.tmp")
-            tmp.writeText(json)
-            tmp.setReadable(true, false)
-            tmp.renameTo(File(dir, VpadFiles.STATUS))
-        }
-    }
-
-    private fun writeLoopState(state: String) {
-        val owner = runCatching { File(VpadFiles.OWNER).readText().trim().split(' ') }.getOrNull()
-        val ownerPid = owner?.getOrNull(2)
-        val liveLoop = ownerPid != null && runCatching {
-            File("/proc/$ownerPid/cmdline").readText().contains("${VpadFiles.DIR}/${VpadFiles.LOOP_SCRIPT}")
-        }.getOrDefault(false)
-        if (liveLoop) return
-        runCatching {
-            val tmp = File(dir, "${VpadFiles.LOOP_STATE}.tmp")
-            tmp.writeText("$state\n")
-            tmp.setReadable(true, false)
-            tmp.renameTo(File(dir, VpadFiles.LOOP_STATE))
-        }
     }
 
     private fun log(message: String) {

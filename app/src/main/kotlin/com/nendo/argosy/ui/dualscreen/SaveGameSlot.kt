@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.icon
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.SegmentedMeterBar
 import com.nendo.argosy.ui.components.frostedVisualChromeHeight
@@ -150,6 +151,7 @@ private fun SaveGameHeader(slot: PresentationSlot.SaveGame) {
             modifier = Modifier
                 .height(Dimens.saveSyncAttentionCover)
                 .aspectRatio(COVER_ASPECT)
+                .nativeCover(slot.coverPath)
                 .clip(RoundedCornerShape(Dimens.radiusSmall))
                 .background(theme.surfaceBase)
         ) {

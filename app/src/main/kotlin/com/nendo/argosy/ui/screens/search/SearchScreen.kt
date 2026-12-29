@@ -38,6 +38,7 @@ import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
 import com.nendo.argosy.ui.common.ReportCoverGlowFocus
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.gamebuttons.cornerGameButtonHints
@@ -407,6 +408,7 @@ private fun SearchCoverRow(
                 modifier = Modifier
                     .width(tileWidth)
                     .height(tileHeight)
+                    .nativeCover(game.card.coverPath, game.gameId)
                     .clickableNoFocus(onClick = { onClick(index) }, onLongClick = { onLongClick(index) })
             )
         }

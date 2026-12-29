@@ -51,6 +51,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.LocalRunningGames
+import com.nendo.argosy.ui.common.nativeCover
+import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.shortScreenHintClearance
 import com.nendo.argosy.ui.primitives.ActionButton
@@ -309,9 +311,10 @@ private class RandomControls(
                     val ringed = onHistoryRow && index == random.historyFocus
                     val isPick = index == random.rollIndex
                     QuickMenuCover(
-                        path = roll.coverPath,
+                        path = rememberResolvedCoverPath(roll.id, roll.coverPath),
                         title = roll.title,
                         modifier = tileModifier
+                            .nativeCover(roll.coverPath, roll.id)
                             .alpha(if (isPick || ringed) 1f else ComponentDefaults.QuickMenu.historyTileAlpha)
                             .argosyFocusIndicators(focused = ringed, indicators = FocusIndicators(halo = true, ring = true), shape = shape)
                             .clickableNoFocus { onHistoryTap(index) }
@@ -422,10 +425,11 @@ private fun RollCover(game: QuickMenuGameUi?, onTap: () -> Unit, modifier: Modif
             return@AnimatedContent
         }
         QuickMenuCover(
-            path = shown.coverPath,
+            path = rememberResolvedCoverPath(shown.id, shown.coverPath),
             title = shown.title,
             modifier = Modifier
                 .fillMaxSize()
+                .nativeCover(shown.coverPath, shown.id)
                 .clickableNoFocus(onClick = onTap)
         )
     }

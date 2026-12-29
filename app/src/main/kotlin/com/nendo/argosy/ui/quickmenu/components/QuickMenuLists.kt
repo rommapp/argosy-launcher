@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.components.GameCard
 import com.nendo.argosy.ui.components.InputButton
@@ -342,20 +344,26 @@ fun QuickMenuCoverGrid(
             val tileFocused = isFocused && index == focusedIndex
             val dimmed = game.id in dimmedIds
             val indicator = downloadIndicators[game.id] ?: GameDownloadIndicator.NONE
+            val press = Modifier.clickableNoFocus(
+                onClick = { onTileTap(index) },
+                onLongClick = { onTileLongPress(index) }
+            )
             Column(
-                modifier = Modifier
-                    .zIndex(if (tileFocused) FOCUSED_TILE_Z else RESTING_TILE_Z)
-                    .clickableNoFocus(onClick = { onTileTap(index) }, onLongClick = { onTileLongPress(index) }),
+                modifier = Modifier.zIndex(if (tileFocused) FOCUSED_TILE_Z else RESTING_TILE_Z),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
             ) {
                 Box(
-                    modifier = Modifier.fillMaxWidth().aspectRatio(aspectRatio),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(aspectRatio)
+                        .nativeCover(game.coverPath, game.id)
+                        .then(press),
                     contentAlignment = Alignment.Center
                 ) {
                     GameCard(
                         game = game.toCard(hideFavoriteMark),
                         isFocused = tileFocused,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(aspectRatio),
+                        modifier = Modifier.fillMaxSize(),
                         downloadIndicator = indicator,
                         showDownloadedIndicator = false,
                         alphaOverride = if (dimmed) ComponentDefaults.QuickMenu.dimmedTileAlpha else null
@@ -363,7 +371,7 @@ fun QuickMenuCoverGrid(
                     TileNotDownloadedMark(game = game, indicator = indicator, modifier = Modifier.align(Alignment.BottomEnd))
                     if (dimmed) QuickMenuChip(text = dimmedLabel)
                 }
-                tileCaption?.invoke(index)
+                tileCaption?.let { caption -> Box(modifier = Modifier.fillMaxWidth().then(press)) { caption(index) } }
             }
         }
     }

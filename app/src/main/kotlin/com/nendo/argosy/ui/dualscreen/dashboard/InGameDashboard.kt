@@ -65,6 +65,7 @@ import com.nendo.argosy.ui.primitives.ArgosyConfirmModal
 import com.nendo.argosy.hardware.CompanionSessionTimer
 import com.nendo.argosy.ui.components.SystemStatusBar
 import com.nendo.argosy.ui.components.untilRunPlayTimeChanges
+import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.dualscreen.COVER_ASPECT
 import com.nendo.argosy.ui.screens.gamedetail.GameDocument
@@ -427,6 +428,7 @@ private fun RailHeader(state: CompanionInGameState) {
             modifier = Modifier
                 .width(RAIL_COVER_WIDTH)
                 .aspectRatio(COVER_ASPECT)
+                .nativeCover(state.coverPath)
                 .clip(RoundedCornerShape(Dimens.radiusSmall))
         )
         Column {

@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.common.nativeCover
+import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.parseGameTitle
 import com.nendo.argosy.ui.primitives.ArgosyProgressBar
 import com.nendo.argosy.ui.primitives.FocusIndicators
@@ -86,12 +88,13 @@ fun QuickMenuGameRow(
             )
         }
         QuickMenuCover(
-            path = game.coverPath,
+            path = rememberResolvedCoverPath(game.id, game.coverPath),
             title = game.title,
             showTitle = false,
             modifier = Modifier
                 .fillMaxHeight()
                 .aspectRatio(ComponentDefaults.QuickMenuRandom.coverAspectRatio, matchHeightConstraintsFirst = true)
+                .nativeCover(game.coverPath, game.id)
         )
         Column(
             modifier = Modifier.weight(1f),

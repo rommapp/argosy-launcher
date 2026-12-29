@@ -138,8 +138,7 @@ internal fun HomeColumnsSurface(
         ColumnsStrip(
             state = state,
             metrics = metrics,
-            open = { takeover.box },
-            push = { takeover.push },
+            takeover = takeover,
             onColumnTap = onColumnTap,
             onColumnLongPress = onColumnLongPress,
             downloadIndicatorFor = downloadIndicatorFor,

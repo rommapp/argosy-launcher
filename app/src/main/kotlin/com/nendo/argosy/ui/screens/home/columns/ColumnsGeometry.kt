@@ -102,6 +102,15 @@ fun heroArtLeft(
     return narrowLeft + (focusedLeft - narrowLeft) * widthProgress.coerceIn(0f, 1f)
 }
 
+/**
+ * [framedLeft], the art's left edge at rest, moved [open] of the way to where art [imageWidth] wide
+ * sits centred in a box [boxWidth] wide.
+ */
+fun heroArtLeftOpening(framedLeft: Float, imageWidth: Float, boxWidth: Float, open: Float): Float {
+    val centered = (boxWidth - imageWidth) / 2f
+    return framedLeft + (centered - framedLeft) * open.coerceIn(0f, 1f)
+}
+
 private fun subjectCenter(imageWidth: Float, imageHeight: Float, aspect: Float, bias: Float): Float {
     val window = (imageHeight * aspect).coerceIn(0f, imageWidth)
     return (imageWidth - window) * (1f + bias) / 2f + window / 2f

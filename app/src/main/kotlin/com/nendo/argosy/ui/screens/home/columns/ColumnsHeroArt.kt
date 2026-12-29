@@ -60,6 +60,7 @@ internal fun ColumnsHeroArt(
     spec: HeroFocusSpec,
     requestSizePx: Int,
     widthProgress: () -> Float,
+    open: () -> Float,
     modifier: Modifier = Modifier
 ) {
     val art = rememberColumnHeroArt(item)
@@ -77,7 +78,8 @@ internal fun ColumnsHeroArt(
     }
     val focus = rememberHeroFocus(art.path, spec)
     val progress by rememberUpdatedState(widthProgress)
-    val alignment = remember(spec, focus) { HeroWindowAlignment(spec, focus) { progress() } }
+    val opened by rememberUpdatedState(open)
+    val alignment = remember(spec, focus) { HeroWindowAlignment(spec, focus, { progress() }, { opened() }) }
     AsyncImage(
         model = request,
         contentDescription = null,
@@ -90,11 +92,12 @@ internal fun ColumnsHeroArt(
 private class HeroWindowAlignment(
     private val spec: HeroFocusSpec,
     private val focus: State<HeroFocus>,
-    private val widthProgress: () -> Float
+    private val widthProgress: () -> Float,
+    private val open: () -> Float
 ) : Alignment {
     override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection): IntOffset {
         val framed = focus.value
-        val left = heroArtLeft(
+        val framedLeft = heroArtLeft(
             imageWidth = size.width.toFloat(),
             imageHeight = size.height.toFloat(),
             boxWidth = space.width.toFloat(),
@@ -104,6 +107,7 @@ private class HeroWindowAlignment(
             wideBias = framed.wideX,
             widthProgress = widthProgress()
         )
+        val left = heroArtLeftOpening(framedLeft, size.width.toFloat(), space.width.toFloat(), open())
         return IntOffset(left.roundToInt(), (space.height - size.height) / 2)
     }
 }

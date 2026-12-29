@@ -171,6 +171,29 @@ class ColumnsGeometryTest {
     }
 
     @Test
+    fun `art shifted toward its subject ends centred once the window fills the screen`() {
+        val centered = (WIDE_WIDTH - ULTRAWIDE_ART) / 2f
+        listOf(-1f, 0f, 1f).forEach { wideBias ->
+            val framed = artLeft(ULTRAWIDE_ART, narrowBias = 0f, wideBias = wideBias, progress = 1f)
+
+            assertEquals(framed, heroArtLeftOpening(framed, ULTRAWIDE_ART, WIDE_WIDTH, open = 0f), EPSILON)
+            assertEquals(centered, heroArtLeftOpening(framed, ULTRAWIDE_ART, WIDE_WIDTH, open = 1f), EPSILON)
+        }
+    }
+
+    @Test
+    fun `opening art covers the screen the whole way to centre`() {
+        listOf(-1f, 1f).forEach { wideBias ->
+            val framed = artLeft(ULTRAWIDE_ART, narrowBias = 0f, wideBias = wideBias, progress = 1f)
+            (0..STEPS).map { it / STEPS.toFloat() }.forEach { open ->
+                val left = heroArtLeftOpening(framed, ULTRAWIDE_ART, WIDE_WIDTH, open)
+                assertTrue("wide $wideBias at $open", left <= EPSILON)
+                assertTrue("wide $wideBias at $open", left + ULTRAWIDE_ART >= WIDE_WIDTH - EPSILON)
+            }
+        }
+    }
+
+    @Test
     fun `row marks show for two games up to the mark limit`() {
         assertFalse(showsRowMarks(0))
         assertFalse(showsRowMarks(1))

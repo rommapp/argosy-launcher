@@ -66,6 +66,7 @@ import com.nendo.argosy.ui.screens.home.ColumnsState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeColumnUi
 import com.nendo.argosy.ui.screens.home.HomeRowItem
+import com.nendo.argosy.ui.screens.home.HomeTakeoverProgress
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -105,8 +106,7 @@ internal fun rememberColumnsStripMetrics(geometry: ColumnsGeometry, height: Floa
 internal fun ColumnsStrip(
     state: ColumnsState,
     metrics: ColumnsStripMetrics,
-    open: () -> Float,
-    push: () -> Float,
+    takeover: HomeTakeoverProgress,
     onColumnTap: (offset: Int) -> Unit,
     onColumnLongPress: () -> Unit,
     downloadIndicatorFor: (HomeRowItem) -> GameDownloadIndicator,
@@ -158,7 +158,7 @@ internal fun ColumnsStrip(
                             isFocused = fromFocus == 0,
                             metrics = metrics,
                             widthProgress = { geometry.widthProgressAt(slot - position.value) },
-                            leaving = push,
+                            takeover = takeover,
                             download = downloadIndicatorFor(item),
                             captionFloor = captionFloor,
                             onTap = { onColumnTap(fromFocus) },
@@ -168,11 +168,11 @@ internal fun ColumnsStrip(
                 }
             }
         },
-        modifier = modifier.fadedEnds(open)
+        modifier = modifier.fadedEnds { takeover.box }
     ) { measurables, constraints ->
         val at = position.value
-        val opened = open()
-        val pushed = push()
+        val opened = takeover.box
+        val pushed = takeover.push
         val unit = density
         val height = constraints.maxHeight
         val placed = measurables.mapIndexed { index, measurable ->
@@ -240,7 +240,7 @@ private fun ColumnWindow(
     isFocused: Boolean,
     metrics: ColumnsStripMetrics,
     widthProgress: () -> Float,
-    leaving: () -> Float,
+    takeover: HomeTakeoverProgress,
     download: GameDownloadIndicator,
     captionFloor: Dp,
     onTap: () -> Unit,
@@ -249,11 +249,12 @@ private fun ColumnWindow(
     val theme = LocalArgosyTheme.current
     val shade = theme.surfaceBase
     val shadowWidth = Tokens.focusShadowWidthDp.dp
+    val artOpen = { if (isFocused) takeover.box else 0f }
     Box(
         modifier = Modifier
             .zIndex(if (isFocused) 1f else 0f)
             .drawBehind {
-                val strength = widthProgress() * (1f - leaving()) * Tokens.focusShadowAlpha
+                val strength = widthProgress() * (1f - takeover.push) * Tokens.focusShadowAlpha
                 if (strength <= 0f) return@drawBehind
                 val reach = shadowWidth.toPx()
                 val dark = Color.Black.copy(alpha = strength)
@@ -285,10 +286,10 @@ private fun ColumnWindow(
                     waveAmplitudePx = { it * Tokens.waterAmplitudeRatio },
                     modifier = Modifier.matchParentSize()
                 ) {
-                    ColumnReel(itemIndex, item, metrics, widthProgress)
+                    ColumnReel(itemIndex, item, metrics, widthProgress, artOpen)
                 }
             } else {
-                ColumnReel(itemIndex, item, metrics, widthProgress)
+                ColumnReel(itemIndex, item, metrics, widthProgress, artOpen)
             }
             Box(
                 Modifier.matchParentSize().drawBehind {
@@ -317,7 +318,7 @@ private fun ColumnWindow(
                 item = item,
                 download = download,
                 metrics = metrics,
-                shown = { focusedTextShown(widthProgress(), leaving()) }
+                shown = { focusedTextShown(widthProgress(), takeover.push) }
             )
             if (isFocused && showsRowMarks(column.items.size)) {
                 RowMarks(
@@ -326,7 +327,7 @@ private fun ColumnWindow(
                     modifier = Modifier
                         .align(BiasAlignment(1f, Tokens.pipsCenterRatio * 2f - 1f))
                         .padding(end = Tokens.pipsEndDp.dp)
-                        .graphicsLayer { alpha = focusedTextShown(widthProgress(), leaving()) }
+                        .graphicsLayer { alpha = focusedTextShown(widthProgress(), takeover.push) }
                 )
             }
         }
@@ -341,7 +342,8 @@ private fun BoxScope.ColumnReel(
     itemIndex: Int,
     item: HomeRowItem,
     metrics: ColumnsStripMetrics,
-    widthProgress: () -> Float
+    widthProgress: () -> Float,
+    open: () -> Float
 ) {
     val tier = LocalMotionTier.current
     AnimatedContent(
@@ -361,6 +363,7 @@ private fun BoxScope.ColumnReel(
                 spec = metrics.heroSpec,
                 requestSizePx = metrics.heroRequestPx,
                 widthProgress = widthProgress,
+                open = open,
                 modifier = Modifier.requiredSize(metrics.surfaceWidth, metrics.surfaceHeight)
             )
         }

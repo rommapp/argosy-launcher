@@ -720,9 +720,8 @@ fun HomeScreen(
                         opacity = opacityFraction
                     ),
                     travel = carouselTravel,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { alpha = backgroundAlpha }
+                    settle = { columnsTakeover.box },
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = backgroundAlpha }
                 )
             }
 

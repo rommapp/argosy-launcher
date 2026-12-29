@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.util.lerp
 import coil.compose.AsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
@@ -73,13 +75,35 @@ data class CarouselArtLook(
     val blur: Dp = 0.dp,
     val saturation: Float = 1f,
     val opacity: Float = 1f
-)
+) {
+    /**
+     * This look [settle] of the way to the plain picture.
+     */
+    fun settled(settle: Float): CarouselArtLook = CarouselArtLook(
+        blur = lerp(blur, PLAIN.blur, settle),
+        saturation = lerp(saturation, PLAIN.saturation, settle),
+        opacity = lerp(opacity, PLAIN.opacity, settle)
+    )
+
+    companion object {
+        val PLAIN = CarouselArtLook()
+    }
+}
+
+internal fun carouselArtScale(drift: Float, settle: Float): Float {
+    val overscan = 1f + Tokens.artOverscanRatio * 2f
+    val zoom = lerp(Tokens.artDriftScaleFrom, Tokens.artDriftScaleTo, drift)
+    return lerp(overscan * zoom, 1f, settle)
+}
+
+internal fun carouselArtShift(drift: Float, settle: Float): Float = -drift * (1f - settle)
 
 @Composable
 internal fun CarouselBackdrop(
     art: CarouselArt?,
     look: CarouselArtLook,
     travel: CarouselTravel,
+    settle: () -> Float,
     modifier: Modifier = Modifier
 ) {
     val tier = LocalMotionTier.current
@@ -107,7 +131,7 @@ internal fun CarouselBackdrop(
         label = "carousel-art"
     ) { shown ->
         if (shown != null) {
-            ArtImage(art = shown, look = look, drift = drift)
+            ArtImage(art = shown, chosenLook = look, drift = drift, settle = settle)
         } else {
             Box(Modifier.fillMaxSize())
         }
@@ -123,7 +147,8 @@ private fun artSwap(shift: IntOffset): ContentTransform = ContentTransform(
 )
 
 @Composable
-private fun ArtImage(art: CarouselArt, look: CarouselArtLook, drift: State<Float>) {
+private fun ArtImage(art: CarouselArt, chosenLook: CarouselArtLook, drift: State<Float>, settle: () -> Float) {
+    val look = if (chosenLook == CarouselArtLook.PLAIN) chosenLook else chosenLook.settled(settle())
     val context = LocalContext.current
     val model = rememberFileImageModel(art.path)
     val crossfade = alwaysCrossfade(Tokens.artFadeMs)
@@ -154,13 +179,12 @@ private fun ArtImage(art: CarouselArt, look: CarouselArtLook, drift: State<Float
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer {
-                val overscan = 1f + Tokens.artOverscanRatio * 2f
-                val zoom = Tokens.artDriftScaleFrom +
-                    (Tokens.artDriftScaleTo - Tokens.artDriftScaleFrom) * drift.value
-                scaleX = overscan * zoom
-                scaleY = overscan * zoom
-                translationX = -drift.value * driftX.toPx()
-                translationY = -drift.value * driftY.toPx()
+                val scale = carouselArtScale(drift.value, settle())
+                val shift = carouselArtShift(drift.value, settle())
+                scaleX = scale
+                scaleY = scale
+                translationX = shift * driftX.toPx()
+                translationY = shift * driftY.toPx()
                 alpha = look.opacity
             }
             .then(if (look.blur > 0.dp) Modifier.blur(look.blur) else Modifier)

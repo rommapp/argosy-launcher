@@ -13,6 +13,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -120,6 +122,36 @@ class NetplayPunchTest {
         assertEquals(guest.address, peerOf(atHost.await()))
         assertEquals(host.address, peerOf(atGuest.await()))
         assertTrue(results.all { it.success })
+    }
+
+    private fun carry(from: DatagramSocket, to: DatagramSocket, target: DatagramSocket, oneWayMs: Long) = scope.launch {
+        while (!from.isClosed) {
+            val packet = runCatching { from.next(withinMs = 5_000) }.getOrNull() ?: continue
+            val wire = packet.data.copyOf(packet.length)
+            launch {
+                delay(oneWayMs)
+                runCatching { to.sendTo(target, wire) }
+            }
+        }
+    }
+
+    @Test
+    fun `answers to older questions don't count as a swing of a slow connection`() = runBlocking {
+        repeat(4) {
+            results.clear()
+            val (host, guest) = socket() to socket()
+            val (guestSide, hostSide) = socket() to socket()
+            carry(guestSide, hostSide, host, oneWayMs = 80)
+            carry(hostSide, guestSide, guest, oneWayMs = 80)
+            val atHost = async(Dispatchers.IO) { shake(host, NetplayHandshake.Role.Host, listOf(socket().localPort)) }
+            val atGuest = async(Dispatchers.IO) { shake(guest, NetplayHandshake.Role.Guest, listOf(guestSide.localPort)) }
+            assertEquals(hostSide.address, peerOf(atHost.await()))
+            assertEquals(guestSide.address, peerOf(atGuest.await()))
+            results.forEach {
+                assertTrue("measured ${it.measuredRttMs} ms", it.measuredRttMs in 150..260)
+                assertTrue("swings by ${it.measuredJitterMs} ms", it.measuredJitterMs in 0..45)
+            }
+        }
     }
 
     @Test

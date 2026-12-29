@@ -37,6 +37,8 @@ fun GameFileEntity.launchIdIn(game: GameEntity): Long? = id.takeIf { isLaunchabl
 /**
  * Finds a ROM on this device by its content. Files whose hash isn't stored yet are read in the order
  * of how likely they are, for at most [longestReading], and what was learned is kept for the next search.
+ * The hash of an arcade set covers one of its files, which related sets share, so there the game has to
+ * be the room's by IGDB id too, or by title when one side has no id.
  */
 class NetplayRomSearch(
     private val gameFileDao: GameFileDao,
@@ -57,7 +59,8 @@ class NetplayRomSearch(
 
     suspend fun find(wanted: WantedRom, isPlayable: (platformSlug: String) -> Boolean): RomSearchResult = withContext(Dispatchers.IO) {
         if (wanted.hash.isEmpty()) return@withContext RomSearchResult.NotFound
-        val roms = localRoms(isPlayable).map { it to distance(it, wanted) }.sortedBy { it.second }
+        val roms = localRoms(isPlayable).filter { it.game.platformSlug !in ROM_SET_PLATFORMS || it.game.isNamedBy(wanted) }
+            .map { it to distance(it, wanted) }.sortedBy { it.second }
         roms.map { it.first }.filter { it.hash.equals(wanted.hash, ignoreCase = true) && it.hasSizeOf(wanted) }
             .let { matches -> matches.firstOrNull { it.name.isFile } ?: matches.firstOrNull() }
             ?.let { return@withContext it.found() }
@@ -103,6 +106,9 @@ class NetplayRomSearch(
 
     private fun LocalRom.hasSizeOf(wanted: WantedRom): Boolean = wanted.size == null || hasher.romSize(name) == wanted.size
 
+    private fun GameEntity.isNamedBy(wanted: WantedRom): Boolean =
+        if (wanted.igdbId != null && igdbId != null) igdbId == wanted.igdbId else title.plain() == wanted.title.plain()
+
     private fun distance(rom: LocalRom, wanted: WantedRom): Int {
         val title = wanted.title.plain()
         val names = listOf(rom.game.title.plain(), rom.name.nameWithoutExtension.plain())
@@ -124,5 +130,6 @@ class NetplayRomSearch(
         const val SIMILAR_TITLE = 2
         const val OTHER_TITLE = 3
         const val SHORTEST_PART = 4
+        val ROM_SET_PLATFORMS = setOf("arcade", "fbneo", "mame", "neogeo", "cps1", "cps2", "cps3")
     }
 }

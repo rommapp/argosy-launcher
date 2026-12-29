@@ -63,7 +63,7 @@ class JoyConStickKeys internal constructor(
     }
 
     /**
-     * Forgets held directions, once the window's menus no longer take the stick.
+     * Forgets held directions, once the window's menus stop taking the stick.
      */
     fun clear() {
         repeats.values.forEach { it.cancel() }

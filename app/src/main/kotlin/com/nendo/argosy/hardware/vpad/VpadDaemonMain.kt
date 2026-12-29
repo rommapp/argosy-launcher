@@ -398,7 +398,7 @@ private class PadDaemon(
 
     private fun restartReason(): String? {
         val config = VpadConfig.read(dir)
-        VpadRestart.requested(config, ownApk)?.let { return "APK $it" }
+        VpadRestart.requested(config, ownApk, dir)?.let { return "APK $it" }
         val wanted = VpadConfig.mode(config)
         if (wanted != mode) return "mode ${wanted.token}"
         if (mode == VpadMode.GATEKEEPER) {

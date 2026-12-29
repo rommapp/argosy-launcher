@@ -84,12 +84,18 @@ object VpadLauncher {
 
     /**
      * Asks a daemon still running from an earlier APK to restart onto the installed one, unless
-     * [gameLive], since a restart briefly unplugs Argosy P1-P4.
+     * [gameLive], since a restart briefly unplugs Argosy P1-P4. Clears a request that is over.
      */
     fun requestRestartIfStale(context: Context, gameLive: Boolean) {
         val dir = directory(context)
         if (!dir.isDirectory) return
-        val apk = VpadRestart.target(status(context), context.applicationInfo.sourceDir, gameLive) ?: return
+        val installed = context.applicationInfo.sourceDir
+        val status = status(context)
+        if (VpadRestart.isOver(VpadConfig.read(dir), status, installed)) {
+            Logger.info(TAG, "clearing a restart request that is over")
+            VpadRestart.clear(dir)
+        }
+        val apk = VpadRestart.target(status, installed, gameLive) ?: return
         Logger.info(TAG, "daemon runs from an earlier APK, asking it to restart onto $apk")
         VpadRestart.write(dir, apk)
     }
@@ -108,7 +114,7 @@ object VpadLauncher {
         val tmp = File(dir, "${VpadFiles.LAUNCH_ENV}.tmp")
         val appProcess = if (android.os.Process.is64Bit()) APP_PROCESS else APP_PROCESS_32
         tmp.writeText(
-            "APK=${RootShell.quote(context.applicationInfo.sourceDir)}\n" +
+            "${VpadRestart.apkLine(context.applicationInfo.sourceDir)}\n" +
                 "LIB=${RootShell.quote(library.absolutePath)}\n" +
                 "APP_PROCESS=$appProcess\n"
         )

@@ -5,13 +5,16 @@ import com.nendo.argosy.util.RootShell
 /**
  * The root parent loop (watchdog layer 4) that runs [VpadFiles.DAEMON_CLASS] and restarts it. It
  * claims the device-wide owner file, kills a daemon that misses its heartbeat for three seconds,
- * stops after three counted exits within a minute, and exits once its package is uninstalled.
+ * stops after three counted exits within a minute, and exits once its package is uninstalled. A
+ * restart the daemon asks for counts when it ran for less than [QUICK_RESTART_SECONDS].
  */
 object VpadLoopScript {
     const val FIRST_BEAT_SECONDS = 10
     const val BEAT_TIMEOUT_SECONDS = 3
     const val PACKAGE_CHECK_BEATS = 10
     const val BREAKER_WINDOW_SECONDS = 60
+    const val QUICK_RESTART_SECONDS = 5
+    const val UPTIME = "/proc/uptime"
 
     fun render(vpadDir: String, packageName: String, uid: Int, dataDir: String, mutedFile: String): String = """
         |DIR=${RootShell.quote(vpadDir)}
@@ -43,6 +46,7 @@ object VpadLoopScript {
         |  rm -f "${'$'}DIR/${VpadFiles.HEARTBEAT}"
         |  mkfifo "${'$'}DIR/${VpadFiles.HEARTBEAT}"
         |  exec 3<>"${'$'}DIR/${VpadFiles.HEARTBEAT}"
+        |  began=${'$'}(cut -d. -f1 $UPTIME)
         |  "${'$'}{APP_PROCESS:-app_process}" -Djava.class.path="${'$'}APK" /system/bin ${VpadFiles.DAEMON_CLASS} "${'$'}DIR" "${'$'}LIB" "${'$'}DIR/${VpadFiles.HEARTBEAT}" >> "${'$'}DIR/${VpadFiles.DAEMON_LOG}" 2>&1 < /dev/null 3<&- &
         |  pid=${'$'}!
         |  state ${VpadState.RUNNING}
@@ -62,9 +66,9 @@ object VpadLoopScript {
         |  case ${'$'}rc in
         |    ${VpadFiles.EXIT_STOPPED}) state ${VpadState.STOPPED}; release; exit 0 ;;
         |    ${VpadFiles.EXIT_SUSPENDED}) state ${VpadState.SUSPENDED}; release; exit 0 ;;
-        |    ${VpadFiles.EXIT_RESTART}) continue ;;
         |  esac
-        |  now=${'$'}(cut -d. -f1 /proc/uptime)
+        |  now=${'$'}(cut -d. -f1 $UPTIME)
+        |  if [ ${'$'}rc -eq ${VpadFiles.EXIT_RESTART} ] && [ ${'$'}((now - began)) -ge $QUICK_RESTART_SECONDS ]; then continue; fi
         |  recent=""
         |  [ -f "${'$'}DIR/${VpadFiles.BREAKER}" ] && for t in ${'$'}(cat "${'$'}DIR/${VpadFiles.BREAKER}"); do [ ${'$'}((now - t)) -lt $BREAKER_WINDOW_SECONDS ] && recent="${'$'}recent ${'$'}t"; done
         |  recent="${'$'}recent ${'$'}now"

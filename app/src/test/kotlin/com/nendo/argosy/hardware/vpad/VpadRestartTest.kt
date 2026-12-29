@@ -2,8 +2,12 @@ package com.nendo.argosy.hardware.vpad
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
 import kotlin.io.path.createTempDirectory
 
@@ -30,13 +34,53 @@ class VpadRestartTest {
         assertNull(VpadRestart.target(null, NEW, gameLive = false))
     }
 
+    private fun config(request: String?) = JSONObject().apply { request?.let { put(VpadRestart.KEY, it) } }.toString()
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private fun env(apk: String): File = temp.newFolder().also {
+        File(it, VpadFiles.LAUNCH_ENV).writeText("${VpadRestart.apkLine(apk)}\nLIB='/lib.so'\nAPP_PROCESS=app_process\n")
+    }
+
     @Test
-    fun `the daemon restarts only for an APK other than its own`() {
-        val config = JSONObject().put(VpadRestart.KEY, NEW).toString()
-        assertEquals(NEW, VpadRestart.requested(config, OLD))
-        assertNull(VpadRestart.requested(config, NEW))
-        assertNull(VpadRestart.requested("{}", OLD))
-        assertNull(VpadRestart.requested(null, OLD))
+    fun `the daemon restarts only for an APK other than its own that its next start runs from`() {
+        assertEquals(NEW, VpadRestart.requested(config(NEW), OLD, env(NEW)))
+        assertNull(VpadRestart.requested(config(NEW), NEW, env(NEW)))
+        assertNull(VpadRestart.requested(config(null), OLD, env(NEW)))
+        assertNull(VpadRestart.requested(null, OLD, env(NEW)))
+        assertNull(VpadRestart.requested(config(NEW), OLD, temp.newFolder()))
+        val quoted = "/data/app/it's/base.apk"
+        assertEquals(quoted, VpadRestart.requested(config(quoted), OLD, env(quoted)))
+    }
+
+    @Test
+    fun `after two updates in a row the daemon settles on the installed APK, whatever the first asked for`() {
+        assertNull(VpadRestart.requested(config(NEW), NEWEST, env(NEWEST)))
+        assertNull(VpadRestart.requested(config(OLD), NEWEST, env(NEWEST)))
+        assertTrue(VpadRestart.isOver(config(NEW), status(VpadState.STARTING, NEWEST), NEWEST))
+        assertTrue(VpadRestart.isOver(config(NEW), statusJson = null, installedApk = NEWEST))
+    }
+
+    @Test
+    fun `a request is over once the daemon runs from the installed APK, not while it still has to move`() {
+        assertTrue(VpadRestart.isOver(config(NEW), status(VpadState.RUNNING, NEW), NEW))
+        assertFalse(VpadRestart.isOver(config(NEW), status(VpadState.RUNNING, OLD), NEW))
+        assertFalse(VpadRestart.isOver(config(null), status(VpadState.RUNNING, OLD), NEW))
+        assertFalse(VpadRestart.isOver(null, null, NEW))
+    }
+
+    @Test
+    fun `clearing the request keeps the other config fields`() {
+        val dir = createTempDirectory("vpad_restart").toFile()
+        File(dir, VpadFiles.CONFIG).writeText(JSONObject().put("mode", "gatekeeper").put(VpadRestart.KEY, OLD).toString())
+
+        VpadRestart.clear(dir)
+
+        val written = JSONObject(File(dir, VpadFiles.CONFIG).readText())
+        assertFalse(written.has(VpadRestart.KEY))
+        assertEquals("gatekeeper", written.getString("mode"))
+        dir.deleteRecursively()
     }
 
     @Test
@@ -56,5 +100,6 @@ class VpadRestartTest {
     private companion object {
         const val OLD = "/data/app/~~old==/com.nendo.argosy.debug-a==/base.apk"
         const val NEW = "/data/app/~~new==/com.nendo.argosy.debug-b==/base.apk"
+        const val NEWEST = "/data/app/~~newest==/com.nendo.argosy.debug-c==/base.apk"
     }
 }

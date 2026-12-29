@@ -1,14 +1,17 @@
 package com.nendo.argosy.hardware.vpad
 
+import com.nendo.argosy.util.RootShell
 import org.json.JSONObject
 import java.io.File
 
 /**
  * Moves a running gatekeeper daemon onto the installed APK after an update: the daemon reads
- * `restartFor` from `config.json` and restarts when it runs from any other APK.
+ * `restartFor` from `config.json` and restarts when that is the APK in `launch.env`, which its next
+ * start runs from, and it runs from another one.
  */
 object VpadRestart {
     const val KEY = "restartFor"
+    private const val APK_LINE = "APK="
 
     /**
      * The APK to ask the daemon in [statusJson] to restart onto, or null when it already runs
@@ -24,13 +27,33 @@ object VpadRestart {
     }
 
     /**
-     * The APK [configJson] asks a daemon running from [ownApk] to restart onto, or null.
+     * The APK [configJson] asks a daemon running from [ownApk] to restart onto, or null. A request
+     * for any APK but the one `launch.env` in [dir] names is not one a restart can fulfil.
      */
-    fun requested(configJson: String?, ownApk: String): String? {
-        if (configJson == null) return null
-        val wanted = runCatching { JSONObject(configJson).optString(KEY) }.getOrNull().orEmpty()
-        return wanted.takeIf { it.isNotEmpty() && it != ownApk }
+    fun requested(configJson: String?, ownApk: String, dir: File): String? =
+        requestIn(configJson)?.takeIf { it != ownApk && it == nextApk(dir) }
+
+    /**
+     * Whether [configJson] holds a request that is fulfilled by the daemon in [statusJson], or
+     * names an APK other than [installedApk].
+     */
+    fun isOver(configJson: String?, statusJson: String?, installedApk: String): Boolean {
+        val request = requestIn(configJson) ?: return false
+        return request != installedApk || statusJson?.let { textIn(it, "apk") } == installedApk
     }
 
     fun write(dir: File, apk: String) = VpadConfig.update(dir) { VpadConfig.merge(it, ConfigOwner.MAIN, mapOf(KEY to apk)) }
+
+    fun clear(dir: File) = VpadConfig.update(dir) { VpadConfig.merge(it, ConfigOwner.MAIN, mapOf(KEY to null)) }
+
+    fun apkLine(apk: String): String = APK_LINE + RootShell.quote(apk)
+
+    private fun nextApk(dir: File): String? =
+        runCatching { File(dir, VpadFiles.LAUNCH_ENV).readLines() }.getOrNull()?.firstOrNull { it.startsWith(APK_LINE) }
+            ?.removePrefix(APK_LINE)?.removeSurrounding("'")?.replace("'\\''", "'")
+
+    private fun requestIn(configJson: String?): String? = configJson?.let { textIn(it, KEY) }
+
+    private fun textIn(json: String, key: String): String? =
+        runCatching { JSONObject(json).optString(key) }.getOrNull()?.takeIf { it.isNotEmpty() }
 }

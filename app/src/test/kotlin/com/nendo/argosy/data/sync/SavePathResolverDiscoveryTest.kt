@@ -65,7 +65,8 @@ class SavePathResolverDiscoveryTest {
     private val saveUnitResolver = mockk<SaveUnitResolver>(relaxed = true)
     private val duckStationCardFinder = mockk<DuckStationCardFinder>(relaxed = true)
     private val melonDsSaveFolder = mockk<com.nendo.argosy.data.emulator.savepath.MelonDsSaveFolder> {
-        every { saveDirFor(any(), any()) } returns null
+        every { saveDirFor(any(), any(), any()) } returns null
+        every { appFolderOfOtherBuild(any(), any()) } returns null
     }
     private val builtinPreferences =
         mockk<com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository>(relaxed = true)
@@ -864,6 +865,75 @@ class SavePathResolverDiscoveryTest {
         )
 
         assertNull(result)
+    }
+
+    private val melonNightly = "me.magnum.melonds.nightly"
+
+    private fun useRealMelonDsFolder() {
+        val real = com.nendo.argosy.data.emulator.savepath.MelonDsSaveFolder(context, realFsFal())
+        every { melonDsSaveFolder.saveDirFor(any(), any(), any()) } answers { real.saveDirFor(firstArg(), secondArg(), thirdArg()) }
+        every { melonDsSaveFolder.appFolderOfOtherBuild(any(), any()) } answers { real.appFolderOfOtherBuild(firstArg(), secondArg()) }
+    }
+
+    private fun melonSave(packageName: String): File =
+        File(tempDir, "Android/data/$packageName/files/saves/Mario Kart DS.sav").apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(1)) }
+
+    private suspend fun findMelonSave(emulatorPackage: String): String? {
+        val rom = File(tempDir, "roms/nds/Mario Kart DS.nds").apply { parentFile?.mkdirs(); writeBytes(byteArrayOf(0)) }
+        return resolver.discoverSavePath(
+            emulatorId = "melonds", gameTitle = "Mario Kart DS", platformSlug = "nds",
+            romPath = rom.absolutePath, emulatorPackage = emulatorPackage, gameId = 1L,
+        )
+    }
+
+    @Test
+    fun `melonDS nightly uses its own app folder and never the stable app's`() = runTest {
+        useRealMelonDsFolder()
+        val stable = melonSave("me.magnum.melonds")
+
+        assertNull(findMelonSave(melonNightly))
+        assertEquals(stable.absolutePath, findMelonSave("me.magnum.melonds"))
+
+        val nightly = melonSave(melonNightly)
+        assertEquals(nightly.absolutePath, findMelonSave(melonNightly))
+        assertEquals(
+            nightly.absolutePath,
+            resolver.constructSavePath(
+                emulatorId = "melonds", gameTitle = "Mario Kart DS", platformSlug = "nds",
+                romPath = File(tempDir, "roms/nds/Mario Kart DS.nds").absolutePath, gameId = 1L, emulatorPackage = melonNightly
+            )
+        )
+    }
+
+    @Test
+    fun `a folder the user chose comes before melonDS nightly's app folder`() = runTest {
+        useRealMelonDsFolder()
+        melonSave(melonNightly)
+        val chosen = File(tempDir, "Saves/DS").apply { mkdirs() }
+        val save = File(chosen, "Mario Kart DS.sav").apply { writeBytes(byteArrayOf(2)) }
+        val row = EmulatorSaveConfigEntity(
+            emulatorId = "melonds", savePathPattern = chosen.absolutePath, isAutoDetected = false, isUserOverride = true
+        )
+        coEvery { emulatorSaveConfigDao.getByEmulator("melonds") } returns row
+
+        assertEquals(save.absolutePath, findMelonSave(melonNightly))
+    }
+
+    @Test
+    fun `with root, melonDS nightly's own settings and library decide the folder`() = runTest {
+        useRealMelonDsFolder()
+        val scripts = mutableListOf<String>()
+        io.mockk.mockkObject(com.nendo.argosy.util.RootShell)
+        try {
+            every { com.nendo.argosy.util.RootShell.isAvailable } returns true
+            every { com.nendo.argosy.util.RootShell.run(any(), capture(scripts)) } returns null
+            findMelonSave(melonNightly)
+        } finally {
+            io.mockk.unmockkObject(com.nendo.argosy.util.RootShell)
+        }
+
+        assertTrue(scripts.isNotEmpty())
+        assertTrue(scripts.toString(), scripts.all { "/data/data/$melonNightly/" in it })
     }
 
     @Test

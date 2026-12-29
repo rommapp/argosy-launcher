@@ -178,7 +178,7 @@ class SavePathResolver @Inject constructor(
             com.nendo.argosy.data.emulator.RetroArchPathResolver.isRetroArch(effectiveEmulatorId)
         val candidates = buildList {
             perGameSaveDir(file, config)?.let { add(it) }
-            besideRomDir(config, file)?.let { add(it) }
+            besideRomDir(config, file, emulatorPackage)?.let { add(it) }
             pcsx2Cards.baseFor(config, platformSlug, emulatorPackage)?.let { add(it.cardsDir) }
             userBaseOverride(effectiveEmulatorId, platformSlug, emulatorPackage)?.let { add(it) }
             emulatorConfigDao.getSelectedMemcardForGame(file.game.id)?.let { add(it) }
@@ -206,9 +206,12 @@ class SavePathResolver @Inject constructor(
         unreadable
     }
 
-    private suspend fun besideRomDir(config: SavePathConfig, file: VersionFile): String? {
-        val folder = emulatorSaveConfigRepository.besideRomDir(config, file.game.platformSlug, file.romPath)
-            ?: melonDsSaveFolder.saveDirFor(config, file.romPath)
+    private suspend fun besideRomDir(config: SavePathConfig, file: VersionFile, emulatorPackage: String?): String? {
+        val platformSlug = file.game.platformSlug
+        val folder = emulatorSaveConfigRepository.besideRomDir(config, platformSlug, file.romPath)
+            ?: melonDsSaveFolder.saveDirFor(config, file.romPath, emulatorPackage)
+            ?: melonDsSaveFolder.appFolderOfOtherBuild(config, emulatorPackage)
+                ?.takeUnless { emulatorSaveConfigRepository.hasUserSavePath(config.emulatorId, platformSlug) }
         return folder?.let { folderOfVersion(it, config, file) }
     }
 
@@ -312,7 +315,7 @@ class SavePathResolver @Inject constructor(
         val userConfig = emulatorSaveConfigDao.getByEmulator(effectiveEmulatorId)
         val isRetroArch =
             com.nendo.argosy.data.emulator.RetroArchPathResolver.isRetroArch(effectiveEmulatorId)
-        val besideRomBaseDir = besideRomDir(config, file)
+        val besideRomBaseDir = besideRomDir(config, file, emulatorPackage)
         val pcsx2Base = if (besideRomBaseDir == null) {
             pcsx2Cards.baseFor(config, platformSlug, emulatorPackage, cachedSaveId)
         } else {
@@ -995,7 +998,7 @@ class SavePathResolver @Inject constructor(
             return constructRetroArchSavePath(emulatorId, gameTitle, platformSlug, romPath, coreName)
         }
 
-        val besideRomDir = besideRomDir(config, file)
+        val besideRomDir = besideRomDir(config, file, emulatorPackage)
         val pcsx2Base = if (besideRomDir == null && (folderShaped ?: config.usesFolderBasedSaves) && cachedSaveId != null) {
             pcsx2Cards.baseFor(config, platformSlug, emulatorPackage, cachedSaveId)
         } else {

@@ -30,9 +30,18 @@ class MelonDsSaveFolder @Inject constructor(
 
     private val snapshots = mutableMapOf<String, Snapshot>()
 
-    fun saveDirFor(config: SavePathConfig, romPath: String?): String? {
+    /**
+     * The app folder of [emulatorPackage] when it is another build than the one [config]'s default
+     * paths name, such as the nightly. Null for that one, and for any other emulator.
+     */
+    fun appFolderOfOtherBuild(config: SavePathConfig, emulatorPackage: String?): String? {
+        if (emulatorPackage == null || config.emulatorId !in MELONDS_CONFIG_IDS) return null
+        return appSaveDir(emulatorPackage).takeIf { emulatorPackage != EmulatorRegistry.getById(config.emulatorId)?.packageName }
+    }
+
+    fun saveDirFor(config: SavePathConfig, romPath: String?, emulatorPackage: String?): String? {
         if (romPath == null || config.emulatorId !in MELONDS_CONFIG_IDS) return null
-        val packageName = EmulatorRegistry.getById(config.emulatorId)?.packageName ?: return null
+        val packageName = emulatorPackage ?: EmulatorRegistry.getById(config.emulatorId)?.packageName ?: return null
         val rom = File(romPath)
         val extension = config.saveExtensions.firstOrNull { it != "*" } ?: SAVE_EXTENSION
         val snapshot = snapshot(packageName)

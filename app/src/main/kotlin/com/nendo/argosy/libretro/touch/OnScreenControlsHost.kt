@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.DpSize
+import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.nendo.argosy.data.preferences.BuiltinEmulatorSettings
 import com.nendo.argosy.data.repository.TouchLayoutRepository
 import com.nendo.argosy.ui.components.FullWindowLayer
@@ -34,8 +35,12 @@ data class TouchControlsSession(
     val platformSlug: String,
     val coreId: String?,
     val hwCoreSaveStatesEnabled: Boolean,
-    val isGamepadConnected: Boolean
-)
+    val isGamepadConnected: Boolean,
+    val isLinkMatch: Boolean = false
+) {
+    val hotkeys: List<HotkeyAction>
+        get() = if (isLinkMatch) LINK_MATCH_HOTKEYS else touchHotkeysFor(platformSlug, listOfNotNull(coreId), hwCoreSaveStatesEnabled)
+}
 
 data class TouchControlsRotation(val orientation: Int, val rotation: Int, val baseline: Int)
 
@@ -65,13 +70,7 @@ fun OnScreenControlsHost(
             session.platformSlug,
             genesis6Button = settings.touchControlsGenesis6Button,
             colouredPsx = settings.touchControlsColouredFaceButtons
-        ).copy(
-            hotkeys = touchHotkeysFor(
-                session.platformSlug,
-                listOfNotNull(session.coreId),
-                session.hwCoreSaveStatesEnabled
-            )
-        )
+        ).copy(hotkeys = session.hotkeys)
     }
     val mirrored = controlsMirrored(
         swapHanded = settings.touchControlsSwapHanded,

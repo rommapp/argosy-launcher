@@ -19,6 +19,11 @@ val TOUCH_HOTKEY_ACTIONS = listOf(
 )
 
 /**
+ * The [TOUCH_HOTKEY_ACTIONS] that work while two consoles are linked.
+ */
+val LINK_MATCH_HOTKEYS = listOf(HotkeyAction.IN_GAME_MENU)
+
+/**
  * The [TOUCH_HOTKEY_ACTIONS] that [platformSlug] supports on at least one of [coreIds].
  */
 fun touchHotkeysFor(

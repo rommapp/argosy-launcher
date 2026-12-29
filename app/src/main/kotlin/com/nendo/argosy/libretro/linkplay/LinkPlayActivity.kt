@@ -48,6 +48,8 @@ import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.libretro.LibretroActivity
 import com.nendo.argosy.libretro.slot.endBuiltInSessionIfOwned
 import com.nendo.argosy.libretro.touch.OnScreenControlsHost
+import com.nendo.argosy.libretro.touch.TouchControlsRotation
+import com.nendo.argosy.libretro.touch.TouchControlsSession
 import com.nendo.argosy.libretro.ui.LibretroGamepadInputHandler
 import com.nendo.argosy.libretro.ui.LibretroMenuInputHandler
 import com.nendo.argosy.libretro.ui.NetplayFriendPickerDialog
@@ -136,7 +138,7 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         lifecycleScope.launch {
             val prefs = preferences.preferences.first()
             applyFeedbackPreferences(prefs, haptics, sounds)
-            dialogs = LibretroGamepadInputHandler(LibretroMenuInputHandler(prefs.controls.controllerProfiles), InputDispatcher(haptics, sounds)) { dialogInput }
+            dialogs = LibretroGamepadInputHandler(LibretroMenuInputHandler(prefs.controls.controllerProfiles), InputDispatcher(haptics, sounds), { dialogInput })
         }
         lifecycleScope.launch { playerPreferences.getBuiltinEmulatorSettings().collect { settings = it } }
         lifecycleScope.launch {
@@ -246,18 +248,26 @@ open class LinkPlayActivity : ComponentActivity(), LinkPlayStage {
         ALauncherTheme {
             CompositionLocalProvider(LocalGamepadInputHandler provides dialogs) {
                 val state by controller.state.collectAsState()
-                val view = retroView
                 val shown = settings
-                if (view != null && shown != null && state is LinkPlayState.Playing) {
+                if (retroView != null && shown != null && state is LinkPlayState.Playing) {
                     OnScreenControlsHost(
-                        retroView = view,
-                        platformSlug = game.platformSlug,
-                        orientation = resources.configuration.orientation.takeIf { it != Configuration.ORIENTATION_UNDEFINED }
-                            ?: Configuration.ORIENTATION_LANDSCAPE,
-                        isGamepadConnected = hasPad,
+                        session = TouchControlsSession(
+                            platformSlug = game.platformSlug,
+                            coreId = LinkCore.forPlatform(game.platformSlug)?.coreId,
+                            hwCoreSaveStatesEnabled = false,
+                            isGamepadConnected = hasPad,
+                            isLinkMatch = true
+                        ),
+                        rotation = TouchControlsRotation(
+                            orientation = resources.configuration.orientation.takeIf { it != Configuration.ORIENTATION_UNDEFINED }
+                                ?: Configuration.ORIENTATION_LANDSCAPE,
+                            rotation = 0,
+                            baseline = 0
+                        ),
                         settings = shown,
-                        rotationKey = 0,
-                        repository = touchLayouts
+                        repository = touchLayouts,
+                        actions = input.touch,
+                        editing = null
                     )
                 }
                 dialogInput = Dialog(state)

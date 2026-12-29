@@ -27,6 +27,13 @@ class TouchHotkeysTest {
     }
 
     @Test
+    fun `a link match keeps only the menu of the hotkeys a layout may hold`() {
+        val alone = TouchControlsSession("gbc", "gambatte", hwCoreSaveStatesEnabled = false, isGamepadConnected = false)
+        assertTrue(alone.hotkeys.contains(HotkeyAction.REWIND))
+        assertEquals(listOf(HotkeyAction.IN_GAME_MENU), alone.copy(isLinkMatch = true).hotkeys)
+    }
+
+    @Test
     fun `next screen layout is offered only on a DS core that has layouts`() {
         assertTrue(HotkeyAction.NEXT_SCREEN_LAYOUT in offered("nds", DsScreenLayoutOptions.MELONDS_DS_CORE_ID))
         assertTrue(HotkeyAction.NEXT_SCREEN_LAYOUT !in offered("nds", "desmume2015"))

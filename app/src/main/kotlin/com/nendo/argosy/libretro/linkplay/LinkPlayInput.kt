@@ -10,6 +10,7 @@ import com.nendo.argosy.data.repository.InputConfigRepository
 import com.nendo.argosy.libretro.ControllerInputMapper
 import com.nendo.argosy.libretro.ControllerPortResolver
 import com.nendo.argosy.libretro.InputConfigCoordinator
+import com.nendo.argosy.libretro.touch.TouchControlActions
 import com.swordfish.libretrodroid.GLRetroView
 import kotlinx.coroutines.CoroutineScope
 import kotlin.math.abs
@@ -39,6 +40,16 @@ class LinkPlayInput(
         scope = scope
     ).also { it.initialize() }
     private var view: GLRetroView? = null
+
+    val touch = TouchControlActions(
+        onKey = { action, keyCode -> view?.let { sendTouchKey(it, KeyEvent(action, keyCode)) } },
+        onHotkey = { action, isPressed -> if (isPressed && action == HotkeyAction.IN_GAME_MENU) onMenu() },
+        onMotion = { source, x, y -> view?.sendMotionEvent(source, x, y) }
+    )
+
+    private fun sendTouchKey(target: GLRetroView, event: KeyEvent) {
+        if (event.action == KeyEvent.ACTION_UP) target.onKeyUp(event.keyCode, event) else target.onKeyDown(event.keyCode, event)
+    }
 
     fun attach(target: GLRetroView) {
         target.portResolver = ports

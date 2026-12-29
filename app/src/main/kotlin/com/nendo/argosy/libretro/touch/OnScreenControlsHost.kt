@@ -28,7 +28,6 @@ import com.nendo.argosy.ui.components.LocalFullWindowLayer
 import com.nendo.argosy.ui.components.rememberFullWindowLayer
 import com.nendo.argosy.ui.input.InputDispatcher
 import com.nendo.argosy.ui.input.LocalInputDispatcher
-import com.swordfish.libretrodroid.GLRetroView
 import kotlinx.coroutines.launch
 
 data class TouchControlsSession(
@@ -47,7 +46,6 @@ class TouchControlsEditing(val inputDispatcher: InputDispatcher, val onClose: ()
 
 @Composable
 fun OnScreenControlsHost(
-    retroView: GLRetroView,
     session: TouchControlsSession,
     rotation: TouchControlsRotation,
     settings: BuiltinEmulatorSettings,
@@ -92,7 +90,6 @@ fun OnScreenControlsHost(
             }
             val layout = stored ?: LayoutDefaults.forOrientation(spec, rotation.orientation)
             OnScreenControls(
-                retroView = retroView,
                 spec = spec,
                 layout = remember(layout, mirrored) { layout.applyHandedness(mirrored) },
                 sizeScale = settings.touchControlsSizeScale,

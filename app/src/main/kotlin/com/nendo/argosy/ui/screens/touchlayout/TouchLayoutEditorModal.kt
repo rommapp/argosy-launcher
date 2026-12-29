@@ -66,6 +66,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ColorTokens.Domain.TouchControls as TouchColors
+import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -128,7 +129,9 @@ private fun TouchLayoutEditorScreen(
     val scope = rememberCoroutineScope()
     var orientation by remember { mutableIntStateOf(Configuration.ORIENTATION_UNDEFINED) }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().background(TouchColors.editorBackground)) {
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().background(TouchColors.editorBackground).clickableNoFocus {}
+    ) {
         val screen = DpSize(maxWidth, maxHeight)
         val shown = orientation.takeIf { it != Configuration.ORIENTATION_UNDEFINED } ?: screenOrientation(screen)
         LaunchedEffect(shown) { orientation = shown }

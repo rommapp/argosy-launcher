@@ -7,8 +7,10 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -17,10 +19,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -35,7 +37,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.sp
@@ -46,28 +47,16 @@ import com.nendo.argosy.ui.theme.generated.ColorTokens.Domain.TouchControls as T
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults.TouchControls
 import kotlin.math.min
 
-internal fun touchCatchers(buttons: List<TouchControl>): List<TouchZone> {
-    val (alone, grouped) = buttons.partition { it.moved || it.kind == TouchControlKind.SHOULDER }
-    val spans = grouped.groupBy { it.kind }.map { (kind, members) ->
-        val areas = members.map(::touchAreaOf)
-        val left = areas.minOf { it.offset.x }
-        val top = areas.minOf { it.offset.y }
-        val right = areas.maxOf { it.offset.x + it.size.width }
-        val bottom = areas.maxOf { it.offset.y + it.size.height }
-        TouchZone(kind.name, DpOffset(left, top), DpSize(right - left, bottom - top))
-    }
-    return spans + alone.map(::touchAreaOf)
-}
+private val BUTTON_ENDS = RoundedCornerShape(percent = 50)
 
-private fun Density.boundsOf(zone: TouchZone): Rect = Rect(
-    offset = Offset(zone.offset.x.toPx(), zone.offset.y.toPx()),
-    size = Size(zone.size.width.toPx(), zone.size.height.toPx())
-)
+private fun Modifier.catching(area: TouchZone): Modifier =
+    offset(area.offset.x, area.offset.y).size(area.size).clip(BUTTON_ENDS)
 
 @Composable
 internal fun TouchGameButtons(
     spec: TouchLayoutSpec,
     buttons: List<TouchControl>,
+    areas: Map<String, TouchZone>,
     fireHaptic: () -> Unit,
     onKey: (action: Int, keyCode: Int) -> Unit
 ) {
@@ -75,10 +64,13 @@ internal fun TouchGameButtons(
     val pressedKeys = remember { mutableStateMapOf<String, Unit>() }
     val currentHaptic by rememberUpdatedState(fireHaptic)
     val currentOnKey by rememberUpdatedState(onKey)
-    val tracker = remember(buttons, density) {
+    val tracker = remember(buttons, areas, density) {
         val keyCodes = buttons.associate { it.key to (it.slot?.androidKeyCode ?: KeyEvent.KEYCODE_UNKNOWN) }
         TouchButtonTracker(
-            zones = buttons.asReversed().map { it.key to density.boundsOf(touchAreaOf(it)) },
+            buttonAt = { position ->
+                val point = with(density) { DpOffset(position.x.toDp(), position.y.toDp()) }
+                buttons.lastOrNull { point in areas.getValue(it.key) }?.key
+            },
             onPress = { key ->
                 pressedKeys[key] = Unit
                 currentHaptic()
@@ -94,28 +86,25 @@ internal fun TouchGameButtons(
     buttons.forEach { button ->
         TouchButtonFace(button, buttonTint(spec, button), pressedKeys.containsKey(button.key))
     }
-    remember(buttons) { touchCatchers(buttons) }.forEach { area ->
+    buttons.forEach { button ->
+        val area = areas.getValue(button.key)
         Box(
             modifier = Modifier
-                .offset(area.offset.x, area.offset.y)
-                .size(area.size)
+                .catching(area)
                 .pointerInput(tracker, area) {
-                    val origin = boundsOf(area).topLeft
-                    try {
-                        awaitPointerEventScope {
-                            while (true) {
-                                awaitPointerEvent(PointerEventPass.Main).changes.forEach { change ->
-                                    val position = change.position + origin
-                                    if (tracker.update(change.id.value, position, change.pressed)) change.consume()
-                                }
+                    val origin = Offset(area.offset.x.toPx(), area.offset.y.toPx())
+                    awaitPointerEventScope {
+                        while (true) {
+                            awaitPointerEvent(PointerEventPass.Main).changes.forEach { change ->
+                                val position = change.position + origin
+                                if (tracker.update(change.id.value, position, change.pressed)) change.consume()
                             }
                         }
-                    } finally {
-                        tracker.releaseAll()
                     }
                 }
         )
     }
+    DisposableEffect(tracker) { onDispose { tracker.releaseAll() } }
 }
 
 @Composable
@@ -182,6 +171,7 @@ private fun TextMeasurer.measureLabel(label: String, fontSp: Float): TextLayoutR
 @Composable
 internal fun TouchHotkeyButton(
     button: TouchControl,
+    area: TouchZone,
     fireHaptic: () -> Unit,
     onHotkey: (action: HotkeyAction, pressed: Boolean) -> Unit
 ) {
@@ -189,11 +179,10 @@ internal fun TouchHotkeyButton(
     var pressed by remember { mutableStateOf(false) }
     val currentHaptic by rememberUpdatedState(fireHaptic)
     val currentOnHotkey by rememberUpdatedState(onHotkey)
-    val area = touchAreaOf(button)
+    DisposableEffect(action) { onDispose { if (pressed) currentOnHotkey(action, false) } }
     Box(
         modifier = Modifier
-            .offset(area.offset.x, area.offset.y)
-            .size(area.size)
+            .catching(area)
             .pointerInput(action) {
                 awaitEachGesture {
                     awaitFirstDown().consume()

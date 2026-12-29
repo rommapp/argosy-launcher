@@ -2,6 +2,7 @@ package com.nendo.argosy.libretro.touch
 
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
 import android.content.res.Configuration.ORIENTATION_PORTRAIT
+import androidx.compose.ui.unit.DpOffset
 import com.nendo.argosy.libretro.LibretroCoreRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -47,6 +48,120 @@ class TouchDefaultLayoutTest {
             }
         }
         assertEquals("", found.joinToString("\n"))
+    }
+
+    private fun savedBy314(spec: TouchLayoutSpec, orientation: Int, change: (String) -> String = { it }): String {
+        val upright = orientation == ORIENTATION_PORTRAIT
+        val dpad = spec.dpad != DpadStyle.None && spec.dpad != DpadStyle.AnalogOnly
+        val leftStick = when {
+            upright -> if (dpad) "0.22f 0.80f" else "0.12f 0.62f"
+            else -> if (dpad) "0.18f 0.85f" else "0.10f 0.78f"
+        }
+        val groups = listOfNotNull(
+            (if (upright) "DPAD 0.12f 0.40f" else "DPAD 0.10f 0.55f").takeIf { dpad },
+            "LEFT_ANALOG $leftStick".takeIf { spec.analog != AnalogConfig.None },
+            if (upright) "FACE 0.88f 0.40f" else "FACE 0.90f 0.55f",
+            (if (upright) "RIGHT_ANALOG 0.78f 0.80f" else "RIGHT_ANALOG 0.82f 0.85f")
+                .takeIf { spec.analog == AnalogConfig.LeftAndRight },
+            (if (upright) "SHOULDERS 0.5f 0.10f" else "SHOULDERS 0.5f 0.12f")
+                .takeIf { spec.shoulders != ShoulderShape.None },
+            "SYSTEM 0.5f 0.95f"
+        ).map(change).joinToString(",") { group ->
+            val (name, x, y) = group.split(" ")
+            """{"group":"$name","x":${x.toFloat().toDouble()},"y":${y.toFloat().toDouble()},"scale":1,"disabled":false}"""
+        }
+        return """{"schemaVersion":2,"groups":[$groups],"buttons":[]}"""
+    }
+
+    private fun load(spec: TouchLayoutSpec, orientation: Int, json: String) = TouchLayoutSerializer.fromJson(
+        json,
+        default = LayoutDefaults.forOrientation(spec, orientation),
+        schema2Default = LayoutDefaults.ofSchema2(spec, orientation)
+    )
+
+    @Test
+    fun `an unmoved layout saved by 3-14-0 loads as the default of today`() {
+        for ((slug, spec) in specs) for ((orientation, side) in SIDES) {
+            val loaded = load(spec, orientation, savedBy314(spec, orientation))
+            assertEquals("$slug $side", LayoutDefaults.forOrientation(spec, orientation), loaded)
+        }
+    }
+
+    @Test
+    fun `a layout saved by 3-14-0 loads without overlaps`() {
+        val found = specs.flatMap { (slug, spec) ->
+            SIDES.flatMap { (orientation, side) ->
+                val loaded = load(spec, orientation, savedBy314(spec, orientation))
+                (SMALL_PHONES + DRAWN_PHONES).flatMap { phone ->
+                    overlaps(layoutTouchControls(spec, loaded, phone.stage(orientation)))
+                        .map { "$slug, ${phone.name} $side: $it" }
+                }
+            }
+        }
+        assertEquals("", found.joinToString("\n"))
+    }
+
+    @Test
+    fun `a group the player moved keeps its place, and a layout saved now is left alone`() {
+        val spec = specs.getValue("psx")
+        val json = savedBy314(spec, ORIENTATION_LANDSCAPE) { group ->
+            if (group.startsWith("RIGHT_ANALOG")) "RIGHT_ANALOG 0.82f 0.84f" else group
+        }
+        val loaded = load(spec, ORIENTATION_LANDSCAPE, json)
+        assertEquals(GroupPlacement(0.82f, 0.84f), loaded.get(GroupId.RIGHT_ANALOG))
+        assertEquals(GroupPlacement(0.24f, 0.85f), loaded.get(GroupId.LEFT_ANALOG))
+
+        val saved = ResolvedLayout(loaded.placements + (GroupId.RIGHT_ANALOG to GroupPlacement(0.82f, 0.85f)))
+        assertEquals(saved, load(spec, ORIENTATION_LANDSCAPE, TouchLayoutSerializer.toJson(saved)))
+    }
+
+    private fun TouchControl.shows(point: DpOffset, slack: Float = 0f): Boolean {
+        val x = (point.x - centerX).value
+        val y = (point.y - centerY).value
+        val inBox = abs(x) <= size.width.value / 2f + slack && abs(y) <= size.height.value / 2f + slack
+        return if (isRound) hypot(x, y) <= size.width.value / 2f + slack else inBox
+    }
+
+    private fun strays(controls: List<TouchControl>): List<String> {
+        val areas = touchAreasOf(controls)
+        return controls.filter { it.slot != null || it.hotkey != null }.flatMap { button ->
+            val area = areas.getValue(button.key)
+            val points = (0..12).flatMap { column ->
+                (0..12).map { row ->
+                    DpOffset(area.offset.x + area.size.width * (column / 12f), area.offset.y + area.size.height * (row / 12f))
+                }
+            }.filter { it in area && !button.shows(it, slack = 0.01f) }
+            controls.filter { other -> other.key != button.key && points.any { other.shows(it) } }
+                .map { "${button.key} catches touches on ${it.key}" }
+        }
+    }
+
+    @Test
+    fun `no button catches touches on another control at any button size`() {
+        val found = specs.flatMap { (slug, spec) ->
+            (SMALL_PHONES + DRAWN_PHONES).flatMap { phone ->
+                SIDES.flatMap { (orientation, side) ->
+                    listOf(0.7f, 1f, 1.4f).flatMap { sizeScale ->
+                        strays(controls(spec, phone, orientation, sizeScale))
+                            .map { "$slug, ${phone.name} $side at $sizeScale: $it" }
+                    }
+                }
+            }
+        }
+        assertEquals("", found.joinToString("\n"))
+    }
+
+    @Test
+    fun `a button answers wherever it is drawn, and a small one a little beyond`() {
+        val phone = DRAWN_PHONES.first()
+        val controls = controls(specs.getValue("snes"), phone, ORIENTATION_LANDSCAPE, sizeScale = 0.7f)
+        val areas = touchAreasOf(controls)
+        controls.filter { it.slot != null }.forEach { button ->
+            val area = areas.getValue(button.key)
+            assertTrue(button.key, DpOffset(button.centerX, button.centerY) in area)
+            assertTrue(button.key, DpOffset(button.offset.x, button.centerY) in area)
+            assertTrue(button.key, area.size.height > button.size.height)
+        }
     }
 
     @Test

@@ -582,7 +582,9 @@ open class LibretroActivity : ComponentActivity() {
     private var speedrunPickerFocusIndex by mutableStateOf(0)
     private var speedrunPickerCategories by mutableStateOf<List<com.nendo.argosy.data.local.entity.SpeedrunCategoryEntity>>(emptyList())
     private var touchEditMode by mutableStateOf(false)
-    private val touchControlActions = TouchControlActions(::dispatchTouchKey, ::dispatchTouchHotkey)
+    private val touchControlActions = TouchControlActions(::dispatchTouchKey, ::dispatchTouchHotkey) { source, x, y ->
+        if (!coreDestroyed) retroView.sendMotionEvent(source, x, y)
+    }
     private val touchControlsEditing by lazy {
         TouchControlsEditing(InputDispatcher(hapticManager, soundManager)) { touchEditMode = false }
     }
@@ -593,10 +595,11 @@ open class LibretroActivity : ComponentActivity() {
     private var dockDisplayListener: android.hardware.display.DisplayManager.DisplayListener? = null
     private var lastDockedOrientation: Int? = null
 
-    private val isAnyMenuOpen: Boolean
+    private val isAnyMenuOpen: Boolean get() = touchEditMode || isMenuOpenOverEditor
+    private val isMenuOpenOverEditor: Boolean
         get() = menuVisible || shaderChainEditorVisible || frameEditorVisible || autoRestorePromptVisible || discMenuVisible ||
             seatPromptVisible || returnPromptVisible || leavingForHome || quickPanelOpen || resumeOverlayOpen ||
-            speedrunPickerVisible || readerKind != null || touchEditMode || isClosing || netplay.isAnyDialogVisible
+            speedrunPickerVisible || readerKind != null || isClosing || netplay.isAnyDialogVisible
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -1208,7 +1211,8 @@ open class LibretroActivity : ComponentActivity() {
             menuInputHandler = menuInputHandler,
             dispatcher = InputDispatcher(hapticManager, soundManager),
             getActiveHandler = { keyboardMenuHandler ?: activeMenuHandler },
-            touchEditorDispatcher = { touchControlsEditing.inputDispatcher.takeIf { touchEditMode } }
+            touchEditorDispatcher = { touchControlsEditing.inputDispatcher.takeIf { touchEditMode } },
+            isPromptOverEditor = { isMenuOpenOverEditor }
         )
     }
 
@@ -1897,7 +1901,6 @@ open class LibretroActivity : ComponentActivity() {
                     contentReady = arrival.ready
                 )
                 OnScreenControlsHost(
-                    retroView = retroView,
                     session = TouchControlsSession(platformSlug, resolvedCoreId, hwCoreSaveStatesEnabled, isGamepadConnectedState),
                     rotation = TouchControlsRotation(currentOrientationState, currentRotationState, baselineRotation),
                     settings = touchSettingsState,

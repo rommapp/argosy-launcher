@@ -24,6 +24,29 @@ object LayoutDefaults {
     fun forOrientation(spec: TouchLayoutSpec, orientation: Int): ResolvedLayout =
         if (orientation == Configuration.ORIENTATION_PORTRAIT) portraitFor(spec) else landscapeFor(spec)
 
+    /**
+     * The defaults that layouts stored under schema 2 or older were based on.
+     */
+    fun ofSchema2(spec: TouchLayoutSpec, orientation: Int): ResolvedLayout {
+        val upright = orientation == Configuration.ORIENTATION_PORTRAIT
+        val hasDpad = GroupId.DPAD in forOrientation(spec, orientation).placements
+        val before = if (upright) {
+            mapOf(
+                GroupId.LEFT_ANALOG to if (hasDpad) GroupPlacement(0.22f, 0.80f) else GroupPlacement(0.12f, 0.62f),
+                GroupId.RIGHT_ANALOG to GroupPlacement(0.78f, 0.80f),
+                GroupId.FACE to GroupPlacement(0.88f, 0.40f),
+                GroupId.SHOULDERS to GroupPlacement(0.5f, 0.10f)
+            )
+        } else {
+            mapOf(
+                GroupId.LEFT_ANALOG to if (hasDpad) GroupPlacement(0.18f, 0.85f) else GroupPlacement(0.10f, 0.78f),
+                GroupId.RIGHT_ANALOG to GroupPlacement(0.82f, 0.85f)
+            )
+        }
+        val now = forOrientation(spec, orientation).placements
+        return ResolvedLayout(now.mapValues { (id, placement) -> before[id] ?: placement })
+    }
+
     private fun landscapeFor(spec: TouchLayoutSpec): ResolvedLayout {
         val placements = mutableMapOf<GroupId, GroupPlacement>()
         val hasDpad = spec.dpad != DpadStyle.None && spec.dpad != DpadStyle.AnalogOnly

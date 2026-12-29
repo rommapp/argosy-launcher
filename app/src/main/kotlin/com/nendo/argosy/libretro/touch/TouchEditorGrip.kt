@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults.TouchControls
 import kotlin.math.abs
+import kotlin.math.max
 
 internal fun storedScale(layout: ResolvedLayout, control: TouchControl): Float =
     when (control.kind) {
@@ -32,14 +33,22 @@ internal class TouchEditorGrip(
 ) {
     private val area = with(density) { Size(stage.size.width.toPx(), stage.size.height.toPx()) }
 
-    fun controlAt(position: Offset): TouchControl? = controls.lastOrNull { control ->
-        val zone = touchAreaOf(control)
-        with(density) {
+    fun controlAt(position: Offset): TouchControl? {
+        val least = with(density) { TouchControls.minTouchDp.dp.toPx() }
+        return controls.lastOrNull { handleOf(it).contains(position) } ?: controls.lastOrNull { control ->
+            val handle = handleOf(control)
             Rect(
-                Offset(zone.offset.x.toPx(), zone.offset.y.toPx()),
-                Size(zone.size.width.toPx(), zone.size.height.toPx())
-            )
-        }.contains(position)
+                center = handle.center,
+                radius = max(max(handle.width, handle.height), least) / 2f
+            ).contains(position)
+        }
+    }
+
+    private fun handleOf(control: TouchControl): Rect = with(density) {
+        Rect(
+            Offset(control.offset.x.toPx(), control.offset.y.toPx()),
+            Size(control.size.width.toPx(), control.size.height.toPx())
+        )
     }
 
     fun placementOf(control: TouchControl): GroupPlacement = placementAfter(control, Offset.Zero, 1f)

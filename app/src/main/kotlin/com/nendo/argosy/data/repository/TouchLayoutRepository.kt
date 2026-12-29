@@ -25,7 +25,7 @@ class TouchLayoutRepository @Inject constructor(
         val default = LayoutDefaults.forOrientation(spec, orientation)
         val key = orientationKey(orientation)
         val row = dao.get(platformSlug, key) ?: return default
-        return TouchLayoutSerializer.fromJson(row.layoutJson, default)
+        return TouchLayoutSerializer.fromJson(row.layoutJson, default, LayoutDefaults.ofSchema2(spec, orientation))
     }
 
     /**

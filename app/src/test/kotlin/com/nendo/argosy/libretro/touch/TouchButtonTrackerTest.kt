@@ -9,7 +9,9 @@ class TouchButtonTrackerTest {
 
     private val events = mutableListOf<String>()
     private val tracker = TouchButtonTracker(
-        zones = listOf("a" to Rect(0f, 0f, 10f, 10f), "b" to Rect(20f, 0f, 30f, 10f)),
+        buttonAt = { point ->
+            listOf("a" to Rect(0f, 0f, 10f, 10f), "b" to Rect(20f, 0f, 30f, 10f)).find { it.second.contains(point) }?.first
+        },
         onPress = { events += "+$it" },
         onRelease = { events += "-$it" }
     )

@@ -21,7 +21,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -64,14 +63,6 @@ fun TouchLayoutEditor(
     Box(
         modifier = modifier
             .size(stage.size)
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent(PointerEventPass.Final)
-                        event.changes.forEach { if (!it.isConsumed) it.consume() }
-                    }
-                }
-            }
             .pointerInput(Unit) {
                 detectControlTransforms({ currentGrip }) { control, placement -> currentPlace(control, placement) }
             }

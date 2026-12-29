@@ -4,7 +4,8 @@ import com.nendo.argosy.data.local.entity.HotkeyAction
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val CURRENT_SCHEMA_VERSION = 2
+private const val CURRENT_SCHEMA_VERSION = 3
+private const val SCHEMA_WITH_NEW_DEFAULTS = 3
 
 object TouchLayoutSerializer {
 
@@ -15,12 +16,20 @@ object TouchLayoutSerializer {
         .put("hotkeys", placementArray("action", layout.hotkeys.mapKeys { it.key.name }))
         .toString()
 
-    fun fromJson(json: String, default: ResolvedLayout): ResolvedLayout {
+    /**
+     * Reads a stored layout. In one older than schema 3, a group that sits where [schema2Default] has it
+     * was never moved, and takes its place in [default].
+     */
+    fun fromJson(json: String, default: ResolvedLayout, schema2Default: ResolvedLayout = default): ResolvedLayout {
         return try {
             val root = JSONObject(json)
             val groups = root.optJSONArray("groups") ?: return default
+            val hasOldDefaults = root.optInt("schemaVersion") < SCHEMA_WITH_NEW_DEFAULTS
+            val stored = readPlacements(groups, "group", ::groupNamed).mapValues { (id, placement) ->
+                if (hasOldDefaults) movedDefault(id, placement, default, schema2Default) else placement
+            }
             ResolvedLayout(
-                placements = default.placements + readPlacements(groups, "group", ::groupNamed),
+                placements = default.placements + stored,
                 buttonOverrides = readPlacements(root.optJSONArray("buttons"), "key") { it.ifEmpty { null } },
                 hotkeys = readPlacements(root.optJSONArray("hotkeys"), "action", ::touchHotkeyNamed)
             )
@@ -30,6 +39,18 @@ object TouchLayoutSerializer {
     }
 
     fun schemaVersion(): Int = CURRENT_SCHEMA_VERSION
+
+    private fun movedDefault(
+        id: GroupId,
+        stored: GroupPlacement,
+        default: ResolvedLayout,
+        schema2Default: ResolvedLayout
+    ): GroupPlacement {
+        val before = schema2Default.get(id) ?: return stored
+        val now = default.get(id) ?: return stored
+        val untouched = stored.anchorX == before.anchorX && stored.anchorY == before.anchorY
+        return if (untouched) stored.copy(anchorX = now.anchorX, anchorY = now.anchorY) else stored
+    }
 
     private fun groupNamed(name: String): GroupId? = GroupId.entries.find { it.name == name }
 

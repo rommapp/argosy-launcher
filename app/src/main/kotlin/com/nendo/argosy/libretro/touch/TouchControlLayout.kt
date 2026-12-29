@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.min
 import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults.TouchControls
+import kotlin.math.absoluteValue
+import kotlin.math.hypot
 
 /**
  * The part of the screen touch controls are laid out in, and the player's Button Size setting.
@@ -209,21 +211,45 @@ fun buttonTint(spec: TouchLayoutSpec, control: TouchControl): Color? =
 
 private const val Z_BUTTON_KEY = "shoulder_2"
 
+private val TouchControl.cornerRadius: Dp
+    get() = if (kind == TouchControlKind.DPAD) 0.dp else min(size.width, size.height) / 2
+
+internal fun TouchControl.gapTo(other: TouchControl): Float {
+    val radii = cornerRadius + other.cornerRadius
+    val acrossX = (centerX - other.centerX).value.absoluteValue - ((size.width + other.size.width) / 2 - radii).value
+    val acrossY = (centerY - other.centerY).value.absoluteValue - ((size.height + other.size.height) / 2 - radii).value
+    return hypot(acrossX.coerceAtLeast(0f), acrossY.coerceAtLeast(0f)) - radii.value
+}
+
 /**
- * The area of [control] that answers to touch, never smaller than the least touch size.
+ * The area of each of [controls] that answers to touch, by key. A small control answers up to the
+ * least touch size, but never over another control.
  */
-fun touchAreaOf(control: TouchControl): TouchZone {
+fun touchAreasOf(controls: List<TouchControl>): Map<String, TouchZone> = controls.associate { control ->
     val least = TouchControls.minTouchDp.dp
-    val width = max(control.size.width, least)
-    val height = max(control.size.height, least)
-    return TouchZone(
-        key = control.key,
-        offset = DpOffset(control.centerX - width / 2, control.centerY - height / 2),
-        size = DpSize(width, height)
+    val growX = ((least - control.size.width) / 2).coerceAtLeast(0.dp)
+    val growY = ((least - control.size.height) / 2).coerceAtLeast(0.dp)
+    val reach = hypot(growX.value, growY.value)
+    val room = controls.filter { it.key != control.key }.minOfOrNull(control::gapTo) ?: reach
+    val share = if (reach > 0f) (room / reach).coerceIn(0f, 1f) else 0f
+    control.key to TouchZone(
+        offset = control.offset - DpOffset(growX * share, growY * share),
+        size = DpSize(control.size.width + growX * share * 2, control.size.height + growY * share * 2)
     )
 }
 
 /**
- * A rectangle of the stage that answers to touch for the control called [key].
+ * A part of the stage that answers to touch, rounded at both ends like the button in it.
  */
-data class TouchZone(val key: String, val offset: DpOffset, val size: DpSize)
+data class TouchZone(val offset: DpOffset, val size: DpSize) {
+
+    operator fun contains(point: DpOffset): Boolean {
+        val radius = min(size.width, size.height) / 2
+        val fromCenterX = (point.x - offset.x - size.width / 2).value.absoluteValue
+        val fromCenterY = (point.y - offset.y - size.height / 2).value.absoluteValue
+        return hypot(
+            (fromCenterX - (size.width / 2 - radius).value).coerceAtLeast(0f),
+            (fromCenterY - (size.height / 2 - radius).value).coerceAtLeast(0f)
+        ) <= radius.value
+    }
+}

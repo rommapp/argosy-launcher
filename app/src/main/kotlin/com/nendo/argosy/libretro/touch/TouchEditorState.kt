@@ -28,7 +28,11 @@ class TouchLayoutDraft(saved: ResolvedLayout, private val defaults: ResolvedLayo
      */
     var stage: TouchStage = TouchStage(DpSize.Zero)
 
+    /**
+     * Puts [control] at [placement], and selects it when it is a hotkey button.
+     */
     fun place(control: TouchControl, placement: GroupPlacement) {
+        selectedHotkey = control.hotkey
         layout = when (control.kind) {
             TouchControlKind.DPAD -> layout.withGroup(GroupId.DPAD, placement)
             TouchControlKind.LEFT_STICK -> layout.withGroup(GroupId.LEFT_ANALOG, placement)

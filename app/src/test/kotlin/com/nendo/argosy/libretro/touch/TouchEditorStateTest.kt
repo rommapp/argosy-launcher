@@ -153,6 +153,19 @@ class TouchEditorStateTest {
     }
 
     @Test
+    fun `dragging a hotkey button selects it and dragging another control lets it go`() = runTest {
+        val draft = opened().draft(ORIENTATION_LANDSCAPE)!!
+        draft.stage = stage
+        draft.addHotkey(HotkeyAction.REWIND, spec)
+        draft.select(null)
+        val button = draft.control(TouchControlKind.HOTKEY)
+        draft.place(button, GroupPlacement(0.4f, 0.4f))
+        assertEquals(HotkeyAction.REWIND, draft.selectedHotkey)
+        draft.resize(TouchControlKind.DPAD, 1f)
+        assertNull(draft.selectedHotkey)
+    }
+
+    @Test
     fun `hotkey buttons added to a crowded screen each get their own spot`() = runTest {
         val crowded = TouchStage(DpSize(660.dp, 660.dp), sizeScale = 1.4f)
         val draft = opened(ORIENTATION_PORTRAIT).draft(ORIENTATION_PORTRAIT)!!

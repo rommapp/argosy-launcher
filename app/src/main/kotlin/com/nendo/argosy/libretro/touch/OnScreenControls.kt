@@ -17,16 +17,17 @@ import com.nendo.argosy.data.local.entity.HotkeyAction
 import com.swordfish.libretrodroid.GLRetroView
 
 /**
- * Where the presses on the touch controls go. The sticks and the d-pad talk to the core directly.
+ * Where the presses on the touch controls go. Sticks and the d-pad report to [onMotion], with the
+ * motion source of [GLRetroView] they stand for.
  */
 class TouchControlActions(
     val onKey: (action: Int, keyCode: Int) -> Unit,
-    val onHotkey: (action: HotkeyAction, pressed: Boolean) -> Unit
+    val onHotkey: (action: HotkeyAction, pressed: Boolean) -> Unit,
+    val onMotion: (source: Int, x: Float, y: Float) -> Unit
 )
 
 @Composable
 fun OnScreenControls(
-    retroView: GLRetroView,
     spec: TouchLayoutSpec,
     layout: ResolvedLayout,
     sizeScale: Float,
@@ -45,36 +46,41 @@ fun OnScreenControls(
         val controls = remember(spec, layout, stage) {
             layoutTouchControls(spec, layout, stage).filterNot { it.disabled }
         }
+        val areas = remember(controls) { touchAreasOf(controls) }
         controls.forEach { control ->
-            key(control.key) {
-                when (control.kind) {
-                    TouchControlKind.DPAD -> TouchDpad(retroView, control, spec.dpadMotionSource, fireHaptic)
-                    TouchControlKind.LEFT_STICK ->
-                        TouchStick(retroView, control, GLRetroView.MOTION_SOURCE_ANALOG_LEFT)
-                    TouchControlKind.RIGHT_STICK ->
-                        TouchStick(retroView, control, GLRetroView.MOTION_SOURCE_ANALOG_RIGHT)
-                    else -> Unit
+            spec.motionSourceOf(control.kind)?.let { source ->
+                key(control.key) {
+                    val onMotion: (Float, Float) -> Unit = { x, y -> actions.onMotion(source, x, y) }
+                    if (control.kind == TouchControlKind.DPAD) {
+                        TouchDpad(control, onMotion, fireHaptic)
+                    } else {
+                        TouchStick(control, onMotion)
+                    }
                 }
             }
         }
         TouchGameButtons(
             spec = spec,
             buttons = remember(controls) { controls.filter { it.slot != null } },
+            areas = areas,
             fireHaptic = fireHaptic,
             onKey = actions.onKey
         )
         controls.filter { it.hotkey != null }.forEach { control ->
-            key(control.key) { TouchHotkeyButton(control, fireHaptic, actions.onHotkey) }
+            key(control.key) {
+                TouchHotkeyButton(control, areas.getValue(control.key), fireHaptic, actions.onHotkey)
+            }
         }
     }
 }
 
-private val TouchLayoutSpec.dpadMotionSource: Int
-    get() = if (dpad == DpadStyle.AnalogOnly) {
-        GLRetroView.MOTION_SOURCE_ANALOG_LEFT
-    } else {
-        GLRetroView.MOTION_SOURCE_DPAD
-    }
+private fun TouchLayoutSpec.motionSourceOf(kind: TouchControlKind): Int? = when (kind) {
+    TouchControlKind.LEFT_STICK -> GLRetroView.MOTION_SOURCE_ANALOG_LEFT
+    TouchControlKind.RIGHT_STICK -> GLRetroView.MOTION_SOURCE_ANALOG_RIGHT
+    TouchControlKind.DPAD ->
+        if (dpad == DpadStyle.AnalogOnly) GLRetroView.MOTION_SOURCE_ANALOG_LEFT else GLRetroView.MOTION_SOURCE_DPAD
+    else -> null
+}
 
 private fun findVibrator(context: Context): Vibrator? {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

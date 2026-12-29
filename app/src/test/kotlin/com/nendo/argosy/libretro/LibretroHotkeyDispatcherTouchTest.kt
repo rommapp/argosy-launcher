@@ -10,6 +10,8 @@ import com.nendo.argosy.ui.notification.InGameNotice
 import com.swordfish.libretrodroid.GLRetroView
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import io.mockk.verifyOrder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -141,6 +143,28 @@ class LibretroHotkeyDispatcherTouchTest {
         assertTrue(dispatcher.isRewinding)
         dispatcher.onTouchHotkeyUp(HotkeyAction.REWIND)
         assertFalse(dispatcher.isRewinding)
+    }
+
+    @Test
+    fun `fast forward picks up again after a rewind, and the next tap ends it`() {
+        fastForwardMode = FastForwardMode.TOGGLE
+        tap(HotkeyAction.FAST_FORWARD)
+        tap(HotkeyAction.REWIND)
+        verifyOrder {
+            retroView.frameSpeed = 4
+            retroView.frameSpeed = 1
+            retroView.isRewinding = false
+            retroView.frameSpeed = 4
+        }
+        tap(HotkeyAction.FAST_FORWARD)
+        assertFalse(dispatcher.isFastForwarding)
+        verify(exactly = 2) { retroView.frameSpeed = 1 }
+    }
+
+    @Test
+    fun `a rewind without fast forward ends at normal speed`() {
+        tap(HotkeyAction.REWIND)
+        verify(exactly = 0) { retroView.frameSpeed = 4 }
     }
 
     @Test

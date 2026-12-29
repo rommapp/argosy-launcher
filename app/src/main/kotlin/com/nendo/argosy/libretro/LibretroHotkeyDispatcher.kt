@@ -160,6 +160,7 @@ class LibretroHotkeyDispatcher(
         if (isRewinding) {
             isRewinding = false
             getRetroView().isRewinding = false
+            if (isFastForwarding) getRetroView().frameSpeed = videoSettings.fastForwardSpeed
         }
     }
 

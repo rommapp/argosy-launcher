@@ -12,7 +12,8 @@ class LibretroGamepadInputHandler(
     private val menuInputHandler: LibretroMenuInputHandler,
     private val dispatcher: InputDispatcher,
     private val getActiveHandler: () -> InputHandler?,
-    private val touchEditorDispatcher: () -> InputDispatcher? = { null }
+    private val touchEditorDispatcher: () -> InputDispatcher? = { null },
+    private val isPromptOverEditor: () -> Boolean = { false }
 ) : RawInputInterceptor {
 
     private var rawKeyEventListener: ((KeyEvent) -> Boolean)? = null
@@ -51,7 +52,7 @@ class LibretroGamepadInputHandler(
     }
 
     fun dispatch(input: GamepadInput): Boolean {
-        touchEditorDispatcher()?.let { return it.dispatch(input).handled }
+        if (!isPromptOverEditor()) touchEditorDispatcher()?.let { return it.dispatch(input).handled }
         val handler = getActiveHandler() ?: return false
         dispatcher.subscribeView(handler)
         return dispatcher.dispatch(input).handled

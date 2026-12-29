@@ -4,9 +4,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
-/**
- * What the daemon leaves in the vpad [dir] when it exits from its supervisor thread.
- */
 internal class LastStatus(private val dir: File, private val mode: VpadMode, private val apk: String) {
 
     fun write(state: String, error: String) {

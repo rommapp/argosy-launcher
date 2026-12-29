@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro.linkplay
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -74,7 +75,7 @@ fun LinkPlayDialog(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        if (!players.isEmpty) NetplayPlayerList(players)
+        if (!players.isEmpty) NetplayPlayerList(players, Modifier.padding(top = Dimens.spacingSm))
     }
     return remember {
         object : InputHandler {

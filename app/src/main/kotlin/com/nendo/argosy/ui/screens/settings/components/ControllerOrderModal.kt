@@ -375,6 +375,7 @@ private fun SeatPrompt(joyCons: LooseJoyCons, modifier: Modifier) {
 @Composable
 private fun rememberHeldJoyCon(): HeldJoyCon? {
     val context = LocalContext.current.applicationContext
+    @Suppress("ProduceStateDoesNotAssignValue")
     val held by produceState<HeldJoyCon?>(null, context) {
         val skipList = MapperSkipList(context)
         while (true) {

@@ -27,6 +27,13 @@ class StreamGamepadBridge {
         return true
     }
 
+    /**
+     * Lets go of every button, stick and trigger.
+     */
+    fun release() {
+        listOf(buttons, axes, hat, triggerKeys, triggerAxes).forEach { it.fill(0f) }
+    }
+
     private fun publishTriggers() {
         buttons[LEFT_TRIGGER] = maxOf(triggerKeys[0], triggerAxes[0])
         buttons[RIGHT_TRIGGER] = maxOf(triggerKeys[1], triggerAxes[1])
@@ -90,6 +97,8 @@ class StreamGamepadBridge {
             KeyEvent.KEYCODE_DPAD_RIGHT to DPAD_RIGHT,
             KeyEvent.KEYCODE_BUTTON_MODE to 16
         )
+
+        val GAMEPLAY_KEYS: Set<Int> = KEY_BUTTONS.keys - KeyEvent.KEYCODE_BUTTON_MODE
 
         val INSTALL_SCRIPT = """
             (function(){

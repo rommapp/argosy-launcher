@@ -33,6 +33,19 @@ class StreamGamepadBridgeTest {
     }
 
     @Test
+    fun `release lets go of buttons, triggers and sticks`() {
+        bridge.onKey(KeyEvent.KEYCODE_BUTTON_START, pressed = true)
+        bridge.onKey(KeyEvent.KEYCODE_BUTTON_L2, pressed = true)
+        bridge.onMotion { axis -> if (axis == MotionEvent.AXIS_X) 1f else 0f }
+
+        bridge.release()
+
+        assertEquals(0f, bridge.buttonValue(9))
+        assertEquals(0f, bridge.buttonValue(6))
+        assertEquals(0f, bridge.axisValue(0))
+    }
+
+    @Test
     fun `a key with no gamepad meaning is not taken`() {
         assertFalse(bridge.onKey(KeyEvent.KEYCODE_A, pressed = true))
     }

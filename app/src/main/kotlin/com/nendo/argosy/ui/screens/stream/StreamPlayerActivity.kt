@@ -33,10 +33,16 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.nendo.argosy.ArgosyHomeIntent
 import com.nendo.argosy.DualScreenManager
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.core.input.pads.PadInput
+import com.nendo.argosy.core.input.seatedControllerIdOf
 import com.nendo.argosy.R
+import com.nendo.argosy.data.preferences.ControlsPreferences
+import com.nendo.argosy.data.repository.InputConfigRepository
+import com.nendo.argosy.hardware.systemHotkeysFor
+import com.nendo.argosy.ui.screens.running.ResumeOverlay
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
 import com.nendo.argosy.data.streaming.StreamEndReason
 import com.nendo.argosy.data.streaming.StreamPhase
@@ -101,6 +107,12 @@ class StreamPlayerActivity : ComponentActivity() {
     lateinit var quickPanelOverlay: com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
 
     @Inject
+    lateinit var resumeOverlay: ResumeOverlay
+
+    @Inject
+    lateinit var inputConfigRepository: InputConfigRepository
+
+    @Inject
     lateinit var connectedControllerTracker: ConnectedControllerTracker
 
     private lateinit var webView: WebView
@@ -121,8 +133,18 @@ class StreamPlayerActivity : ComponentActivity() {
     @Volatile
     private var controllerProfiles = ControllerProfiles()
     private var glyphs by mutableStateOf(ButtonGlyphs())
-    private var backHoldJob: Job? = null
-    private var backHoldFired = false
+    @Volatile
+    private var controls = ControlsPreferences()
+    private val menuKeys by lazy {
+        StreamMenuKeys(
+            scope = lifecycleScope,
+            inputConfig = inputConfigRepository,
+            systemCombosFor = { deviceId -> controls.systemHotkeysFor(controllerProfiles.forDevice(deviceId)) },
+            onMenu = ::openControls,
+            onQuickPanel = ::openQuickPanel,
+            onGameSwitcher = ::openGameSwitcher
+        )
+    }
     private var noticeJob: Job? = null
     private var revealJob: Job? = null
     private var ownsCompanion = false
@@ -347,10 +369,12 @@ class StreamPlayerActivity : ComponentActivity() {
     }
 
     private fun readButtonSwaps() {
+        lifecycleScope.launch { menuKeys.load(sessions.session.value?.target?.platform) }
         lifecycleScope.launch {
             userPreferencesRepository.preferences
                 .combine(connectedControllerTracker.activePad) { prefs, activePad -> prefs to activePad }
                 .collectLatest { (prefs, activePad) ->
+                    controls = prefs.controls
                     controllerProfiles = prefs.controls.controllerProfiles
                     glyphs = prefs.buttonGlyphs(activePad)
                 }
@@ -386,8 +410,7 @@ class StreamPlayerActivity : ComponentActivity() {
     override fun onStop() {
         framePacing = false
         android.view.Choreographer.getInstance().removeFrameCallback(frameTick)
-        backHoldJob?.cancel()
-        backHoldJob = null
+        menuKeys.clear()
         if (!isChangingConfigurations && !isFinishing) sessions.onPlayerHidden()
         releaseCompanion()
         super.onStop()
@@ -458,14 +481,16 @@ class StreamPlayerActivity : ComponentActivity() {
     @SuppressLint("RestrictedApi")
     private fun handleKey(event: KeyEvent): Boolean {
         if (HomeKeys.isHome(event) || event.keyCode in SYSTEM_KEYS) return super.dispatchKeyEvent(event)
-        if (quickPanelOverlay.isOpen.value) return true
-        if (event.keyCode == KeyEvent.KEYCODE_BACK && !uiState.value.capturesInput) return onBackKey(event)
+        if (quickPanelOverlay.isOpen.value || resumeOverlay.isOpen.value) return true
         if (uiState.value.capturesInput) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 controllerProfiles.forDevice(event.deviceId).gamepadEventFor(event.keyCode)?.let(::routeOverlay)
             }
             return true
         }
+        val controllerId = event.device?.let(::seatedControllerIdOf)
+        val key = StreamKey(event.keyCode, event.action, event.repeatCount, event.deviceId, controllerId)
+        if (menuKeys.onKey(key)) return true
         val pressed = event.action == KeyEvent.ACTION_DOWN
         if ((pressed || event.action == KeyEvent.ACTION_UP) && pad.onKey(event.keyCode, pressed)) {
             pushPad()
@@ -477,7 +502,7 @@ class StreamPlayerActivity : ComponentActivity() {
 
     override fun dispatchGenericMotionEvent(received: MotionEvent): Boolean {
         val event = PadInput.translate(received)
-        if (quickPanelOverlay.isOpen.value) return true
+        if (quickPanelOverlay.isOpen.value || resumeOverlay.isOpen.value) return true
         if (uiState.value.capturesInput) return joyConStickKeys.onMotion(event)
         val fromPad = event.isFromSource(InputDevice.SOURCE_JOYSTICK) || event.isFromSource(InputDevice.SOURCE_GAMEPAD)
         if (fromPad && event.action == MotionEvent.ACTION_MOVE) {
@@ -493,32 +518,26 @@ class StreamPlayerActivity : ComponentActivity() {
         if (padInstalled && ::webView.isInitialized) webView.evaluateJavascript(pad.script(), null)
     }
 
-    private fun onBackKey(event: KeyEvent): Boolean {
-        when (event.action) {
-            KeyEvent.ACTION_DOWN -> if (event.repeatCount == 0) {
-                backHoldJob?.cancel()
-                backHoldFired = false
-                backHoldJob = lifecycleScope.launch {
-                    delay(BACK_HOLD_MS)
-                    backHoldFired = true
-                    onBackHeld()
-                }
-            }
-            KeyEvent.ACTION_UP -> {
-                val job = backHoldJob ?: return true
-                job.cancel()
-                backHoldJob = null
-                if (!backHoldFired) openControls()
-            }
-        }
-        return true
+    private fun openQuickPanel() {
+        if (uiState.value.capturesInput) return
+        releaseKeys()
+        if (!quickPanelOverlay.show(streamDisplayId(), resultOwner = this)) openControls()
     }
 
-    private fun onBackHeld() {
+    private fun openGameSwitcher() {
         if (uiState.value.capturesInput) return
-        val displayId = (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) display else null)
+        releaseKeys()
+        if (!resumeOverlay.show(streamDisplayId())) startActivity(ArgosyHomeIntent.create(this, openRunning = true))
+    }
+
+    private fun streamDisplayId(): Int =
+        (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) display else null)
             ?.displayId ?: android.view.Display.DEFAULT_DISPLAY
-        if (!quickPanelOverlay.show(displayId, resultOwner = this)) openControls()
+
+    private fun releaseKeys() {
+        menuKeys.clear()
+        pad.release()
+        pushPad()
     }
 
     private fun routeOverlay(event: GamepadEvent) {
@@ -549,6 +568,7 @@ class StreamPlayerActivity : ComponentActivity() {
 
     private fun openControls() {
         if (uiState.value.stage != StreamPlayerStage.PLAYING) return
+        releaseKeys()
         uiState.update { it.copy(controlsOpen = true, controlsFocusIndex = 0, notice = null) }
         soundFeedbackManager.play(SoundType.OPEN_MODAL)
     }
@@ -608,7 +628,6 @@ class StreamPlayerActivity : ComponentActivity() {
 
     companion object {
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        private const val BACK_HOLD_MS = 500L
         private const val NOTICE_MS = 2_500L
         private const val PROBE_DRAWING = "true"
         private val SYSTEM_KEYS = setOf(

@@ -14,6 +14,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -44,6 +45,7 @@ class AppUpdateManagerTest {
 
     private val server = MockWebServer()
     private val installer: AppInstaller = mockk(relaxed = true)
+    private val selfUpdate: SelfUpdateInstaller = mockk(relaxed = true)
     private val bytes = ByteArray(64 * 1024) { it.toByte() }
 
     private lateinit var filesDir: File
@@ -64,7 +66,7 @@ class AppUpdateManagerTest {
         val prefs: AppPreferencesRepository = mockk {
             every { preferences } returns flowOf(mockk<AppPreferences>(relaxed = true))
         }
-        manager = AppUpdateManager(context, mockk(relaxed = true), prefs, installer)
+        manager = AppUpdateManager(context, mockk(relaxed = true), prefs, installer, selfUpdate)
         release = AppUpdateRelease(
             tag = "v9.0.0",
             name = "v9.0.0",
@@ -97,7 +99,7 @@ class AppUpdateManagerTest {
                 AppPreferences(autoUpdateCheckEnabled = isSwitchOn, debugUpdateChecksEnabled = true)
             )
         }
-        return runBlocking { AppUpdateManager(context, updates, prefs, installer).autoCheck() }
+        return runBlocking { AppUpdateManager(context, updates, prefs, installer, selfUpdate).autoCheck() }
     }
 
     @Test
@@ -120,7 +122,19 @@ class AppUpdateManagerTest {
         manager.install(release)
         awaitDownload { it is AppUpdateDownload.HandedOff }
 
-        verify(exactly = 1) { installer.installApk(any(), any()) }
+        coVerify(exactly = 1) { selfUpdate.install(any()) }
+    }
+
+    @Test
+    fun `an update Android has not answered yet shows as installing`() {
+        coEvery { selfUpdate.install(any()) } coAnswers { awaitCancellation() }
+        server.enqueue(MockResponse().setBody(Buffer().write(bytes)))
+
+        manager.install(release)
+        awaitDownload { it is AppUpdateDownload.Installing }
+        manager.later(release.tag)
+
+        assertEquals(AppUpdateDownload.Idle, manager.download.value)
     }
 
     @Test
@@ -132,7 +146,7 @@ class AppUpdateManagerTest {
         awaitDownload { it is AppUpdateDownload.AwaitingRestart }
 
         verify(exactly = 1) { installer.stageForRestart(any(), any()) }
-        verify(exactly = 0) { installer.installApk(any(), any()) }
+        coVerify(exactly = 0) { selfUpdate.install(any()) }
     }
 
     @Test
@@ -156,7 +170,7 @@ class AppUpdateManagerTest {
         manager.skip(release.tag)
         Thread.sleep(SETTLE_MS)
 
-        verify(exactly = 0) { installer.installApk(any(), any()) }
+        coVerify(exactly = 0) { selfUpdate.install(any()) }
         assertEquals(AppUpdateDownload.Idle, manager.download.value)
         assertFalse(UpdateApkFiles(File(filesDir, "updates")).partFor(release).exists())
     }
@@ -170,7 +184,7 @@ class AppUpdateManagerTest {
         manager.later(release.tag)
         Thread.sleep(SETTLE_MS)
 
-        verify(exactly = 0) { installer.installApk(any(), any()) }
+        coVerify(exactly = 0) { selfUpdate.install(any()) }
         assertFalse(UpdateApkFiles(File(filesDir, "updates")).isStored(release))
     }
 

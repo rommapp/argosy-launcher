@@ -17,6 +17,8 @@
     <string name="update_prompt_action_skip">略過此版本</string>
     <string name="update_prompt_action_later">稍後</string>
     <string name="update_prompt_downloading">正在下載… %1$d%%</string>
+    <string name="update_prompt_installing">正在安裝…</string>
+    <string name="settings_about_update_title_installing">正在安裝…</string>
     <string name="update_prompt_download_failed">下載未完成。選擇「安裝」即可重試。</string>
     <string name="update_prompt_notes_empty">此版本沒有更新說明。</string>
     <string name="update_prompt_hint_scroll">捲動</string>

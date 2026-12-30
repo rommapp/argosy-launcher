@@ -177,6 +177,7 @@ private fun UpdatePromptContent(
         }
         val status = when {
             state.downloadProgress != null -> stringResource(R.string.update_prompt_downloading, state.downloadProgress)
+            state.installing -> stringResource(R.string.update_prompt_installing)
             state.failed -> stringResource(R.string.update_prompt_download_failed)
             state.awaitingRestart -> stringResource(R.string.update_prompt_restart_status)
             else -> null
@@ -201,7 +202,7 @@ private fun UpdatePromptContent(
                     onClick = { onAction(action) },
                     focused = state.focusedAction == action,
                     primary = action == UpdatePromptAction.INSTALL,
-                    enabled = action != UpdatePromptAction.INSTALL || state.downloadProgress == null
+                    enabled = action != UpdatePromptAction.INSTALL || !state.busy
                 )
             }
         }

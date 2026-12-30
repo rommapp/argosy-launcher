@@ -2008,7 +2008,8 @@ data class UpdateCheckState(
     val error: String? = null,
     val isDownloading: Boolean = false,
     val downloadProgress: Int = 0,
-    val awaitingRestart: Boolean = false
+    val awaitingRestart: Boolean = false,
+    val isInstalling: Boolean = false
 ) {
     val updateAvailable: Boolean get() = latest != null
 }

@@ -27,6 +27,10 @@
     <string name="update_prompt_action_later">Later</string>
     <!-- Status line while the new version downloads. %1$d is a percentage. -->
     <string name="update_prompt_downloading">Downloading... %1$d%%</string>
+    <!-- Status line while the device installs the new version, just before Argosy closes and reopens. -->
+    <string name="update_prompt_installing">Installing...</string>
+    <!-- Title of the update row while the device installs the new version. -->
+    <string name="settings_about_update_title_installing">Installing...</string>
     <!-- Status line when the download stopped before it finished. -->
     <string name="update_prompt_download_failed">The download did not finish. Choose Install to try again.</string>
     <!-- Status line once the new version is installed and applies when the device restarts. -->

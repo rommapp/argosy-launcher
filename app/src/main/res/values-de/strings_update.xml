@@ -17,6 +17,8 @@
     <string name="update_prompt_action_skip">Diese Version überspringen</string>
     <string name="update_prompt_action_later">Später</string>
     <string name="update_prompt_downloading">Wird heruntergeladen... %1$d%%</string>
+    <string name="update_prompt_installing">Wird installiert...</string>
+    <string name="settings_about_update_title_installing">Wird installiert...</string>
     <string name="update_prompt_download_failed">Der Download wurde nicht abgeschlossen. Wähle Installieren, um es erneut zu versuchen.</string>
     <string name="update_prompt_notes_empty">Zu diesem Release gibt es keine Hinweise.</string>
     <string name="update_prompt_hint_scroll">Scrollen</string>

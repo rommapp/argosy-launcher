@@ -30,8 +30,10 @@ data class UpdatePromptState(
     val bodyScrollDirection: Int = 0,
     val downloadProgress: Int? = null,
     val failed: Boolean = false,
-    val awaitingRestart: Boolean = false
+    val awaitingRestart: Boolean = false,
+    val installing: Boolean = false
 ) {
+    val busy: Boolean get() = downloadProgress != null || installing
     val focusedAction: UpdatePromptAction get() = UpdatePromptAction.entries[focusIndex]
 }
 
@@ -63,7 +65,7 @@ class UpdatePromptController @Inject constructor(
     fun onPending(release: AppUpdateRelease?, idle: Boolean) {
         val open = _state.value
         if (release == null) {
-            if (open != null && open.downloadProgress == null) close()
+            if (open != null && !open.busy) close()
         } else if (open == null && idle) {
             val staged = manager.download.value
             _state.value = UpdatePromptState(
@@ -85,7 +87,7 @@ class UpdatePromptController @Inject constructor(
         val open = _state.value ?: return InputResult.HANDLED
         return when (action) {
             UpdatePromptAction.INSTALL -> {
-                if (open.downloadProgress != null) return InputResult.handled(SoundType.SILENT)
+                if (open.busy) return InputResult.handled(SoundType.SILENT)
                 if (open.awaitingRestart) {
                     manager.restartToFinish()
                     return InputResult.HANDLED
@@ -126,12 +128,15 @@ class UpdatePromptController @Inject constructor(
             is AppUpdateDownload.Downloading -> if (download.tag == open.release.tag) {
                 _state.update { it?.copy(downloadProgress = download.progress, failed = false) }
             }
+            is AppUpdateDownload.Installing -> if (download.tag == open.release.tag) {
+                _state.update { it?.copy(downloadProgress = null, failed = false, installing = true) }
+            }
             is AppUpdateDownload.HandedOff -> if (download.tag == open.release.tag) close()
             is AppUpdateDownload.AwaitingRestart -> if (download.tag == open.release.tag) {
                 _state.update { it?.copy(downloadProgress = null, failed = false, awaitingRestart = true) }
             }
             is AppUpdateDownload.Failed -> if (download.tag == open.release.tag) {
-                _state.update { it?.copy(downloadProgress = null, failed = true) }
+                _state.update { it?.copy(downloadProgress = null, installing = false, failed = true) }
             }
             AppUpdateDownload.Idle -> Unit
         }

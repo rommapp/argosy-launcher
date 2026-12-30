@@ -17,6 +17,8 @@
     <string name="update_prompt_action_skip">Ignorar Esta Versão</string>
     <string name="update_prompt_action_later">Mais Tarde</string>
     <string name="update_prompt_downloading">Baixando... %1$d%%</string>
+    <string name="update_prompt_installing">Instalando...</string>
+    <string name="settings_about_update_title_installing">Instalando...</string>
     <string name="update_prompt_download_failed">O download não terminou. Escolha Instalar para tentar de novo.</string>
     <string name="update_prompt_notes_empty">Esta versão não tem notas.</string>
     <string name="update_prompt_hint_scroll">Rolar</string>

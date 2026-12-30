@@ -21,6 +21,14 @@ class UpdatePromptRulesTest {
     )
 
     @Test
+    fun `only the home app in front with no game running updates without Android asking`() {
+        assertTrue(UpdatePromptRules.canSkipConfirmation(isHomeApp = true, isInFront = true, isGameRunning = false))
+        assertFalse(UpdatePromptRules.canSkipConfirmation(isHomeApp = false, isInFront = true, isGameRunning = false))
+        assertFalse(UpdatePromptRules.canSkipConfirmation(isHomeApp = true, isInFront = false, isGameRunning = false))
+        assertFalse(UpdatePromptRules.canSkipConfirmation(isHomeApp = true, isInFront = true, isGameRunning = true))
+    }
+
+    @Test
     fun `a newer release prompts when nothing is skipped or deferred`() {
         val latest = release("v3.1.0")
         assertEquals(latest, UpdatePromptRules.promptFor(latest, null, emptySet(), "3.0.0"))

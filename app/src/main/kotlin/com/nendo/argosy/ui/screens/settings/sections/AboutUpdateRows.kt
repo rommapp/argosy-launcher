@@ -99,6 +99,7 @@ private fun updateTitleAndSubtitle(updateCheck: UpdateCheckState): Pair<String, 
             stringResource(R.string.settings_about_update_subtitle_debug)
         updateCheck.isDownloading -> stringResource(R.string.settings_about_update_title_downloading) to
             stringResource(R.string.settings_about_update_subtitle_progress, updateCheck.downloadProgress)
+        updateCheck.isInstalling -> stringResource(R.string.settings_about_update_title_installing) to latestVersion
         updateCheck.isChecking -> checkTitle to
             stringResource(R.string.settings_about_update_subtitle_checking)
         updateCheck.awaitingRestart -> stringResource(R.string.settings_about_update_title_available) to
@@ -137,7 +138,7 @@ private fun updateActionLabel(action: AboutUpdateAction, updateCheck: UpdateChec
 )
 
 internal fun updateActionEnabled(action: AboutUpdateAction, updateCheck: UpdateCheckState): Boolean {
-    val busy = updateCheck.isChecking || updateCheck.isDownloading
+    val busy = updateCheck.isChecking || updateCheck.isDownloading || updateCheck.isInstalling
     return when (action) {
         AboutUpdateAction.PRIMARY -> !busy && (updateCheck.updateAvailable || !BuildConfig.DEBUG)
         AboutUpdateAction.REDOWNLOAD -> !busy

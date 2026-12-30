@@ -17,13 +17,18 @@ class HomeAppAvailabilityReceiver : BroadcastReceiver() {
 
     @Inject lateinit var accessibilityRebind: com.nendo.argosy.hardware.AccessibilityRebind
 
+    @Inject lateinit var updateReopen: com.nendo.argosy.data.update.UpdateReopen
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED && intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 homeAppAvailability.applyAtStartup()
-                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) accessibilityRebind.recoverAfterUpdate()
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                    updateReopen.openIfRequested()
+                    accessibilityRebind.recoverAfterUpdate()
+                }
             } finally {
                 pending.finish()
             }

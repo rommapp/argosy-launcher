@@ -17,6 +17,8 @@
     <string name="update_prompt_action_skip">Пропустить эту версию</string>
     <string name="update_prompt_action_later">Позже</string>
     <string name="update_prompt_downloading">Загрузка... %1$d%%</string>
+    <string name="update_prompt_installing">Установка...</string>
+    <string name="settings_about_update_title_installing">Установка...</string>
     <string name="update_prompt_download_failed">Загрузка не завершилась. Выберите «Установить», чтобы повторить.</string>
     <string name="update_prompt_notes_empty">У этого релиза нет описания.</string>
     <string name="update_prompt_hint_scroll">Прокрутка</string>

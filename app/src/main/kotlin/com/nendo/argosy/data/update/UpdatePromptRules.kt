@@ -34,4 +34,11 @@ object UpdatePromptRules {
         installedVersion: String
     ): AppUpdateRelease? =
         available(latest, installedVersion)?.takeIf { it.tag != skippedTag && it.tag !in deferredTags }
+
+    /**
+     * Whether an update the player started may close Argosy without Android asking again. The Home
+     * button always leads back to the home app, and a running game closes with Argosy.
+     */
+    fun canSkipConfirmation(isHomeApp: Boolean, isInFront: Boolean, isGameRunning: Boolean): Boolean =
+        isHomeApp && isInFront && !isGameRunning
 }

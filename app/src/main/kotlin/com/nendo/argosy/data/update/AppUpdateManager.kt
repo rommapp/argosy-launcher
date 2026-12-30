@@ -44,14 +44,15 @@ import javax.inject.Singleton
 
 /**
  * Argosy's own updates: the check, the persisted result, skip and Later, the stored apk and the
- * hand-off to the system installer. File, network and preference work runs on [Dispatchers.IO].
+ * hand-off to Android. File, network and preference work runs on [Dispatchers.IO].
  */
 @Singleton
 class AppUpdateManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val updateRepository: UpdateRepository,
     private val appPreferences: AppPreferencesRepository,
-    private val appInstaller: AppInstaller
+    private val appInstaller: AppInstaller,
+    private val selfUpdateInstaller: SelfUpdateInstaller
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, TAG)
     private val store = UpdateStateStore(File(context.filesDir, STATE_FILE_NAME))
@@ -191,7 +192,7 @@ class AppUpdateManager @Inject constructor(
     }
 
     /**
-     * Hands [release] to the system installer, downloading it first unless a complete copy is
+     * Hands [release] to Android to install, downloading it first unless a complete copy is
      * stored. [fresh] deletes the stored copy and downloads it again.
      */
     fun install(release: AppUpdateRelease, fresh: Boolean = false) {
@@ -208,7 +209,8 @@ class AppUpdateManager @Inject constructor(
                     _download.value = AppUpdateDownload.AwaitingRestart(release.tag)
                     return@launch
                 }
-                withContext(Dispatchers.Main) { appInstaller.installApk(context, apk) }
+                _download.value = AppUpdateDownload.Installing(release.tag)
+                selfUpdateInstaller.install(apk)
                 deferredTags.update { it + release.tag }
                 releaseForced(release.tag)
                 _download.value = AppUpdateDownload.HandedOff(release.tag)

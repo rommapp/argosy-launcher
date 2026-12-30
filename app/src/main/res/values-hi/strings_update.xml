@@ -17,6 +17,8 @@
     <string name="update_prompt_action_skip">यह वर्ज़न छोड़ें</string>
     <string name="update_prompt_action_later">बाद में</string>
     <string name="update_prompt_downloading">डाउनलोड हो रहा है... %1$d%%</string>
+    <string name="update_prompt_installing">इंस्टॉल हो रहा है...</string>
+    <string name="settings_about_update_title_installing">इंस्टॉल हो रहा है...</string>
     <string name="update_prompt_download_failed">डाउनलोड पूरा नहीं हुआ। फिर से कोशिश करने के लिए इंस्टॉल करें चुनें।</string>
     <string name="update_prompt_notes_empty">इस रिलीज़ में कोई नोट्स नहीं हैं।</string>
     <string name="update_prompt_hint_scroll">स्क्रॉल करें</string>

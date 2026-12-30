@@ -204,6 +204,9 @@ object ZipExtractor {
         }
     }
 
+    fun isZip(bytes: ByteArray): Boolean =
+        bytes.size >= ZIP_MAGIC_BYTES.size && ZIP_MAGIC_BYTES.indices.all { bytes[it] == ZIP_MAGIC_BYTES[it] }
+
     fun isSevenZFile(file: File): Boolean {
         if (!file.isFile || file.length() < 6) return false
         return file.inputStream().use { stream ->

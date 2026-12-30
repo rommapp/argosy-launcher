@@ -299,6 +299,58 @@ class SaveStateManagerTest {
     }
 
     @Test
+    fun `a cached save that is still a zip never replaces the save on disk`() = runBlocking {
+        val activeSaveRepository = mockk<ActiveSaveRepository>(relaxed = true)
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        val active = builtinRow(10L, "cached", hardcore = true)
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns active
+        coEvery { cache.isValidHardcoreSave(active) } returns true
+        coEvery { cache.getSaveBytesFromEntity(active) } returns ZIPPED_SAVE
+        val (mgr, primary) = managerInSlot("still-zipped", null, activeSaveRepository, cache)
+        val onDisk = byteArrayOf(7, 3, 7)
+        diskHolds(cache, primary, onDisk)
+
+        val result = mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertArrayEquals(onDisk, result.sramData)
+        assertArrayEquals(onDisk, primary.readBytes())
+        assertFalse("the save in play is not the hardcore one", result.switchToHardcore)
+    }
+
+    @Test
+    fun `a cached save that is still a zip is not written where no save exists`() = runBlocking {
+        val activeSaveRepository = mockk<ActiveSaveRepository>(relaxed = true)
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        val active = builtinRow(10L, "cached")
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns active
+        coEvery { cache.getSaveBytesFromEntity(active) } returns ZIPPED_SAVE
+        val (mgr, primary) = managerInSlot("still-zipped-absent", null, activeSaveRepository, cache)
+
+        val result = mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertNull(result.sramData)
+        assertFalse(primary.exists())
+    }
+
+    @Test
+    fun `a hardcore save Sigil refuses leaves the disk save playing as casual`() = runBlocking {
+        val activeSaveRepository = mockk<ActiveSaveRepository>(relaxed = true)
+        val cache = mockk<SaveCacheManager>(relaxed = true)
+        val active = builtinRow(10L, "cached", hardcore = true)
+        coEvery { activeSaveRepository.getActiveRow(GAME_ID) } returns active
+        coEvery { cache.isValidHardcoreSave(active) } returns true
+        val (mgr, primary) = managerInSlot("refused", null, activeSaveRepository, cache)
+        coEvery { cache.restoreThroughSigil(any()) } returns SigilRestore.Refused("no layout")
+        val onDisk = byteArrayOf(7, 3, 7)
+        diskHolds(cache, primary, onDisk)
+
+        val result = mgr.restoreSaveForLaunchMode(LaunchMode.RESUME)
+
+        assertArrayEquals(onDisk, result.sramData)
+        assertFalse(result.switchToHardcore)
+    }
+
+    @Test
     fun `RESUME never overwrites a differing disk save whose rollback failed`() = runBlocking {
         val activeSaveRepository = mockk<ActiveSaveRepository>(relaxed = true)
         val cache = mockk<SaveCacheManager>(relaxed = true)
@@ -1226,5 +1278,6 @@ class SaveStateManagerTest {
         private const val GAME_ID = 1L
         private const val OWNER = 3L
         private const val DISK_HASH = "disk"
+        private val ZIPPED_SAVE = byteArrayOf(0x50, 0x4B, 0x03, 0x04, 0x14, 0x00)
     }
 }

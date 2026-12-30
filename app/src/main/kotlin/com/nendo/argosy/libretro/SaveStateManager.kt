@@ -7,6 +7,7 @@ import com.nendo.argosy.data.emulator.VersionFolders
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.nendo.argosy.data.download.ZipExtractor
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.local.entity.SaveCacheEntity
 import com.nendo.argosy.data.platform.PlatformDefinitions
@@ -370,7 +371,7 @@ class SaveStateManager(
     private suspend fun placeCachedSave(entity: SaveCacheEntity): Placement {
         val primaryPath = primarySaveFile.absolutePath
         val disk = when (val probe = saveCacheManager.probeLocalSave(primaryPath, version, EmulatorRegistry.BUILTIN_ID)) {
-            SaveCacheManager.LocalSaveProbe.Absent -> return Placement(writeCachedSave(entity), targetInPlay = true)
+            SaveCacheManager.LocalSaveProbe.Absent -> return writeCachedSave(entity)
             SaveCacheManager.LocalSaveProbe.Unreadable -> {
                 Log.w(TAG, "[SRAM] save on disk could not be read, writing nothing over it | cache=${entity.id} file=$primaryPath")
                 return keepDisk()
@@ -413,7 +414,7 @@ class SaveStateManager(
             when (saveCacheManager.cacheAsRollback(version, EmulatorRegistry.BUILTIN_ID, primaryPath)) {
                 is SaveCacheManager.CacheResult.Created, is SaveCacheManager.CacheResult.Duplicate -> {
                     Log.i(TAG, "[SRAM] disk differs from cache=${entity.id}, kept as rollback, restoring (Secure Saves on)")
-                    Placement(writeCachedSave(entity), targetInPlay = true)
+                    writeCachedSave(entity)
                 }
                 SaveCacheManager.CacheResult.Failed, SaveCacheManager.CacheResult.Absent -> {
                     Log.e(TAG, "[SRAM] rollback of the disk save failed, writing nothing over it | cache=${entity.id}")
@@ -426,25 +427,29 @@ class SaveStateManager(
 
     private fun keepDisk(): Placement = Placement(diskBytes(), targetInPlay = false)
 
-    private suspend fun writeCachedSave(entity: SaveCacheEntity): ByteArray? {
+    private suspend fun writeCachedSave(entity: SaveCacheEntity): Placement {
         when (val restored = saveCacheManager.restoreThroughSigil(entity)) {
             is SigilRestore.Restored -> {
                 Log.i(TAG, "[SRAM] cache=${entity.id} restored through Sigil -> ${savesDir.absolutePath}")
-                return diskBytes()
+                return Placement(diskBytes(), targetInPlay = true)
             }
             is SigilRestore.Refused -> {
                 Log.w(TAG, "[SRAM] Sigil refused cache=${entity.id}, keeping the save on disk | ${restored.reason}")
-                return diskBytes()
+                return keepDisk()
             }
             SigilRestore.NotRouted -> Unit
         }
-        val bytes = saveCacheManager.getSaveBytesFromEntity(entity) ?: return null
+        val bytes = saveCacheManager.getSaveBytesFromEntity(entity) ?: return Placement(null, targetInPlay = true)
         val target = File(saveCacheManager.cachedFileTarget(entity, primarySaveFile.absolutePath))
+        if (ZipExtractor.isZip(bytes)) {
+            Log.e(TAG, "[SRAM] cache=${entity.id} is still a ${bytes.size}-byte zip, not writing it as ${target.name}, keeping the save on disk")
+            return keepDisk()
+        }
         target.parentFile?.mkdirs()
         target.writeBytes(bytes)
         if (target != primarySaveFile) Log.i(TAG, "[SRAM] cache=${entity.id} is the unit's ${target.name}, placed at ${target.absolutePath}")
         materializeUnitMembers(entity)
-        return if (target == primarySaveFile) bytes else null
+        return Placement(bytes.takeIf { target == primarySaveFile }, targetInPlay = true)
     }
 
     private suspend fun materializeUnitMembers(entity: SaveCacheEntity) {

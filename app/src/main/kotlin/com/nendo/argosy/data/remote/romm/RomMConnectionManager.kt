@@ -1011,16 +1011,11 @@ class RomMConnectionManager @Inject constructor(
         }
 
         try {
-            val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
-            val caps = getCapabilities()
-            val registration = RomMDeviceRegistration(
-                name = deviceName,
-                clientVersion = clientVersion,
-                syncMode = if (caps.supportsDeviceSyncMode) "api" else null
-            )
+            val syncMode = if (getCapabilities().supportsDeviceSyncMode) "api" else null
 
             if (existingDeviceId != null) {
-                val updateResponse = currentApi.updateDevice(existingDeviceId, registration)
+                val update = RomMDeviceUpdate(clientVersion = clientVersion, syncMode = syncMode)
+                val updateResponse = currentApi.updateDevice(existingDeviceId, update)
                 if (updateResponse.isSuccessful) {
                     val device = updateResponse.body()
                     if (device != null) {
@@ -1034,7 +1029,8 @@ class RomMConnectionManager @Inject constructor(
                 }
             }
 
-            val response = currentApi.registerDevice(registration)
+            val deviceName = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
+            val response = currentApi.registerDevice(RomMDeviceRegistration(deviceName, clientVersion = clientVersion, syncMode = syncMode))
             if (response.isSuccessful) {
                 val device = response.body()
                 if (device != null) {

@@ -105,6 +105,21 @@ class RomMConnectionManagerTest {
     }
 
     @Test
+    fun `an app update reports its version without sending the device's name`() = runBlocking {
+        val manager = manager(stored = storedAccount().copy(rommDeviceClientVersion = "1.0.0"))
+        val sent = io.mockk.slot<RomMDeviceUpdate>()
+        coEvery { api.updateDevice("device-1", capture(sent)) } returns Response.success(
+            RomMDevice(id = "device-1", name = "Living room", platform = null, client = null, clientVersion = null)
+        )
+
+        manager.initialize()
+
+        val body = com.squareup.moshi.Moshi.Builder().build().adapter(RomMDeviceUpdate::class.java).toJson(sent.captured)
+        assertEquals(setOf("platform", "client", "client_version", "sync_mode"), org.json.JSONObject(body).keys().asSequence().toSet())
+        coVerify(exactly = 0) { api.registerDevice(any()) }
+    }
+
+    @Test
     fun `a client certificate rejection over https survives the plain http fallback`() = runBlocking {
         val manager = manager()
         val tlsApi: RomMApi = mockk(relaxed = true)

@@ -381,7 +381,7 @@ interface RomMApi {
     @PUT("api/devices/{id}")
     suspend fun updateDevice(
         @Path("id") deviceId: String,
-        @Body device: RomMDeviceRegistration
+        @Body device: RomMDeviceUpdate
     ): Response<RomMDevice>
 
     @PUT("api/devices/{id}")

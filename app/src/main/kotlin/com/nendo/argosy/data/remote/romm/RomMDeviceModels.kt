@@ -14,6 +14,18 @@ data class RomMDeviceRegistration(
     @Json(name = "sync_config") val syncConfig: Map<String, Any>? = null
 )
 
+/**
+ * What an app update changes on a device RomM already knows. RomM keeps the device's name when the
+ * request has none.
+ */
+@JsonClass(generateAdapter = true)
+data class RomMDeviceUpdate(
+    @Json(name = "platform") val platform: String = "android",
+    @Json(name = "client") val client: String = "argosy",
+    @Json(name = "client_version") val clientVersion: String,
+    @Json(name = "sync_mode") val syncMode: String? = null
+)
+
 @JsonClass(generateAdapter = true)
 data class RomMDeviceCapabilitiesUpdate(
     @Json(name = "capabilities") val capabilities: Map<String, Boolean>

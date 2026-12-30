@@ -1,0 +1,11 @@
+- Overview page for Home, with a card for each section
+- Reorder and hide Home sections
+- Button combos for the quick panel and game switcher
+- In-game menu for streamed games
+- Second server address for Jellyfin
+- Custom pictures for Home and Library cards
+- Argosy updates install directly
+- Fix PS2 saves loading into the wrong memory card
+- Fix saves from very short sessions getting undone
+- Fix loose multi-disc games failing to download
+- Fix saved core options ignored at launch

@@ -25,6 +25,7 @@ import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.fixtures.adoptOffSessionStates
 import com.nendo.argosy.data.sync.fixtures.invoke
 import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
+import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -63,6 +64,7 @@ class SyncStatesOnSessionEndUseCaseTest {
     private val accountSwitchMarkerStore = mockk<AccountSwitchMarkerStore>()
     private val serialResolver = mockk<StateSerialResolver>()
     private val fileAccessLayer = mockk<com.nendo.argosy.data.storage.FileAccessLayer>(relaxed = true)
+    private val snapshotRouter = mockk<SnapshotSyncRouter>()
     private val preferences = MutableStateFlow(SyncPreferences(secureSaves = false))
 
     private val game = mockk<GameEntity> {
@@ -126,8 +128,49 @@ class SyncStatesOnSessionEndUseCaseTest {
             accountSwitchMarkerStore = accountSwitchMarkerStore,
             stateSerialResolver = serialResolver,
             fileAccessLayer = fileAccessLayer,
-            versionFiles = mainVersionFiles(gameDao)
+            versionFiles = mainVersionFiles(gameDao),
+            snapshotRouter = dagger.Lazy { snapshotRouter }
         )
+    }
+
+    private fun aStateWaitsToUpload(emulatorId: String) {
+        preferences.value = SyncPreferences(secureSaves = false, saveSyncEnabled = true)
+        every { game.rommId } returns ROMM_ID
+        coEvery { stateCacheManager.getByGameAndEmulator(MAIN, emulatorId) } returns listOf(
+            existing.copy(emulatorId = emulatorId, syncStatus = StateCacheEntity.STATUS_PENDING_UPLOAD)
+        )
+        coEvery { stateCacheManager.queueStateForUpload(any(), any(), any(), any()) } returns true
+        coEvery { snapshotRouter.placesStates(any(), any()) } returns false
+    }
+
+    @Test
+    fun `states a snapshot carries are cached but never uploaded a second time on their own`() = runTest {
+        aStateWaitsToUpload(EmulatorRegistry.BUILTIN_ID)
+        coEvery { snapshotRouter.placesStates(MAIN, EmulatorRegistry.BUILTIN_ID) } returns true
+
+        assertEquals(StateSyncResult.Cached(1, 0), useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE))
+
+        coVerify(exactly = 0) { stateCacheManager.queueStateForUpload(any(), any(), any(), any()) }
+        coVerify(exactly = 0) { stateCacheManager.processPendingStateUploads() }
+    }
+
+    @Test
+    fun `without snapshots the built-in player's states still upload`() = runTest {
+        aStateWaitsToUpload(EmulatorRegistry.BUILTIN_ID)
+
+        assertEquals(StateSyncResult.Cached(1, 1), useCase(GAME_ID, EmulatorRegistry.BUILTIN_PACKAGE))
+
+        coVerify { stateCacheManager.queueStateForUpload(existing.id, GAME_ID, ROMM_ID, EmulatorRegistry.BUILTIN_ID) }
+    }
+
+    @Test
+    fun `RetroArch states still upload on a snapshot server`() = runTest {
+        aStateWaitsToUpload("retroarch")
+        coEvery { snapshotRouter.placesStates(MAIN, EmulatorRegistry.BUILTIN_ID) } returns true
+
+        assertEquals(StateSyncResult.Cached(1, 1), useCase(GAME_ID, EmulatorRegistry.getById("retroarch")!!.packageName))
+
+        coVerify { stateCacheManager.queueStateForUpload(existing.id, GAME_ID, ROMM_ID, "retroarch") }
     }
 
     @Test
@@ -490,6 +533,7 @@ class SyncStatesOnSessionEndUseCaseTest {
         const val GAME_ID = 5L
         val MAIN = SaveVersionKeys.mainOf(GAME_ID)
         val FRENCH = SaveVersion(GAME_ID, 62L)
+        const val ROMM_ID = 60L
         const val PLATFORM_ID = 9L
         const val LIVE_HASH = "live"
     }

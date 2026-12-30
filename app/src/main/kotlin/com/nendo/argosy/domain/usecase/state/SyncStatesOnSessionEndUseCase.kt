@@ -20,6 +20,7 @@ import com.nendo.argosy.data.sync.StateClaim
 import com.nendo.argosy.data.sync.StateOwnershipTracker
 import com.nendo.argosy.data.sync.VersionFile
 import com.nendo.argosy.data.sync.VersionFileResolver
+import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import com.nendo.argosy.data.sync.version
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -54,7 +55,8 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     private val accountSwitchMarkerStore: AccountSwitchMarkerStore,
     private val stateSerialResolver: StateSerialResolver,
     private val fileAccessLayer: com.nendo.argosy.data.storage.FileAccessLayer,
-    private val versionFiles: VersionFileResolver
+    private val versionFiles: VersionFileResolver,
+    private val snapshotRouter: dagger.Lazy<SnapshotSyncRouter>
 ) {
     suspend operator fun invoke(
         version: SaveVersion,
@@ -322,7 +324,7 @@ class SyncStatesOnSessionEndUseCase @Inject constructor(
     }
 
     private suspend fun queueStatesForUpload(version: SaveVersion, rommId: Long, emulatorId: String): Int {
-        if (!versionFiles.olderEndpointsCarry(version)) return 0
+        if (!versionFiles.olderEndpointsCarry(version) || snapshotRouter.get().placesStates(version, emulatorId)) return 0
         val gameId = version.gameId
         val pendingStates = stateCacheManager.getByGameAndEmulator(version, emulatorId)
             .filter { it.syncStatus != StateCacheEntity.STATUS_SYNCED || it.rommSaveId == null }

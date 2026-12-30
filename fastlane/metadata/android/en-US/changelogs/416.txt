@@ -1,0 +1,5 @@
+- Fix Azahar saves not syncing for .bcci, .bcxi and .bcia games (#714)
+- Fix Peanuts Native games loaded from an NSP failing on the first press
+- Fix save states uploading twice on RomM 5.5 (#773)
+- Fix device name in RomM resetting after an update (#772)
+- Fix downloaded saves sometimes replacing the device's save with a zip (#700)

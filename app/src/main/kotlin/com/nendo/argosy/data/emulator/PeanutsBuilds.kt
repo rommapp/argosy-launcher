@@ -99,20 +99,16 @@ class PeanutsBuilds @Inject constructor(
     }
 
     /**
-     * Whether Peanuts Native can start [game] from a finished build: a pack for its application id
-     * in its app storage or the build folder, and the build's input still present, either a `.nup`
-     * or a direct-load folder. Peanuts keeps a pack after its `.nup` is deleted, and a launch by
-     * title id then lands on the deleted file. A pack in Peanuts' private storage reads as absent.
+     * Whether Peanuts Native has a finished `.nup` build of [game]: the `.nup`, and a pack for its
+     * application id in its app storage or the build folder. A pack in Peanuts' private storage
+     * reads as absent.
      */
     suspend fun isBuiltForLaunch(game: GameEntity): Boolean = withContext(Dispatchers.IO) {
         val applicationId = peanutsApplicationId(game.titleId) ?: return@withContext false
         val buildFolder = storagePreferencesRepository.preferences.first().peanutsBuildPath
         val hasPack = peanutsPackDirs(Environment.getExternalStorageDirectory().absolutePath, buildFolder, applicationId)
             .any(fileAccessLayer::isDirectory)
-        hasPack && (
-            buildFilesFor(game).isNotEmpty() ||
-                peanutsDirectLoadFiles(game.localPath, buildFolder, applicationId).any(fileAccessLayer::exists)
-            )
+        hasPack && buildFilesFor(game).isNotEmpty()
     }
 
     suspend fun keepsBuildsOnDelete(game: GameEntity): Boolean {

@@ -1793,12 +1793,29 @@ class GameLauncherTest {
     }
 
     @Test
-    fun `an unbuilt peanuts title with its dump launches the dump by path`() = runTest {
+    fun `a peanuts title with only its dump starts by title id on the first press, since Peanuts can't open an encrypted dump`() = runTest {
+        val game = peanutsGame(built = false).copy(localPath = peanutsDump().absolutePath)
+        stubPeanutsBuilds(pack = false, nups = emptyList())
+
+        assertEquals(null, launcher.peanutsGamePath(game))
+    }
+
+    @Test
+    fun `a peanuts game with no title id can only be named by its file`() = runTest {
         val dump = peanutsDump()
-        val game = peanutsGame(built = false).copy(localPath = dump.absolutePath)
+        val game = peanutsGame(built = false).copy(titleId = null, localPath = dump.absolutePath)
         stubPeanutsBuilds(pack = false, nups = emptyList())
 
         assertEquals(dump.absolutePath, launcher.peanutsGamePath(game))
+    }
+
+    @Test
+    fun `a peanuts game that is itself a nup launches by path`() = runTest {
+        val nup = peanutsNup()
+        val game = peanutsGame(built = false).copy(localPath = nup.absolutePath)
+        stubPeanutsBuilds(pack = false, nups = emptyList())
+
+        assertEquals(nup.absolutePath, launcher.peanutsGamePath(game))
     }
 
     @Test
@@ -1850,22 +1867,6 @@ class GameLauncherTest {
 
         val byTitle = peanutsLaunchCommand(peanuts, peanutsTitleId)!!
         assertEquals(listOf(ResolvedExtra.StringExtra(PeanutsNative.EXTRA_TITLE_ID, peanutsTitleId)), byTitle.extras)
-    }
-
-    @Test
-    fun `a direct-load build is looked for beside the dump and under the build folder`() {
-        assertEquals(
-            listOf(
-                "/storage/emulated/0/Games/switch/Diablo III Eternal Collection/direct/nsp-direct.tsv",
-                "/storage/emulated/0/Peanuts/$peanutsTitleId/direct/nsp-direct.tsv"
-            ),
-            peanutsDirectLoadFiles(
-                "/storage/emulated/0/Games/switch/Diablo III Eternal Collection/Diablo III_ Eternal Collection.nsp",
-                "/storage/emulated/0/Peanuts/",
-                peanutsTitleId
-            )
-        )
-        assertEquals(emptyList<String>(), peanutsDirectLoadFiles(null, null, peanutsTitleId))
     }
 
     @Test

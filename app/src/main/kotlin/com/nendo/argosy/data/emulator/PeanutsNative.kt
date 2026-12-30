@@ -9,19 +9,7 @@ object PeanutsNative {
     const val PLATFORM_SLUG = "switch"
     const val APP_PACKS_DIR = "files/packs"
     const val BUILD_FOLDER_PACK_DIR = "pack"
-    const val DIRECT_LOAD_INDEX = "direct/nsp-direct.tsv"
 }
-
-/**
- * Where Peanuts Native writes the index of a "Load NSP / XCI directly" build: beside the dump at
- * [dumpPath], and under `<buildFolder>/<applicationId>` when a build folder is set.
- */
-fun peanutsDirectLoadFiles(dumpPath: String?, buildFolder: String?, applicationId: String): List<String> =
-    listOfNotNull(
-        dumpPath?.let { java.io.File(it).parent }?.let { "$it/${PeanutsNative.DIRECT_LOAD_INDEX}" },
-        buildFolder?.takeIf { it.isNotBlank() }
-            ?.let { "${it.trimEnd('/')}/$applicationId/${PeanutsNative.DIRECT_LOAD_INDEX}" }
-    )
 
 fun peanutsApplicationId(titleId: String?): String? =
     titleId?.trim()?.takeIf { it.isNotEmpty() }?.let { SwitchTitleIds.baseApplicationId(it).uppercase() }

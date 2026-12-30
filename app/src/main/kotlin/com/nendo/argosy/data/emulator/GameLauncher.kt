@@ -1052,7 +1052,9 @@ class GameLauncher @Inject constructor(
         if (builds.isBuiltForLaunch(game)) return null
         builds.buildFilesFor(game).firstOrNull()?.let { return it.absolutePath }
         val dump = game.localPath?.let(::File)?.takeIf { it.exists() } ?: return null
-        return baseRomFileResolver.resolve(game, dump).takeIf { it.isFile }?.absolutePath
+        val romFile = baseRomFileResolver.resolve(game, dump).takeIf { it.isFile } ?: return null
+        val opensByPath = isNativeBuildFile(romFile) || peanutsApplicationId(game.titleId) == null
+        return romFile.absolutePath.takeIf { opensByPath }
     }
 
     private suspend fun dispatch(command: EffectiveLaunchCommand): Intent? {

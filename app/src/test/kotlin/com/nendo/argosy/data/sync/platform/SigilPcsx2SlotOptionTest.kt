@@ -57,7 +57,7 @@ class SigilPcsx2SlotOptionTest {
         coEvery { emulatorResolver.getEmulatorPackageForGame(any(), any(), any()) } returns null
         coEvery { emulatorSaveConfigRepository.resolveUserSavePath(any(), any(), any()) } returns "${dataRoot.absolutePath}/memcards"
         coEvery { emulatorConfigDao.getSelectedMemcardForGame(any()) } returns null
-        coEvery { emulatorSaveConfigRepository.getByEmulator(any()) } returns null
+        coEvery { emulatorSaveConfigRepository.selectedMemcardPath(any()) } returns null
 
         handler = SigilSaveHandler(
             context = context,

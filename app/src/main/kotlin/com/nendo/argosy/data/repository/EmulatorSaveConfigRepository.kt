@@ -156,6 +156,13 @@ class EmulatorSaveConfigRepository @Inject constructor(
     suspend fun resolveConfigSavePath(emulatorId: String, emulatorPackage: String?): String? =
         configSaveFolders.saveRootFor(emulatorId, emulatorPackage)
 
+    /**
+     * The memory card settings a PCSX2-family emulator keeps where only root can read them, or
+     * null when there are none Argosy can read.
+     */
+    suspend fun privateCardSettings(emulatorPackage: String?): String? =
+        configSaveFolders.privateCardSettings(emulatorPackage)
+
     private suspend fun storedEvaluatedSavePath(
         emulatorId: String,
         platformSlug: String?,
@@ -322,7 +329,23 @@ class EmulatorSaveConfigRepository @Inject constructor(
         }
     }
 
+    /**
+     * The memory card the player picked for [emulatorId], under whichever of its app's ids it was
+     * stored: NetherSX2 and AetherSX2 are one app with two.
+     */
+    suspend fun selectedMemcardPath(emulatorId: String): String? =
+        (listOf(emulatorId) + otherIdsOfSameApp(emulatorId))
+            .firstNotNullOfOrNull { id -> emulatorSaveConfigDao.getByEmulator(id)?.selectedMemcardPath?.takeIf { it.isNotBlank() } }
+
+    private fun otherIdsOfSameApp(emulatorId: String): List<String> {
+        val packageName = EmulatorRegistry.getById(emulatorId)?.packageName ?: return emptyList()
+        return EmulatorRegistry.getForPlatform(MEMCARD_PLATFORM)
+            .filter { it.id != emulatorId && it.packageName == packageName }
+            .map { it.id }
+    }
+
     suspend fun setMemcardPath(emulatorId: String, cardPath: String) {
+        otherIdsOfSameApp(emulatorId).forEach { clearMemcardPathOf(it) }
         val existing = emulatorSaveConfigDao.getByEmulator(emulatorId)
         val base = existing ?: EmulatorSaveConfigEntity(
             emulatorId = emulatorId,
@@ -338,6 +361,10 @@ class EmulatorSaveConfigRepository @Inject constructor(
     }
 
     suspend fun clearMemcardPath(emulatorId: String) {
+        (listOf(emulatorId) + otherIdsOfSameApp(emulatorId)).forEach { clearMemcardPathOf(it) }
+    }
+
+    private suspend fun clearMemcardPathOf(emulatorId: String) {
         val existing = emulatorSaveConfigDao.getByEmulator(emulatorId) ?: return
         val hasOtherState = existing.isUserOverride ||
             existing.savePathPattern.isNotEmpty() ||
@@ -352,5 +379,6 @@ class EmulatorSaveConfigRepository @Inject constructor(
 
     private companion object {
         const val CHANGE_BUFFER = 8
+        const val MEMCARD_PLATFORM = "ps2"
     }
 }

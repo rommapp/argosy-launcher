@@ -28,6 +28,7 @@ internal class Pcsx2LegacyCards(
         val layout = SigilSaveHandler.layoutFor(config.emulatorId, platformSlug)
             ?.takeIf { it == SigilSaveHandler.PCSX2_STANDALONE_LAYOUT }
             ?: return null
+        val privateText = emulatorSaveConfigRepository.privateCardSettings(emulatorPackage)
         val chosen = emulatorSaveConfigRepository.resolveUserSavePath(config.emulatorId, platformSlug, emulatorPackage)
             ?.takeIf { it.isNotBlank() }
             ?.trimEnd('/')
@@ -35,13 +36,13 @@ internal class Pcsx2LegacyCards(
             val chosenRoot = SigilSaveHandler.rootFor(chosen, layout)
                 ?: SigilSaveHandler.rootAbove(chosen, layout, fal::isDirectory)
             val active = chosenRoot?.let { root ->
-                Pcsx2DataFolder.read(root, fal, serial)?.let { Pcsx2DataFolder.cardBase(root, it).activeCard }
+                Pcsx2DataFolder.read(root, fal, serial, privateText)?.let { Pcsx2DataFolder.cardBase(root, it).activeCard }
             }
             return Pcsx2CardBase(chosen, active)
         }
         val root = saveRoots.rootFor(config, platformSlug, layout, emulatorPackage)?.path
             ?: return null
-        return Pcsx2DataFolder.cardBase(root, Pcsx2DataFolder.read(root, fal, serial))
+        return Pcsx2DataFolder.cardBase(root, Pcsx2DataFolder.read(root, fal, serial, privateText))
     }
 
     fun targetCard(base: Pcsx2CardBase, selectedCard: String?, saveId: String, handler: FolderSaveHandler?): String? {

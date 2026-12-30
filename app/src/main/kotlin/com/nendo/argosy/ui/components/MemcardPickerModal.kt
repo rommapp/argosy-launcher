@@ -60,10 +60,10 @@ private fun defaultCardLabel(context: Context, card: MemcardInfo): String {
 }
 
 private fun summarize(context: Context, card: MemcardInfo, dateFormat: DateFormat): String {
-    val games = if (card.gameFolderCount == 0) {
-        context.getString(R.string.ui_memcard_picker_empty)
-    } else {
-        context.resources.getQuantityString(
+    val games = when {
+        card.isFileCard -> context.getString(R.string.ui_memcard_picker_file_card)
+        card.gameFolderCount == 0 -> context.getString(R.string.ui_memcard_picker_empty)
+        else -> context.resources.getQuantityString(
             R.plurals.ui_memcard_picker_save_count,
             card.gameFolderCount,
             card.gameFolderCount

@@ -221,6 +221,7 @@
     <string name="ui_memcard_picker_title">ВЫБОР КАРТЫ ПАМЯТИ</string>
     <string name="ui_memcard_picker_subtitle">Синхронизация сохранений читает и записывает выбранную карту</string>
     <string name="ui_memcard_picker_empty">пусто</string>
+    <string name="ui_memcard_picker_file_card">карта-файл</string>
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="one">%d сохранение игры</item>
         <item quantity="few">%d сохранения игры</item>

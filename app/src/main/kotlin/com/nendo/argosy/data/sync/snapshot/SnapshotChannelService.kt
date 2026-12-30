@@ -55,6 +55,7 @@ enum class SnapshotFailure {
     TOO_LARGE,
     NOT_MATCHED,
     NO_SAVE_HERE,
+    NOT_PLACED,
     UNKNOWN;
 
     companion object {

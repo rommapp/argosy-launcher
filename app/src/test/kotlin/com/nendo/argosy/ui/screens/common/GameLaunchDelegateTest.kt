@@ -66,7 +66,9 @@ class GameLaunchDelegateTest {
     private val trackerSessionEnding = MutableStateFlow(false)
     private val sessionConflict = MutableStateFlow<SaveConflictEvent?>(null)
     private val sessionEndCoordinator: SessionEndCoordinator = mockk(relaxed = true)
-    private val gameLauncher: com.nendo.argosy.data.emulator.GameLauncher = mockk(relaxed = true)
+    private val gameLauncher: com.nendo.argosy.data.emulator.GameLauncher = mockk(relaxed = true) {
+        coEvery { memcardQuestion(any()) } returns null
+    }
     private val permissionWatch: com.nendo.argosy.data.permissions.PermissionWatch = mockk {
         coEvery { clearForLaunch() } returns true
     }

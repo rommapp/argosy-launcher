@@ -173,12 +173,13 @@ stored `localContentHash`, and restore verification.
   core, and Azahar's core, keep their user folder (`Citra/`, `Azahar/`) inside that save folder.
   Without a Sigil route, the libretro and built-in GameCube cores build the unit in
   `GciSaveHandler`.
-- GBA restores through Sigil on every server (`SigilSaveHandler.restoreTarget`,
-  `restoresInOwnForm`): on an older server a download, or a cache row with a null `saveFormat`,
-  is placed under the game's own GBA layout, so a save another emulator uploaded raw (standalone
-  mGBA's clock footer, VBA Next's 136 KiB file) reaches the target emulator in its own form. That
-  placement stores no `sigil_sync_state` row, and a Sigil refusal there falls back to the raw
-  write. Upload on an older server stays legacy. At launch the built-in core's
+- Every platform with its own Sigil layout restores through Sigil on every server
+  (`SigilSaveHandler.restoreTarget`); the server's version decides only the upload format. On an
+  older server a download, or a cache row with a null `saveFormat`, is placed under the game's own
+  layout, so a save another app uploaded in its own form (a whole PS2 card, standalone mGBA's clock
+  footer, VBA Next's 136 KiB file) reaches the target emulator in the form it reads. That placement
+  stores no `sigil_sync_state` row, and a Sigil refusal there falls back to the raw write, except
+  for a whole PS2 card, which is never written over a card. At launch the built-in core's
   `SaveStateManager` also rewrites a save on disk whose length `SigilSaveHandler.needsFormRepair`
   flags, one longer than the core's 128 KiB save memory (`repairForm`, also stateless), after
   `cacheAsRollback` kept the original; with no rollback or a refused rewrite it loads the save as

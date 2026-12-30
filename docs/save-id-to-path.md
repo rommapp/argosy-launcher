@@ -181,6 +181,25 @@ the same cards through `Pcsx2LegacyCards`:
   folder. A save path stored on a sync row that lies outside those cards is
   dropped and re-resolved; the card it pointed at stays on disk.
 
+AetherSX2 and NetherSX2 write no ini. Their settings are Android preferences in the
+app's private folder, read through root (`EmulatorConfigSaveFolders.privateCardSettings`).
+A game's own `gamesettings/<serial>_<CRC>.ini` is in the data folder and is read without root.
+Both apps share one package, so a picked card is stored once for the pair
+(`EmulatorSaveConfigRepository.selectedMemcardPath`).
+
+#### Which card, for a restore or collect through Sigil
+
+`SigilSaveHandler.optionsFor` names slot 1's card to Sigil, in order: the card picked for the
+game or the emulator; the game's own ini; the emulator's ini or private settings; the card on
+disk when there is no choice to make (`Pcsx2CardsOnDisk.withoutAsking`). With nothing named,
+Sigil uses `Mcd001.ps2`.
+
+A folder card beside any other card, with no settings to read and nothing picked, is a choice
+only the player can make. `GameLauncher.memcardQuestion` asks before the launch loads a save.
+
+`CardsInStep` records the card a version's save was last in step on. When the card in use is a
+different one, a differing save there is a conflict to ask about, never newer progress.
+
 Sigil routing roots at the same `EmulatorSaveRoots.rootFor`, so on a server with
 Sigil units the `pcsx2_standalone` root is the same live data folder: the user's
 save path when set, else the volume whose `PCSX2-Android.ini` is newest, else

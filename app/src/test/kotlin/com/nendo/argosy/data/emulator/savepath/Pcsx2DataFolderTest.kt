@@ -45,6 +45,87 @@ class Pcsx2DataFolderTest {
         assertEquals("maincard", settings.slot1Card)
     }
 
+    private val aetherPrefs = """
+        <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+        <map>
+            <string name="MemoryCards/Slot2_Filename">Mcd002.ps2</string>
+            <boolean name="MemoryCards/Slot1_Enable" value="true" />
+            <string name="MemoryCards/Slot1_Filename">MemC.ps2</string>
+            <int name="EmuCore/GS/upscale_multiplier" value="2" />
+        </map>
+    """.trimIndent()
+
+    @Test
+    fun `slot 1 is read from AetherSX2's private preferences, which it keeps instead of an ini`() {
+        val privateText = Pcsx2DataFolder.cardSettingsOf(aetherPrefs)
+
+        assertEquals("MemC.ps2", Pcsx2DataFolder.read(tempDir.path, fal, privateText = privateText)?.slot1Card)
+        assertNull(Pcsx2DataFolder.read(tempDir.path, fal))
+    }
+
+    @Test
+    fun `a game's own card is read even when the emulator's settings can't be`() {
+        File(tempDir, "gamesettings").mkdirs()
+        File(tempDir, "gamesettings/SLUS-20622_5088CCDB.ini").writeText("[MemoryCards]\nSlot1_Filename = Horror.ps2\n")
+
+        assertEquals("Horror.ps2", Pcsx2DataFolder.read(tempDir.path, fal, "BASLUS-20622")?.slot1Card)
+        assertEquals(
+            "Horror.ps2",
+            Pcsx2DataFolder.read(tempDir.path, fal, "BASLUS-20622", Pcsx2DataFolder.cardSettingsOf(aetherPrefs))?.slot1Card
+        )
+    }
+
+    @Test
+    fun `an ini wins over private preferences`() {
+        File(tempDir, "PCSX2-Android.ini").writeText(thorIni)
+
+        assertEquals("maincard", Pcsx2DataFolder.read(tempDir.path, fal, privateText = "[MemoryCards]\nSlot1_Filename = Old.ps2")?.slot1Card)
+    }
+
+    @Test
+    fun `preferences without card entries say nothing`() {
+        assertNull(Pcsx2DataFolder.cardSettingsOf("<map><int name=\"other\" value=\"1\" /></map>"))
+        assertNull(Pcsx2DataFolder.cardSettingsOf("not xml"))
+    }
+
+    private fun cards(folders: List<String> = emptyList(), files: List<String> = emptyList()): Pcsx2CardsOnDisk {
+        folders.forEach { File(tempDir, "cards/$it").mkdirs(); File(tempDir, "cards/$it/_pcsx2_superblock").writeText("x") }
+        files.forEach { File(tempDir, "cards").mkdirs(); File(tempDir, "cards/$it").writeText("x") }
+        return Pcsx2CardsOnDisk.list(File(tempDir, "cards").path, fal)
+    }
+
+    @Test
+    fun `a folder card beside the default cards is the player's to choose, and nothing switches until then`() {
+        val cards = cards(folders = listOf("MemC.ps2"), files = listOf("Mcd001.ps2", "Mcd002.ps2"))
+
+        assertTrue(cards.needsChoice)
+        assertNull(cards.withoutAsking)
+    }
+
+    @Test
+    fun `the only card is used without asking`() {
+        val cards = cards(folders = listOf("MemC"))
+
+        assertFalse(cards.needsChoice)
+        assertEquals("MemC", cards.withoutAsking?.name)
+    }
+
+    @Test
+    fun `the two default file cards need no question`() {
+        val cards = cards(files = listOf("Mcd001.ps2", "Mcd002.ps2"))
+
+        assertFalse(cards.needsChoice)
+        assertNull(cards.withoutAsking)
+    }
+
+    @Test
+    fun `an empty cards folder leaves the emulator's default`() {
+        val cards = cards()
+
+        assertFalse(cards.needsChoice)
+        assertNull(cards.withoutAsking)
+    }
+
     @Test
     fun `an ini without the sections names nothing`() {
         val settings = Pcsx2DataFolder.parse("[EmuCore]\nEnableCheats = false\n")

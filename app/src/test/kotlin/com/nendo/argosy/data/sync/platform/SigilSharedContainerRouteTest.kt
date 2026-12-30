@@ -28,6 +28,7 @@ import com.nendo.argosy.data.sync.fixtures.collectHashes
 import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.restore
 import com.nendo.argosy.data.sync.fixtures.restoreInto
+import com.nendo.argosy.data.sync.fixtures.restoreTarget
 import com.nendo.argosy.data.sync.fixtures.route
 import com.nendo.argosy.data.sync.fixtures.saveWithin
 import com.nendo.argosy.data.sync.fixtures.uploadSave
@@ -209,13 +210,13 @@ class SigilSharedContainerRouteTest {
     }
 
     @Test
-    fun `a game on its own card keeps the legacy path on a server without Sigil units, with or without a shared card beside it`() = runTest {
+    fun `a game on its own card uploads the legacy way and restores through Sigil on a server without Sigil units`() = runTest {
         for (shared in listOf(emptyList<String>(), listOf("Mcd001.ps2"))) {
             located(shared = shared, own = listOf("$ROM_STEM.ps2"))
 
             assertNull(handler.route(GAME_ID, BUILTIN))
             assertEquals(SigilCollect.NotRouted, handler.collect(GAME_ID, BUILTIN))
-            assertEquals(SigilRestore.NotRouted, handler.restore(GAME_ID, File(tempDir, "download.ps2"), BUILTIN, "download.ps2"))
+            assertEquals(false, handler.restoreTarget(GAME_ID, BUILTIN)?.anchored)
         }
     }
 

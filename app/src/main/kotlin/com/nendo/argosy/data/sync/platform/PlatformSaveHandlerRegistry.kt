@@ -5,6 +5,7 @@ import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.SavePathConfig
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.savepath.Pcsx2CardBase
+import com.nendo.argosy.data.emulator.savepath.Pcsx2CardsOnDisk
 import com.nendo.argosy.data.emulator.savepath.SaveTreeSnap
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.repository.EmulatorSaveConfigRepository
@@ -189,12 +190,41 @@ class PlatformSaveHandlerRegistry @Inject constructor(
      * places and discovers its saves by: the user's chosen path, else the live data folder on any
      * storage volume, else the evaluated default. Null for an emulator with no PCSX2-family layout.
      */
-    suspend fun ps2CardBaseForEmulator(emulatorId: String, emulatorPackage: String?): Pcsx2CardBase? =
+    suspend fun ps2CardBaseForEmulator(
+        emulatorId: String,
+        emulatorPackage: String?,
+        serial: String? = null
+    ): Pcsx2CardBase? =
         withContext(Dispatchers.IO) {
             val config = emulatorPackage?.let { SavePathRegistry.getConfigForPlatformByPackage(it, PS2_SLUG) }
                 ?: SavePathRegistry.getConfigForPlatform(emulatorId, PS2_SLUG)
                 ?: return@withContext null
-            pcsx2Cards.baseFor(config, PS2_SLUG, emulatorPackage)
+            pcsx2Cards.baseFor(config, PS2_SLUG, emulatorPackage, serial)
+        }
+
+    /**
+     * Every memory card in the emulator's cards folder, folder cards first.
+     */
+    suspend fun listPs2CardsForEmulator(emulatorId: String, emulatorPackage: String?): List<MemcardInfo> =
+        withContext(Dispatchers.IO) {
+            val base = ps2CardBaseForEmulator(emulatorId, emulatorPackage) ?: return@withContext emptyList()
+            cardsIn(base.cardsDir)
+        }
+
+    /**
+     * The cards the player has to choose from before a save is placed: empty when the emulator's
+     * settings name the card in slot 1, or the cards on disk leave no doubt.
+     */
+    suspend fun ps2CardsToChooseFrom(emulatorId: String, emulatorPackage: String?, serial: String?): List<MemcardInfo> =
+        withContext(Dispatchers.IO) {
+            val base = ps2CardBaseForEmulator(emulatorId, emulatorPackage, serial) ?: return@withContext emptyList()
+            val isSettled = base.activeCard != null || !Pcsx2CardsOnDisk.list(base.cardsDir, fal).needsChoice
+            if (isSettled) emptyList() else cardsIn(base.cardsDir)
+        }
+
+    private fun cardsIn(cardsDir: String): List<MemcardInfo> =
+        listPs2FolderMemcards(cardsDir) + Pcsx2CardsOnDisk.list(cardsDir, fal).fileCards.map {
+            MemcardInfo(it.name, it.path, gameFolderCount = 0, lastModified = it.lastModified, isFileCard = true)
         }
 
     suspend fun listPs2FolderMemcardsForEmulator(emulatorId: String, emulatorPackage: String?): List<MemcardInfo> =

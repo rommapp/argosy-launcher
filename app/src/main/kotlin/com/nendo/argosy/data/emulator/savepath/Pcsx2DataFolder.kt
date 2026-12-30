@@ -32,6 +32,7 @@ object Pcsx2DataFolder {
     private const val FILE_CARD_SUFFIX = ".ps2"
     private const val GAME_SETTINGS_DIR = "gamesettings"
     private const val INI_SUFFIX = ".ini"
+    private const val AETHERSX2_PACKAGE_PREFIX = "xyz.aethersx2."
     private val DISABLED_VALUES = setOf("false", "0", "no", "off")
     private val REGION_PREFIX = Regex("^B[AEI](?=[A-Z]{4})")
     private val NOT_ALPHANUMERIC = Regex("[^A-Z0-9]")
@@ -51,14 +52,32 @@ object Pcsx2DataFolder {
     }
 
     /**
-     * The ini settings of the data folder [dataRoot], or null when it holds no `PCSX2-Android.ini`.
-     * With a [serial], the game's own `gamesettings/<serial>_<CRC>.ini` is laid over them; the
-     * newest such file wins when the game has several discs.
+     * The settings of the data folder [dataRoot]: its `PCSX2-Android.ini`, else [privateText], the
+     * settings the emulator keeps outside it as [cardSettingsOf] gives them. With a [serial], the
+     * game's own `gamesettings/<serial>_<CRC>.ini` is laid over them; the newest such file wins
+     * when the game has several discs. Null when none of them can be read.
      */
-    fun read(dataRoot: String, fal: FileAccessLayer, serial: String? = null): Pcsx2Settings? {
-        val text = iniPath(dataRoot, fal)?.let { readText(it, fal) } ?: return null
+    fun read(dataRoot: String, fal: FileAccessLayer, serial: String? = null, privateText: String? = null): Pcsx2Settings? {
+        val text = iniPath(dataRoot, fal)?.let { readText(it, fal) } ?: privateText?.takeIf { it.isNotBlank() }
         val gameText = serial?.let { gameIniPath(dataRoot, it, fal) }?.let { readText(it, fal) }
-        return parse(text, gameText)
+        if (text == null && gameText == null) return null
+        return parse(text.orEmpty(), gameText)
+    }
+
+    /**
+     * Whether [packageName] is an AetherSX2 or NetherSX2 build, which keeps its settings in its
+     * private preferences and writes no `PCSX2-Android.ini`.
+     */
+    fun keepsPrivateSettings(packageName: String): Boolean = packageName.startsWith(AETHERSX2_PACKAGE_PREFIX)
+
+    /**
+     * The card settings in AetherSX2's preferences file [prefsXml], as ini text [parse] reads.
+     */
+    fun cardSettingsOf(prefsXml: String): String? {
+        val prefs = SharedPrefsXml.parse(prefsXml)
+        val lines = listOf(SLOT1_ENABLE_KEY, SLOT1_FILENAME_KEY)
+            .mapNotNull { key -> prefs["$CARDS_SECTION/$key"]?.let { "$key = $it" } }
+        return lines.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "[$CARDS_SECTION]\n")
     }
 
     /**

@@ -213,6 +213,7 @@
     <string name="ui_memcard_picker_title">選擇記憶卡</string>
     <string name="ui_memcard_picker_subtitle">存檔同步會讀寫你選擇的記憶卡</string>
     <string name="ui_memcard_picker_empty">空白</string>
+    <string name="ui_memcard_picker_file_card">檔案記憶卡</string>
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="other">%d款遊戲的存檔</item>
     </plurals>

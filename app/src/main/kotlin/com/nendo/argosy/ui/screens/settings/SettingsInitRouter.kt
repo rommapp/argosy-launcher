@@ -1100,13 +1100,13 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                 else -> com.nendo.argosy.data.emulator.StatePathRegistry.getConfig(emulatorIdForStateCheck) != null
             }
 
-            val saveConfigForMemcard = if (config.platform.slug == "ps2") {
+            val selectedMemcard = if (config.platform.slug == "ps2") {
                 val effectiveSaveConfigIdMc = emulatorId?.let { id ->
                     val pkg = config.effectiveEmulatorPackage
                     pkg?.let { SavePathRegistry.getConfigByPackage(it) }?.emulatorId
                         ?: SavePathRegistry.getConfig(id)?.emulatorId
                 }
-                effectiveSaveConfigIdMc?.let { vm.emulatorDelegate.getEmulatorSaveConfig(it) }
+                effectiveSaveConfigIdMc?.let { vm.emulatorDelegate.selectedMemcardPath(it) }
             } else null
 
             val folderMemcards = if (
@@ -1130,7 +1130,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                 isUserStatePathOverride = isUserStatePathOverride,
                 folderMemcardCount = folderMemcardCount,
                 onlyMemcardPath = folderMemcards?.singleOrNull()?.path,
-                selectedMemcardPath = saveConfigForMemcard?.selectedMemcardPath
+                selectedMemcardPath = selectedMemcard
             )
         }
         vm.storageDelegate.setPendingEmulatorInfo(platformEmulatorInfoMap)

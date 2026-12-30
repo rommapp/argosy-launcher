@@ -922,7 +922,14 @@ class GameLauncher @Inject constructor(
         return null
     }
 
-    private suspend fun ps2MemcardGate(gameId: Long, game: GameEntity, emulator: EmulatorDef): LaunchResult? {
+    /**
+     * The memory card question [game] has to be asked before its save is placed, or null when the
+     * card in use is known.
+     */
+    suspend fun memcardQuestion(game: GameEntity): LaunchResult.SelectMemcard? =
+        resolveEmulator(game)?.let { ps2MemcardGate(game.id, game, it) }
+
+    private suspend fun ps2MemcardGate(gameId: Long, game: GameEntity, emulator: EmulatorDef): LaunchResult.SelectMemcard? {
         if (game.platformSlug != "ps2") return null
         if (emulator.launchConfig.isInProcess) return null
         if (emulatorConfigDao.getSelectedMemcardForGame(gameId) != null) return null
@@ -933,11 +940,11 @@ class GameLauncher @Inject constructor(
                 emulatorPackage = emulator.packageName
             )
         ) ?: return null
-        val userConfig = emulatorSaveConfigRepository.getByEmulator(emulatorId)
-        if (userConfig?.selectedMemcardPath != null) return null
-        val cards = saveHandlerRegistry.listPs2FolderMemcardsForEmulator(
+        if (emulatorSaveConfigRepository.selectedMemcardPath(emulatorId) != null) return null
+        val cards = saveHandlerRegistry.ps2CardsToChooseFrom(
             emulatorId = emulatorId,
-            emulatorPackage = emulator.packageName
+            emulatorPackage = emulator.packageName,
+            serial = game.saveId ?: game.titleId
         )
         if (cards.size <= 1) return null
         Logger.info(TAG, "[Launch] PS2 memcard gate triggered | gameId=$gameId, cards=${cards.size}")

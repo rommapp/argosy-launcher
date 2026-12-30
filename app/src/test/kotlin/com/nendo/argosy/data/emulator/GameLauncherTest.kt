@@ -120,7 +120,9 @@ class GameLauncherTest {
         coreOptionResolver = mockk(relaxed = true)
         coreSystemDataManager = mockk(relaxed = true)
         gameFileDao = mockk(relaxed = true)
-        emulatorSaveConfigRepository = mockk(relaxed = true)
+        emulatorSaveConfigRepository = mockk(relaxed = true) {
+            coEvery { selectedMemcardPath(any()) } returns null
+        }
         saveHandlerRegistry = mockk(relaxed = true)
         libretroStatePathResolver = mockk(relaxed = true)
         coEvery { libretroStatePathResolver.liveStateBaseDir(any()) } returns
@@ -1519,7 +1521,7 @@ class GameLauncherTest {
     fun `PS2 on the built-in core never raises the memory card picker`() = runTest {
         bindPs2ToBuiltin(coreSupportsPs2 = true)
         every { biosRepository.getLibretroSystemDir() } returns tempFolder.newFolder("system-cards")
-        coEvery { saveHandlerRegistry.listPs2FolderMemcardsForEmulator(any(), any()) } returns listOf(
+        coEvery { saveHandlerRegistry.ps2CardsToChooseFrom(any(), any(), any()) } returns listOf(
             mockk(relaxed = true),
             mockk(relaxed = true)
         )
@@ -1527,7 +1529,7 @@ class GameLauncherTest {
         val result = launcher.launch(1L)
 
         assertTrue("got ${result::class.simpleName}", result !is LaunchResult.SelectMemcard)
-        coVerify(exactly = 0) { saveHandlerRegistry.listPs2FolderMemcardsForEmulator(any(), any()) }
+        coVerify(exactly = 0) { saveHandlerRegistry.ps2CardsToChooseFrom(any(), any(), any()) }
     }
 
     // -----------------------------------------------------------------------

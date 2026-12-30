@@ -70,7 +70,8 @@ data class MemcardPickerState(
     val emulatorId: String,
     val platformName: String,
     val cards: List<com.nendo.argosy.data.sync.platform.MemcardInfo>,
-    val request: LaunchRequest
+    val request: LaunchRequest,
+    val asksBeforeSaves: Boolean = false
 )
 
 class GameLaunchDelegate @Inject constructor(
@@ -261,6 +262,11 @@ class GameLaunchDelegate @Inject constructor(
                         return@launch
                     }
                 }
+                val cardQuestion = if (startsFresh) gameLauncher.memcardQuestion(game) else null
+                if (cardQuestion != null && !ticket.isCancelled) {
+                    _memcardPickerState.value = pickerStateOf(cardQuestion, request, asksBeforeSaves = true)
+                    return@launch
+                }
                 if (startsFresh && (ticket.isCancelled || !preLaunchRecapStep.run(ticket, gameId, game.title))) {
                     onLaunchFailed()
                     return@launch
@@ -362,13 +368,7 @@ class GameLaunchDelegate @Inject constructor(
                 _discPickerState.value = DiscPickerState(result.gameId, result.discs, request)
             }
             is LaunchResult.SelectMemcard -> {
-                _memcardPickerState.value = MemcardPickerState(
-                    gameId = result.gameId,
-                    emulatorId = result.emulatorId,
-                    platformName = result.platformName,
-                    cards = result.cards,
-                    request = request
-                )
+                _memcardPickerState.value = pickerStateOf(result, request)
             }
             else -> if (callbacks.onProblem(result)) {
                 callbacks.onFailed()
@@ -377,6 +377,19 @@ class GameLaunchDelegate @Inject constructor(
             }
         }
     }
+
+    private fun pickerStateOf(
+        question: LaunchResult.SelectMemcard,
+        request: LaunchRequest,
+        asksBeforeSaves: Boolean = false
+    ) = MemcardPickerState(
+        gameId = question.gameId,
+        emulatorId = question.emulatorId,
+        platformName = question.platformName,
+        cards = question.cards,
+        request = request,
+        asksBeforeSaves = asksBeforeSaves
+    )
 
     private suspend fun handOff(
         ticket: LaunchProgressTracker.Ticket,
@@ -560,6 +573,10 @@ class GameLaunchDelegate @Inject constructor(
 
         scope.launch {
             emulatorSaveConfigRepository.setMemcardPath(state.emulatorId, cardPath)
+            if (state.asksBeforeSaves) {
+                launchGame(scope, state.request, allowVariantPrompt = false, callbacks = LaunchCallbacks(onFailed = onRefused))
+                return@launch
+            }
             continuePickedLaunch(state.request, onRefused = onRefused) { ticket, variantFileId ->
                 val result = launchGameUseCase(
                     gameId = state.gameId,

@@ -60,7 +60,9 @@ class GameLaunchVersionTest {
     private val intent: Intent = mockk(relaxed = true) { every { component } returns null }
     private val gameRepository: GameRepository = mockk(relaxed = true) { coEvery { getById(GAME) } returns game }
     private val variantResolver: VariantResolver = mockk()
-    private val gameLauncher: GameLauncher = mockk(relaxed = true)
+    private val gameLauncher: GameLauncher = mockk(relaxed = true) {
+        coEvery { memcardQuestion(any()) } returns null
+    }
     private val launchGameUseCase: LaunchGameUseCase = mockk()
     private val launchWithSync: LaunchWithSyncUseCase = mockk {
         every { invokeWithProgress(any(), any(), any()) } returns emptyFlow()
@@ -344,6 +346,24 @@ class GameLaunchVersionTest {
         runCurrent()
 
         launchedTimes(1, FRENCH, picked = false)
+    }
+
+    @Test
+    fun `an unknown memory card is asked about before any save is loaded, then the save loads`() = runTest {
+        useCaseReturns(LaunchResult.Cancelled)
+        coEvery { gameLauncher.memcardQuestion(any()) } returnsMany listOf(
+            LaunchResult.SelectMemcard(GAME, "aethersx2", "PlayStation 2", emptyList()),
+            null
+        )
+        val delegate = delegate(tracker())
+
+        launch(delegate, LaunchRequest(GameStart(GAME), version = LaunchVersion.Picked(FRENCH)))
+        assertNotNull(delegate.memcardPickerState.value)
+        syncedTimes(0)
+
+        delegate.selectMemcard(this, "/cards/a.ps2")
+        runCurrent()
+        syncedTimes(1)
     }
 
     private fun activeSaveIsHardcore(version: SaveVersion) {

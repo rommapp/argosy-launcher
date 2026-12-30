@@ -67,7 +67,10 @@ class SnapshotSyncEngineTest {
         coEvery { getByRommFileId(any()) } returns null
     }
     private val channelDao = mockk<SnapshotChannelDao>(relaxed = true)
-    private val sigil = mockk<SigilSaveHandler>()
+    private val sigil = mockk<SigilSaveHandler> {
+        coEvery { isOnAnotherCard(any(), any()) } returns false
+        coEvery { rememberCard(any(), any()) } returns Unit
+    }
     private val prefs = mockk<SyncPreferencesRepository>()
     private val moshi = Moshi.Builder().build()
     private val snapshotJson = moshi.adapter(RomMSnapshot::class.java)
@@ -375,6 +378,49 @@ class SnapshotSyncEngineTest {
         assertEquals(41L, manifest.getLong("expected_current_id"))
         assertEquals(CHANNEL, manifest.getString("channel_id"))
         assertTrue(!manifest.has("label"))
+    }
+
+    @Test
+    fun `a save another app uploaded as its emulator wrote it is not pushed back once placed`() = runBlocking {
+        val card = RomMSnapshotSave(420, "whole-card", "whole-card", format = "native")
+        val theirs = snapshot(42, null).copy(save = card)
+        coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns null
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(theirs))
+        coEvery { api.getSnapshot(42, any(), any()) } returns Response.success(theirs)
+        coEvery { sigil.collectHashes(GAME_ID, EMULATOR, any()) } returnsMany
+            listOf(com.nendo.argosy.data.sync.platform.SigilCollect.Absent, sigilHashes(local))
+        coEvery {
+            downloader.downloadSave(GAME_ID, EMULATOR, null, false, 420L, true)
+        } returns com.nendo.argosy.data.repository.SaveSyncResult.Success()
+
+        assertEquals(SnapshotSyncResult.Applied(42), engine.sync(GAME_ID, EMULATOR, null))
+        assertEquals("whole-card", stored.captured.heldSaveHash)
+        assertEquals("identity-a", stored.captured.heldSaveIdentityHash)
+
+        coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns stored.captured
+        assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `a save placed before its own identity was recorded is recognised through the save cache`() = runBlocking {
+        coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "whole-card", "whole-card", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "whole-card")))
+        coEvery { saveCacheDao.getAllByGameChannelAndHash(GAME_ID, any(), any(), any(), "whole-card") } returns
+            listOf(mockk { every { identityHash } returns "identity-a" })
+
+        assertEquals(SnapshotSyncResult.UpToDate, engine.sync(GAME_ID, EMULATOR, null))
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
+    }
+
+    @Test
+    fun `a different save on another memory card is asked about, never pushed as progress`() = runBlocking {
+        coEvery { sigil.isOnAnotherCard(any(), any()) } returns true
+        coEvery { channelDao.get(3L, GAME_ID, FILE_ID, "default") } returns SnapshotChannelEntity(3L, GAME_ID, "default", CHANNEL, FILE_ID, 41, "d", "old", "old-identity", 0)
+        coEvery { api.listChannels(listOf(FILE_ID)) } returns channelsOf(listOf(snapshot(41, "old")))
+
+        assertTrue(engine.sync(GAME_ID, EMULATOR, null) is SnapshotSyncResult.Conflict)
+        coVerify(exactly = 0) { api.pushSnapshot(any(), any()) }
     }
 
     @Test
@@ -1223,7 +1269,7 @@ class SnapshotSyncEngineTest {
         coEvery { downloader.downloadSave(GAME_ID, EMULATOR, null, false, 420L, true) } returns
             com.nendo.argosy.data.repository.SaveSyncResult.Error("disk full")
 
-        assertEquals(SnapshotSyncResult.Failed("disk full"), apply42())
+        assertEquals(SnapshotSyncResult.Failed("disk full", SnapshotFailure.NOT_PLACED), apply42())
 
         verifyNothingChanged(live)
         assertEquals("the channel never moved on", listOf<String?>("before"), moved)

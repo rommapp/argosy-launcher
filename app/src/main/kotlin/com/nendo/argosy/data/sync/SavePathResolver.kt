@@ -12,7 +12,6 @@ import com.nendo.argosy.data.emulator.TitleIdExtractor
 import com.nendo.argosy.data.emulator.VersionFolders
 import com.nendo.argosy.data.emulator.forVersion
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
-import com.nendo.argosy.data.local.dao.EmulatorSaveConfigDao
 import com.nendo.argosy.data.local.dao.GameDao
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.storage.FileAccessLayer
@@ -65,7 +64,6 @@ sealed interface SaveLookup {
 class SavePathResolver @Inject constructor(
     @ApplicationContext private val context: Context,
     private val fal: FileAccessLayer,
-    private val emulatorSaveConfigDao: EmulatorSaveConfigDao,
     private val emulatorSaveConfigRepository: com.nendo.argosy.data.repository.EmulatorSaveConfigRepository,
     private val emulatorConfigDao: EmulatorConfigDao,
     private val gameDao: GameDao,
@@ -173,7 +171,6 @@ class SavePathResolver @Inject constructor(
             ?: SavePathRegistry.getConfigForPlatform(emulatorId, platformSlug)
             ?: return@withContext null
         val effectiveEmulatorId = config.emulatorId
-        val userConfig = emulatorSaveConfigDao.getByEmulator(effectiveEmulatorId)
         val isRetroArch =
             com.nendo.argosy.data.emulator.RetroArchPathResolver.isRetroArch(effectiveEmulatorId)
         val candidates = buildList {
@@ -182,7 +179,7 @@ class SavePathResolver @Inject constructor(
             pcsx2Cards.baseFor(config, platformSlug, emulatorPackage)?.let { add(it.cardsDir) }
             userBaseOverride(effectiveEmulatorId, platformSlug, emulatorPackage)?.let { add(it) }
             emulatorConfigDao.getSelectedMemcardForGame(file.game.id)?.let { add(it) }
-            userConfig?.selectedMemcardPath?.let { add(it) }
+            emulatorSaveConfigRepository.selectedMemcardPath(effectiveEmulatorId)?.let { add(it) }
             if (isRetroArch) {
                 val req = com.nendo.argosy.data.emulator.RetroArchPathResolver.Request(
                     emulatorId = effectiveEmulatorId,
@@ -312,7 +309,6 @@ class SavePathResolver @Inject constructor(
         }
 
         val effectiveEmulatorId = config.emulatorId
-        val userConfig = emulatorSaveConfigDao.getByEmulator(effectiveEmulatorId)
         val isRetroArch =
             com.nendo.argosy.data.emulator.RetroArchPathResolver.isRetroArch(effectiveEmulatorId)
         val besideRomBaseDir = besideRomDir(config, file, emulatorPackage)
@@ -325,8 +321,7 @@ class SavePathResolver @Inject constructor(
             ?: pcsx2Base?.cardsDir
             ?: userBaseOverride(effectiveEmulatorId, platformSlug, emulatorPackage)
         val savePathOverrideForLog = overrideBaseDir
-        val effectiveMemcard =
-            emulatorConfigDao.getSelectedMemcardForGame(file.game.id) ?: userConfig?.selectedMemcardPath
+        val effectiveMemcard = selectedMemcard(file.game.id, effectiveEmulatorId)
         val selectedMemcardForLog = effectiveMemcard
 
         if (overrideBaseDir != null && !isRetroArch) {
@@ -1137,11 +1132,8 @@ class SavePathResolver @Inject constructor(
         val config = SavePathRegistry.getConfigForPlatform(emulatorId, platformSlug) ?: return null
         if (!config.usesFolderBasedSaves) return null
 
-        val userConfig = emulatorSaveConfigDao.getByEmulator(config.emulatorId)
         val basePathOverride = userBaseOverride(config.emulatorId, platformSlug, emulatorPackage)
-        val selectedMemcard =
-            (emulatorConfigDao.getSelectedMemcardForGame(gameId) ?: userConfig?.selectedMemcardPath)
-                ?.takeIf { directoryExists(it) }
+        val selectedMemcard = selectedMemcard(gameId, config.emulatorId)?.takeIf { directoryExists(it) }
 
         val pcsx2Base = if (platformSlug == "switch") null else pcsx2Cards.baseFor(config, platformSlug, emulatorPackage)
         val baseDir = (if (platformSlug == "switch") {
@@ -1217,7 +1209,7 @@ class SavePathResolver @Inject constructor(
 
     private suspend fun selectedMemcard(gameId: Long, configId: String): String? =
         (emulatorConfigDao.getSelectedMemcardForGame(gameId)
-            ?: emulatorSaveConfigDao.getByEmulator(configId)?.selectedMemcardPath)
+            ?: emulatorSaveConfigRepository.selectedMemcardPath(configId))
             ?.takeIf { it.isNotBlank() }
 
     /**

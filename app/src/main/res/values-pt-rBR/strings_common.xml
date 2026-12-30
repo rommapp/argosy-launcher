@@ -207,6 +207,7 @@
     <string name="ui_memcard_picker_title">SELECIONAR CARTÃO DE MEMÓRIA</string>
     <string name="ui_memcard_picker_subtitle">A sincronização de saves lê e grava o cartão que você escolher</string>
     <string name="ui_memcard_picker_empty">vazio</string>
+    <string name="ui_memcard_picker_file_card">cartão em arquivo</string>
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="one">%d save de jogo</item>
         <item quantity="many">%d saves de jogo</item>

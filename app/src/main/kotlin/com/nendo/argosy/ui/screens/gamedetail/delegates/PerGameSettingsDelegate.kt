@@ -504,11 +504,10 @@ class PerGameSettingsDelegate @Inject constructor(
         val inheritedExtension = emulatorConfigDao.getPreferredExtension(game.platformId)?.takeIf { it.isNotBlank() }
 
         val memcardCanonicalId = emulatorContext.memcardCanonicalId
-        val memcardUserConfig = memcardCanonicalId?.let { emulatorSaveConfigRepository.getByEmulator(it) }
         val memcardCards = emulatorContext.memcards
         val showMemcardRow = emulatorContext.showMemcardRow
         val perGameMemcardPath = emulatorConfigDao.getSelectedMemcardForGame(gameId)?.takeIf { it.isNotBlank() }
-        val inheritedMemcardPath = memcardUserConfig?.selectedMemcardPath?.takeIf { it.isNotBlank() }
+        val inheritedMemcardPath = memcardCanonicalId?.let { emulatorSaveConfigRepository.selectedMemcardPath(it) }
         val inheritedMemcardName = inheritedMemcardPath
             ?.let { p -> memcardCards.find { it.path == p }?.name ?: File(p).name }
             ?: memcardCards.firstOrNull()?.name

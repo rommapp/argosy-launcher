@@ -25,6 +25,7 @@ import com.nendo.argosy.util.AppPaths
 import com.nendo.argosy.data.emulator.SavePathRegistry
 import com.nendo.argosy.data.emulator.SwitchProfileParser
 import com.nendo.argosy.data.emulator.savepath.FlycastStandaloneConfig
+import com.nendo.argosy.data.emulator.savepath.Pcsx2CardsOnDisk
 import com.nendo.argosy.data.emulator.savepath.Pcsx2DataFolder
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
 import com.nendo.argosy.data.local.entity.GameEntity
@@ -201,19 +202,29 @@ class SigilSaveHandler @Inject constructor(
         private const val STALE_UNIT_MS = 6 * 60 * 60 * 1000L
         private const val NEUTRAL_SRAM_NAME = "save.sram"
         private val SRAM_NAMED_SINGLE_PLATFORMS = setOf("gb", "gbc", "gba")
-        private val OWN_FORM_PLATFORMS = setOf("gba")
+        private val FORM_REPAIR_PLATFORMS = setOf("gba")
+        private val RAW_CARD_PLATFORMS = setOf("ps2")
+        private val ZIP_MAGIC = listOf(0x50, 0x4B)
         private const val GBA_CLOCK_FOOTER = 16L
         private const val GBA_FOOTER_ALIGNMENT = 512L
         private const val VBA_NEXT_FILE_SIZE = 0x22000L
         private const val GBA_CORE_SAVE_MEMORY = 0x20000L
 
         /**
-         * Whether a restore on [platformSlug] still places through the game's own Sigil layout when
-         * [unitsEnabled] is false: the platforms whose layouts rewrite any emulator's raw file into
-         * the form the target emulator reads.
+         * Whether a raw save on [platformSlug] is a memory card several games share, which only
+         * Sigil can take one game's saves out of.
          */
-        fun restoresInOwnForm(platformSlug: String, unitsEnabled: Boolean): Boolean =
-            !unitsEnabled && PlatformDefinitions.getCanonicalSlug(platformSlug) in OWN_FORM_PLATFORMS
+        fun sharesRawCards(platformSlug: String): Boolean =
+            PlatformDefinitions.getCanonicalSlug(platformSlug) in RAW_CARD_PLATFORMS
+
+        private fun isZip(file: File): Boolean = file.inputStream().use { input ->
+            ZIP_MAGIC.all { input.read() == it }
+        }
+
+        internal fun isUnder(root: String, path: String): Boolean {
+            val base = root.trimEnd('/')
+            return path.trimEnd('/').let { it == base || it.startsWith("$base/") }
+        }
 
         /**
          * Whether a [length]-byte save on [platformSlug] is another emulator's form that the
@@ -222,7 +233,7 @@ class SigilSaveHandler @Inject constructor(
          * footered file loads as it is, with the clock where the core reads it.
          */
         fun needsFormRepair(platformSlug: String, length: Long): Boolean {
-            if (PlatformDefinitions.getCanonicalSlug(platformSlug) !in OWN_FORM_PLATFORMS) return false
+            if (PlatformDefinitions.getCanonicalSlug(platformSlug) !in FORM_REPAIR_PLATFORMS) return false
             if (length <= GBA_CORE_SAVE_MEMORY) return false
             val footered = length % GBA_FOOTER_ALIGNMENT == GBA_CLOCK_FOOTER
             return footered || length == VBA_NEXT_FILE_SIZE
@@ -241,7 +252,7 @@ class SigilSaveHandler @Inject constructor(
         private const val PCSX2_MEMCARD_DIR = "pcsx2/memcards"
         const val PCSX2_STANDALONE_LAYOUT = "pcsx2_standalone"
         private const val PCSX2_STANDALONE_CARD_DIR = "memcards"
-        private const val PCSX2_DEFAULT_CARD = "Mcd001.ps2"
+        private const val PCSX2_DEFAULT_CARD = Pcsx2CardsOnDisk.DEFAULT_CARD
         private const val PS2_CARD_SUFFIX = ".ps2"
 
         private const val FLYCAST_LAYOUT = "flycast"
@@ -564,6 +575,8 @@ class SigilSaveHandler @Inject constructor(
 
     private val genesisSaveMemory = GenesisSaveMemory()
 
+    private val cardsInStep by lazy { CardsInStep(context) }
+
     /**
      * Whether every routed save travels as a Sigil unit: on a RomM 5.5+ server, and while
      * disconnected from a server last seen at 5.5+. Older servers, and a server never reached,
@@ -709,7 +722,7 @@ class SigilSaveHandler @Inject constructor(
             root = found.path,
             emulatorPackage = emulatorPackage,
             profile = profileFor(layout, emulatorPackage, found),
-            options = optionsFor(layout, game, config.emulatorId, found.path),
+            options = optionsFor(layout, game, config.emulatorId, found.path, emulatorPackage),
             openFolder = found.open,
             renamedAnchor = found.renamedAnchor
         )
@@ -783,15 +796,45 @@ class SigilSaveHandler @Inject constructor(
         layout: String,
         game: GameEntity,
         configEmulatorId: String,
-        root: String
+        root: String,
+        emulatorPackage: String?
     ): Map<String, String> {
         if (layout != PCSX2_STANDALONE_LAYOUT) return emptyMap()
         val chosen = emulatorConfigDao.getSelectedMemcardForGame(game.id)
-            ?: emulatorSaveConfigRepository.getByEmulator(configEmulatorId)?.selectedMemcardPath
+            ?: emulatorSaveConfigRepository.selectedMemcardPath(configEmulatorId)
         val name = chosen?.trimEnd('/')?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-            ?: Pcsx2DataFolder.read(root, fal, game.saveId ?: game.titleId)?.slot1Card
+            ?: slot1CardOf(root, game, emulatorPackage)
             ?: return emptyMap()
         return mapOf(PCSX2_SLOT1_OPTION to name)
+    }
+
+    private suspend fun slot1CardOf(root: String, game: GameEntity, emulatorPackage: String?): String? {
+        val privateText = emulatorSaveConfigRepository.privateCardSettings(emulatorPackage)
+        val settings = Pcsx2DataFolder.read(root, fal, game.saveId ?: game.titleId, privateText)
+        return settings?.slot1Card
+            ?: Pcsx2CardsOnDisk.list(Pcsx2DataFolder.cardsDir(root, settings), fal).withoutAsking?.name
+    }
+
+    private suspend fun slot1CardFor(version: SaveVersion, emulatorId: String?): String? {
+        val file = versionFiles.resolve(version) ?: return null
+        val route = resolveRoute(file, emulatorId, allowGeneric = false)?.takeIf { it.layout == PCSX2_STANDALONE_LAYOUT }
+        return route?.let { it.options[PCSX2_SLOT1_OPTION] ?: PCSX2_DEFAULT_CARD }
+    }
+
+    /**
+     * Whether [version]'s PS2 saves are now read from another memory card than the one last in
+     * step, so a difference there is no progress since then.
+     */
+    suspend fun isOnAnotherCard(version: SaveVersion, emulatorId: String?): Boolean = withContext(Dispatchers.IO) {
+        val card = slot1CardFor(version, emulatorId) ?: return@withContext false
+        card != (cardsInStep.of(version) ?: PCSX2_DEFAULT_CARD)
+    }
+
+    /**
+     * Notes that [version]'s save on the memory card in use now is the one last in step.
+     */
+    suspend fun rememberCard(version: SaveVersion, emulatorId: String?): Unit = withContext(Dispatchers.IO) {
+        slot1CardFor(version, emulatorId)?.let { cardsInStep.remember(version, it) }
     }
 
     private fun accessPaths(route: SigilRoute): Array<String> = saveLocator.accessPaths(route).toTypedArray()
@@ -988,32 +1031,41 @@ class SigilSaveHandler @Inject constructor(
         listFiles()?.filter { it.lastModified() < stale }?.forEach { it.delete() }
     }
 
+    /**
+     * Places [unitFile], whatever form it was uploaded in, on every server. [trackedPath] is where
+     * sync looks for this save; an unanchored placement whose root doesn't hold it is NotRouted.
+     * NotRouted leaves the save to the caller's own writers.
+     */
     suspend fun restore(
         version: SaveVersion,
         unitFile: File,
         emulatorId: String? = null,
-        unitName: String?
+        unitName: String?,
+        trackedPath: String? = null
     ): SigilRestore = withContext(Dispatchers.IO) {
         val target = restoreTarget(version, emulatorId) ?: return@withContext SigilRestore.NotRouted
         val unit = SaveBytes.Stored(unitFile)
         if (target.anchored) return@withContext restoreInto(target.route, version, unit, unitName)
-        when (val placed = place(target.route, version, unit, anchor = false, unitName = unitName)) {
-            is SigilRestore.Refused -> {
-                Logger.warn(TAG, "[SaveSync] SIGIL | game ${version.gameId}: ${target.route.layout} refused the save in its own form, placing it as it came | ${placed.reason}")
-                SigilRestore.NotRouted
-            }
-            else -> placed
+        if (trackedPath != null && !isUnder(target.route.root, trackedPath)) {
+            Logger.info(TAG, "[SaveSync] SIGIL | game ${version.gameId}: the save is kept at $trackedPath, outside ${target.route.root}, not placing it under ${target.route.layout}")
+            return@withContext SigilRestore.NotRouted
         }
+        val file = versionFiles.resolve(version)?.let { withSaveId(target.route, it) }
+        if (file == null || lacksSaveId(target.route, file.game)) return@withContext SigilRestore.NotRouted
+        val placed = place(target.route, version, unit, anchor = false, unitName = unitName)
+        if (placed !is SigilRestore.Refused) return@withContext placed
+        if (sharesRawCards(file.game.platformSlug) && !isZip(unitFile)) return@withContext placed
+        Logger.warn(TAG, "[SaveSync] SIGIL | game ${version.gameId}: ${target.route.layout} refused the save in its own form, placing it as it came | ${placed.reason}")
+        SigilRestore.NotRouted
     }
 
     /**
      * Where a restore of [version]'s save for [emulatorId] is placed: under [route], anchored, or
-     * under the game's own layout, unanchored, as [restoresInOwnForm] allows.
+     * under the game's own layout, unanchored, when nothing routes its uploads through Sigil.
      */
     suspend fun restoreTarget(version: SaveVersion, emulatorId: String?): SigilRestoreTarget? = withContext(Dispatchers.IO) {
         val file = versionFiles.resolve(version) ?: return@withContext null
         routeOf(file, emulatorId)?.let { return@withContext SigilRestoreTarget(it, anchored = true) }
-        if (!restoresInOwnForm(file.game.platformSlug, unitsEnabled())) return@withContext null
         resolveRoute(file, emulatorId, allowGeneric = false)?.let { SigilRestoreTarget(it, anchored = false) }
     }
 
@@ -1024,7 +1076,7 @@ class SigilSaveHandler @Inject constructor(
      */
     suspend fun repairForm(version: SaveVersion, emulatorId: String?, saveFile: File): SigilRestore = withContext(Dispatchers.IO) {
         val file = versionFiles.resolve(version) ?: return@withContext SigilRestore.NotRouted
-        if (PlatformDefinitions.getCanonicalSlug(file.game.platformSlug) !in OWN_FORM_PLATFORMS) {
+        if (PlatformDefinitions.getCanonicalSlug(file.game.platformSlug) !in FORM_REPAIR_PLATFORMS) {
             return@withContext SigilRestore.NotRouted
         }
         val route = resolveRoute(file, emulatorId, allowGeneric = false) ?: return@withContext SigilRestore.NotRouted

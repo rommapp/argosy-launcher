@@ -217,6 +217,7 @@
     <string name="ui_memcard_picker_title">SPEICHERKARTE AUSWÄHLEN</string>
     <string name="ui_memcard_picker_subtitle">Spielstand-Sync liest und schreibt die gewählte Karte</string>
     <string name="ui_memcard_picker_empty">leer</string>
+    <string name="ui_memcard_picker_file_card">Dateikarte</string>
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="one">%d Spielstand</item>
         <item quantity="other">%d Spielstände</item>

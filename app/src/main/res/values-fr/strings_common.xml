@@ -232,6 +232,7 @@
     <string name="ui_memcard_picker_title">SÉLECTIONNER LA CARTE MÉMOIRE</string>
     <string name="ui_memcard_picker_subtitle">La synchro des sauvegardes lit et écrit la carte choisie</string>
     <string name="ui_memcard_picker_empty">vide</string>
+    <string name="ui_memcard_picker_file_card">carte fichier</string>
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="one">%d sauvegarde de jeu</item>
         <item quantity="many">%d sauvegardes de jeu</item>

@@ -13,6 +13,7 @@ import com.nendo.argosy.data.sync.SaveUnitResolver
 import com.nendo.argosy.data.sync.fixtures.localRoute
 import com.nendo.argosy.data.sync.fixtures.mainVersionFiles
 import com.nendo.argosy.data.sync.fixtures.repairForm
+import com.nendo.argosy.data.sync.fixtures.restore
 import com.nendo.argosy.data.sync.fixtures.restoreTarget
 import com.nendo.argosy.data.sync.fixtures.route
 import io.mockk.coEvery
@@ -37,16 +38,17 @@ class SigilOwnFormRestoreTest {
     private val saveUnitResolver = mockk<SaveUnitResolver>(relaxed = true)
     private val builtinSaveBase = mockk<BuiltinSaveBase>(relaxed = true)
     private val connectionManager = mockk<RomMConnectionManager>(relaxed = true)
+    private val fal = mockk<com.nendo.argosy.data.storage.FileAccessLayer>(relaxed = true)
 
     private val handler = SigilSaveHandler(
-        context = mockk<Context>(relaxed = true),
+        context = mockk<Context>(relaxed = true) { every { filesDir } returns File("/data/user/0/com.nendo.argosy/files") },
         versionFiles = mainVersionFiles(gameDao),
         emulatorResolver = emulatorResolver,
         emulatorSaveConfigRepository = mockk(relaxed = true),
         switchProfileParser = mockk(relaxed = true),
         titleDbRepository = mockk(relaxed = true),
         emulatorConfigDao = mockk(relaxed = true),
-        fal = mockk(relaxed = true),
+        fal = fal,
         connectionManager = { connectionManager },
         saveUnitResolver = saveUnitResolver,
         builtinSaveBase = builtinSaveBase,
@@ -100,11 +102,54 @@ class SigilOwnFormRestoreTest {
         assertFalse(SigilSaveHandler.needsFormRepair("snes", 528))
     }
 
+    private fun refusingAccess(): File {
+        every { connectionManager.snapshotsEnabled() } returns false
+        every { fal.prepareSaveAccess(*anyVararg()) } returns false
+        return File.createTempFile("download", ".sav").apply { deleteOnExit() }
+    }
+
     @Test
-    fun `only GBA restores in its own form without Sigil units, and nothing does with them`() {
-        assertTrue(SigilSaveHandler.restoresInOwnForm("gba", unitsEnabled = false))
-        assertFalse(SigilSaveHandler.restoresInOwnForm("psx", unitsEnabled = false))
-        assertFalse(SigilSaveHandler.restoresInOwnForm("gba", unitsEnabled = true))
+    fun `a raw PS2 card Sigil refuses is never placed another way`() = runTest {
+        builtinGame("ps2", "pcsx2")
+        val card = refusingAccess().apply { writeBytes("Sony PS2 Memory Card Format ".toByteArray()) }
+
+        val restored = handler.restore(GAME_ID, card, EmulatorRegistry.BUILTIN_ID, "Game.ps2")
+
+        assertTrue("got $restored", restored is SigilRestore.Refused)
+    }
+
+    @Test
+    fun `a zip of PS2 save folders Sigil refuses goes to the folder handler`() = runTest {
+        builtinGame("ps2", "pcsx2")
+        val zip = refusingAccess().apply { writeBytes("PK rest".toByteArray()) }
+
+        assertEquals(SigilRestore.NotRouted, handler.restore(GAME_ID, zip, EmulatorRegistry.BUILTIN_ID, "Game.zip"))
+    }
+
+    @Test
+    fun `a save of one game's own that Sigil refuses is placed as it came`() = runTest {
+        builtinGame("psx", "pcsx_rearmed")
+        val save = refusingAccess().apply { writeBytes(ByteArray(64)) }
+
+        assertEquals(SigilRestore.NotRouted, handler.restore(GAME_ID, save, EmulatorRegistry.BUILTIN_ID, "Game.srm"))
+    }
+
+    @Test
+    fun `a save sync keeps outside the layout's folder is not placed through Sigil`() = runTest {
+        builtinGame("ps2", "pcsx2")
+        val card = refusingAccess().apply { writeBytes("Sony PS2 Memory Card Format ".toByteArray()) }
+
+        assertEquals(
+            SigilRestore.NotRouted,
+            handler.restore(GAME_ID, card, EmulatorRegistry.BUILTIN_ID, "Game.ps2", trackedPath = "/elsewhere/Mcd001.ps2")
+        )
+    }
+
+    @Test
+    fun `a folder holds itself and what is inside it, not a sibling with a longer name`() {
+        assertTrue(SigilSaveHandler.isUnder("/files/", "/files"))
+        assertTrue(SigilSaveHandler.isUnder("/files", "/files/memcards/Mcd001.ps2"))
+        assertFalse(SigilSaveHandler.isUnder("/files", "/files2/memcards"))
     }
 
     @Test
@@ -121,8 +166,19 @@ class SigilOwnFormRestoreTest {
     }
 
     @Test
-    fun `a game on another platform keeps the legacy restore on a server without Sigil units`() = runTest {
+    fun `every platform with a Sigil layout restores through it on a server without Sigil units`() = runTest {
         builtinGame("psx", "pcsx_rearmed")
+        every { connectionManager.snapshotsEnabled() } returns false
+
+        assertNull(handler.route(GAME_ID, EmulatorRegistry.BUILTIN_ID))
+        val target = handler.restoreTarget(GAME_ID, EmulatorRegistry.BUILTIN_ID)
+        assertEquals("pcsx_rearmed", target?.route?.layout)
+        assertEquals(false, target?.anchored)
+    }
+
+    @Test
+    fun `a core with no Sigil layout of its own keeps the legacy restore`() = runTest {
+        builtinGame("snes", "snes9x")
         every { connectionManager.snapshotsEnabled() } returns false
 
         assertNull(handler.restoreTarget(GAME_ID, EmulatorRegistry.BUILTIN_ID))

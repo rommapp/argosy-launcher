@@ -257,7 +257,7 @@ class SaveSyncConflictResolverTest {
 
         assertTrue("Expected success, got $result", result is SaveSyncResult.Success)
         val sigil = saveHandlerRegistry.sigil
-        io.mockk.coVerify(exactly = 1) { sigil.restore(2L, any(), "dolphin", serverName) }
+        io.mockk.coVerify(exactly = 1) { sigil.restore(2L, any(), "dolphin", serverName, "/GC/USA/Card A/old.gci") }
         io.mockk.coVerify { gciSaveHandler.extractDownload(any(), any()) }
         io.mockk.coVerify { mockCacheManager.cacheCurrentSave(2L, "dolphin", placed, null, any(), any(), any(), any(), any(), any(), any(), any(), any()) }
         io.mockk.coVerify(exactly = 0) { saveArchiver.copyFileToPath(any(), any()) }

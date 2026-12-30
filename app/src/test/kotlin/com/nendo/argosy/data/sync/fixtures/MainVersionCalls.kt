@@ -49,8 +49,13 @@ suspend fun SigilSaveHandler.collect(gameId: Long, emulatorId: String? = null, c
 suspend fun SigilSaveHandler.collectHashes(gameId: Long, emulatorId: String? = null, claimNewSaves: Boolean = false): SigilCollect =
     collectHashes(mainOf(gameId), emulatorId, claimNewSaves)
 
-suspend fun SigilSaveHandler.restore(gameId: Long, unitFile: File, emulatorId: String? = null, unitName: String?): SigilRestore =
-    restore(mainOf(gameId), unitFile, emulatorId, unitName)
+suspend fun SigilSaveHandler.restore(
+    gameId: Long,
+    unitFile: File,
+    emulatorId: String? = null,
+    unitName: String?,
+    trackedPath: String? = null
+): SigilRestore = restore(mainOf(gameId), unitFile, emulatorId, unitName, trackedPath)
 
 suspend fun SigilSaveHandler.restoreTarget(gameId: Long, emulatorId: String?): SigilRestoreTarget? =
     restoreTarget(mainOf(gameId), emulatorId)

@@ -15,6 +15,8 @@ import com.nendo.argosy.data.sync.NegotiateInventory
 import com.nendo.argosy.data.sync.SaveNameRepair
 import com.nendo.argosy.data.sync.SaveVersion
 import com.nendo.argosy.data.sync.SyncQueueManager
+import com.nendo.argosy.data.sync.snapshot.SnapshotSyncResult
+import com.nendo.argosy.data.sync.snapshot.SnapshotSyncRouter
 import com.nendo.argosy.data.sync.strategy.NegotiatorSaveSyncStrategy
 import com.nendo.argosy.data.sync.strategy.ReconcileAction
 import com.nendo.argosy.data.sync.strategy.SaveSyncStrategySelector
@@ -466,6 +468,16 @@ class SaveSyncRepository @Inject constructor(
             return@withContext PreLaunchSyncResult.NoServerSave
         }
 
+        if (disk is SaveSyncOrchestrator.DiskCheck.OnAnotherCard) {
+            Logger.info(PRE_LAUNCH_TAG, "[SaveSync] PRE_LAUNCH gameId=$gameId | the save here is on another memory card; asking which to keep | decision=LocalModified")
+            return@withContext PreLaunchSyncResult.LocalModified(
+                localSavePath = livePath.orEmpty(),
+                serverTimestamp = existing?.serverUpdatedAt ?: Instant.now(),
+                channelName = effectiveChannel,
+                serverSaveId = existing?.rommSaveId
+            )
+        }
+
         apiClient.flushPendingDeviceSync(version)
 
         val negotiator = strategySelector.current() as? NegotiatorSaveSyncStrategy
@@ -596,6 +608,8 @@ class SaveSyncRepository @Inject constructor(
         if (!versionFiles.olderEndpointsCarry(version)) {
             return@withContext uploadAndMap(version, emulatorId, channelName, forceOverwrite = false)
         }
+        val router = snapshotRouter.get()
+        if (router.handles(version)) return@withContext syncSnapshotChannel(router, version, emulatorId, channelName)
         when (val analysis = conflictResolver.analyzeChannel(version, emulatorId, channelName)) {
             SyncAnalysis.NoConnection -> ForceSyncResult.Error("Not connected to RomM")
             SyncAnalysis.NoLocalSave,
@@ -606,6 +620,39 @@ class SaveSyncRepository @Inject constructor(
             is SyncAnalysis.Conflict -> resolveConflictAndApply(version, analysis.info, emulatorId)
         }
     }
+
+    private suspend fun syncSnapshotChannel(
+        router: SnapshotSyncRouter,
+        version: SaveVersion,
+        emulatorId: String,
+        channelName: String?
+    ): ForceSyncResult = when (val result = router.syncNow(version, emulatorId, channelName)) {
+        SnapshotSyncResult.UpToDate -> ForceSyncResult.AlreadyInSync
+        SnapshotSyncResult.Empty -> ForceSyncResult.Error("Nothing to sync")
+        is SnapshotSyncResult.Pushed, is SnapshotSyncResult.Branched -> ForceSyncResult.Uploaded(null)
+        is SnapshotSyncResult.Applied -> ForceSyncResult.Downloaded(channelName)
+        is SnapshotSyncResult.Conflict -> resolveConflictAndApply(version, conflictInfoOf(version, channelName, result), emulatorId)
+        is SnapshotSyncResult.HardcoreDowngrade -> ForceSyncResult.Error("Hardcore save requires resolution")
+        is SnapshotSyncResult.Failed -> ForceSyncResult.Error(result.reason)
+        SnapshotSyncResult.NoConnection ->
+            ForceSyncResult.Error("the server could not be reached", SaveSyncFailure.SERVER_UNREACHABLE)
+        SnapshotSyncResult.NotMatched, SnapshotSyncResult.NotEligible ->
+            ForceSyncResult.Error("RomM has no file that matches this one", SaveSyncFailure.NO_MATCHING_FILE)
+    }
+
+    private suspend fun conflictInfoOf(
+        version: SaveVersion,
+        channelName: String?,
+        conflict: SnapshotSyncResult.Conflict
+    ) = ConflictInfo(
+        version = version,
+        gameName = versionFiles.resolve(version)?.game?.title.orEmpty(),
+        channelName = channelName,
+        localTimestamp = Instant.now(),
+        serverTimestamp = conflict.current?.createdAt?.let(SaveSyncApiClient::parseTimestamp) ?: Instant.now(),
+        isHashConflict = true,
+        serverDeviceName = conflict.current?.device?.takeIf { it.isOwn }?.name
+    )
 
     private suspend fun uploadAndMap(
         version: SaveVersion,

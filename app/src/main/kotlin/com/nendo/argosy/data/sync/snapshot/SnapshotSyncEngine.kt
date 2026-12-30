@@ -209,7 +209,8 @@ class SnapshotSyncEngine @Inject constructor(
                 return@locked SnapshotSyncResult.Failed(NO_SAVE_ON_DISK_REASON, SnapshotFailure.NO_SAVE_HERE)
             }
             syncWithoutSave(ctx, local, emulatorId, channelName, isHardcore, pushesStates)?.let { return@locked it }
-            val action = SnapshotDecision.decide(held(ctx), currentPoint(ctx.current), local.hashes)
+            val held = heldOnThisCard(ctx, local, emulatorId)
+            val action = SnapshotDecision.decide(held, currentPoint(ctx.current), local.hashes)
             Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=$gameId channel=${ctx.label}/${ctx.channelId} held=${ctx.stored?.heldSnapshotId} current=${ctx.current?.id} | $action")
             when (action) {
                 SnapshotAction.Nothing -> {
@@ -218,7 +219,10 @@ class SnapshotSyncEngine @Inject constructor(
                     }
                     commitSigilState(local)
                     markReached(ctx, local.hashes?.contentHash)
-                    if (local.hashes != null) markInStep(ctx, emulatorId)
+                    if (local.hashes != null) {
+                        markInStep(ctx, emulatorId)
+                        sigilSaveHandler.rememberCard(version, emulatorId)
+                    }
                     val pushed = if (pushesStates) pushChangedStates(ctx, emulatorId, isHardcore) else null
                     pushed ?: SnapshotSyncResult.UpToDate
                 }
@@ -238,6 +242,7 @@ class SnapshotSyncEngine @Inject constructor(
                     commitSigilState(local)
                     markReached(ctx, local.hashes?.contentHash)
                     markInStep(ctx, emulatorId)
+                    sigilSaveHandler.rememberCard(version, emulatorId)
                     result
                 }
                 is SnapshotAction.Download -> if (placesServerSave) {
@@ -573,6 +578,25 @@ class SnapshotSyncEngine @Inject constructor(
         return SnapshotPoint(id, save, stored.heldByChoice)
     }
 
+    private suspend fun heldOnThisCard(ctx: ChannelView, local: LocalSave, emulatorId: String): SnapshotPoint? {
+        val held = held(ctx) ?: return null
+        val mine = local.hashes ?: return held
+        val heldSave = held.save ?: return held
+        if (mine.sameSaveAs(heldSave)) return held
+        if (isCachedAs(ctx, heldSave.contentHash, mine.identityHash)) {
+            return held.copy(save = heldSave.copy(identityHash = mine.identityHash))
+        }
+        if (!sigilSaveHandler.isOnAnotherCard(ctx.version, emulatorId)) return held
+        Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${ctx.game.id} | the save here is on another memory card than #${held.id} was, not taken for progress on it")
+        return null
+    }
+
+    private suspend fun isCachedAs(ctx: ChannelView, contentHash: String, identityHash: String): Boolean =
+        cacheChannelsOf(ctx).any { channel ->
+            saveCacheDao.getAllByGameChannelAndHash(ctx.version.gameId, ctx.version.romFileId, cacheOwnerOf(ctx), channel, contentHash)
+                .any { it.identityHash == identityHash }
+        }
+
     private fun currentPoint(current: RomMSnapshot?): SnapshotPoint? = current?.let { snapshot ->
         SnapshotPoint(snapshot.id, snapshot.save?.hashes())
     }
@@ -629,7 +653,8 @@ class SnapshotSyncEngine @Inject constructor(
         val owner = syncPreferencesRepository.getRommUserId() ?: SigilSyncStateEntity.NO_OWNER
         val stored = channelDao.getForEveryFile(owner, game.id, SnapshotChannels.labelOf(channelName)).ofVersion(file)
         if (stored == null && !apiClient.get().getCapabilities().supportsSnapshots) return@withContext null
-        val local = if (ownsSave) localSave(file, emulatorId) else LocalSave.None
+        val isSaveItsOwn = ownsSave && !sigilSaveHandler.isOnAnotherCard(file.version, emulatorId)
+        val local = if (isSaveItsOwn) localSave(file, emulatorId) else LocalSave.None
         val synced = stored?.heldSaveHash?.let { SaveHashes(it, stored.heldSaveIdentityHash ?: it) }
         val isSaveSynced = synced != null && local.hashes?.sameSaveAs(synced) == true
         val packed = if (isSaveSynced) PackedSave.Nothing else packLocal(file, local, emulatorId, channelName, isHardcore)
@@ -885,7 +910,10 @@ class SnapshotSyncEngine @Inject constructor(
     private suspend fun recordPushStatus(ctx: ChannelView, source: PushSource, pushed: SnapshotSyncResult) {
         when {
             pushed !is SnapshotSyncResult.Pushed -> markUploadPending(ctx, source.emulatorId)
-            source.isSaveOnDisk -> markInStep(ctx, source.emulatorId, Instant.now())
+            source.isSaveOnDisk -> {
+                markInStep(ctx, source.emulatorId, Instant.now())
+                sigilSaveHandler.rememberCard(ctx.version, source.emulatorId)
+            }
             isNewestCached(ctx, source.cacheId) -> markInStep(ctx, source.emulatorId)
         }
     }
@@ -996,7 +1024,7 @@ class SnapshotSyncEngine @Inject constructor(
     ): SnapshotSyncResult {
         val snapshot = runCatchingCancellable { ctx.api.getSnapshot(snapshotId, ctx.deviceId, hold = true) }
             .getOrNull()?.takeIf { it.isSuccessful }?.body()
-            ?: return SnapshotSyncResult.Failed("could not read snapshot #$snapshotId")
+            ?: return SnapshotSyncResult.Failed("could not read snapshot #$snapshotId", SnapshotFailure.NOT_PLACED)
         val staged = when (val stage = snapshotStates.stage(ctx.api, ctx.source, snapshot, emulatorId)) {
             SnapshotStates.Stage.None -> null
             is SnapshotStates.Stage.Failed -> return notApplied(ctx, stage.reason)
@@ -1040,7 +1068,7 @@ class SnapshotSyncEngine @Inject constructor(
 
     private suspend fun notApplied(ctx: ChannelView, reason: String): SnapshotSyncResult.Failed {
         ctx.stored?.heldSnapshotId?.let { report(ctx, it) }
-        return SnapshotSyncResult.Failed(reason)
+        return SnapshotSyncResult.Failed(reason, SnapshotFailure.NOT_PLACED)
     }
 
     private suspend fun place(ctx: ChannelView, incoming: Incoming): String? {
@@ -1068,9 +1096,14 @@ class SnapshotSyncEngine @Inject constructor(
         val isActive = save == null || activatePlacedSave(ctx, save)
         if (!isActive && incoming.moveChannel != null) return "save ${save?.id} could not be made the active one"
         incoming.states?.let { snapshotStates.settle(it) }
-        record(ctx, snapshot.id, snapshot.digest, save?.hashes(), incoming.byChoice)
+        val placedHashes = save?.hashes()?.let { asPlacedHere(ctx, incoming.emulatorId, it) }
+        record(ctx, snapshot.id, snapshot.digest, placedHashes, incoming.byChoice)
+        if (save != null) sigilSaveHandler.rememberCard(ctx.version, incoming.emulatorId)
         return null
     }
+
+    private suspend fun asPlacedHere(ctx: ChannelView, emulatorId: String, server: SaveHashes): SaveHashes =
+        localSave(ctx.source, emulatorId).hashes?.let { server.copy(identityHash = it.identityHash) } ?: server
 
     private suspend fun activatePlacedSave(ctx: ChannelView, save: RomMSnapshotSave): Boolean {
         val rows = saveCacheDao.getByGameAndOwner(ctx.version.gameId, ctx.version.romFileId, syncPreferencesRepository.getRommUserId())

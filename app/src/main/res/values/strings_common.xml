@@ -466,6 +466,9 @@
     <string name="ui_memcard_picker_subtitle">Save sync reads and writes the card you choose</string>
     <!-- Second line under a memory card that holds nothing. Adjective describing the card. -->
     <string name="ui_memcard_picker_empty">empty</string>
+    <!-- Second line under a memory card that is a single file, as opposed to a folder holding one
+         folder per game. Noun phrase naming the kind of card. -->
+    <string name="ui_memcard_picker_file_card">file card</string>
     <!-- Second line under a memory card, saying how many games have saves on it. -->
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="one">%d game save</item>

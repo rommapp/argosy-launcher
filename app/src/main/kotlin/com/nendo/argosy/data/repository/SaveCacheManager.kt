@@ -803,11 +803,16 @@ class SaveCacheManager @Inject constructor(
     private fun formatOf(sigil: SigilCollect.Found?): String =
         if (sigil != null) SaveCacheEntity.FORMAT_NEUTRAL else SaveCacheEntity.FORMAT_NATIVE
 
-    private suspend fun restoreUnlessNative(entity: SaveCacheEntity, cacheFile: File, emulatorId: String?): SigilRestore {
+    private suspend fun restoreUnlessNative(
+        entity: SaveCacheEntity,
+        cacheFile: File,
+        emulatorId: String?,
+        trackedPath: String? = null
+    ): SigilRestore {
         if (entity.saveFormat == SaveCacheEntity.FORMAT_NATIVE) return SigilRestore.NotRouted
         val version = entity.version
         if (entity.saveFormat != SaveCacheEntity.FORMAT_NEUTRAL) {
-            return sigilSaveHandler.restore(version, cacheFile, emulatorId, cacheFile.name)
+            return sigilSaveHandler.restore(version, cacheFile, emulatorId, cacheFile.name, trackedPath)
         }
         val unrouted = SigilRestore.Refused("cache ${entity.id} holds a Sigil unit and no Sigil layout covers this emulator now")
         val route = sigilSaveHandler.localRoute(version, emulatorId) ?: return unrouted
@@ -851,7 +856,7 @@ class SaveCacheManager @Inject constructor(
         var placedGciMembers: List<String>? = null
         try {
             val version = entity.version
-            val sigilRestore = restoreUnlessNative(entity, cacheFile, targetEmulatorId).let { routed ->
+            val sigilRestore = restoreUnlessNative(entity, cacheFile, targetEmulatorId, targetPath).let { routed ->
                 if (routed == SigilRestore.NotRouted && isSigilRouteRoot(version, targetEmulatorId, targetPath)) {
                     sigilSaveHandler.restore(version, cacheFile, targetEmulatorId, cacheFile.name)
                 } else {

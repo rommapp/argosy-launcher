@@ -78,7 +78,15 @@ class SnapshotSyncRouter @Inject constructor(
                 channelName = channelName,
                 snapshotConflict = true
             )
-            is SnapshotSyncResult.Failed -> {
+            is SnapshotSyncResult.Failed -> if (result.failure == SnapshotFailure.NOT_PLACED) {
+                Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | the server's save was not placed, asking how to launch | ${result.reason}")
+                PreLaunchSyncResult.LocalModified(
+                    localSavePath = "",
+                    serverTimestamp = Instant.now(),
+                    channelName = channelName,
+                    restoreFailed = true
+                )
+            } else {
                 Logger.warn(TAG, "[SaveSync] SNAPSHOT gameId=$gameId | pre-launch sync failed, launching the local save | ${result.reason}")
                 PreLaunchSyncResult.LocalIsNewer
             }
@@ -86,6 +94,13 @@ class SnapshotSyncRouter @Inject constructor(
             is SnapshotSyncResult.Branched, is SnapshotSyncResult.HardcoreDowngrade -> PreLaunchSyncResult.SnapshotSettled
         }
     }
+
+    /**
+     * Brings one channel in step both ways at the player's request, never choosing between two
+     * saves that both changed.
+     */
+    suspend fun syncNow(version: SaveVersion, emulatorId: String, channelName: String?): SnapshotSyncResult =
+        engine.sync(version, emulatorId, channelName)
 
     suspend fun upload(
         version: SaveVersion,

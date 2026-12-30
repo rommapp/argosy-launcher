@@ -403,6 +403,12 @@ class SaveSyncOrchestrator @Inject constructor(
         data object Untouched : DiskCheck
         data object Failed : DiskCheck
         data object NoEmulatorUser : DiskCheck
+
+        /**
+         * The save on disk differs from the active one and is on another memory card than the one
+         * last in step, so neither can be taken for the newer. Nothing was written.
+         */
+        data object OnAnotherCard : DiskCheck
         data class Unreadable(val dirPath: String) : DiskCheck
     }
 
@@ -503,8 +509,16 @@ class SaveSyncOrchestrator @Inject constructor(
 
         val judgement = diskJudge.judge(game.id, emulatorId, channel, savePath, disk, active, secureSaves, ownerUserId)
         val syncRow = judgement.syncRow
+        val sigil = saveHandlerRegistry.sigil
+        if (judgement.verdict != DiskVerdict.Matches && sigil.isOnAnotherCard(version, emulatorId)) {
+            Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | the save on disk is on another memory card than the one last in step, leaving it | path=$savePath")
+            return@withContext DiskCheck.OnAnotherCard
+        }
         when (val verdict = judgement.verdict) {
-            DiskVerdict.Matches -> return@withContext DiskCheck.Matches
+            DiskVerdict.Matches -> {
+                sigil.rememberCard(version, emulatorId)
+                return@withContext DiskCheck.Matches
+            }
             is DiskVerdict.Progress -> {
                 Logger.info(TAG, "[SaveSync] DISK gameId=${game.id} | disk matches unsynced cache id=${verdict.cacheId}, keeping it as the active version")
                 activeSaveRepository.activateCache(version, verdict.cacheId)
@@ -563,7 +577,9 @@ class SaveSyncOrchestrator @Inject constructor(
         if (!hasExtension(target, expectedExtension)) return DiskCheck.Failed
         if (saveHandlerRegistry.sigil.lacksEmulatorUser(version, emulatorId)) return DiskCheck.NoEmulatorUser
         Logger.info(TAG, "[SaveSync] DISK gameId=${version.gameId} | no save on disk for emulator=$emulatorId, placing active cache id=${active.id} | path=$target")
-        return if (saveCacheManager.get().restoreSave(active.id, target, emulatorId)) DiskCheck.Restored else DiskCheck.Failed
+        if (!saveCacheManager.get().restoreSave(active.id, target, emulatorId)) return DiskCheck.Failed
+        saveHandlerRegistry.sigil.rememberCard(version, emulatorId)
+        return DiskCheck.Restored
     }
 
     private suspend fun isLastOfAnother(savePath: String, emulatorId: String, version: SaveVersion): Boolean =

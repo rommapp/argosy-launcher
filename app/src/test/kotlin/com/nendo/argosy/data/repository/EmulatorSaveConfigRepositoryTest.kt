@@ -219,6 +219,31 @@ class EmulatorSaveConfigRepositoryTest {
         assertEquals(EDEN_NIGHTLY_SAVES, repo.resolveEffectiveSavePath("eden", "switch", EDEN_NIGHTLY))
     }
 
+    @Test
+    fun `a memory card picked for NetherSX2 is the one read for AetherSX2, which is the same app`() = runTest {
+        coEvery { dao.getByEmulator(any()) } returns null
+        coEvery { dao.getByEmulator("nethersx2") } returns EmulatorSaveConfigEntity(
+            emulatorId = "nethersx2", savePathPattern = "", isAutoDetected = true, selectedMemcardPath = "/cards/MemC.ps2"
+        )
+
+        assertEquals("/cards/MemC.ps2", repo.selectedMemcardPath("aethersx2"))
+        assertEquals("/cards/MemC.ps2", repo.selectedMemcardPath("nethersx2"))
+        assertNull(repo.selectedMemcardPath("armsx2_refresh"))
+    }
+
+    @Test
+    fun `picking another card under the app's other id leaves no older pick behind`() = runTest {
+        coEvery { dao.getByEmulator(any()) } returns null
+        coEvery { dao.getByEmulator("nethersx2") } returns EmulatorSaveConfigEntity(
+            emulatorId = "nethersx2", savePathPattern = "", isAutoDetected = true, selectedMemcardPath = "/cards/MemC.ps2"
+        )
+
+        repo.setMemcardPath("aethersx2", "/cards/Mcd001.ps2")
+
+        coVerify(exactly = 1) { dao.delete("nethersx2") }
+        assertEquals("/cards/Mcd001.ps2", upserted().selectedMemcardPath)
+    }
+
     private companion object {
         const val EDEN_STABLE = "dev.eden.eden_emulator"
         const val EDEN_NIGHTLY = "dev.eden.eden_emulator.nightly"

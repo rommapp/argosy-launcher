@@ -221,6 +221,7 @@
     <string name="ui_memcard_picker_title">SELECCIONAR TARJETA DE MEMORIA</string>
     <string name="ui_memcard_picker_subtitle">La sincronización de guardados lee y escribe la tarjeta que elijas</string>
     <string name="ui_memcard_picker_empty">vacía</string>
+    <string name="ui_memcard_picker_file_card">tarjeta de archivo</string>
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="one">%d partida guardada</item>
         <item quantity="many">%d partidas guardadas</item>

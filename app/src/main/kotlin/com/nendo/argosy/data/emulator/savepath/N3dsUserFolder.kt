@@ -1,8 +1,5 @@
 package com.nendo.argosy.data.emulator.savepath
 
-import org.w3c.dom.Element
-import javax.xml.parsers.DocumentBuilderFactory
-
 /**
  * The user folder a Citra-derived 3DS emulator chose through its folder picker, read from its
  * default SharedPreferences (`PermissionsHandler` in azahar-emu/azahar and Borked3DS). The value is
@@ -24,16 +21,6 @@ object N3dsUserFolder {
         return "$userDir/$SD_TREE"
     }
 
-    private fun stringValue(xml: String, key: String): String? {
-        val root = runCatching {
-            DocumentBuilderFactory.newInstance().newDocumentBuilder()
-                .parse(xml.byteInputStream()).documentElement
-        }.getOrNull() ?: return null
-        val strings = root.getElementsByTagName("string")
-        for (i in 0 until strings.length) {
-            val element = strings.item(i) as? Element ?: continue
-            if (element.getAttribute("name") == key) return element.textContent?.trim()?.takeIf { it.isNotEmpty() }
-        }
-        return null
-    }
+    private fun stringValue(xml: String, key: String): String? =
+        SharedPrefsXml.parse(xml)[key]?.takeIf { it.isNotEmpty() }
 }

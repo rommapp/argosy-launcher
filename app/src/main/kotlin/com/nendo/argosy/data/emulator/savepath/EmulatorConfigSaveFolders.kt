@@ -45,6 +45,33 @@ class EmulatorConfigSaveFolders @Inject constructor(
         return withContext(Dispatchers.IO) { read(configId, packageName, rule) }
     }
 
+    /**
+     * The memory card settings [emulatorPackage] keeps in its private preferences, as
+     * [Pcsx2DataFolder.cardSettingsOf] gives them. Null without root, and for an emulator that
+     * keeps them in its data folder.
+     */
+    suspend fun privateCardSettings(emulatorPackage: String?): String? {
+        if (emulatorPackage == null || !Pcsx2DataFolder.keepsPrivateSettings(emulatorPackage)) return null
+        return withContext(Dispatchers.IO) { readCardSettings(emulatorPackage) }
+    }
+
+    private fun readCardSettings(packageName: String): String? {
+        val cacheKey = "$CARD_SETTINGS_KEY|$packageName"
+        synchronized(snapshots) {
+            val now = System.currentTimeMillis()
+            snapshots[cacheKey]?.takeIf { now - it.readAt < SNAPSHOT_TTL_MS }?.let { return it.folder }
+            val path = "/data/data/$packageName/shared_prefs/${N3dsUserFolder.prefsFileName(packageName)}"
+            val settings = when (val found = readPrivate(listOf(path), dataRoots(packageName).first())) {
+                is Found.Text -> Pcsx2DataFolder.cardSettingsOf(found.text)
+                Found.Absent -> null
+                Found.Unreadable -> return null
+            }
+            Logger.debug(TAG, "[SaveSync] CARD_SETTINGS | package=$packageName found=${settings != null}")
+            snapshots[cacheKey] = Snapshot(now, settings)
+            return settings
+        }
+    }
+
     private fun read(configId: String, packageName: String, rule: ConfigSaveRule): String? {
         val cacheKey = "$configId|$packageName"
         synchronized(snapshots) {
@@ -119,6 +146,7 @@ class EmulatorConfigSaveFolders @Inject constructor(
     private companion object {
         const val TAG = "EmulatorConfigSaveFolders"
         const val SNAPSHOT_TTL_MS = 10_000L
+        const val CARD_SETTINGS_KEY = "cards"
         const val ANDROID_DATA = "Android/data"
         const val FILES_DIR = "files"
         const val PRIMARY_STORAGE = "/storage/emulated/0"

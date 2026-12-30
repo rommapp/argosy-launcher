@@ -127,16 +127,15 @@ data class ExtractResult(
 )
 
 /**
- * [name] is the on-disk memcard folder name for a real card, an upstream identifier that
- * must never be translated. The synthetic "use the inherited default" entry built by
- * [com.nendo.argosy.ui.screens.gamedetail.delegates.PerGameSettingsDelegate] sets
- * [isDefault] instead of writing a display label into [name], leaving the "Default" wording
- * to the renderer.
+ * A memory card on disk. [name] is its file or folder name, never translated. [isDefault] marks
+ * the entry that stands for the inherited card and is worded by the renderer. [isFileCard] marks
+ * a card that is one file, whose saves are not counted.
  */
 data class MemcardInfo(
     val name: String,
     val path: String,
     val gameFolderCount: Int,
     val lastModified: Long,
-    val isDefault: Boolean = false
+    val isDefault: Boolean = false,
+    val isFileCard: Boolean = false
 )

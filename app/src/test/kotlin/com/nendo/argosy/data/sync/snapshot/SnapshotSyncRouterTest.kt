@@ -46,6 +46,22 @@ class SnapshotSyncRouterTest {
     }
 
     @Test
+    fun `a server save that can't be placed is asked about before the game starts`() = runBlocking {
+        coEvery { engine.isEligible(5) } returns true
+        coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returnsMany listOf(
+            SnapshotSyncResult.Failed("memory card is damaged", SnapshotFailure.NOT_PLACED),
+            SnapshotSyncResult.Failed("push refused", SnapshotFailure.OFFLINE)
+        )
+
+        val notPlaced = router.preLaunch(5, "argosy", null) as com.nendo.argosy.data.repository.PreLaunchSyncResult.LocalModified
+        assertTrue(notPlaced.restoreFailed)
+        org.junit.Assert.assertEquals(
+            com.nendo.argosy.data.repository.PreLaunchSyncResult.LocalIsNewer,
+            router.preLaunch(5, "argosy", null)
+        )
+    }
+
+    @Test
     fun `an empty channel with no local save hands the launch to the server-save negotiation`() = runBlocking {
         coEvery { engine.isEligible(5) } returns true
         coEvery { engine.sync(5, "argosy", null, pushesStates = false) } returns SnapshotSyncResult.Empty

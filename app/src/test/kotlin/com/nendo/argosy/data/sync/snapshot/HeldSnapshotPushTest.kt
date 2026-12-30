@@ -62,7 +62,10 @@ class HeldSnapshotPushTest {
     private val apiClient = mockk<SaveSyncApiClient>()
     private val gameDao = mockk<GameDao>()
     private val channelDao = mockk<SnapshotChannelDao>(relaxed = true)
-    private val sigil = mockk<SigilSaveHandler>()
+    private val sigil = mockk<SigilSaveHandler> {
+        coEvery { isOnAnotherCard(any(), any()) } returns false
+        coEvery { rememberCard(any(), any()) } returns Unit
+    }
     private val prefs = mockk<SyncPreferencesRepository>(relaxed = true)
     private val activeSaves = mockk<ActiveSaveRepository>(relaxed = true)
     private val archiver = mockk<SaveArchiver>()

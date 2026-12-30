@@ -217,6 +217,7 @@
     <string name="ui_memcard_picker_title">मेमोरी कार्ड चुनें</string>
     <string name="ui_memcard_picker_subtitle">सेव सिंक आपके चुने कार्ड को पढ़ता और लिखता है</string>
     <string name="ui_memcard_picker_empty">खाली</string>
+    <string name="ui_memcard_picker_file_card">फ़ाइल कार्ड</string>
     <plurals name="ui_memcard_picker_save_count">
         <item quantity="one">%d गेम सेव</item>
         <item quantity="other">%d गेम सेव</item>

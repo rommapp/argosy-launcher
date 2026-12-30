@@ -86,6 +86,25 @@ class SaveDownloader @Inject constructor(
             ?.takeIf { it.isNotBlank() }
     }
 
+    private suspend fun placedBySigil(
+        downloaded: File,
+        saveContext: SaveContext,
+        file: VersionFile,
+        trackedPath: String?
+    ): ExtractResult? {
+        val emulatorId = saveContext.emulatorId
+        return when (val restored = sigilSaveHandler.restore(file.version, downloaded, emulatorId, saveContext.unitName, trackedPath)) {
+            SigilRestore.NotRouted -> null
+            is SigilRestore.Refused -> ExtractResult(false, null, restored.reason)
+            is SigilRestore.Restored -> {
+                val found = savePathResolver.discoverSavePath(file, emulatorId, saveContext.coreName, saveContext.emulatorPackage)
+                    ?: trackedPath
+                Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=${file.game.id} | Restored through Sigil | path=$found")
+                ExtractResult(found != null, found, "The placed save was not found".takeIf { found == null })
+            }
+        }
+    }
+
     private suspend fun unitBundleResult(
         tempFile: File,
         targetPath: String,
@@ -251,7 +270,7 @@ class SaveDownloader @Inject constructor(
         }
         val isGciFormat = sigilRoot == null && config?.usesGciFormat == true
         val isFolderBased = sigilRoot != null || (config?.usesFolderBasedSaves == true &&
-            serverSave.fileName.endsWith(".zip", ignoreCase = true) && !isGciFormat)
+            FOLDER_SAVE_SUFFIXES.any { serverSave.fileName.endsWith(it, ignoreCase = true) } && !isGciFormat)
         val isSwitchEmulator = sigilRoot == null && resolvedEmulatorId in SaveSyncApiClient.SWITCH_EMULATOR_IDS
         Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Save info | fileName=${serverSave.fileName}, isFolderBased=$isFolderBased, isGciFormat=$isGciFormat, isSwitchEmulator=$isSwitchEmulator")
         if (isNonGciSaveForGciGame(version, resolvedEmulatorId, serverSave.fileName)) {
@@ -288,7 +307,12 @@ class SaveDownloader @Inject constructor(
                 val constructed = if (cached == null && discovered == null) {
                     savePathResolver.constructFolderSavePathWithOverride(file, resolvedEmulatorId, emulatorPackage)
                 } else null
-                (cached ?: discovered ?: constructed).also {
+                val missingCardRoot = if (cached == null && discovered == null && constructed == null &&
+                    SigilSaveHandler.sharesRawCards(game.platformSlug)
+                ) {
+                    sigilSaveHandler.restoreTarget(file.version, resolvedEmulatorId)?.route?.root
+                } else null
+                (cached ?: discovered ?: constructed ?: missingCardRoot).also {
                     Logger.debug(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Folder save path | cached=${cached != null}, discovered=${discovered != null}, constructed=${constructed != null}, path=$it")
                 }
             }
@@ -538,8 +562,12 @@ class SaveDownloader @Inject constructor(
                     basePathOverride = overrideBaseFor(config, game.platformSlug, emulatorPackage),
                     unitName = serverSave.fileName
                 )
-                val handler =if (sigilRoot != null) sigilSaveHandler else client.getHandler(config, game.platformSlug, resolvedEmulatorId)
-                val result = handler.extractDownload(tempZipFile, saveContext)
+                val result = when {
+                    sigilRoot != null -> sigilSaveHandler.extractDownload(tempZipFile, saveContext)
+                    else -> placedBySigil(tempZipFile, saveContext, file, targetPath)
+                        ?.also { placed -> targetPath = placed.targetPath ?: targetPath }
+                        ?: client.getHandler(config, game.platformSlug, resolvedEmulatorId).extractDownload(tempZipFile, saveContext)
+                }
                 if (!result.success) {
                     Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Extraction failed | error=${result.error}")
                     if (result.corruptZip && serverFingerprint.isNotEmpty()) {
@@ -616,7 +644,8 @@ class SaveDownloader @Inject constructor(
                         platformSlug = game.platformSlug,
                         emulatorId = resolvedEmulatorId,
                         coreName = preferredCore,
-                        basePathOverride = savePathResolver.gciBaseOverride(config, file, emulatorPackage)
+                        basePathOverride = savePathResolver.gciBaseOverride(config, file, emulatorPackage),
+                        unitName = serverSave.fileName
                     )
                     val existingMember = cachedLocalPath
                         ?.takeIf { it.endsWith(".gci", ignoreCase = true) && fal.exists(it) }
@@ -648,7 +677,8 @@ class SaveDownloader @Inject constructor(
                         Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | Backup failed, aborting GCI download to prevent data loss")
                         return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
                     }
-                    val result = gciSaveHandler.extractDownload(tempGciFile, saveContext)
+                    val result = placedBySigil(tempGciFile, saveContext, file, existingMember)
+                        ?: gciSaveHandler.extractDownload(tempGciFile, saveContext)
                     if (!result.success) {
                         Logger.error(TAG, "[SaveSync] DOWNLOAD gameId=$gameId | GCI extraction failed | error=${result.error}")
                         return@withContext SaveSyncResult.Error(result.error ?: "Failed to extract GCI save")
@@ -708,7 +738,7 @@ class SaveDownloader @Inject constructor(
                         return@withContext SaveSyncResult.Error("Failed to backup existing save before overwrite")
                     }
 
-                    val sigilRestore = sigilSaveHandler.restore(file.version, tempSaveFile!!, resolvedEmulatorId, serverSave.fileName)
+                    val sigilRestore = sigilSaveHandler.restore(file.version, tempSaveFile!!, resolvedEmulatorId, serverSave.fileName, targetPath)
                     val sigilPlaced = sigilRestore is SigilRestore.Restored || sigilRestore is SigilRestore.Refused
                     val bundleResult = if (sigilPlaced) {
                         null
@@ -1126,5 +1156,6 @@ class SaveDownloader @Inject constructor(
         private const val TAG = "SaveDownloader"
         private const val DUCKSTATION_EMULATOR_ID = "duckstation"
         private const val DUCKSTATION_CARD_SUFFIX = "_1.mcd"
+        private val FOLDER_SAVE_SUFFIXES = listOf(".zip", ".ps2")
     }
 }

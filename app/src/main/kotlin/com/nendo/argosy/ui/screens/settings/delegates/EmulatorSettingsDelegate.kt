@@ -506,6 +506,9 @@ class EmulatorSettingsDelegate @Inject constructor(
         }
     }
 
+    suspend fun selectedMemcardPath(emulatorId: String): String? =
+        emulatorSaveConfigRepository.selectedMemcardPath(emulatorId)
+
     suspend fun getEmulatorSaveConfig(emulatorId: String): EmulatorSaveConfigEntity? {
         return emulatorSaveConfigRepository.getByEmulator(emulatorId)
     }
@@ -1199,9 +1202,8 @@ class EmulatorSettingsDelegate @Inject constructor(
         scope.launch {
             val canonicalId = com.nendo.argosy.data.emulator.SavePathRegistry
                 .canonicalConfigId(emulatorId, emulatorPackage)
-            val cards = listPs2FolderMemcardsForEmulator(canonicalId, emulatorPackage)
-            val userConfig = emulatorSaveConfigRepository.getByEmulator(canonicalId)
-            val selectedPath = userConfig?.selectedMemcardPath
+            val cards = saveHandlerRegistry.listPs2CardsForEmulator(canonicalId, emulatorPackage)
+            val selectedPath = emulatorSaveConfigRepository.selectedMemcardPath(canonicalId)
             val initialFocus = cards.indexOfFirst { it.path == selectedPath }.coerceAtLeast(0)
             _state.update {
                 it.copy(

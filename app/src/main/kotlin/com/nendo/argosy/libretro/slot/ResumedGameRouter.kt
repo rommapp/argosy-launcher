@@ -38,6 +38,10 @@ object ResumedGameRouter {
 
     val hasGameInFront: Boolean get() = claim != null
 
+    fun ownerOf(slotIndex: Int): String = "slot:$slotIndex"
+
+    fun isInFront(slotIndex: Int): Boolean = claim?.owner == ownerOf(slotIndex)
+
     fun claim(owner: Any, calls: ResumedGameCalls) {
         synchronized(lock) {
             claim = Claim(owner, calls)

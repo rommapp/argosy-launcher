@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro.slot
 import android.os.Messenger
 import android.os.RemoteException
 import android.os.Message
+import android.os.Process
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,7 +11,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -45,8 +48,10 @@ class SlotRegistry @Inject constructor() {
      */
     val died: SharedFlow<LiveSlot> = _died.asSharedFlow()
 
+    private val stoppedPids: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+
     fun reportDied(slot: LiveSlot) {
-        _died.tryEmit(slot)
+        if (!stoppedPids.remove(slot.pid)) _died.tryEmit(slot)
     }
 
     fun put(slot: LiveSlot, client: Messenger) {
@@ -94,7 +99,25 @@ class SlotRegistry @Inject constructor() {
         }
     }
 
+    /**
+     * Closes [slotIndex]. A game off screen that leaves the request unanswered, as one Android has
+     * frozen does, has its process stopped through [stop]: its save was written when it left the
+     * screen. False when the slot could not be asked at all.
+     */
+    suspend fun close(slotIndex: Int, stop: (pid: Int) -> Unit = Process::killProcess): Boolean {
+        val slot = _slots.value[slotIndex] ?: return false
+        if (!requestClose(slotIndex)) return false
+        if (ResumedGameRouter.isInFront(slotIndex)) return true
+        val closed = withTimeoutOrNull(CLOSE_ANSWER_MS) { _slots.first { it[slotIndex]?.pid != slot.pid } }
+        if (closed != null || ResumedGameRouter.isInFront(slotIndex)) return true
+        Logger.info(TAG, "slot $slotIndex left the close request unanswered, stopping pid ${slot.pid}")
+        stoppedPids += slot.pid
+        stop(slot.pid)
+        return true
+    }
+
     private companion object {
+        const val CLOSE_ANSWER_MS = 2_000L
         const val TAG = "SlotRegistry"
         const val DIED_BUFFER = 4
     }

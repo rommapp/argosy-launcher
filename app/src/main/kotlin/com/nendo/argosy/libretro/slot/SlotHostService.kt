@@ -259,7 +259,7 @@ class SlotHostService : Service() {
         android.os.Process.killProcess(pid)
     }
 
-    private fun resumedOwner(slotIndex: Int): String = "slot:$slotIndex"
+    private fun resumedOwner(slotIndex: Int): String = ResumedGameRouter.ownerOf(slotIndex)
 
     private fun forgetFrame(taskId: Int) {
         val context = applicationContext

@@ -418,7 +418,7 @@ class BackgroundGames @Inject constructor(
                 removeTask(app.taskId)
             }
             0 -> withContext(Dispatchers.Main) { builtInTask()?.let { runCatching { it.finishAndRemoveTask() } } }
-            else -> if (!slotRegistry.requestClose(app.slotIndex)) {
+            else -> if (!slotRegistry.close(app.slotIndex)) {
                 app.game?.pid?.let { Process.killProcess(it) }
                 slotRegistry.remove(app.slotIndex)
             }

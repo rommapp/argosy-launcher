@@ -394,6 +394,7 @@ class PlaySessionTracker @Inject constructor(
             "[SaveSync] SESSION gameId=${persisted.gameId} | Persisted session still on screen, resuming it | emulator=${persisted.emulatorPackage}"
         )
         saveObserved.set(false)
+        startupWriteObserved.set(false)
         sessionServiceStarted.set(false)
         isScreenOn = true
         lastScreenOnTime = Instant.now()
@@ -554,6 +555,7 @@ class PlaySessionTracker @Inject constructor(
             return
         }
         saveObserved.set(false)
+        startupWriteObserved.set(false)
         _lastSaveWrittenAtMs.value = null
         sessionServiceStarted.set(false)
         backgroundGrace.clear()
@@ -1030,6 +1032,18 @@ class PlaySessionTracker @Inject constructor(
      * elapsed time about whether there is anything to keep.
      */
     fun sawSaveActivity(): Boolean = saveObserved.get()
+
+    private val startupWriteObserved = AtomicBoolean(false)
+
+    /**
+     * Whether a file in the save folder was written while the game was starting. It may be the
+     * emulator touching its own files, so it only means the save has to be compared.
+     */
+    fun sawStartupWrite(): Boolean = startupWriteObserved.get()
+
+    fun reportStartupWrite() {
+        startupWriteObserved.set(true)
+    }
 
     fun markSaveObserved() {
         saveObserved.set(true)

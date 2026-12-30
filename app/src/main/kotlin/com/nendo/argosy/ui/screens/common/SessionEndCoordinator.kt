@@ -125,8 +125,9 @@ class SessionEndCoordinator @Inject constructor(
     private suspend fun endSession(session: ActiveSession) {
         val sessionDuration = playSessionTracker.getSessionDuration()
         val sawSave = playSessionTracker.sawSaveActivity()
-        if (sessionDuration != null && PlaySessionTracker.isTooShortToCount(sessionDuration, sawSave)) {
-            Log.d(TAG, "short session (${sessionDuration.seconds}s), cancelling without backup")
+        val isShort = sessionDuration != null && PlaySessionTracker.isTooShortToCount(sessionDuration, sawSave)
+        if (isShort && !playSessionTracker.sawStartupWrite()) {
+            Log.d(TAG, "short session (${sessionDuration?.seconds}s), cancelling without backup")
             playSessionTracker.cancelSession()
             stopEmulatorAfterSession(session)
             return

@@ -432,8 +432,9 @@ class GameSessionService : Service() {
                     val elapsed = System.currentTimeMillis() - sessionStartTime
                     if (elapsed < STARTUP_COOLDOWN_MS) {
                         if (event and ALL_EVENTS != MODIFY) {
-                            Logger.debug(TAG, "Ignoring early event (${elapsed}ms): $path in ${dir.name}")
+                            Logger.debug(TAG, "Early write (${elapsed}ms), left for the session end: $path in ${dir.name}")
                         }
+                        playSessionTracker.get().reportStartupWrite()
                         return
                     }
 

@@ -79,6 +79,7 @@ class SessionEndCoordinatorTest {
         every { playSessionTracker.activeSession } returns activeSession
         every { playSessionTracker.getSessionDuration() } returns Duration.ofMinutes(10)
         every { playSessionTracker.sawSaveActivity() } returns false
+        every { playSessionTracker.sawStartupWrite() } returns false
         coEvery { emulatorResolver.resolveEmulatorId(emulatorPackage) } returns emulatorId
         every { syncPreferencesRepository.preferences } returns syncPreferences
         every { appPreferencesRepository.preferences } returns appPreferences
@@ -143,6 +144,27 @@ class SessionEndCoordinatorTest {
             coordinator.syncOverlayState.toList(values)
         }
         return values
+    }
+
+    @Test
+    fun `a very short session that wrote a save while starting ends in full, so the save is kept`() = runTest {
+        every { playSessionTracker.getSessionDuration() } returns Duration.ofSeconds(18)
+        every { playSessionTracker.sawStartupWrite() } returns true
+
+        coordinator().endClosedSession().join()
+
+        coVerify(exactly = 1) { playSessionTracker.endSession() }
+        verify(exactly = 0) { playSessionTracker.cancelSession() }
+    }
+
+    @Test
+    fun `a very short session that wrote nothing is cancelled`() = runTest {
+        every { playSessionTracker.getSessionDuration() } returns Duration.ofSeconds(18)
+
+        coordinator().endClosedSession().join()
+
+        coVerify(exactly = 0) { playSessionTracker.endSession() }
+        verify(exactly = 1) { playSessionTracker.cancelSession() }
     }
 
     @Test

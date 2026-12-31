@@ -24,6 +24,12 @@ enum class RetroCoverColors(val limit: Int?) {
 enum class RetroShell { MATCH_GAME, MATCH_MODE, SNES, GENESIS }
 
 /**
+ * What is behind the pages: the console's own drifting pattern, the art of the selected game, or
+ * the backdrop chosen in Theme.
+ */
+enum class RetroBackdropKind { PATTERN, GAME_ART, THEME }
+
+/**
  * The 16-bit layout's settings. [accentStrength] runs from 0, grey, to 100, full color, and
  * [windowShade] from 0, the lightest windows, to 100, nearly black ones.
  */
@@ -33,7 +39,8 @@ data class RetroConfig(
     val windowShade: Int = 40,
     val coverColors: RetroCoverColors = RetroCoverColors.FORTY_EIGHT,
     val scanlines: Boolean = false,
-    val shell: RetroShell = RetroShell.MATCH_GAME
+    val shell: RetroShell = RetroShell.MATCH_GAME,
+    val backdrop: RetroBackdropKind = RetroBackdropKind.PATTERN
 ) : HomeLayoutConfig {
     override val kind: HomeLayoutKind get() = HomeLayoutKind.RETRO
 
@@ -44,6 +51,7 @@ data class RetroConfig(
         put(KEY_COVER_COLORS, coverColors.name)
         put(KEY_SCANLINES, scanlines)
         put(KEY_SHELL, shell.name)
+        put(KEY_BACKDROP, backdrop.name)
     }
 
     companion object {
@@ -55,6 +63,7 @@ data class RetroConfig(
         private const val KEY_COVER_COLORS = "coverColors"
         private const val KEY_SCANLINES = "scanlines"
         private const val KEY_SHELL = "shell"
+        private const val KEY_BACKDROP = "backdrop"
 
         fun fromJson(json: JSONObject?): RetroConfig {
             val defaults = RetroConfig()
@@ -65,7 +74,8 @@ data class RetroConfig(
                 windowShade = json.optInt(KEY_WINDOW_SHADE, defaults.windowShade).coerceIn(PERCENT),
                 coverColors = enumOrDefault(json.optString(KEY_COVER_COLORS), defaults.coverColors),
                 scanlines = json.optBoolean(KEY_SCANLINES, defaults.scanlines),
-                shell = enumOrDefault(json.optString(KEY_SHELL), defaults.shell)
+                shell = enumOrDefault(json.optString(KEY_SHELL), defaults.shell),
+                backdrop = enumOrDefault(json.optString(KEY_BACKDROP), defaults.backdrop)
             )
         }
     }

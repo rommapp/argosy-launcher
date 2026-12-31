@@ -72,7 +72,8 @@ fun retroLibraryBars(
             overlayShown() || uiState.isLoading -> emptyList()
             uiState.isPlatformGrid -> consoleButtons(uiState)
             else -> gamesButtons(uiState, canGoBack, indicatorFor)
-        }
+        },
+        gameId = uiState.focusedGame?.id.takeUnless { uiState.isPlatformGrid }
     )
 }
 

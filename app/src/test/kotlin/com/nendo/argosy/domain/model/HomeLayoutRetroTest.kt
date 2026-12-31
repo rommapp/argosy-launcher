@@ -11,7 +11,8 @@ class HomeLayoutRetroTest {
         windowShade = 80,
         coverColors = RetroCoverColors.SIXTEEN,
         scanlines = true,
-        shell = RetroShell.GENESIS
+        shell = RetroShell.GENESIS,
+        backdrop = RetroBackdropKind.GAME_ART
     )
 
     @Test

@@ -16,16 +16,21 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.retro.LocalPixelLines
 import com.nendo.argosy.ui.retro.LocalRetroAccent
+import com.nendo.argosy.ui.retro.PixelBox
 import com.nendo.argosy.ui.retro.PixelCoverSize
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelLines
 import com.nendo.argosy.ui.retro.PixelMark
 import com.nendo.argosy.ui.retro.PixelSprite
+import com.nendo.argosy.ui.retro.RETRO_CARD_FOOT
+import com.nendo.argosy.ui.retro.RETRO_CARD_HEIGHT
+import com.nendo.argosy.ui.retro.RETRO_CARD_WIDTH
 import com.nendo.argosy.ui.retro.RetroAccent
 import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.RetroSkin
 import com.nendo.argosy.ui.retro.SpriteInk
-import com.nendo.argosy.ui.retro.pixelCover
+import com.nendo.argosy.ui.retro.cardCover
+import com.nendo.argosy.ui.retro.fadedTo
 import com.nendo.argosy.ui.retro.pixelMark
 import com.nendo.argosy.ui.retro.pixelRect
 import com.nendo.argosy.ui.retro.pixelRound
@@ -43,9 +48,9 @@ private const val PITCH = 124
 private const val SHOULDER = 18
 private const val REST_WIDTH = 114
 private const val REST_HEIGHT = 128
-private const val GROW_WIDTH = 40
-private const val GROW_HEIGHT = 38
-private const val FOOT = 31
+private const val GROW_WIDTH = RETRO_CARD_WIDTH - REST_WIDTH
+private const val GROW_HEIGHT = RETRO_CARD_HEIGHT - REST_HEIGHT
+private const val FOOT = RETRO_CARD_FOOT
 private const val BLOCKS = 10
 private const val BLOCK_PITCH = 4
 private const val CUP_BAR = 24
@@ -84,11 +89,11 @@ data class RetroCards(
 /**
  * Where the row stands. [lift] goes from 0 to 1 as the drawer under it opens, and [aside] as its
  * preview pushes the focused card left and the others away. As [leave] goes to 1 for a starting game,
- * the others move off the screen and the focused card to [screenCenterY].
+ * the others move off the screen and the focused one to [launchCenterY], where only its cover is left.
  */
 class RetroStage(
     val centerY: Int,
-    val screenCenterY: Int,
+    val launchCenterY: Int,
     val lift: () -> Float,
     val aside: () -> Float,
     val leave: () -> Float
@@ -97,11 +102,12 @@ class RetroStage(
 private class Card(offset: Float, middle: Int, stage: RetroStage) {
     private val push = stage.aside() * (if (offset == 0f) (ASIDE_LEFT - middle).toFloat() else offset * SCATTER) +
         stage.leave() * offset * SCATTER
+    val bare = if (abs(offset) < 0.5f) stage.leave() else 0f
     val grow = 1 - abs(offset).coerceAtMost(1f)
     val width = REST_WIDTH + (grow * GROW_WIDTH).roundToInt()
     val height = REST_HEIGHT + (grow * GROW_HEIGHT).roundToInt()
     val left = (middle + offset * PITCH + sign(offset) * (1 - grow) * SHOULDER + push - width / 2f).roundToInt()
-    val top = stage.centerY + (stage.leave() * (stage.screenCenterY - stage.centerY)).roundToInt() -
+    val top = stage.centerY + (stage.leave() * (stage.launchCenterY - stage.centerY)).roundToInt() -
         (stage.lift() * LIFT).roundToInt() - height / 2
 
     operator fun contains(at: Offset): Boolean =
@@ -177,7 +183,17 @@ private class CardPainter(
 ) {
     fun DrawScope.draw(index: Int, card: Card, ring: Color?) {
         val item = cards.items.getOrNull(index) ?: return
-        val on = ring != null && cards.active
+        val shownRing = ring?.takeIf { cards.active }
+        val text = if (shownRing != null) RetroColors.white else accent.ink.text
+        fadedTo(1 - card.bare) {
+            frame(card, shownRing)
+            foot(item, card, text)
+        }
+        picture(item, card, text)
+    }
+
+    private fun DrawScope.frame(card: Card, ring: Color?) {
+        val on = ring != null
         val rim = if (on) 2 else 0
         val x = card.left
         val y = card.top
@@ -185,25 +201,20 @@ private class CardPainter(
         val height = card.height
         pixelRound(x + 3, y + 4, width, height, 4, RetroColors.cast)
         pixelRound(x - rim, y - rim, width + 2 * rim, height + 2 * rim, 4, if (on) accent.deep else RetroColors.well)
-        pixelRound(x + 1 - rim, y + 1 - rim, width - 2 + 2 * rim, height - 2 + 2 * rim, 4, ring?.takeIf { on } ?: skin.low)
+        pixelRound(x + 1 - rim, y + 1 - rim, width - 2 + 2 * rim, height - 2 + 2 * rim, 4, ring ?: skin.low)
         pixelRound(x + 3, y + 3, width - 6, height - 6, 3, if (on) accent.fill else accent.ink.card)
         pixelRect(x + 4, y + 5, width - 8, height - FOOT, if (on) accent.well else accent.ink.cardWell)
-        val text = if (on) RetroColors.white else accent.ink.text
-        picture(item, card, text)
-        foot(item, card, text)
     }
 
     private fun DrawScope.picture(item: HomeRowItem, card: Card, text: Color) {
         val big = if (card.grow > 0.5f) covers.cover(item, PixelCoverSize.FOCUSED) else null
         val cover = big ?: covers.cover(item, PixelCoverSize.RESTING)
         if (cover == null) {
-            if (!covers.hasPicture(item)) nameplate(item, card, text)
+            if (!covers.hasPicture(item)) fadedTo(1 - card.bare) { nameplate(item, card, text) }
             return
         }
-        val left = card.left + (card.width - cover.width) / 2
-        val top = card.top + 5 + (card.height - FOOT - cover.height) / 2
-        pixelRect(left - 1, top - 1, cover.width + 2, cover.height + 2, RetroColors.shadow)
-        pixelCover(cover, left, top, grey = !item.isHere, fill = covers.fill(item))
+        val place = PixelBox(card.left, card.top, card.width, card.height)
+        cardCover(cover, place, card.bare, grey = !item.isHere, fill = covers.fill(item))
     }
 
     private fun DrawScope.nameplate(item: HomeRowItem, card: Card, text: Color) {

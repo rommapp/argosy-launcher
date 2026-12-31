@@ -84,6 +84,11 @@
     <string name="settings_retro_shell_subtitle">Le cadre autour de l\'accueil, de la bibliothèque et de la musique</string>
     <string name="settings_retro_shell_match_game">Selon le jeu</string>
     <string name="settings_retro_shell_match_mode">Selon le mode</string>
+    <string name="settings_retro_backdrop_title">Arrière-plan</string>
+    <string name="settings_retro_backdrop_subtitle">L\'image du jeu s\'affiche sur l\'accueil et dans la bibliothèque</string>
+    <string name="settings_retro_backdrop_pattern">Motif</string>
+    <string name="settings_retro_backdrop_game_art">Image du jeu</string>
+    <string name="settings_retro_backdrop_theme">Du thème</string>
     <string name="settings_retro_scanlines_title">Lignes de balayage</string>
     <string name="settings_retro_scanlines_subtitle">Des lignes sombres sur les menus, comme sur une vieille télé</string>
     <string name="settings_retro_leave_title">Quitter Classique ?</string>

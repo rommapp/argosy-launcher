@@ -146,6 +146,16 @@
     <string name="settings_retro_shell_match_mode">Match Mode</string>
     <string name="settings_retro_shell_snes" translatable="false">SNES</string>
     <string name="settings_retro_shell_genesis" translatable="false">Genesis</string>
+    <!-- Row title: what is drawn behind the pages. -->
+    <string name="settings_retro_backdrop_title">Backdrop</string>
+    <!-- Second line of that row. Game Art is one of its values. -->
+    <string name="settings_retro_backdrop_subtitle">Game Art shows in Home and the Library</string>
+    <!-- Value of that row: the moving shapes of the game console. Keep the values short. -->
+    <string name="settings_retro_backdrop_pattern">Pattern</string>
+    <!-- Value of that row: a picture of the selected game. -->
+    <string name="settings_retro_backdrop_game_art">Game Art</string>
+    <!-- Value of that row: the backdrop the player set up on the Theme settings page. -->
+    <string name="settings_retro_backdrop_theme">From Theme</string>
     <!-- Row title. Noun: the dark lines an old television shows between its picture lines. -->
     <string name="settings_retro_scanlines_title">Scanlines</string>
     <string name="settings_retro_scanlines_subtitle">Dark lines across the menus, like an old TV</string>

@@ -4,7 +4,9 @@ import android.app.Activity
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
+import android.view.ViewTreeObserver
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,15 +17,19 @@ import coil.request.ErrorResult
 import coil.request.ImageRequest
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.ui.common.fileImageModel
+import com.nendo.argosy.ui.retro.keepLaunchCover
+import com.nendo.argosy.ui.theme.PixelLook
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * State and loading for [GameArrival]: the cover and backdrop it draws, whether they are ready,
- * and whether the game has revealed. On API 30+ it turns the translucent game window opaque after
- * the first draw that follows readiness, or after [READY_LIMIT_MS].
+ * and whether the game has revealed. The window's first draw waits for them, up to
+ * [READY_LIMIT_MS]. On API 30+ the translucent window then turns opaque.
  */
 class GameArrivalController(
     private val activity: Activity,
@@ -37,10 +43,33 @@ class GameArrivalController(
         private set
     var ready by mutableStateOf(false)
         private set
+    var shown by mutableStateOf(false)
+        private set
 
     fun start(gameId: Long, backdrop: String?) {
         load(gameId, backdrop)
+        holdFirstDraw()
         becomeOpaqueAfterFirstDraw()
+    }
+
+    private fun holdFirstDraw() {
+        val observed = activity.window.decorView
+        var latest = 0L
+        var readyDraws = 0
+        observed.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (latest == 0L) latest = SystemClock.uptimeMillis() + READY_LIMIT_MS
+                if (ready) readyDraws++
+                val shows = readyDraws > DRAWS_TO_COMPOSE || SystemClock.uptimeMillis() > latest
+                if (shows) {
+                    observed.viewTreeObserver.removeOnPreDrawListener(this)
+                    shown = true
+                } else {
+                    observed.postInvalidateOnAnimation()
+                }
+                return shows
+            }
+        })
     }
 
     private fun load(gameId: Long, backdrop: String?) {
@@ -48,9 +77,12 @@ class GameArrivalController(
             ready = true
             return
         }
-        scope.launch {
+        scope.launch(Dispatchers.IO) {
             val cover = if (gameId > 0) gameRepository.coverPath(gameId) else null
-            listOfNotNull(cover, backdrop).forEach { preload(it) }
+            coroutineScope {
+                listOfNotNull(cover, backdrop).forEach { launch { preload(it) } }
+                if (cover != null && PixelLook.isOn) launch { keepLaunchCover(activity, cover) }
+            }
             coverPath = cover
             backdropPath = backdrop
             ready = true
@@ -67,7 +99,7 @@ class GameArrivalController(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         scope.launch {
             withTimeoutOrNull(READY_LIMIT_MS) {
-                snapshotFlow { ready || revealed }.first { it }
+                snapshotFlow { shown }.first { it }
             }
             val decor = activity.window.decorView
             OneShotPreDrawListener.add(decor) {
@@ -83,5 +115,6 @@ class GameArrivalController(
     private companion object {
         const val TAG = "GameArrival"
         const val READY_LIMIT_MS = 1_500L
+        const val DRAWS_TO_COMPOSE = 8
     }
 }

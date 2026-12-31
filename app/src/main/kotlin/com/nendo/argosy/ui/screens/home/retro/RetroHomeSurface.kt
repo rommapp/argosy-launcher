@@ -39,6 +39,7 @@ import com.nendo.argosy.ui.retro.RetroBottomBar
 import com.nendo.argosy.ui.retro.RetroJump
 import com.nendo.argosy.ui.retro.RetroSkin
 import com.nendo.argosy.ui.retro.RetroLaunchScene
+import com.nendo.argosy.ui.retro.RetroLaunchSpot
 import com.nendo.argosy.ui.retro.RetroTopBar
 import com.nendo.argosy.ui.retro.pageSprite
 import com.nendo.argosy.ui.retro.pixelAligned
@@ -118,8 +119,9 @@ fun RetroHomeSurface(
         CompositionLocalProvider(LocalRetroAccent provides accent) {
             val spare = maxHeight.value.roundToInt() - PIXEL_GRID_HEIGHT
             val covers = rememberRetroCovers(uiState.repairedCoverPaths, actions.onCoverFailed)
-            RetroBackdrop(skin)
-            RetroLaunchScene((uiState.focusedItem as? HomeRowItem.Game)?.game?.id, leave)
+            val gameId = (uiState.focusedItem as? HomeRowItem.Game)?.game?.id
+            RetroBackdrop(skin, gameId)
+            RetroLaunchScene(gameId, leave)
             Games(uiState, row, RetroHomeMotion(motion, leave), covers, actions, skin)
             RetroSectionStrip(
                 sections = retroSections(uiState),
@@ -195,10 +197,11 @@ private fun BoxWithConstraintsScope.Games(
         .filter { it.isDownloaded && it.id !in row.saveCounts }.map { it.id }
     LaunchedEffect(uncounted) { actions.onCountSaves(uncounted) }
     val groups = remember(uiState.currentRow, items) { retroGroups(uiState) }
-    val stage = remember(drop, squeeze, spare, motion.lift, motion.aside, leave) {
+    val spot = RetroLaunchSpot(PIXEL_GRID_HEIGHT + spare)
+    val stage = remember(drop,squeeze, spare, motion.lift, motion.aside, leave) {
         RetroStage(
             centerY = CARDS_CENTER + drop + squeeze / 2,
-            screenCenterY = (PIXEL_GRID_HEIGHT + spare) / 2,
+            launchCenterY = spot.cardCenter,
             lift = { motion.lift.value },
             aside = { motion.aside.value },
             leave = leave
@@ -206,13 +209,16 @@ private fun BoxWithConstraintsScope.Games(
     }
     RetroScene(motion.shown, covers, { motion.aside.value }, Modifier.offset(y = RETRO_TOP_BAR_HEIGHT.dp))
     RetroCardRow(cards, position, covers, stage, skin, actions)
-    val lift = { (motion.lift.value * (HEAD_LIFT + drop) + leave() * (HEAD_LEAVE + drop)).roundToInt() }
     val sink = { (leave() * FOOT_LEAVE).roundToInt() }
     RetroTitle(
-        titleOf(focused),
-        retroFacts(focused, row.indicatorFor(focused)),
-        skin,
-        Modifier.pixelDown { TITLE_TOP + drop - lift() }
+        title = titleOf(focused),
+        facts = retroFacts(focused, row.indicatorFor(focused)),
+        skin = skin,
+        leave = leave,
+        modifier = Modifier.pixelDown {
+            val top = TITLE_TOP + drop - motion.lift.value * (HEAD_LIFT + drop)
+            (top + (spot.titleTop - top) * leave()).roundToInt()
+        }
     )
     if (row.drawer == null) {
         RetroTinyList(cards, groups, position, covers, skin, actions, Modifier.pixelDown { LIST_TOP + drop + squeeze + sink() })

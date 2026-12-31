@@ -25,12 +25,14 @@ import kotlin.math.roundToInt
 
 /**
  * What the console around a page shows: the [route] the page belongs to in the top bar, what the
- * shoulder buttons change, and up to two [buttons] at the bottom.
+ * shoulder buttons change, and up to two [buttons] at the bottom. [gameId] is the game selected on
+ * the page.
  */
 data class RetroPageBars(
     val route: String,
     val jump: RetroJump?,
-    val buttons: List<Pair<InputButton, String>>
+    val buttons: List<Pair<InputButton, String>>,
+    val gameId: Long? = null
 )
 
 /**
@@ -54,7 +56,7 @@ fun RetroPage(
     PixelGrid(modifier.background(shown.ground)) {
         CompositionLocalProvider(LocalRetroAccent provides accent) {
             val height = maxHeight.value.roundToInt()
-            RetroBackdrop(shown)
+            RetroBackdrop(shown, bars.gameId)
             BoxWithConstraints(
                 Modifier
                     .offset(y = RETRO_TOP_BAR_HEIGHT.dp)

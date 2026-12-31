@@ -84,6 +84,11 @@
     <string name="settings_retro_shell_subtitle">A moldura em volta do Início, da Biblioteca e da Música</string>
     <string name="settings_retro_shell_match_game">Conforme o jogo</string>
     <string name="settings_retro_shell_match_mode">Conforme o modo</string>
+    <string name="settings_retro_backdrop_title">Plano de Fundo</string>
+    <string name="settings_retro_backdrop_subtitle">A arte do jogo aparece no Início e na Biblioteca</string>
+    <string name="settings_retro_backdrop_pattern">Padrão geométrico</string>
+    <string name="settings_retro_backdrop_game_art">Arte do Jogo</string>
+    <string name="settings_retro_backdrop_theme">Do Tema</string>
     <string name="settings_retro_scanlines_title">Linhas de varredura</string>
     <string name="settings_retro_scanlines_subtitle">Linhas escuras sobre os menus, como em uma TV antiga</string>
     <string name="settings_retro_leave_title">Sair do Clássico?</string>

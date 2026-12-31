@@ -84,22 +84,50 @@ class PixelCoverStore(
     private suspend fun make(
         size: PixelCoverSize,
         source: ImageRequest.Builder.() -> Unit
-    ): PixelCover? = withContext(Dispatchers.Default) {
-        val request = ImageRequest.Builder(context)
-            .apply(source)
-            .size(SOURCE_SIDE)
-            .allowHardware(false)
-            .build()
-        val bitmap = (context.imageLoader.execute(request).drawable as? BitmapDrawable)?.bitmap ?: return@withContext null
-        pixelCoverOf(bitmap, size, colors)
-    }
+    ): PixelCover? = makePixelCover(context, size, colors, source)
 
     private companion object {
-        const val SOURCE_SIDE = 384
         const val KEPT = 180
         const val AT_ONCE = 3
     }
 }
+
+private const val SOURCE_SIDE = 384
+
+private suspend fun makePixelCover(
+    context: Context,
+    size: PixelCoverSize,
+    colors: RetroCoverColors,
+    source: ImageRequest.Builder.() -> Unit
+): PixelCover? = withContext(Dispatchers.Default) {
+    val request = ImageRequest.Builder(context)
+        .apply(source)
+        .size(SOURCE_SIDE)
+        .allowHardware(false)
+        .build()
+    val bitmap = (context.imageLoader.execute(request).drawable as? BitmapDrawable)?.bitmap ?: return@withContext null
+    pixelCoverOf(bitmap, size, colors)
+}
+
+private class LaunchCover(val path: String, val colors: RetroCoverColors, val cover: PixelCover)
+
+@Volatile
+private var launchCover: LaunchCover? = null
+
+/**
+ * Makes the cover at [path] ahead of the launch card that draws it.
+ */
+suspend fun keepLaunchCover(context: Context, path: String) {
+    val colors = PixelLook.config.coverColors
+    launchCover = makePixelCover(context, PixelCoverSize.FOCUSED, colors) { data(fileImageModel(path)) }
+        ?.let { LaunchCover(path, colors, it) }
+}
+
+/**
+ * The cover at [path] from [keepLaunchCover], or null when that kept another one.
+ */
+fun keptLaunchCover(path: String?): PixelCover? =
+    launchCover?.takeIf { it.path == path && it.colors == PixelLook.config.coverColors }?.cover
 
 @Composable
 fun rememberPixelCoverStore(): PixelCoverStore {

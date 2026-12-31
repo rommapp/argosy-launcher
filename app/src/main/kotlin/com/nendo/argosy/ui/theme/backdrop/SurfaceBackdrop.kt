@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.preferences.BackdropMotion
+import com.nendo.argosy.domain.model.RetroBackdropKind
 import com.nendo.argosy.ui.common.rememberCoverGlowPalette
 import com.nendo.argosy.ui.components.admitsGlassFrame
 import com.nendo.argosy.ui.components.coverGlow
@@ -70,7 +71,7 @@ private class BackdropLayer(val shader: Shader, val brush: ShaderBrush, val tile
 
 @Composable
 fun Modifier.surfaceBackdrop(role: BackdropRole): Modifier {
-    if (PixelLook.isOn) return pixelBackdrop(rememberMenuSkin())
+    if (PixelLook.isOn && PixelLook.config.backdrop != RetroBackdropKind.THEME) return pixelBackdrop(rememberMenuSkin())
     val base = materialColor(SurfaceRole.CANVAS)
     val config = LocalSurfaceBackdrop.current
     if (!config.enabled) return background(base)

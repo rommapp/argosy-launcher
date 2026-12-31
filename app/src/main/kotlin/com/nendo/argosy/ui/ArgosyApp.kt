@@ -93,8 +93,8 @@ import com.nendo.argosy.ui.components.SaveConflictModal
 import com.nendo.argosy.ui.components.ScreenDimmerOverlay
 import com.nendo.argosy.ui.components.launchStatusPhase
 import com.nendo.argosy.ui.retro.PixelWipe
-import com.nendo.argosy.ui.retro.isRetroPage
-import com.nendo.argosy.ui.retro.pixelMosaic
+import com.nendo.argosy.ui.retro.LocalLaunchDelayMs
+import com.nendo.argosy.ui.retro.retroLeaveMs
 import com.nendo.argosy.ui.input.BackgroundConflictInputHandler
 import com.nendo.argosy.ui.input.CapturingInputHandler
 import com.nendo.argosy.ui.input.GamepadEvent
@@ -1315,8 +1315,7 @@ fun ArgosyApp(
                             glass = overlayGlass,
                             modifier = Modifier.fillMaxSize().blur(contentBlur)
                         ) {
-                            val blocks = Modifier.pixelMosaic(launchStatusPhase() != null, clearsFirst = isRetroPage(currentRoute))
-                            Box(Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop).then(blocks)) {
+                            Box(Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop)) {
                                 if (com.nendo.argosy.ui.navigation.drawsSharedBackdrop(currentRoute)) {
                                     ScreenBackdropLayer(
                                         com.nendo.argosy.ui.theme.backdrop.BackdropRole.CONTENT
@@ -1392,7 +1391,9 @@ fun ArgosyApp(
             )
 
             val overlayShade = remember { com.nendo.argosy.ui.components.OverlayShade() }
-            com.nendo.argosy.ui.components.LaunchOverlay(appPromptShowing = appPromptShowing, overlayShade = overlayShade)
+            CompositionLocalProvider(LocalLaunchDelayMs provides retroLeaveMs(currentRoute)) {
+                com.nendo.argosy.ui.components.LaunchOverlay(appPromptShowing = appPromptShowing, overlayShade = overlayShade)
+            }
 
             val mutedNotificationKeys = if (
                 currentRoute == Screen.SyncMonitor.route || currentRoute == Screen.BuildingLibrary.route
@@ -1408,7 +1409,7 @@ fun ArgosyApp(
                 .collectAsState()
             val keyboardHeight = with(LocalDensity.current) { keyboardHeightPx.toDp() }
             val noticePreferences by viewModel.notificationManager.preferences.collectAsState()
-            val launchStatus = com.nendo.argosy.ui.components.launchStatusPhase()
+            val launchStatus = launchStatusPhase()
             val overlayRequests = listOfNotNull(
                 OverlayRequest(OverlayKind.SCREEN_SET_PROMPT, NoticeCorner.BOTTOM_END).takeIf { screenSetPromptVisible },
                 OverlayRequest(OverlayKind.NOTICES, noticePreferences.corner),

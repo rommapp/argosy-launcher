@@ -1900,7 +1900,7 @@ open class LibretroActivity : ComponentActivity() {
                 LocalButtonGlyphs provides glyphs
             ) {
                 com.nendo.argosy.libretro.ui.GameArrival(
-                    revealed = arrival.revealed,
+                    revealed = arrival.revealed && arrival.shown,
                     gameId = gameId.takeIf { it > 0 },
                     gameTitle = gameName.ifBlank { null },
                     coverPath = arrival.coverPath,

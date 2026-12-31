@@ -85,6 +85,11 @@
     <string name="settings_retro_shell_subtitle">Рамка вокруг главного экрана, библиотеки и музыки</string>
     <string name="settings_retro_shell_match_game">Под игру</string>
     <string name="settings_retro_shell_match_mode">Под тему</string>
+    <string name="settings_retro_backdrop_title">Фон</string>
+    <string name="settings_retro_backdrop_subtitle">Арт игры виден на главном экране и в библиотеке</string>
+    <string name="settings_retro_backdrop_pattern">Узор</string>
+    <string name="settings_retro_backdrop_game_art">Арт игры</string>
+    <string name="settings_retro_backdrop_theme">Из темы</string>
     <string name="settings_retro_scanlines_title">Строки развёртки</string>
     <string name="settings_retro_scanlines_subtitle">Тёмные линии поверх меню, как на старом телевизоре</string>
     <string name="settings_retro_leave_title">Выйти из режима «Классика»?</string>

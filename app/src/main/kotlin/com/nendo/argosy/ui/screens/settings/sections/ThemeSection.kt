@@ -13,6 +13,7 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.model.IconPack
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.domain.model.RetroBackdropKind
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -20,6 +21,7 @@ import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.menu.isInPixels
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 internal val themeBackdropRow = SettingsRow.Link(
@@ -36,7 +38,8 @@ internal val themeBackdropRow = SettingsRow.Link(
                 R.string.settings_theme_backdrop_subtitle_off
             }
         )
-    }
+    },
+    visibleWhen = { !it.isInPixels || it.display.homeLayout.retro.backdrop == RetroBackdropKind.THEME }
 )
 
 internal val themeFontsRow = SettingsRow.Link(
@@ -51,9 +54,7 @@ internal val themeFontsRow = SettingsRow.Link(
 
 internal val themeSettings = SettingsSectionList(
     spacedGroups = true,
-    normalLookOnly = setOf(
-        "tintBleed", "surfacesSpacer", "surfaceMaterial", "surfaceMaterialStrength", "backdrop", "fonts"
-    ),
+    normalLookOnly = setOf("tintBleed", "surfacesSpacer", "surfaceMaterial", "surfaceMaterialStrength", "fonts"),
     groups = listOf(
         SettingsGroup(
             key = "appearance",

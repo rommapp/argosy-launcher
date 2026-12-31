@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.components.launch
 
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -12,6 +13,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -44,9 +47,11 @@ import com.nendo.argosy.ui.common.nativeCover
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 import com.nendo.argosy.ui.components.LaunchCancelButton
+import com.nendo.argosy.ui.retro.RetroLaunchCard
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -89,6 +94,15 @@ fun CalmLaunchContent(
         animationSpec = tween(durationMillis = ui.statusFadeMs, easing = Motion.argosyEase),
         label = "launchCancelFade"
     )
+    if (PixelLook.isOn) {
+        RetroLaunchCard(coverPath = resolvedCover, title = title, modifier = modifier) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
+                ui.failureLine?.let { FailureLine(it) }
+                Box(Modifier.alpha(cancelAlpha)) { LaunchCancelButton(onClick = { if (ui.cancellable) onCancel() }) }
+            }
+        }
+        return
+    }
 
     BoxWithConstraints(modifier = modifier) {
         val artHeight = min(Defaults.artHeightDp.dp, maxHeight * Defaults.artHeightRatio)
@@ -131,14 +145,7 @@ fun CalmLaunchContent(
             AnimatedVisibility(visible = failureShown, enter = enter, exit = exit) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (hasLead) Spacer(Modifier.height(gap))
-                    failureLine?.let { line ->
-                        Text(
-                            text = stringResource(line),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = LocalArgosyTheme.current.statusWarning,
-                            textAlign = TextAlign.Center
-                        )
-                    }
+                    failureLine?.let { FailureLine(it) }
                     if (!hasLead) Spacer(Modifier.height(gap))
                 }
             }
@@ -151,6 +158,16 @@ fun CalmLaunchContent(
             }
         }
     }
+}
+
+@Composable
+private fun FailureLine(@StringRes line: Int) {
+    Text(
+        text = stringResource(line),
+        style = MaterialTheme.typography.bodyMedium,
+        color = LocalArgosyTheme.current.statusWarning,
+        textAlign = TextAlign.Center
+    )
 }
 
 @Composable

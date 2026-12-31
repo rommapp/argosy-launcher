@@ -6,6 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.RetroAccentFrom
+import com.nendo.argosy.domain.model.RetroBackdropKind
 import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.domain.model.RetroCoverColors
 import com.nendo.argosy.domain.model.RetroShell
@@ -75,6 +76,16 @@ internal fun retroLayoutRows(): List<SettingsRow> = listOf(
         subtitle = { stringResource(R.string.settings_retro_shell_subtitle) },
         visibleWhen = ::isInPixels
     ),
+    SettingsRow.Choice(
+        key = "retroBackdrop",
+        labelRes = R.string.settings_retro_backdrop_title,
+        options = RetroBackdropKind.entries,
+        optionLabelRes = ::backdropLabelRes,
+        current = { it.retro.backdrop },
+        change = { vm, backdrop -> vm.changeRetro { copy(backdrop = backdrop) } },
+        subtitle = { stringResource(R.string.settings_retro_backdrop_subtitle) },
+        visibleWhen = ::isInPixels
+    ),
     SettingsRow.Toggle(
         key = "retroScanlines",
         labelRes = R.string.settings_retro_scanlines_title,
@@ -133,6 +144,13 @@ private fun coverColorsLabelRes(colors: RetroCoverColors): Int = when (colors) {
     RetroCoverColors.SIXTEEN -> R.string.settings_retro_cover_colors_sixteen
     RetroCoverColors.FORTY_EIGHT -> R.string.settings_retro_cover_colors_forty_eight
     RetroCoverColors.ALL -> R.string.settings_retro_cover_colors_all
+}
+
+@StringRes
+private fun backdropLabelRes(backdrop: RetroBackdropKind): Int = when (backdrop) {
+    RetroBackdropKind.PATTERN -> R.string.settings_retro_backdrop_pattern
+    RetroBackdropKind.GAME_ART -> R.string.settings_retro_backdrop_game_art
+    RetroBackdropKind.THEME -> R.string.settings_retro_backdrop_theme
 }
 
 @StringRes

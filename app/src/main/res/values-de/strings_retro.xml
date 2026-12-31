@@ -83,6 +83,11 @@
     <string name="settings_retro_shell_subtitle">Der Rahmen um Home, Bibliothek und Musik</string>
     <string name="settings_retro_shell_match_game">Wie das Spiel</string>
     <string name="settings_retro_shell_match_mode">Wie der Modus</string>
+    <string name="settings_retro_backdrop_title">Hintergrund</string>
+    <string name="settings_retro_backdrop_subtitle">Spielgrafik erscheint in Home und Bibliothek</string>
+    <string name="settings_retro_backdrop_pattern">Muster</string>
+    <string name="settings_retro_backdrop_game_art">Spielgrafik</string>
+    <string name="settings_retro_backdrop_theme">Aus Design</string>
     <string name="settings_retro_scanlines_title">Bildzeilen</string>
     <string name="settings_retro_scanlines_subtitle">Dunkle Linien über den Menüs, wie bei einem alten Fernseher</string>
     <string name="settings_retro_leave_title">„Klassisch“ verlassen?</string>

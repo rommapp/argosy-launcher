@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -32,6 +33,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.domain.model.RetroBackdropKind
+import com.nendo.argosy.ui.theme.PixelLook
+import com.nendo.argosy.ui.theme.backdrop.BackdropRole
+import com.nendo.argosy.ui.theme.backdrop.surfaceBackdrop
 import com.nendo.argosy.ui.theme.loopingFloat
 import com.nendo.argosy.ui.theme.reducedMotion
 import kotlin.math.abs
@@ -78,10 +83,20 @@ private fun RetroSkin.towards(other: RetroSkin, share: Float): RetroSkin = if (s
 )
 
 /**
- * The pattern behind a screen, drifting a whole pixel at a time.
+ * What the player chose to have behind a page on which [gameId] is selected.
  */
 @Composable
-fun RetroBackdrop(skin: RetroSkin, modifier: Modifier = Modifier) {
+fun RetroBackdrop(skin: RetroSkin, gameId: Long?) = when (PixelLook.config.backdrop) {
+    RetroBackdropKind.PATTERN -> DriftingPattern(skin)
+    RetroBackdropKind.GAME_ART -> {
+        DriftingPattern(skin)
+        RetroGameArt(gameId)
+    }
+    RetroBackdropKind.THEME -> Box(Modifier.fillMaxSize().surfaceBackdrop(BackdropRole.CONTENT))
+}
+
+@Composable
+private fun DriftingPattern(skin: RetroSkin, modifier: Modifier = Modifier) {
     val tile = rememberPatternTile(skin)
     val drift by rememberInfiniteTransition(label = "retro-drift").loopingFloat(
         initialValue = 0f,

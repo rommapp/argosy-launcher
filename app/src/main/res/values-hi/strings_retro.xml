@@ -83,6 +83,11 @@
     <string name="settings_retro_shell_subtitle">होम, लाइब्रेरी और म्यूज़िक के चारों ओर का फ़्रेम</string>
     <string name="settings_retro_shell_match_game">गेम के जैसा</string>
     <string name="settings_retro_shell_match_mode">मोड के जैसा</string>
+    <string name="settings_retro_backdrop_title">बैकड्रॉप</string>
+    <string name="settings_retro_backdrop_subtitle">गेम आर्ट होम और लाइब्रेरी में दिखता है</string>
+    <string name="settings_retro_backdrop_pattern">पैटर्न</string>
+    <string name="settings_retro_backdrop_game_art">गेम आर्ट</string>
+    <string name="settings_retro_backdrop_theme">थीम से</string>
     <string name="settings_retro_scanlines_title">स्कैनलाइन</string>
     <string name="settings_retro_scanlines_subtitle">मेन्यू पर गहरी लाइनें, पुराने टीवी जैसी</string>
     <string name="settings_retro_leave_title">क्लासिक छोड़ें?</string>

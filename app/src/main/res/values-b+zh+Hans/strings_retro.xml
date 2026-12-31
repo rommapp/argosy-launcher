@@ -82,6 +82,11 @@
     <string name="settings_retro_shell_subtitle">主页、游戏库和音乐周围的边框</string>
     <string name="settings_retro_shell_match_game">跟随游戏</string>
     <string name="settings_retro_shell_match_mode">跟随模式</string>
+    <string name="settings_retro_backdrop_title">背景</string>
+    <string name="settings_retro_backdrop_subtitle">游戏美术图显示在主页和游戏库中</string>
+    <string name="settings_retro_backdrop_pattern">图案</string>
+    <string name="settings_retro_backdrop_game_art">游戏美术图</string>
+    <string name="settings_retro_backdrop_theme">来自主题</string>
     <string name="settings_retro_scanlines_title">扫描线</string>
     <string name="settings_retro_scanlines_subtitle">在菜单上显示暗线，像老式电视一样</string>
     <string name="settings_retro_leave_title">退出经典模式？</string>

@@ -152,7 +152,8 @@ class SetupStateRepository @Inject constructor(
             usageAccessGrantable = usage != PermissionAvailability.UNAVAILABLE,
             notifications = permissionRegistry.availabilityOf(ArgosyPermission.NOTIFICATIONS) ==
                 PermissionAvailability.GRANTED,
-            dualScreenDevice = displayAffinityHelper.hasPhysicalSecondaryDisplay,
+            dualScreenDevice = displayAffinityHelper.hasPhysicalSecondaryDisplay &&
+                (displayAffinityHelper.dualScreenEnabled || DisplayAffinityHelper.isKnownDualScreenDevice()),
             defaultHome = SecondaryHomeComponent.isDefaultHome(context)
         )
     }

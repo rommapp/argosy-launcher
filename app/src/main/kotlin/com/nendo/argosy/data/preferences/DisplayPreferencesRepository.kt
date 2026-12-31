@@ -13,7 +13,7 @@ import com.nendo.argosy.data.cache.GradientPreset
 import com.nendo.argosy.domain.model.GripAutoControllers
 import com.nendo.argosy.domain.model.ScreenLayouts
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
-import com.nendo.argosy.util.DisplayAffinityHelper
+import com.nendo.argosy.util.AynThor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -411,7 +411,7 @@ class DisplayPreferencesRepository @Inject constructor(
             screenDimmerTimeoutMinutes = prefs[Keys.SCREEN_DIMMER_TIMEOUT_MINUTES] ?: 2,
             screenDimmerLevel = prefs[Keys.SCREEN_DIMMER_LEVEL] ?: 50,
             lidSleepEnabled = prefs[Keys.LID_SLEEP_ENABLED] ?: true,
-            dualScreenEnabled = prefs[Keys.DUAL_SCREEN_ENABLED] ?: DisplayAffinityHelper.isKnownDualScreenDevice(),
+            dualScreenEnabled = prefs[Keys.DUAL_SCREEN_ENABLED] ?: AynThor.matches(),
             displayRoleOverride = DisplayRoleOverride.fromString(prefs[Keys.DISPLAY_ROLE_OVERRIDE]),
             gamesDisplayTarget = EmulatorDisplayTarget.gamesDefaultFrom(prefs[Keys.GAMES_DISPLAY_TARGET]),
             appsDisplayTarget = EmulatorDisplayTarget.appsDefaultFrom(prefs[Keys.APPS_DISPLAY_TARGET]),

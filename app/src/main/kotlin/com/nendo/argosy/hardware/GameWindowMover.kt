@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import com.nendo.argosy.libretro.LibretroActivity
-import com.nendo.argosy.util.DisplayAffinityHelper
+import com.nendo.argosy.util.AynThor
 
 /**
  * Carries the running built-in game's window to another display without relaunching it.
@@ -26,7 +26,7 @@ class ThorGameWindowMover(
 
     override suspend fun isAvailable(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            DisplayAffinityHelper.isKnownDualScreenDevice() &&
+            AynThor.matches() &&
             taskMover.isAvailable()
 
     override suspend fun moveGame(displayId: Int): Boolean {

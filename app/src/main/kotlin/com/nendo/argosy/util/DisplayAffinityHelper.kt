@@ -342,12 +342,12 @@ class DisplayAffinityHelper @Inject constructor(
         private const val DISPLAY_TYPE_BUILT_IN = 1
         private const val DISPLAY_TYPE_EXTERNAL = 2
 
-        private val KNOWN_DUAL_SCREEN_DEVICES = listOf("thor")
+        private val KNOWN_DUAL_SCREEN_DEVICES = listOf("thor", "pocket duo", "pocket ds")
 
         private val INVERTED_INTERNAL_ORDER_DEVICES = emptyList<String>()
 
-        fun isKnownDualScreenDevice(): Boolean =
-            KNOWN_DUAL_SCREEN_DEVICES.any { Build.MODEL.contains(it, ignoreCase = true) }
+        fun isKnownDualScreenDevice(model: String? = Build.MODEL): Boolean =
+            KNOWN_DUAL_SCREEN_DEVICES.any { model?.contains(it, ignoreCase = true) == true }
 
         /**
          * Whether this model seats its smaller internal panel above the larger one, against the

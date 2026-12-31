@@ -327,7 +327,7 @@ fun Overlay(
     )
     if (!visible && fade == 0f) return
 
-    val wanted = maxWidth
+    val wanted = if (PixelLook.isOn) maxWidth + Dimens.spacingMd else maxWidth
     val depth = rememberOverlayDepth()
     val isDark = LocalArgosyTheme.current.isDark
     val fullDim = overlayDim(isDark, depth)

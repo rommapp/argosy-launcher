@@ -99,7 +99,7 @@ fun ArgosyToggle(
         val colors = PixelSwitchColors(
             track = if (checked && enabled) accent else theme.surfaceOverlay,
             edge = if (checked && enabled) RetroColors.white else theme.hairlineHigh,
-            knob = if (checked && enabled) RetroColors.white else theme.textSecondary
+            knob = if (checked && enabled) theme.onAccent else theme.textSecondary
         )
         Canvas(
             modifier

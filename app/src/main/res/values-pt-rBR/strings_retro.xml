@@ -88,11 +88,21 @@
     <string name="settings_retro_backdrop_subtitle">A arte do jogo aparece no Início e na Biblioteca</string>
     <string name="settings_retro_backdrop_pattern">Padrão geométrico</string>
     <string name="settings_retro_backdrop_game_art">Arte do Jogo</string>
-    <string name="settings_retro_backdrop_theme">Do Tema</string>
+    <string name="settings_retro_backdrop_theme">Moderno</string>
     <string name="settings_retro_scanlines_title">Linhas de varredura</string>
     <string name="settings_retro_scanlines_subtitle">Linhas escuras sobre os menus, como em uma TV antiga</string>
-    <string name="settings_retro_leave_title">Sair do Clássico?</string>
-    <string name="settings_retro_leave_message">O app inteiro volta ao visual normal. Suas configurações do Clássico são mantidas.</string>
-    <string name="settings_retro_leave_confirm">Usar %1$s</string>
-    <string name="settings_retro_leave_cancel">Ficar</string>
+    <string name="settings_theme_style_title">Estilo</string>
+    <string name="settings_theme_style_subtitle">O Clássico transforma o app inteiro em um console de 16 bits</string>
+    <string name="settings_theme_style_modern">Moderno</string>
+    <string name="settings_theme_style_classic">Clássico</string>
+    <string name="settings_theme_section_classic">Clássico</string>
+    <string name="setup_look_style_label">Estilo</string>
+    <string name="setup_look_style_modern">Moderno</string>
+    <string name="setup_look_style_classic">Clássico</string>
+    <string name="classic_offer_eyebrow">Novo estilo</string>
+    <string name="classic_offer_title">Clássico</string>
+    <string name="classic_offer_body">Transforme o Argosy em um console de 16 bits, com capas em pixels, sons próprios e um Início feito para ele.</string>
+    <string name="classic_offer_note">Você pode trocar quando quiser em Configurações &gt; Tema.</string>
+    <string name="classic_offer_accept">Usar o Clássico</string>
+    <string name="classic_offer_decline">Agora não</string>
 </resources>

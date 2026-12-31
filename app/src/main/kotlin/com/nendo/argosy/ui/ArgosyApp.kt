@@ -1345,7 +1345,6 @@ fun ArgosyApp(
                             }
                         }
                     }
-
                     PixelWipe(currentRoute)
                     FloatingNavBar(
                         visible = navBarAllowed && navRingState.isBarVisible,
@@ -1660,7 +1659,7 @@ fun ArgosyApp(
             com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost()
 
             com.nendo.argosy.ui.components.FullWindowLayer(fullWindowLayer)
-            com.nendo.argosy.ui.retro.PixelScanlines()
+            com.nendo.argosy.ui.retro.PixelTopLayer()
             }
         }
     }

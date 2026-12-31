@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.setup
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.domain.model.AppStyle
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import com.nendo.argosy.domain.model.ScreenRole
@@ -30,6 +31,7 @@ sealed interface SetupTarget {
     data object SwapScreens : SetupTarget
     data class ControllerLayoutChoice(val nintendo: Boolean) : SetupTarget
     data object ButtonIcons : SetupTarget
+    data object Style : SetupTarget
     data object ThemeMode : SetupTarget
     data object Accent : SetupTarget
     data object Backdrop : SetupTarget
@@ -250,7 +252,12 @@ fun contentTargetsFor(state: SetupUiState): List<SetupTarget> = when (state.page
     } else {
         emptyList()
     }
-    SetupPage.THEME -> listOf(SetupTarget.ThemeMode, SetupTarget.Accent, SetupTarget.Backdrop)
+    SetupPage.THEME -> listOfNotNull(
+        SetupTarget.Style.takeIf { state.look.homeLayout.offeredStyles.size > 1 },
+        SetupTarget.ThemeMode,
+        SetupTarget.Accent,
+        SetupTarget.Backdrop.takeIf { state.look.homeLayout.style == AppStyle.MODERN }
+    )
     SetupPage.HOME_LAYOUT -> listOf(SetupTarget.HomeLayout)
     SetupPage.LIBRARY_LOOK -> listOf(SetupTarget.LibraryLayout, SetupTarget.BoxArtShape)
     SetupPage.LIBRARY -> when (state.signIn.view) {

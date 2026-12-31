@@ -89,11 +89,21 @@
     <string name="settings_retro_backdrop_subtitle">Арт игры виден на главном экране и в библиотеке</string>
     <string name="settings_retro_backdrop_pattern">Узор</string>
     <string name="settings_retro_backdrop_game_art">Арт игры</string>
-    <string name="settings_retro_backdrop_theme">Из темы</string>
+    <string name="settings_retro_backdrop_theme">Современный</string>
     <string name="settings_retro_scanlines_title">Строки развёртки</string>
     <string name="settings_retro_scanlines_subtitle">Тёмные линии поверх меню, как на старом телевизоре</string>
-    <string name="settings_retro_leave_title">Выйти из режима «Классика»?</string>
-    <string name="settings_retro_leave_message">Всё приложение вернётся к обычному виду. Настройки режима «Классика» сохранятся.</string>
-    <string name="settings_retro_leave_confirm">Выбрать «%1$s»</string>
-    <string name="settings_retro_leave_cancel">Остаться</string>
+    <string name="settings_theme_style_title">Стиль</string>
+    <string name="settings_theme_style_subtitle">«Классика» превращает всё приложение в 16-битную консоль</string>
+    <string name="settings_theme_style_modern">Современный</string>
+    <string name="settings_theme_style_classic">Классика</string>
+    <string name="settings_theme_section_classic">Классика</string>
+    <string name="setup_look_style_label">Стиль</string>
+    <string name="setup_look_style_modern">Современный</string>
+    <string name="setup_look_style_classic">Классика</string>
+    <string name="classic_offer_eyebrow">Новый стиль</string>
+    <string name="classic_offer_title">Классика</string>
+    <string name="classic_offer_body">Превратите Argosy в 16-битную консоль с пиксельными обложками, своими звуками и собственным главным экраном.</string>
+    <string name="classic_offer_note">Стиль можно сменить в любой момент: Настройки &gt; Тема.</string>
+    <string name="classic_offer_accept">Включить «Классику»</string>
+    <string name="classic_offer_decline">Не сейчас</string>
 </resources>

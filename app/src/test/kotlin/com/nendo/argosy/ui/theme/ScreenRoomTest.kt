@@ -50,7 +50,7 @@ class ScreenRoomTest {
             assertEquals(screen.name, UiScaleStep.EXTRA_LARGE, screen.room.largestUiScale)
             HomeLayoutKind.entries.forEach { kind ->
                 val shown = stored(kind).onScreen(screen.room.fitsEveryHomeLayout)
-                assertEquals(screen.name, HomeLayoutKind.entries, shown.offeredKinds)
+                assertEquals(screen.name, HomeLayoutKind.entries - HomeLayoutKind.RETRO, shown.offeredKinds)
                 assertEquals(screen.name, kind, shown.selected)
             }
         }

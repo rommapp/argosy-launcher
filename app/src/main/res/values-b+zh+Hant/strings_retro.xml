@@ -86,11 +86,21 @@
     <string name="settings_retro_backdrop_subtitle">遊戲美術圖顯示在首頁和遊戲庫中</string>
     <string name="settings_retro_backdrop_pattern">圖案</string>
     <string name="settings_retro_backdrop_game_art">遊戲美術圖</string>
-    <string name="settings_retro_backdrop_theme">來自主題</string>
+    <string name="settings_retro_backdrop_theme">現代</string>
     <string name="settings_retro_scanlines_title">掃描線</string>
     <string name="settings_retro_scanlines_subtitle">在選單上顯示暗線，像老式電視一樣</string>
-    <string name="settings_retro_leave_title">離開經典模式？</string>
-    <string name="settings_retro_leave_message">整個應用程式會恢復正常外觀。您的經典模式設定會保留。</string>
-    <string name="settings_retro_leave_confirm">使用%1$s</string>
-    <string name="settings_retro_leave_cancel">留下</string>
+    <string name="settings_theme_style_title">風格</string>
+    <string name="settings_theme_style_subtitle">經典風格會把整個應用程式變成 16 位元遊戲機</string>
+    <string name="settings_theme_style_modern">現代</string>
+    <string name="settings_theme_style_classic">經典</string>
+    <string name="settings_theme_section_classic">經典</string>
+    <string name="setup_look_style_label">風格</string>
+    <string name="setup_look_style_modern">現代</string>
+    <string name="setup_look_style_classic">經典</string>
+    <string name="classic_offer_eyebrow">新風格</string>
+    <string name="classic_offer_title">經典</string>
+    <string name="classic_offer_body">把 Argosy 變成 16 位元遊戲機，配上像素封面、專屬音效和專門設計的首頁。</string>
+    <string name="classic_offer_note">您可以隨時在「設定 &gt; 主題」中切換。</string>
+    <string name="classic_offer_accept">使用經典風格</string>
+    <string name="classic_offer_decline">以後再說</string>
 </resources>

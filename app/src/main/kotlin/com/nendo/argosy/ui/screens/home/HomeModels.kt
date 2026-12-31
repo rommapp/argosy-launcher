@@ -417,6 +417,7 @@ data class HomeUiState(
     val changelogFocus: com.nendo.argosy.ui.components.ChangelogButton =
         com.nendo.argosy.ui.components.ChangelogButton.OFFER,
     val inputTourOpen: Boolean = false,
+    val classicOffer: com.nendo.argosy.ui.screens.home.delegates.ClassicOfferFocus? = null,
     val videoPreviewPhase: com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase =
         com.nendo.argosy.ui.screens.home.delegates.VideoPreviewPhase.IDLE,
     val videoPreviewClip: com.nendo.argosy.ui.components.GameVideoClip? = null,

@@ -55,6 +55,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsItem
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRowText
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.menu.isInPixels
 import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundOpacity
 import com.nendo.argosy.ui.screens.settings.routeAdjustBackgroundSaturation
 import com.nendo.argosy.ui.screens.settings.routeAdjustHomeArtBlur
@@ -68,7 +69,7 @@ internal val homeScreenSettings = SettingsSectionList(
             key = "layout",
             titleRes = R.string.settings_home_screen_section_layout,
             items = listOf(
-                SettingsItem.Display(key = "layoutPreview") { uiState -> LayoutPreview(uiState.display) },
+                SettingsItem.Display(key = "layoutPreview", visibleWhen = { !it.isInPixels }) { LayoutPreview(it.display) },
                 layoutSelectorRow(),
                 SettingsRow.Action(
                     key = "editHome",
@@ -93,7 +94,7 @@ internal val homeScreenSettings = SettingsSectionList(
                             (it.display.box3dCapableGames > 0 || it.display.homeLayout.boxArt3d)
                     }
                 )
-            ) + layoutFieldRows() + retroLayoutRows()
+            ) + layoutFieldRows()
         ),
         SettingsGroup(
             key = "content",
@@ -285,8 +286,9 @@ private fun layoutSelectorRow() = SettingsRow.Custom(
     onConfirm = { _, _ -> InputResult.handled(SoundType.SILENT) },
     onAdjust = { vm, state, direction ->
         val layout = state.display.homeLayout
-        stepOption(layout.offeredKinds, layout.selected, direction) { chooseHomeLayout(vm, it) }
+        stepOption(layout.offeredKinds, layout.selected, direction) { vm.setHomeLayout(layout.choosing(it)) }
     },
+    visibleWhen = { !it.isInPixels },
     content = { uiState, viewModel, isFocused, focusIndex ->
         val layout = uiState.display.homeLayout
         HomeLayoutSelectorRow(
@@ -294,7 +296,7 @@ private fun layoutSelectorRow() = SettingsRow.Custom(
             isFocused = isFocused,
             onSelect = { kind ->
                 viewModel.setFocusIndex(focusIndex)
-                chooseHomeLayout(viewModel, kind)
+                viewModel.setHomeLayout(layout.choosing(kind))
             }
         )
     }

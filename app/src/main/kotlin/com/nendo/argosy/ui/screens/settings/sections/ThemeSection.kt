@@ -13,7 +13,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.data.model.IconPack
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.domain.model.AppStyle
 import com.nendo.argosy.domain.model.RetroBackdropKind
+import com.nendo.argosy.ui.retro.StyleCurtain
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -23,6 +25,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.screens.settings.menu.isInPixels
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import kotlinx.coroutines.launch
 
 internal val themeBackdropRow = SettingsRow.Link(
     key = "backdrop",
@@ -54,12 +57,28 @@ internal val themeFontsRow = SettingsRow.Link(
 
 internal val themeSettings = SettingsSectionList(
     spacedGroups = true,
-    normalLookOnly = setOf("tintBleed", "surfacesSpacer", "surfaceMaterial", "surfaceMaterialStrength", "fonts"),
+    normalLookOnly = setOf("tintBleed", "surfaceMaterial", "surfaceMaterialStrength", "fonts"),
     groups = listOf(
         SettingsGroup(
             key = "appearance",
             titleRes = R.string.settings_theme_section_appearance,
             items = listOf(
+                SettingsRow.Choice(
+                    key = "style",
+                    labelRes = R.string.settings_theme_style_title,
+                    options = AppStyle.entries,
+                    optionLabelRes = ::styleLabelRes,
+                    current = { it.display.homeLayout.style },
+                    change = { vm, style ->
+                        vm.viewModelScope.launch {
+                            StyleCurtain.changeTo(style) {
+                                vm.setHomeLayout(vm.uiState.value.display.homeLayout.styled(style))
+                            }
+                        }
+                    },
+                    subtitle = { stringResource(R.string.settings_theme_style_subtitle) },
+                    visibleWhen = { it.display.homeLayout.offeredStyles.size > 1 }
+                ),
                 SettingsRow.Choice(
                     key = "theme",
                     labelRes = R.string.settings_theme_mode_title,
@@ -89,6 +108,11 @@ internal val themeSettings = SettingsSectionList(
                     suffix = "%"
                 )
             )
+        ),
+        SettingsGroup(
+            key = "classic",
+            titleRes = R.string.settings_theme_section_classic,
+            items = retroLayoutRows()
         ),
         SettingsGroup(
             key = "surfaces",
@@ -149,6 +173,12 @@ internal val themeSettings = SettingsSectionList(
 @Composable
 fun ThemeSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     SettingsSectionPane(themeSettings, uiState, viewModel)
+}
+
+@StringRes
+private fun styleLabelRes(style: AppStyle): Int = when (style) {
+    AppStyle.MODERN -> R.string.settings_theme_style_modern
+    AppStyle.CLASSIC -> R.string.settings_theme_style_classic
 }
 
 @StringRes

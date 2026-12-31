@@ -493,6 +493,7 @@ class SetupViewModelTest {
         assertEquals(BackdropPreset.COVER_GLOW, vm.currentState().look.backdropChoice)
         vm.move(SetupMove.DOWN)
         vm.move(SetupMove.DOWN)
+        vm.move(SetupMove.DOWN)
         assertEquals(SetupTarget.Backdrop, focusedTarget(vm.currentState()))
 
         vm.move(SetupMove.RIGHT)

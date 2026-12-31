@@ -13,6 +13,7 @@ import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.data.setup.SetupCoreDownloads
 import com.nendo.argosy.data.setup.SetupStateRepository
+import com.nendo.argosy.domain.model.AppStyle
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import com.nendo.argosy.domain.model.ScreenRole
@@ -144,6 +145,11 @@ class SetupViewModel @Inject constructor(
                         focused = if (it.page == SetupPage.CONTROLLER) null else it.focused
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            personalize.state.map { it.look.homeLayout.style }.distinctUntilChanged().collect { style ->
+                _core.update { it.copy(offers = it.offers.copy(homeLayouts = style == AppStyle.MODERN)) }
             }
         }
         viewModelScope.launch {
@@ -372,8 +378,8 @@ class SetupViewModel @Inject constructor(
                 }
                 else -> null
             }
-            SetupTarget.ThemeMode, SetupTarget.Accent, SetupTarget.Backdrop, SetupTarget.HomeLayout,
-            SetupTarget.LibraryLayout, SetupTarget.BoxArtShape -> if (horizontal) stepPersonal(target, move) else null
+            SetupTarget.Style, SetupTarget.ThemeMode, SetupTarget.Accent, SetupTarget.Backdrop, SetupTarget.HomeLayout,
+            SetupTarget.LibraryLayout,SetupTarget.BoxArtShape -> if (horizontal) stepPersonal(target, move) else null
             else -> null
         }
     }
@@ -496,7 +502,7 @@ class SetupViewModel @Inject constructor(
             selectControllerLayout(target.nintendo)
             InputResult.HANDLED
         }
-        SetupTarget.ButtonIcons, SetupTarget.ThemeMode, SetupTarget.Accent, SetupTarget.Backdrop,
+        SetupTarget.ButtonIcons, SetupTarget.Style, SetupTarget.ThemeMode, SetupTarget.Accent, SetupTarget.Backdrop,
         SetupTarget.HomeLayout, SetupTarget.LibraryLayout, SetupTarget.BoxArtShape -> SILENT
         is SetupTarget.Action -> activateAction(state, target.id)
     }
@@ -509,6 +515,11 @@ class SetupViewModel @Inject constructor(
     fun setBackdrop(choice: com.nendo.argosy.data.preferences.BackdropPreset?) {
         _core.update { it.copy(focused = SetupTarget.Backdrop) }
         personalize.setBackdrop(choice)
+    }
+
+    fun setStyle(style: AppStyle) {
+        _core.update { it.copy(focused = SetupTarget.Style) }
+        personalize.setStyle(style)
     }
 
     fun setThemeMode(mode: com.nendo.argosy.data.preferences.ThemeMode) {

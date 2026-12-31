@@ -272,7 +272,8 @@ const val DEFAULT_LANE_COUNT = 3
 /**
  * The layout in use plus every layout's settings. On a screen without room for the player's own
  * choice, [keptChoice] holds it and is what gets stored as the selection. [fitsEveryLayout] and
- * [isLandscape] describe the screen and are never stored.
+ * [isLandscape] describe the screen and are never stored. [modern] is the layout to go back to
+ * while the style is Classic.
  */
 data class HomeLayoutSettings(
     val selected: HomeLayoutKind = HomeLayoutKind.CAROUSEL,
@@ -285,20 +286,47 @@ data class HomeLayoutSettings(
     val boxArt3d: Boolean = false,
     val fitsEveryLayout: Boolean = true,
     val isLandscape: Boolean = true,
-    val keptChoice: HomeLayoutKind? = null
+    val keptChoice: HomeLayoutKind? = null,
+    val modern: HomeLayoutKind = HomeLayoutKind.CAROUSEL
 ) {
     /**
-     * The layouts this screen has room for.
+     * The layouts of the Modern style this screen has room for.
      */
     val offeredKinds: List<HomeLayoutKind>
-        get() = HomeLayoutKind.entries.filter(::fits)
+        get() = HomeLayoutKind.entries.filter { it != HomeLayoutKind.RETRO && fits(it) }
+
+    /**
+     * The style the player chose, also while this screen has no room for it.
+     */
+    val style: AppStyle
+        get() = if ((keptChoice ?: selected) == HomeLayoutKind.RETRO) AppStyle.CLASSIC else AppStyle.MODERN
+
+    /**
+     * The styles to pick from on this screen: the ones it has room for, and the one in use.
+     */
+    val offeredStyles: List<AppStyle>
+        get() = AppStyle.entries.filter { it == AppStyle.MODERN || it == style || fits(HomeLayoutKind.RETRO) }
+
+    /**
+     * These settings in [style]. Modern comes back with the layout it had.
+     */
+    fun styled(style: AppStyle): HomeLayoutSettings = when {
+        style == this.style -> this
+        style == AppStyle.CLASSIC -> copy(
+            selected = HomeLayoutKind.RETRO,
+            keptChoice = null,
+            modern = keptChoice ?: selected
+        ).onScreen(fitsEveryLayout, isLandscape)
+        else -> copy(selected = modern, keptChoice = null).onScreen(fitsEveryLayout, isLandscape)
+    }
 
     private fun fits(kind: HomeLayoutKind): Boolean =
         (fitsEveryLayout || !kind.needsRoom) && (isLandscape || !kind.needsLandscape)
 
     /**
      * These settings on a screen that [fitsEveryLayout] or not and [isLandscape] or not. A choice
-     * that doesn't fit gives way to the auto grid and comes back on a screen it fits.
+     * that doesn't fit gives way to the auto grid, or Classic to its [modern] layout, and comes back
+     * on a screen it fits.
      */
     fun onScreen(fitsEveryLayout: Boolean, isLandscape: Boolean = true): HomeLayoutSettings {
         val choice = keptChoice ?: selected
@@ -306,16 +334,21 @@ data class HomeLayoutSettings(
         return if (here.fits(choice)) {
             here.copy(selected = choice, keptChoice = null)
         } else {
-            here.copy(selected = HomeLayoutKind.AUTO_GRID, keptChoice = choice)
+            val standIn = modern.takeIf { choice == HomeLayoutKind.RETRO && here.fits(it) }
+            here.copy(selected = standIn ?: HomeLayoutKind.AUTO_GRID, keptChoice = choice)
         }
     }
 
     /**
-     * These settings with [kind] as the player's choice. Choosing the layout already in use keeps
-     * a choice that gave way to it.
+     * These settings with [kind] as the player's layout. Choosing the layout already in use keeps
+     * a choice that gave way to it, and the style stays while this screen has no room for Classic.
      */
-    fun choosing(kind: HomeLayoutKind): HomeLayoutSettings =
-        if (kind == selected) this else copy(selected = kind, keptChoice = null)
+    fun choosing(kind: HomeLayoutKind): HomeLayoutSettings = when {
+        kind == selected -> this
+        kind == HomeLayoutKind.RETRO -> styled(AppStyle.CLASSIC)
+        keptChoice == HomeLayoutKind.RETRO -> copy(selected = kind, modern = kind)
+        else -> copy(selected = kind, keptChoice = null)
+    }
 
     val active: HomeLayoutConfig
         get() = when (selected) {
@@ -350,6 +383,7 @@ data class HomeLayoutSettings(
 
     fun toJson(): String = JSONObject().apply {
         put(KEY_SELECTED, (keptChoice ?: selected).name)
+        put(KEY_MODERN, modern.name)
         put(KEY_BOX_ART_3D, boxArt3d)
         put(
             KEY_CAROUSEL,
@@ -405,6 +439,7 @@ data class HomeLayoutSettings(
 
     companion object {
         private const val KEY_SELECTED = "selected"
+        private const val KEY_MODERN = "modern"
         private const val KEY_CAROUSEL = "carousel"
         private const val KEY_AUTO_GRID = "autoGrid"
         private const val KEY_CUSTOM_GRID = "customGrid"
@@ -459,6 +494,8 @@ data class HomeLayoutSettings(
             val selected = enumOrDefault(root.optString(KEY_SELECTED), defaults.selected)
             return HomeLayoutSettings(
                 selected = selected,
+                modern = enumOrDefault(root.optString(KEY_MODERN), defaults.modern)
+                    .takeIf { it != HomeLayoutKind.RETRO } ?: defaults.modern,
                 carousel = CarouselConfig(
                     dataLevel = enumOrDefault(
                         carousel?.optString(KEY_DATA_LEVEL),

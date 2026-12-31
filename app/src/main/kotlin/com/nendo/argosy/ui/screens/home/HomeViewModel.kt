@@ -440,7 +440,11 @@ class HomeViewModel @Inject constructor(
                     inputTourDelegate.tour.open(com.nendo.argosy.ui.inputtour.tourLibrary(_uiState.value))
                 }
                 _uiState.update {
-                    it.copy(changelogEntry = sync.changelogEntry, inputTourOpen = sync.inputTourOpen)
+                    it.copy(
+                        changelogEntry = sync.changelogEntry,
+                        inputTourOpen = sync.inputTourOpen,
+                        classicOffer = sync.classicOffer
+                    )
                 }
             }
         }
@@ -2749,6 +2753,9 @@ class HomeViewModel @Inject constructor(
 
     override fun syncFromRomm() = syncDelegate.syncFromRomm(viewModelScope) { refreshRecentGames() }
     fun dismissChangelog() = syncDelegate.dismissChangelog(viewModelScope)
+    fun focusClassicOffer(focus: com.nendo.argosy.ui.screens.home.delegates.ClassicOfferFocus) =
+        syncDelegate.focusClassicOffer(focus)
+    fun answerClassicOffer(accepted: Boolean) = syncDelegate.answerClassicOffer(viewModelScope, accepted)
     fun focusChangelogButton(button: com.nendo.argosy.ui.components.ChangelogButton) =
         _uiState.update { it.copy(changelogFocus = button) }
     fun handleChangelogAction(action: RequiredAction): RequiredAction = syncDelegate.handleChangelogAction(viewModelScope, action)

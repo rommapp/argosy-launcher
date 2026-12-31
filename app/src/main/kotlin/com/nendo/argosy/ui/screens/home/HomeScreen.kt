@@ -392,6 +392,18 @@ fun HomeScreen(
         handler = inputTourHandler,
         inputDispatcher = inputDispatcher
     )
+    val classicOfferHandler = remember(viewModel) {
+        ClassicOfferInputHandler(
+            focus = { viewModel.uiState.value.classicOffer },
+            onFocus = viewModel::focusClassicOffer,
+            onAnswer = viewModel::answerClassicOffer
+        )
+    }
+    ModalInputEffect(
+        active = uiState.classicOffer != null && !uiState.isLoading,
+        handler = classicOfferHandler,
+        inputDispatcher = inputDispatcher
+    )
 
     val showDiscPicker = uiState.discPickerState != null
     LaunchedEffect(showDiscPicker) {
@@ -431,6 +443,7 @@ fun HomeScreen(
         overlayOpen = videoPreviewBlocked || launchTakeover != null || focusPickerOpen ||
             uiState.discPickerState != null || uiState.memcardPickerState != null ||
             uiState.syncOverlayState != null || uiState.changelogEntry != null || uiState.inputTourOpen ||
+            uiState.classicOffer != null ||
             siblingChoiceOpen || uiState.customGrid.isEditMode,
         menuOpen = videoPreviewMenuOpen || uiState.showGameMenu || uiState.appBarMenu != null ||
             uiState.showAddToCollectionModal || uiState.showCreateCollectionDialog || dockReorder != null,
@@ -1518,6 +1531,11 @@ fun HomeScreen(
                 onFinish = finishInputTour,
                 onOpenControls = openControlsFromTour
             )
+        }
+        uiState.classicOffer?.takeUnless { uiState.isLoading }?.let { focus ->
+            ClassicOfferModal(focus, onAnswer = viewModel::answerClassicOffer) { modifier ->
+                com.nendo.argosy.ui.screens.home.retro.RetroHomePreview(uiState, retroInput, modifier)
+            }
         }
     }
     }

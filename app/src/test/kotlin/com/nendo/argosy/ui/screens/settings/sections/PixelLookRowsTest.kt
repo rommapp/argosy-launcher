@@ -18,7 +18,13 @@ class PixelLookRowsTest {
 
     @Test
     fun `theme keeps only what the 16-bit look uses`() {
-        assertEquals(listOf("theme", "accentColor", "iconPack"), rows(themeSettings, HomeLayoutKind.RETRO))
+        assertEquals(
+            listOf(
+                "style", "theme", "accentColor", "retroAccentFrom", "retroAccentStrength", "retroWindowShade",
+                "retroCoverColors", "retroShell", "retroBackdrop", "retroScanlines", "iconPack"
+            ),
+            rows(themeSettings, HomeLayoutKind.RETRO)
+        )
         assertTrue(rows(themeSettings, HomeLayoutKind.COLUMNS).containsAll(listOf("tintBleed", "surfaceMaterial", "backdrop", "fonts")))
     }
 
@@ -32,8 +38,16 @@ class PixelLookRowsTest {
     }
 
     @Test
-    fun `the 16-bit settings show only with that layout`() {
-        assertTrue("retroAccentFrom" in rows(homeScreenSettings, HomeLayoutKind.RETRO))
-        assertTrue(rows(homeScreenSettings, HomeLayoutKind.CAROUSEL).none { it.startsWith("retro") })
+    fun `the 16-bit settings show only with that style`() {
+        assertTrue(rows(themeSettings, HomeLayoutKind.CAROUSEL).none { it.startsWith("retro") })
+    }
+
+    @Test
+    fun `the 16-bit style has no Home layout to pick`() {
+        val state = SettingsUiState(display = DisplayState(homeLayout = HomeLayoutSettings().choosing(HomeLayoutKind.RETRO)))
+        val shown = homeScreenSettings.layout.visibleItems(state).map { it.key }
+
+        assertEquals("contentHeader", shown.first())
+        assertTrue("homeSections" in shown)
     }
 }

@@ -16,7 +16,10 @@ class HomeLayoutOnScreenTest {
             listOf(HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID),
             chosen(HomeLayoutKind.COLUMNS).onScreen(fitsEveryLayout = false).offeredKinds
         )
-        assertEquals(HomeLayoutKind.entries, chosen(HomeLayoutKind.COLUMNS).onScreen(fitsEveryLayout = true).offeredKinds)
+        assertEquals(
+            HomeLayoutKind.entries - HomeLayoutKind.RETRO,
+            chosen(HomeLayoutKind.COLUMNS).onScreen(fitsEveryLayout = true).offeredKinds
+        )
     }
 
     @Test
@@ -27,13 +30,45 @@ class HomeLayoutOnScreenTest {
     }
 
     @Test
-    fun `the 16-bit layout is only offered on a screen wider than it is tall`() {
-        val upright = chosen(HomeLayoutKind.RETRO).onScreen(fitsEveryLayout = true, isLandscape = false)
+    fun `Classic is only offered on a roomy screen wider than it is tall`() {
+        val columns = chosen(HomeLayoutKind.COLUMNS)
 
-        assertEquals(HomeLayoutKind.entries - HomeLayoutKind.RETRO, upright.offeredKinds)
-        assertEquals(HomeLayoutKind.AUTO_GRID, upright.selected)
-        assertEquals(HomeLayoutKind.RETRO, HomeLayoutSettings.fromJson(upright.toJson()).selected)
-        assertEquals(chosen(HomeLayoutKind.RETRO), upright.onScreen(fitsEveryLayout = true, isLandscape = true))
+        assertEquals(AppStyle.entries, columns.offeredStyles)
+        assertEquals(listOf(AppStyle.MODERN), columns.onScreen(fitsEveryLayout = true, isLandscape = false).offeredStyles)
+        assertEquals(listOf(AppStyle.MODERN), columns.onScreen(fitsEveryLayout = false).offeredStyles)
+    }
+
+    @Test
+    fun `an upright screen shows Classic's Modern layout and Classic comes back`() {
+        val classic = chosen(HomeLayoutKind.COLUMNS).styled(AppStyle.CLASSIC)
+        val upright = classic.onScreen(fitsEveryLayout = true, isLandscape = false)
+
+        assertEquals(HomeLayoutKind.COLUMNS, upright.selected)
+        assertEquals(AppStyle.CLASSIC, upright.style)
+        assertEquals(AppStyle.entries, upright.offeredStyles)
+        assertEquals(classic, HomeLayoutSettings.fromJson(upright.toJson()).copy(customGrid = customGrid))
+        assertEquals(classic, upright.onScreen(fitsEveryLayout = true, isLandscape = true))
+    }
+
+    @Test
+    fun `Modern comes back with the layout it had`() {
+        HomeLayoutKind.entries.filter { it != HomeLayoutKind.RETRO }.forEach { kind ->
+            val classic = HomeLayoutSettings.fromJson(chosen(kind).styled(AppStyle.CLASSIC).toJson())
+
+            assertEquals(HomeLayoutKind.RETRO, classic.selected)
+            assertEquals(kind, classic.styled(AppStyle.MODERN).selected)
+        }
+    }
+
+    @Test
+    fun `a layout picked while Classic waits for a wider screen is the one Modern has`() {
+        val upright = chosen(HomeLayoutKind.COLUMNS).styled(AppStyle.CLASSIC)
+            .onScreen(fitsEveryLayout = true, isLandscape = false)
+            .choosing(HomeLayoutKind.CUSTOM_GRID)
+
+        assertEquals(AppStyle.CLASSIC, upright.style)
+        assertEquals(HomeLayoutKind.CUSTOM_GRID, upright.styled(AppStyle.MODERN).selected)
+        assertEquals(HomeLayoutKind.RETRO, upright.onScreen(fitsEveryLayout = true, isLandscape = true).selected)
     }
 
     @Test

@@ -51,6 +51,17 @@ class WhatsNewTest {
     }
 
     @Test
+    fun `the Classic offer waits for the release entry, the tour and setup`() {
+        fun pick(entry: ChangelogEntry? = null, tourSeen: Boolean = true, setupPending: Boolean = false) =
+            WhatsNew.pick(entry, tourSeen, setupPending, classicDue = true)
+
+        assertEquals(WhatsNew.ClassicOffer, pick())
+        assertEquals(WhatsNew.Release(highlights), pick(entry = highlights))
+        assertEquals(WhatsNew.InputTour, pick(tourSeen = false))
+        assertNull(pick(setupPending = true))
+    }
+
+    @Test
     fun `setup holds the tour back but not a release entry`() {
         assertEquals(WhatsNew.Release(highlights), WhatsNew.pick(highlights, tourSeen = false, setupPending = true))
     }

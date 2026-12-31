@@ -38,6 +38,13 @@ class SetupStepsTest {
     }
 
     @Test
+    fun `a style with a Home of its own has no Home layout page`() {
+        val classic = setupPlan(SetupOffers(homeLayouts = false))
+        assertEquals(customization - SetupPage.HOME_LAYOUT, classic.filter { it in customization })
+        assertEquals(SetupPage.LIBRARY_LOOK, nextPage(SetupPage.THEME, classic, SetupState.Complete))
+    }
+
+    @Test
     fun `a single-screen device never sees the home or screens pages`() {
         val single = setupPlan(SetupOffers(dualScreen = false, buttonCheck = true))
         assertFalse(SetupPage.DEFAULT_HOME in single)

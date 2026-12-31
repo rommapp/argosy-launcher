@@ -88,11 +88,21 @@
     <string name="settings_retro_backdrop_subtitle">L\'image du jeu s\'affiche sur l\'accueil et dans la bibliothèque</string>
     <string name="settings_retro_backdrop_pattern">Motif</string>
     <string name="settings_retro_backdrop_game_art">Image du jeu</string>
-    <string name="settings_retro_backdrop_theme">Du thème</string>
+    <string name="settings_retro_backdrop_theme">Moderne</string>
     <string name="settings_retro_scanlines_title">Lignes de balayage</string>
     <string name="settings_retro_scanlines_subtitle">Des lignes sombres sur les menus, comme sur une vieille télé</string>
-    <string name="settings_retro_leave_title">Quitter Classique ?</string>
-    <string name="settings_retro_leave_message">Toute l\'application reprend son apparence normale. Vos réglages Classique sont conservés.</string>
-    <string name="settings_retro_leave_confirm">Utiliser %1$s</string>
-    <string name="settings_retro_leave_cancel">Rester</string>
+    <string name="settings_theme_style_title">Style</string>
+    <string name="settings_theme_style_subtitle">Classique transforme toute l\'application en console 16 bits</string>
+    <string name="settings_theme_style_modern">Moderne</string>
+    <string name="settings_theme_style_classic">Classique</string>
+    <string name="settings_theme_section_classic">Classique</string>
+    <string name="setup_look_style_label">Style</string>
+    <string name="setup_look_style_modern">Moderne</string>
+    <string name="setup_look_style_classic">Classique</string>
+    <string name="classic_offer_eyebrow">Nouveau style</string>
+    <string name="classic_offer_title">Classique</string>
+    <string name="classic_offer_body">Transformez Argosy en console 16 bits, avec des jaquettes en pixels, ses propres sons et un accueil fait pour elle.</string>
+    <string name="classic_offer_note">Vous pouvez changer à tout moment dans Paramètres &gt; Thème.</string>
+    <string name="classic_offer_accept">Utiliser Classique</string>
+    <string name="classic_offer_decline">Pas maintenant</string>
 </resources>

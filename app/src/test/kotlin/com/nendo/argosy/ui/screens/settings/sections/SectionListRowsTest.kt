@@ -38,7 +38,7 @@ class SectionListRowsTest {
     fun `theme keeps its rows, headings and spacers in order`() {
         assertEquals(
             listOf(
-                "appearanceHeader", "theme", "accentColor", "tintBleed",
+                "appearanceHeader", "style", "theme", "accentColor", "tintBleed",
                 "surfacesSpacer", "surfacesHeader", "surfaceMaterial", "surfaceMaterialStrength",
                 "identitySpacer", "identityHeader", "backdrop", "fonts", "iconPack"
             ),
@@ -50,8 +50,8 @@ class SectionListRowsTest {
     fun `theme group jumps land on the first row of each group`() {
         val groups = themeSettings.layout.buildSections(SettingsUiState())
 
-        assertEquals(listOf(0 to 2, 3 to 4, 5 to 7), groups.map { it.focusStartIndex to it.focusEndIndex })
-        assertEquals(listOf(0 to 3, 4 to 7, 8 to 12), groups.map { it.listStartIndex to it.listEndIndex })
+        assertEquals(listOf(0 to 3, 4 to 5, 6 to 8), groups.map { it.focusStartIndex to it.focusEndIndex })
+        assertEquals(listOf(0 to 4, 5 to 8, 9 to 13), groups.map { it.listStartIndex to it.listEndIndex })
     }
 
     @Test

@@ -87,11 +87,21 @@
     <string name="settings_retro_backdrop_subtitle">Spielgrafik erscheint in Home und Bibliothek</string>
     <string name="settings_retro_backdrop_pattern">Muster</string>
     <string name="settings_retro_backdrop_game_art">Spielgrafik</string>
-    <string name="settings_retro_backdrop_theme">Aus Design</string>
+    <string name="settings_retro_backdrop_theme">Modern</string>
     <string name="settings_retro_scanlines_title">Bildzeilen</string>
     <string name="settings_retro_scanlines_subtitle">Dunkle Linien über den Menüs, wie bei einem alten Fernseher</string>
-    <string name="settings_retro_leave_title">„Klassisch“ verlassen?</string>
-    <string name="settings_retro_leave_message">Die ganze App bekommt wieder ihr normales Aussehen. Ihre Einstellungen für „Klassisch“ bleiben erhalten.</string>
-    <string name="settings_retro_leave_confirm">%1$s verwenden</string>
-    <string name="settings_retro_leave_cancel">Bleiben</string>
+    <string name="settings_theme_style_title">Stil</string>
+    <string name="settings_theme_style_subtitle">„Klassisch“ macht die ganze App zu einer 16-Bit-Konsole</string>
+    <string name="settings_theme_style_modern">Modern</string>
+    <string name="settings_theme_style_classic">Klassisch</string>
+    <string name="settings_theme_section_classic">Klassisch</string>
+    <string name="setup_look_style_label">Stil</string>
+    <string name="setup_look_style_modern">Modern</string>
+    <string name="setup_look_style_classic">Klassisch</string>
+    <string name="classic_offer_eyebrow">Neuer Stil</string>
+    <string name="classic_offer_title">Klassisch</string>
+    <string name="classic_offer_body">Machen Sie Argosy zu einer 16-Bit-Konsole, mit Pixel-Covern, eigenen Klängen und einem eigenen Home.</string>
+    <string name="classic_offer_note">Sie können jederzeit unter Einstellungen &gt; Design wechseln.</string>
+    <string name="classic_offer_accept">Klassisch verwenden</string>
+    <string name="classic_offer_decline">Nicht jetzt</string>
 </resources>

@@ -10,8 +10,10 @@ import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.domain.model.AppStyle
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.controls.ControlsGuideState
+import com.nendo.argosy.ui.retro.StyleCurtain
 import com.nendo.argosy.ui.screens.settings.delegates.ControlsSettingsDelegate
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckController
 import com.nendo.argosy.ui.screens.setup.components.ButtonCheckState
@@ -124,6 +126,11 @@ class SetupPersonalizeDelegate @Inject constructor(
         }
     }
 
+    fun setStyle(style: AppStyle) {
+        val settings = _state.value.look.homeLayout.styled(style)
+        scope.launch { StyleCurtain.changeTo(style) { displayPreferencesRepository.setHomeLayout(settings) } }
+    }
+
     fun setThemeMode(mode: ThemeMode) {
         scope.launch { displayPreferencesRepository.setThemeMode(mode) }
     }
@@ -152,6 +159,7 @@ class SetupPersonalizeDelegate @Inject constructor(
     fun step(target: SetupTarget, direction: Int): Boolean {
         val look = _state.value.look
         return when (target) {
+            SetupTarget.Style -> stepIn(look.homeLayout.offeredStyles, look.homeLayout.style, direction, ::setStyle)
             SetupTarget.ThemeMode -> stepIn(ThemeMode.entries, look.themeMode, direction, ::setThemeMode)
             SetupTarget.Accent -> stepIn(AccentHue.SWATCHES, look.primaryColor, direction, ::setAccent)
             SetupTarget.Backdrop -> stepIn(SETUP_BACKDROPS, look.backdropChoice, direction, ::setBackdrop)

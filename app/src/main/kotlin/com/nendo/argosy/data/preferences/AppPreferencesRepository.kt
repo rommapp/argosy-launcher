@@ -20,12 +20,13 @@ import javax.inject.Singleton
 
 /**
  * The app version that last ran, the version of the What's New entry last shown, and whether the
- * player has finished the input tour.
+ * player has finished the input tour and answered the offer of the Classic style.
  */
 data class SeenRelease(
     val version: String? = null,
     val whatsNew: String? = null,
-    val inputTour: Boolean = false
+    val inputTour: Boolean = false,
+    val classicOffer: Boolean = false
 )
 
 data class AppPreferences(
@@ -90,6 +91,7 @@ class AppPreferencesRepository @Inject constructor(
         val LAST_SEEN_VERSION = stringPreferencesKey("last_seen_version")
         val LAST_WHATS_NEW_SHOWN = stringPreferencesKey("last_whats_new_shown")
         val INPUT_TOUR_SEEN = booleanPreferencesKey("input_tour_seen")
+        val CLASSIC_OFFER_SEEN = booleanPreferencesKey("classic_offer_seen")
         val LIBRARY_RECENT_SEARCHES = stringPreferencesKey("library_recent_searches")
         val RECOMMENDED_GAME_IDS = stringPreferencesKey("recommended_game_ids")
         val LAST_RECOMMENDATION_GENERATION = stringPreferencesKey("last_recommendation_generation")
@@ -144,7 +146,8 @@ class AppPreferencesRepository @Inject constructor(
             seenRelease = SeenRelease(
                 version = prefs[Keys.LAST_SEEN_VERSION],
                 whatsNew = prefs[Keys.LAST_WHATS_NEW_SHOWN],
-                inputTour = prefs[Keys.INPUT_TOUR_SEEN] ?: false
+                inputTour = prefs[Keys.INPUT_TOUR_SEEN] ?: false,
+                classicOffer = prefs[Keys.CLASSIC_OFFER_SEEN] ?: false
             ),
             libraryRecentSearches = prefs[Keys.LIBRARY_RECENT_SEARCHES]
                 ?.split(",")
@@ -388,6 +391,10 @@ class AppPreferencesRepository @Inject constructor(
 
     suspend fun setInputTourSeen() {
         dataStore.edit { it[Keys.INPUT_TOUR_SEEN] = true }
+    }
+
+    suspend fun setClassicOfferSeen() {
+        dataStore.edit { it[Keys.CLASSIC_OFFER_SEEN] = true }
     }
 
     suspend fun addLibraryRecentSearch(query: String) {

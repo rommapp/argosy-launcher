@@ -86,11 +86,21 @@
     <string name="settings_retro_backdrop_subtitle">游戏美术图显示在主页和游戏库中</string>
     <string name="settings_retro_backdrop_pattern">图案</string>
     <string name="settings_retro_backdrop_game_art">游戏美术图</string>
-    <string name="settings_retro_backdrop_theme">来自主题</string>
+    <string name="settings_retro_backdrop_theme">现代</string>
     <string name="settings_retro_scanlines_title">扫描线</string>
     <string name="settings_retro_scanlines_subtitle">在菜单上显示暗线，像老式电视一样</string>
-    <string name="settings_retro_leave_title">退出经典模式？</string>
-    <string name="settings_retro_leave_message">整个应用会恢复正常外观。经典模式的设置会保留。</string>
-    <string name="settings_retro_leave_confirm">使用%1$s</string>
-    <string name="settings_retro_leave_cancel">留下</string>
+    <string name="settings_theme_style_title">风格</string>
+    <string name="settings_theme_style_subtitle">经典风格会把整个应用变成 16 位游戏机</string>
+    <string name="settings_theme_style_modern">现代</string>
+    <string name="settings_theme_style_classic">经典</string>
+    <string name="settings_theme_section_classic">经典</string>
+    <string name="setup_look_style_label">风格</string>
+    <string name="setup_look_style_modern">现代</string>
+    <string name="setup_look_style_classic">经典</string>
+    <string name="classic_offer_eyebrow">新风格</string>
+    <string name="classic_offer_title">经典</string>
+    <string name="classic_offer_body">把 Argosy 变成 16 位游戏机，配上像素封面、专属音效和专门设计的主页。</string>
+    <string name="classic_offer_note">你可以随时在“设置 &gt; 主题”中切换。</string>
+    <string name="classic_offer_accept">使用经典风格</string>
+    <string name="classic_offer_decline">以后再说</string>
 </resources>

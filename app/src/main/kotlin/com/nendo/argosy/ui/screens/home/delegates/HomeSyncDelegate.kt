@@ -12,11 +12,13 @@ import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.setup.SetupStateRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionPullScheduler
 import com.nendo.argosy.data.steam.SteamAuthManager
+import com.nendo.argosy.domain.model.AppStyle
 import com.nendo.argosy.domain.model.Changelog
 import com.nendo.argosy.domain.model.ChangelogEntry
 import com.nendo.argosy.domain.model.RequiredAction
 import com.nendo.argosy.domain.model.WhatsNew
 import com.nendo.argosy.data.sync.PlatformSyncQueue
+import com.nendo.argosy.ui.retro.StyleCurtain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,8 +34,14 @@ private const val AUTO_SYNC_DAYS = 7L
 
 data class SyncState(
     val changelogEntry: ChangelogEntry? = null,
-    val inputTourOpen: Boolean = false
+    val inputTourOpen: Boolean = false,
+    val classicOffer: ClassicOfferFocus? = null
 )
+
+/**
+ * The button under the cursor in the offer of the Classic style.
+ */
+enum class ClassicOfferFocus { DECLINE, ACCEPT }
 
 class HomeSyncDelegate @Inject constructor(
     private val romMRepository: RomMRepository,
@@ -90,15 +98,40 @@ class HomeSyncDelegate @Inject constructor(
 
     suspend fun checkForChangelog() {
         val open = _state.value
-        if (open.changelogEntry != null || open.inputTourOpen) return
+        if (open.changelogEntry != null || open.inputTourOpen || open.classicOffer != null) return
         val prefs = preferencesRepository.preferences.first()
         val entry = takeReleaseEntry(prefs)
-        val tourSeen = prefs.app.seenRelease.inputTour
-        val setupPending = !tourSeen && setupStateRepository.needsSetup.first()
-        when (val popup = WhatsNew.pick(entry, tourSeen, setupPending)) {
+        val seen = prefs.app.seenRelease
+        val knowsClassic = seen.classicOffer || prefs.display.homeLayout.style == AppStyle.CLASSIC
+        if (knowsClassic && !seen.classicOffer) appPreferencesRepository.setClassicOfferSeen()
+        val classicDue = seen.version != null && !knowsClassic && offersClassic(prefs)
+        val setupPending = (!seen.inputTour || classicDue) && setupStateRepository.needsSetup.first()
+        when (val popup = WhatsNew.pick(entry, seen.inputTour, setupPending, classicDue)) {
             is WhatsNew.Release -> _state.update { it.copy(changelogEntry = popup.entry) }
             WhatsNew.InputTour -> _state.update { it.copy(inputTourOpen = true) }
+            WhatsNew.ClassicOffer -> _state.update { it.copy(classicOffer = ClassicOfferFocus.ACCEPT) }
             null -> Unit
+        }
+    }
+
+    private fun offersClassic(prefs: UserPreferences): Boolean =
+        AppStyle.CLASSIC in displayPreferencesRepository.homeLayoutOnScreen(prefs.display.homeLayout).offeredStyles
+
+    fun focusClassicOffer(focus: ClassicOfferFocus) =
+        _state.update { if (it.classicOffer == null) it else it.copy(classicOffer = focus) }
+
+    fun answerClassicOffer(scope: CoroutineScope, accepted: Boolean) {
+        if (_state.value.classicOffer == null) return
+        scope.launch {
+            appPreferencesRepository.setClassicOfferSeen()
+            if (accepted) {
+                StyleCurtain.changeTo(AppStyle.CLASSIC) {
+                    _state.update { it.copy(classicOffer = null) }
+                    val layout = displayPreferencesRepository.preferences.first().homeLayout
+                    displayPreferencesRepository.setHomeLayout(layout.styled(AppStyle.CLASSIC))
+                }
+            }
+            _state.update { it.copy(classicOffer = null) }
         }
     }
 
@@ -108,6 +141,7 @@ class HomeSyncDelegate @Inject constructor(
 
         if (lastSeenVersion == null) {
             appPreferencesRepository.setLastSeenVersion(currentVersion)
+            appPreferencesRepository.setClassicOfferSeen()
             Changelog.getEntry(currentVersion)?.let { appPreferencesRepository.setLastWhatsNewShown(it.version) }
             return null
         }
@@ -129,8 +163,10 @@ class HomeSyncDelegate @Inject constructor(
     fun dismissChangelog(scope: CoroutineScope) {
         scope.launch {
             appPreferencesRepository.setLastSeenVersion(BuildConfig.VERSION_NAME)
+            val afterRelease = _state.value.changelogEntry != null
             if (_state.value.inputTourOpen) appPreferencesRepository.setInputTourSeen()
             _state.update { it.copy(changelogEntry = null, inputTourOpen = false) }
+            if (afterRelease) checkForChangelog()
         }
     }
 

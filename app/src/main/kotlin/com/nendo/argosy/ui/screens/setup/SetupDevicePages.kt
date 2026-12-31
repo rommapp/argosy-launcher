@@ -53,6 +53,7 @@ import com.nendo.argosy.data.preferences.BackdropPreset
 import com.nendo.argosy.data.preferences.BoxArtShape
 import com.nendo.argosy.data.preferences.LibraryLayout
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.domain.model.AppStyle
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.ui.components.HomeLayoutPreview
 import com.nendo.argosy.ui.components.HomeLayoutSelectorRow
@@ -515,6 +516,11 @@ private fun backdropLabelRes(choice: BackdropPreset?): Int = when (choice) {
     else -> R.string.setup_look_backdrop_cover_glow
 }
 
+private fun styleLabelRes(style: AppStyle): Int = when (style) {
+    AppStyle.MODERN -> R.string.setup_look_style_modern
+    AppStyle.CLASSIC -> R.string.setup_look_style_classic
+}
+
 private fun themeModeLabelRes(mode: ThemeMode): Int = when (mode) {
     ThemeMode.LIGHT -> R.string.setup_look_theme_light
     ThemeMode.DARK -> R.string.setup_look_theme_dark
@@ -549,7 +555,19 @@ internal fun ThemePage(state: SetupUiState, viewModel: SetupViewModel) {
             }
         }
         LookOptions {
-            LookOption(label = R.string.setup_look_theme_mode_label, focused = focus == SetupTarget.ThemeMode) {
+            val styles = look.homeLayout.offeredStyles
+            if (styles.size > 1) {
+                LookOption(label = R.string.setup_look_style_label, focused = focus == SetupTarget.Style) {
+                    SegmentedControl(
+                        options = rememberLabels(styles, ::styleLabelRes),
+                        selectedIndex = styles.indexOf(look.homeLayout.style),
+                        onSelect = { viewModel.setStyle(styles[it]) },
+                        focused = focus == SetupTarget.Style,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            LookOption(label = R.string.setup_look_theme_mode_label,focused = focus == SetupTarget.ThemeMode) {
                 SegmentedControl(
                     options = rememberLabels(ThemeMode.entries, ::themeModeLabelRes),
                     selectedIndex = ThemeMode.entries.indexOf(look.themeMode),
@@ -565,14 +583,16 @@ internal fun ThemePage(state: SetupUiState, viewModel: SetupViewModel) {
                     onSelect = viewModel::setAccent,
                 )
             }
-            LookOption(label = R.string.setup_look_backdrop_label, focused = focus == SetupTarget.Backdrop) {
-                SegmentedControl(
-                    options = rememberLabels(SETUP_BACKDROPS, ::backdropLabelRes),
-                    selectedIndex = SETUP_BACKDROPS.indexOf(look.backdropChoice),
-                    onSelect = { viewModel.setBackdrop(SETUP_BACKDROPS[it]) },
-                    focused = focus == SetupTarget.Backdrop,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            if (look.homeLayout.style == AppStyle.MODERN) {
+                LookOption(label = R.string.setup_look_backdrop_label, focused = focus == SetupTarget.Backdrop) {
+                    SegmentedControl(
+                        options = rememberLabels(SETUP_BACKDROPS, ::backdropLabelRes),
+                        selectedIndex = SETUP_BACKDROPS.indexOf(look.backdropChoice),
+                        onSelect = { viewModel.setBackdrop(SETUP_BACKDROPS[it]) },
+                        focused = focus == SetupTarget.Backdrop,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }

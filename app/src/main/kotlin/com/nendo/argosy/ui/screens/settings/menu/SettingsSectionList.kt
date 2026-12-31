@@ -45,11 +45,18 @@ internal class SettingsSectionList(
         val groupKeyByItemKey = itemsByGroup
             .flatMap { (groupKey, items) -> items.map { it.key to groupKey } }
             .toMap()
+        val spaced = itemsByGroup.mapNotNull { (_, items) ->
+            items.firstOrNull { it is SettingsItem.GroupSpacer }?.let { spacer ->
+                spacer.key to items.filter { it !is SettingsItem.GroupSpacer && it !is SettingsItem.Header }
+            }
+        }.toMap()
+        fun shows(item: SettingsItem, state: SettingsUiState): Boolean =
+            item.visibleWhen(state) && !(item.key in normalLookOnly && state.isInPixels)
         layout = SettingsLayout(
             allItems = itemsByGroup.flatMap { it.second },
             isFocusable = { it is SettingsRow },
             visibleWhen = { item, state ->
-                item.visibleWhen(state) && !(item.key in normalLookOnly && state.isInPixels)
+                shows(item, state) && spaced[item.key]?.any { shows(it, state) } != false
             },
             sectionOf = { groupKeyByItemKey[it.key] },
             sectionTitleRes = { titleResByGroup[it] }

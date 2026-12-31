@@ -1,23 +1,18 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.annotation.StringRes
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
-import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.RetroAccentFrom
 import com.nendo.argosy.domain.model.RetroBackdropKind
 import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.domain.model.RetroCoverColors
 import com.nendo.argosy.domain.model.RetroShell
-import com.nendo.argosy.ui.components.homeLayoutLabel
-import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.isInPixels
-import kotlinx.coroutines.flow.update
 
 internal fun retroLayoutRows(): List<SettingsRow> = listOf(
     SettingsRow.Choice(
@@ -95,33 +90,6 @@ internal fun retroLayoutRows(): List<SettingsRow> = listOf(
         visibleWhen = ::isInPixels
     )
 )
-
-internal fun chooseHomeLayout(vm: SettingsViewModel, kind: HomeLayoutKind) {
-    val layout = vm.uiState.value.display.homeLayout
-    if (layout.selected == HomeLayoutKind.RETRO && kind != HomeLayoutKind.RETRO) {
-        vm._uiState.update { it.copy(layoutAfterPixels = kind) }
-    } else {
-        vm.setHomeLayout(layout.choosing(kind))
-    }
-}
-
-@Composable
-internal fun LeavePixelsPrompt(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val next = uiState.layoutAfterPixels
-    val close = { viewModel._uiState.update { it.copy(layoutAfterPixels = null) } }
-    ArgosyConfirmModalHost(
-        visible = next != null,
-        title = stringResource(R.string.settings_retro_leave_title),
-        message = stringResource(R.string.settings_retro_leave_message),
-        confirmLabel = stringResource(R.string.settings_retro_leave_confirm, next?.let { homeLayoutLabel(it) }.orEmpty()),
-        cancelLabel = stringResource(R.string.settings_retro_leave_cancel),
-        onConfirm = {
-            close()
-            if (next != null) viewModel.setHomeLayout(uiState.display.homeLayout.choosing(next))
-        },
-        onDismiss = close
-    )
-}
 
 private val SettingsUiState.retro: RetroConfig get() = display.homeLayout.retro
 

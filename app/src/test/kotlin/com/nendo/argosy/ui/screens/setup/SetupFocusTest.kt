@@ -389,7 +389,7 @@ class SetupFocusTest {
         val pads = SetupUiState(gamepadConnected = true)
         val firstVisit = mapOf(
             SetupPage.CONTROLLER to SetupTarget.ControllerLayoutChoice(false),
-            SetupPage.THEME to SetupTarget.ThemeMode,
+            SetupPage.THEME to SetupTarget.Style,
             SetupPage.HOME_LAYOUT to SetupTarget.HomeLayout,
             SetupPage.LIBRARY_LOOK to SetupTarget.LibraryLayout
         )

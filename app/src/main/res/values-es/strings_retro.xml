@@ -88,11 +88,21 @@
     <string name="settings_retro_backdrop_subtitle">El arte del juego se ve en Inicio y Biblioteca</string>
     <string name="settings_retro_backdrop_pattern">Patrón</string>
     <string name="settings_retro_backdrop_game_art">Arte del juego</string>
-    <string name="settings_retro_backdrop_theme">Del tema</string>
+    <string name="settings_retro_backdrop_theme">Moderno</string>
     <string name="settings_retro_scanlines_title">Líneas de barrido</string>
     <string name="settings_retro_scanlines_subtitle">Líneas oscuras sobre los menús, como en una tele antigua</string>
-    <string name="settings_retro_leave_title">¿Salir de Clásico?</string>
-    <string name="settings_retro_leave_message">Toda la aplicación vuelve a su aspecto normal. Tus ajustes de Clásico se conservan.</string>
-    <string name="settings_retro_leave_confirm">Usar %1$s</string>
-    <string name="settings_retro_leave_cancel">Quedarse</string>
+    <string name="settings_theme_style_title">Estilo</string>
+    <string name="settings_theme_style_subtitle">Clásico convierte toda la aplicación en una consola de 16 bits</string>
+    <string name="settings_theme_style_modern">Moderno</string>
+    <string name="settings_theme_style_classic">Clásico</string>
+    <string name="settings_theme_section_classic">Clásico</string>
+    <string name="setup_look_style_label">Estilo</string>
+    <string name="setup_look_style_modern">Moderno</string>
+    <string name="setup_look_style_classic">Clásico</string>
+    <string name="classic_offer_eyebrow">Nuevo estilo</string>
+    <string name="classic_offer_title">Clásico</string>
+    <string name="classic_offer_body">Convierte Argosy en una consola de 16 bits, con carátulas pixeladas, sonidos propios y un Inicio hecho para ella.</string>
+    <string name="classic_offer_note">Puedes cambiar cuando quieras en Ajustes &gt; Tema.</string>
+    <string name="classic_offer_accept">Usar Clásico</string>
+    <string name="classic_offer_decline">Ahora no</string>
 </resources>

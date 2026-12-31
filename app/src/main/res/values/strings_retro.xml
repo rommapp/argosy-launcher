@@ -154,16 +154,33 @@
     <string name="settings_retro_backdrop_pattern">Pattern</string>
     <!-- Value of that row: a picture of the selected game. -->
     <string name="settings_retro_backdrop_game_art">Game Art</string>
-    <!-- Value of that row: the backdrop the player set up on the Theme settings page. -->
-    <string name="settings_retro_backdrop_theme">From Theme</string>
+    <!-- Value of that row: the backdrop of the Modern style, which the player can set up. -->
+    <string name="settings_retro_backdrop_theme">Modern</string>
     <!-- Row title. Noun: the dark lines an old television shows between its picture lines. -->
     <string name="settings_retro_scanlines_title">Scanlines</string>
     <string name="settings_retro_scanlines_subtitle">Dark lines across the menus, like an old TV</string>
-    <!-- Shown when the player picks another Home layout while the Classic look is on. -->
-    <string name="settings_retro_leave_title">Leave Classic?</string>
-    <string name="settings_retro_leave_message">The whole app goes back to its normal look. Your Classic settings are kept.</string>
-    <!-- Button. %1$s is the name of the Home layout that was picked, such as Columns. -->
-    <string name="settings_retro_leave_confirm">Use %1$s</string>
-    <!-- Button that keeps the Classic look. Verb. -->
-    <string name="settings_retro_leave_cancel">Stay</string>
+    <!-- Row title: the look of the whole app, Modern or Classic. -->
+    <string name="settings_theme_style_title">Style</string>
+    <string name="settings_theme_style_subtitle">Classic turns the whole app into a 16-bit console</string>
+    <!-- Value of that row: the app\'s usual look. Adjective. -->
+    <string name="settings_theme_style_modern">Modern</string>
+    <!-- Value of that row: the look of a 16-bit console. Adjective. -->
+    <string name="settings_theme_style_classic">Classic</string>
+    <!-- Heading over the settings of the Classic look. -->
+    <string name="settings_theme_section_classic">Classic</string>
+    <!-- Setup, the Theme page: the look of the whole app, Modern or Classic. -->
+    <string name="setup_look_style_label">Style</string>
+    <string name="setup_look_style_modern">Modern</string>
+    <string name="setup_look_style_classic">Classic</string>
+    <!-- A popup on Home that shows the Classic look once. Small line above the title. -->
+    <string name="classic_offer_eyebrow">New style</string>
+    <!-- Title of that popup: the name of the look. -->
+    <string name="classic_offer_title">Classic</string>
+    <string name="classic_offer_body">Turn Argosy into a 16-bit console, with pixel covers, its own sounds and a Home built for it.</string>
+    <!-- Settings and Theme are the names of the pages to open. -->
+    <string name="classic_offer_note">You can switch at any time in Settings &gt; Theme.</string>
+    <!-- Button that turns the Classic look on. -->
+    <string name="classic_offer_accept">Use Classic</string>
+    <!-- Button that closes the popup and changes nothing. -->
+    <string name="classic_offer_decline">Not Now</string>
 </resources>

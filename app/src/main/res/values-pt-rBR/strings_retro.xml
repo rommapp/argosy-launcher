@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="retro_home_layout_name">16 bits</string>
+    <string name="retro_home_layout_name">Clássico</string>
     <string name="retro_top_bar_quick_panel">Painel rápido</string>
     <string name="retro_home_fact_not_downloaded">Não baixado</string>
     <string name="retro_home_fact_downloading">Baixando %1$d%%</string>
@@ -81,11 +81,11 @@
     <string name="settings_retro_shell_title">Carcaça do console</string>
     <string name="settings_retro_shell_subtitle">A moldura em volta do Início, da Biblioteca e da Música</string>
     <string name="settings_retro_shell_match_game">Conforme o jogo</string>
-    <string name="settings_retro_shell_always_one">Sempre a mesma</string>
+    <string name="settings_retro_shell_match_mode">Conforme o modo</string>
     <string name="settings_retro_scanlines_title">Linhas de varredura</string>
     <string name="settings_retro_scanlines_subtitle">Linhas escuras sobre os menus, como em uma TV antiga</string>
-    <string name="settings_retro_leave_title">Sair do 16 bits?</string>
-    <string name="settings_retro_leave_message">O app inteiro volta ao visual normal. Suas configurações do 16 bits são mantidas.</string>
+    <string name="settings_retro_leave_title">Sair do Clássico?</string>
+    <string name="settings_retro_leave_message">O app inteiro volta ao visual normal. Suas configurações do Clássico são mantidas.</string>
     <string name="settings_retro_leave_confirm">Usar %1$s</string>
     <string name="settings_retro_leave_cancel">Ficar</string>
 </resources>

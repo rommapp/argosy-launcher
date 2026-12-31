@@ -73,7 +73,8 @@ private fun RetroSkin.towards(other: RetroSkin, share: Float): RetroSkin = if (s
     ground = lerp(ground, other.ground, share),
     pattern = lerp(pattern, other.pattern, share),
     patternHigh = lerp(patternHigh, other.patternHigh, share),
-    motif = other.motif
+    motif = other.motif,
+    stripe = other.stripe
 )
 
 /**

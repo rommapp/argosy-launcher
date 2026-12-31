@@ -149,7 +149,7 @@ enum class PixelMark(vararg val rows: String) {
 }
 
 fun DrawScope.pixelMark(mark: PixelMark, x: Int, y: Int, color: Color, shadow: Boolean = true) {
-    if (shadow) markIn(mark, x + 1, y + 1, RetroColors.shadow)
+    if (shadow) markIn(mark, x + 1, y + 1, shadowUnder(color))
     markIn(mark, x, y, color)
 }
 

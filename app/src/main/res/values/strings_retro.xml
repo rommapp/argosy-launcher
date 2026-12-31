@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Name of the Home layout that makes Argosy look like a 16-bit console. Adjective. -->
-    <string name="retro_home_layout_name">16-bit</string>
+    <!-- Name of the Home layout that makes Argosy look like a 16-bit console. Adjective, as in a
+         classic console. -->
+    <string name="retro_home_layout_name">Classic</string>
     <!-- Name of the clock at the end of the top bar, which opens the quick panel of settings. -->
     <string name="retro_top_bar_quick_panel">Quick Panel</string>
 
@@ -109,7 +110,7 @@
     <!-- Puts down the track that is being moved inside a playlist. -->
     <string name="retro_music_action_done">Done</string>
 
-    <!-- Settings of the 16-bit look. Row title: which color the look takes its accent from. -->
+    <!-- Settings of the Classic look. Row title: which color the look takes its accent from. -->
     <string name="settings_retro_accent_from_title">Accent From</string>
     <!-- Second line of that row. Console and Cover are two of its values. -->
     <string name="settings_retro_accent_from_subtitle">Console and Cover follow the selected game</string>
@@ -137,16 +138,18 @@
     <string name="settings_retro_shell_subtitle">The frame around Home, the Library and Music</string>
     <!-- Value of that row: the frame looks like the selected game\'s console. -->
     <string name="settings_retro_shell_match_game">Match Game</string>
-    <!-- Value of that row: the frame never changes. -->
-    <string name="settings_retro_shell_always_one">Always One</string>
+    <!-- Value of that row: one frame in light mode and another in dark mode. -->
+    <string name="settings_retro_shell_match_mode">Match Mode</string>
+    <string name="settings_retro_shell_snes" translatable="false">SNES</string>
+    <string name="settings_retro_shell_genesis" translatable="false">Genesis</string>
     <!-- Row title. Noun: the dark lines an old television shows between its picture lines. -->
     <string name="settings_retro_scanlines_title">Scanlines</string>
     <string name="settings_retro_scanlines_subtitle">Dark lines across the menus, like an old TV</string>
-    <!-- Shown when the player picks another Home layout while the 16-bit look is on. -->
-    <string name="settings_retro_leave_title">Leave 16-bit?</string>
-    <string name="settings_retro_leave_message">The whole app goes back to its normal look. Your 16-bit settings are kept.</string>
+    <!-- Shown when the player picks another Home layout while the Classic look is on. -->
+    <string name="settings_retro_leave_title">Leave Classic?</string>
+    <string name="settings_retro_leave_message">The whole app goes back to its normal look. Your Classic settings are kept.</string>
     <!-- Button. %1$s is the name of the Home layout that was picked, such as Columns. -->
     <string name="settings_retro_leave_confirm">Use %1$s</string>
-    <!-- Button that keeps the 16-bit look. Verb. -->
+    <!-- Button that keeps the Classic look. Verb. -->
     <string name="settings_retro_leave_cancel">Stay</string>
 </resources>

@@ -172,7 +172,7 @@ fun contrastRatio(a: Color, b: Color): Float {
 }
 
 fun argosyThemeTokens(palette: ArgosyPalette): ArgosyThemeTokens =
-    palette.pixels?.let { pixelThemeTokens(palette.effectivePrimary, it) } ?: argosyThemeTokens(
+    palette.pixels?.let { pixelThemeTokens(palette.effectivePrimary, it, palette.isDarkTheme) } ?: argosyThemeTokens(
         isDark = palette.isDarkTheme,
         accent = palette.effectivePrimary,
         tintHue = palette.surfaceTintHue,

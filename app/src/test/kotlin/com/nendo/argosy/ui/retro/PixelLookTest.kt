@@ -10,6 +10,7 @@ import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.domain.model.RetroCoverColors
+import com.nendo.argosy.domain.model.RetroShell
 import com.nendo.argosy.ui.coil.colorStep
 import com.nendo.argosy.ui.coil.fewerColors
 import com.nendo.argosy.ui.theme.contrastRatio
@@ -87,6 +88,53 @@ class PixelLookTest {
                     assertTrue(contrastRatio(theme.accentInk, band) > 4.5f)
                 }
             }
+        }
+    }
+
+    @Test
+    fun `text reads in light mode at any strength and window shade`() {
+        accents.forEach { accent ->
+            listOf(0, 50, 100).forEach { strength ->
+                listOf(0, 40, 100).forEach { shade ->
+                    val config = usual.copy(accentStrength = strength, windowShade = shade)
+                    val theme = pixelThemeTokens(accent, config, isDark = false)
+                    val shades = retroAccent(accent, config, isDark = false)
+                    (windowBands(accent, config, isDark = false) + menuSkin(config.shell, isDark = false).ground).forEach { ground ->
+                        assertTrue(contrastRatio(theme.textPrimary, ground) > 7f)
+                        assertTrue(contrastRatio(theme.textSecondary, ground) > 4.5f)
+                        assertTrue(contrastRatio(theme.accentInk, ground) > 4.5f)
+                        assertTrue(contrastRatio(theme.statusGood, ground) > 4.5f)
+                        assertTrue(contrastRatio(theme.statusCritical, ground) > 4.5f)
+                        assertTrue(contrastRatio(shades.quiet, ground) > 4.5f)
+                    }
+                    assertTrue(contrastRatio(theme.focusLabel, shades.bar) > 7f)
+                    assertTrue(contrastRatio(theme.onAccent, theme.accent) > 4.5f)
+                    assertTrue(contrastRatio(theme.focusLabel, alertFace(isDark = false)) > 7f)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the shell follows the game, the mode or neither`() {
+        val snes = pageSkin("snes", RetroShell.MATCH_GAME, isDark = true)
+        val genesis = pageSkin("genesis", RetroShell.MATCH_GAME, isDark = true)
+
+        assertNotEquals(snes.shell, genesis.shell)
+        assertEquals(genesis, pageSkin("gba", RetroShell.MATCH_MODE, isDark = true))
+        assertEquals(snes.shell, pageSkin("gba", RetroShell.MATCH_MODE, isDark = false).shell)
+        assertEquals(snes, pageSkin("gba", RetroShell.SNES, isDark = true))
+        assertEquals(genesis.shell, pageSkin("gba", RetroShell.GENESIS, isDark = false).shell)
+        assertEquals(snes, pageSkin(null, RetroShell.MATCH_GAME, isDark = true))
+    }
+
+    @Test
+    fun `light mode only makes the screen pale`() {
+        listOf("snes", "nes", "ps2", "genesis", "gbc").forEach { slug ->
+            val dark = pageSkin(slug, RetroShell.MATCH_GAME, isDark = true)
+            val light = pageSkin(slug, RetroShell.MATCH_GAME, isDark = false)
+            assertEquals(dark.shell, light.shell)
+            assertTrue(light.ground.luminance() > 0.6f && dark.ground.luminance() < 0.05f)
         }
     }
 

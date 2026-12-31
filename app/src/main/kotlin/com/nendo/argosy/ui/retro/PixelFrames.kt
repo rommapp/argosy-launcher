@@ -20,9 +20,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.steppedPill
-import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 private const val PANE_PAD = 12
 private const val WINDOW_CORNER = 4
@@ -166,10 +166,11 @@ fun Modifier.pixelFocus(focused: Boolean, look: PixelFocusLook): Modifier {
     if (!focused) return this
     return composed {
         val shades = rememberRetroAccent()
-        val ring = look.ringColor ?: if (look.room == null) shades.ring[1] else RetroColors.white
+        val theme = LocalArgosyTheme.current
+        val ring = look.ringColor ?: if (look.room == null) shades.ring[1] else theme.textPrimary
         if (look.fills) {
-            val face = if (look.alert) ColorTokens.Domain.RetroLook.alert else shades.fill
-            val edge = if (look.alert) RetroColors.low else shades.ring[1]
+            val face = if (look.alert) alertFace(theme.isDark) else shades.bar
+            val edge = if (look.alert) theme.statusCritical else shades.ring[1]
             drawBehind {
                 if (look.round) pixelDisc(face, edge) else inPixels(frameStep(density)) { pixelCursor(face, edge) }
             }

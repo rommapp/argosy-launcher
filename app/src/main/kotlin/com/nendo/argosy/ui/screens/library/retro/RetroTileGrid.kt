@@ -145,7 +145,7 @@ private class TilePainter(
         val top = y + RIM
         val width = PixelCoverSize.TILE.width
         val height = PixelCoverSize.TILE.height
-        pixelRect(left, top, width, height, if (ring != null) accent.well else RetroColors.dimmed)
+        pixelRect(left, top, width, height, if (ring != null) accent.well else accent.ink.tile)
         val cover = covers.cover(item, PixelCoverSize.TILE)
         val fill = covers.fill(item)
         if (cover != null) {
@@ -153,7 +153,7 @@ private class TilePainter(
             pixelCover(cover, left + (width - cover.width) / 2, top + (height - cover.height) / 2, isGrey, fill)
         } else if (item.game.coverPath == null) {
             val name = lines.fitting(item.game.title, PixelFont.LABEL, width - 2 * NAME_PAD)
-            name.drawShadowed(this, left + (width - name.width) / 2, top + NAME_TOP, RetroColors.white)
+            name.drawShadowed(this, left + (width - name.width) / 2, top + NAME_TOP, if (ring != null) RetroColors.white else accent.ink.text)
         }
         if (item.game.isDownloaded && fill == null) {
             pixelRect(left + width - CHECK_BOX, top + height - CHECK_BOX, CHECK_BOX, CHECK_BOX, RetroColors.well)

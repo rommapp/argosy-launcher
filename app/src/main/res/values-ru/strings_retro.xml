@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="retro_home_layout_name">16 бит</string>
+    <string name="retro_home_layout_name">Классика</string>
     <string name="retro_top_bar_quick_panel">Быстрая панель</string>
     <string name="retro_home_fact_not_downloaded">Не скачано</string>
     <string name="retro_home_fact_downloading">Скачивание %1$d%%</string>
@@ -82,11 +82,11 @@
     <string name="settings_retro_shell_title">Корпус консоли</string>
     <string name="settings_retro_shell_subtitle">Рамка вокруг главного экрана, библиотеки и музыки</string>
     <string name="settings_retro_shell_match_game">Под игру</string>
-    <string name="settings_retro_shell_always_one">Всегда один</string>
+    <string name="settings_retro_shell_match_mode">Под тему</string>
     <string name="settings_retro_scanlines_title">Строки развёртки</string>
     <string name="settings_retro_scanlines_subtitle">Тёмные линии поверх меню, как на старом телевизоре</string>
-    <string name="settings_retro_leave_title">Выйти из режима 16 бит?</string>
-    <string name="settings_retro_leave_message">Всё приложение вернётся к обычному виду. Настройки режима 16 бит сохранятся.</string>
+    <string name="settings_retro_leave_title">Выйти из режима «Классика»?</string>
+    <string name="settings_retro_leave_message">Всё приложение вернётся к обычному виду. Настройки режима «Классика» сохранятся.</string>
     <string name="settings_retro_leave_confirm">Выбрать «%1$s»</string>
     <string name="settings_retro_leave_cancel">Остаться</string>
 </resources>

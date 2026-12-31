@@ -25,7 +25,7 @@ import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.retro.ReportConsole
 import com.nendo.argosy.ui.retro.RetroPage
-import com.nendo.argosy.ui.retro.retroSkinFor
+import com.nendo.argosy.ui.retro.rememberPageSkin
 import com.nendo.argosy.ui.retro.retroWindow
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.retro.RetroCovers
@@ -75,7 +75,7 @@ fun RetroLibrary(
     ReportConsole(uiState.skinSlug)
     RetroPage(
         bars = retroLibraryBars(uiState, triggersChangeSets, links.onBack != null, indicatorFor),
-        skin = retroSkinFor(uiState.skinSlug),
+        skin = rememberPageSkin(uiState.skinSlug),
         onJump = { delta ->
             when {
                 uiState.isPlatformGrid -> Unit

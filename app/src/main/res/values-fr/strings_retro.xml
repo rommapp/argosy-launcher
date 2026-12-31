@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="retro_home_layout_name">16 bits</string>
+    <string name="retro_home_layout_name">Classique</string>
     <string name="retro_top_bar_quick_panel">Panneau rapide</string>
     <string name="retro_home_fact_not_downloaded">Non téléchargé</string>
     <string name="retro_home_fact_downloading">Téléchargement %1$d%%</string>
@@ -81,11 +81,11 @@
     <string name="settings_retro_shell_title">Coque de console</string>
     <string name="settings_retro_shell_subtitle">Le cadre autour de l\'accueil, de la bibliothèque et de la musique</string>
     <string name="settings_retro_shell_match_game">Selon le jeu</string>
-    <string name="settings_retro_shell_always_one">Toujours la même</string>
+    <string name="settings_retro_shell_match_mode">Selon le mode</string>
     <string name="settings_retro_scanlines_title">Lignes de balayage</string>
     <string name="settings_retro_scanlines_subtitle">Des lignes sombres sur les menus, comme sur une vieille télé</string>
-    <string name="settings_retro_leave_title">Quitter le 16 bits ?</string>
-    <string name="settings_retro_leave_message">Toute l\'application reprend son apparence normale. Vos réglages 16 bits sont conservés.</string>
+    <string name="settings_retro_leave_title">Quitter Classique ?</string>
+    <string name="settings_retro_leave_message">Toute l\'application reprend son apparence normale. Vos réglages Classique sont conservés.</string>
     <string name="settings_retro_leave_confirm">Utiliser %1$s</string>
     <string name="settings_retro_leave_cancel">Rester</string>
 </resources>

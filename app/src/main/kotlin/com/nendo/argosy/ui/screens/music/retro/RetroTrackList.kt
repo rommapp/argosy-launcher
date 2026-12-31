@@ -126,10 +126,10 @@ internal fun RetroTrackList(
                 dragged = rows.first(contents.trackIndex, dragged + delta) - rows.first(contents.trackIndex, 0)
             }
     ) {
-        title.drawShadowed(this, PAD, HEAD_TOP, RetroColors.signal)
+        title.drawShadowed(this, PAD, HEAD_TOP, accent.ink.signal)
         count.drawShadowed(this, width - PAD - count.width, HEAD_TOP + 4, accent.quiet)
         if (facts.isNotEmpty()) factsLine.drawShadowed(this, PAD, HEAD_TOP + BODY_ROW, accent.quiet)
-        pixelRect(PAD - 4, rows.rule, width - 2 * PAD + 8, 1, RetroColors.white.copy(alpha = RULE_ALPHA))
+        pixelRect(PAD - 4, rows.rule, width - 2 * PAD + 8, 1, accent.ink.text.copy(alpha = RULE_ALPHA))
         shown.forEachIndexed { row, line ->
             val index = first + row
             val isFocused = index == contents.trackIndex && contents.actionFocus == null
@@ -163,12 +163,17 @@ private fun DrawScope.track(line: RetroTrackLine, rows: RetroTrackRows, y: Int, 
     fun DrawScope.text(line: PixelLine, x: Int, top: Int, isQuiet: Boolean = false) = when {
         look.isLifted -> line.drawTo(this, x, top, RetroColors.signalInk)
         look.isFocused -> line.drawShadowed(this, x, top, RetroColors.white)
-        look.playingStep != null && !isQuiet -> line.drawShadowed(this, x, top, RetroColors.good)
-        else -> line.drawShadowed(this, x, top, if (isQuiet) accent.quiet else RetroColors.white)
+        look.playingStep != null && !isQuiet -> line.drawShadowed(this, x, top, accent.ink.good)
+        else -> line.drawShadowed(this, x, top, if (isQuiet) accent.quiet else accent.ink.text)
     }
     val middle = y + (rows.pitch - ROW) / 2
     if (look.playingStep != null) {
-        playingBars(NUMBER_RIGHT - BARS_WIDTH, middle + 4, look.playingStep, if (look.isLifted) RetroColors.signalInk else RetroColors.good)
+        val bars = when {
+            look.isLifted -> RetroColors.signalInk
+            look.isFocused -> RetroColors.good
+            else -> accent.ink.good
+        }
+        playingBars(NUMBER_RIGHT - BARS_WIDTH, middle + 4, look.playingStep, bars)
     } else {
         text(line.number, NUMBER_RIGHT - line.number.width, middle + 5, isQuiet = true)
     }

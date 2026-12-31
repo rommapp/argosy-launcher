@@ -158,14 +158,15 @@ fun RetroLibraryHeader(
             }
         }
     ) {
-        pixelRound(0, 0, pixelWidth, HEADER_HEIGHT, 3, RetroColors.strip)
+        pixelRound(0, 0, pixelWidth, HEADER_HEIGHT, 3, accent.ink.strip)
         if (ui.hasBack) {
             box(0, BACK_WIDTH, null, accent)
             pixelMark(PixelMark.LEFT, PAD, LABEL_TOP, RetroColors.white)
         }
         val onTitle = ui.focused == GamesViewRegion.SWITCHER
-        if (onTitle || ui.hasSwitcher) box(layout.titleLeft, layout.titleWidth, if (onTitle) pulse() else null, accent)
-        layout.title.drawShadowed(this, layout.titleLeft + PAD, 0, RetroColors.white)
+        val boxed = onTitle || ui.hasSwitcher
+        if (boxed) box(layout.titleLeft, layout.titleWidth, if (onTitle) pulse() else null, accent)
+        layout.title.drawShadowed(this, layout.titleLeft + PAD, 0, if (boxed) RetroColors.white else accent.ink.text)
         if (ui.hasSwitcher) {
             pixelMark(PixelMark.DOWN, layout.titleLeft + layout.titleWidth - SWITCH_ROOM, SWITCH_TOP, RetroColors.signal)
         }

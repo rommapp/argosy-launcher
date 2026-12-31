@@ -27,7 +27,9 @@ import com.nendo.argosy.ui.retro.PixelLine
 import com.nendo.argosy.ui.retro.PixelLines
 import com.nendo.argosy.ui.retro.PixelMark
 import com.nendo.argosy.ui.retro.PixelSprite
+import com.nendo.argosy.ui.retro.RetroAccent
 import com.nendo.argosy.ui.retro.RetroColors
+import com.nendo.argosy.ui.retro.RetroInk
 import com.nendo.argosy.ui.retro.RetroSkin
 import com.nendo.argosy.ui.retro.SpriteInk
 import com.nendo.argosy.ui.retro.pixelCover
@@ -105,11 +107,11 @@ fun RetroTinyList(
     ) {
         covers.frame
         val layout = layoutFor(cards, pixelWidth)
-        pixelRect(layout.left, LIST_TOP, layout.right - layout.left + 4, 18, RetroColors.track)
+        pixelRect(layout.left, LIST_TOP, layout.right - layout.left + 4, 18, accent.ink.track)
         if (group != null) {
-            letters(layout, lines, group, groups.beside(cards.focusedIndex, -1), groups.beside(cards.focusedIndex, 1))
+            letters(layout, lines, accent.ink, group, groups.beside(cards.focusedIndex, -1), groups.beside(cards.focusedIndex, 1))
         }
-        layout.shown.forEach { index -> thumb(cards, covers, index, layout, accent.ring[1]) }
+        layout.shown.forEach { index -> thumb(cards, covers, index, layout, accent) }
         val at = cards.focusedIndex - position.offsetOf(cards.focusedIndex)
         val ship = at.coerceIn(layout.shown.first - 0.4f, layout.shown.last + 0.4f) - layout.shown.first
         pixelSprite(
@@ -139,6 +141,7 @@ internal fun rememberRetroBob(): () -> Int {
 private fun DrawScope.letters(
     layout: TinyLayout,
     lines: PixelLines,
+    ink: RetroInk,
     group: RetroGroup,
     previous: RetroGroup?,
     next: RetroGroup?
@@ -150,26 +153,26 @@ private fun DrawScope.letters(
     previous?.let {
         val line = lines.line(it.label, PixelFont.BODY)
         val left = layout.left - 12 - line.width
-        line.drawShadowed(this, left, middle, RetroColors.white)
-        pixelMark(PixelMark.LEFT, left - 8, middle + 4, RetroColors.signal)
+        line.drawShadowed(this, left, middle, ink.text)
+        pixelMark(PixelMark.LEFT, left - 8, middle + 4, ink.signal)
     }
     next?.let {
         val line = lines.line(it.label, PixelFont.BODY)
-        line.drawShadowed(this, layout.right + 12, middle, RetroColors.white)
-        pixelMark(PixelMark.RIGHT, layout.right + 16 + line.width, middle + 4, RetroColors.signal)
+        line.drawShadowed(this, layout.right + 12, middle, ink.text)
+        pixelMark(PixelMark.RIGHT, layout.right + 16 + line.width, middle + 4, ink.signal)
     }
 }
 
-private fun DrawScope.thumb(cards: RetroCards, covers: RetroCovers, index: Int, layout: TinyLayout, focus: Color) {
+private fun DrawScope.thumb(cards: RetroCards, covers: RetroCovers, index: Int, layout: TinyLayout, accent: RetroAccent) {
     val item = cards.items.getOrNull(index) ?: return
     val x = layout.thumbLeft(index)
     val isFocused = index == cards.focusedIndex
-    if (isFocused) pixelRect(x - 1, LIST_TOP + 1, THUMB + 2, THUMB + 2, focus)
+    if (isFocused) pixelRect(x - 1, LIST_TOP + 1, THUMB + 2, THUMB + 2, accent.ring[1])
     val cover = covers.cover(item, PixelCoverSize.THUMB)
     if (cover == null) {
-        pixelRect(x, LIST_TOP + 2, THUMB, THUMB, RetroColors.card)
+        pixelRect(x, LIST_TOP + 2, THUMB, THUMB, accent.ink.card)
     } else {
         pixelCover(cover, x, LIST_TOP + 2, grey = !item.isHere, fill = null)
     }
-    if (!isFocused) pixelRect(x, LIST_TOP + 2, THUMB, THUMB, RetroColors.dimmed)
+    if (!isFocused) pixelRect(x, LIST_TOP + 2, THUMB, THUMB, accent.ink.dimmed)
 }

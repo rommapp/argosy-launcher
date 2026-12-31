@@ -55,7 +55,7 @@ fun PixelText(
             fontSize = (if (pixels) font.nativeSize else font.plainSize).sp,
             lineHeight = if (pixels && font == PixelFont.BODY) BODY_LINE.sp else TextUnit.Unspecified,
             lineHeightStyle = bodyLines,
-            shadow = if (shadow) Shadow(RetroColors.shadow, Offset(offset, offset), 0f) else null
+            shadow = if (shadow) Shadow(shadowUnder(color), Offset(offset, offset), 0f) else null
         ),
         textAlign = textAlign,
         maxLines = maxLines,
@@ -111,7 +111,7 @@ class PixelLine(val text: String, val font: PixelFont, private val typeface: Typ
     }
 
     fun drawShadowed(scope: DrawScope, left: Int, top: Int, color: Color) {
-        drawTo(scope, left + 1, top + 1, RetroColors.shadow)
+        drawTo(scope, left + 1, top + 1, shadowUnder(color))
         drawTo(scope, left, top, color)
     }
 

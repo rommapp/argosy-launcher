@@ -14,7 +14,7 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.retro.RetroJump
 import com.nendo.argosy.ui.retro.RetroPage
 import com.nendo.argosy.ui.retro.RetroPageBars
-import com.nendo.argosy.ui.retro.menuSkin
+import com.nendo.argosy.ui.retro.rememberMenuSkin
 import com.nendo.argosy.ui.retro.retroWindow
 import com.nendo.argosy.ui.screens.music.MusicContentsUiState
 import com.nendo.argosy.ui.screens.music.MusicHeaderButton
@@ -49,7 +49,7 @@ fun RetroMusicPage(
     }
     RetroPage(
         bars = RetroPageBars(Screen.Music.route, jump, if (overlayShown()) emptyList() else retroMusicButtons(uiState)),
-        skin = menuSkin,
+        skin = rememberMenuSkin(),
         onJump = { delta -> if (jump != null) viewModel.cycleGrouping(delta) },
         onPress = press,
         modifier = modifier

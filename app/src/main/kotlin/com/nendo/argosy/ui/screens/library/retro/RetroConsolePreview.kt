@@ -82,7 +82,7 @@ private fun DrawScope.drawing(sprite: PixelSprite, accent: RetroAccent) = inPixe
 @Composable
 fun RetroMessage(title: String, body: String, modifier: Modifier = Modifier) {
     val lines = LocalPixelLines.current
-    val bodyColor = LocalArgosyTheme.current.textSecondary
+    val theme = LocalArgosyTheme.current
     Canvas(modifier) {
         val room = pixelWidth - 2 * SIDE
         fun wrapped(text: String) = wrapText(text) { lines.line(it, PixelFont.BODY).width <= room }
@@ -92,12 +92,12 @@ fun RetroMessage(title: String, body: String, modifier: Modifier = Modifier) {
         val gap = if (bodies.isEmpty()) 0 else BODY_GAP
         var y = (pixelHeight - (titles.size + bodies.size) * LINE_HEIGHT - gap) / 2
         titles.forEach { line ->
-            line.drawShadowed(this, (pixelWidth - line.width) / 2, y, RetroColors.white)
+            line.drawShadowed(this, (pixelWidth - line.width) / 2, y, theme.textPrimary)
             y += LINE_HEIGHT
         }
         y += gap
         bodies.forEach { line ->
-            line.drawShadowed(this, (pixelWidth - line.width) / 2, y, bodyColor)
+            line.drawShadowed(this, (pixelWidth - line.width) / 2, y, theme.textSecondary)
             y += LINE_HEIGHT
         }
     }

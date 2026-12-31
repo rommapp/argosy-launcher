@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
@@ -28,7 +30,9 @@ private const val CARD_COUNT = 5
  */
 @Composable
 fun RetroHomeSchematic(animate: Boolean, modifier: Modifier = Modifier) {
-    val skins = remember { listOf("snes", "n64", "gba", "gc", "gbc").map(::retroSkinFor) }
+    val isDark = LocalArgosyTheme.current.isDark
+    val shell = PixelLook.config.shell
+    val skins = remember(shell, isDark) { listOf("snes", "n64", "gba", "gc", "gbc").map { pageSkin(it, shell, isDark) } }
     val accent = rememberRetroAccent()
     var turn by remember { mutableIntStateOf(0) }
     LaunchedEffect(animate) {
@@ -64,7 +68,7 @@ private fun DrawScope.miniCard(index: Int, center: Int, middle: Int, skin: Retro
     val x = center + offset * CARD_PITCH + shoulder - width / 2
     val y = middle - height / 2
     pixelRound(x, y, width, height, 2, if (focused) accent.ring[1] else skin.low)
-    pixelRound(x + 1, y + 1, width - 2, height - 2, 2, if (focused) accent.fill else RetroColors.card)
+    pixelRound(x + 1, y + 1, width - 2, height - 2, 2, if (focused) accent.fill else accent.ink.card)
     pixelRect(x + 5, y + 4, width - 10, height - 12, cover(index, skin))
 }
 

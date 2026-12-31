@@ -90,7 +90,7 @@ internal fun RetroMusicHeader(
                 pixelRound(x, TOP, ICON_WIDTH, CHIP_HEIGHT, 3, if (on) pulse() else accent.chipInk)
                 val mark = button.mark
                 val top = TOP + (CHIP_HEIGHT - mark.rows.size) / 2
-                pixelMark(mark, x + (ICON_WIDTH - mark.width) / 2, top, if (on) accent.deep else RetroColors.white, shadow = !on)
+                pixelMark(mark, x + (ICON_WIDTH - mark.width) / 2, top, if (on) accent.onRing else RetroColors.white, shadow = !on)
             }
             if (tag != null) {
                 buttonName(lines.line(tag, PixelFont.BODY), layout.buttonLefts[state.headerButton.ordinal] + ICON_WIDTH, accent)
@@ -112,9 +112,9 @@ private fun DrawScope.tab(
     if (isCurrent) pixelRound(x, TOP, width, CHIP_HEIGHT, 3, ring ?: accent.button)
     val left = x + (width - line.width) / 2
     when {
-        ring != null -> line.drawTo(this, left, TOP + 1, accent.deep)
+        ring != null -> line.drawTo(this, left, TOP + 1, accent.onRing)
         isCurrent -> line.drawShadowed(this, left, TOP + 1, RetroColors.white)
-        else -> line.drawShadowed(this, left, TOP + 1, accent.quiet)
+        else -> line.drawShadowed(this, left, TOP + 1, accent.chipText)
     }
 }
 

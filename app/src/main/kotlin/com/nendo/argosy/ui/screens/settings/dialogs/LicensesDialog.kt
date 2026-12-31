@@ -50,6 +50,11 @@ private val licenses = listOf(
         "github.com/Duimon/Duimon-Mega-Bezel"
     ),
     LicenseEntry("Material Design Icons", "Apache 2.0", "pictogrammers.com/library/mdi"),
+    LicenseEntry("Jersey 10", "OFL 1.1", "github.com/scfried/soft-type-jersey"),
+    LicenseEntry("Press Start 2P", "OFL 1.1", "fonts.google.com/specimen/Press+Start+2P"),
+    LicenseEntry("Silkscreen", "OFL 1.1", "github.com/googlefonts/silkscreen"),
+    LicenseEntry("Fusion Pixel Font", "OFL 1.1", "github.com/TakWolf/fusion-pixel-font"),
+    LicenseEntry("Devanagari Pixel", "OFL 1.1", "github.com/shankarsivarajan/DevanagariPixel"),
     LicenseEntry("AndroidX", "Apache 2.0", "developer.android.com/jetpack/androidx"),
     LicenseEntry("Jetpack Compose", "Apache 2.0", "developer.android.com/jetpack/compose"),
     LicenseEntry("Kotlin", "Apache 2.0", "kotlinlang.org"),

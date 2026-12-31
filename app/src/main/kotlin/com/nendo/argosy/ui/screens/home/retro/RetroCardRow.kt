@@ -177,17 +177,18 @@ private class CardPainter(
         pixelRound(x + 3, y + 4, width, height, 4, RetroColors.cast)
         pixelRound(x - rim, y - rim, width + 2 * rim, height + 2 * rim, 4, if (on) accent.deep else RetroColors.well)
         pixelRound(x + 1 - rim, y + 1 - rim, width - 2 + 2 * rim, height - 2 + 2 * rim, 4, ring?.takeIf { on } ?: skin.low)
-        pixelRound(x + 3, y + 3, width - 6, height - 6, 3, if (on) accent.fill else RetroColors.card)
-        pixelRect(x + 4, y + 5, width - 8, height - FOOT, if (on) accent.well else RetroColors.cardWell)
-        picture(item, card)
-        foot(item, x, y + height - 20, width, wide = card.grow > 0.5f)
+        pixelRound(x + 3, y + 3, width - 6, height - 6, 3, if (on) accent.fill else accent.ink.card)
+        pixelRect(x + 4, y + 5, width - 8, height - FOOT, if (on) accent.well else accent.ink.cardWell)
+        val text = if (on) RetroColors.white else accent.ink.text
+        picture(item, card, text)
+        foot(item, card, text)
     }
 
-    private fun DrawScope.picture(item: HomeRowItem, card: Card) {
+    private fun DrawScope.picture(item: HomeRowItem, card: Card, text: Color) {
         val big = if (card.grow > 0.5f) covers.cover(item, PixelCoverSize.FOCUSED) else null
         val cover = big ?: covers.cover(item, PixelCoverSize.RESTING)
         if (cover == null) {
-            if (!covers.hasPicture(item)) nameplate(item, card)
+            if (!covers.hasPicture(item)) nameplate(item, card, text)
             return
         }
         val left = card.left + (card.width - cover.width) / 2
@@ -196,7 +197,7 @@ private class CardPainter(
         pixelCover(cover, left, top, grey = !item.isHere, fill = covers.fill(item))
     }
 
-    private fun DrawScope.nameplate(item: HomeRowItem, card: Card) {
+    private fun DrawScope.nameplate(item: HomeRowItem, card: Card, text: Color) {
         val name = when (item) {
             is HomeRowItem.Game -> item.game.title
             is HomeRowItem.Media -> item.media.title
@@ -205,15 +206,19 @@ private class CardPainter(
         val middle = card.top + 5 + (card.height - FOOT) / 2
         pixelSprite(PixelSprite.PAD, card.left + (card.width - PLATE_ICON) / 2, middle - PLATE_LIFT, SpriteInk(accent = skin.pattern))
         val line = lines.fitting(name, PixelFont.BODY, card.width - PLATE_MARGIN)
-        line.drawShadowed(this, card.left + (card.width - line.width) / 2, middle, RetroColors.white)
+        line.drawShadowed(this, card.left + (card.width - line.width) / 2, middle, text)
     }
 
-    private fun DrawScope.foot(item: HomeRowItem, x: Int, y: Int, width: Int, wide: Boolean) {
+    private fun DrawScope.foot(item: HomeRowItem, card: Card, text: Color) {
+        val x = card.left
+        val y = card.top + card.height - 20
+        val width = card.width
+        val wide = card.grow > 0.5f
         val fill = covers.fill(item)
         val game = (item as? HomeRowItem.Game)?.game
         when {
             fill != null -> blocks(ceil(fill.dropped * BLOCKS).toInt(), x + 9, y + 4)
-            !item.isHere -> pixelMark(PixelMark.DOWNLOAD, x + 9, y + 4, RetroColors.white)
+            !item.isHere -> pixelMark(PixelMark.DOWNLOAD, x + 9, y + 4, text)
             game != null -> {
                 blocks(cards.saveCounts[game.id] ?: 0, x + 9, y + 4)
                 if (wide && game.achievementCount > 0) trophies(game, x + CUP_LEFT, y + 1)
@@ -221,7 +226,7 @@ private class CardPainter(
             item is HomeRowItem.Media && item.media.progressFraction > 0f ->
                 bar(x + 9, y + 4, width - 18, item.media.progressFraction)
         }
-        if (game != null) players(game, x + width - 24, y)
+        if (game != null) players(game, x + width - 24, y, text)
     }
 
     private fun DrawScope.blocks(lit: Int, x: Int, y: Int) = repeat(BLOCKS) { index ->
@@ -245,10 +250,10 @@ private class CardPainter(
         pixelRect(x + 1, y + 1, ((width - 2) * share.coerceIn(0f, 1f)).roundToInt(), 3, RetroColors.signal)
     }
 
-    private fun DrawScope.players(game: HomeGameUi, x: Int, y: Int) {
+    private fun DrawScope.players(game: HomeGameUi, x: Int, y: Int, text: Color) {
         val most = game.players?.split(NOT_DIGITS)?.mapNotNull { it.toIntOrNull() }?.maxOrNull() ?: return
         pixelSprite(PixelSprite.PAD, x, y + 2, SpriteInk(accent = skin.pattern))
         val line = lines.line(playersLabel.format(most), PixelFont.LABEL)
-        line.drawShadowed(this, x - 3 - line.width, y + 2, RetroColors.white)
+        line.drawShadowed(this, x - 3 - line.width, y + 2, text)
     }
 }

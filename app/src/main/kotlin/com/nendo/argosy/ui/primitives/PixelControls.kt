@@ -8,6 +8,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.nendo.argosy.ui.retro.RetroColors
+import com.nendo.argosy.ui.retro.alertFace
 import com.nendo.argosy.ui.retro.frameStep
 import com.nendo.argosy.ui.retro.inPixels
 import com.nendo.argosy.ui.retro.pixelCursor
@@ -19,7 +20,6 @@ import com.nendo.argosy.ui.retro.pixelWidth
 import com.nendo.argosy.ui.retro.rememberRetroAccent
 import com.nendo.argosy.ui.retro.textStep
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
-import com.nendo.argosy.ui.theme.generated.ColorTokens
 import kotlin.math.roundToInt
 
 private const val BAR_HEIGHT = 4
@@ -37,9 +37,9 @@ internal fun pixelButtonLook(focused: Boolean, filled: Boolean, alert: Boolean):
     val theme = LocalArgosyTheme.current
     val shades = rememberRetroAccent()
     return when {
-        filled -> PixelButtonLook(shades.ring[1], shades.deep, RetroColors.white.takeIf { focused })
-        focused && alert -> PixelButtonLook(ColorTokens.Domain.RetroLook.alert, theme.statusCritical, null)
-        focused -> PixelButtonLook(shades.fill, shades.ring[1], null)
+        filled -> PixelButtonLook(shades.ring[1], shades.deep, theme.textPrimary.takeIf { focused })
+        focused && alert -> PixelButtonLook(alertFace(theme.isDark), theme.statusCritical, null)
+        focused -> PixelButtonLook(shades.bar, shades.ring[1], null)
         else -> PixelButtonLook(theme.surfaceRaised, theme.hairlineHigh, null)
     }
 }

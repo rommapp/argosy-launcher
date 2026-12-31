@@ -16,6 +16,7 @@ import com.nendo.argosy.ui.retro.LocalPixelLines
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelLine
 import com.nendo.argosy.ui.retro.PixelLines
+import com.nendo.argosy.ui.retro.LocalRetroAccent
 import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.RetroSkin
 import com.nendo.argosy.ui.retro.pixelRect
@@ -41,6 +42,7 @@ private const val PERCENT = 100
 @Composable
 fun RetroTitle(title: String, facts: String, skin: RetroSkin, modifier: Modifier = Modifier) {
     val lines = LocalPixelLines.current
+    val ink = LocalRetroAccent.current.ink
     Canvas(modifier.fillMaxWidth().height(RETRO_TITLE_HEIGHT.dp).graphicsLayer()) {
         val width = minOf(WIDEST, pixelWidth - 2 * MARGIN)
         val left = (pixelWidth - width) / 2
@@ -57,7 +59,7 @@ fun RetroTitle(title: String, facts: String, skin: RetroSkin, modifier: Modifier
         val drop = if (split.series != null) 12 else 8
         name.drawTo(this, (pixelWidth - name.width) / 2, if (name.isSmall) drop + 3 else drop, RetroColors.paperInk)
         val line = lines.fitting(facts, PixelFont.LABEL, pixelWidth - 2 * MARGIN)
-        line.drawShadowed(this, (pixelWidth - line.width) / 2, FACTS_TOP, RetroColors.white)
+        line.drawShadowed(this, (pixelWidth - line.width) / 2, FACTS_TOP, ink.text)
     }
 }
 

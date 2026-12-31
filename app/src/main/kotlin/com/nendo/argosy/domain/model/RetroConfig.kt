@@ -17,7 +17,11 @@ enum class RetroCoverColors(val limit: Int?) {
     ALL(null)
 }
 
-enum class RetroShell { MATCH_GAME, ALWAYS_ONE }
+/**
+ * The console drawn around the screen. [MATCH_MODE] is the SNES in light mode and the Genesis in
+ * dark mode.
+ */
+enum class RetroShell { MATCH_GAME, MATCH_MODE, SNES, GENESIS }
 
 /**
  * The 16-bit layout's settings. [accentStrength] runs from 0, grey, to 100, full color, and

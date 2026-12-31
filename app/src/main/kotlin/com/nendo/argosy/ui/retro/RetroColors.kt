@@ -27,12 +27,70 @@ typealias RetroColors = ColorTokens.Domain.Retro
 
 private typealias Blues = ColorTokens.Domain.RetroAccent
 
+internal typealias Light = ColorTokens.Domain.RetroInkLight
+
+/**
+ * What is written and laid on windows and on the pattern: pale in dark mode, dark in light mode.
+ */
+data class RetroInk(
+    val text: Color,
+    val signal: Color,
+    val good: Color,
+    val low: Color,
+    val card: Color,
+    val cardWell: Color,
+    val tile: Color,
+    val strip: Color,
+    val track: Color,
+    val dimmed: Color
+)
+
+private val darkInk = RetroInk(
+    text = RetroColors.white,
+    signal = RetroColors.signal,
+    good = RetroColors.good,
+    low = RetroColors.low,
+    card = RetroColors.card,
+    cardWell = RetroColors.cardWell,
+    tile = RetroColors.dimmed,
+    strip = RetroColors.strip,
+    track = RetroColors.track,
+    dimmed = RetroColors.dimmed
+)
+
+private val lightInk = RetroInk(
+    text = Light.text,
+    signal = Light.signal,
+    good = Light.good,
+    low = Light.low,
+    card = Light.card,
+    cardWell = Light.cardWell,
+    tile = Light.card,
+    strip = Light.strip,
+    track = Light.track,
+    dimmed = Light.dimmed
+)
+
+private const val DARK_TEXT_BELOW = 0.17f
+
+/**
+ * The shadow under text of [color]: black, or a faint one under dark text.
+ */
+fun shadowUnder(color: Color): Color = if (color.luminance() < DARK_TEXT_BELOW) Light.shadow else RetroColors.shadow
+
 /**
  * Colors that follow the accent. Each keeps its own brightness whatever the accent's hue, so text on
- * them stays readable. [ring] is the pulse around the focused thing.
+ * them stays readable. [ring] is the pulse around the focused thing and [onRing] what is written on
+ * it, [bar] lies under a focused row, and [block] is for lights and drawings.
  */
 data class RetroAccent(
+    val ink: RetroInk,
     val ring: List<Color>,
+    val onRing: Color,
+    val bar: Color,
+    val block: Color,
+    val blockLight: Color,
+    val chipText: Color,
     val fill: Color,
     val deep: Color,
     val well: Color,
@@ -40,10 +98,7 @@ data class RetroAccent(
     val chip: Color,
     val chipInk: Color,
     val quiet: Color
-) {
-    val block: Color get() = ring[0]
-    val blockLight: Color get() = ring[2]
-}
+)
 
 private const val SEARCH_STEPS = 14
 private const val GREY_BELOW = 0.08f
@@ -88,28 +143,43 @@ internal fun hueOf(color: Color): Float {
     return (sector * 60).mod(360f)
 }
 
-fun retroAccent(accent: Color, config: RetroConfig): RetroAccent {
+private const val LIGHT_BAR = 0.44f
+private const val LIGHT_QUIET = 0.065f
+
+fun retroAccent(accent: Color, config: RetroConfig, isDark: Boolean = true): RetroAccent {
     val hue = hueOf(accent)
     val share = colorShare(accent, config)
     fun shade(base: Color) = recolored(base, hue, share)
     val bright = shade(Blues.ring)
+    val low = shade(Blues.ringLow)
+    val high = shade(Blues.ringHigh)
+    val fill = shade(Blues.fill)
+    val deep = shade(Blues.deep)
+    val button = shade(Blues.button)
+    val quiet = shade(Blues.quiet)
     return RetroAccent(
-        ring = listOf(shade(Blues.ringLow), bright, shade(Blues.ringHigh), bright),
-        fill = shade(Blues.fill),
-        deep = shade(Blues.deep),
+        ink = if (isDark) darkInk else lightInk,
+        ring = if (isDark) listOf(low, bright, high, bright) else listOf(button, fill, deep, fill),
+        onRing = if (isDark) deep else RetroColors.white,
+        bar = if (isDark) fill else shadeAt(hue, saturationOf(Blues.button) * share, LIGHT_BAR),
+        block = low,
+        blockLight = high,
+        chipText = quiet,
+        fill = fill,
+        deep = deep,
         well = shade(Blues.well),
-        button = shade(Blues.button),
+        button = button,
         chip = shade(Blues.chip),
         chipInk = shade(Blues.chipInk),
-        quiet = shade(Blues.quiet)
+        quiet = if (isDark) quiet else shadeAt(hue, saturationOf(Blues.fill) * share, LIGHT_QUIET)
     )
 }
 
 @Composable
 fun rememberRetroAccent(): RetroAccent {
-    val accent = LocalArgosyTheme.current.accent
+    val theme = LocalArgosyTheme.current
     val config = PixelLook.config
-    return remember(accent, config) { retroAccent(accent, config) }
+    return remember(theme.accent, theme.isDark, config) { retroAccent(theme.accent, config, theme.isDark) }
 }
 
 val LocalRetroAccent = compositionLocalOf<RetroAccent> { error("No retro accent provided") }
@@ -137,7 +207,8 @@ fun rememberRetroPulse(accent: RetroAccent, active: Boolean): () -> Color {
 enum class RetroMotif { RINGS, BARS, TRIANGLES, CUBES, PLUS, DOTS }
 
 /**
- * The console around the screen, and the pattern behind everything on it.
+ * The console around the screen, and the pattern behind everything on it. A [stripe] runs along the
+ * edge of its bars.
  */
 data class RetroSkin(
     val bright: Color,
@@ -147,7 +218,8 @@ data class RetroSkin(
     val ground: Color,
     val pattern: Color,
     val patternHigh: Color,
-    val motif: RetroMotif
+    val motif: RetroMotif,
+    val stripe: Color? = null
 )
 
 private val superSkin = with(ColorTokens.Domain.RetroSkinSuper) {
@@ -157,18 +229,59 @@ private val plainSkin = with(ColorTokens.Domain.RetroSkinPlain) {
     RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.BARS)
 }
 
+private val genesisSkin = with(ColorTokens.Domain.RetroSkinGenesis) {
+    RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.BARS, stripe)
+}
+
 private const val QUIET_PATTERN = 0.45f
+private const val LIGHT_GROUND = 0.72f
+private const val LIGHT_PATTERN = 0.63f
+private const val LIGHT_PATTERN_HIGH = 0.58f
+private const val LIGHT_PATTERN_SATURATION = 0.4f
 
 /**
- * The dark shell of screens that belong to no console, such as Settings. Its pattern is faint, as
- * their text lies right on it.
+ * This skin with a pale screen, for light mode. The shell stays as it is.
  */
-val menuSkin: RetroSkin = plainSkin.copy(
-    pattern = lerp(plainSkin.ground, plainSkin.pattern, QUIET_PATTERN),
-    patternHigh = lerp(plainSkin.ground, plainSkin.patternHigh, QUIET_PATTERN)
+fun RetroSkin.inLight(): RetroSkin {
+    val hue = hueOf(patternHigh)
+    val saturation = if (isGrey(patternHigh)) 0f else LIGHT_PATTERN_SATURATION
+    return copy(
+        ground = shadeAt(hue, saturation, LIGHT_GROUND),
+        pattern = shadeAt(hue, saturation, LIGHT_PATTERN),
+        patternHigh = shadeAt(hue, saturation, LIGHT_PATTERN_HIGH)
+    )
+}
+
+private fun RetroSkin.quiet(): RetroSkin = copy(
+    pattern = lerp(ground, pattern, QUIET_PATTERN),
+    patternHigh = lerp(ground, patternHigh, QUIET_PATTERN)
 )
 
+private fun chosenSkin(shell: RetroShell, isDark: Boolean): RetroSkin? = when (shell) {
+    RetroShell.MATCH_GAME -> null
+    RetroShell.MATCH_MODE -> if (isDark) genesisSkin else superSkin
+    RetroShell.SNES -> superSkin
+    RetroShell.GENESIS -> genesisSkin
+}
+
+/**
+ * The shell of screens that belong to no console, such as Settings. Its pattern is faint, as their
+ * text lies right on it.
+ */
+fun menuSkin(shell: RetroShell, isDark: Boolean): RetroSkin {
+    val skin = chosenSkin(shell, isDark) ?: if (isDark) plainSkin else superSkin
+    return (if (isDark) skin else skin.inLight()).quiet()
+}
+
+@Composable
+fun rememberMenuSkin(): RetroSkin {
+    val shell = PixelLook.config.shell
+    val isDark = LocalArgosyTheme.current.isDark
+    return remember(shell, isDark) { menuSkin(shell, isDark) }
+}
+
 private val platformSkins = mapOf(
+    "genesis" to genesisSkin,
     "snes" to superSkin,
     "nes" to with(ColorTokens.Domain.RetroSkinNes) {
         RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.BARS)
@@ -226,12 +339,19 @@ fun consoleAccent(platformSlug: String?): Color =
     Color.hsl(hueOf(retroSkinFor(platformSlug).patternHigh), CONSOLE_SATURATION, CONSOLE_LIGHTNESS)
 
 /**
- * The shell drawn around a page that belongs to [skin], which is always the same one when the
- * player asked for that.
+ * The skin of a page about [platformSlug], or of one for games of every platform.
  */
+fun pageSkin(platformSlug: String?, shell: RetroShell, isDark: Boolean): RetroSkin {
+    val skin = chosenSkin(shell, isDark) ?: retroSkinFor(platformSlug)
+    return if (isDark) skin else skin.inLight()
+}
+
 @Composable
-fun rememberShell(skin: RetroSkin): RetroSkin =
-    rememberFadedSkin(if (PixelLook.config.shell == RetroShell.ALWAYS_ONE) superSkin else skin)
+fun rememberPageSkin(platformSlug: String?): RetroSkin {
+    val shell = PixelLook.config.shell
+    val isDark = LocalArgosyTheme.current.isDark
+    return remember(platformSlug, shell, isDark) { pageSkin(platformSlug, shell, isDark) }
+}
 
 /**
  * What a page on screen has in view: a platform, or null for games of every platform.

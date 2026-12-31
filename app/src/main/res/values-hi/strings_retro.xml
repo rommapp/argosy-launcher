@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="retro_home_layout_name">16-बिट</string>
+    <string name="retro_home_layout_name">क्लासिक</string>
     <string name="retro_top_bar_quick_panel">क्विक पैनल</string>
     <string name="retro_home_fact_not_downloaded">डाउनलोड नहीं हुआ</string>
     <string name="retro_home_fact_downloading">डाउनलोड हो रहा है %1$d%%</string>
@@ -80,11 +80,11 @@
     <string name="settings_retro_shell_title">कंसोल का खोल</string>
     <string name="settings_retro_shell_subtitle">होम, लाइब्रेरी और म्यूज़िक के चारों ओर का फ़्रेम</string>
     <string name="settings_retro_shell_match_game">गेम के जैसा</string>
-    <string name="settings_retro_shell_always_one">हमेशा एक</string>
+    <string name="settings_retro_shell_match_mode">मोड के जैसा</string>
     <string name="settings_retro_scanlines_title">स्कैनलाइन</string>
     <string name="settings_retro_scanlines_subtitle">मेन्यू पर गहरी लाइनें, पुराने टीवी जैसी</string>
-    <string name="settings_retro_leave_title">16-बिट छोड़ें?</string>
-    <string name="settings_retro_leave_message">पूरा ऐप अपने सामान्य रूप में लौट आएगा। आपकी 16-बिट सेटिंग बनी रहेंगी।</string>
+    <string name="settings_retro_leave_title">क्लासिक छोड़ें?</string>
+    <string name="settings_retro_leave_message">पूरा ऐप अपने सामान्य रूप में लौट आएगा। आपकी क्लासिक सेटिंग बनी रहेंगी।</string>
     <string name="settings_retro_leave_confirm">%1$s चुनें</string>
     <string name="settings_retro_leave_cancel">रुकें</string>
 </resources>

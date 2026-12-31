@@ -36,15 +36,14 @@ import com.nendo.argosy.ui.retro.RetroBarPage
 import com.nendo.argosy.ui.retro.RetroBarState
 import com.nendo.argosy.ui.retro.RetroBarTap
 import com.nendo.argosy.ui.retro.RetroBottomBar
-import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.RetroJump
 import com.nendo.argosy.ui.retro.RetroSkin
 import com.nendo.argosy.ui.retro.RetroTopBar
 import com.nendo.argosy.ui.retro.pageSprite
 import com.nendo.argosy.ui.retro.pixelAligned
+import com.nendo.argosy.ui.retro.rememberFadedSkin
+import com.nendo.argosy.ui.retro.rememberPageSkin
 import com.nendo.argosy.ui.retro.rememberRetroAccent
-import com.nendo.argosy.ui.retro.rememberShell
-import com.nendo.argosy.ui.retro.retroSkinFor
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeRow
 import com.nendo.argosy.ui.screens.home.HomeRowItem
@@ -106,7 +105,7 @@ fun RetroHomeSurface(
     val accent = rememberRetroAccent()
     val motion = rememberRetroDrawerMotion(row.drawer)
     val lift = { (motion.lift.value * HEAD_LIFT).roundToInt() }
-    val skin = rememberShell(retroSkinFor(uiState.skinSlug))
+    val skin = rememberFadedSkin(rememberPageSkin(uiState.skinSlug))
     ReportConsole(uiState.skinSlug)
     val press: (InputButton) -> Unit = LocalHintTapDispatch.current ?: {}
     PixelGrid(modifier.background(skin.ground)) {
@@ -255,7 +254,7 @@ private fun EmptyRow(uiState: HomeUiState) {
         else -> R.string.retro_home_empty
     }
     Box(Modifier.fillMaxSize(), contentAlignment = pixelAligned(Alignment.Center)) {
-        PixelText(stringResource(text), PixelFont.BODY, RetroColors.white, shadow = true)
+        PixelText(stringResource(text), PixelFont.BODY, LocalRetroAccent.current.ink.text, shadow = true)
     }
 }
 

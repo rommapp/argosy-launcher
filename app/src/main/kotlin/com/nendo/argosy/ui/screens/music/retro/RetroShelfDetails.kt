@@ -18,7 +18,6 @@ import com.nendo.argosy.ui.retro.LocalRetroAccent
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelLine
 import com.nendo.argosy.ui.retro.PixelLines
-import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.pixelRect
 import com.nendo.argosy.ui.retro.retroWindow
 import com.nendo.argosy.ui.screens.music.MusicActionsDelegate
@@ -98,7 +97,9 @@ internal fun RetroShelfDetails(
 ) {
     val column = state.focusedColumn ?: return
     val lines = LocalPixelLines.current
-    val quiet = LocalRetroAccent.current.quiet
+    val accent = LocalRetroAccent.current
+    val quiet = accent.quiet
+    val ink = accent.ink
     val textWidth = (layout.windowWidth - 2 * PAD) * TEXT_SHARE / PERCENT
     val rule = PAD + textWidth + PAD / 2
     val right = layout.windowWidth - PAD
@@ -113,19 +114,19 @@ internal fun RetroShelfDetails(
     Canvas(modifier.retroWindow(layout.margin, layout.windowTop, layout.windowWidth, layout.windowHeight)) {
         var y = TOP - 1
         fun DrawScope.row(line: PixelLine, white: Boolean) {
-            line.drawShadowed(this, PAD, y, if (white) RetroColors.white else quiet)
+            line.drawShadowed(this, PAD, y, if (white) ink.text else quiet)
             y += ROW
         }
         row(text.title, white = true)
         text.facts.forEach { row(it, white = true) }
         text.front?.let { row(it, white = false) }
         text.note?.let { row(it, white = false) }
-        text.badge?.drawShadowed(this, PAD, y + 3, RetroColors.good)
-        pixelRect(rule, TOP + 1, 1, layout.windowHeight - 2 * TOP - 2, RetroColors.white.copy(alpha = RULE_ALPHA))
+        text.badge?.drawShadowed(this, PAD, y + 3, ink.good)
+        pixelRect(rule, TOP + 1, 1, layout.windowHeight - 2 * TOP - 2, ink.text.copy(alpha = RULE_ALPHA))
         rows.forEachIndexed { index, track ->
             val top = TOP - 1 + index * TRACK_ROW
-            track.number.drawShadowed(this, titleLeft - PAD / 2 - track.number.width, top + 4, RetroColors.signal)
-            track.title.drawShadowed(this, titleLeft, top, RetroColors.white)
+            track.number.drawShadowed(this, titleLeft - PAD / 2 - track.number.width, top + 4, ink.signal)
+            track.title.drawShadowed(this, titleLeft, top, ink.text)
             track.time?.let { it.drawShadowed(this, right - it.width, top, quiet) }
         }
     }

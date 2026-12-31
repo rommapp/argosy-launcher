@@ -56,7 +56,7 @@ fun RetroBottomBar(
             val name = lines.line(WORDMARK, PixelFont.HEADLINE)
             val left = (width - name.width) / 2
             name.drawTo(this, left + 2, WORDMARK_TOP + 2, skin.low)
-            name.drawTo(this, left, WORDMARK_TOP, skin.ink)
+            name.drawTo(this, left, WORDMARK_TOP, if (skin.stripe != null) RetroColors.paperLow else skin.ink)
             if (width >= GRILLE_ROOM) {
                 grille(width / 2 - 112, skin)
                 grille(width / 2 + 85, skin)
@@ -92,7 +92,7 @@ private fun PillLabel(button: InputButton, label: String, modifier: Modifier) {
 private fun DrawScope.shellBottom(skin: RetroSkin) {
     pixelRect(0, 0, pixelWidth, RETRO_BOTTOM_BAR_HEIGHT, skin.shell)
     pixelRect(0, 0, pixelWidth, 2, skin.bright)
-    pixelRect(0, 2, pixelWidth, 1, skin.low)
+    pixelRect(0, 2, pixelWidth, 1, skin.stripe ?: skin.low)
     pixelRect(0, RETRO_BOTTOM_BAR_HEIGHT - 5, pixelWidth, 5, skin.low)
     pixelRect(0, RETRO_BOTTOM_BAR_HEIGHT - 2, pixelWidth, 2, skin.ink)
 }

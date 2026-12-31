@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="retro_home_layout_name">16 位元</string>
+    <string name="retro_home_layout_name">經典</string>
     <string name="retro_top_bar_quick_panel">快速面板</string>
     <string name="retro_home_fact_not_downloaded">未下載</string>
     <string name="retro_home_fact_downloading">正在下載 %1$d%%</string>
@@ -79,11 +79,11 @@
     <string name="settings_retro_shell_title">主機外殼</string>
     <string name="settings_retro_shell_subtitle">首頁、遊戲庫和音樂周圍的邊框</string>
     <string name="settings_retro_shell_match_game">跟隨遊戲</string>
-    <string name="settings_retro_shell_always_one">固定一種</string>
+    <string name="settings_retro_shell_match_mode">跟隨模式</string>
     <string name="settings_retro_scanlines_title">掃描線</string>
     <string name="settings_retro_scanlines_subtitle">在選單上顯示暗線，像老式電視一樣</string>
-    <string name="settings_retro_leave_title">離開 16 位元模式？</string>
-    <string name="settings_retro_leave_message">整個應用程式會恢復正常外觀。您的 16 位元設定會保留。</string>
+    <string name="settings_retro_leave_title">離開經典模式？</string>
+    <string name="settings_retro_leave_message">整個應用程式會恢復正常外觀。您的經典模式設定會保留。</string>
     <string name="settings_retro_leave_confirm">使用%1$s</string>
     <string name="settings_retro_leave_cancel">留下</string>
 </resources>

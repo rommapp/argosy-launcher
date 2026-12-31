@@ -69,7 +69,7 @@ fun RetroJumpRail(jumps: RetroJumps, onJump: (String) -> Unit, modifier: Modifie
     ) {
         val ticks = RetroTicks(labels.size, pixelHeight)
         labels.forEachIndexed { index, label ->
-            val color = if (label == jumps.current) RetroColors.signal else accent.button
+            val color = if (label == jumps.current) accent.ink.signal else accent.button
             pixelRect(TICKS_LEFT, ticks.topOf(index), ticks.side, ticks.side, color)
         }
         jumps.focusedIndex?.let { focused ->

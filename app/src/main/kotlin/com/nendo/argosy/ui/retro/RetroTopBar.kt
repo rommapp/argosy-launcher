@@ -152,7 +152,7 @@ private fun DrawScope.shellTop(skin: RetroSkin) {
         pixelRect(x, 0, 5, 3, skin.low)
         pixelRect(x, 3, 5, 1, skin.bright)
     }
-    pixelRect(0, 31, pixelWidth, 1, skin.low)
+    pixelRect(0, 31, pixelWidth, 1, skin.stripe ?: skin.low)
     pixelRect(0, 32, pixelWidth, 2, skin.ink)
     pixelRect(0, 34, pixelWidth, 1, RetroColors.cast)
 }

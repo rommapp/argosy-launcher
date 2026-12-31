@@ -85,11 +85,11 @@ fun RetroGameInfo(
         val titleEnd = if (game.isFavorite) starsLeft - HEART_ROOM else starsLeft
         val gaugeLeft = right - GAUGE_WIDTH
         val stateEnd = if (list.achievementCount > 0) gaugeLeft - CUP_ROOM else right
-        lines.fitting(game.title, PixelFont.BODY, titleEnd - LEFT - 4).drawShadowed(this, LEFT, FIRST_LINE, RetroColors.white)
+        lines.fitting(game.title, PixelFont.BODY, titleEnd - LEFT - 4).drawShadowed(this, LEFT, FIRST_LINE, theme.textPrimary)
         lines.fitting(facts, PixelFont.BODY, right - LEFT).drawShadowed(this, LEFT, FIRST_LINE + LINE, theme.textSecondary)
         lines.fitting(state.text, PixelFont.BODY, stateEnd - LEFT - 4).drawShadowed(this, LEFT, FIRST_LINE + 2 * LINE, state.color)
-        if (game.isFavorite) pixelMark(PixelMark.HEART, titleEnd + 4, STAR_TOP, RetroColors.low)
-        list.rating?.let { stars(it, starsLeft, RetroColors.signal, theme.surfaceOverlay) }
+        if (game.isFavorite) pixelMark(PixelMark.HEART, titleEnd + 4, STAR_TOP, accent.ink.low)
+        list.rating?.let { stars(it, starsLeft, accent.ink.signal, theme.surfaceOverlay) }
         if (list.achievementCount > 0) {
             pixelSprite(PixelSprite.CUP, gaugeLeft - CUP_ROOM, GAUGE_TOP, SpriteInk(accent = accent.block))
             val share = list.earnedAchievementCount / list.achievementCount.toFloat()
@@ -126,11 +126,11 @@ private fun stateLine(game: LibraryGameUi, sizeBytes: Long?, indicator: GameDown
     val percent = (indicator.progress * PERCENT).toInt()
     return when {
         LocalRunningGames.current.isRunning(game.id) ->
-            StateLine(stringResource(R.string.gamesview_pane_running), RetroColors.good)
+            StateLine(stringResource(R.string.gamesview_pane_running), theme.statusGood)
         indicator.isPaused -> StateLine(stringResource(R.string.retro_home_fact_paused, percent), theme.statusInfo)
         indicator.isQueued -> StateLine(stringResource(R.string.retro_home_fact_queued), theme.statusInfo)
         indicator.isShown -> StateLine(stringResource(R.string.retro_home_fact_downloading, percent), theme.statusInfo)
-        game.isDownloaded -> StateLine(withSize(R.string.gamesview_pane_downloaded, sizeBytes), RetroColors.good)
+        game.isDownloaded -> StateLine(withSize(R.string.gamesview_pane_downloaded, sizeBytes), theme.statusGood)
         game.needsInstall -> StateLine(stringResource(R.string.retro_library_ready_to_install), theme.statusInfo)
         else -> StateLine(withSize(R.string.retro_home_fact_not_downloaded, sizeBytes), theme.textFaint)
     }
@@ -149,12 +149,13 @@ private fun withSize(state: Int, sizeBytes: Long?): String {
 @Composable
 fun RetroConsoleInfo(name: String, countText: String, hint: Pair<InputButton, String>?, modifier: Modifier = Modifier) {
     val lines = LocalPixelLines.current
+    val ink = LocalRetroAccent.current.ink
     val press: (InputButton) -> Unit = LocalHintTapDispatch.current ?: {}
     Box(modifier) {
         Canvas(Modifier.matchParentSize()) {
             val room = pixelWidth - LEFT - RIGHT
-            lines.fitting(name, PixelFont.BODY, room).drawShadowed(this, LEFT, FIRST_LINE, RetroColors.signal)
-            lines.fitting(countText, PixelFont.BODY, room).drawShadowed(this, LEFT, FIRST_LINE + LINE, RetroColors.white)
+            lines.fitting(name, PixelFont.BODY, room).drawShadowed(this, LEFT, FIRST_LINE, ink.signal)
+            lines.fitting(countText, PixelFont.BODY, room).drawShadowed(this, LEFT, FIRST_LINE + LINE, ink.text)
         }
         if (hint != null) {
             RetroHintLine(

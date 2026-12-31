@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="retro_home_layout_name">16 bits</string>
+    <string name="retro_home_layout_name">Clásico</string>
     <string name="retro_top_bar_quick_panel">Panel rápido</string>
     <string name="retro_home_fact_not_downloaded">Sin descargar</string>
     <string name="retro_home_fact_downloading">Descargando %1$d%%</string>
@@ -81,11 +81,11 @@
     <string name="settings_retro_shell_title">Carcasa de consola</string>
     <string name="settings_retro_shell_subtitle">El marco de Inicio, Biblioteca y Música</string>
     <string name="settings_retro_shell_match_game">Según el juego</string>
-    <string name="settings_retro_shell_always_one">Siempre la misma</string>
+    <string name="settings_retro_shell_match_mode">Según el modo</string>
     <string name="settings_retro_scanlines_title">Líneas de barrido</string>
     <string name="settings_retro_scanlines_subtitle">Líneas oscuras sobre los menús, como en una tele antigua</string>
-    <string name="settings_retro_leave_title">¿Salir de 16 bits?</string>
-    <string name="settings_retro_leave_message">Toda la aplicación vuelve a su aspecto normal. Tus ajustes de 16 bits se conservan.</string>
+    <string name="settings_retro_leave_title">¿Salir de Clásico?</string>
+    <string name="settings_retro_leave_message">Toda la aplicación vuelve a su aspecto normal. Tus ajustes de Clásico se conservan.</string>
     <string name="settings_retro_leave_confirm">Usar %1$s</string>
     <string name="settings_retro_leave_cancel">Quedarse</string>
 </resources>

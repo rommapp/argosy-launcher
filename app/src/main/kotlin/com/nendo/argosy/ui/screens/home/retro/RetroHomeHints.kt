@@ -28,6 +28,7 @@ import com.nendo.argosy.ui.input.gamePressAction
 import com.nendo.argosy.ui.retro.PixelButtonIcon
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelText
+import com.nendo.argosy.ui.retro.LocalRetroAccent
 import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.pixelCentered
 import com.nendo.argosy.ui.retro.pixelHeight
@@ -89,7 +90,7 @@ fun RetroHintLine(
                 PixelText(
                     hint.label,
                     PixelFont.LABEL,
-                    RetroColors.white,
+                    LocalRetroAccent.current.ink.text,
                     Modifier.clickableNoFocus { onPress(hint.buttons.last()) },
                     shadow = true
                 )

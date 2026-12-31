@@ -204,6 +204,31 @@ object ColorTokens {
             val signalAlt = Color(0xFF7FE0FF)
             val info = Color(0xFF7FD6FF)
         }
+        object RetroInkLight {
+            val text = Color(0xFF1A1524)
+            val signal = Color(0xFF8A3C00)
+            val signalAlt = Color(0xFF174A78)
+            val good = Color(0xFF17641A)
+            val low = Color(0xFFA8123A)
+            val info = Color(0xFF174A78)
+            val alert = Color(0xFFF4A3B2)
+            val card = Color(0xFFDAD6E6)
+            val cardWell = Color(0xFFBEB9CE)
+            val shadow = Color(0x331A1524)
+            val strip = Color(0xB8F4F2FA)
+            val track = Color(0xB3F4F2FA)
+            val dimmed = Color(0x59F4F2FA)
+        }
+        object RetroSkinGenesis {
+            val bright = Color(0xFF5C5C62)
+            val shell = Color(0xFF26262A)
+            val low = Color(0xFF131316)
+            val ink = Color(0xFF060607)
+            val stripe = Color(0xFFD3202E)
+            val ground = Color(0xFF0C0809)
+            val pattern = Color(0xFF2E0D12)
+            val patternHigh = Color(0xFF431319)
+        }
         object RetroSkinSuper {
             val bright = Color(0xFFF4F2FA)
             val shell = Color(0xFFCFCBDC)

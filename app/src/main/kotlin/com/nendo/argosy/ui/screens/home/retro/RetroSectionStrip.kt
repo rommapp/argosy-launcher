@@ -77,7 +77,7 @@ fun RetroSectionStrip(
                 }
             }
     ) {
-        pixelRect(0, 1, pixelWidth, RETRO_STRIP_HEIGHT - 2, RetroColors.strip)
+        pixelRect(0, 1, pixelWidth, RETRO_STRIP_HEIGHT - 2, accent.ink.strip)
         val slide = (position.offsetOf(current) * SLIDE).roundToInt()
         chipsAround(lines, current, pixelWidth, slide).forEach { chip ->
             val isCurrent = chip.index == current
@@ -125,7 +125,7 @@ private fun DrawScope.chip(chip: Chip, section: RetroSection, line: PixelLine, i
 }
 
 private fun chipText(isCurrent: Boolean, face: Color, accent: RetroAccent): Color = when {
-    !isCurrent -> accent.quiet
+    !isCurrent -> accent.chipText
     face.luminance() < DARK_BELOW -> RetroColors.white
     else -> RetroColors.paperInk
 }

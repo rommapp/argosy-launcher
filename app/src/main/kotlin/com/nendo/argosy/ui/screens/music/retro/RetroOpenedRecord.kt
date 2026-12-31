@@ -15,7 +15,7 @@ import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelLine
 import com.nendo.argosy.ui.retro.PixelLines
 import com.nendo.argosy.ui.retro.PixelMark
-import com.nendo.argosy.ui.retro.RetroColors
+import com.nendo.argosy.ui.retro.RetroInk
 import com.nendo.argosy.ui.retro.pixelMark
 import com.nendo.argosy.ui.retro.pixelRect
 import com.nendo.argosy.ui.retro.rememberRetroPulse
@@ -170,13 +170,13 @@ private fun RecordSide(
             sleeves.behind.withIndex().reversed().forEach { (index, picture) ->
                 val left = PAD + (index + 1) * BEHIND_ACROSS
                 sleeve(picture, name, left, PAD, SLEEVE_SIDE)
-                pixelRect(left, PAD, SLEEVE_SIDE, SLEEVE_SIDE, RetroColors.dimmed)
+                pixelRect(left, PAD, SLEEVE_SIDE, SLEEVE_SIDE, accent.ink.dimmed)
             }
             sleeve(sleeves.front, name, PAD, PAD, SLEEVE_SIDE)
         }
-        text.position?.let { stepper(it, width) }
-        text.kicker.drawShadowed(this, PAD, KICKER_TOP, RetroColors.signal)
-        text.title.forEachIndexed { row, line -> line.drawShadowed(this, PAD, TITLE_TOP + row * BODY_ROW, RetroColors.white) }
+        text.position?.let { stepper(it, width, accent.ink) }
+        text.kicker.drawShadowed(this, PAD, KICKER_TOP, accent.ink.signal)
+        text.title.forEachIndexed { row, line -> line.drawShadowed(this, PAD, TITLE_TOP + row * BODY_ROW, accent.ink.text) }
         text.facts.forEachIndexed { row, line -> line.drawShadowed(this, PAD, FACTS_TOP + row * BODY_ROW, accent.quiet) }
         if (contents.showsActions) {
             MusicContentsAction.entries.forEachIndexed { index, action ->
@@ -187,10 +187,10 @@ private fun RecordSide(
     }
 }
 
-private fun DrawScope.stepper(position: PixelLine, width: Int) {
-    pixelMark(PixelMark.LEFT, PAD, STEPPER_TOP + MARK_DROP, RetroColors.signal)
-    position.drawShadowed(this, (width - position.width) / 2, STEPPER_TOP, RetroColors.white)
-    pixelMark(PixelMark.RIGHT, width - PAD - PixelMark.RIGHT.width, STEPPER_TOP + MARK_DROP, RetroColors.signal)
+private fun DrawScope.stepper(position: PixelLine, width: Int, ink: RetroInk) {
+    pixelMark(PixelMark.LEFT, PAD, STEPPER_TOP + MARK_DROP, ink.signal)
+    position.drawShadowed(this, (width - position.width) / 2, STEPPER_TOP, ink.text)
+    pixelMark(PixelMark.RIGHT, width - PAD - PixelMark.RIGHT.width, STEPPER_TOP + MARK_DROP, ink.signal)
 }
 
 internal val MusicContentsAction.nameRes: Int

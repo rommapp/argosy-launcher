@@ -18,8 +18,8 @@ class PixelLookRowsTest {
 
     @Test
     fun `theme keeps only what the 16-bit look uses`() {
-        assertEquals(listOf("accentColor", "iconPack"), rows(themeSettings, HomeLayoutKind.RETRO))
-        assertTrue(rows(themeSettings, HomeLayoutKind.COLUMNS).containsAll(listOf("theme", "surfaceMaterial", "backdrop", "fonts")))
+        assertEquals(listOf("theme", "accentColor", "iconPack"), rows(themeSettings, HomeLayoutKind.RETRO))
+        assertTrue(rows(themeSettings, HomeLayoutKind.COLUMNS).containsAll(listOf("tintBleed", "surfaceMaterial", "backdrop", "fonts")))
     }
 
     @Test

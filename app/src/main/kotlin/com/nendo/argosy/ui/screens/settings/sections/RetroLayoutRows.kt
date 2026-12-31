@@ -138,5 +138,7 @@ private fun coverColorsLabelRes(colors: RetroCoverColors): Int = when (colors) {
 @StringRes
 private fun shellLabelRes(shell: RetroShell): Int = when (shell) {
     RetroShell.MATCH_GAME -> R.string.settings_retro_shell_match_game
-    RetroShell.ALWAYS_ONE -> R.string.settings_retro_shell_always_one
+    RetroShell.MATCH_MODE -> R.string.settings_retro_shell_match_mode
+    RetroShell.SNES -> R.string.settings_retro_shell_snes
+    RetroShell.GENESIS -> R.string.settings_retro_shell_genesis
 }

@@ -148,7 +148,7 @@ val LocalBoxArtStyle =staticCompositionLocalOf { BoxArtStyleConfig() }
 /**
  * The theme mode and the one accent resolved from a [ThemeState], plus the host-broadcast accent
  * the secondary display passes in. [effectivePrimary] has already been through [readableAccent].
- * [pixels] is set in the 16-bit look, which is always dark and has surfaces of its own.
+ * [pixels] is set in the 16-bit look, which has surfaces of its own.
  */
 data class ArgosyPalette(
     val isDarkTheme: Boolean,
@@ -165,7 +165,7 @@ internal fun rememberArgosyPalette(
     primaryOverride: Color? = null
 ): ArgosyPalette {
     val inPixels = PixelLook.isOn
-    val isDarkTheme = inPixels || when (themeState.themeMode) {
+    val isDarkTheme = when (themeState.themeMode) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()

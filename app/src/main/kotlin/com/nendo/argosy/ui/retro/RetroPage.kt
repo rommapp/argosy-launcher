@@ -47,7 +47,7 @@ fun RetroPage(
     content: @Composable BoxWithConstraintsScope.() -> Unit
 ) {
     val accent = rememberRetroAccent()
-    val shown = rememberShell(skin)
+    val shown = rememberFadedSkin(skin)
     val pages = LocalAppPages.current
     val over = LocalRetroBarOver.current
     PixelGrid(modifier.background(shown.ground)) {

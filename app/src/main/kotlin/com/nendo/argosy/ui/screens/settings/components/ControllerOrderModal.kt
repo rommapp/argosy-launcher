@@ -88,7 +88,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.retro.RetroColors
-import com.nendo.argosy.ui.retro.menuSkin
+import com.nendo.argosy.ui.retro.rememberMenuSkin
 import com.nendo.argosy.ui.retro.pixelBackdrop
 import com.nendo.argosy.ui.retro.pixelWindowGround
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -156,7 +156,7 @@ fun ControllerOrderModal(
             SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize(), entrance)
         }
     } else {
-        val ground = if (PixelLook.isOn) Modifier.pixelBackdrop(menuSkin) else Modifier.background(theme.surfaceBase)
+        val ground = if (PixelLook.isOn) Modifier.pixelBackdrop(rememberMenuSkin()) else Modifier.background(theme.surfaceBase)
         SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().then(ground))
     }
 }

@@ -15,7 +15,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.retro.LocalPixelLines
 import com.nendo.argosy.ui.retro.LocalRetroAccent
 import com.nendo.argosy.ui.retro.PixelFont
-import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.rememberRetroPulse
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -58,7 +57,7 @@ internal fun RetroMusicMessage(message: RetroMessage, modifier: Modifier = Modif
             }
         ) {
             (title + body).forEachIndexed { row, line ->
-                val color = if (row < title.size) RetroColors.white else accent.quiet
+                val color = if (row < title.size) accent.ink.text else accent.quiet
                 line.drawShadowed(this, (width - line.width) / 2, top + row * BODY_ROW, color)
             }
             if (button != null) {

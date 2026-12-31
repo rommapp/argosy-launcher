@@ -90,7 +90,7 @@ fun RetroConsoleList(
             val isMarked = index == consoles.marked
             with(painter) {
                 if (isMarked && consoles.isHeld) held(y)
-                row(console, y, isMarked)
+                row(console, y, isMarked, isHeld = isMarked && consoles.isHeld)
                 if (isMarked && !consoles.isHeld) pointer(y, consoles.hasFocus, bob())
             }
         }
@@ -104,12 +104,14 @@ private class ConsolePainter(
     private val accent: RetroAccent,
     private val endRoom: Int
 ) {
-    fun DrawScope.row(console: RetroConsole, y: Int, isMarked: Boolean) {
+    fun DrawScope.row(console: RetroConsole, y: Int, isMarked: Boolean, isHeld: Boolean) {
+        val signal = if (isHeld) RetroColors.signal else accent.ink.signal
+        val text = if (isHeld) RetroColors.white else accent.ink.text
         val right = pixelWidth - END_PAD - endRoom
         val count = lines.line(console.count, PixelFont.LABEL)
-        count.drawShadowed(this, right - count.width, y + 3, if (isMarked) RetroColors.signal else theme.textFaint)
+        count.drawShadowed(this, right - count.width, y + 3, if (isMarked) signal else theme.textFaint)
         val name = lines.fitting(console.name, PixelFont.BODY, right - count.width - COUNT_GAP - NAME_LEFT)
-        name.drawShadowed(this, NAME_LEFT, y, if (isMarked) RetroColors.white else theme.textSecondary)
+        name.drawShadowed(this, NAME_LEFT, y, if (isMarked) text else theme.textSecondary)
     }
 
     fun DrawScope.held(y: Int) {
@@ -123,7 +125,7 @@ private class ConsolePainter(
         if (hasFocus) {
             pixelSprite(PixelSprite.HAND, HAND_LEFT + bob, y + 3, SpriteInk(accent = accent.block))
         } else {
-            pixelMark(PixelMark.RIGHT, ARROW_LEFT, y + 4, RetroColors.signal)
+            pixelMark(PixelMark.RIGHT, ARROW_LEFT, y + 4, accent.ink.signal)
         }
     }
 }

@@ -175,8 +175,8 @@ fun HomeLayoutKind.draws(key: HomeSectionKey): Boolean {
     val isColumns = this == HomeLayoutKind.COLUMNS
     return when (key.group) {
         HomeSectionGroup.THEME -> isColumns || key.theme in THEMES_IN_EVERY_LAYOUT
-        HomeSectionGroup.LIBRARY -> this == HomeLayoutKind.CAROUSEL
-        HomeSectionGroup.MEDIA -> isColumns || this == HomeLayoutKind.CAROUSEL
+        HomeSectionGroup.LIBRARY -> showsOneRow
+        HomeSectionGroup.MEDIA -> isColumns || showsOneRow
         HomeSectionGroup.PLATFORM, HomeSectionGroup.COLLECTION -> true
         HomeSectionGroup.OVERVIEW -> this == HomeLayoutKind.CAROUSEL || this == HomeLayoutKind.AUTO_GRID
         null -> false

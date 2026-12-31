@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retro_home_layout_name">16 bits</string>
+    <string name="retro_top_bar_quick_panel">Panneau rapide</string>
+    <string name="retro_home_fact_not_downloaded">Non téléchargé</string>
+    <string name="retro_home_fact_downloading">Téléchargement %1$d%%</string>
+    <string name="retro_home_fact_paused">En pause à %1$d%%</string>
+    <string name="retro_home_fact_queued">En attente</string>
+    <string name="retro_home_fact_played">%1$s de jeu</string>
+    <string name="retro_home_fact_not_played">Jamais joué</string>
+    <string name="retro_home_card_players">%1$dP</string>
+    <string name="retro_home_hint_platforms">Plateformes</string>
+    <string name="retro_home_hint_menu">Menu</string>
+    <string name="retro_home_hint_jump">Sauter</string>
+    <string name="retro_home_action_play">Jouer</string>
+    <string name="retro_home_action_resume_game">Reprendre</string>
+    <string name="retro_home_action_install">Installer</string>
+    <string name="retro_home_action_download">Télécharger</string>
+    <string name="retro_home_action_resume_download">Reprendre</string>
+    <string name="retro_home_action_queued">En attente</string>
+    <string name="retro_home_action_downloading">Téléchargement</string>
+    <string name="retro_home_action_extracting">Extraction</string>
+    <string name="retro_home_action_stream">Diffuser</string>
+    <string name="retro_home_action_details">Détails</string>
+    <string name="retro_home_action_change">Changer</string>
+    <string name="retro_home_action_open">Ouvrir</string>
+    <string name="retro_home_action_back">Retour</string>
+    <string name="retro_home_action_sync">Synchroniser</string>
+    <string name="retro_home_empty">Aucun jeu pour le moment</string>
+    <string name="retro_home_empty_media">Rien pour le moment</string>
+    <string name="retro_home_loading">Chargement</string>
+</resources>

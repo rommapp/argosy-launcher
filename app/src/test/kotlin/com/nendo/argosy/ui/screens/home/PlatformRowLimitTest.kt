@@ -29,6 +29,15 @@ class PlatformRowLimitTest {
     }
 
     @Test
+    fun `the 16-bit layout holds every game in title order, so switching to it from All reloads the row`() {
+        val retro = counts.copy(selected = HomeLayoutKind.RETRO).platformRowRule
+        val columns = counts.copy(selected = HomeLayoutKind.COLUMNS).platformRowRule
+
+        assertEquals(PlatformRowRule(limit = null, byTitle = true), retro)
+        assertEquals(PlatformRowRule(limit = null, byTitle = false), columns)
+    }
+
+    @Test
     fun `the custom grid keeps the fixed row of twenty`() {
         assertEquals(PLATFORM_ROW_LIMIT, counts.copy(selected = HomeLayoutKind.CUSTOM_GRID).platformRowLimit)
         assertEquals(20, HomeLayoutSettings().platformRowLimit)

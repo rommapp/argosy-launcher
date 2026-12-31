@@ -39,6 +39,8 @@ import com.nendo.argosy.ui.screens.home.HomeRowItem
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.PlatformGameLoader
 import com.nendo.argosy.ui.screens.home.platformRowLimit
+import com.nendo.argosy.ui.screens.home.platformRowRule
+import com.nendo.argosy.ui.screens.home.retro.retroOrder
 import com.nendo.argosy.ui.screens.home.toHomePlatformUi
 import com.nendo.argosy.ui.util.heldWhile
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -448,15 +450,18 @@ class HomeLibraryDelegate @Inject constructor(
         val generation = platformLoadGeneration.incrementAndGet()
         val prefs = displayPreferencesRepository.preferences.first()
         val showsEveryGame = prefs.homeLayout.showsEveryGame
+        val byTitle = prefs.homeLayout.platformRowRule.byTitle
         platformGameLoader.load(
             platformId = platform.id,
             showsEveryGame = showsEveryGame,
             installedOnly = prefs.installedOnlyHome,
-            publishLeadingPage = _state.value.platformItemsFor != platform.id,
+            publishLeadingPage = !byTitle && _state.value.platformItemsFor != platform.id,
             limit = prefs.homeLayout.platformRowLimit,
             toUi = { game, art -> game.toUi(art) },
             publish = { games, complete ->
-                publishPlatformItems(platform, games, complete, showsEveryGame, generation)
+                publishPlatformItems(
+                    platform, if (byTitle) retroOrder(games) else games, complete, showsEveryGame, generation
+                )
             }
         )
     }

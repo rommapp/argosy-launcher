@@ -318,7 +318,7 @@ class HomeInputHandler(
         }
     }
 
-    private fun isCarousel(state: HomeUiState): Boolean = state.layoutKind == HomeLayoutKind.CAROUSEL
+    private fun isCarousel(state: HomeUiState): Boolean = state.layoutKind.showsOneRow
 
     private fun onCarouselSections(state: HomeUiState): Boolean =
         isCarousel(state) && state.carouselRow == CarouselFocusRow.SECTIONS

@@ -1,5 +1,6 @@
 package com.nendo.argosy.data.preferences
 
+import com.nendo.argosy.domain.model.HomeLayoutSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -7,13 +8,19 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * What a screen has room for, from the largest UI scale it can draw.
+ * What a screen has room for, from the largest UI scale it can draw and whether it is wider than
+ * it is tall.
  */
-data class ScreenRoom(val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE) {
+data class ScreenRoom(
+    val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE,
+    val isLandscape: Boolean = true
+) {
     /**
      * False on a tiny screen, one without room for every UI scale. It is the same at every scale.
      */
     val fitsEveryHomeLayout: Boolean get() = largestUiScale == UiScaleStep.entries.last()
+
+    fun fit(settings: HomeLayoutSettings): HomeLayoutSettings = settings.onScreen(fitsEveryHomeLayout, isLandscape)
 }
 
 /**

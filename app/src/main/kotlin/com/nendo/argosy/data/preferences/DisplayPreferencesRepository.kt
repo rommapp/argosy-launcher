@@ -282,7 +282,7 @@ class DisplayPreferencesRepository @Inject constructor(
      */
     fun homeLayoutOnScreen(
         settings: com.nendo.argosy.domain.model.HomeLayoutSettings
-    ): com.nendo.argosy.domain.model.HomeLayoutSettings = settings.onScreen(screenRoom.room.value.fitsEveryHomeLayout)
+    ): com.nendo.argosy.domain.model.HomeLayoutSettings = screenRoom.room.value.fit(settings)
 
     val room: StateFlow<ScreenRoom> get() = screenRoom.room
 
@@ -352,9 +352,9 @@ class DisplayPreferencesRepository @Inject constructor(
             backgroundOpacity = prefs[Keys.BACKGROUND_OPACITY] ?: 100,
             customBackgroundPath = prefs[Keys.CUSTOM_BACKGROUND_PATH],
             homeBackground = homeBackgroundIn(prefs),
-            homeLayout = com.nendo.argosy.domain.model.HomeLayoutSettings.fromJson(
-                prefs[Keys.HOME_LAYOUT_CONFIG]
-            ).onScreen(room.fitsEveryHomeLayout),
+            homeLayout = room.fit(
+                com.nendo.argosy.domain.model.HomeLayoutSettings.fromJson(prefs[Keys.HOME_LAYOUT_CONFIG])
+            ),
             presentationStyle = com.nendo.argosy.domain.model.PresentationStyle.fromJson(
                 prefs[Keys.PRESENTATION_STYLE]
             ),

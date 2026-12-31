@@ -1,0 +1,157 @@
+package com.nendo.argosy.ui.screens.home.retro
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import com.nendo.argosy.data.cache.ImageCacheManager
+import com.nendo.argosy.ui.common.LocalImageCacheManager
+import com.nendo.argosy.ui.retro.PixelCover
+import com.nendo.argosy.ui.retro.PixelCoverSize
+import com.nendo.argosy.ui.retro.PixelCoverStore
+import com.nendo.argosy.ui.retro.PixelFill
+import com.nendo.argosy.ui.retro.rememberPixelCoverStore
+import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.screens.home.HomeRowItem
+import com.nendo.argosy.ui.theme.reducedMotion
+
+private const val NANOS = 1_000_000_000f
+private const val LONGEST_FRAME = 0.1f
+private const val FROM_START_BELOW = 0.05f
+
+val HomeRowItem.retroKey: String
+    get() = when (this) {
+        is HomeRowItem.Game -> "game-${game.id}"
+        is HomeRowItem.Media -> "media-${media.itemId}"
+        is HomeRowItem.ViewAll, is HomeRowItem.Section -> ""
+    }
+
+/**
+ * Whether [this] can be played without downloading it first. Films and shows always can.
+ */
+val HomeRowItem.isHere: Boolean
+    get() = this !is HomeRowItem.Game || game.isDownloaded || game.needsInstall
+
+/**
+ * The pixel covers and download fills of the games on screen.
+ */
+class RetroCovers(
+    private val store: PixelCoverStore,
+    private val art: ImageCacheManager?,
+    private val repaired: () -> Map<Long, String>,
+    private val onFailed: (gameId: Long, path: String) -> Unit,
+    private val falls: Boolean
+) {
+    private val fills = mutableStateMapOf<String, PixelFill>()
+    private val wasHere = HashMap<String, Boolean>()
+
+    /**
+     * Changes on every step of a fill.
+     */
+    var frame by mutableLongStateOf(0L)
+        private set
+
+    val isFilling: Boolean get() = fills.isNotEmpty()
+
+    private fun pathOf(item: HomeRowItem): String? = when (item) {
+        is HomeRowItem.Game -> repaired()[item.game.id] ?: art?.artFor(item.game.id)?.coverPath ?: item.game.coverPath
+        is HomeRowItem.Media -> item.media.posterUrl.ifEmpty { null }
+        is HomeRowItem.ViewAll, is HomeRowItem.Section -> null
+    }
+
+    fun cover(item: HomeRowItem, size: PixelCoverSize): PixelCover? = store.cover(pathOf(item), size)
+
+    fun fill(item: HomeRowItem): PixelFill? = fills[item.retroKey]
+
+    fun prepare(item: HomeRowItem, size: PixelCoverSize) {
+        val path = pathOf(item) ?: return
+        store.prepare(path, size) { if (item is HomeRowItem.Game) onFailed(item.game.id, path) }
+    }
+
+    /**
+     * Starts a fill for [item] once it downloads, or once it is here having not been a moment ago.
+     */
+    fun watch(item: HomeRowItem, indicator: GameDownloadIndicator) {
+        val key = item.retroKey
+        val before = wasHere.put(key, item.isHere)
+        if (key in fills) return
+        when {
+            !item.isHere && indicator.isShown ->
+                fills[key] = PixelFill(indicator.progress.takeIf { it > FROM_START_BELOW } ?: 0f, falls)
+            item.isHere && before == false && falls -> fills[key] = PixelFill(0f)
+        }
+    }
+
+    /**
+     * Moves every fill [seconds] on. [targetOf] is how far a download is, or null once it stopped.
+     */
+    fun step(seconds: Float, targetOf: (key: String) -> Float?) {
+        fills.keys.toList().forEach { key ->
+            val fill = fills.getValue(key)
+            val target = targetOf(key)
+            if (target == null || fill.isDone) fills.remove(key) else fill.advance(seconds, target)
+        }
+        frame++
+    }
+}
+
+@Composable
+fun rememberRetroCovers(repaired: Map<Long, String>, onFailed: (gameId: Long, path: String) -> Unit): RetroCovers {
+    val store = rememberPixelCoverStore()
+    val art = LocalImageCacheManager.current
+    val currentRepaired by rememberUpdatedState(repaired)
+    val currentOnFailed by rememberUpdatedState(onFailed)
+    val falls = !reducedMotion()
+    return remember(store, art, falls) {
+        RetroCovers(store, art, { currentRepaired }, { id, path -> currentOnFailed(id, path) }, falls)
+    }
+}
+
+/**
+ * Keeps the covers around [focusedIndex] ready and their download fills running.
+ */
+@Composable
+fun RetroCoversEffect(
+    covers: RetroCovers,
+    items: List<HomeRowItem>,
+    focusedIndex: Int,
+    around: List<Int>,
+    indicatorFor: (HomeRowItem) -> GameDownloadIndicator
+) {
+    val nearby = around.mapNotNull { items.getOrNull(it) }
+    LaunchedEffect(covers, nearby) {
+        items.getOrNull(focusedIndex)?.let { covers.prepare(it, PixelCoverSize.FOCUSED) }
+        nearby.forEach { covers.prepare(it, PixelCoverSize.RESTING) }
+        nearby.forEach { covers.prepare(it, PixelCoverSize.FOCUSED) }
+    }
+    val indicators = nearby.map(indicatorFor)
+    LaunchedEffect(covers, nearby, indicators) {
+        nearby.forEachIndexed { index, item -> covers.watch(item, indicators[index]) }
+    }
+    val currentItems by rememberUpdatedState(items)
+    val currentIndicatorFor by rememberUpdatedState(indicatorFor)
+    val running = covers.isFilling
+    LaunchedEffect(covers, running) {
+        if (!running) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (covers.isFilling) {
+            val now = withFrameNanos { it }
+            covers.step(((now - last) / NANOS).coerceAtMost(LONGEST_FRAME)) { key ->
+                fillTarget(currentItems.firstOrNull { it.retroKey == key }, currentIndicatorFor)
+            }
+            last = now
+        }
+    }
+}
+
+private fun fillTarget(item: HomeRowItem?, indicatorFor: (HomeRowItem) -> GameDownloadIndicator): Float? {
+    if (item == null) return null
+    if (item.isHere) return 1f
+    val indicator = indicatorFor(item)
+    return indicator.progress.takeIf { indicator.isShown }
+}

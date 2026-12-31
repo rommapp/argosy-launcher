@@ -3,16 +3,6 @@ package com.nendo.argosy.domain.model
 import org.json.JSONArray
 import org.json.JSONObject
 
-/**
- * The Home layouts. One that [needsRoom] is left out on a screen too small for it.
- */
-enum class HomeLayoutKind(val needsRoom: Boolean) {
-    CAROUSEL(needsRoom = true),
-    AUTO_GRID(needsRoom = false),
-    CUSTOM_GRID(needsRoom = false),
-    COLUMNS(needsRoom = true)
-}
-
 enum class HomeScrollAxis { VERTICAL, HORIZONTAL }
 
 /**
@@ -277,12 +267,16 @@ data class ColumnsConfig(
     override val kind: HomeLayoutKind get() = HomeLayoutKind.COLUMNS
 }
 
+data object RetroConfig : HomeLayoutConfig {
+    override val kind: HomeLayoutKind get() = HomeLayoutKind.RETRO
+}
+
 const val DEFAULT_LANE_COUNT = 3
 
 /**
  * The layout in use plus every layout's settings. On a screen without room for the player's own
- * choice, [keptChoice] holds it and is what gets stored as the selection. [fitsEveryLayout]
- * describes the screen and is never stored.
+ * choice, [keptChoice] holds it and is what gets stored as the selection. [fitsEveryLayout] and
+ * [isLandscape] describe the screen and are never stored.
  */
 data class HomeLayoutSettings(
     val selected: HomeLayoutKind = HomeLayoutKind.CAROUSEL,
@@ -293,26 +287,30 @@ data class HomeLayoutSettings(
     val sections: HomeSections = HomeSections(),
     val boxArt3d: Boolean = false,
     val fitsEveryLayout: Boolean = true,
+    val isLandscape: Boolean = true,
     val keptChoice: HomeLayoutKind? = null
 ) {
     /**
      * The layouts this screen has room for.
      */
     val offeredKinds: List<HomeLayoutKind>
-        get() = HomeLayoutKind.entries.filter { fitsEveryLayout || !it.needsRoom }
+        get() = HomeLayoutKind.entries.filter(::fits)
+
+    private fun fits(kind: HomeLayoutKind): Boolean =
+        (fitsEveryLayout || !kind.needsRoom) && (isLandscape || !kind.needsLandscape)
 
     /**
-     * These settings on a screen that [fitsEveryLayout] or not. A choice without room gives way to
-     * the auto grid and comes back on a screen that has room for it.
+     * These settings on a screen that [fitsEveryLayout] or not and [isLandscape] or not. A choice
+     * that doesn't fit gives way to the auto grid and comes back on a screen it fits.
      */
-    fun onScreen(fitsEveryLayout: Boolean): HomeLayoutSettings {
+    fun onScreen(fitsEveryLayout: Boolean, isLandscape: Boolean = true): HomeLayoutSettings {
         val choice = keptChoice ?: selected
-        val givesWay = choice.needsRoom && !fitsEveryLayout
-        return copy(
-            selected = if (givesWay) HomeLayoutKind.AUTO_GRID else choice,
-            keptChoice = choice.takeIf { givesWay },
-            fitsEveryLayout = fitsEveryLayout
-        )
+        val here = copy(fitsEveryLayout = fitsEveryLayout, isLandscape = isLandscape)
+        return if (here.fits(choice)) {
+            here.copy(selected = choice, keptChoice = null)
+        } else {
+            here.copy(selected = HomeLayoutKind.AUTO_GRID, keptChoice = choice)
+        }
     }
 
     /**
@@ -328,6 +326,7 @@ data class HomeLayoutSettings(
             HomeLayoutKind.AUTO_GRID -> autoGrid
             HomeLayoutKind.CUSTOM_GRID -> customGrid
             HomeLayoutKind.COLUMNS -> columns
+            HomeLayoutKind.RETRO -> RetroConfig
         }
 
     /**
@@ -338,6 +337,7 @@ data class HomeLayoutSettings(
             HomeLayoutKind.CAROUSEL -> carousel.count
             HomeLayoutKind.AUTO_GRID -> autoGrid.count
             HomeLayoutKind.COLUMNS -> columns.count
+            HomeLayoutKind.RETRO -> GamesLayoutCount.ALL
             HomeLayoutKind.CUSTOM_GRID -> null
         }
 

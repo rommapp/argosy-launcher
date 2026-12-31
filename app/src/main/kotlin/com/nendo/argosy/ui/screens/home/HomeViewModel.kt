@@ -330,7 +330,8 @@ class HomeViewModel @Inject constructor(
     private val achievementPrefetchDebounceMs = 300L
     private val achievementRefetchThresholdMs = 5 * 60 * 1000L
     private var currentBorderStyle: BoxArtBorderStyle = BoxArtBorderStyle.SOLID
-    private var lastPlatformRowRule: Pair<Boolean, Int?>? = null
+    private var lastPlatformRowRule: PlatformRowRule? = null
+    val retroBar = com.nendo.argosy.ui.screens.home.retro.RetroBarFocus()
     val dockReorder: StateFlow<com.nendo.argosy.ui.components.DockReorderSession?> = dockDelegate.reorder
 
     fun createDockReorderInputHandler(isRtl: Boolean): InputHandler = dockDelegate.createInputHandler(isRtl)
@@ -913,7 +914,7 @@ class HomeViewModel @Inject constructor(
                 customGrid.applyConfig(prefs.display.homeLayout.customGrid)
                 if (axisChanged) applyPageAudio()
 
-                val platformRowRule = prefs.display.homeLayout.showsEveryGame to prefs.display.homeLayout.gamesCountLimit
+                val platformRowRule = prefs.display.homeLayout.platformRowRule
                 if (lastPlatformRowRule != null && lastPlatformRowRule != platformRowRule) {
                     libraryDelegate.loadPlatforms()
                     refreshCurrentRowInternal()
@@ -2404,7 +2405,7 @@ class HomeViewModel @Inject constructor(
 
     private fun activatesExactGame(kind: HomeLayoutKind): Boolean = when (kind) {
         HomeLayoutKind.CUSTOM_GRID -> true
-        HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID, HomeLayoutKind.COLUMNS -> false
+        HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID, HomeLayoutKind.COLUMNS, HomeLayoutKind.RETRO -> false
     }
 
     override fun moveColumn(delta: Int): Boolean = columnsDelegate.move(delta).also { moved ->
@@ -2840,7 +2841,8 @@ class HomeViewModel @Inject constructor(
         HomeLayoutKind.CUSTOM_GRID -> enterEditMode(com.nendo.argosy.ui.components.EditorLevel.ALL)
         HomeLayoutKind.AUTO_GRID,
         HomeLayoutKind.CAROUSEL,
-        HomeLayoutKind.COLUMNS -> gamesLayout.openSettings()
+        HomeLayoutKind.COLUMNS,
+        HomeLayoutKind.RETRO -> gamesLayout.openSettings()
     }
 
     override fun openGameSearch() {

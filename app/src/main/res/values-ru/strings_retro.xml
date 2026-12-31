@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retro_home_layout_name">16 бит</string>
+    <string name="retro_top_bar_quick_panel">Быстрая панель</string>
+    <string name="retro_home_fact_not_downloaded">Не скачано</string>
+    <string name="retro_home_fact_downloading">Скачивание %1$d%%</string>
+    <string name="retro_home_fact_paused">Пауза на %1$d%%</string>
+    <string name="retro_home_fact_queued">В очереди</string>
+    <string name="retro_home_fact_played">Время в игре: %1$s</string>
+    <string name="retro_home_fact_not_played">Ещё не запускалась</string>
+    <string name="retro_home_card_players">%1$dP</string>
+    <string name="retro_home_hint_platforms">Платформы</string>
+    <string name="retro_home_hint_menu">Меню</string>
+    <string name="retro_home_hint_jump">К букве</string>
+    <string name="retro_home_action_play">Играть</string>
+    <string name="retro_home_action_resume_game">Продолжить</string>
+    <string name="retro_home_action_install">Установить</string>
+    <string name="retro_home_action_download">Скачать</string>
+    <string name="retro_home_action_resume_download">Продолжить</string>
+    <string name="retro_home_action_queued">В очереди</string>
+    <string name="retro_home_action_downloading">Скачивание</string>
+    <string name="retro_home_action_extracting">Распаковка</string>
+    <string name="retro_home_action_stream">Стрим</string>
+    <string name="retro_home_action_details">Сведения</string>
+    <string name="retro_home_action_change">Сменить</string>
+    <string name="retro_home_action_open">Открыть</string>
+    <string name="retro_home_action_back">Назад</string>
+    <string name="retro_home_action_sync">Синхронизировать</string>
+    <string name="retro_home_empty">Здесь пока нет игр</string>
+    <string name="retro_home_empty_media">Здесь пока пусто</string>
+    <string name="retro_home_loading">Загрузка</string>
+</resources>

@@ -199,7 +199,8 @@ fun HomeScreen(
     val isAutoGrid = uiState.layoutKind == HomeLayoutKind.AUTO_GRID
     val isCustomGrid = uiState.layoutKind == HomeLayoutKind.CUSTOM_GRID
     val isColumns = uiState.layoutKind == HomeLayoutKind.COLUMNS
-    val fillsScreen = isCarousel || isAutoGrid || isColumns
+    val isRetro = uiState.layoutKind == HomeLayoutKind.RETRO
+    val fillsScreen = isCarousel || isAutoGrid || isColumns || isRetro
     val showDownloadedDot = !uiState.installedOnlyHome || uiState.currentRow == HomeRow.Recommendations
     val dockReorder by viewModel.dockReorder.collectAsState()
     val dockIsRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -278,17 +279,19 @@ fun HomeScreen(
             dockIsRtl = dockIsRtl
         )
     }
+    val retroInput = com.nendo.argosy.ui.screens.home.retro.rememberRetroHomeInput(viewModel, inputHandler)
+    val viewHandler = if (isRetro) retroInput else inputHandler
 
     LaunchedEffect(viewModel) { viewModel.followFocusLeds() }
     val lifecycleOwner = LocalLifecycleOwner.current
     val returnZoom = remember { Animatable(1f) }
     var returnZoomPivot by remember { mutableStateOf(TransformOrigin.Center) }
     val transitionOrigin = LocalNavTransitionOrigin.current
-    val skipReturnZoom by rememberUpdatedState(reducedMotion())
-    DisposableEffect(lifecycleOwner, inputHandler) {
+    val skipReturnZoom by rememberUpdatedState(reducedMotion() || isRetro)
+    DisposableEffect(lifecycleOwner, viewHandler) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                inputDispatcher.subscribeView(inputHandler, forRoute = Screen.ROUTE_HOME)
+                inputDispatcher.subscribeView(viewHandler, forRoute = Screen.ROUTE_HOME)
                 viewModel.onResume()
                 viewModel.refreshPlatforms()
                 viewModel.refreshFavorites()
@@ -312,7 +315,7 @@ fun HomeScreen(
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        inputDispatcher.subscribeView(inputHandler, forRoute = Screen.ROUTE_HOME)
+        inputDispatcher.subscribeView(viewHandler, forRoute = Screen.ROUTE_HOME)
         viewModel.republishCompanionDetail()
         viewModel.onHomeShown()
         onDispose {
@@ -561,7 +564,7 @@ fun HomeScreen(
     val backdropEnabled = LocalSurfaceBackdrop.current.enabled
     val drawsScreenArt = when (uiState.layoutKind) {
         HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
-        HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
+        HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS, HomeLayoutKind.RETRO -> false
     }
     val showArtLayer = drawsScreenArt && uiState.homeBackground != HomeBackground.BACKDROP
     val usesGameArt = uiState.homeBackground == HomeBackground.GAME_ART
@@ -679,7 +682,7 @@ fun HomeScreen(
             )
             val columnsOwnBackdrop = isColumns &&
                 com.nendo.argosy.ui.screens.home.columns.columnsDrawOwnBackdrop()
-            if (backdropEnabled && !columnsOwnBackdrop) {
+            if (backdropEnabled && !columnsOwnBackdrop && !isRetro) {
                 Box(modifier = Modifier.fillMaxSize().surfaceBackdrop(BackdropRole.CONTENT))
             }
             if (isCustomGrid) {
@@ -1025,6 +1028,20 @@ fun HomeScreen(
                                 }
                             )
                         }
+                        isRetro -> com.nendo.argosy.ui.screens.home.retro.RetroHomeHost(
+                            uiState = uiState,
+                            viewModel = viewModel,
+                            input = retroInput,
+                            onHold = { inputHandler.onTouchLongPress() },
+                            indicatorFor = { item ->
+                                when (item) {
+                                    is HomeRowItem.Game ->
+                                        downloadIndicators.value[item.game.id] ?: GameDownloadIndicator.NONE
+                                    is HomeRowItem.Media -> mediaDownloadProgress.value.indicatorFor(item.media)
+                                    is HomeRowItem.ViewAll, is HomeRowItem.Section -> GameDownloadIndicator.NONE
+                                }
+                            }
+                        )
                         isAutoGrid -> HomeGamesSurface(
                             uiState = uiState,
                             arts = arts,
@@ -1061,7 +1078,7 @@ fun HomeScreen(
                     if (uiState.appBarIndex in uiState.homeApps.indices) {
                         NavBarClearanceSpacer()
                     }
-                } else if (isColumns && focusedGame == null && uiState.focusedMedia == null) {
+                } else if (isRetro || (isColumns && focusedGame == null && uiState.focusedMedia == null)) {
                     NavBarClearanceSpacer()
                 } else if (isCustomGrid) {
                     com.nendo.argosy.ui.home.grid.CustomGridFooterHints(
@@ -1154,7 +1171,7 @@ fun HomeScreen(
             ) {
             HomeHeader(
                 isStacked = isPortrait,
-                showStatus = !presentationUp &&
+                showStatus = !presentationUp && !isRetro &&
                     (!isPortrait || com.nendo.argosy.ui.components.LocalTransientHomeStatusVisible.current),
                 statusCovered = com.nendo.argosy.ui.components.LocalStatusPillCovered.current ||
                     (gridPickerUi != null && !gridEditorRemote),

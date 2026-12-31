@@ -1126,13 +1126,10 @@ fun ArgosyApp(
         com.nendo.argosy.ui.common.LocalLauncherChrome provides launcherChrome,
         com.nendo.argosy.ui.common.LocalImageCacheManager provides viewModel.imageCacheManager,
         com.nendo.argosy.ui.components.LocalArtworkScraping provides isScrapingArtwork,
-        com.nendo.argosy.ui.components.LocalStatusBarItems provides
-            com.nendo.argosy.ui.components.StatusBarItems(
-                clock = uiState.showStatusClock,
-                battery = uiState.showStatusBattery,
-                network = uiState.showStatusNetwork,
-                compact = uiState.compactStatusBar
-            ),
+        com.nendo.argosy.ui.components.LocalStatusBarItems provides uiState.statusBarItems,
+        com.nendo.argosy.ui.navigation.LocalAppPages provides com.nendo.argosy.ui.navigation.rememberAppPages(
+            viewModel.navAvailability.state, navigateFromDrawer, openQuickSettings
+        ),
         com.nendo.argosy.ui.components.friends.LocalPersonAvatars provides personAvatars,
         com.nendo.argosy.ui.common.LocalRunningGames provides runningGamesUi,
         com.nendo.argosy.ui.common.LocalRunningBreath provides runningBreath,
@@ -1171,7 +1168,7 @@ fun ArgosyApp(
 
             val onRingDestination = navRingState.destinations.any { NavRing.routeMatches(it.route, currentRoute) }
             val homeAppBarOwnsBottom = currentRoute == Screen.Home.route &&
-                presentationUp
+                (presentationUp || uiState.homeDrawsOwnBars)
             val appPromptShowing = saveConflictInfo != null ||
                 backgroundConflictInfo != null ||
                 coreCrashPrompt != null ||

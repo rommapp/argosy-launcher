@@ -1097,7 +1097,7 @@ class DisplaySettingsDelegate @Inject constructor(
             displayPreferences.room.collect { room ->
                 _state.update {
                     it.copy(
-                        homeLayout = it.homeLayout.onScreen(room.fitsEveryHomeLayout),
+                        homeLayout = room.fit(it.homeLayout),
                         largestUiScale = room.largestUiScale
                     )
                 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retro_home_layout_name">16 位元</string>
+    <string name="retro_top_bar_quick_panel">快速面板</string>
+    <string name="retro_home_fact_not_downloaded">未下載</string>
+    <string name="retro_home_fact_downloading">正在下載 %1$d%%</string>
+    <string name="retro_home_fact_paused">已暫停 %1$d%%</string>
+    <string name="retro_home_fact_queued">排隊中</string>
+    <string name="retro_home_fact_played">已玩 %1$s</string>
+    <string name="retro_home_fact_not_played">還沒玩過</string>
+    <string name="retro_home_card_players">%1$dP</string>
+    <string name="retro_home_hint_platforms">平台</string>
+    <string name="retro_home_hint_menu">選單</string>
+    <string name="retro_home_hint_jump">跳轉</string>
+    <string name="retro_home_action_play">開始遊戲</string>
+    <string name="retro_home_action_resume_game">繼續</string>
+    <string name="retro_home_action_install">安裝</string>
+    <string name="retro_home_action_download">下載</string>
+    <string name="retro_home_action_resume_download">繼續</string>
+    <string name="retro_home_action_queued">排隊中</string>
+    <string name="retro_home_action_downloading">正在下載</string>
+    <string name="retro_home_action_extracting">正在解壓縮</string>
+    <string name="retro_home_action_stream">串流</string>
+    <string name="retro_home_action_details">詳細資料</string>
+    <string name="retro_home_action_change">切換</string>
+    <string name="retro_home_action_open">開啟</string>
+    <string name="retro_home_action_back">返回</string>
+    <string name="retro_home_action_sync">同步</string>
+    <string name="retro_home_empty">這裡還沒有遊戲</string>
+    <string name="retro_home_empty_media">這裡還沒有內容</string>
+    <string name="retro_home_loading">正在載入</string>
+</resources>

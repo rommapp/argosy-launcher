@@ -154,6 +154,168 @@ object ColorTokens {
                 val light = Color(0xFFD5D8E0)
             }
         }
+        object Retro {
+            val shadow = Color(0xFF000000)
+            val ink = Color(0xFF0B0A1C)
+            val well = Color(0xFF05040A)
+            val empty = Color(0xFF322C44)
+            val white = Color(0xFFFFFFFF)
+            val signal = Color(0xFFFFD23C)
+            val signalLight = Color(0xFFFFF3B0)
+            val signalInk = Color(0xFF1A1200)
+            val good = Color(0xFF6BE05A)
+            val low = Color(0xFFFF5D7E)
+            val card = Color(0xFF262133)
+            val cardWell = Color(0xFF120F1B)
+            val paper = Color(0xFFFFFFFF)
+            val paperLow = Color(0xFFCFCBDC)
+            val paperInk = Color(0xFF1A1524)
+            val paperSeries = Color(0xFF6B6280)
+            val strip = Color(0xB808060E)
+            val dimmed = Color(0x5908060E)
+            val cast = Color(0x8C000000)
+            val track = Color(0xB3000000)
+            val shipHull = Color(0xFFB87A3C)
+            val hint = Color(0xFFE9E4F2)
+        }
+        object RetroAccent {
+            val ringLow = Color(0xFF4FB7F0)
+            val ring = Color(0xFF7FD6FF)
+            val ringHigh = Color(0xFFC8F2FF)
+            val fill = Color(0xFF1D5FAE)
+            val deep = Color(0xFF0B2A4A)
+            val well = Color(0xFF0E2F5C)
+            val button = Color(0xFF2F76C8)
+            val chip = Color(0xFF8B9BE0)
+            val chipInk = Color(0xFF141D58)
+            val quiet = Color(0xFFCDD5FB)
+        }
+        object RetroSkinSuper {
+            val bright = Color(0xFFF4F2FA)
+            val shell = Color(0xFFCFCBDC)
+            val low = Color(0xFF9B95B0)
+            val ink = Color(0xFF4B4560)
+            val ground = Color(0xFF120E22)
+            val pattern = Color(0xFF2C2358)
+            val patternHigh = Color(0xFF3B2F74)
+        }
+        object RetroSkinPlain {
+            val bright = Color(0xFF8A8698)
+            val shell = Color(0xFF4A4756)
+            val low = Color(0xFF2C2A36)
+            val ink = Color(0xFF0B0A10)
+            val ground = Color(0xFF0B0A14)
+            val pattern = Color(0xFF1B1930)
+            val patternHigh = Color(0xFF262342)
+        }
+        object RetroSkinNes {
+            val bright = Color(0xFFF6F3EE)
+            val shell = Color(0xFFCFCAC2)
+            val low = Color(0xFF98918A)
+            val ink = Color(0xFF35302D)
+            val ground = Color(0xFF150C0C)
+            val pattern = Color(0xFF3A1716)
+            val patternHigh = Color(0xFF51201C)
+        }
+        object RetroSkinN64 {
+            val bright = Color(0xFF8C93A0)
+            val shell = Color(0xFF555C6A)
+            val low = Color(0xFF363B47)
+            val ink = Color(0xFF171A21)
+            val ground = Color(0xFF0A1418)
+            val pattern = Color(0xFF12323A)
+            val patternHigh = Color(0xFF1B4650)
+        }
+        object RetroSkinGamecube {
+            val bright = Color(0xFFA99CF0)
+            val shell = Color(0xFF6A5CC4)
+            val low = Color(0xFF46399A)
+            val ink = Color(0xFF221A56)
+            val ground = Color(0xFF0D0A28)
+            val pattern = Color(0xFF231C5E)
+            val patternHigh = Color(0xFF312880)
+        }
+        object RetroSkinPsx {
+            val bright = Color(0xFFF2F3F4)
+            val shell = Color(0xFFC4C7CB)
+            val low = Color(0xFF8B9097)
+            val ink = Color(0xFF33373D)
+            val ground = Color(0xFF0C1016)
+            val pattern = Color(0xFF1E2C3C)
+            val patternHigh = Color(0xFF2A3E54)
+        }
+        object RetroSkinPs2 {
+            val bright = Color(0xFF6C7484)
+            val shell = Color(0xFF343A48)
+            val low = Color(0xFF20242E)
+            val ink = Color(0xFF0A0C12)
+            val ground = Color(0xFF070A16)
+            val pattern = Color(0xFF141E44)
+            val patternHigh = Color(0xFF1D2A5E)
+        }
+        object RetroSkinGba {
+            val bright = Color(0xFFC9BFFF)
+            val shell = Color(0xFF8D7FE0)
+            val low = Color(0xFF5D4FB0)
+            val ink = Color(0xFF271F58)
+            val ground = Color(0xFF100C2A)
+            val pattern = Color(0xFF292058)
+            val patternHigh = Color(0xFF382D78)
+        }
+        object RetroSkinGb {
+            val bright = Color(0xFFF0EDE2)
+            val shell = Color(0xFFC9C5B6)
+            val low = Color(0xFF938F80)
+            val ink = Color(0xFF3C3A30)
+            val ground = Color(0xFF10140A)
+            val pattern = Color(0xFF26321A)
+            val patternHigh = Color(0xFF344524)
+        }
+        object RetroSkinGbc {
+            val bright = Color(0xFF9FF0E2)
+            val shell = Color(0xFF3FB8A8)
+            val low = Color(0xFF22857A)
+            val ink = Color(0xFF0C3A36)
+            val ground = Color(0xFF051A1A)
+            val pattern = Color(0xFF0D3C3A)
+            val patternHigh = Color(0xFF145450)
+        }
+        object RetroSkinNds {
+            val bright = Color(0xFFFFFFFF)
+            val shell = Color(0xFFDCDFE4)
+            val low = Color(0xFFA2A8B2)
+            val ink = Color(0xFF3F454F)
+            val ground = Color(0xFF12141A)
+            val pattern = Color(0xFF2B303C)
+            val patternHigh = Color(0xFF3A4152)
+        }
+        object RetroSkinWii {
+            val bright = Color(0xFFFFFFFF)
+            val shell = Color(0xFFE4EBEE)
+            val low = Color(0xFFAEBBC2)
+            val ink = Color(0xFF55656E)
+            val ground = Color(0xFF0A1A22)
+            val pattern = Color(0xFF16404F)
+            val patternHigh = Color(0xFF1F5668)
+        }
+        object RetroSkinDreamcast {
+            val bright = Color(0xFFFFFFFF)
+            val shell = Color(0xFFE2E2E0)
+            val low = Color(0xFFABABA8)
+            val ink = Color(0xFF50504E)
+            val ground = Color(0xFF1A1008)
+            val pattern = Color(0xFF432810)
+            val patternHigh = Color(0xFF5E3816)
+        }
+        object RetroSkinArcade {
+            val bright = Color(0xFF6D6A80)
+            val shell = Color(0xFF3A374A)
+            val low = Color(0xFF24222F)
+            val ink = Color(0xFF0C0B11)
+            val ground = Color(0xFF0A0612)
+            val pattern = Color(0xFF34104A)
+            val patternHigh = Color(0xFF4B1868)
+        }
         object SocialBrand {
             val accent = Color(0xFF6366F1)
         }

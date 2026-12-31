@@ -88,10 +88,8 @@ data class ArgosyUiState(
     val setupIncomplete: Boolean = true,
     val isLoading: Boolean = true,
     @StringRes val startupStatusRes: Int? = null,
-    val showStatusClock: Boolean = true,
-    val showStatusBattery: Boolean = true,
-    val showStatusNetwork: Boolean = false,
-    val compactStatusBar: Boolean = false,
+    val statusBarItems: com.nendo.argosy.ui.components.StatusBarItems = com.nendo.argosy.ui.components.StatusBarItems(),
+    val homeDrawsOwnBars: Boolean = false,
     val buttonGlyphs: ButtonGlyphs = ButtonGlyphs(),
     val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
     val gameButtons: com.nendo.argosy.data.model.GameButtons = com.nendo.argosy.data.model.GameButtons()
@@ -223,7 +221,7 @@ class ArgosyViewModel @Inject constructor(
     private val syncQueueManager: com.nendo.argosy.data.sync.SyncQueueManager,
     private val activityHistory: com.nendo.argosy.core.notification.ActivityHistory,
     private val activeControllerProfiles: com.nendo.argosy.data.preferences.ActiveControllerProfiles,
-    private val navAvailability: com.nendo.argosy.ui.navigation.NavAvailabilitySource,
+    val navAvailability: com.nendo.argosy.ui.navigation.NavAvailabilitySource,
     private val homeEditorRequest: com.nendo.argosy.ui.home.grid.HomeEditorRequest
 ) : ViewModel() {
 
@@ -364,10 +362,8 @@ class ArgosyViewModel @Inject constructor(
             setupIncomplete = needsSetup,
             isLoading = !startupDone,
             startupStatusRes = status,
-            showStatusClock = prefs.statusBar.showClock,
-            showStatusBattery = prefs.statusBar.showBattery,
-            showStatusNetwork = prefs.statusBar.showNetwork,
-            compactStatusBar = prefs.statusBar.compact,
+            statusBarItems = com.nendo.argosy.ui.components.statusBarItemsOf(prefs),
+            homeDrawsOwnBars = prefs.display.homeLayout.selected == com.nendo.argosy.domain.model.HomeLayoutKind.RETRO,
             buttonGlyphs = prefs.buttonGlyphs(activePad),
             menuWrapMode = prefs.controls.menuWrapMode,
             gameButtons = prefs.controls.gameButtons

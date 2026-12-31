@@ -46,6 +46,7 @@ import com.nendo.argosy.domain.model.CarouselConfig
 import com.nendo.argosy.domain.model.CarouselDataLevel
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
+import com.nendo.argosy.ui.retro.RetroHomeSchematic
 import com.nendo.argosy.ui.screens.home.carousel.CarouselGeometry
 import com.nendo.argosy.ui.screens.home.carousel.carouselCoverAlpha
 import com.nendo.argosy.ui.screens.home.carousel.carouselCoverLeft
@@ -107,6 +108,10 @@ fun HomeLayoutPreview(
             .border(Dimens.borderThin, theme.hairlineHigh, frameShape)
             .clipToBounds()
     ) {
+        if (settings.selected == HomeLayoutKind.RETRO) {
+            RetroHomeSchematic(animate = moving)
+            return@BoxWithConstraints
+        }
         val scale = maxWidth / screenWidthDp.dp
         val preview = HomeLayoutPreviewMetrics(
             scale = scale,
@@ -160,6 +165,7 @@ fun HomeLayoutPreview(
                     animate = moving,
                     modifier = Modifier.padding(horizontal = edge)
                 )
+                HomeLayoutKind.RETRO -> Unit
                 HomeLayoutKind.CUSTOM_GRID -> CustomGridSchematic(
                     config = settings.customGrid,
                     preview = preview,

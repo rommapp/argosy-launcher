@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="retro_home_layout_name">16-बिट</string>
+    <string name="retro_top_bar_quick_panel">क्विक पैनल</string>
+    <string name="retro_home_fact_not_downloaded">डाउनलोड नहीं हुआ</string>
+    <string name="retro_home_fact_downloading">डाउनलोड हो रहा है %1$d%%</string>
+    <string name="retro_home_fact_paused">%1$d%% पर रुका है</string>
+    <string name="retro_home_fact_queued">कतार में</string>
+    <string name="retro_home_fact_played">%1$s खेला</string>
+    <string name="retro_home_fact_not_played">अभी तक नहीं खेला</string>
+    <string name="retro_home_card_players">%1$dP</string>
+    <string name="retro_home_hint_platforms">प्लेटफ़ॉर्म</string>
+    <string name="retro_home_hint_menu">मेन्यू</string>
+    <string name="retro_home_hint_jump">आगे जाएँ</string>
+    <string name="retro_home_action_play">खेलें</string>
+    <string name="retro_home_action_resume_game">फिर से शुरू करें</string>
+    <string name="retro_home_action_install">इंस्टॉल करें</string>
+    <string name="retro_home_action_download">डाउनलोड करें</string>
+    <string name="retro_home_action_resume_download">फिर से शुरू करें</string>
+    <string name="retro_home_action_queued">कतार में</string>
+    <string name="retro_home_action_downloading">डाउनलोड हो रहा है</string>
+    <string name="retro_home_action_extracting">निकाला जा रहा है</string>
+    <string name="retro_home_action_stream">स्ट्रीम करें</string>
+    <string name="retro_home_action_details">विवरण</string>
+    <string name="retro_home_action_change">बदलें</string>
+    <string name="retro_home_action_open">खोलें</string>
+    <string name="retro_home_action_back">वापस</string>
+    <string name="retro_home_action_sync">सिंक करें</string>
+    <string name="retro_home_empty">अभी यहाँ कोई गेम नहीं</string>
+    <string name="retro_home_empty_media">अभी यहाँ कुछ नहीं</string>
+    <string name="retro_home_loading">लोड हो रहा है</string>
+</resources>

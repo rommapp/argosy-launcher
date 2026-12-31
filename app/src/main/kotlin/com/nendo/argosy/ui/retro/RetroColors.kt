@@ -1,0 +1,192 @@
+package com.nendo.argosy.ui.retro
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.generated.ColorTokens
+import com.nendo.argosy.ui.theme.loopingFloat
+import com.nendo.argosy.ui.theme.reducedMotion
+import kotlin.math.abs
+
+typealias RetroColors = ColorTokens.Domain.Retro
+
+private typealias Blues = ColorTokens.Domain.RetroAccent
+
+/**
+ * Colors that follow the accent. Each keeps its own brightness whatever the accent's hue, so text on
+ * them stays readable. [ring] is the pulse around the focused thing.
+ */
+data class RetroAccent(
+    val ring: List<Color>,
+    val fill: Color,
+    val deep: Color,
+    val well: Color,
+    val button: Color,
+    val chip: Color,
+    val chipInk: Color,
+    val quiet: Color
+) {
+    val block: Color get() = ring[0]
+    val blockLight: Color get() = ring[2]
+}
+
+private const val SEARCH_STEPS = 14
+private const val GREY_BELOW = 0.08f
+
+/**
+ * [base] in another [hue], as bright as before. A [grey] one loses its color.
+ */
+fun recolored(base: Color, hue: Float, grey: Boolean = false): Color {
+    val saturation = if (grey) 0f else saturationOf(base)
+    val goal = base.luminance()
+    var low = 0f
+    var high = 1f
+    repeat(SEARCH_STEPS) {
+        val middle = (low + high) / 2
+        if (Color.hsl(hue, saturation, middle).luminance() < goal) low = middle else high = middle
+    }
+    return Color.hsl(hue, saturation, low)
+}
+
+private fun saturationOf(color: Color): Float {
+    val high = maxOf(color.red, color.green, color.blue)
+    val low = minOf(color.red, color.green, color.blue)
+    if (high == low) return 0f
+    return ((high - low) / (1 - abs(high + low - 1))).coerceIn(0f, 1f)
+}
+
+private fun hueOf(color: Color): Float {
+    val high = maxOf(color.red, color.green, color.blue)
+    val range = high - minOf(color.red, color.green, color.blue)
+    if (range == 0f) return 0f
+    val sector = when (high) {
+        color.red -> ((color.green - color.blue) / range).mod(6f)
+        color.green -> (color.blue - color.red) / range + 2
+        else -> (color.red - color.green) / range + 4
+    }
+    return (sector * 60).mod(360f)
+}
+
+fun retroAccent(accent: Color): RetroAccent {
+    val hue = hueOf(accent)
+    val grey = saturationOf(accent) < GREY_BELOW
+    fun shade(base: Color) = recolored(base, hue, grey)
+    val bright = shade(Blues.ring)
+    return RetroAccent(
+        ring = listOf(shade(Blues.ringLow), bright, shade(Blues.ringHigh), bright),
+        fill = shade(Blues.fill),
+        deep = shade(Blues.deep),
+        well = shade(Blues.well),
+        button = shade(Blues.button),
+        chip = shade(Blues.chip),
+        chipInk = shade(Blues.chipInk),
+        quiet = shade(Blues.quiet)
+    )
+}
+
+@Composable
+fun rememberRetroAccent(): RetroAccent {
+    val accent = LocalArgosyTheme.current.accent
+    return remember(accent) { retroAccent(accent) }
+}
+
+val LocalRetroAccent = compositionLocalOf<RetroAccent> { error("No retro accent provided") }
+
+private const val PULSE_STEP_MS = 133
+
+/**
+ * The color of the ring around the focused thing, stepping through [accent]'s four shades. It holds
+ * the brighter one while not [active].
+ */
+@Composable
+fun rememberRetroPulse(accent: RetroAccent, active: Boolean): () -> Color {
+    if (!active || reducedMotion()) return { accent.ring[1] }
+    val turn by rememberInfiniteTransition(label = "retro-pulse").loopingFloat(
+        initialValue = 0f,
+        targetValue = accent.ring.size.toFloat(),
+        animationSpec = infiniteRepeatable(tween(accent.ring.size * PULSE_STEP_MS, easing = LinearEasing)),
+        label = "retro-pulse"
+    )
+    val shade by remember { derivedStateOf { turn.toInt() } }
+    return { accent.ring[shade.mod(accent.ring.size)] }
+}
+
+enum class RetroMotif { RINGS, BARS, TRIANGLES, CUBES, PLUS, DOTS }
+
+/**
+ * The console around the screen, and the pattern behind everything on it.
+ */
+data class RetroSkin(
+    val bright: Color,
+    val shell: Color,
+    val low: Color,
+    val ink: Color,
+    val ground: Color,
+    val pattern: Color,
+    val patternHigh: Color,
+    val motif: RetroMotif
+)
+
+private val superSkin = with(ColorTokens.Domain.RetroSkinSuper) {
+    RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.RINGS)
+}
+private val plainSkin = with(ColorTokens.Domain.RetroSkinPlain) {
+    RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.BARS)
+}
+private val platformSkins = mapOf(
+    "snes" to superSkin,
+    "nes" to with(ColorTokens.Domain.RetroSkinNes) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.BARS)
+    },
+    "n64" to with(ColorTokens.Domain.RetroSkinN64) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.TRIANGLES)
+    },
+    "gc" to with(ColorTokens.Domain.RetroSkinGamecube) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.CUBES)
+    },
+    "psx" to with(ColorTokens.Domain.RetroSkinPsx) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.PLUS)
+    },
+    "ps2" to with(ColorTokens.Domain.RetroSkinPs2) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.CUBES)
+    },
+    "gba" to with(ColorTokens.Domain.RetroSkinGba) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.TRIANGLES)
+    },
+    "gb" to with(ColorTokens.Domain.RetroSkinGb) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.DOTS)
+    },
+    "gbc" to with(ColorTokens.Domain.RetroSkinGbc) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.DOTS)
+    },
+    "nds" to with(ColorTokens.Domain.RetroSkinNds) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.PLUS)
+    },
+    "wii" to with(ColorTokens.Domain.RetroSkinWii) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.DOTS)
+    },
+    "dreamcast" to with(ColorTokens.Domain.RetroSkinDreamcast) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.RINGS)
+    },
+    "arcade" to with(ColorTokens.Domain.RetroSkinArcade) {
+        RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.BARS)
+    }
+)
+
+/**
+ * The shell for a platform, or a plain dark one for a platform without its own. No platform at all
+ * gets the 16-bit console's.
+ */
+fun retroSkinFor(platformSlug: String?): RetroSkin =
+    if (platformSlug == null) superSkin
+    else platformSkins[PlatformDefinitions.getCanonicalSlug(platformSlug)] ?: plainSkin

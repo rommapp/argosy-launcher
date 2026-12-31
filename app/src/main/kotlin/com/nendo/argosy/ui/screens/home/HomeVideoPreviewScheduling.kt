@@ -35,5 +35,5 @@ internal fun homeVideoPreviewBlocked(
 
 internal fun playsHomeVideo(kind: HomeLayoutKind): Boolean = when (kind) {
     HomeLayoutKind.CAROUSEL, HomeLayoutKind.COLUMNS -> true
-    HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID -> false
+    HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.RETRO -> false
 }

@@ -88,7 +88,10 @@ internal val homeScreenSettings = SettingsSectionList(
                     current = { it.display.homeLayout.boxArt3d },
                     change = { vm, enabled -> vm.setHomeBoxArt3d(enabled) },
                     subtitle = { stringResource(R.string.settings_home_screen_box_art_subtitle) },
-                    visibleWhen = { it.display.box3dCapableGames > 0 || it.display.homeLayout.boxArt3d }
+                    visibleWhen = {
+                        it.display.homeLayout.selected != HomeLayoutKind.RETRO &&
+                            (it.display.box3dCapableGames > 0 || it.display.homeLayout.boxArt3d)
+                    }
                 )
             ) + layoutFieldRows()
         ),
@@ -368,11 +371,11 @@ private fun artLayerSlider(
 
 private fun drawsBackgroundArt(display: DisplayState): Boolean = when (display.homeLayout.selected) {
     HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
-    HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
+    HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS, HomeLayoutKind.RETRO -> false
 }
 
 private fun offersRecentNewGames(display: DisplayState): Boolean = when (display.homeLayout.selected) {
-    HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID -> true
+    HomeLayoutKind.CAROUSEL, HomeLayoutKind.AUTO_GRID, HomeLayoutKind.RETRO -> true
     HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.COLUMNS -> false
 }
 

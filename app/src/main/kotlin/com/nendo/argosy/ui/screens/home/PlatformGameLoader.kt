@@ -6,6 +6,7 @@ import com.nendo.argosy.data.model.ResolvedGameArt
 import com.nendo.argosy.data.model.orderedForEveryGame
 import com.nendo.argosy.data.repository.DownloadFileStatusRepository
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,6 +20,19 @@ private const val LEADING_PAGE_SIZE = 20
  */
 val HomeLayoutSettings.platformRowLimit: Int
     get() = gamesCountLimit ?: if (showsEveryGame) Int.MAX_VALUE else PLATFORM_ROW_LIMIT
+
+/**
+ * What decides which games a platform row holds and their order. [limit] is null for every game,
+ * and [byTitle] puts them in title order whatever is on the device.
+ */
+data class PlatformRowRule(val limit: Int?, val byTitle: Boolean)
+
+val HomeLayoutSettings.platformRowRule: PlatformRowRule
+    get() = PlatformRowRule(
+        limit = platformRowLimit.takeUnless { showsEveryGame },
+        byTitle = selected == HomeLayoutKind.RETRO
+    )
+
 private const val DISCOVERY_BATCH = 20
 
 private data class PresentedRow(

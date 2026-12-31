@@ -27,6 +27,23 @@ class HomeLayoutOnScreenTest {
     }
 
     @Test
+    fun `the 16-bit layout is only offered on a screen wider than it is tall`() {
+        val upright = chosen(HomeLayoutKind.RETRO).onScreen(fitsEveryLayout = true, isLandscape = false)
+
+        assertEquals(HomeLayoutKind.entries - HomeLayoutKind.RETRO, upright.offeredKinds)
+        assertEquals(HomeLayoutKind.AUTO_GRID, upright.selected)
+        assertEquals(HomeLayoutKind.RETRO, HomeLayoutSettings.fromJson(upright.toJson()).selected)
+        assertEquals(chosen(HomeLayoutKind.RETRO), upright.onScreen(fitsEveryLayout = true, isLandscape = true))
+    }
+
+    @Test
+    fun `turning the screen leaves every other layout in use`() {
+        (HomeLayoutKind.entries - HomeLayoutKind.RETRO).forEach { kind ->
+            assertEquals(kind, chosen(kind).onScreen(fitsEveryLayout = true, isLandscape = false).selected)
+        }
+    }
+
+    @Test
     fun `a grid stays in use on a small screen`() {
         listOf(HomeLayoutKind.AUTO_GRID, HomeLayoutKind.CUSTOM_GRID).forEach { kind ->
             val shown = chosen(kind).onScreen(fitsEveryLayout = false)

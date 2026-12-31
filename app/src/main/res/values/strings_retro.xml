@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Name of the Home layout that makes Argosy look like a 16-bit console. Adjective. -->
+    <string name="retro_home_layout_name">16-bit</string>
+    <!-- Name of the clock at the end of the top bar, which opens the quick panel of settings. -->
+    <string name="retro_top_bar_quick_panel">Quick Panel</string>
+
+    <!-- Facts under a game's title. All of them are short states, drawn in small capitals. -->
+    <string name="retro_home_fact_not_downloaded">Not downloaded</string>
+    <string name="retro_home_fact_downloading">Downloading %1$d%%</string>
+    <string name="retro_home_fact_paused">Paused at %1$d%%</string>
+    <string name="retro_home_fact_queued">Queued</string>
+    <!-- How long the game was played, such as "3h 9m played". -->
+    <string name="retro_home_fact_played">%1$s played</string>
+    <string name="retro_home_fact_not_played">Not played yet</string>
+    <!-- On a game's card: the most players it takes, such as 2P. Very little room. -->
+    <string name="retro_home_card_players">%1$dP</string>
+
+    <!-- Hint beside the d-pad's up icon: up goes to the list of platforms. Noun. -->
+    <string name="retro_home_hint_platforms">Platforms</string>
+    <!-- The same hint while the platforms have focus: up goes to the bar with the app's pages. Noun. -->
+    <string name="retro_home_hint_menu">Menu</string>
+    <!-- Hint beside the trigger icons: they jump to the next letter. Verb. -->
+    <string name="retro_home_hint_jump">Jump</string>
+
+    <!-- Labels on the two buttons at the bottom. Verbs, at most about 16 letters. -->
+    <string name="retro_home_action_play">Play</string>
+    <!-- Goes back to a game that is still running. -->
+    <string name="retro_home_action_resume_game">Resume</string>
+    <string name="retro_home_action_install">Install</string>
+    <string name="retro_home_action_download">Download</string>
+    <!-- Continues a paused download. -->
+    <string name="retro_home_action_resume_download">Resume</string>
+    <!-- Not actions: the game is waiting for its download, downloading, or being unpacked. -->
+    <string name="retro_home_action_queued">Queued</string>
+    <string name="retro_home_action_downloading">Downloading</string>
+    <string name="retro_home_action_extracting">Extracting</string>
+    <!-- Plays the game from a server without downloading it. -->
+    <string name="retro_home_action_stream">Stream</string>
+    <string name="retro_home_action_details">Details</string>
+    <!-- Left and right pick another platform. -->
+    <string name="retro_home_action_change">Change</string>
+    <string name="retro_home_action_open">Open</string>
+    <string name="retro_home_action_back">Back</string>
+    <string name="retro_home_action_sync">Sync</string>
+
+    <!-- In place of the games when there are none to show. -->
+    <string name="retro_home_empty">No games here yet</string>
+    <string name="retro_home_empty_media">Nothing here yet</string>
+    <string name="retro_home_loading">Loading</string>
+</resources>

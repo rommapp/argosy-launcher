@@ -73,7 +73,7 @@ fun homeLayoutFieldsFor(kind: HomeLayoutKind): List<HomeLayoutSettingField> = wh
         HomeLayoutSettingField.SHOW_TITLES,
         HomeLayoutSettingField.GAMES_PANE
     )
-    HomeLayoutKind.CUSTOM_GRID -> emptyList()
+    HomeLayoutKind.CUSTOM_GRID, HomeLayoutKind.RETRO -> emptyList()
     HomeLayoutKind.COLUMNS -> listOf(
         HomeLayoutSettingField.COLUMNS_INFO_BAND,
         HomeLayoutSettingField.COLUMNS_COUNT
@@ -299,6 +299,7 @@ private fun layoutLabel(kind: HomeLayoutKind): String = when (kind) {
     HomeLayoutKind.AUTO_GRID -> stringResource(R.string.home_games_layout_name)
     HomeLayoutKind.CUSTOM_GRID -> stringResource(R.string.ui_home_layout_kind_custom_grid)
     HomeLayoutKind.COLUMNS -> stringResource(R.string.ui_home_layout_kind_columns)
+    HomeLayoutKind.RETRO -> stringResource(R.string.retro_home_layout_name)
 }
 
 @Composable

@@ -1,0 +1,216 @@
+package com.nendo.argosy.ui.screens.home.retro
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import com.nendo.argosy.R
+import com.nendo.argosy.ui.retro.LocalPixelLines
+import com.nendo.argosy.ui.retro.LocalRetroAccent
+import com.nendo.argosy.ui.retro.PixelCoverSize
+import com.nendo.argosy.ui.retro.PixelFont
+import com.nendo.argosy.ui.retro.PixelLines
+import com.nendo.argosy.ui.retro.PixelMark
+import com.nendo.argosy.ui.retro.PixelSprite
+import com.nendo.argosy.ui.retro.RetroAccent
+import com.nendo.argosy.ui.retro.RetroColors
+import com.nendo.argosy.ui.retro.RetroSkin
+import com.nendo.argosy.ui.retro.SpriteInk
+import com.nendo.argosy.ui.retro.pixelCover
+import com.nendo.argosy.ui.retro.pixelMark
+import com.nendo.argosy.ui.retro.pixelRect
+import com.nendo.argosy.ui.retro.pixelRound
+import com.nendo.argosy.ui.retro.pixelSprite
+import com.nendo.argosy.ui.retro.pixelWidth
+import com.nendo.argosy.ui.retro.rememberRetroPulse
+import com.nendo.argosy.ui.screens.home.HomeGameUi
+import com.nendo.argosy.ui.screens.home.HomeRowItem
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlin.math.sign
+
+private const val PITCH = 124
+private const val SHOULDER = 18
+private const val REST_WIDTH = 114
+private const val REST_HEIGHT = 128
+private const val GROW_WIDTH = 40
+private const val GROW_HEIGHT = 38
+private const val FOOT = 31
+private const val BLOCKS = 10
+private const val BLOCK_PITCH = 4
+private const val CUP_BAR = 24
+private val NOT_DIGITS = Regex("\\D+")
+
+/**
+ * The row the cards draw: its [items], the one under the cursor and whether it holds focus.
+ */
+data class RetroCards(val items: List<HomeRowItem>, val focusedIndex: Int, val active: Boolean) {
+    val loops: Boolean get() = items.size >= RETRO_LOOP_FROM
+
+    /**
+     * The places on a grid [width] wide, with the focused one first and the farthest last.
+     */
+    fun around(width: Int): List<Int> {
+        if (items.isEmpty()) return emptyList()
+        val reach = ceil(width / 2f / PITCH).toInt() + 1
+        val near = (0..reach).flatMap { listOf(focusedIndex + it, focusedIndex - it) }
+        return near.mapNotNull { index -> if (loops) index.mod(items.size) else index.takeIf { it in items.indices } }.distinct()
+    }
+}
+
+private class Card(offset: Float, middle: Int, centerY: Int) {
+    val grow = 1 - abs(offset).coerceAtMost(1f)
+    val width = REST_WIDTH + (grow * GROW_WIDTH).roundToInt()
+    val height = REST_HEIGHT + (grow * GROW_HEIGHT).roundToInt()
+    val left = (middle + offset * PITCH + sign(offset) * (1 - grow) * SHOULDER - width / 2f).roundToInt()
+    val top = centerY - height / 2
+
+    operator fun contains(at: Offset): Boolean =
+        at.x >= left && at.x < left + width && at.y >= top && at.y < top + height
+}
+
+/**
+ * One row of game cards around [centerY], with the focused one larger in the middle.
+ */
+@Composable
+fun RetroCardRow(
+    cards: RetroCards,
+    position: RetroRowPosition,
+    covers: RetroCovers,
+    centerY: Int,
+    skin: RetroSkin,
+    actions: RetroHomeActions,
+    modifier: Modifier = Modifier
+) {
+    val accent = LocalRetroAccent.current
+    val lines = LocalPixelLines.current
+    val pulse = rememberRetroPulse(accent, active = cards.active)
+    val playersLabel = stringResource(R.string.retro_home_card_players)
+    val current by rememberUpdatedState(cards)
+    val currentActions by rememberUpdatedState(actions)
+    fun indexAt(at: Offset, width: Int, step: Float): Int? =
+        current.around((width / step).roundToInt()).firstOrNull { index ->
+            Offset(at.x / step, at.y / step) in Card(position.offsetOf(index), (width / step / 2).roundToInt(), centerY)
+        }
+    Canvas(
+        modifier
+            .fillMaxSize()
+            .pointerInput(position, centerY) {
+                detectTapGestures(
+                    onTap = { at -> indexAt(at, size.width, density)?.let { currentActions.onTap(it) } },
+                    onLongPress = { at -> indexAt(at, size.width, density)?.let { currentActions.onHold(it) } }
+                )
+            }
+            .pointerInput(position) {
+                var travelled = 0f
+                detectHorizontalDragGestures(onDragStart = { travelled = 0f }) { change, amount ->
+                    change.consume()
+                    travelled += amount
+                    val pitch = PITCH * density
+                    if (abs(travelled) >= pitch / 2) {
+                        currentActions.onSwipe(if (travelled < 0) 1 else -1)
+                        travelled -= sign(travelled) * pitch
+                    }
+                }
+            }
+    ) {
+        covers.frame
+        val painter = CardPainter(cards, covers, skin, accent, lines, playersLabel)
+        cards.around(pixelWidth)
+            .map { it to position.offsetOf(it) }
+            .sortedByDescending { abs(it.second) }
+            .forEach { (index, offset) ->
+                val card = Card(offset, pixelWidth / 2, centerY)
+                if (card.left < pixelWidth && card.left + card.width > 0) {
+                    with(painter) { draw(index, card, pulse().takeIf { index == cards.focusedIndex }) }
+                }
+            }
+    }
+}
+
+private class CardPainter(
+    private val cards: RetroCards,
+    private val covers: RetroCovers,
+    private val skin: RetroSkin,
+    private val accent: RetroAccent,
+    private val lines: PixelLines,
+    private val playersLabel: String
+) {
+    fun DrawScope.draw(index: Int, card: Card, ring: Color?) {
+        val item = cards.items.getOrNull(index) ?: return
+        val on = ring != null && cards.active
+        val rim = if (on) 2 else 0
+        val x = card.left
+        val y = card.top
+        val width = card.width
+        val height = card.height
+        pixelRound(x + 3, y + 4, width, height, 4, RetroColors.cast)
+        pixelRound(x - rim, y - rim, width + 2 * rim, height + 2 * rim, 4, if (on) accent.deep else RetroColors.well)
+        pixelRound(x + 1 - rim, y + 1 - rim, width - 2 + 2 * rim, height - 2 + 2 * rim, 4, ring?.takeIf { on } ?: skin.low)
+        pixelRound(x + 3, y + 3, width - 6, height - 6, 3, if (on) accent.fill else RetroColors.card)
+        pixelRect(x + 4, y + 5, width - 8, height - FOOT, if (on) accent.well else RetroColors.cardWell)
+        picture(item, card)
+        foot(item, x, y + height - 20, width, wide = card.grow > 0.5f)
+    }
+
+    private fun DrawScope.picture(item: HomeRowItem, card: Card) {
+        val big = if (card.grow > 0.5f) covers.cover(item, PixelCoverSize.FOCUSED) else null
+        val cover = big ?: covers.cover(item, PixelCoverSize.RESTING) ?: return
+        val left = card.left + (card.width - cover.width) / 2
+        val top = card.top + 5 + (card.height - FOOT - cover.height) / 2
+        pixelRect(left - 1, top - 1, cover.width + 2, cover.height + 2, RetroColors.shadow)
+        pixelCover(cover, left, top, grey = !item.isHere, fill = covers.fill(item))
+    }
+
+    private fun DrawScope.foot(item: HomeRowItem, x: Int, y: Int, width: Int, wide: Boolean) {
+        val fill = covers.fill(item)
+        val game = (item as? HomeRowItem.Game)?.game
+        when {
+            fill != null -> loading(fill.dropped, x + 9, y + 4)
+            !item.isHere -> pixelMark(PixelMark.DOWNLOAD, x + 9, y + 4, RetroColors.white)
+            game != null && game.achievementCount > 0 -> trophies(game, x + 8, y + 1, wide)
+            item is HomeRowItem.Media && item.media.progressFraction > 0f ->
+                bar(x + 9, y + 4, width - 18, item.media.progressFraction)
+        }
+        if (game != null) players(game, x + width - 24, y)
+    }
+
+    private fun DrawScope.loading(share: Float, x: Int, y: Int) = repeat(BLOCKS) { index ->
+        val left = x + index * BLOCK_PITCH
+        pixelRect(left, y, BLOCK_PITCH - 1, 6, RetroColors.well)
+        if (share * BLOCKS > index) {
+            pixelRect(left, y, BLOCK_PITCH - 1, 6, accent.block)
+            pixelRect(left, y, BLOCK_PITCH - 1, 1, accent.blockLight)
+        } else {
+            pixelRect(left + 1, y + 1, BLOCK_PITCH - 3, 4, RetroColors.empty)
+        }
+    }
+
+    private fun DrawScope.trophies(game: HomeGameUi, x: Int, y: Int, wide: Boolean) {
+        pixelSprite(PixelSprite.CUP, x, y, SpriteInk(accent = accent.block))
+        val share = game.earnedAchievementCount / game.achievementCount.toFloat()
+        bar(x + 14, y + 3, if (wide) CUP_BAR + 8 else CUP_BAR, share)
+    }
+
+    private fun DrawScope.bar(x: Int, y: Int, width: Int, share: Float) {
+        pixelRect(x, y, width, 5, RetroColors.well)
+        pixelRect(x + 1, y + 1, ((width - 2) * share.coerceIn(0f, 1f)).roundToInt(), 3, RetroColors.signal)
+    }
+
+    private fun DrawScope.players(game: HomeGameUi, x: Int, y: Int) {
+        val most = game.players?.split(NOT_DIGITS)?.mapNotNull { it.toIntOrNull() }?.maxOrNull() ?: return
+        pixelSprite(PixelSprite.PAD, x, y + 2, SpriteInk(accent = skin.pattern))
+        val line = lines.line(playersLabel.format(most), PixelFont.LABEL)
+        line.drawShadowed(this, x - 3 - line.width, y + 2, RetroColors.white)
+    }
+}

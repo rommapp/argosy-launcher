@@ -448,6 +448,7 @@ data class HomeUiState(
         get() = when (layoutKind) {
             com.nendo.argosy.domain.model.HomeLayoutKind.COLUMNS -> videoPreviewPhase.isExpanded
             com.nendo.argosy.domain.model.HomeLayoutKind.CAROUSEL,
+            com.nendo.argosy.domain.model.HomeLayoutKind.RETRO,
             com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID,
             com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID -> isVideoFullScreen
         }
@@ -609,7 +610,12 @@ data class HomeUiState(
         get() = if (isGamesLayout && !isOverview) gamesSet.items else rowItems
 
     private val rowItems: List<HomeRowItem>
-        get() = if (sectionKeyOf(currentRow)?.let(sections::isHidden) == true) emptyList() else currentRowItems
+        get() = when {
+            sectionKeyOf(currentRow)?.let(sections::isHidden) == true -> emptyList()
+            layoutKind == com.nendo.argosy.domain.model.HomeLayoutKind.RETRO ->
+                currentRowItems.filter { it is HomeRowItem.Game || it is HomeRowItem.Media }
+            else -> currentRowItems
+        }
 
     private val currentRowItems: List<HomeRowItem>
         get() = when (currentRow) {
@@ -706,6 +712,7 @@ data class HomeUiState(
             com.nendo.argosy.domain.model.HomeLayoutKind.COLUMNS ->
                 (columns.focusedItem as? HomeRowItem.Media)?.media
             com.nendo.argosy.domain.model.HomeLayoutKind.CAROUSEL,
+            com.nendo.argosy.domain.model.HomeLayoutKind.RETRO,
             com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID ->
                 (focusedItem as? HomeRowItem.Media)?.media
         }
@@ -729,6 +736,7 @@ data class HomeUiState(
             com.nendo.argosy.domain.model.HomeLayoutKind.COLUMNS ->
                 (columns.focusedItem as? HomeRowItem.Game)?.game
             com.nendo.argosy.domain.model.HomeLayoutKind.CAROUSEL,
+            com.nendo.argosy.domain.model.HomeLayoutKind.RETRO,
             com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID ->
                 (focusedItem as? HomeRowItem.Game)?.game
         }
@@ -1189,6 +1197,7 @@ fun HomeUiState.keepingFocusOn(gameId: Long?): HomeUiState {
         com.nendo.argosy.domain.model.HomeLayoutKind.CUSTOM_GRID,
         com.nendo.argosy.domain.model.HomeLayoutKind.COLUMNS -> return this
         com.nendo.argosy.domain.model.HomeLayoutKind.CAROUSEL,
+        com.nendo.argosy.domain.model.HomeLayoutKind.RETRO,
         com.nendo.argosy.domain.model.HomeLayoutKind.AUTO_GRID -> Unit
     }
     val items = currentItems

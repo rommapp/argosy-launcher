@@ -85,7 +85,12 @@ fun RetroLibrary(
         },
         onPress = LocalHintTapDispatch.current ?: {}
     ) {
-        val shape = RetroLibraryShape(maxWidth.value.roundToInt(), maxHeight.value.roundToInt())
+        val shape = RetroLibraryShape(
+            width = maxWidth.value.roundToInt(),
+            height = maxHeight.value.roundToInt(),
+            onLanding = uiState.isPlatformGrid,
+            density = uiState.gridDensity
+        )
         val covers = rememberRetroCovers(uiState.repairedCoverPaths, viewModel::repairCoverImage)
         LaunchedEffect(shape.columns) {
             viewModel.updateGridColumns(shape.columns)
@@ -99,7 +104,7 @@ fun RetroLibrary(
             }
             else -> {
                 Header(uiState, viewModel, links, shape)
-                Consoles(uiState, viewModel, links, shape)
+                if (shape.showsList) Consoles(uiState, viewModel, links, shape)
                 if (uiState.isPlatformGrid) {
                     ConsoleWindows(uiState, cardArt, covers, shape)
                 } else {
@@ -115,11 +120,11 @@ private fun Modifier.at(x: Int, y: Int, width: Int, height: Int): Modifier =
 
 @Composable
 private fun Modifier.wholeWindow(shape: RetroLibraryShape): Modifier =
-    retroWindow(shape.margin, shape.windowTop, shape.innerWidth, shape.windowHeight)
+    retroWindow(shape.margin, shape.windowTop, shape.innerWidth, shape.infoTop - shape.windowTop)
 
 @Composable
 private fun Modifier.gamesWindow(shape: RetroLibraryShape): Modifier =
-    retroWindow(shape.gamesLeft, shape.windowTop, shape.gamesWidth, shape.windowHeight)
+    retroWindow(shape.gamesLeft, shape.gamesTop, shape.gamesWidth, shape.gamesHeight)
 
 @Composable
 private fun Modifier.infoWindow(shape: RetroLibraryShape): Modifier =
@@ -160,7 +165,7 @@ private fun Consoles(uiState: LibraryUiState, viewModel: LibraryViewModel, links
     val haptics = LocalHapticFeedback.current
     val onLanding = uiState.isPlatformGrid
     val marked = if (onLanding) uiState.platformGridFocusedIndex else uiState.currentCellIndex
-    Box(Modifier.retroWindow(shape.margin, shape.windowTop, shape.listWidth, shape.windowHeight))
+    Box(Modifier.retroWindow(shape.margin, shape.windowTop, shape.listWidth, shape.listHeight))
     RetroConsoleList(
         consoles = RetroConsoles(
             rows = uiState.platformCells.map { RetroConsole(it.shownName(), groupedCount(it.itemCount)) },
@@ -200,7 +205,7 @@ private fun ConsoleWindows(uiState: LibraryUiState, cardArt: CardArtViewModel, c
         art = arts[cell.artKey],
         width = width,
         covers = covers,
-        modifier = Modifier.at(shape.gamesLeft + FRAME, shape.windowTop + FRAME, width, shape.windowHeight - 2 * FRAME)
+        modifier = Modifier.at(shape.gamesLeft + FRAME, shape.gamesTop + FRAME, width, shape.gamesHeight - 2 * FRAME)
     )
     val platformId = (cell.target as? LibraryCellTarget.Platform)?.platformId
     val wholeName = uiState.platforms.firstOrNull { it.id == platformId }?.displayName
@@ -230,7 +235,7 @@ private fun GamesWindows(
     }
     val rows = rowCount(uiState.games.size, shape.columns)
     val scroll = rememberRetroScroll(
-        TILE_HEIGHT,
+        shape.tileHeight,
         RetroFollow(
             row = uiState.focusedIndex / shape.columns,
             shown = shape.rows,

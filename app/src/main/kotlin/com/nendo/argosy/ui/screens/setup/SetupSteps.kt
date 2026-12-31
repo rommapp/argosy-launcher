@@ -58,7 +58,7 @@ data class SetupOffers(
     val homeHeld: Boolean = false,
     val buttonCheck: Boolean = false,
     val television: Boolean = false,
-    val homeLayouts: Boolean = true
+    val classic: Boolean = false
 )
 
 fun SetupOffers.withDevice(facts: SetupFacts): SetupOffers = copy(
@@ -100,7 +100,7 @@ fun setupPlan(offers: SetupOffers): List<SetupPage> = buildList {
     add(SetupPage.CONTROLLER)
     if (offers.buttonCheck) add(SetupPage.BUTTON_CHECK)
     if (offers.buttonCheck || offers.television) add(SetupPage.CONTROLS)
-    addAll(CUSTOMIZATION_PAGES.filter { it != SetupPage.HOME_LAYOUT || offers.homeLayouts })
+    addAll(if (offers.classic) listOf(SetupPage.THEME) else CUSTOMIZATION_PAGES)
     add(SetupPage.DONE)
 }
 

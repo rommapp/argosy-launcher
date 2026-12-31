@@ -148,8 +148,8 @@ class SetupViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            personalize.state.map { it.look.homeLayout.style }.distinctUntilChanged().collect { style ->
-                _core.update { it.copy(offers = it.offers.copy(homeLayouts = style == AppStyle.MODERN)) }
+            personalize.state.map { it.look.homeLayout.showsClassic }.distinctUntilChanged().collect { classic ->
+                _core.update { it.copy(offers = it.offers.copy(classic = classic)) }
             }
         }
         viewModelScope.launch {

@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.setup
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
-import com.nendo.argosy.domain.model.AppStyle
 import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import com.nendo.argosy.domain.model.ScreenRole
@@ -256,7 +255,7 @@ fun contentTargetsFor(state: SetupUiState): List<SetupTarget> = when (state.page
         SetupTarget.Style.takeIf { state.look.homeLayout.offeredStyles.size > 1 },
         SetupTarget.ThemeMode,
         SetupTarget.Accent,
-        SetupTarget.Backdrop.takeIf { state.look.homeLayout.style == AppStyle.MODERN }
+        SetupTarget.Backdrop.takeUnless { state.look.homeLayout.showsClassic }
     )
     SetupPage.HOME_LAYOUT -> listOf(SetupTarget.HomeLayout)
     SetupPage.LIBRARY_LOOK -> listOf(SetupTarget.LibraryLayout, SetupTarget.BoxArtShape)

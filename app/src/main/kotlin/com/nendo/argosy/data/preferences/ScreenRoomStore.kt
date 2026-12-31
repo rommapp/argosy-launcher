@@ -8,19 +8,17 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * What a screen has room for, from the largest UI scale it can draw and whether it is wider than
- * it is tall.
+ * What a screen has room for, from the largest UI scale it can draw.
  */
 data class ScreenRoom(
-    val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE,
-    val isLandscape: Boolean = true
+    val largestUiScale: UiScaleStep = UiScaleStep.EXTRA_LARGE
 ) {
     /**
      * False on a tiny screen, one without room for every UI scale. It is the same at every scale.
      */
     val fitsEveryHomeLayout: Boolean get() = largestUiScale == UiScaleStep.entries.last()
 
-    fun fit(settings: HomeLayoutSettings): HomeLayoutSettings = settings.onScreen(fitsEveryHomeLayout, isLandscape)
+    fun fit(settings: HomeLayoutSettings): HomeLayoutSettings = settings.onScreen(fitsEveryHomeLayout)
 }
 
 /**

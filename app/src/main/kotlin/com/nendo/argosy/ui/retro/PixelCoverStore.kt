@@ -109,7 +109,7 @@ private suspend fun makePixelCover(
     pixelCoverOf(bitmap, size, colors)
 }
 
-private class LaunchCover(val path: String, val colors: RetroCoverColors, val cover: PixelCover)
+private class LaunchCover(val path: String, val size: PixelCoverSize, val colors: RetroCoverColors, val cover: PixelCover)
 
 @Volatile
 private var launchCover: LaunchCover? = null
@@ -119,15 +119,17 @@ private var launchCover: LaunchCover? = null
  */
 suspend fun keepLaunchCover(context: Context, path: String) {
     val colors = PixelLook.config.coverColors
-    launchCover = makePixelCover(context, PixelCoverSize.FOCUSED, colors) { data(fileImageModel(path)) }
-        ?.let { LaunchCover(path, colors, it) }
+    val screen = context.resources.displayMetrics
+    val size = RetroCardSize.on(screen.heightPixels / pixelStep(screen.widthPixels, screen.heightPixels)).cover
+    launchCover = makePixelCover(context, size, colors) { data(fileImageModel(path)) }
+        ?.let { LaunchCover(path, size, colors, it) }
 }
 
 /**
- * The cover at [path] from [keepLaunchCover], or null when that kept another one.
+ * The cover at [path] in [size] from [keepLaunchCover], or null when that kept another one.
  */
-fun keptLaunchCover(path: String?): PixelCover? =
-    launchCover?.takeIf { it.path == path && it.colors == PixelLook.config.coverColors }?.cover
+fun keptLaunchCover(path: String?, size: PixelCoverSize): PixelCover? =
+    launchCover?.takeIf { it.path == path && it.size == size && it.colors == PixelLook.config.coverColors }?.cover
 
 @Composable
 fun rememberPixelCoverStore(): PixelCoverStore {

@@ -35,7 +35,6 @@ class PixelLookTest {
     fun `only the 16-bit layout brings the look, and only where it fits`() {
         assertTrue(wearsPixelLook(retro, ScreenRoom()))
         assertFalse(wearsPixelLook(HomeLayoutSettings().choosing(HomeLayoutKind.COLUMNS), ScreenRoom()))
-        assertFalse(wearsPixelLook(retro, ScreenRoom(isLandscape = false)))
         assertFalse(wearsPixelLook(retro, ScreenRoom(largestUiScale = UiScaleStep.entries.first())))
     }
 

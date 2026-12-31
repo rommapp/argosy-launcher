@@ -42,6 +42,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import android.content.Intent
 import com.nendo.argosy.ui.util.doubleTapNoFocus
 import com.nendo.argosy.ui.util.launcherContent
+import com.nendo.argosy.ui.util.launcherGround
 import com.nendo.argosy.ui.util.swipeFromStartEdge
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -1192,9 +1193,7 @@ fun ArgosyApp(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        com.nendo.argosy.ui.components.materialColor(com.nendo.argosy.ui.theme.SurfaceRole.CANVAS)
-                    )
+                    .launcherGround()
                     .windowInsetsPadding(WindowInsets.launcherContent)
                     .clipToBounds()
                     .padding(bottom = bottomReserved)

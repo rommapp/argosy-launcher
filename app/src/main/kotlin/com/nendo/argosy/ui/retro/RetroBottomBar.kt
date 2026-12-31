@@ -55,8 +55,10 @@ fun RetroBottomBar(
             shellBottom(skin)
             val name = lines.line(WORDMARK, PixelFont.HEADLINE)
             val left = (width - name.width) / 2
-            name.drawTo(this, left + 2, WORDMARK_TOP + 2, skin.low)
-            name.drawTo(this, left, WORDMARK_TOP, if (skin.stripe != null) RetroColors.paperLow else skin.ink)
+            if (left >= lefts.first() + PILL_WIDTH + PILL_GAP) {
+                name.drawTo(this, left + 2, WORDMARK_TOP + 2, skin.low)
+                name.drawTo(this, left, WORDMARK_TOP, if (skin.stripe != null) RetroColors.paperLow else skin.ink)
+            }
             if (width >= GRILLE_ROOM) {
                 grille(width / 2 - 112, skin)
                 grille(width / 2 + 85, skin)

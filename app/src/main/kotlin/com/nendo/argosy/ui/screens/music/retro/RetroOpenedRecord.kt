@@ -31,6 +31,7 @@ private const val TOP = 7
 private const val PAD = 12
 private const val SIDE_LEAST = 150
 private const val SIDE_MOST = 214
+private const val UPRIGHT_SIDE_HEIGHT = 248
 private const val WINDOWS_APART = 8
 private const val BEHIND_ACROSS = 5
 private const val RECORD_ACROSS = 58
@@ -64,12 +65,15 @@ internal fun RetroOpenedRecord(
     height: Int
 ) {
     val margin = RetroShelfLayout.marginOf(width)
-    val sideWidth = (width / 3).coerceIn(SIDE_LEAST, SIDE_MOST)
-    val tall = height - TOP - WINDOW_GAP
-    val listLeft = margin + sideWidth + WINDOWS_APART
+    val isUpright = RetroShelfLayout.isUpright(width, height)
+    val sideWidth = if (isUpright) width - 2 * margin else (width / 3).coerceIn(SIDE_LEAST, SIDE_MOST)
+    val sideHeight = if (isUpright) UPRIGHT_SIDE_HEIGHT else height - TOP - WINDOW_GAP
+    val listLeft = if (isUpright) margin else margin + sideWidth + WINDOWS_APART
+    val listTop = if (isUpright) TOP + sideHeight + WINDOWS_APART else TOP
     val listWidth = width - margin - listLeft
-    val list = Modifier.retroWindow(listLeft, TOP, listWidth, tall)
-    RecordSide(contents, playing, art, actions, sideWidth, tall, Modifier.retroWindow(margin, TOP, sideWidth, tall))
+    val listHeight = height - listTop - WINDOW_GAP
+    val list = Modifier.retroWindow(listLeft, listTop, listWidth, listHeight)
+    RecordSide(contents, playing, art, actions, sideWidth, sideHeight, Modifier.retroWindow(margin, TOP, sideWidth, sideHeight))
     when {
         contents.isLoading || contents.tracksLoading -> RetroMusicLoading(list)
         contents.loadFailed -> RetroMusicMessage(
@@ -81,7 +85,7 @@ internal fun RetroOpenedRecord(
             onAction = actions.onRetry
         )
         contents.tracks.isEmpty() -> RetroMusicMessage(RetroMessage(stringResource(R.string.music_library_contents_empty)), list)
-        else -> RetroTrackList(contents, playing, actions, listWidth, tall, list)
+        else -> RetroTrackList(contents, playing, actions, listWidth, listHeight, list)
     }
 }
 

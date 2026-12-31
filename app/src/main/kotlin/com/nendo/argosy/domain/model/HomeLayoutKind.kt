@@ -1,15 +1,14 @@
 package com.nendo.argosy.domain.model
 
 /**
- * The Home layouts. One that [needsRoom] is left out on a screen too small for it, and one that
- * [needsLandscape] on a screen that isn't wider than it is tall.
+ * The Home layouts. One that [needsRoom] is left out on a screen too small for it.
  */
-enum class HomeLayoutKind(val needsRoom: Boolean, val needsLandscape: Boolean = false) {
+enum class HomeLayoutKind(val needsRoom: Boolean) {
     CAROUSEL(needsRoom = true),
     AUTO_GRID(needsRoom = false),
     CUSTOM_GRID(needsRoom = false),
     COLUMNS(needsRoom = true),
-    RETRO(needsRoom = true, needsLandscape = true);
+    RETRO(needsRoom = true);
 
     /**
      * Whether the layout is one row of covers under a list of sections.

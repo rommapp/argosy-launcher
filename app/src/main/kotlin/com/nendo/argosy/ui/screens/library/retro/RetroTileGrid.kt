@@ -38,9 +38,8 @@ import com.nendo.argosy.ui.screens.library.LibraryGameUi
 import com.nendo.argosy.ui.screens.library.toGamesViewGame
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
-private const val RIM = 2
 private const val NAME_PAD = 2
-private const val NAME_TOP = 18
+private const val NAME_UP = 4
 private const val CHECK_BOX = 7
 
 /**
@@ -83,21 +82,21 @@ fun RetroTileGrid(
     val restingRing = LocalArgosyTheme.current.textFaint
     val pulse = rememberRetroPulse(accent, active = tiles.active && tiles.showsCursor)
     val nearby = rememberNearby(tiles.games, shape, scroll)
-    LaunchedEffect(covers, nearby, tiles.repaired) { nearby.items.forEach { covers.prepare(it, PixelCoverSize.TILE) } }
+    LaunchedEffect(covers, nearby, tiles.repaired, shape.cover) { nearby.items.forEach { covers.prepare(it, shape.cover) } }
     RetroFillsEffect(covers, nearby.items, nearby.items) { item ->
         (item as? HomeRowItem.Game)?.let { indicatorFor(it.game.id) } ?: GameDownloadIndicator.NONE
     }
     val count by rememberUpdatedState(tiles.games.size)
     val currentActions by rememberUpdatedState(actions)
     fun indexAt(at: Offset, density: Float): Int? {
-        val column = ((at.x / density).toInt() / TILE_WIDTH).coerceIn(0, columns - 1)
-        val row = ((at.y / density).toInt() + scroll.pixels) / TILE_HEIGHT
+        val column = ((at.x / density).toInt() / shape.tileWidth).coerceIn(0, columns - 1)
+        val row = ((at.y / density).toInt() + scroll.pixels) / shape.tileHeight
         return (row * columns + column).takeIf { it in 0 until count }
     }
     Canvas(
         modifier
             .clipToBounds()
-            .pointerInput(scroll, columns) {
+            .pointerInput(scroll, shape) {
                 detectTapGestures(
                     onTap = { at -> indexAt(at, density)?.let { currentActions.onTap(it) } },
                     onLongPress = { at -> indexAt(at, density)?.let { currentActions.onHold(it) } }
@@ -106,17 +105,17 @@ fun RetroTileGrid(
             .dragsRows(scroll) { currentActions.onDrag() }
     ) {
         covers.frame
-        val painter = TilePainter(covers, lines, accent)
+        val painter = TilePainter(covers, lines, accent, shape.cover)
         nearby.items.forEachIndexed { place, item ->
             val index = nearby.first + place
-            val y = index / columns * TILE_HEIGHT - scroll.pixels
-            if (y <= -TILE_HEIGHT || y >= pixelHeight) return@forEachIndexed
+            val y = index / columns * shape.tileHeight - scroll.pixels
+            if (y <= -shape.tileHeight || y >= pixelHeight) return@forEachIndexed
             val ring = when {
                 index != tiles.focusedIndex || !tiles.showsCursor -> null
                 tiles.active -> pulse()
                 else -> restingRing
             }
-            with(painter) { tile(item, index % columns * TILE_WIDTH, y, ring) }
+            with(painter) { tile(item, index % columns * shape.tileWidth, y, ring) }
         }
     }
 }
@@ -137,23 +136,24 @@ private fun rememberNearby(games: List<LibraryGameUi>, shape: RetroLibraryShape,
 private class TilePainter(
     private val covers: RetroCovers,
     private val lines: PixelLines,
-    private val accent: RetroAccent
+    private val accent: RetroAccent,
+    private val room: PixelCoverSize
 ) {
     fun DrawScope.tile(item: HomeRowItem.Game, x: Int, y: Int, ring: Color?) {
-        if (ring != null) pixelRound(x, y, TILE_WIDTH, TILE_HEIGHT, 3, ring)
-        val left = x + RIM
-        val top = y + RIM
-        val width = PixelCoverSize.TILE.width
-        val height = PixelCoverSize.TILE.height
+        val left = x + TILE_RIM
+        val top = y + TILE_RIM
+        val width = room.width
+        val height = room.height
+        if (ring != null) pixelRound(x, y, width + 2 * TILE_RIM, height + 2 * TILE_RIM, 3, ring)
         pixelRect(left, top, width, height, if (ring != null) accent.well else accent.ink.tile)
-        val cover = covers.cover(item, PixelCoverSize.TILE)
+        val cover = covers.cover(item, room)
         val fill = covers.fill(item)
         if (cover != null) {
             val isGrey = !item.isHere && ring == null
             pixelCover(cover, left + (width - cover.width) / 2, top + (height - cover.height) / 2, isGrey, fill)
         } else if (item.game.coverPath == null) {
             val name = lines.fitting(item.game.title, PixelFont.LABEL, width - 2 * NAME_PAD)
-            name.drawShadowed(this, left + (width - name.width) / 2, top + NAME_TOP, if (ring != null) RetroColors.white else accent.ink.text)
+            name.drawShadowed(this, left + (width - name.width) / 2, top + height / 2 - NAME_UP, if (ring != null) RetroColors.white else accent.ink.text)
         }
         if (item.game.isDownloaded && fill == null) {
             pixelRect(left + width - CHECK_BOX, top + height - CHECK_BOX, CHECK_BOX, CHECK_BOX, RetroColors.well)

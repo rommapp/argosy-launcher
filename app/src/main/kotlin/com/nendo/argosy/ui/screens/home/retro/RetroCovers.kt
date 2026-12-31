@@ -15,6 +15,7 @@ import com.nendo.argosy.ui.retro.PixelCover
 import com.nendo.argosy.ui.retro.PixelCoverSize
 import com.nendo.argosy.ui.retro.PixelCoverStore
 import com.nendo.argosy.ui.retro.PixelFill
+import com.nendo.argosy.ui.retro.RetroCardSize
 import com.nendo.argosy.ui.retro.rememberPixelCoverStore
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.HomeRowItem
@@ -119,7 +120,7 @@ fun rememberRetroCovers(repaired: Map<Long, String>, onFailed: (gameId: Long, pa
 }
 
 /**
- * Keeps the covers around [focusedIndex] ready and their download fills running.
+ * Keeps the covers around [focusedIndex] ready for cards of [size], and their download fills running.
  */
 @Composable
 fun RetroCoversEffect(
@@ -127,13 +128,14 @@ fun RetroCoversEffect(
     items: List<HomeRowItem>,
     focusedIndex: Int,
     around: List<Int>,
+    size: RetroCardSize,
     indicatorFor: (HomeRowItem) -> GameDownloadIndicator
 ) {
     val nearby = around.mapNotNull { items.getOrNull(it) }
-    LaunchedEffect(covers, nearby) {
-        items.getOrNull(focusedIndex)?.let { covers.prepare(it, PixelCoverSize.FOCUSED) }
-        nearby.forEach { covers.prepare(it, PixelCoverSize.RESTING) }
-        nearby.forEach { covers.prepare(it, PixelCoverSize.FOCUSED) }
+    LaunchedEffect(covers, nearby, size) {
+        items.getOrNull(focusedIndex)?.let { covers.prepare(it, size.cover) }
+        nearby.forEach { covers.prepare(it, size.restCover) }
+        nearby.forEach { covers.prepare(it, size.cover) }
     }
     RetroFillsEffect(covers, items, nearby, indicatorFor)
 }

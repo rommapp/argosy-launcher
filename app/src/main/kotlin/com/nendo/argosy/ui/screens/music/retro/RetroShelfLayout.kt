@@ -10,6 +10,7 @@ internal const val PLANK_HEIGHT = 14
 internal const val WINDOW_GAP = 4
 
 private const val DRAWN_HEIGHT = 287
+private const val UPRIGHT_HEIGHT = 536
 private const val PLANK_TOP = 163
 private const val WINDOW_TOP = 183
 private const val MARGIN_SHARE = 40
@@ -23,13 +24,14 @@ private const val STANDS_OUT_FROM = 0.6f
 private const val SLEEVE_LIFT = 2
 
 internal class RetroShelfLayout(val width: Int, val height: Int) {
-    private val spare = height - DRAWN_HEIGHT
+    val isUpright = isUpright(width, height)
+    private val spare = height - if (isUpright) UPRIGHT_HEIGHT else DRAWN_HEIGHT
     private val drop = if (spare > 0) spare / 2 else spare
     val margin = marginOf(width)
     val plankTop = PLANK_TOP + drop
     val windowTop = WINDOW_TOP + drop
     val windowWidth = width - 2 * margin
-    val windowHeight = height - WINDOW_GAP - windowTop
+    val windowHeight = if (isUpright) UPRIGHT_HEIGHT - WINDOW_TOP else height - WINDOW_GAP - windowTop
 
     fun around(focus: Int, count: Int, loops: Boolean): List<Int> {
         if (count <= 0) return emptyList()
@@ -40,6 +42,11 @@ internal class RetroShelfLayout(val width: Int, val height: Int) {
 
     companion object {
         fun marginOf(width: Int): Int = width / MARGIN_SHARE
+
+        /**
+         * Whether a page is tall enough to have its text above its tracks.
+         */
+        fun isUpright(width: Int, height: Int): Boolean = height > width && height > UPRIGHT_HEIGHT
     }
 }
 

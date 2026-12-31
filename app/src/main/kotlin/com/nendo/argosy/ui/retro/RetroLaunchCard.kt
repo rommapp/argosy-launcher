@@ -20,10 +20,30 @@ import com.nendo.argosy.data.wallpaper.LockScreenText
 import kotlin.math.roundToInt
 
 /**
- * The size of the card under the cursor in the Home row.
+ * How large the cards of the Home row are: the one under the cursor, and the ones at rest, whose
+ * middles are [pitch] apart.
  */
-const val RETRO_CARD_WIDTH = 154
-const val RETRO_CARD_HEIGHT = 166
+enum class RetroCardSize(
+    val width: Int,
+    val height: Int,
+    val restWidth: Int,
+    val restHeight: Int,
+    val pitch: Int,
+    val cover: PixelCoverSize,
+    val restCover: PixelCoverSize
+) {
+    NORMAL(154, 166, 114, 128, 124, PixelCoverSize.FOCUSED, PixelCoverSize.RESTING),
+    TALL(250, 276, 176, 200, 206, PixelCoverSize.TALL_FOCUSED, PixelCoverSize.TALL_RESTING);
+
+    companion object {
+        private const val TALL_FROM = 600
+
+        /**
+         * The size for a screen [height] grid pixels tall.
+         */
+        fun on(height: Int): RetroCardSize = if (height >= TALL_FROM) TALL else NORMAL
+    }
+}
 
 /**
  * How much of a card's height isn't its picture.
@@ -31,6 +51,7 @@ const val RETRO_CARD_HEIGHT = 166
 const val RETRO_CARD_FOOT = 31
 
 private const val PICTURE_TOP = 5
+private const val TITLE_UP = 24
 private const val BELOW_GAP = 12
 private const val WIDEST = 504
 private const val MARGIN = 20
@@ -45,7 +66,8 @@ private const val OPAQUE = 255
  * and the card's middle.
  */
 class RetroLaunchSpot(height: Int) {
-    val titleTop = height / 2 - 88
+    val size = RetroCardSize.on(height)
+    val titleTop = height / 2 - TITLE_UP - size.cover.height / 2
     val cardCenter = height / 2 + 34
 }
 
@@ -112,20 +134,21 @@ private fun nameLine(lines: PixelLines, name: String, width: Int): PixelLine =
 fun RetroLaunchCard(coverPath: String?, title: String?, modifier: Modifier = Modifier, below: @Composable () -> Unit) {
     val store = rememberPixelCoverStore()
     val normalSize = LocalDensity.current
-    LaunchedEffect(store, coverPath) { coverPath?.let { store.prepare(it, PixelCoverSize.FOCUSED) } }
     PixelGrid(modifier) {
         val lines = LocalPixelLines.current
         val spot = RetroLaunchSpot(maxHeight.value.roundToInt())
-        val top = spot.cardCenter - RETRO_CARD_HEIGHT / 2
+        val size = spot.size
+        val top = spot.cardCenter - size.height / 2
+        LaunchedEffect(store, coverPath, size) { coverPath?.let { store.prepare(it, size.cover) } }
         Canvas(Modifier.fillMaxSize()) {
-            val left = (pixelWidth / 2 - RETRO_CARD_WIDTH / 2f).roundToInt()
-            (store.cover(coverPath, PixelCoverSize.FOCUSED) ?: keptLaunchCover(coverPath))?.let { cover ->
-                cardCover(cover, PixelBox(left, top, RETRO_CARD_WIDTH, RETRO_CARD_HEIGHT), bare = 1f)
+            val left = (pixelWidth / 2 - size.width / 2f).roundToInt()
+            (store.cover(coverPath, size.cover) ?: keptLaunchCover(coverPath, size.cover))?.let { cover ->
+                cardCover(cover, PixelBox(left, top, size.width, size.height), bare = 1f)
             }
             if (title != null) titlePlate(title, spot.titleTop, lines, RetroColors.well, hug = 1f)
         }
         Box(
-            Modifier.offset(y = (top + RETRO_CARD_HEIGHT - RETRO_CARD_FOOT + PICTURE_TOP + BELOW_GAP).dp).fillMaxWidth(),
+            Modifier.offset(y = (top + size.height - RETRO_CARD_FOOT + PICTURE_TOP + BELOW_GAP).dp).fillMaxWidth(),
             contentAlignment = Alignment.TopCenter
         ) {
             CompositionLocalProvider(LocalDensity provides normalSize, content = below)

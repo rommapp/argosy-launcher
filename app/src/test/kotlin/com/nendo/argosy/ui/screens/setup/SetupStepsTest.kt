@@ -38,10 +38,10 @@ class SetupStepsTest {
     }
 
     @Test
-    fun `a style with a Home of its own has no Home layout page`() {
-        val classic = setupPlan(SetupOffers(homeLayouts = false))
-        assertEquals(customization - SetupPage.HOME_LAYOUT, classic.filter { it in customization })
-        assertEquals(SetupPage.LIBRARY_LOOK, nextPage(SetupPage.THEME, classic, SetupState.Complete))
+    fun `Classic asks nothing about Home and the Library, which it draws its own way`() {
+        val classic = setupPlan(SetupOffers(classic = true))
+        assertEquals(listOf(SetupPage.THEME), classic.filter { it in customization })
+        assertEquals(SetupPage.DONE, nextPage(SetupPage.THEME, classic, SetupState.Complete))
     }
 
     @Test

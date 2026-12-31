@@ -29,7 +29,12 @@ class PixelCover(val color: ImageBitmap, val grey: ImageBitmap) {
 enum class PixelCoverSize(val width: Int, val height: Int, val colors: Int, val cropped: Boolean = false) {
     FOCUSED(140, 128, 48),
     RESTING(104, 92, 48),
+    TALL_FOCUSED(236, 236, 48),
+    TALL_RESTING(164, 162, 48),
     TILE(48, 44, 32),
+    TILE_MEDIUM(65, 60, 32),
+    TILE_LARGE(98, 90, 48),
+    TILE_HUGE(149, 136, 48),
     THUMB(14, 14, 12, cropped = true),
     SLOT(104, 78, 32, cropped = true),
     SLEEVE(96, 96, 48, cropped = true),

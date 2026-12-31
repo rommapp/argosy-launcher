@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.library.retro
 
+import com.nendo.argosy.data.preferences.GridDensity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -18,7 +19,7 @@ class RetroLibraryShapeTest {
         assertEquals(8 to 4, shape.columns to shape.rows)
         assertEquals(10, shape.listRows)
         assertEquals(170 to 454, shape.gamesLeft to shape.gamesWidth)
-        assertEquals(204, shape.windowHeight)
+        assertEquals(204 to 204, shape.listHeight to shape.gamesHeight)
         assertEquals(listOf(172, 188, 610), listOf(shape.ticksLeft, shape.tilesLeft, shape.barLeft))
     }
 
@@ -38,8 +39,32 @@ class RetroLibraryShapeTest {
             assertTrue("$width", shape.ticksLeft > shape.gamesLeft)
             assertTrue("$width", shape.ticksLeft + TICKS_WIDTH <= shape.tilesLeft)
             assertTrue("$width", shape.tilesLeft + shape.tilesWidth <= shape.barLeft)
-            assertTrue("$width", shape.tilesTop + shape.tilesHeight <= shape.windowTop + shape.windowHeight)
+            assertTrue("$width", shape.tilesTop + shape.tilesHeight <= shape.gamesTop + shape.gamesHeight)
         }
+    }
+
+    @Test
+    fun `an upright page has the consoles over the preview, and then the games on the whole width`() {
+        val landing = RetroLibraryShape(360, 800 - bars, onLanding = true)
+        assertTrue(landing.showsList)
+        assertEquals(landing.innerWidth, landing.listWidth)
+        assertTrue(landing.windowTop + landing.listHeight < landing.gamesTop)
+        assertTrue(landing.gamesTop + landing.gamesHeight < landing.infoTop)
+
+        val games = RetroLibraryShape(360, 800 - bars)
+        assertTrue(!games.showsList)
+        assertEquals(games.innerWidth, games.gamesWidth)
+        assertEquals(3, games.columns)
+    }
+
+    @Test
+    fun `the size chosen for the Library changes the covers on both pages`() {
+        fun columns(width: Int, height: Int) = GridDensity.entries.map {
+            RetroLibraryShape(width, height - bars, density = it).columns
+        }
+
+        assertEquals(listOf(8, 8, 6), columns(640, 360))
+        assertEquals(listOf(4, 3, 2), columns(360, 800))
     }
 
     @Test

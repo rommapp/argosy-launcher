@@ -271,9 +271,8 @@ const val DEFAULT_LANE_COUNT = 3
 
 /**
  * The layout in use plus every layout's settings. On a screen without room for the player's own
- * choice, [keptChoice] holds it and is what gets stored as the selection. [fitsEveryLayout] and
- * [isLandscape] describe the screen and are never stored. [modern] is the layout to go back to
- * while the style is Classic.
+ * choice, [keptChoice] holds it and is what gets stored as the selection. [fitsEveryLayout] describes
+ * the screen and is never stored. [modern] is the layout to go back to while the style is Classic.
  */
 data class HomeLayoutSettings(
     val selected: HomeLayoutKind = HomeLayoutKind.CAROUSEL,
@@ -285,7 +284,6 @@ data class HomeLayoutSettings(
     val sections: HomeSections = HomeSections(),
     val boxArt3d: Boolean = false,
     val fitsEveryLayout: Boolean = true,
-    val isLandscape: Boolean = true,
     val keptChoice: HomeLayoutKind? = null,
     val modern: HomeLayoutKind = HomeLayoutKind.CAROUSEL
 ) {
@@ -302,6 +300,11 @@ data class HomeLayoutSettings(
         get() = if ((keptChoice ?: selected) == HomeLayoutKind.RETRO) AppStyle.CLASSIC else AppStyle.MODERN
 
     /**
+     * Whether Classic is on screen now, and not only chosen.
+     */
+    val showsClassic: Boolean get() = selected == HomeLayoutKind.RETRO
+
+    /**
      * The styles to pick from on this screen: the ones it has room for, and the one in use.
      */
     val offeredStyles: List<AppStyle>
@@ -316,21 +319,19 @@ data class HomeLayoutSettings(
             selected = HomeLayoutKind.RETRO,
             keptChoice = null,
             modern = keptChoice ?: selected
-        ).onScreen(fitsEveryLayout, isLandscape)
-        else -> copy(selected = modern, keptChoice = null).onScreen(fitsEveryLayout, isLandscape)
+        ).onScreen(fitsEveryLayout)
+        else -> copy(selected = modern, keptChoice = null).onScreen(fitsEveryLayout)
     }
 
-    private fun fits(kind: HomeLayoutKind): Boolean =
-        (fitsEveryLayout || !kind.needsRoom) && (isLandscape || !kind.needsLandscape)
+    private fun fits(kind: HomeLayoutKind): Boolean = fitsEveryLayout || !kind.needsRoom
 
     /**
-     * These settings on a screen that [fitsEveryLayout] or not and [isLandscape] or not. A choice
-     * that doesn't fit gives way to the auto grid, or Classic to its [modern] layout, and comes back
-     * on a screen it fits.
+     * These settings on a screen that [fitsEveryLayout] or not. A choice that doesn't fit gives way to
+     * the auto grid, or Classic to its [modern] layout, and comes back on a screen it fits.
      */
-    fun onScreen(fitsEveryLayout: Boolean, isLandscape: Boolean = true): HomeLayoutSettings {
+    fun onScreen(fitsEveryLayout: Boolean): HomeLayoutSettings {
         val choice = keptChoice ?: selected
-        val here = copy(fitsEveryLayout = fitsEveryLayout, isLandscape = isLandscape)
+        val here = copy(fitsEveryLayout = fitsEveryLayout)
         return if (here.fits(choice)) {
             here.copy(selected = choice, keptChoice = null)
         } else {

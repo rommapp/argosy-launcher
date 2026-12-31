@@ -1,7 +1,9 @@
 package com.nendo.argosy.ui.screens.library.retro
 
-const val TILE_WIDTH = 52
-const val TILE_HEIGHT = 48
+import com.nendo.argosy.data.preferences.GridDensity
+import com.nendo.argosy.ui.retro.PixelCoverSize
+
+const val TILE_RIM = 2
 const val CONSOLE_ROW = 18
 const val HEADER_TOP = 2
 const val HEADER_HEIGHT = 16
@@ -16,6 +18,7 @@ private const val SLIM_MARGIN = 8
 private const val LIST_WIDTH = 146
 private const val SLIM_LIST_WIDTH = 106
 private const val GAP = 8
+private const val PREVIEW_HEIGHT = 170
 private const val WINDOW_GAP = 3
 private const val FRAME = 12
 private const val TICKS_INSET = 2
@@ -27,26 +30,48 @@ private const val TICK_SIDE = 5
 
 /**
  * Where everything on the 16-bit Library goes, in grid pixels, on a page [width] by [height] between
- * the console's bars.
+ * the console's bars. On an upright page the consoles [onLanding] are above the preview, and the
+ * games have the whole width. The covers follow [density], and are larger on an upright page.
  */
-data class RetroLibraryShape(val width: Int, val height: Int) {
+data class RetroLibraryShape(
+    val width: Int,
+    val height: Int,
+    val onLanding: Boolean = false,
+    val density: GridDensity = GridDensity.NORMAL
+) {
+    private val isUpright: Boolean = width < WIDE_LIST_FROM && height > width
+    val cover: PixelCoverSize = when (density) {
+        GridDensity.COMPACT -> if (isUpright) PixelCoverSize.TILE_MEDIUM else PixelCoverSize.TILE
+        GridDensity.NORMAL -> if (isUpright) PixelCoverSize.TILE_LARGE else PixelCoverSize.TILE
+        GridDensity.SPACIOUS -> if (isUpright) PixelCoverSize.TILE_HUGE else PixelCoverSize.TILE_MEDIUM
+    }
+    val tileWidth: Int = cover.width + 2 * TILE_RIM
+    val tileHeight: Int = cover.height + 2 * TILE_RIM
+    val showsList: Boolean = !isUpright || onLanding
     val margin: Int = if (width < ROOMY) SLIM_MARGIN else MARGIN
     val innerWidth: Int = width - 2 * margin
-    val listWidth: Int = if (width < WIDE_LIST_FROM) SLIM_LIST_WIDTH else LIST_WIDTH
+    val listWidth: Int = when {
+        isUpright -> innerWidth
+        width < WIDE_LIST_FROM -> SLIM_LIST_WIDTH
+        else -> LIST_WIDTH
+    }
     val windowTop: Int = HEADER_TOP + HEADER_HEIGHT + HEADER_TOP
     val infoTop: Int = height - WINDOW_GAP - INFO_HEIGHT
-    val windowHeight: Int = infoTop - WINDOW_GAP - windowTop
-    val listRows: Int = ((windowHeight - FRAME) / CONSOLE_ROW).coerceAtLeast(1)
-    val gamesLeft: Int = margin + listWidth + GAP
+    private val room: Int = infoTop - WINDOW_GAP - windowTop
+    val listHeight: Int = if (isUpright) room - PREVIEW_HEIGHT - WINDOW_GAP else room
+    val listRows: Int = ((listHeight - FRAME) / CONSOLE_ROW).coerceAtLeast(1)
+    val gamesLeft: Int = if (isUpright) margin else margin + listWidth + GAP
+    val gamesTop: Int = if (isUpright && onLanding) windowTop + listHeight + WINDOW_GAP else windowTop
     val gamesWidth: Int = width - margin - gamesLeft
+    val gamesHeight: Int = if (isUpright && onLanding) PREVIEW_HEIGHT else room
     private val tilesRoom: Int = gamesWidth - TICKS_ROOM - BAR_ROOM
-    val columns: Int = (tilesRoom / TILE_WIDTH).coerceAtLeast(1)
-    val rows: Int = ((windowHeight - FRAME) / TILE_HEIGHT).coerceAtLeast(1)
-    val tilesWidth: Int = columns * TILE_WIDTH
-    val tilesHeight: Int = rows * TILE_HEIGHT
+    val columns: Int = (tilesRoom / tileWidth).coerceAtLeast(1)
+    val rows: Int = ((gamesHeight - FRAME) / tileHeight).coerceAtLeast(1)
+    val tilesWidth: Int = columns * tileWidth
+    val tilesHeight: Int = rows * tileHeight
     val ticksLeft: Int = gamesLeft + TICKS_INSET
     val tilesLeft: Int = gamesLeft + TICKS_ROOM + (tilesRoom - tilesWidth) / 2
-    val tilesTop: Int = windowTop + (windowHeight - tilesHeight) / 2
+    val tilesTop: Int = gamesTop + (gamesHeight - tilesHeight) / 2
     val barLeft: Int = gamesLeft + gamesWidth - BAR_INSET
 }
 

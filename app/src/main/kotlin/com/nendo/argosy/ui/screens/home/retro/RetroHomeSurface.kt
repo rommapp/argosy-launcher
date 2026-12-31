@@ -24,7 +24,6 @@ import com.nendo.argosy.ui.navigation.LocalAppPages
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.retro.indexOf
 import com.nendo.argosy.ui.retro.LocalRetroAccent
-import com.nendo.argosy.ui.retro.PIXEL_GRID_HEIGHT
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelGrid
 import com.nendo.argosy.ui.retro.PixelText
@@ -59,13 +58,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 private const val STRIP_TOP = 36
-private const val TITLE_TOP = 56
-private const val CARDS_CENTER = 191
 private const val HEAD_LEAVE = 120
-private const val FOOT_LEAVE = 130
-private const val LIST_TOP = 275
-private const val HINTS_TOP = 306
-private const val HEAD_LIFT = 72
 private const val MEDIA_SKIN = "media"
 private const val LONGEST_PLATFORM = 17
 private const val LOADING_SHOWS_AFTER_MS = 400L
@@ -111,13 +104,14 @@ fun RetroHomeSurface(
     val accent = rememberRetroAccent()
     val motion = rememberRetroDrawerMotion(row.drawer)
     val leave = rememberRetroLeave()
-    val lift = { (motion.lift.value * HEAD_LIFT + leave() * HEAD_LEAVE).roundToInt() }
     val skin = rememberFadedSkin(rememberPageSkin(uiState.skinSlug))
     ReportConsole(uiState.skinSlug)
     val press: (InputButton) -> Unit = LocalHintTapDispatch.current ?: {}
     PixelGrid(modifier.background(skin.ground)) {
         CompositionLocalProvider(LocalRetroAccent provides accent) {
-            val spare = maxHeight.value.roundToInt() - PIXEL_GRID_HEIGHT
+            val height = maxHeight.value.roundToInt()
+            val stripLift = RetroHomeSpots(height).titleLift
+            val lift = { (motion.lift.value * stripLift + leave() * HEAD_LEAVE).roundToInt() }
             val covers = rememberRetroCovers(uiState.repairedCoverPaths, actions.onCoverFailed)
             val gameId = (uiState.focusedItem as? HomeRowItem.Game)?.game?.id
             RetroBackdrop(skin, gameId)
@@ -147,9 +141,7 @@ fun RetroHomeSurface(
                 hints = buttons,
                 skin = skin,
                 onPress = press,
-                modifier = Modifier.pixelDown {
-                    PIXEL_GRID_HEIGHT + spare - ((1 - leave()) * RETRO_BOTTOM_BAR_HEIGHT).roundToInt()
-                }
+                modifier = Modifier.pixelDown { height - ((1 - leave()) * RETRO_BOTTOM_BAR_HEIGHT).roundToInt() }
             )
         }
     }
@@ -174,9 +166,8 @@ private fun BoxWithConstraintsScope.Games(
     val motion = moves.drawer
     val leave = moves.leave
     val width = maxWidth.value.roundToInt()
-    val spare = maxHeight.value.roundToInt() - PIXEL_GRID_HEIGHT
-    val drop = spare.coerceAtLeast(0) / 2
-    val squeeze = spare.coerceAtMost(0)
+    val height = maxHeight.value.roundToInt()
+    val spots = remember(height) { RetroHomeSpots(height) }
     val items = uiState.currentItems
     val focused = uiState.focusedItem
     if (items.isEmpty() || focused == null || homeRowFallback(uiState) != null) {
@@ -191,47 +182,48 @@ private fun BoxWithConstraintsScope.Games(
         saveCounts = row.saveCounts
     )
     val position = rememberRetroRowPosition(cards.focusedIndex, items.size, cards.loops, key = uiState.currentRow)
-    val nearby = cards.around(width)
-    RetroCoversEffect(covers, items, cards.focusedIndex, nearby, row.indicatorFor)
+    val nearby = cards.around(width, spots.size)
+    RetroCoversEffect(covers, items, cards.focusedIndex, nearby, spots.size, row.indicatorFor)
     val uncounted = nearby.mapNotNull { (items[it] as? HomeRowItem.Game)?.game }
         .filter { it.isDownloaded && it.id !in row.saveCounts }.map { it.id }
     LaunchedEffect(uncounted) { actions.onCountSaves(uncounted) }
     val groups = remember(uiState.currentRow, items) { retroGroups(uiState) }
-    val spot = RetroLaunchSpot(PIXEL_GRID_HEIGHT + spare)
-    val stage = remember(drop,squeeze, spare, motion.lift, motion.aside, leave) {
+    val spot = RetroLaunchSpot(height)
+    val stage = remember(spots, motion.lift, motion.aside, leave) {
         RetroStage(
-            centerY = CARDS_CENTER + drop + squeeze / 2,
+            size = spots.size,
+            centerY = spots.cardsCenter,
             launchCenterY = spot.cardCenter,
-            lift = { motion.lift.value },
-            aside = { motion.aside.value },
+            lift = { motion.lift.value * spots.cardsLift },
+            aside = { if (spots.movesAside) motion.aside.value else 0f },
             leave = leave
         )
     }
     RetroScene(motion.shown, covers, { motion.aside.value }, Modifier.offset(y = RETRO_TOP_BAR_HEIGHT.dp))
     RetroCardRow(cards, position, covers, stage, skin, actions)
-    val sink = { (leave() * FOOT_LEAVE).roundToInt() }
+    val sink = { (leave() * (height - spots.listTop)).roundToInt() }
     RetroTitle(
         title = titleOf(focused),
         facts = retroFacts(focused, row.indicatorFor(focused)),
         skin = skin,
         leave = leave,
         modifier = Modifier.pixelDown {
-            val top = TITLE_TOP + drop - motion.lift.value * (HEAD_LIFT + drop)
+            val top = spots.titleTop - motion.lift.value * spots.titleLift
             (top + (spot.titleTop - top) * leave()).roundToInt()
         }
     )
     if (row.drawer == null) {
-        RetroTinyList(cards, groups, position, covers, skin, actions, Modifier.pixelDown { LIST_TOP + drop + squeeze + sink() })
+        RetroTinyList(cards, groups, position, covers, skin, actions, Modifier.pixelDown { spots.listTop + sink() })
         RetroHintLine(
             hints = rowHints(focused, onSections, row, showsJump = groups.isNotEmpty() && row.triggersJump),
             onPress = LocalHintTapDispatch.current ?: {},
-            modifier = Modifier.pixelDown { HINTS_TOP + drop + squeeze + sink() }
+            modifier = Modifier.pixelDown { spots.hintsTop + sink() }
         )
     }
     val shown = motion.shown
     val game = (focused as? HomeRowItem.Game)?.game
     if (shown != null && game != null) {
-        val floor = PIXEL_GRID_HEIGHT + spare - RETRO_BOTTOM_BAR_HEIGHT
+        val floor = height - RETRO_BOTTOM_BAR_HEIGHT
         RetroDrawerPanel(
             drawer = shown,
             game = game,

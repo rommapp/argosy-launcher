@@ -31,6 +31,7 @@ import kotlinx.coroutines.delay
 
 private const val PAD = 13
 private const val TOP = 9
+private const val UPRIGHT_TRACKS_TOP = 100
 private const val ROW = 16
 private const val TRACK_ROW = 18
 private const val TEXT_SHARE = 48
@@ -100,12 +101,14 @@ internal fun RetroShelfDetails(
     val accent = LocalRetroAccent.current
     val quiet = accent.quiet
     val ink = accent.ink
-    val textWidth = (layout.windowWidth - 2 * PAD) * TEXT_SHARE / PERCENT
-    val rule = PAD + textWidth + PAD / 2
+    val inner = layout.windowWidth - 2 * PAD
+    val textWidth = if (layout.isUpright) inner else inner * TEXT_SHARE / PERCENT
+    val rule = if (layout.isUpright) 0 else PAD + textWidth + PAD / 2
     val right = layout.windowWidth - PAD
     val titleLeft = rule + NUMBER_ROOM + PAD / 2
     val text = rememberDetailsText(state, column, textWidth)
-    val shown = ((layout.windowHeight - TOP) / TRACK_ROW).coerceAtLeast(0)
+    val tracksTop = if (layout.isUpright) UPRIGHT_TRACKS_TOP else TOP
+    val shown = ((layout.windowHeight - tracksTop) / TRACK_ROW).coerceAtLeast(0)
     val rows = remember(lines, tracks, shown, right, titleLeft) {
         tracks.take(shown).mapIndexed { index, track ->
             lines.trackLine(track, track.trackNumber ?: (index + 1), right - titleLeft)
@@ -122,9 +125,14 @@ internal fun RetroShelfDetails(
         text.front?.let { row(it, white = false) }
         text.note?.let { row(it, white = false) }
         text.badge?.drawShadowed(this, PAD, y + 3, ink.good)
-        pixelRect(rule, TOP + 1, 1, layout.windowHeight - 2 * TOP - 2, ink.text.copy(alpha = RULE_ALPHA))
+        val ruleInk = ink.text.copy(alpha = RULE_ALPHA)
+        if (layout.isUpright) {
+            pixelRect(PAD, tracksTop - TOP, inner, 1, ruleInk)
+        } else {
+            pixelRect(rule, TOP + 1, 1, layout.windowHeight - 2 * TOP - 2, ruleInk)
+        }
         rows.forEachIndexed { index, track ->
-            val top = TOP - 1 + index * TRACK_ROW
+            val top = tracksTop - 1 + index * TRACK_ROW
             track.number.drawShadowed(this, titleLeft - PAD / 2 - track.number.width, top + 4, ink.signal)
             track.title.drawShadowed(this, titleLeft, top, ink.text)
             track.time?.let { it.drawShadowed(this, right - it.width, top, quiet) }

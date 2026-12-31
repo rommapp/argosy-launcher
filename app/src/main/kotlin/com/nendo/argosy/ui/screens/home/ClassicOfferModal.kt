@@ -31,6 +31,7 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.isShortScreen
 
 private const val PREVIEW_SHARE = 1.5f
+private const val UPRIGHT_PREVIEW_SHARE = 0.5f
 
 /**
  * Shows the Classic style once, as [preview], and offers to turn it on. Its input goes through
@@ -43,6 +44,7 @@ fun ClassicOfferModal(
     preview: @Composable (Modifier) -> Unit
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp
+    val screenHeight = LocalConfiguration.current.screenHeightDp
     val stacked = screenWidth < ComponentDefaults.InputTour.narrowScreenWidthDp
     val short = isShortScreen()
     val widthRatio = if (short || stacked) {
@@ -58,7 +60,11 @@ fun ClassicOfferModal(
             verticalArrangement = Arrangement.spacedBy(if (short) Dimens.spacingSm else Dimens.spacingLg)
         ) {
             if (stacked) {
-                preview(Modifier.fillMaxWidth())
+                preview(
+                    Modifier
+                        .fillMaxWidth(if (screenHeight > screenWidth) UPRIGHT_PREVIEW_SHARE else 1f)
+                        .align(Alignment.CenterHorizontally)
+                )
                 OfferText()
             } else {
                 Row(

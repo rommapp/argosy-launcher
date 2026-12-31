@@ -181,7 +181,8 @@ pickers are meant to show exact rows too. None of them reads a query that filter
 Downloading an entry whose group has more than one member, from Game Details, the Library or Home,
 opens a variant picker. Each member shows its title, its filename's region, revision and other
 tags (or its stored regions when the filename has none), and a Hack, Translation or Pre-release
-label where one applies. Choosing one stores it as this device's pick and downloads that rom.
+label where one applies. When those don't tell two members with the same title apart, every row
+shows its file name instead. Choosing one stores it as this device's pick and downloads that rom.
 Launching never prompts.
 
 The pick can be changed later from "Active Variant" in the game menu that holding A opens on Game

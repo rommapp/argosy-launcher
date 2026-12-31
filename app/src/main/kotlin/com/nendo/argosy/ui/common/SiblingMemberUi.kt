@@ -20,3 +20,17 @@ val SiblingMemberKind.labelRes: Int?
  */
 val SiblingGroupMember.detailTokens: List<String>
     get() = fileName?.let { parseRomFileName(it).tags }.orEmpty().ifEmpty { regions }
+
+/**
+ * Whether two members share a title and their [detailTokens] and kind don't tell them apart, so the
+ * whole list has to show file names.
+ */
+fun List<SiblingGroupMember>.needFileNames(): Boolean = groupBy { it.title }.values.any { sameTitle ->
+    sameTitle.size > 1 && (
+        sameTitle.any { it.kind == SiblingMemberKind.RELEASE && it.detailTokens.isEmpty() } ||
+            sameTitle.distinctBy { it.kind to it.detailTokens }.size < sameTitle.size
+        )
+}
+
+fun SiblingGroupMember.details(showsFileName: Boolean): List<String> =
+    fileName?.takeIf { showsFileName }?.let(::listOf) ?: detailTokens

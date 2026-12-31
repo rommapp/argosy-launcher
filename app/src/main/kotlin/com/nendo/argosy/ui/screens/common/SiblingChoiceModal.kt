@@ -21,8 +21,9 @@ import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.domain.model.SiblingGroupMember
-import com.nendo.argosy.ui.common.detailTokens
+import com.nendo.argosy.ui.common.details
 import com.nendo.argosy.ui.common.labelRes
+import com.nendo.argosy.ui.common.needFileNames
 import com.nendo.argosy.ui.components.FocusedScroll
 import com.nendo.argosy.ui.components.Modal
 import com.nendo.argosy.ui.input.InputHandler
@@ -125,7 +126,8 @@ private fun ColumnScope.SiblingChoiceList(
     FocusedScroll(listState = listState, focusedIndex = content.focusIndex)
     val isDownload = content.purpose == SiblingChoicePurpose.DOWNLOAD
     val group = content.group
-    val shownLabel = group?.shownMember?.let { memberSubtext(it) ?: it.title }
+    val showsFileNames = remember(content.members) { content.members.needFileNames() }
+    val shownLabel = group?.shownMember?.let { memberSubtext(it, showsFileNames) ?: it.title }
 
     LazyColumn(
         state = listState,
@@ -159,7 +161,7 @@ private fun ColumnScope.SiblingChoiceList(
                 icon = downloadIcon,
                 iconTint = if (!member.isDownloaded && isDownload) LocalArgosyTheme.current.accentInk else null,
                 label = member.title,
-                subtext = memberSubtext(member),
+                subtext = memberSubtext(member, showsFileNames),
                 isFocused = content.focusIndex == rowIndex,
                 isSelected = if (isDownload) member.isShown else member.isPicked,
                 onClick = {
@@ -172,10 +174,10 @@ private fun ColumnScope.SiblingChoiceList(
 }
 
 @Composable
-private fun memberSubtext(member: SiblingGroupMember): String? {
+private fun memberSubtext(member: SiblingGroupMember, showsFileName: Boolean): String? {
     val kindLabel = member.kind.labelRes?.let { stringResource(it) }
-    val tokens = remember(member.fileName, member.regions) { member.detailTokens }
-    return (listOfNotNull(kindLabel) + tokens)
+    val details = remember(member.fileName, member.regions, showsFileName) { member.details(showsFileName) }
+    return (listOfNotNull(kindLabel) + details)
         .takeIf { it.isNotEmpty() }
         ?.joinToString(TOKEN_SEPARATOR)
 }

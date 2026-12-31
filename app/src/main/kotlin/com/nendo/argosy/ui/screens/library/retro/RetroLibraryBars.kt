@@ -10,6 +10,7 @@ import com.nendo.argosy.data.model.GameButtonView
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.components.liftedReorderHints
 import com.nendo.argosy.ui.gamebuttons.overlayShown
+import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.retro.RetroJump
 import com.nendo.argosy.ui.retro.RetroPageBars
@@ -26,6 +27,16 @@ private const val MEDIA_SKIN = "media"
  * Whether the cursor on the games is drawn. Touch hides it until a cover is tapped.
  */
 val LibraryUiState.showsCursor: Boolean get() = !isTouchMode || hasSelectedGame
+
+/**
+ * Whether the cursor is on the buttons above the covers or the consoles.
+ */
+val LibraryUiState.isOnHeader: Boolean
+    get() = if (isPlatformGrid) {
+        landingHeaderStop != null
+    } else {
+        gamesFocus.region != GamesViewRegion.GAMES && gamesFocus.region != GamesViewRegion.JUMP_LIST
+    }
 
 /**
  * The console whose colors the page wears: the one under the hand on the list, the one in view, or

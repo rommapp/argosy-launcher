@@ -18,7 +18,7 @@
     <string name="retro_home_action_download">下载</string>
     <string name="retro_home_action_resume_download">继续</string>
     <string name="retro_home_action_queued">排队中</string>
-    <string name="retro_home_action_downloading">正在下载</string>
+    <string name="retro_home_action_pause_download">暂停</string>
     <string name="retro_home_action_extracting">正在解压</string>
     <string name="retro_home_action_stream">串流</string>
     <string name="retro_home_action_details">详情</string>

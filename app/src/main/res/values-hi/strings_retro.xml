@@ -18,7 +18,7 @@
     <string name="retro_home_action_download">डाउनलोड करें</string>
     <string name="retro_home_action_resume_download">फिर से शुरू करें</string>
     <string name="retro_home_action_queued">कतार में</string>
-    <string name="retro_home_action_downloading">डाउनलोड हो रहा है</string>
+    <string name="retro_home_action_pause_download">पॉज़ करें</string>
     <string name="retro_home_action_extracting">निकाला जा रहा है</string>
     <string name="retro_home_action_stream">स्ट्रीम करें</string>
     <string name="retro_home_action_details">विवरण</string>

@@ -333,7 +333,7 @@ class HomeViewModel @Inject constructor(
     private val achievementRefetchThresholdMs = 5 * 60 * 1000L
     private var currentBorderStyle: BoxArtBorderStyle = BoxArtBorderStyle.SOLID
     private var lastPlatformRowRule: PlatformRowRule? = null
-    val retroBar = com.nendo.argosy.ui.screens.home.retro.RetroBarFocus()
+    val retroBar = com.nendo.argosy.ui.retro.RetroBarFocus()
     val dockReorder: StateFlow<com.nendo.argosy.ui.components.DockReorderSession?> = dockDelegate.reorder
 
     fun createDockReorderInputHandler(isRtl: Boolean): InputHandler = dockDelegate.createInputHandler(isRtl)
@@ -2434,7 +2434,7 @@ class HomeViewModel @Inject constructor(
             HomeGameActivation.INSTALL -> installApk(game.id)
             HomeGameActivation.LAUNCH -> launchGame(game.id)
             HomeGameActivation.RESUME_DOWNLOAD -> resumeDownload(game.id)
-            HomeGameActivation.IN_PROGRESS -> Unit
+            HomeGameActivation.IN_PROGRESS -> downloadDelegate.pressWhileDownloading(game.id, indicator.isExtracting)
             HomeGameActivation.STEAM_LINK_LAUNCHER -> linkSteamLauncher(game.id)
             HomeGameActivation.STREAM -> streamLauncher.open(game.id)
             HomeGameActivation.DOWNLOAD_EXACT -> downloadDelegate.queueDownload(viewModelScope, game.id)

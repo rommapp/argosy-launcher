@@ -18,16 +18,18 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import androidx.core.content.res.ResourcesCompat
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-private val families = PixelFont.entries.associateWith { FontFamily(Font(it.res)) }
+private const val BODY_LINE = 20
+private const val BODY_SPACE_ABOVE = 0.6f
+private val bodyLines = LineHeightStyle(LineHeightStyle.Alignment(BODY_SPACE_ABOVE), LineHeightStyle.Trim.None)
 
 /**
  * Text in a pixel font, sized to whole grid pixels. A line with letters the font has no picture for
@@ -49,8 +51,10 @@ fun PixelText(
         text = text,
         color = color,
         style = TextStyle(
-            fontFamily = if (pixels) families.getValue(font) else FontFamily.Default,
+            fontFamily = if (pixels) rememberPixelFamily(font.res) else FontFamily.Default,
             fontSize = (if (pixels) font.nativeSize else font.plainSize).sp,
+            lineHeight = if (pixels && font == PixelFont.BODY) BODY_LINE.sp else TextUnit.Unspecified,
+            lineHeightStyle = bodyLines,
             shadow = if (shadow) Shadow(RetroColors.shadow, Offset(offset, offset), 0f) else null
         ),
         textAlign = textAlign,
@@ -65,13 +69,14 @@ fun PixelText(
  */
 class PixelLine(val text: String, val font: PixelFont, private val typeface: Typeface) {
     private val pixels = font.canDraw(text)
+    private val letterByLetter = pixels && !joinsLetters(text)
     private val size = if (pixels) font.nativeSize else font.plainSize
     private val starts = IntArray(text.length)
     val width: Int
 
     init {
         val measuring = paintAt(size * MEASURE_SCALE)
-        if (pixels) {
+        if (letterByLetter) {
             var x = 0
             text.indices.forEach { index ->
                 starts[index] = x
@@ -95,7 +100,7 @@ class PixelLine(val text: String, val font: PixelFont, private val typeface: Typ
         val paint = paintAt(size * step).apply { this.color = color.toArgb() }
         val baseline = (top + font.baseline) * step
         scope.drawIntoCanvas { canvas ->
-            if (pixels) {
+            if (letterByLetter) {
                 text.indices.forEach { index ->
                     canvas.nativeCanvas.drawText(text, index, index + 1, (left + starts[index]) * step, baseline, paint)
                 }
@@ -119,14 +124,13 @@ class PixelLine(val text: String, val font: PixelFont, private val typeface: Typ
  * Measures lines of canvas text once each and keeps the latest ones.
  */
 class PixelLines(private val context: Context) {
-    private val typefaces = HashMap<Int, Typeface>()
     private val lines = object : LinkedHashMap<Pair<String, PixelFont>, PixelLine>(KEPT, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<String, PixelFont>, PixelLine>): Boolean =
             size > KEPT
     }
 
     fun line(text: String, font: PixelFont): PixelLine = lines.getOrPut(text to font) {
-        PixelLine(text, font, typefaces.getOrPut(font.res) { requireNotNull(ResourcesCompat.getFont(context, font.res)) })
+        PixelLine(text, font, PixelTypefaces.of(context, font.res))
     }
 
     /**

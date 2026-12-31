@@ -134,7 +134,7 @@ data class BoxArtStyleConfig(
     val platformIndicatorContent: PlatformIndicatorContent = PlatformIndicatorContent.NAME
 )
 
-private fun BoxArtStyleConfig.withoutEffects(): BoxArtStyleConfig = copy(
+internal fun BoxArtStyleConfig.withoutEffects(): BoxArtStyleConfig = copy(
     cornerRadiusDp = 0.dp,
     borderStyle = BoxArtBorderStyle.SOLID,
     glowAlpha = BoxArtGlowStrength.OFF.alpha,

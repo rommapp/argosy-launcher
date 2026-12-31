@@ -18,7 +18,7 @@
     <string name="retro_home_action_download">Herunterladen</string>
     <string name="retro_home_action_resume_download">Fortsetzen</string>
     <string name="retro_home_action_queued">Wartet</string>
-    <string name="retro_home_action_downloading">Lädt herunter</string>
+    <string name="retro_home_action_pause_download">Pause</string>
     <string name="retro_home_action_extracting">Entpackt</string>
     <string name="retro_home_action_stream">Streamen</string>
     <string name="retro_home_action_details">Details</string>

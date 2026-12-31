@@ -91,6 +91,8 @@ import com.nendo.argosy.data.netplay.VerifySubState
 import com.nendo.argosy.ui.components.CoreCrashModal
 import com.nendo.argosy.ui.components.SaveConflictModal
 import com.nendo.argosy.ui.components.ScreenDimmerOverlay
+import com.nendo.argosy.ui.retro.PixelWipe
+import com.nendo.argosy.ui.retro.pixelMosaic
 import com.nendo.argosy.ui.input.BackgroundConflictInputHandler
 import com.nendo.argosy.ui.input.CapturingInputHandler
 import com.nendo.argosy.ui.input.GamepadEvent
@@ -1311,7 +1313,8 @@ fun ArgosyApp(
                             glass = overlayGlass,
                             modifier = Modifier.fillMaxSize().blur(contentBlur)
                         ) {
-                            Box(modifier = Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop)) {
+                            val starting = com.nendo.argosy.ui.components.launchStatusPhase() != null
+                            Box(Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop).pixelMosaic(starting)) {
                                 if (com.nendo.argosy.ui.navigation.drawsSharedBackdrop(currentRoute)) {
                                     ScreenBackdropLayer(
                                         com.nendo.argosy.ui.theme.backdrop.BackdropRole.CONTENT
@@ -1342,6 +1345,7 @@ fun ArgosyApp(
                         }
                     }
 
+                    PixelWipe(currentRoute)
                     FloatingNavBar(
                         visible = navBarAllowed && navRingState.isBarVisible,
                         destinations = navRingState.destinations,

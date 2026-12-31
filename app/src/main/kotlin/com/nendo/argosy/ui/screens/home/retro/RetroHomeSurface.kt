@@ -21,6 +21,8 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.navigation.LocalAppPages
+import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.retro.indexOf
 import com.nendo.argosy.ui.retro.LocalRetroAccent
 import com.nendo.argosy.ui.retro.PIXEL_GRID_HEIGHT
 import com.nendo.argosy.ui.retro.PixelFont
@@ -284,7 +286,7 @@ private fun barState(uiState: HomeUiState, slot: Int?, input: RetroHomeInput): R
     val shoulders = if (input.triggersJump()) "L" to "R" else "LT" to "RT"
     return RetroBarState(
         pages = names,
-        current = pages.homeIndex,
+        current = pages.indexOf(Screen.Home.route),
         focused = slot,
         clockName = stringResource(R.string.retro_top_bar_quick_panel),
         jump = section?.let { RetroJump(it.name, shoulders.first, shoulders.second) }

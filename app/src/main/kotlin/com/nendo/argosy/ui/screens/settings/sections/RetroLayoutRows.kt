@@ -15,6 +15,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
+import com.nendo.argosy.ui.screens.settings.menu.isInPixels
 import kotlinx.coroutines.flow.update
 
 internal fun retroLayoutRows(): List<SettingsRow> = listOf(
@@ -113,8 +114,7 @@ internal fun LeavePixelsPrompt(uiState: SettingsUiState, viewModel: SettingsView
 
 private val SettingsUiState.retro: RetroConfig get() = display.homeLayout.retro
 
-private fun isInPixels(uiState: SettingsUiState): Boolean =
-    uiState.display.homeLayout.selected == HomeLayoutKind.RETRO
+private fun isInPixels(uiState: SettingsUiState): Boolean = uiState.isInPixels
 
 private fun SettingsViewModel.changeRetro(change: RetroConfig.() -> RetroConfig) {
     val layout = uiState.value.display.homeLayout

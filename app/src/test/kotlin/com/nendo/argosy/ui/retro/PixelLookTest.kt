@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.retro
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import com.nendo.argosy.data.preferences.ScreenRoom
 import com.nendo.argosy.data.preferences.UiScaleStep
 import com.nendo.argosy.domain.model.HomeLayoutKind
@@ -24,6 +25,7 @@ import kotlin.math.roundToInt
 class PixelLookTest {
 
     private val usual = RetroConfig()
+    private val families = PixelFamilies(FontFamily.Default, FontFamily.Monospace)
     private val retro = HomeLayoutSettings().choosing(HomeLayoutKind.RETRO)
     private val densities = listOf(1f, 1.5f, 1.8f, 2f, 3f)
     private val accents = listOf(0f, 48f, 120f, 210f, 300f).map { Color.hsl(it, 0.8f, 0.6f) } + Color.Gray
@@ -39,7 +41,7 @@ class PixelLookTest {
     @Test
     fun `every font pixel is a whole number of device pixels`() {
         densities.forEach { density ->
-            val type = pixelTypeSet(density).named
+            val type = pixelTypeSet(density, families).named
             listOf(type.hero, type.screenTitle, type.body, type.caption).forEach { assertWhole(it, em = 11, density) }
             assertWhole(type.groupHeader, em = 8, density)
         }
@@ -53,7 +55,7 @@ class PixelLookTest {
     @Test
     fun `titles are never smaller than body text`() {
         densities.forEach { density ->
-            val type = pixelTypeSet(density).named
+            val type = pixelTypeSet(density, families).named
             assertTrue(type.screenTitle.fontSize.value >= type.body.fontSize.value)
             assertTrue(type.hero.fontSize.value > type.screenTitle.fontSize.value)
         }

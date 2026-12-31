@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MusicOff
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -56,6 +57,8 @@ import com.nendo.argosy.ui.primitives.HeaderActionButton
 import com.nendo.argosy.ui.primitives.HeaderActionsRow
 import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.screens.home.homeColumnsSlotCount
+import com.nendo.argosy.ui.retro.LocalRetroBarOver
+import com.nendo.argosy.ui.retro.rememberRetroPageInput
 import com.nendo.argosy.ui.screens.music.retro.RetroMusicPage
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -78,13 +81,16 @@ fun MusicScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(viewModel, onBack, onOpenMusicSettings, onOpenListening) {
+    val pageInput = remember(viewModel, onBack, onOpenMusicSettings, onOpenListening) {
         MusicInputHandler(
             viewModel = viewModel,
             onExit = onBack,
             onOpenSettings = onOpenMusicSettings,
             onOpenListening = onOpenListening
         )
+    }
+    val inputHandler = rememberRetroPageInput(pageInput, Screen.Music.route) {
+        viewModel.uiState.value.let { it.search == null && it.contents?.isMoving != true }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -122,12 +128,14 @@ fun MusicScreen(
         val contents = uiState.contents
         val search = uiState.search
         when {
-            inPixels -> RetroMusicPage(
-                uiState = uiState,
-                viewModel = viewModel,
-                onOpenMusicSettings = onOpenMusicSettings,
-                onOpenListening = onOpenListening
-            )
+            inPixels -> CompositionLocalProvider(LocalRetroBarOver provides inputHandler.barOver()) {
+                RetroMusicPage(
+                    uiState = uiState,
+                    viewModel = viewModel,
+                    onOpenMusicSettings = onOpenMusicSettings,
+                    onOpenListening = onOpenListening
+                )
+            }
             search != null -> MusicSearchView(
                 search = search,
                 delegate = viewModel.search,

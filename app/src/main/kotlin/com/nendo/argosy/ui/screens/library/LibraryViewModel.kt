@@ -1557,7 +1557,7 @@ class LibraryViewModel @Inject constructor(
             HomeGameActivation.INSTALL -> installApk(game.id)
             HomeGameActivation.LAUNCH -> launchGame(game.id)
             HomeGameActivation.RESUME_DOWNLOAD -> gameActions.downloads.resumeDownload(game.id)
-            HomeGameActivation.IN_PROGRESS -> Unit
+            HomeGameActivation.IN_PROGRESS -> gameActions.downloads.pressWhileDownloading(game.id, indicator.isExtracting)
             HomeGameActivation.STEAM_LINK_LAUNCHER -> linkSteamLauncher(game.id)
             HomeGameActivation.STREAM -> streamLauncher.open(game.id)
             HomeGameActivation.DOWNLOAD_EXACT, HomeGameActivation.DOWNLOAD_WITH_CHOICE -> downloadGame(game.id)

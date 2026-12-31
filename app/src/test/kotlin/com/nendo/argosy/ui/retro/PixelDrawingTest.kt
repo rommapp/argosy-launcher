@@ -27,6 +27,15 @@ class PixelDrawingTest {
     }
 
     @Test
+    fun `a page opens from closed to clear in whole rows`() {
+        assertEquals(180, wipeRows(360, 1f))
+        assertEquals(0, wipeRows(360, 0f))
+        val rows = (10 downTo 0).map { wipeRows(287, it / 10f) }
+        assertEquals(rows.sortedDescending(), rows)
+        assertTrue(rows.first() * 2 >= 287)
+    }
+
+    @Test
     fun `text sizes round up to whole grid pixels, past a stray device pixel`() {
         assertEquals(30, wholePixels(30, 3))
         assertEquals(30, wholePixels(31, 3))

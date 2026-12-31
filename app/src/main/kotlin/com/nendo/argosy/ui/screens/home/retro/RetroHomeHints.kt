@@ -194,7 +194,7 @@ private val HomeGamePrimaryAction.labelRes: Int
         HomeGamePrimaryAction.PLAY -> R.string.retro_home_action_play
         HomeGamePrimaryAction.RESUME_DOWNLOAD -> R.string.retro_home_action_resume_download
         HomeGamePrimaryAction.QUEUED -> R.string.retro_home_action_queued
-        HomeGamePrimaryAction.DOWNLOADING -> R.string.retro_home_action_downloading
+        HomeGamePrimaryAction.DOWNLOADING -> R.string.retro_home_action_pause_download
         HomeGamePrimaryAction.EXTRACTING -> R.string.retro_home_action_extracting
         HomeGamePrimaryAction.STREAM -> R.string.retro_home_action_stream
         HomeGamePrimaryAction.DOWNLOAD -> R.string.retro_home_action_download

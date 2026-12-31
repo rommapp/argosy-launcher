@@ -52,6 +52,9 @@ class HomeDownloadDelegate @Inject constructor(
         gameActions.downloads.resumeDownload(gameId)
     }
 
+    fun pressWhileDownloading(gameId: Long, isExtracting: Boolean) =
+        gameActions.downloads.pressWhileDownloading(gameId, isExtracting)
+
     fun deleteLocalFile(scope: CoroutineScope, gameId: Long, withSoundtrack: Boolean, onComplete: suspend () -> Unit) {
         scope.launch {
             gameActions.removal.deleteAndReport(gameId, withSoundtrack)

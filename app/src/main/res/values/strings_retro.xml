@@ -31,9 +31,10 @@
     <string name="retro_home_action_download">Download</string>
     <!-- Continues a paused download. -->
     <string name="retro_home_action_resume_download">Resume</string>
-    <!-- Not actions: the game is waiting for its download, downloading, or being unpacked. -->
+    <!-- Pauses the download that is running. Verb. -->
+    <string name="retro_home_action_pause_download">Pause</string>
+    <!-- Not actions: the game is waiting for its download, or being unpacked. -->
     <string name="retro_home_action_queued">Queued</string>
-    <string name="retro_home_action_downloading">Downloading</string>
     <string name="retro_home_action_extracting">Extracting</string>
     <!-- Plays the game from a server without downloading it. -->
     <string name="retro_home_action_stream">Stream</string>

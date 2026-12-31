@@ -68,7 +68,10 @@ import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.library.retro.RetroLibrary
 import com.nendo.argosy.ui.screens.library.retro.RetroLibraryLinks
+import com.nendo.argosy.ui.screens.library.retro.isOnHeader
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.retro.LocalRetroBarOver
+import com.nendo.argosy.ui.retro.rememberRetroPageInput
 import com.nendo.argosy.ui.theme.PixelLook
 import kotlin.math.abs
 
@@ -140,7 +143,7 @@ fun LibraryScreen(
     }
 
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(onGameSelect, onMediaLibrarySelect, onDrawerToggle, isDefaultView) {
+    val pageInput = remember(onGameSelect, onMediaLibrarySelect, onDrawerToggle, isDefaultView) {
         viewModel.createInputHandler(
             isDefaultView = isDefaultView,
             onGameSelect = onGameSelect,
@@ -149,6 +152,12 @@ fun LibraryScreen(
             onDrawerToggle = onDrawerToggle
         )
     }
+    val inputHandler = rememberRetroPageInput(
+        page = pageInput,
+        route = Screen.Library.route,
+        isAtTop = { viewModel.uiState.value.isOnHeader },
+        canLeave = { viewModel.uiState.value.let { !it.hasOverlay && !it.isReorderingPlatforms } }
+    )
 
     LaunchedEffect(viewModel) { viewModel.followFocusLeds() }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -208,7 +217,10 @@ fun LibraryScreen(
     } else {
         null
     }
-    CompositionLocalProvider(com.nendo.argosy.ui.screens.stream.LocalStreamFirst provides streamFirst) {
+    CompositionLocalProvider(
+        com.nendo.argosy.ui.screens.stream.LocalStreamFirst provides streamFirst,
+        LocalRetroBarOver provides inputHandler.barOver()
+    ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize().then(swipeGestureModifier)) {
                 when {

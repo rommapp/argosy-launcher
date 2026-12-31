@@ -20,6 +20,7 @@ import com.nendo.argosy.ui.navigation.LocalAppPages
 import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.theme.PixelLook
+import com.nendo.argosy.ui.util.observeTouchDown
 import kotlin.math.roundToInt
 
 /**
@@ -48,6 +49,7 @@ fun RetroPage(
     val accent = rememberRetroAccent()
     val shown = rememberShell(skin)
     val pages = LocalAppPages.current
+    val over = LocalRetroBarOver.current
     PixelGrid(modifier.background(shown.ground)) {
         CompositionLocalProvider(LocalRetroAccent provides accent) {
             val height = maxHeight.value.roundToInt()
@@ -56,28 +58,40 @@ fun RetroPage(
                 Modifier
                     .offset(y = RETRO_TOP_BAR_HEIGHT.dp)
                     .fillMaxWidth()
-                    .height((height - RETRO_TOP_BAR_HEIGHT - RETRO_BOTTOM_BAR_HEIGHT).dp),
+                    .height((height - RETRO_TOP_BAR_HEIGHT - RETRO_BOTTOM_BAR_HEIGHT).dp)
+                    .observeTouchDown { over.release() },
                 content = content
             )
-            RetroTopBar(
-                state = RetroBarState(
-                    pages = pages.items.map { RetroBarPage(pageSprite(it.route), stringResource(it.labelRes)) },
-                    current = pages.items.indexOfFirst { NavRing.routeMatches(it.route, bars.route) },
-                    focused = null,
-                    clockName = stringResource(R.string.retro_top_bar_quick_panel),
-                    jump = bars.jump
-                ),
-                skin = shown,
-                onTap = { tap -> pages.follow(tap, onJump) }
-            )
+            CompositionLocalProvider(LocalRetroBarOver provides RetroBarOver()) {
+                RetroTopBar(
+                    state = RetroBarState(
+                        pages = pages.items.map { RetroBarPage(pageSprite(it.route), stringResource(it.labelRes)) },
+                        current = pages.items.indexOfFirst { NavRing.routeMatches(it.route, bars.route) },
+                        focused = over.slot,
+                        clockName = stringResource(R.string.retro_top_bar_quick_panel),
+                        jump = bars.jump
+                    ),
+                    skin = shown,
+                    onTap = { tap ->
+                        over.release()
+                        pages.follow(tap, onJump)
+                    }
+                )
+            }
             Box(Modifier.align(Alignment.TopStart).offset(y = (height - RETRO_BOTTOM_BAR_HEIGHT).dp)) {
-                RetroBottomBar(bars.buttons, shown, onPress)
+                RetroBottomBar(if (over.slot != null) barButtons() else bars.buttons, shown, onPress)
             }
         }
     }
 }
 
-private val retroPages = setOf(Screen.Home.route, Screen.Library.route, Screen.Music.route).map(NavRing::token)
+@Composable
+private fun barButtons(): List<Pair<InputButton, String>> = listOf(
+    InputButton.A to stringResource(R.string.retro_home_action_open),
+    InputButton.B to stringResource(R.string.retro_home_action_back)
+)
+
+private val retroPages =setOf(Screen.Home.route, Screen.Library.route, Screen.Music.route).map(NavRing::token)
 
 /**
  * Whether the page at [route] draws the console's bars itself, as it does while the 16-bit look is on.

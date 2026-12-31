@@ -5,33 +5,12 @@ import com.nendo.argosy.ui.input.GamepadEvent
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.navigation.AppPages
-import com.nendo.argosy.ui.navigation.NavRing
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.retro.RetroBarControls
+import com.nendo.argosy.ui.retro.RetroBarFocus
 import com.nendo.argosy.ui.screens.home.HomeUiState
 import com.nendo.argosy.ui.screens.home.carousel.CarouselFocusRow
 import com.nendo.argosy.ui.screens.home.delegates.HomeInputActions
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-
-/**
- * The highlighted slot of the top bar, or null while the bar has no focus.
- */
-class RetroBarFocus {
-    private val _slot = MutableStateFlow<Int?>(null)
-    val slot: StateFlow<Int?> = _slot.asStateFlow()
-
-    fun focus(slot: Int) {
-        _slot.value = slot
-    }
-
-    fun release() {
-        _slot.value = null
-    }
-}
-
-val AppPages.homeIndex: Int
-    get() = items.indexOfFirst { NavRing.routeMatches(it.route, Screen.Home.route) }.coerceAtLeast(0)
 
 /**
  * The 16-bit Home's buttons: [home]'s own, plus the top bar above the sections, the drawer under the
@@ -44,8 +23,10 @@ class RetroHomeInput(
     private val bar: RetroBarFocus,
     private val moveTo: (Int) -> Unit,
     private val openDrawer: () -> Boolean,
-    private val pages: () -> AppPages
+    pages: () -> AppPages
 ) : InputHandler by home {
+
+    private val controls = RetroBarControls(bar, Screen.Home.route, pages)
 
     private val state: HomeUiState get() = actions.uiState.value
 
@@ -61,12 +42,11 @@ class RetroHomeInput(
     override fun onUp(): InputResult {
         if (bar.slot.value != null) return InputResult.handled(SoundType.BOUNDARY)
         if (!isOpen(state) || state.carouselRow != CarouselFocusRow.SECTIONS) return home.onUp()
-        bar.focus(pages().homeIndex)
-        return InputResult.handled(SoundType.SECTION_CHANGE)
+        return controls.enter()
     }
 
     override fun onDown(): InputResult = when {
-        bar.slot.value != null -> leaveBar()
+        controls.slot != null -> controls.leave()
         onCovers(state) && openDrawer() -> InputResult.handled(SoundType.OPEN_MODAL)
         onCovers(state) && !actions.appBarIsDrawn() -> InputResult.handled(SoundType.BOUNDARY)
         else -> home.onDown()
@@ -86,7 +66,7 @@ class RetroHomeInput(
     }
 
     private fun sideways(delta: Int): InputResult? {
-        bar.slot.value?.let { return moveBar(it + delta) }
+        controls.slot?.let { return controls.step(it, delta) }
         val here = state
         val last = here.currentItems.lastIndex
         val atEnd = here.focusedGameIndex == if (delta < 0) 0 else last
@@ -95,37 +75,16 @@ class RetroHomeInput(
         return InputResult.handled(SoundType.SILENT)
     }
 
-    private fun moveBar(slot: Int): InputResult {
-        if (slot !in 0..pages().items.size) return InputResult.handled(SoundType.BOUNDARY)
-        bar.focus(slot)
-        return InputResult.HANDLED
-    }
-
-    private fun leaveBar(): InputResult {
-        bar.release()
-        return InputResult.handled(SoundType.SECTION_CHANGE)
-    }
-
-    override fun onConfirm(): InputResult {
-        val slot = bar.slot.value ?: return home.onConfirm()
-        openSlot(slot)
-        return InputResult.handled(SoundType.SELECT)
-    }
+    override fun onConfirm(): InputResult = controls.slot?.let(controls::open) ?: home.onConfirm()
 
     /**
      * Opens the page at [slot] of the top bar, or the quick panel for the clock after the last page.
      */
     fun openSlot(slot: Int) {
-        bar.release()
-        val here = pages()
-        when (slot) {
-            here.homeIndex -> Unit
-            in here.items.indices -> here.open(here.items[slot].route)
-            else -> here.openQuickPanel()
-        }
+        controls.open(slot)
     }
 
-    override fun onBack(): InputResult = if (bar.slot.value != null) leaveBar() else home.onBack()
+    override fun onBack(): InputResult = if (controls.slot != null) controls.leave() else home.onBack()
 
     override fun onMenu(): InputResult {
         bar.release()

@@ -51,6 +51,9 @@ internal val themeFontsRow = SettingsRow.Link(
 
 internal val themeSettings = SettingsSectionList(
     spacedGroups = true,
+    normalLookOnly = setOf(
+        "theme", "tintBleed", "surfacesSpacer", "surfaceMaterial", "surfaceMaterialStrength", "backdrop", "fonts"
+    ),
     groups = listOf(
         SettingsGroup(
             key = "appearance",

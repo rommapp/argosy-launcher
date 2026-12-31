@@ -264,6 +264,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         layout = themeFontsSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
+        reachable = { themeSettings.layout.focusIndexOf(themeFontsRow, it) >= 0 },
         open = { vm ->
             vm.navigateToSection(SettingsSection.THEME)
             vm.setFocusIndex(themeSettings.layout.focusIndexOf(themeFontsRow, vm.uiState.value))
@@ -276,6 +277,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         layout = themeBackdropSettings.layout,
         stateOf = { it },
         keyOf = { it.key },
+        reachable = { themeSettings.layout.focusIndexOf(themeBackdropRow, it) >= 0 },
         open = { vm ->
             vm.navigateToSection(SettingsSection.THEME)
             vm.setFocusIndex(themeSettings.layout.focusIndexOf(themeBackdropRow, vm.uiState.value))

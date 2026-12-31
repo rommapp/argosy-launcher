@@ -10,6 +10,7 @@ import com.nendo.argosy.data.update.ApkInstallManager
 import com.nendo.argosy.domain.usecase.download.DownloadGameUseCase
 import com.nendo.argosy.domain.usecase.download.DownloadResult
 import com.nendo.argosy.ui.common.toNotificationText
+import com.nendo.argosy.ui.theme.PixelLook
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -53,6 +54,17 @@ class GameDownloadActions @Inject constructor(
     }
 
     fun resumeDownload(gameId: Long) = downloadManager.resumeDownload(gameId)
+
+    /**
+     * What a press on a game that is downloading does: it pauses in the 16-bit look, and nothing
+     * happens in the normal one or once the files are being unpacked.
+     */
+    fun pressWhileDownloading(gameId: Long, isExtracting: Boolean) {
+        if (!PixelLook.isOn || isExtracting) return
+        val downloads = downloadManager.state.value
+        (downloads.activeDownloads + downloads.queue).firstOrNull { it.gameId == gameId }
+            ?.let { downloadManager.pauseDownload(it.rommId) }
+    }
 
     suspend fun repairMissingDiscs(gameId: Long): DownloadResult = downloadGameUseCase.repairMissingDiscs(gameId)
 

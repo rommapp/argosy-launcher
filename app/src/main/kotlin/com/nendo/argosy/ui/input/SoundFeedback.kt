@@ -13,6 +13,7 @@ import com.nendo.argosy.core.media.SfxCacheCleaner
 import com.nendo.argosy.core.media.SfxTranscoder
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
+import com.nendo.argosy.ui.theme.PixelLook
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -42,11 +43,68 @@ enum class SoundPreset(val resourceId: Int?, val displayName: String) {
     BELL_HIGH(R.raw.bell_high, "Bell High"),
     COLLECT(R.raw.collect, "Collect"),
     DISMISS_FAIL(R.raw.dismiss_fail, "Dismiss Fail"),
+    BLIP_MOVE(R.raw.blip_move, "Blip Move"),
+    BLIP_OK(R.raw.blip_ok, "Blip OK"),
+    BLIP_BACK(R.raw.blip_back, "Blip Back"),
+    BLIP_OPEN(R.raw.blip_open, "Blip Open"),
+    BLIP_CLOSE(R.raw.blip_close, "Blip Close"),
+    BLIP_BUMP(R.raw.blip_bump, "Blip Bump"),
+    BLIP_PAGE(R.raw.blip_page, "Blip Page"),
+    BLIP_SWITCH(R.raw.blip_switch, "Blip Switch"),
+    BLIP_COIN(R.raw.blip_coin, "Blip Coin"),
+    BLIP_DROP(R.raw.blip_drop, "Blip Drop"),
+    BLIP_FETCH(R.raw.blip_fetch, "Blip Fetch"),
+    BLIP_GOT_IT(R.raw.blip_got_it, "Blip Got It"),
+    BLIP_START(R.raw.blip_start, "Blip Start"),
     SILENT(null, "Silent"),
     CUSTOM(null, "Custom File"),
     ROMM_MUSIC(null, "RomM Music"),
     DEFAULT(null, "Default");
 }
+
+private val normalPresets = mapOf(
+    SoundType.NAVIGATE to SoundPreset.TAP_LIGHT,
+    SoundType.BOUNDARY to SoundPreset.BUZZ_ERROR,
+    SoundType.SECTION_CHANGE to SoundPreset.HOVER_SOFT,
+    SoundType.SELECT to SoundPreset.POP_CONFIRM,
+    SoundType.BACK to SoundPreset.SWIPE_BACK,
+    SoundType.OPEN_MODAL to SoundPreset.CHIME_OPEN,
+    SoundType.CLOSE_MODAL to SoundPreset.POP_CLOSE,
+    SoundType.FAVORITE to SoundPreset.DING_PICKUP,
+    SoundType.UNFAVORITE to SoundPreset.TICK_ACCEPT,
+    SoundType.DOWNLOAD_START to SoundPreset.NOTIFY_START,
+    SoundType.DOWNLOAD_COMPLETE to SoundPreset.CHIME_SUCCESS,
+    SoundType.DOWNLOAD_CANCEL to SoundPreset.DISMISS_FAIL,
+    SoundType.ERROR to SoundPreset.BUZZ_ERROR,
+    SoundType.VOLUME_PREVIEW to SoundPreset.CLICK_SOFT,
+    SoundType.TOGGLE to SoundPreset.CLICK_SOFT,
+    SoundType.LAUNCH_GAME to SoundPreset.COLLECT
+)
+
+private val pixelPresets = mapOf(
+    SoundType.NAVIGATE to SoundPreset.BLIP_MOVE,
+    SoundType.BOUNDARY to SoundPreset.BLIP_BUMP,
+    SoundType.SECTION_CHANGE to SoundPreset.BLIP_PAGE,
+    SoundType.SELECT to SoundPreset.BLIP_OK,
+    SoundType.BACK to SoundPreset.BLIP_BACK,
+    SoundType.OPEN_MODAL to SoundPreset.BLIP_OPEN,
+    SoundType.CLOSE_MODAL to SoundPreset.BLIP_CLOSE,
+    SoundType.FAVORITE to SoundPreset.BLIP_COIN,
+    SoundType.UNFAVORITE to SoundPreset.BLIP_DROP,
+    SoundType.DOWNLOAD_START to SoundPreset.BLIP_FETCH,
+    SoundType.DOWNLOAD_COMPLETE to SoundPreset.BLIP_GOT_IT,
+    SoundType.DOWNLOAD_CANCEL to SoundPreset.BLIP_DROP,
+    SoundType.ERROR to SoundPreset.BLIP_BUMP,
+    SoundType.VOLUME_PREVIEW to SoundPreset.BLIP_SWITCH,
+    SoundType.TOGGLE to SoundPreset.BLIP_SWITCH,
+    SoundType.LAUNCH_GAME to SoundPreset.BLIP_START
+)
+
+/**
+ * The sound for [type] when the player picked none. The 16-bit look has its own.
+ */
+fun defaultPresetFor(type: SoundType, inPixels: Boolean): SoundPreset? =
+    (if (inPixels) pixelPresets else normalPresets)[type]
 
 @Singleton
 class SoundFeedbackManager @Inject constructor(
@@ -76,29 +134,14 @@ class SoundFeedbackManager @Inject constructor(
     @Volatile
     private var lastBoundaryPlayMs = 0L
 
-    private val defaultPresetMap = mapOf(
-        SoundType.NAVIGATE to SoundPreset.TAP_LIGHT,
-        SoundType.BOUNDARY to SoundPreset.BUZZ_ERROR,
-        SoundType.SECTION_CHANGE to SoundPreset.HOVER_SOFT,
-        SoundType.SELECT to SoundPreset.POP_CONFIRM,
-        SoundType.BACK to SoundPreset.SWIPE_BACK,
-        SoundType.OPEN_MODAL to SoundPreset.CHIME_OPEN,
-        SoundType.CLOSE_MODAL to SoundPreset.POP_CLOSE,
-        SoundType.FAVORITE to SoundPreset.DING_PICKUP,
-        SoundType.UNFAVORITE to SoundPreset.TICK_ACCEPT,
-        SoundType.DOWNLOAD_START to SoundPreset.NOTIFY_START,
-        SoundType.DOWNLOAD_COMPLETE to SoundPreset.CHIME_SUCCESS,
-        SoundType.DOWNLOAD_CANCEL to SoundPreset.DISMISS_FAIL,
-        SoundType.ERROR to SoundPreset.BUZZ_ERROR,
-        SoundType.VOLUME_PREVIEW to SoundPreset.CLICK_SOFT,
-        SoundType.TOGGLE to SoundPreset.CLICK_SOFT,
-        SoundType.LAUNCH_GAME to SoundPreset.COLLECT
-    )
-
     private val presetPriorities = mapOf(
         SoundPreset.TAP_LIGHT to PRIORITY_LOW,
         SoundPreset.HOVER_SOFT to PRIORITY_LOW,
         SoundPreset.CLICK_SOFT to PRIORITY_LOW,
+        SoundPreset.BLIP_MOVE to PRIORITY_LOW,
+        SoundPreset.BLIP_SWITCH to PRIORITY_LOW,
+        SoundPreset.BLIP_GOT_IT to PRIORITY_HIGH,
+        SoundPreset.BLIP_START to PRIORITY_HIGH,
         SoundPreset.CHIME_SUCCESS to PRIORITY_HIGH,
         SoundPreset.COLLECT to PRIORITY_HIGH,
         SoundPreset.BUZZ_ERROR to PRIORITY_HIGH,
@@ -240,7 +283,7 @@ class SoundFeedbackManager @Inject constructor(
     }
 
     fun playDefault(type: SoundType) {
-        defaultPresetMap[type]?.let { playPreset(it) }
+        defaultPresetFor(type, PixelLook.isOn)?.let { playPreset(it) }
     }
 
     private fun refreshCustomSounds() {
@@ -295,7 +338,7 @@ class SoundFeedbackManager @Inject constructor(
         val preset = config?.presetName
             ?.let { name -> SoundPreset.entries.find { it.name == name } }
             ?.takeIf { it.resourceId != null }
-            ?: defaultPresetMap[type]
+            ?: defaultPresetFor(type, PixelLook.isOn)
             ?: return
         playPreset(preset)
     }

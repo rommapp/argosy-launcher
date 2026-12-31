@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import com.nendo.argosy.ui.retro.pixelTypeSet
+import com.nendo.argosy.ui.retro.rememberPixelFamilies
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
 
 private const val UNSCALED_PERCENT = 100
@@ -111,8 +112,8 @@ fun ArgosyMaterialTheme(
     content: @Composable () -> Unit
 ) {
     val density = LocalDensity.current.density
-    val pixels = PixelLook.isOn
-    val shown = remember(type, density, pixels) { if (pixels) pixelTypeSet(density) else type }
+    val families = if (PixelLook.isOn) rememberPixelFamilies() else null
+    val shown = remember(type, density, families) { families?.let { pixelTypeSet(density, it) } ?: type }
     CompositionLocalProvider(LocalArgosyType provides shown.named) {
         MaterialTheme(
             colorScheme = colorScheme,

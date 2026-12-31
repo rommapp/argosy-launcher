@@ -2,9 +2,10 @@ package com.nendo.argosy.ui.retro
 
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
@@ -27,8 +28,18 @@ private const val UI_LINE = 15
 private const val HEADER_EM = 8
 private const val HEADER_LINE = 12
 
-private val uiFamily = FontFamily(Font(R.font.pixel_ui))
-private val headerFamily = FontFamily(Font(R.font.pixel_title))
+/**
+ * The two pixel families of the app's own type. With no [header], group headings look like body text.
+ */
+data class PixelFamilies(val ui: FontFamily, val header: FontFamily?)
+
+@Composable
+fun rememberPixelFamilies(): PixelFamilies {
+    val ui = rememberPixelFamily(R.font.pixel_ui)
+    val isChinese = chineseFormsOf(LocalConfiguration.current.locales[0]) != ChineseForms.NONE
+    val header = if (isChinese) null else rememberPixelFamily(R.font.pixel_title)
+    return remember(ui, header) { PixelFamilies(ui, header) }
+}
 
 private fun stepFor(density: Float, stepsPerUnit: Float): Int = (density * stepsPerUnit).roundToInt().coerceAtLeast(1)
 
@@ -71,8 +82,8 @@ private fun pixelStyle(family: FontFamily, em: Int, line: Int, step: Int, densit
  * The app's type scale in pixel fonts, on a canvas of [density] device pixels per unit. Every font
  * pixel is a whole number of device pixels, so the seven steps come down to three sizes.
  */
-fun pixelTypeSet(density: Float): ArgosyTypeSet {
-    fun ui(step: Int) = pixelStyle(uiFamily, UI_EM, UI_LINE, step, density)
+fun pixelTypeSet(density: Float, families: PixelFamilies): ArgosyTypeSet {
+    fun ui(step: Int) = pixelStyle(families.ui, UI_EM, UI_LINE, step, density)
     val body = ui(textStep(density))
     val title = ui(stepFor(density, TITLE_STEPS_PER_UNIT))
     val hero = ui(stepFor(density, HERO_STEPS_PER_UNIT))
@@ -102,7 +113,9 @@ fun pixelTypeSet(density: Float): ArgosyTypeSet {
             body = body,
             fact = body,
             caption = body,
-            groupHeader = pixelStyle(headerFamily, HEADER_EM, HEADER_LINE, textStep(density), density)
+            groupHeader = families.header
+                ?.let { pixelStyle(it, HEADER_EM, HEADER_LINE, textStep(density), density) }
+                ?: body
         )
     )
 }

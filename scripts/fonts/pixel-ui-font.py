@@ -1,6 +1,6 @@
 """Makes the Jersey 10 the normal screens use while the 16-bit look is on.
 
-Usage: python3 scripts/fonts/pixel-ui-font.py <pixel_body.ttf> <out.ttf>
+Usage: python3 scripts/fonts/pixel-ui-font.py <Jersey10-Regular.ttf> <out.ttf>
 
 The letters are untouched. The em becomes 11 font pixels tall and the line 15, so the font takes the
 same sizes as the app's other fonts, and a letter it lacks falls back to a system letter of the same

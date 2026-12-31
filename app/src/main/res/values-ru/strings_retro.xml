@@ -18,7 +18,7 @@
     <string name="retro_home_action_download">Скачать</string>
     <string name="retro_home_action_resume_download">Продолжить</string>
     <string name="retro_home_action_queued">В очереди</string>
-    <string name="retro_home_action_downloading">Скачивание</string>
+    <string name="retro_home_action_pause_download">Пауза</string>
     <string name="retro_home_action_extracting">Распаковка</string>
     <string name="retro_home_action_stream">Стрим</string>
     <string name="retro_home_action_details">Сведения</string>

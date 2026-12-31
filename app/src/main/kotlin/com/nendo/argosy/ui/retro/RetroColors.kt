@@ -118,10 +118,11 @@ private const val PULSE_STEP_MS = 133
 
 /**
  * The color of the ring around the focused thing, stepping through [accent]'s four shades. It holds
- * the brighter one while not [active].
+ * the brighter one while not [active], and is dim while the top bar has focus over the page.
  */
 @Composable
 fun rememberRetroPulse(accent: RetroAccent, active: Boolean): () -> Color {
+    if (LocalRetroBarOver.current.slot != null) return { accent.quiet }
     if (!active || reducedMotion()) return { accent.ring[1] }
     val turn by rememberInfiniteTransition(label = "retro-pulse").loopingFloat(
         initialValue = 0f,

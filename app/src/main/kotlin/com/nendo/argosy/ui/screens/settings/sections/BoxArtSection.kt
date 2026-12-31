@@ -39,6 +39,8 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 import com.nendo.argosy.ui.theme.LocalUiScale
+import com.nendo.argosy.ui.theme.PixelLook
+import com.nendo.argosy.ui.theme.withoutEffects
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 @Composable
@@ -182,7 +184,7 @@ private fun previewStyle(display: DisplayState): BoxArtStyleConfig = BoxArtStyle
     systemIconPaddingDp = display.systemIconPadding.dp.dp,
     platformIndicatorStyle = display.platformIndicatorStyle,
     platformIndicatorContent = display.platformIndicatorContent
-)
+).let { if (PixelLook.isOn) it.withoutEffects() else it }
 
 private fun sampleGame(uiState: SettingsUiState, placeholderTitle: String): HomeGameUi = uiState.previewGame?.let { game ->
     HomeGameUi(

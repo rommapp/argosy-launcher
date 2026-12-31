@@ -348,9 +348,12 @@ class LibraryJumpListTest {
         downloadIndicators.value = mapOf(1L to GameDownloadIndicator(isDownloading = true))
         val (_, handler) = loaded(LibraryLayout.LIST)
 
+        val downloads = gameActions.downloads
+
         assertTrue(handler.onConfirm().handled)
 
-        verify(exactly = 0) { gameActions.downloads.resumeDownload(any()) }
+        verify(exactly = 1) { downloads.pressWhileDownloading(1L, isExtracting = false) }
+        verify(exactly = 0) { downloads.resumeDownload(any()) }
         verify(exactly = 0) { siblingChoice.requestDownload(any(), any(), any()) }
     }
 

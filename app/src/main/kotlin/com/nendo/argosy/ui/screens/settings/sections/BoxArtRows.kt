@@ -52,6 +52,11 @@ private const val ICON_POSITION_KEY = "iconPos"
 
 internal val boxArtSettings = SettingsSectionList(
     stackedChoices = true,
+    normalLookOnly = setOf(
+        "cornerRadius", "borderStyle", "glassTint", "gradientPreset", "gradientAdvanced",
+        "sampleGrid", "sampleRadius", "minSaturation", "minBrightness", "hueDistance", "saturationBoost", "brightnessClamp",
+        "outerEffect", "outerThickness", "glowIntensity", "glowColor", "innerEffect", "innerThickness"
+    ),
     groups = listOf(
         SettingsGroup("styling", R.string.settings_box_art_section_styling, stylingRows()),
         SettingsGroup("gradient", R.string.settings_box_art_section_gradient, tuningRows()),

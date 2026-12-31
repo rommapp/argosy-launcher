@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.NavBackStackEntry
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import kotlin.math.sign
 
 private const val DEPTH_OFFSET_DIVISOR = 4
@@ -140,6 +141,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.navEnter(
     origin: NavTransitionOrigin,
     reduced: Boolean
 ): EnterTransition {
+    if (PixelLook.isOn) return EnterTransition.None
     if (reduced || isSiblingSwitch()) return siblingFadeIn
     val pivot = openingPivot(origin)
     if (pivot != null) {
@@ -152,6 +154,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.navExit(
     origin: NavTransitionOrigin,
     reduced: Boolean
 ): ExitTransition {
+    if (PixelLook.isOn) return ExitTransition.None
     if (reduced || isSiblingSwitch()) return siblingFadeOut
     if (openingPivot(origin) != null) return depthFadeOut
     return slideOutOfContainer(SlideDirection.Start, depthSpec()) { it / DEPTH_OFFSET_DIVISOR } + depthFadeOut
@@ -161,6 +164,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.navPopEnter(
     origin: NavTransitionOrigin,
     reduced: Boolean
 ): EnterTransition {
+    if (PixelLook.isOn) return EnterTransition.None
     if (reduced || isSiblingSwitch()) return siblingFadeIn
     if (closingPivot(origin) != null) return depthFadeIn
     return slideIntoContainer(SlideDirection.End, depthSpec()) { it / DEPTH_OFFSET_DIVISOR } + depthFadeIn
@@ -170,6 +174,7 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.navPopExit(
     origin: NavTransitionOrigin,
     reduced: Boolean
 ): ExitTransition {
+    if (PixelLook.isOn) return ExitTransition.None
     if (reduced || isSiblingSwitch()) return siblingFadeOut
     val pivot = closingPivot(origin)
     if (pivot != null) {

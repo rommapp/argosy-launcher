@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.menu
 
 import androidx.annotation.StringRes
+import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
@@ -23,7 +24,8 @@ internal class SettingsSectionList(
     val compactHeadings: Boolean = false,
     val focusesOnTouch: Boolean = false,
     val wideRowGaps: Boolean = false,
-    val stackedChoices: Boolean = false
+    val stackedChoices: Boolean = false,
+    private val normalLookOnly: Set<String> = emptySet()
 ) {
     val layout: SettingsLayout<SettingsItem, SettingsUiState>
 
@@ -46,7 +48,9 @@ internal class SettingsSectionList(
         layout = SettingsLayout(
             allItems = itemsByGroup.flatMap { it.second },
             isFocusable = { it is SettingsRow },
-            visibleWhen = { item, state -> item.visibleWhen(state) },
+            visibleWhen = { item, state ->
+                item.visibleWhen(state) && !(item.key in normalLookOnly && state.isInPixels)
+            },
             sectionOf = { groupKeyByItemKey[it.key] },
             sectionTitleRes = { titleResByGroup[it] }
         )
@@ -61,3 +65,6 @@ internal class SettingsSectionList(
     fun focusedRow(state: SettingsUiState): SettingsRow? =
         layout.itemAtFocusIndex(state.focusedIndex, state) as? SettingsRow
 }
+
+internal val SettingsUiState.isInPixels: Boolean
+    get() = display.homeLayout.selected == HomeLayoutKind.RETRO

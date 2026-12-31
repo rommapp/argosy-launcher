@@ -587,7 +587,8 @@ fun HomeScreen(
     OfferHomeLaunchHero(
         enabled = (isColumns && !uiState.videoPreviewPhase.isExpanded) || carouselArtIsLaunchPicture,
         item = if (isColumns) uiState.columns.focusedItem else uiState.focusedItem,
-        bounds = if (isColumns) focusedColumnBounds else screenBounds
+        bounds = if (isColumns) focusedColumnBounds else screenBounds,
+        fromColumn = isColumns
     )
     val carouselTravel = if (isCarousel) rememberCarouselTravel(uiState) else CarouselTravel()
 

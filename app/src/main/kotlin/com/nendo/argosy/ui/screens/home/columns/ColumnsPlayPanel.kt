@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -276,7 +277,7 @@ private fun LastPlayedLine(progress: ColumnsGameProgress) {
     val short = stringResource(R.string.home_columns_last_played_short, formatRelativeTimeShort(context, instant))
     val style = LocalArgosyType.current.fact
     val measurer = rememberTextMeasurer()
-    BoxWithConstraints {
+    BoxWithConstraints(Modifier.padding(end = Tokens.lastPlayedHintRoomDp.dp)) {
         val maxPx = constraints.maxWidth
         val bounded = constraints.hasBoundedWidth
         val text = remember(measurer, style, maxPx, withDevice, verbose, short) {

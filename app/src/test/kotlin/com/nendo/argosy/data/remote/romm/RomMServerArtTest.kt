@@ -58,14 +58,14 @@ class RomMServerArtTest {
     )
 
     @Test
-    fun `background lists ScreenScraper fanart, then every LaunchBox fanart, then screenshots`() {
+    fun `background lists ScreenScraper fanart, every LaunchBox fanart, gameplay, then other screenshots`() {
         assertEquals(
             listOf(
                 ServerArt("$base/assets/romm/resources/roms/1/7/fanart/fanart.png", ArtProvider.SCREENSCRAPER),
                 ServerArt("https://lb.test/fanart-1.jpg", ArtProvider.LAUNCHBOX),
                 ServerArt("https://lb.test/fanart-2.jpg", ArtProvider.LAUNCHBOX),
-                ServerArt("https://lb.test/shot-2.jpg", ArtProvider.ROMM),
-                ServerArt("https://lb.test/shot-1.jpg", ArtProvider.ROMM)
+                ServerArt("https://lb.test/shot-1.jpg", ArtProvider.ROMM),
+                ServerArt("https://lb.test/shot-2.jpg", ArtProvider.ROMM)
             ),
             client.serverArt(rom, ArtSlot.BACKGROUND)
         )

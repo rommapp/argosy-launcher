@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.home.columns
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -129,6 +130,11 @@ internal fun HomeColumnsSurface(
                 palette = rememberCoverGlowPalette(),
                 inputPulse = state.position * PULSE_STRIDE + focusedIndex,
                 modifier = Modifier.matchParentSize()
+            )
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(LocalArgosyTheme.current.surfaceBase.copy(alpha = Tokens.backdropShadeAlpha))
             )
         }
         val bandShown = uiState.columnsConfig.showInfoBand

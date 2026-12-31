@@ -26,12 +26,12 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.collectLatest
 
 @Composable
-internal fun OfferHomeLaunchHero(enabled: Boolean, item: HomeRowItem?, bounds: Rect?) {
+internal fun OfferHomeLaunchHero(enabled: Boolean, item: HomeRowItem?, bounds: Rect?, fromColumn: Boolean) {
     val context = LocalContext.current
     val origins = rememberLaunchHeroOrigins()
     val displayId = ContextCompat.getDisplayOrDefault(context).displayId
     val game = (item as? HomeRowItem.Game)?.game?.takeIf { enabled }
-    val art = game?.let { rememberHomeBackgroundArt(it) }
+    val art = game?.let { if (fromColumn) rememberHomeColumnArt(it) else rememberHomeBackgroundArt(it) }
     val offer = if (game != null && art != null && bounds != null) {
         LaunchHeroOrigin(game.id, displayId, bounds, art.path, art.isScreenshot)
     } else {

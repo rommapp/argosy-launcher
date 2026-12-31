@@ -2,12 +2,19 @@ package com.nendo.argosy.ui.screens.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.ui.common.backdropArtPath
+import com.nendo.argosy.ui.common.landscapeArtSource
+import com.nendo.argosy.ui.common.rememberResolvedArt
 import com.nendo.argosy.ui.common.rememberResolvedBackgroundPath
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 
 @Immutable
-data class HomeBackgroundArt(val path: String, val isScreenshot: Boolean)
+data class HomeBackgroundArt(val path: String, val isScreenshot: Boolean, val isTitleCard: Boolean = false)
 
 /**
  * The art Home draws behind [game], picked by [backdropArtPath].
@@ -18,4 +25,29 @@ fun rememberHomeBackgroundArt(game: HomeGameUi): HomeBackgroundArt? {
     val cover = rememberResolvedCoverPath(game.id, game.coverPath)
     val chosen = backdropArtPath(background, cover) ?: return null
     return HomeBackgroundArt(chosen, game.backgroundIsScreenshotOrArt && chosen == background)
+}
+
+/**
+ * The art Columns draws for [game], in its column and across the screen at launch. Art the player
+ * picked is always kept. Null while the game's files are still being measured.
+ */
+@Composable
+fun rememberHomeColumnArt(game: HomeGameUi): HomeBackgroundArt? {
+    val plain = rememberHomeBackgroundArt(game)
+    val picked = rememberResolvedArt(game.id)?.overriddenSlots?.contains(ArtSlot.BACKGROUND) == true
+    val cover = rememberResolvedCoverPath(game.id, game.coverPath)?.takeIf { it.startsWith("/") }
+    val background = plain?.path?.takeIf { it.startsWith("/") && it != cover }
+    if (picked || cover == null) return plain
+    val context = LocalContext.current
+    val source = remember(context) { landscapeArtSource(context) }
+    val resolved by produceState(source.peek(background, cover) to false, source, background, cover) {
+        value = source.peek(background, cover) to false
+        value = source.resolve(background, cover) to true
+    }
+    val (art, isSettled) = resolved
+    return when {
+        art == null -> plain.takeIf { isSettled }
+        art.isTitleCard -> HomeBackgroundArt(art.path, isScreenshot = false, isTitleCard = true)
+        else -> plain
+    }
 }

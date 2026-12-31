@@ -122,7 +122,9 @@ class RomMApiClient @Inject constructor(
         val allScreenshots = rom.screenshotUrls.ifEmpty {
             rom.screenshotPaths?.mapNotNull { buildMediaUrl(it) }.orEmpty()
         }
-        val screenshots = listOfNotNull(allScreenshots.getOrNull(1)) + allScreenshots
+        val gameplay = rom.launchboxMetadata?.images.orEmpty()
+            .mapNotNull { image -> image.url.takeIf { image.type.contains("Screenshot - Gameplay", ignoreCase = true) } }
+        val screenshots = gameplay + listOfNotNull(allScreenshots.getOrNull(1)) + allScreenshots
         val ssFanart = buildResourceUrl(rom.ssMetadata?.fanartPath)
             ?: rom.ssMetadata?.fanartUrl?.takeIf { includeProviderUrls && it.startsWith("http") }
         return (

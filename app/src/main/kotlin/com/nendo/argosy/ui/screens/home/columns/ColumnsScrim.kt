@@ -36,11 +36,6 @@ internal fun ColumnsScrim(
                 val textOnLeft = layoutDirection == LayoutDirection.Ltr
                 drawVignette(base, textOnLeft)
                 drawRect(
-                    Brush.horizontalGradient(
-                        *scrimRamp(Tokens.scrimSideStops, Tokens.scrimSideAlphas, base, fromEnd = !textOnLeft)
-                    )
-                )
-                drawRect(
                     Brush.verticalGradient(
                         *scrimRamp(Tokens.scrimBottomStops, Tokens.scrimBottomAlphas, base, fromEnd = true),
                         startY = -bottomInset.toPx(),

@@ -27,7 +27,7 @@ import com.nendo.argosy.ui.common.alwaysCrossfade
 import com.nendo.argosy.ui.common.rememberFileImageModel
 import com.nendo.argosy.ui.common.stackedScreenshotBackdrop
 import com.nendo.argosy.ui.screens.home.HomeRowItem
-import com.nendo.argosy.ui.screens.home.rememberHomeBackgroundArt
+import com.nendo.argosy.ui.screens.home.rememberHomeColumnArt
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -45,25 +45,24 @@ internal fun columnsHeroFocusSpec(geometry: ColumnsGeometry, height: Float): Her
     )
 }
 
-internal data class ColumnHeroArt(val path: String?, val isScreenshot: Boolean)
+internal data class ColumnHeroArt(val path: String?, val isScreenshot: Boolean, val isTitleCard: Boolean = false)
 
 @Composable
 internal fun rememberColumnHeroArt(item: HomeRowItem): ColumnHeroArt = when (item) {
-    is HomeRowItem.Game -> rememberHomeBackgroundArt(item.game)?.let { ColumnHeroArt(it.path, it.isScreenshot) }
+    is HomeRowItem.Game -> rememberHomeColumnArt(item.game)?.let { ColumnHeroArt(it.path, it.isScreenshot, it.isTitleCard) }
     is HomeRowItem.Media -> ColumnHeroArt(item.media.backdropUrl ?: item.media.posterUrl, isScreenshot = false)
     is HomeRowItem.ViewAll, is HomeRowItem.Section -> null
 } ?: ColumnHeroArt(path = null, isScreenshot = false)
 
 @Composable
 internal fun ColumnsHeroArt(
-    item: HomeRowItem,
+    art: ColumnHeroArt,
     spec: HeroFocusSpec,
     requestSizePx: Int,
     widthProgress: () -> Float,
     open: () -> Float,
     modifier: Modifier = Modifier
 ) {
-    val art = rememberColumnHeroArt(item)
     val context = LocalContext.current
     val model = rememberFileImageModel(art.path) ?: return
     val sizePx = requestSizePx.coerceIn(1, Tokens.heroRequestMaxPx)

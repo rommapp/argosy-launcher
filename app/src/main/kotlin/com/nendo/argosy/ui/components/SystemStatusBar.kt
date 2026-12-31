@@ -318,7 +318,7 @@ fun SystemStatusBar(
                 style = chromeTextStyle(
                     MaterialTheme.typography.titleMedium,
                     TypographyTokens.titleMedium,
-                    if (stacked) smallFontSize else ComponentDefaults.FrostedSurface.chromeFontSizeSp.sp
+                    if (stacked) smallFontSize else ComponentDefaults.FrostedSurface.statusClockFontSizeSp.sp
                 ),
                 color = effectiveColor,
                 maxLines = 1,

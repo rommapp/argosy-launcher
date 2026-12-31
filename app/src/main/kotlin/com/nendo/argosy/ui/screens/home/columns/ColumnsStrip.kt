@@ -357,15 +357,20 @@ private fun BoxScope.ColumnReel(
         label = "columns-reel",
         modifier = Modifier.matchParentSize()
     ) { frame ->
+        val art = rememberColumnHeroArt(frame.item)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             ColumnsHeroArt(
-                item = frame.item,
+                art = art,
                 spec = metrics.heroSpec,
                 requestSizePx = metrics.heroRequestPx,
                 widthProgress = widthProgress,
                 open = open,
                 modifier = Modifier.requiredSize(metrics.surfaceWidth, metrics.surfaceHeight)
             )
+            if (art.isTitleCard) {
+                TitleCardEmblem(frame.item, metrics) { focusedTextShown(widthProgress(), open()) }
+            }
+            SideColumnCover(frame.item, metrics, widthProgress)
         }
     }
 }

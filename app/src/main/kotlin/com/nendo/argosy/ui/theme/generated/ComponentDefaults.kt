@@ -713,7 +713,7 @@ object ComponentDefaults {
         val artFadeStops = listOf(0f, 0.06f, 0.12f, 0.18f, 0.7f, 0.8f, 0.9f, 0.98f)
         val artFadeAlphas = listOf(0f, 0.3f, 0.72f, 1f, 1f, 0.68f, 0.26f, 0f)
         const val restingShadeAlpha = 0.42f
-        const val restingColumnAlpha = 0.82f
+        const val restingColumnAlpha = 1f
         const val focusShadowWidthDp = 28
         const val focusShadowAlpha = 0.45f
         const val heroRequestMaxPx = 720
@@ -757,14 +757,20 @@ object ComponentDefaults {
         const val playLabelGapDp = 13
         const val nameLineBottomDp = 26
         const val launchBandTravelDp = 205
+        const val backdropShadeAlpha = 0.6f
+        const val lastPlayedHintRoomDp = 155
+        const val sideCoverAspect = 0.75f
+        const val sideCoverFadeRate = 2
+        const val emblemWidthRatio = 0.55f
+        const val emblemLogoHeightRatio = 0.22f
+        const val emblemCoverHeightRatio = 0.42f
+        const val emblemBiasY = -0.2f
         val scrimVignetteStops = listOf(0.38f, 0.5f, 0.62f, 0.75f, 0.88f, 1f)
         val scrimVignetteAlphas = listOf(0f, 0.03f, 0.1f, 0.22f, 0.4f, 0.6f)
-        const val scrimVignetteCenterXRatio = 0.62f
+        const val scrimVignetteCenterXRatio = 0.5f
         const val scrimVignetteCenterYRatio = 0.34f
         const val scrimVignetteWidthRatio = 0.85f
         const val scrimVignetteHeightRatio = 0.8f
-        val scrimSideStops = listOf(0f, 0.1f, 0.22f, 0.32f, 0.42f)
-        val scrimSideAlphas = listOf(0.5f, 0.36f, 0.2f, 0.07f, 0f)
         val scrimBottomStops = listOf(0f, 0.05f, 0.11f, 0.21f, 0.31f, 0.38f)
         val scrimBottomAlphas = listOf(0.6f, 0.54f, 0.39f, 0.22f, 0.08f, 0f)
         val scrimLabelStops = listOf(0f, 0.35f, 0.6f, 0.82f, 1f)
@@ -775,6 +781,17 @@ object ComponentDefaults {
         const val scrimLabelCenterXDp = 90
         const val scrimLabelRadiusXDp = 300
         const val scrimLabelRadiusYDp = 120
+    }
+
+    object TitleCard {
+        const val minArtWidthPx = 1000
+        const val minArtAspect = 1.6f
+        const val widthPx = 1280
+        const val heightPx = 720
+        const val baseShade = 0.45f
+        const val edgeShade = 0.7f
+        const val lightCenterYRatio = 0.4f
+        const val lightRadiusRatio = 0.55f
     }
 
     object LetterJumpOverlay {
@@ -1391,6 +1408,7 @@ object ComponentDefaults {
         const val navigationTriggerViewportToPaintedHeightRatio = 1.5f
         const val navigationInactiveFontSizeSp = 18
         const val navigationMaxWidthDp = 480
+        const val statusClockFontSizeSp = 17
         const val statusBatteryFontSizeRatio = 0.75f
         const val statusFullMinWidthDp = 480
         const val statusPaddingHorizontalDp = 24

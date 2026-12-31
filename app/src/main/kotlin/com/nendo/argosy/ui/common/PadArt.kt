@@ -16,6 +16,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.paint
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import com.nendo.argosy.ui.retro.pixelated
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -41,7 +43,10 @@ fun PadArt(
                 drawContent()
                 if (disconnected) drawSlash(intrinsic.width / intrinsic.height, slashInk)
             }
-            .paint(painter, contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(ink))
+            .then(
+                if (PixelLook.isOn) Modifier.pixelated(painter, ink)
+                else Modifier.paint(painter, contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(ink))
+            )
     )
 }
 

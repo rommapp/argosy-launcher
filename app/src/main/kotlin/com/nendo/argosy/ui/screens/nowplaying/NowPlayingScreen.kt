@@ -74,7 +74,9 @@ import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.retro.pixelPane
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import kotlinx.coroutines.delay
@@ -364,7 +366,8 @@ private fun ShelfDisc(state: NowPlayingUiState, onToggle: () -> Unit) {
 
 @Composable
 private fun ShelfDetails(state: NowPlayingUiState, viewModel: NowPlayingViewModel, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxHeight().padding(top = Dimens.spacingLg)) {
+    val pane = if (PixelLook.isOn) Modifier.padding(bottom = Dimens.buttonHeight + Dimens.spacingMd).pixelPane() else Modifier
+    Column(modifier = modifier.fillMaxHeight().padding(top = Dimens.spacingLg).then(pane)) {
         NowPlayingKicker(state)
         Spacer(modifier = Modifier.height(Dimens.spacingXs))
         TrackTitle(state = state, style = MaterialTheme.typography.headlineMedium, maxLines = 2)
@@ -423,15 +426,17 @@ private fun SimpleLayout(state: NowPlayingUiState, viewModel: NowPlayingViewMode
             NowPlayingKicker(state)
         }
         Spacer(modifier = Modifier.weight(1f))
-        TrackTitle(state = state, style = MaterialTheme.typography.displayMedium, maxLines = 2)
-        TrackArtist(state = state, style = MaterialTheme.typography.headlineSmall)
-        Spacer(modifier = Modifier.height(Dimens.spacingLg))
-        NowPlayingProgress(
-            positionMs = state.positionMs,
-            durationMs = state.durationMs,
-            playing = state.isAudible,
-            analysis = state.analysis
-        )
+        Column(modifier = Modifier.fillMaxWidth().pixelPane()) {
+            TrackTitle(state = state, style = MaterialTheme.typography.displayMedium, maxLines = 2)
+            TrackArtist(state = state, style = MaterialTheme.typography.headlineSmall)
+            Spacer(modifier = Modifier.height(Dimens.spacingLg))
+            NowPlayingProgress(
+                positionMs = state.positionMs,
+                durationMs = state.durationMs,
+                playing = state.isAudible,
+                analysis = state.analysis
+            )
+        }
     }
 }
 

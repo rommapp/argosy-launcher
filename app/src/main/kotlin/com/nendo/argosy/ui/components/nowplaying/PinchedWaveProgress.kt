@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.music.analysis.TrackAnalysis
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import kotlin.math.PI
@@ -89,6 +90,13 @@ fun PinchedWaveProgress(
     }
     val envelope = remember(analysis, durationMs, columnCount) {
         analysis?.let { waveEnvelope(it, durationMs, columnCount) }
+    }
+    if (PixelLook.isOn) {
+        val unlit = theme.hairlineHigh
+        Canvas(modifier.fillMaxWidth().height(metrics.height).onSizeChanged { widthPx = it.width }) {
+            pixelWave(progress.coerceIn(0f, 1f), envelope, theme.accent, unlit)
+        }
+        return
     }
     val hasEnvelope = envelope != null
     val realAlpha = remember { Animatable(0f) }

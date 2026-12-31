@@ -7,15 +7,21 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.PixelLook
+import com.nendo.argosy.ui.theme.steppedPill
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
 private const val PANE_PAD = 12
@@ -24,6 +30,7 @@ private const val WINDOW_FRAME = 4
 private const val CHIP_CORNER = 2
 private const val SHORT_CHIP = 8
 private const val SMALL_RING = 2
+private const val HOOP_STEPS = 2
 
 /**
  * Draws [block] in pixels of [step] device pixels, so the pixel shapes work on a canvas with its own
@@ -143,24 +150,59 @@ fun DrawScope.pixelRing(color: Color, outset: Int, thickness: Int = SMALL_RING) 
 }
 
 /**
- * Focus drawn the 16-bit way. A [fills] control gets the bar, any other the outline. The bar takes
- * [alert] for a control that destroys something.
+ * How a control shows focus the 16-bit way. One that [fills] gets the bar, any other the outline.
+ * [alert] is for a control that destroys something, and [round] for a circle or a pill. An outline
+ * with [room] stands that far outside the control.
  */
-fun Modifier.pixelFocus(focused: Boolean, fills: Boolean, alert: Boolean, ringColor: Color?): Modifier {
+class PixelFocusLook(
+    val fills: Boolean,
+    val alert: Boolean = false,
+    val round: Boolean = false,
+    val ringColor: Color? = null,
+    val room: Dp? = null
+)
+
+fun Modifier.pixelFocus(focused: Boolean, look: PixelFocusLook): Modifier {
     if (!focused) return this
     return composed {
         val shades = rememberRetroAccent()
-        if (fills) {
-            val face = if (alert) ColorTokens.Domain.RetroLook.alert else shades.fill
-            val edge = if (alert) RetroColors.low else shades.ring[1]
-            drawBehind { inPixels(frameStep(density)) { pixelCursor(face, edge) } }
+        val ring = look.ringColor ?: if (look.room == null) shades.ring[1] else RetroColors.white
+        if (look.fills) {
+            val face = if (look.alert) ColorTokens.Domain.RetroLook.alert else shades.fill
+            val edge = if (look.alert) RetroColors.low else shades.ring[1]
+            drawBehind {
+                if (look.round) pixelDisc(face, edge) else inPixels(frameStep(density)) { pixelCursor(face, edge) }
+            }
         } else {
             drawWithContent {
                 drawContent()
-                inPixels(frameStep(density)) { pixelRing(ringColor ?: shades.ring[1], outset = 1) }
+                if (look.round) {
+                    pixelHoop(ring, look.room?.toPx() ?: frameStep(density).toFloat())
+                } else {
+                    inPixels(frameStep(density)) { pixelRing(ring, outset = 1) }
+                }
             }
         }
     }
+}
+
+private fun DrawScope.pixelDisc(face: Color, edge: Color) {
+    drawPath(steppedPill(size, textStep(density).toFloat()), face)
+    pixelHoop(edge, outset = 0f)
+}
+
+private fun DrawScope.pixelHoop(color: Color, outset: Float) {
+    val step = textStep(density).toFloat()
+    val thickness = step * HOOP_STEPS
+    val outer = Size(size.width + 2 * outset, size.height + 2 * outset)
+    val inner = Size(outer.width - 2 * thickness, outer.height - 2 * thickness)
+    if (inner.minDimension <= 0f) return
+    val hoop = Path().apply {
+        fillType = PathFillType.EvenOdd
+        addPath(steppedPill(outer, step), Offset(-outset, -outset))
+        addPath(steppedPill(inner, step), Offset(thickness - outset, thickness - outset))
+    }
+    drawPath(hoop, color)
 }
 
 /**

@@ -64,6 +64,7 @@ import com.nendo.argosy.ui.screens.social.StateDot
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
@@ -412,7 +413,7 @@ private fun ColorPanel(uiState: DoodleUiState, viewModel: DoodleViewModel, modif
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
             ActionButton(
                 label = stringResource(R.string.doodle_action_discard),
-                icon = Icons.Default.Close,
+                icon = Icons.Default.Close.takeUnless { PixelLook.isOn },
                 focused = section == DoodleSection.DISCARD,
                 onClick = onDiscard,
                 modifier = Modifier.weight(1f).height(ComponentDefaults.DoodleEditor.actionHeightDp.dp)

@@ -113,6 +113,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -784,8 +785,9 @@ class LibraryViewModel @Inject constructor(
                     delay(100)
                     emitAll(source)
                 }
-                .heldWhile(launchProgressTracker.launchLive)
-                .collectLatest { (games, ids) ->
+                .heldWhile(launchProgressTracker.launchLive).withIndex()
+                .collectLatest { (turn, found) ->
+                    val (games, ids) = found
                     val platformDisplayNames = cachedPlatformDisplayNames
                     val listing = withContext(listDispatcher) {
                         buildLibraryListing(games, filters, ids, sortPartition) { it.toUi(platformDisplayNames) }
@@ -795,9 +797,8 @@ class LibraryViewModel @Inject constructor(
 
                     val siblingFocusIndex = settleSiblingFocus(gamesList.map { it.id })
                     _uiState.update { uiState ->
-                        val shouldResetFocus = uiState.games.isEmpty()
                         val newFocusedIndex = siblingFocusIndex
-                            ?: if (shouldResetFocus) 0 else uiState.focusedIndex.coerceAtMost((gamesList.size - 1).coerceAtLeast(0))
+                            ?: focusAfterChange(uiState.games.map { it.id }, uiState.focusedIndex, gamesList.map { it.id }, sameView = turn > 0)
                         val currentSectionLabel = listing.sectionLabelForGameIndex(newFocusedIndex)
                         uiState.copy(
                             games = gamesList,
@@ -806,7 +807,7 @@ class LibraryViewModel @Inject constructor(
                             sectionLabels = sectionLabels,
                             currentSectionLabel = currentSectionLabel,
                             gamesFocus = uiState.gamesFocus.settledOn(sectionLabels),
-                            sectionJumpTrigger = if (siblingFocusIndex != null) {
+                            sectionJumpTrigger = if (siblingFocusIndex != null || newFocusedIndex != uiState.focusedIndex) {
                                 uiState.sectionJumpTrigger + 1
                             } else {
                                 uiState.sectionJumpTrigger

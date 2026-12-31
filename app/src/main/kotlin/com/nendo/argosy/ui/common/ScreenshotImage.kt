@@ -16,6 +16,7 @@ import coil.memory.MemoryCache
 import coil.request.ImageRequest
 import coil.size.Size
 import coil.transform.Transformation
+import com.nendo.argosy.ui.coil.inBigPixels
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -60,7 +61,7 @@ private const val ASPECT_KEY_PRECISION = 100f
  * shape.
  */
 fun ImageRequest.Builder.stackedScreenshotBackdrop(): ImageRequest.Builder =
-    transformations(StackedScreenshotTransformation(StackedScreenshot.DEFAULT_SLOT_ASPECT))
+    transformations(StackedScreenshotTransformation(StackedScreenshot.DEFAULT_SLOT_ASPECT)).inBigPixels()
 
 private fun screenshotRequest(context: Context, model: Any?, slotAspect: Float): ImageRequest {
     val transformation = StackedScreenshotTransformation(slotAspect)

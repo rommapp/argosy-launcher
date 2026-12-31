@@ -37,7 +37,9 @@ import com.nendo.argosy.data.preferences.NowPlayingStyle
 import com.nendo.argosy.domain.model.MusicArt
 import com.nendo.argosy.ui.screens.music.rememberMusicArtModel
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.screens.music.retro.RetroDisc
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
@@ -73,6 +75,10 @@ fun DiscArt(
     playing: Boolean,
     modifier: Modifier = Modifier
 ) {
+    if (PixelLook.isOn && style != NowPlayingStyle.COVER) {
+        RetroDisc(art, isCd = style == NowPlayingStyle.CD, spins = spinning, turning = playing, modifier = modifier)
+        return
+    }
     val reduced = reducedMotion()
     val rotation = remember { Animatable(0f) }
     var turning by remember { mutableStateOf(false) }

@@ -86,6 +86,11 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.PixelLook
+import com.nendo.argosy.ui.retro.RetroColors
+import com.nendo.argosy.ui.retro.menuSkin
+import com.nendo.argosy.ui.retro.pixelBackdrop
+import com.nendo.argosy.ui.retro.pixelWindowGround
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val PLAYER_DOT_COUNT = 4
@@ -151,7 +156,8 @@ fun ControllerOrderModal(
             SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize(), entrance)
         }
     } else {
-        SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().background(theme.surfaceBase))
+        val ground = if (PixelLook.isOn) Modifier.pixelBackdrop(menuSkin) else Modifier.background(theme.surfaceBase)
+        SeatScreen(controller, state, onDismiss, drawsOwnFooter, Modifier.fillMaxSize().then(ground))
     }
 }
 
@@ -403,6 +409,9 @@ private fun playFeedback(outcome: SeatKeyOutcome) {
     DualScreenManagerHolder.instance?.inputFeedback?.play(event, InputResult.HANDLED)
 }
 
+private val playerColors =
+    listOf(RetroColors.low, ColorTokens.Domain.RetroLook.info, RetroColors.signal, RetroColors.good)
+
 @Composable
 private fun SeatCard(
     port: Int,
@@ -415,9 +424,13 @@ private fun SeatCard(
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val shape = RoundedCornerShape(Dimens.radiusContainer)
-    val ink = theme.textPrimary
-    val base = modifier.clip(shape).argosyFocusIndicators(focused, FocusIndicators.Ring, shape = shape)
-    val card = if (holder != null) {
+    val inPixels = PixelLook.isOn
+    val ink = if (inPixels) playerColors[port % playerColors.size] else theme.textPrimary
+    val ring = Modifier.argosyFocusIndicators(focused, FocusIndicators.Ring, shape = shape)
+    val base = if (inPixels) modifier.then(ring) else modifier.clip(shape).then(ring)
+    val card = if (inPixels) {
+        base.pixelWindowGround().clickableNoFocus(enabled = holder != null, onClick = onRelease)
+    } else if (holder != null) {
         base.background(theme.surfaceRaised.copy(alpha = ComponentDefaults.SeatScreen.seatCardAlpha))
             .clickableNoFocus(onClick = onRelease)
     } else {
@@ -428,7 +441,7 @@ private fun SeatCard(
             Text(
                 text = (port + 1).toString(),
                 style = type.hero,
-                color = theme.textSecondary
+                color = if (inPixels) ink else theme.textSecondary
             )
             return@Box
         }
@@ -460,7 +473,7 @@ private fun SeatCard(
             Text(
                 text = if (unplugged) stringResource(R.string.settings_controller_order_unplugged) else name,
                 style = type.body,
-                color = if (unplugged) theme.statusWarning else ink,
+                color = if (unplugged) theme.statusWarning else theme.textPrimary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center

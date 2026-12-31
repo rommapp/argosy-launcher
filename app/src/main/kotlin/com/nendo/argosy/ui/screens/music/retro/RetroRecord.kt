@@ -94,23 +94,28 @@ private fun labelOf(cover: PixelCover?, plain: Color): RecordLabel {
     return RecordLabel(pixels, side)
 }
 
-private fun recordFrame(label: RecordLabel, step: Int): ImageBitmap = Bitmap
-    .createBitmap(recordPixels(label, SLEEVE_SIDE, step), SLEEVE_SIDE, SLEEVE_SIDE, Bitmap.Config.ARGB_8888)
-    .asImageBitmap()
+internal class DiscShape(val side: Int, val isCd: Boolean = false) {
+    fun frame(label: RecordLabel, step: Int): ImageBitmap {
+        val pixels = if (isCd) cdPixels(label, side, step) else recordPixels(label, side, step)
+        return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888).asImageBitmap()
+    }
+}
+
+private val sleeveRecord = DiscShape(SLEEVE_SIDE)
 
 @Composable
-internal fun rememberRecordFrames(cover: PixelCover?, plain: Color): List<ImageBitmap> {
-    var frames by remember(cover, plain) { mutableStateOf(emptyList<ImageBitmap>()) }
+internal fun rememberRecordFrames(cover: PixelCover?, plain: Color, shape: DiscShape = sleeveRecord): List<ImageBitmap> {
+    var frames by remember(cover, plain, shape) { mutableStateOf(emptyList<ImageBitmap>()) }
     val still = reducedMotion()
-    LaunchedEffect(cover, plain, still) {
+    LaunchedEffect(cover, plain, shape, still) {
         val label = withContext(Dispatchers.Default) { labelOf(cover, plain) }
-        val first = withContext(Dispatchers.Default) { recordFrame(label, 0) }
+        val first = withContext(Dispatchers.Default) { shape.frame(label, 0) }
         frames = listOf(first)
         if (still) return@LaunchedEffect
         frames = listOf(first) + withContext(Dispatchers.Default) {
             (1 until RECORD_STEPS).map { step ->
                 ensureActive()
-                recordFrame(label, step)
+                shape.frame(label, step)
             }
         }
     }

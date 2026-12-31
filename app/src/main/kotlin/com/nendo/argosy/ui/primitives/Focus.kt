@@ -22,7 +22,9 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.retro.PixelFocusLook
 import com.nendo.argosy.ui.retro.pixelFocus
+import com.nendo.argosy.ui.theme.CircleShape
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -85,9 +87,13 @@ fun Modifier.argosyFocusIndicators(
         val critical = LocalArgosyTheme.current.statusCritical
         return@composed pixelFocus(
             focused = focused && indicators != FocusIndicators.None,
-            fills = indicators.fill,
-            alert = tint == critical,
-            ringColor = ringColor ?: tint,
+            look = PixelFocusLook(
+                fills = indicators.fill,
+                alert = tint == critical,
+                round = shape === CircleShape,
+                ringColor = ringColor ?: tint,
+                room = if (indicators.gappedBorder) gappedBorderOutset else null,
+            ),
         )
     }
     val theme = LocalArgosyTheme.current

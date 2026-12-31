@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import coil.intercept.Interceptor
+import coil.memory.MemoryCache
 import coil.request.ImageRequest
 import coil.request.ImageResult
 import coil.size.Dimension
@@ -17,12 +18,20 @@ import com.nendo.argosy.ui.retro.pixelStep
 import com.nendo.argosy.ui.theme.PixelLook
 
 private const val SMOOTH = "argosy#smooth"
+private const val COARSE = "argosy#coarse"
+private const val PIXELS = "argosy#pixels"
+private const val COARSE_TIMES = 4
 
 /**
  * Keeps this picture as it is in the 16-bit look, for one that is there to be read or looked at
  * closely, or that shows a person.
  */
 fun ImageRequest.Builder.keepSmooth(): ImageRequest.Builder = setParameter(SMOOTH, true, memoryCacheKey = null)
+
+/**
+ * Draws this picture in extra big pixels in the 16-bit look, for one that lies behind other things.
+ */
+fun ImageRequest.Builder.inBigPixels(): ImageRequest.Builder = setParameter(COARSE, true)
 
 /**
  * A request for [data] that [keepSmooth]s.
@@ -42,15 +51,21 @@ class PixelLookInterceptor(private val context: Context) : Interceptor {
         val leftAlone = !PixelLook.isOn || request.target == null || request.parameters.value<Boolean>(SMOOTH) == true
         if (leftAlone) return chain.proceed(request)
         val screen = context.resources.displayMetrics
-        val step = pixelStep(screen.widthPixels, screen.heightPixels)
+        val coarse = request.parameters.value<Boolean>(COARSE) == true
+        val step = pixelStep(screen.widthPixels, screen.heightPixels) * if (coarse) COARSE_TIMES else 1
+        val pixels = PixelTransformation(step, colorStep(PixelLook.config.coverColors))
         return chain.proceed(
             request.newBuilder()
-                .transformations(request.transformations + PixelTransformation(step, colorStep(PixelLook.config.coverColors)))
+                .transformations(request.transformations + pixels)
+                .memoryCacheKey(request.memoryCacheKey?.drawnAs(pixels, chain.size))
                 .allowConversionToBitmap(false)
                 .build()
         )
     }
 }
+
+private fun MemoryCache.Key.drawnAs(pixels: PixelTransformation, size: Size): MemoryCache.Key =
+    copy(extras = extras + (PIXELS to "${pixels.cacheKey}-$size"))
 
 private const val SIXTEEN_SHADES = 17
 private const val SIX_SHADES = 51

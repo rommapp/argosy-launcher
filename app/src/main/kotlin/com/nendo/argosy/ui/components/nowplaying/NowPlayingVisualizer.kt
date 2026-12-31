@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.components.nowplaying
 
 import android.graphics.BlurMaskFilter
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.data.music.analysis.TrackAnalysis
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 
@@ -73,6 +75,11 @@ fun NowPlayingVisualizer(
             levels = settled.copyOf()
             if (!playing && settled.all { it == 0f }) break
         }
+    }
+
+    if (PixelLook.isOn) {
+        Canvas(modifier.fillMaxSize()) { pixelEqualizer(levels, accent) }
+        return
     }
 
     Box(

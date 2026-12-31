@@ -35,7 +35,7 @@ fun LetterJumpOverlay(
             Text(
                 text = letter,
                 style = MaterialTheme.typography.displayLarge,
-                fontSize = ComponentDefaults.LetterJumpOverlay.letterFontSizeSp.sp,
+                fontSize = com.nendo.argosy.ui.retro.sharpTextSize(ComponentDefaults.LetterJumpOverlay.letterFontSizeSp.sp),
                 color = MaterialTheme.colorScheme.primary.copy(alpha = ComponentDefaults.LetterJumpOverlay.letterAlpha),
                 fontWeight = FontWeight.Bold
             )

@@ -119,7 +119,10 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.retro.pixelTelevision
+import com.nendo.argosy.ui.retro.retroSkinFor
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 @Composable
@@ -592,6 +595,13 @@ private fun RunningAppCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(
+                    if (PixelLook.isOn) {
+                        Modifier.pixelTelevision(retroSkinFor(app.platformSlug.orEmpty()), lit = isFocused)
+                    } else {
+                        Modifier
+                    }
+                )
                 .aspectRatio(CARD_ASPECT)
                 .onGloballyPositioned { onSnapshotPlaced(it.boundsInRoot()) }
                 .argosyFocusIndicators(

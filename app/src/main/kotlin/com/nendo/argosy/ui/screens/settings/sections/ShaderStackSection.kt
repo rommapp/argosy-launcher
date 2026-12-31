@@ -372,7 +372,7 @@ private fun ShaderTab(
 
 @Composable
 private fun ShaderColumn(manager: ShaderChainManager, stack: ShaderStackState) {
-    val rowRadius = Dimens.radiusContainer - ComponentDefaults.ShaderChain.panePaddingDp.dp
+    val rowRadius = (Dimens.radiusContainer - ComponentDefaults.ShaderChain.panePaddingDp.dp).coerceAtLeast(0.dp)
     when {
         stack.entries.isEmpty() && !stack.showShaderPicker ->
             ShaderColumnMessage(stringResource(R.string.settings_shell_shaderstack_empty))

@@ -569,7 +569,7 @@ class LibraryViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState
                 .map { state ->
-                    state.focusedGame?.id?.takeIf { state.view == LibraryView.GAMES && state.showDetailsPane }
+                    state.focusedGame?.id?.takeIf { state.view == LibraryView.GAMES && (state.showDetailsPane || state.isPlainGrid) }
                 }
                 .distinctUntilChanged()
                 .collectLatest { gameId ->
@@ -1239,7 +1239,14 @@ class LibraryViewModel @Inject constructor(
     }
 
     fun returnToPlatformGrid() {
-        _uiState.update { it.copy(view = LibraryView.PLATFORM_GRID, gamesFocus = GamesViewFocus()) }
+        val shown = _uiState.value.currentCellIndex.takeIf { it >= 0 && _uiState.value.isPlainGrid && !filteringFromLanding }
+        _uiState.update {
+            it.copy(
+                view = LibraryView.PLATFORM_GRID,
+                gamesFocus = GamesViewFocus(),
+                platformGridFocusedIndex = shown ?: it.platformGridFocusedIndex
+            )
+        }
         viewModelScope.launch { refreshPlatformCells() }
     }
 
@@ -1255,6 +1262,11 @@ class LibraryViewModel @Inject constructor(
         if (_uiState.value.gridColumns != columns) _uiState.update { it.copy(gridColumns = columns) }
     }
 
+    /**
+     * Whether the games are drawn as one grid without sections, whatever layout the player chose.
+     */
+    fun drawAsPlainGrid(isPlain: Boolean) = _uiState.update { it.copy(isPlainGrid = isPlain) }
+
     fun updateLandingColumns(columns: Int) {
         if (_uiState.value.landingColumns != columns) _uiState.update { it.copy(landingColumns = columns) }
     }
@@ -1269,15 +1281,10 @@ class LibraryViewModel @Inject constructor(
             FocusMove.LEFT -> GridDirection.LEFT
             FocusMove.RIGHT -> GridDirection.RIGHT
         }
-        val newIndex = if (masonryCells.isNotEmpty() && !state.isListLayout) {
+        val newIndex = if (masonryCells.isNotEmpty() && !state.isListLayout && !state.isPlainGrid) {
             navigateMasonry(gridDirection, state.focusedIndex, state.columnsCount, state.games.size)
         } else {
-            val rows = GridFocusNavigator.buildGridRows(
-                state.gridItems, state.columnsCount,
-                isHeader = { it is LibraryGridItem.Header },
-                gameIndex = { (it as LibraryGridItem.Game).gameIndex }
-            )
-            gridNav.navigate(gridDirection, state.focusedIndex, rows)
+            gridNav.navigate(gridDirection, state.focusedIndex, state.focusRows())
         } ?: return false
 
         _uiState.update { it.copy(focusedIndex = newIndex, isTouchMode = false) }
@@ -1821,11 +1828,4 @@ class LibraryViewModel @Inject constructor(
         onNavigateToDefault = onNavigateToDefault,
         onDrawerToggle = onDrawerToggle
     )
-}
-
-private fun GamesViewDirection.toFocusMove(): FocusMove = when (this) {
-    GamesViewDirection.UP -> FocusMove.UP
-    GamesViewDirection.DOWN -> FocusMove.DOWN
-    GamesViewDirection.LEFT -> FocusMove.LEFT
-    GamesViewDirection.RIGHT -> FocusMove.RIGHT
 }

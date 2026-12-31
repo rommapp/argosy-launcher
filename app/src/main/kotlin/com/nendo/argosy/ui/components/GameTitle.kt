@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.nendo.argosy.ui.retro.sharpTextSize
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -141,7 +142,7 @@ fun GameTitle(
     val parsed = remember(title) { parseGameTitle(title) }
 
     val seriesStyle = titleStyle.copy(
-        fontSize = titleStyle.fontSize * seriesScale,
+        fontSize = sharpTextSize(titleStyle.fontSize * seriesScale),
         fontWeight = FontWeight.Normal
     )
 
@@ -261,9 +262,7 @@ private fun AdaptiveSizeTitle(
     wrapMaxLines: Int?
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val reducedStyle = remember(titleStyle, reducedScale) {
-        titleStyle.copy(fontSize = titleStyle.fontSize * reducedScale)
-    }
+    val reducedStyle = titleStyle.copy(fontSize = sharpTextSize(titleStyle.fontSize * reducedScale))
     val wrappedLines = remember(text) { buildEndWeightedLines(text) }
 
     BoxWithConstraints(modifier = modifier) {
@@ -438,12 +437,8 @@ private fun AdaptiveSeriesTitle(
     wrapEntry: Boolean
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val reducedTitleStyle = remember(titleStyle, reducedScale) {
-        titleStyle.copy(fontSize = titleStyle.fontSize * reducedScale)
-    }
-    val reducedSeriesStyle = remember(seriesStyle, reducedScale) {
-        seriesStyle.copy(fontSize = seriesStyle.fontSize * reducedScale)
-    }
+    val reducedTitleStyle = titleStyle.copy(fontSize = sharpTextSize(titleStyle.fontSize * reducedScale))
+    val reducedSeriesStyle = seriesStyle.copy(fontSize = sharpTextSize(seriesStyle.fontSize * reducedScale))
 
     if (!adaptiveSize) {
         SeriesTitleContent(

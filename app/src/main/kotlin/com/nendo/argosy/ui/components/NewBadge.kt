@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.R
+import com.nendo.argosy.ui.retro.sharpTextSize
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import androidx.compose.ui.graphics.Outline
@@ -81,7 +82,7 @@ fun NewBadge(
     backgroundColor: Color = ColorTokens.Domain.difficulty,
     textColor: Color = Color.White
 ) {
-    val textSize = (height.value * ComponentDefaults.Carousel.newBadgeTextHeightRatio).sp
+    val textSize = sharpTextSize((height.value * ComponentDefaults.Carousel.newBadgeTextHeightRatio).sp)
     Box(
         modifier = modifier
             .graphicsLayer {

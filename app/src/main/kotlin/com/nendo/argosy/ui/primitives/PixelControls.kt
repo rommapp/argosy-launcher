@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.retro.pixelRing
 import com.nendo.argosy.ui.retro.pixelRound
 import com.nendo.argosy.ui.retro.pixelWidth
 import com.nendo.argosy.ui.retro.retroAccent
+import com.nendo.argosy.ui.retro.textStep
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import kotlin.math.roundToInt
@@ -55,6 +56,16 @@ internal fun PixelButtonSurface(look: PixelButtonLook, modifier: Modifier, conte
         },
         contentAlignment = Alignment.Center
     ) { content() }
+}
+
+internal fun DrawScope.pixelBattery(share: Float, outline: Color, fill: Color) = inPixels(textStep(density)) {
+    val body = pixelWidth - 1
+    pixelRect(0, 0, body, 1, outline)
+    pixelRect(0, pixelHeight - 1, body, 1, outline)
+    pixelRect(0, 0, 1, pixelHeight, outline)
+    pixelRect(body - 1, 0, 1, pixelHeight, outline)
+    pixelRect(body, 2, 1, pixelHeight - 4, outline)
+    pixelRect(2, 2, ((body - 4) * share.coerceIn(0f, 1f)).roundToInt().coerceAtLeast(1), pixelHeight - 4, fill)
 }
 
 internal data class PixelSwitchColors(val track: Color, val edge: Color, val knob: Color)

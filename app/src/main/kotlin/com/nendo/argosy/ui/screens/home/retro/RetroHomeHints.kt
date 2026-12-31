@@ -58,10 +58,15 @@ private const val HINT_GAP = 14
 data class RetroHint(val buttons: List<InputButton>, val label: String)
 
 @Composable
-fun RetroHintLine(hints: List<RetroHint>, onPress: (InputButton) -> Unit, modifier: Modifier = Modifier) {
+fun RetroHintLine(
+    hints: List<RetroHint>,
+    onPress: (InputButton) -> Unit,
+    modifier: Modifier = Modifier,
+    alignment: Alignment.Horizontal = Alignment.CenterHorizontally
+) {
     Row(
         modifier.fillMaxWidth().height(RETRO_HINTS_HEIGHT.dp),
-        horizontalArrangement = Arrangement.spacedBy(HINT_GAP.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(HINT_GAP.dp, alignment),
         verticalAlignment = pixelCentered()
     ) {
         hints.forEach { hint ->

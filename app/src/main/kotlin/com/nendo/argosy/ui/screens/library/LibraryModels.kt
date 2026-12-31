@@ -224,7 +224,8 @@ data class LibraryUiState(
     val showSetSwitcher: Boolean = false,
     val setSwitcherFocusIndex: Int = 0,
     val focusedDetails: GamesViewDetails? = null,
-    val hiddenGameCount: Int = 0
+    val hiddenGameCount: Int = 0,
+    val isPlainGrid: Boolean = false
 ) {
     val isJumpListFocused: Boolean
         get() = gamesFocus.region == GamesViewRegion.JUMP_LIST
@@ -259,7 +260,7 @@ data class LibraryUiState(
         get() = platformCells.count { it.isMedia }
 
     val isListLayout: Boolean
-        get() = libraryLayout == LibraryLayout.LIST
+        get() = libraryLayout == LibraryLayout.LIST && !isPlainGrid
 
     val columnsCount: Int
         get() = if (isListLayout) 1 else gridColumns.coerceAtLeast(1)
@@ -272,7 +273,7 @@ data class LibraryUiState(
 
     val viewSettings: GamesViewSettings
         get() = GamesViewSettings(
-            layout = if (isListLayout) GamesViewLayout.LIST else GamesViewLayout.GRID,
+            layout = if (libraryLayout == LibraryLayout.LIST) GamesViewLayout.LIST else GamesViewLayout.GRID,
             density = gridDensity.toGamesViewDensity(),
             showTitles = showTitles,
             showPane = showDetailsPane,

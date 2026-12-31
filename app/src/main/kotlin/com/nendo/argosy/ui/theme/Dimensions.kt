@@ -26,6 +26,10 @@ object Dimens {
     val menuRowHeight: Dp get() = DimensionTokens.Layout.menuRowHeight.dp
     val menuRowHeightLg: Dp get() = DimensionTokens.Layout.menuRowHeightLg.dp
     val listGap: Dp get() = DimensionTokens.Layout.listGap.dp
+    val gapCompact: Dp get() = DimensionTokens.Layout.gapCompact.dp
+    val gapTight: Dp get() = DimensionTokens.Layout.gapTight.dp
+    val batteryIconHeight: Dp get() = DimensionTokens.Layout.batteryIconHeight.dp
+    val batteryIconHeightSmall: Dp get() = DimensionTokens.Layout.batteryIconHeightSmall.dp
     val buttonHeight: Dp get() = DimensionTokens.Layout.buttonHeight.dp
     val buttonPaddingH: Dp get() = DimensionTokens.Layout.buttonPaddingH.dp
     val buttonPaddingV: Dp get() = DimensionTokens.Layout.buttonPaddingV.dp

@@ -378,7 +378,7 @@ private fun ValueConfigItem(
             .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(backgroundColor, RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
+            .padding(horizontal = Dimens.gapCompact, vertical = Dimens.spacingSm)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

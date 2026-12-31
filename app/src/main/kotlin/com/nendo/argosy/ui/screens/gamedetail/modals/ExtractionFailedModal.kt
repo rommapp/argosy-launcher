@@ -67,7 +67,7 @@ fun ExtractionFailedModal(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer, Alignment.CenterHorizontally)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.gapCompact, Alignment.CenterHorizontally)
         ) {
             ActionButton(
                 label = stringResource(R.string.gamedetail_extraction_failed_retry),

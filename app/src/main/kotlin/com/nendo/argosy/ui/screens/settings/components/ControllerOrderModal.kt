@@ -511,14 +511,14 @@ internal fun PadBattery(devices: List<InputDevice>, tint: Color) {
     }
     val battery = reading
     if (battery == null) {
-        Spacer(modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusContainer))
+        Spacer(modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.batteryIconHeight))
         return
     }
     BatteryIcon(
         level = battery.level,
         isCharging = battery.isCharging,
         color = tint,
-        modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusContainer)
+        modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.batteryIconHeight)
     )
 }
 

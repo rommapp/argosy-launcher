@@ -60,6 +60,7 @@ fun WholeGameTitle(
 private class WholeTitleFit(val style: TextStyle, val series: TextStyle, val entry: String, val maxLines: Int)
 
 private fun TextStyle.asSeries(scale: Float): TextStyle {
+    if (com.nendo.argosy.ui.theme.PixelLook.isOn) return this
     val floor = TypographyTokens.caption
     return copy(
         fontSize = maxOf(fontSize.value * scale, floor.fontSize.value).sp,

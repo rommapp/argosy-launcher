@@ -42,6 +42,7 @@ import com.nendo.argosy.ui.components.overlayPanel
 import com.nendo.argosy.ui.components.rememberOverlayDepth
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
+import com.nendo.argosy.ui.retro.insidePixelFrame
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalUiScale
@@ -175,6 +176,7 @@ internal fun InGameMenuPanel(
                     )
                     .clip(panelShape)
                     .overlayPanel(shape = panelShape, framed = true)
+                    .insidePixelFrame()
                     .clickableNoFocus {}
                     .focusProperties { canFocus = false }
             ) {

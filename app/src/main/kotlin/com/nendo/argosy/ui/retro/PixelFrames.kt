@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -70,6 +71,41 @@ fun Modifier.pixelWindowGround(): Modifier {
 @Composable
 fun Modifier.pixelPane(): Modifier =
     if (PixelLook.isOn) pixelWindowGround().padding(PANE_PAD.dp) else this
+
+/**
+ * Keeps content clear of a window's frame while the 16-bit look is on.
+ */
+@Composable
+fun Modifier.insidePixelFrame(): Modifier {
+    if (!PixelLook.isOn) return this
+    val density = LocalDensity.current
+    return padding(with(density) { (WINDOW_FRAME * frameStep(this.density)).toDp() })
+}
+
+private const val TV_SIDE = 6
+private const val TV_FOOT = 16
+private const val TV_CORNER = 6
+
+/**
+ * A small television around a picture, with its light on while [lit].
+ */
+@Composable
+fun Modifier.pixelTelevision(skin: RetroSkin, lit: Boolean): Modifier {
+    val unit = with(LocalDensity.current) { frameStep(this.density).toDp() }
+    return drawBehind {
+        inPixels(frameStep(density)) {
+            val wide = pixelWidth
+            val tall = pixelHeight
+            pixelRound(0, 0, wide, tall, TV_CORNER, skin.ink)
+            pixelRound(1, 1, wide - 2, tall - 2, TV_CORNER, skin.bright)
+            pixelRound(2, 2, wide - 4, tall - 4, TV_CORNER, skin.shell)
+            val foot = tall - TV_FOOT
+            pixelRound(TV_SIDE - 2, TV_SIDE - 2, wide - 2 * TV_SIDE + 4, foot - TV_SIDE + 4, CHIP_CORNER, skin.ink)
+            pixelRect(wide - 32, foot + 6, 5, 5, if (lit) RetroColors.good else RetroColors.low)
+            pixelRect(wide - 22, foot + 7, 14, 3, skin.low)
+        }
+    }.padding(start = unit * TV_SIDE, top = unit * TV_SIDE, end = unit * TV_SIDE, bottom = unit * TV_FOOT)
+}
 
 /**
  * The same face with no frame, for a panel that fills its side of the screen.

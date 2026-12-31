@@ -149,7 +149,7 @@ internal fun LibraryLanding(
 }
 
 @Composable
-private fun landingCountLine(platformCount: Int, mediaLibraryCount: Int): String {
+internal fun landingCountLine(platformCount: Int, mediaLibraryCount: Int): String {
     val platforms = pluralStringResource(R.plurals.library_landing_platform_count, platformCount, platformCount)
     val libraries = if (mediaLibraryCount == 0) {
         null
@@ -180,22 +180,17 @@ private fun LibraryCellUi.glyph(): ImageVector? = when {
 internal fun LibraryLandingEmpty(serverConfigured: Boolean, modifier: Modifier = Modifier) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
+    val words = landingEmptyText(serverConfigured)
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = stringResource(R.string.library_landing_empty_title),
+                text = words.title,
                 style = type.sectionTitle,
                 color = theme.textPrimary
             )
             Spacer(modifier = Modifier.height(Dimens.spacingSm))
             Text(
-                text = stringResource(
-                    if (serverConfigured) {
-                        R.string.library_landing_empty_body
-                    } else {
-                        R.string.library_landing_empty_body_local
-                    }
-                ),
+                text = words.body,
                 style = type.body,
                 color = theme.textSecondary,
                 textAlign = TextAlign.Center

@@ -55,4 +55,16 @@
     <string name="retro_home_empty">Здесь пока нет игр</string>
     <string name="retro_home_empty_media">Здесь пока пусто</string>
     <string name="retro_home_loading">Загрузка</string>
+    <string name="retro_library_loading">Загрузка</string>
+    <plurals name="retro_library_players">
+        <item quantity="one">Игроков: %d</item>
+        <item quantity="few">Игроков: до %d</item>
+        <item quantity="many">Игроков: до %d</item>
+        <item quantity="other">Игроков: до %d</item>
+    </plurals>
+    <string name="retro_library_ready_to_install">Можно установить</string>
+    <string name="retro_music_loading">Загрузка</string>
+    <string name="retro_music_action_play">Играть</string>
+    <string name="retro_music_action_back">Назад</string>
+    <string name="retro_music_action_done">Готово</string>
 </resources>

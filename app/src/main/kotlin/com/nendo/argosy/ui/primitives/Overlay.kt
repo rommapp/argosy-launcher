@@ -53,6 +53,7 @@ import com.nendo.argosy.ui.components.Scrim
 import com.nendo.argosy.ui.components.overlayPanel
 import com.nendo.argosy.ui.components.rememberOverlayDepth
 import com.nendo.argosy.ui.input.ModalPresenceEffect
+import com.nendo.argosy.ui.retro.insidePixelFrame
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -245,7 +246,8 @@ private fun OverlayPanelSurface(
                 lifted = lifted,
                 framed = framed,
                 shade = context.shade.takeOrElse { LocalBackdropShade.current },
-            ),
+            )
+            .then(if (framed) Modifier.insidePixelFrame() else Modifier),
     ) {
         CompositionLocalProvider(
             LocalOverlayPanelContext provides context.copy(lift = OverlayLift.None)

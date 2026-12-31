@@ -254,6 +254,7 @@ val frostedVisualChromeHeight: Dp
 
 @Composable
 internal fun chromeTextStyle(style: TextStyle, baseline: TextStyle, fontSize: TextUnit): TextStyle {
+    if (PixelLook.isOn) return style
     val scale = fontSize.value / baseline.fontSize.value
     return style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale)
 }

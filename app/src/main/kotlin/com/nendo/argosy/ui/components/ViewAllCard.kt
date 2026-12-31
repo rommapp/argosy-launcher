@@ -130,11 +130,11 @@ private fun OutlineGridViewAllCard(
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(Dimens.radiusContainer)
+            modifier = Modifier.padding(Dimens.gapCompact)
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                modifier = Modifier.padding(bottom = Dimens.radiusContainer)
+                modifier = Modifier.padding(bottom = Dimens.gapCompact)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
                     GridBox()

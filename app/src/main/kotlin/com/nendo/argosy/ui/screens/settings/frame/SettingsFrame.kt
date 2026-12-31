@@ -49,6 +49,7 @@ import com.nendo.argosy.ui.screens.settings.withRailFocusHidingRowFocus
 import com.nendo.argosy.ui.theme.AspectRatioClass
 import com.nendo.argosy.ui.retro.pixelPane
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.LocalUiScale
@@ -156,7 +157,8 @@ internal fun SettingsFrame(
                         }
                     )
                 }
-                Row(modifier = Modifier.weight(1f)) {
+                val framedBottom = if (PixelLook.isOn) Dimens.spacingSm else 0.dp
+                Row(modifier = Modifier.weight(1f).padding(bottom = framedBottom)) {
                     Spacer(modifier = Modifier.width(frame.railStartDp.dp))
                     if (layout.railVisible) {
                         val railWidth = if (layout.narrow) frame.railWidthNarrowDp.dp else frame.railWidthDp.dp

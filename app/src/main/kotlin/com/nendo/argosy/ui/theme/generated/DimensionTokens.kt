@@ -60,6 +60,10 @@ object DimensionTokens {
         const val menuRowHeight = 40
         const val menuRowHeightLg = 52
         const val listGap = 8
+        const val gapCompact = 12
+        const val gapTight = 6
+        const val batteryIconHeight = 12
+        const val batteryIconHeightSmall = 10
         const val buttonHeight = 44
         const val buttonPaddingH = 16
         const val buttonPaddingV = 10

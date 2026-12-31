@@ -55,4 +55,15 @@
     <string name="retro_home_empty">Nenhum jogo ainda</string>
     <string name="retro_home_empty_media">Nada por aqui ainda</string>
     <string name="retro_home_loading">Carregando</string>
+    <string name="retro_library_loading">Carregando</string>
+    <plurals name="retro_library_players">
+        <item quantity="one">%d jogador</item>
+        <item quantity="many">Até %d jogadores</item>
+        <item quantity="other">Até %d jogadores</item>
+    </plurals>
+    <string name="retro_library_ready_to_install">Pronto para instalar</string>
+    <string name="retro_music_loading">Carregando</string>
+    <string name="retro_music_action_play">Tocar</string>
+    <string name="retro_music_action_back">Voltar</string>
+    <string name="retro_music_action_done">Pronto</string>
 </resources>

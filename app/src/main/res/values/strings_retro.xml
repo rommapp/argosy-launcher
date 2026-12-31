@@ -88,4 +88,23 @@
     <string name="retro_home_empty">No games here yet</string>
     <string name="retro_home_empty_media">Nothing here yet</string>
     <string name="retro_home_loading">Loading</string>
+
+    <!-- In place of the Library while its platforms load. -->
+    <string name="retro_library_loading">Loading</string>
+    <!-- Fact about the selected game: the most people who can play it at once. -->
+    <plurals name="retro_library_players">
+        <item quantity="one">%d player</item>
+        <item quantity="other">Up to %d players</item>
+    </plurals>
+    <!-- Fact about the selected game: its app file is on the device and only has to be installed. -->
+    <string name="retro_library_ready_to_install">Ready to install</string>
+
+    <!-- In place of the albums or the tracks while they load. -->
+    <string name="retro_music_loading">Loading</string>
+    <!-- Labels on the two buttons at the bottom of the Music page. Verbs, at most about 16 letters. -->
+    <!-- Plays the track that has focus. -->
+    <string name="retro_music_action_play">Play</string>
+    <string name="retro_music_action_back">Back</string>
+    <!-- Puts down the track that is being moved inside a playlist. -->
+    <string name="retro_music_action_done">Done</string>
 </resources>

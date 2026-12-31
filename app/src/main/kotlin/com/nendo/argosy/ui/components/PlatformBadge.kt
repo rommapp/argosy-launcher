@@ -42,6 +42,7 @@ import coil.compose.AsyncImage
 import com.nendo.argosy.data.preferences.BoxArtBorderStyle
 import com.nendo.argosy.data.preferences.PlatformIndicatorContent
 import com.nendo.argosy.data.preferences.SystemIconPosition
+import com.nendo.argosy.ui.retro.sharpTextSize
 import com.nendo.argosy.ui.theme.LocalBoxArtStyle
 
 private val BASE_WIDTH_DP = 150.dp
@@ -134,7 +135,7 @@ fun PlatformBadge(
     val outerCornerRadius = boxArtStyle.cornerRadiusDp
     val innerCornerRadius = boxArtStyle.cornerRadiusDp * scale
 
-    val fontSize = BASE_FONT_SIZE_SP * scale
+    val fontSize = sharpTextSize(BASE_FONT_SIZE_SP * scale)
     val userPadding = boxArtStyle.systemIconPaddingDp
     val borderPadding = if (isFocused) boxArtStyle.borderThicknessDp * 1.5f else 0.dp
     val horizontalPadding = (BASE_HORIZONTAL_PADDING_DP + userPadding + borderPadding) * scale
@@ -412,7 +413,7 @@ private fun PlatformSpineLabel(
     val displayName = platformBadgeLabel(platformSlug, platformDisplayName)
     val isHorizontal = edge == SpineEdge.TOP || edge == SpineEdge.BOTTOM
     val textColor = Color.White
-    val fontSize = 12.sp
+    val fontSize = sharpTextSize(MaterialTheme.typography.labelSmall.fontSize)
 
     val rotation = when {
         isHorizontal -> 0f

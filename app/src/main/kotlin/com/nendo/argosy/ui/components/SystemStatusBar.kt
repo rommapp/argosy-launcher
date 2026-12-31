@@ -40,6 +40,7 @@ import com.nendo.argosy.ui.common.RunningGamesUi
 import com.nendo.argosy.ui.common.reservesOverlayChrome
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.components.nowplaying.NowPlayingPillSegment
+import com.nendo.argosy.ui.primitives.pixelBattery
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.material.icons.Icons
@@ -535,7 +536,7 @@ private fun BatteryIndicator(
             level = level,
             isCharging = isCharging,
             color = color,
-            modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.radiusContainer)
+            modifier = Modifier.size(width = Dimens.iconMd, height = Dimens.batteryIconHeight)
         )
         if (showsPercent) {
             Text(
@@ -568,6 +569,10 @@ internal fun BatteryIcon(
     }
 
     Canvas(modifier = modifier) {
+        if (com.nendo.argosy.ui.theme.PixelLook.isOn) {
+            pixelBattery(level / 100f, outline = color, fill = fillColor)
+            return@Canvas
+        }
         val bodyWidth = size.width - 4.dp.toPx()
         val bodyHeight = size.height
         val cornerRadius = 2.dp.toPx()

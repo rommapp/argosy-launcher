@@ -73,7 +73,7 @@ private fun SteamLauncherLinkRow(
             .clip(RoundedCornerShape(Dimens.radiusControl))
             .background(background, RoundedCornerShape(Dimens.radiusControl))
             .clickableNoFocus(onClick = onClick)
-            .padding(horizontal = Dimens.radiusContainer, vertical = Dimens.spacingSm)
+            .padding(horizontal = Dimens.gapCompact, vertical = Dimens.spacingSm)
     ) {
         Text(
             text = label,

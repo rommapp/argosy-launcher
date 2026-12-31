@@ -69,9 +69,9 @@ fun AchievementRow(
                 shape = rowShape
             )
             .then(if (onClick != null) Modifier.clickableNoFocus(onClick) else Modifier)
-            .padding(vertical = Dimens.radiusSmall),
+            .padding(vertical = Dimens.gapTight),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.radiusContainer)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.gapCompact)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -33,8 +33,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.SourceFilter
 import com.nendo.argosy.data.remote.romm.ServerState
-import com.nendo.argosy.ui.common.groupedPluralResource
-import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.CollectionItem
 import com.nendo.argosy.ui.components.DiscPickerModal
@@ -68,7 +66,10 @@ import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
+import com.nendo.argosy.ui.screens.library.retro.RetroLibrary
+import com.nendo.argosy.ui.screens.library.retro.RetroLibraryLinks
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.PixelLook
 import kotlin.math.abs
 
 @Composable
@@ -201,10 +202,26 @@ fun LibraryScreen(
     }
 
     val streamFirst by viewModel.streamLauncher.streamFirst.collectAsState()
+    val indicatorFor = remember(downloadIndicators) {
+        { gameId: Long -> downloadIndicators.value[gameId] ?: GameDownloadIndicator.NONE }
+    }
+    val onBack: (() -> Unit)? = if (uiState.canReturnToPlatformGrid || !isDefaultView) {
+        { inputHandler.onBack() }
+    } else {
+        null
+    }
     CompositionLocalProvider(com.nendo.argosy.ui.screens.stream.LocalStreamFirst provides streamFirst) {
         Box(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize().then(swipeGestureModifier)) {
                 when {
+                    PixelLook.isOn -> RetroLibrary(
+                        uiState = uiState,
+                        serverState = serverState,
+                        viewModel = viewModel,
+                        cardArt = cardArt,
+                        indicatorFor = indicatorFor,
+                        links = RetroLibraryLinks(onGameSelect, onMediaLibrarySelect, onBack)
+                    )
                     uiState.isLoading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         BusyIndicator()
                     }
@@ -219,17 +236,15 @@ fun LibraryScreen(
                         uiState = uiState,
                         serverState = serverState,
                         viewModel = viewModel,
-                        downloadIndicatorFor = { downloadIndicators.value[it] ?: GameDownloadIndicator.NONE },
+                        downloadIndicatorFor = indicatorFor,
                         onGameSelect = onGameSelect,
-                        onBack = if (uiState.canReturnToPlatformGrid || !isDefaultView) {
-                            { inputHandler.onBack() }
-                        } else {
-                            null
-                        }
+                        onBack = onBack
                     )
                 }
-                Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-                    LibraryHints(uiState = uiState, viewModel = viewModel)
+                if (!PixelLook.isOn) {
+                    Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                        LibraryHints(uiState = uiState, viewModel = viewModel)
+                    }
                 }
             }
 
@@ -353,10 +368,6 @@ private fun LibraryGamesHost(
     onBack: (() -> Unit)?
 ) {
     val items = remember(uiState.gridItems) { uiState.gridItems.toGamesViewItems() }
-    val setName = uiState.currentPlatform?.displayName ?: stringResource(R.string.library_set_all_games)
-    val countText = groupedPluralResource(R.plurals.library_header_game_count, uiState.games.size, uiState.games.size)
-    val facts = listOf(countText, stringResource(uiState.activeFilters.sort.option.labelRes))
-        .joinToString(stringResource(R.string.gamesview_fact_separator))
     val focusedId = uiState.focusedGame?.id
     val currentOnGameSelect by rememberUpdatedState(onGameSelect)
     val currentOnBack by rememberUpdatedState(onBack)
@@ -386,8 +397,8 @@ private fun LibraryGamesHost(
     GamesView(
         state = GamesViewState(
             header = GamesViewHeaderUi(
-                title = setName,
-                facts = facts,
+                title = librarySetName(uiState),
+                facts = librarySetFacts(uiState),
                 platformSlug = uiState.currentPlatform?.slug,
                 chips = uiState.activeFilters.headerChips(),
                 hasSwitcher = uiState.platforms.isNotEmpty(),
@@ -412,29 +423,8 @@ private fun LibraryGamesHost(
         ),
         callbacks = callbacks,
         empty = {
-            LibraryEmpty(
-                platformName = uiState.currentPlatform?.name,
-                activeFilters = uiState.activeFilters,
-                serverConfigured = serverState.isConfigured
-            )
-        }
-    )
-}
-
-@Composable
-private fun LibraryEmpty(platformName: String?, activeFilters: ActiveFilters, serverConfigured: Boolean) {
-    val isFiltered = activeFilters.activeCount > 0
-    GamesViewEmptyState(
-        title = if (platformName != null) {
-            stringResource(R.string.library_empty_title_platform, platformName)
-        } else {
-            stringResource(R.string.library_empty_title_all)
-        },
-        body = when {
-            isFiltered ->
-                stringResource(R.string.library_empty_filtered_body, activeFilters.summary(LocalContext.current))
-            serverConfigured -> stringResource(R.string.library_empty_body)
-            else -> stringResource(R.string.library_empty_body_local)
+            val words = gamesEmptyText(uiState, serverState.isConfigured)
+            GamesViewEmptyState(title = words.title, body = words.body)
         }
     )
 }

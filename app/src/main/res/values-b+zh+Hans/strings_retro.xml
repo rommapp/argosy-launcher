@@ -55,4 +55,13 @@
     <string name="retro_home_empty">这里还没有游戏</string>
     <string name="retro_home_empty_media">这里还没有内容</string>
     <string name="retro_home_loading">正在加载</string>
+    <string name="retro_library_loading">正在加载</string>
+    <plurals name="retro_library_players">
+        <item quantity="other">最多%d人</item>
+    </plurals>
+    <string name="retro_library_ready_to_install">可以安装</string>
+    <string name="retro_music_loading">正在加载</string>
+    <string name="retro_music_action_play">播放</string>
+    <string name="retro_music_action_back">返回</string>
+    <string name="retro_music_action_done">完成</string>
 </resources>

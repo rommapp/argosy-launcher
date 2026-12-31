@@ -35,7 +35,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.SelectSwapMode
-import com.nendo.argosy.domain.model.MusicColumnKind
 import com.nendo.argosy.domain.model.MusicGrouping
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.shortScreenHintClearance
@@ -57,9 +56,11 @@ import com.nendo.argosy.ui.primitives.HeaderActionButton
 import com.nendo.argosy.ui.primitives.HeaderActionsRow
 import com.nendo.argosy.ui.primitives.rememberTitleWidth
 import com.nendo.argosy.ui.screens.home.homeColumnsSlotCount
+import com.nendo.argosy.ui.screens.music.retro.RetroMusicPage
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.isShortScreen
@@ -112,14 +113,21 @@ fun MusicScreen(
         uiState.showcaseSlot()?.let { slot -> PresentOnCompanionLive(owner = slotOwner, slot = slot) }
     }
     val selectSwaps = selectSwapModeState() == SelectSwapMode.TAP
+    val inPixels = PixelLook.isOn && uiState.search == null
 
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        if (split) ScreenBackdropLayer(BackdropRole.CONTENT)
+        if (split && !inPixels) ScreenBackdropLayer(BackdropRole.CONTENT)
         val contents = uiState.contents
         val search = uiState.search
         when {
+            inPixels -> RetroMusicPage(
+                uiState = uiState,
+                viewModel = viewModel,
+                onOpenMusicSettings = onOpenMusicSettings,
+                onOpenListening = onOpenListening
+            )
             search != null -> MusicSearchView(
                 search = search,
                 delegate = viewModel.search,
@@ -148,19 +156,21 @@ fun MusicScreen(
         }
     }
 
-    FooterHints(
-        hints = musicFooterHints(uiState, selectSwaps = selectSwaps),
-        onHintClick = { button ->
-            when (button) {
-                InputButton.Y -> inputHandler.onSecondaryAction()
-                InputButton.X -> inputHandler.onContextMenu()
-                InputButton.SELECT -> {
-                    if (selectSwaps) DualScreenManagerHolder.instance?.swapRoles()
+    if (!inPixels) {
+        FooterHints(
+            hints = musicFooterHints(uiState, selectSwaps = selectSwaps),
+            onHintClick = { button ->
+                when (button) {
+                    InputButton.Y -> inputHandler.onSecondaryAction()
+                    InputButton.X -> inputHandler.onContextMenu()
+                    InputButton.SELECT -> {
+                        if (selectSwaps) DualScreenManagerHolder.instance?.swapRoles()
+                    }
+                    else -> Unit
                 }
-                else -> Unit
             }
-        }
-    )
+        )
+    }
 
     LetterJumpOverlay(
         letter = uiState.jumpLabel.orEmpty(),
@@ -386,13 +396,10 @@ private fun MusicDetails(uiState: MusicUiState, short: Boolean, modifier: Modifi
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = Dimens.spacingXs)
         )
-        val frontAlbum = uiState.focusedStack?.front
-        val frontTitle = frontAlbum?.title ?: column.sleeveTitles.firstOrNull()
-            ?.takeIf { column.kind != MusicColumnKind.ALBUM }
+        val frontTitle = musicFrontTitle(column, uiState.focusedStack?.front)
         if (frontTitle != null && !short) {
-            val year = frontAlbum?.year?.toString()
             Text(
-                text = listOfNotNull(frontTitle, year).joinToString(stringResource(R.string.music_library_separator)),
+                text = frontTitle,
                 style = type.body,
                 color = theme.textSecondary,
                 maxLines = 1,

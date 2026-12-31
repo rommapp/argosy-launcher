@@ -120,6 +120,30 @@ class LibraryListNavigationTest {
         assertTrue(viewModel.uiState.value.isListLayout)
     }
 
+    @Test
+    fun `a plain grid ignores the chosen list and runs past sections`() = runTest(dispatcher) {
+        val viewModel = loaded(LibraryLayout.LIST)
+        viewModel.updateGridColumns(3)
+        viewModel.drawAsPlainGrid(true)
+
+        assertTrue(viewModel.moveFocus(FocusMove.RIGHT))
+        assertTrue(viewModel.moveFocus(FocusMove.RIGHT))
+        assertEquals("banana", viewModel.uiState.value.focusedGame?.sortTitle)
+        assertTrue(viewModel.moveFocus(FocusMove.DOWN))
+        assertEquals("cherry", viewModel.uiState.value.focusedGame?.sortTitle)
+    }
+
+    @Test
+    fun `a plain grid leaves the chosen layout as it was`() = runTest(dispatcher) {
+        val viewModel = loaded(LibraryLayout.LIST)
+
+        viewModel.drawAsPlainGrid(true)
+        assertTrue(viewModel.uiState.value.viewSettings.isList)
+
+        viewModel.drawAsPlainGrid(false)
+        assertTrue(viewModel.uiState.value.isListLayout)
+    }
+
     private fun game(id: Long, title: String) = GameListItem(
         id = id,
         platformId = 7,

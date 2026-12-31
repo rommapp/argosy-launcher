@@ -55,4 +55,14 @@
     <string name="retro_home_empty">अभी यहाँ कोई गेम नहीं</string>
     <string name="retro_home_empty_media">अभी यहाँ कुछ नहीं</string>
     <string name="retro_home_loading">लोड हो रहा है</string>
+    <string name="retro_library_loading">लोड हो रहा है</string>
+    <plurals name="retro_library_players">
+        <item quantity="one">%d खिलाड़ी</item>
+        <item quantity="other">%d खिलाड़ियों तक</item>
+    </plurals>
+    <string name="retro_library_ready_to_install">इंस्टॉल के लिए तैयार</string>
+    <string name="retro_music_loading">लोड हो रहा है</string>
+    <string name="retro_music_action_play">चलाएँ</string>
+    <string name="retro_music_action_back">वापस</string>
+    <string name="retro_music_action_done">हो गया</string>
 </resources>

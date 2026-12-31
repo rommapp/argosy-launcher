@@ -4,8 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import coil.intercept.Interceptor
 import coil.request.ImageRequest
@@ -15,7 +13,6 @@ import coil.size.Size
 import coil.transform.Transformation
 import com.nendo.argosy.ui.retro.PIXEL_GRID_HEIGHT
 import com.nendo.argosy.ui.retro.pixelStep
-import com.nendo.argosy.ui.retro.scaledTo
 import com.nendo.argosy.ui.theme.PixelLook
 
 private const val SMOOTH = "argosy#smooth"
@@ -54,6 +51,15 @@ class PixelLookInterceptor(private val context: Context) : Interceptor {
     }
 }
 
+private const val COLOR_STEP = 17
+private val dither = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+
+internal fun fewerColors(pixel: Int, x: Int, y: Int): Int {
+    val push = dither[(y % 4) * 4 + x % 4]
+    fun channel(shift: Int): Int = (((pixel shr shift) and 0xFF) + push) / COLOR_STEP * COLOR_STEP
+    return (pixel and (0xFF shl 24)) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+}
+
 private class PixelTransformation(private val step: Int) : Transformation {
     override val cacheKey: String = "pixels-$step"
 
@@ -62,8 +68,12 @@ private class PixelTransformation(private val step: Int) : Transformation {
         val columns = (drawn.first / step).coerceAtLeast(1)
         val rows = (drawn.second / step).coerceAtLeast(1)
         if (step < 2 || rows > PIXEL_GRID_HEIGHT * MOST_SCREENS_TALL) return input
-        val small = Bitmap.createScaledBitmap(input, columns, rows, true)
-        return small.asImageBitmap().scaledTo(step).asAndroidBitmap()
+        val small = Bitmap.createScaledBitmap(input, columns, rows, true).copy(Bitmap.Config.ARGB_8888, true)
+        val pixels = IntArray(columns * rows)
+        small.getPixels(pixels, 0, columns, 0, 0, columns, rows)
+        for (index in pixels.indices) pixels[index] = fewerColors(pixels[index], index % columns, index / columns)
+        small.setPixels(pixels, 0, columns, 0, 0, columns, rows)
+        return Bitmap.createScaledBitmap(small, drawn.first.coerceAtLeast(1), drawn.second.coerceAtLeast(1), false)
     }
 
     private fun shownSize(input: Bitmap, size: Size): Pair<Int, Int> {

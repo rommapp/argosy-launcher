@@ -178,7 +178,7 @@ private fun ReadoutContent(readout: StatsReadout, modifier: Modifier, onWall: Bo
                     level = readout.level,
                     isCharging = readout.charging,
                     color = color,
-                    modifier = Modifier.size(width = Dimens.iconSm, height = Dimens.radiusControl)
+                    modifier = Modifier.size(width = Dimens.iconSm, height = Dimens.batteryIconHeightSmall)
                 )
                 Text(
                     text = stringResource(R.string.ui_game_overlay_battery_percent, readout.level),

@@ -112,7 +112,7 @@ fun SocialAvatar(
                 Text(
                     text = displayName.take(1).uppercase(),
                     style = MaterialTheme.typography.titleSmall,
-                    fontSize = (size.value * 0.4f).sp,
+                    fontSize = com.nendo.argosy.ui.retro.sharpTextSize((size.value * 0.4f).sp),
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )

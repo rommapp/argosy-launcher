@@ -1,0 +1,7 @@
+- Cover art and title cards for the Columns home screen
+- Custom Columns artwork per game
+- File names shown for versions with the same name
+- Removed GameHub support
+- Fix save conversion failing when switching emulators
+- Fix play time counted under the wrong platform (#716)
+- Fix text screenshots used as background art

@@ -83,17 +83,26 @@ data class RetroCards(
 
 /**
  * Where the row stands. [lift] goes from 0 to 1 as the drawer under it opens, and [aside] as its
- * preview pushes the focused card left and the others away.
+ * preview pushes the focused card left and the others away. As [leave] goes to 1 for a starting game,
+ * the others move off the screen and the focused card to [screenCenterY].
  */
-class RetroStage(val centerY: Int, val lift: () -> Float, val aside: () -> Float)
+class RetroStage(
+    val centerY: Int,
+    val screenCenterY: Int,
+    val lift: () -> Float,
+    val aside: () -> Float,
+    val leave: () -> Float
+)
 
 private class Card(offset: Float, middle: Int, stage: RetroStage) {
-    private val push = stage.aside() * if (offset == 0f) (ASIDE_LEFT - middle).toFloat() else offset * SCATTER
+    private val push = stage.aside() * (if (offset == 0f) (ASIDE_LEFT - middle).toFloat() else offset * SCATTER) +
+        stage.leave() * offset * SCATTER
     val grow = 1 - abs(offset).coerceAtMost(1f)
     val width = REST_WIDTH + (grow * GROW_WIDTH).roundToInt()
     val height = REST_HEIGHT + (grow * GROW_HEIGHT).roundToInt()
     val left = (middle + offset * PITCH + sign(offset) * (1 - grow) * SHOULDER + push - width / 2f).roundToInt()
-    val top = stage.centerY - (stage.lift() * LIFT).roundToInt() - height / 2
+    val top = stage.centerY + (stage.leave() * (stage.screenCenterY - stage.centerY)).roundToInt() -
+        (stage.lift() * LIFT).roundToInt() - height / 2
 
     operator fun contains(at: Offset): Boolean =
         at.x >= left && at.x < left + width && at.y >= top && at.y < top + height

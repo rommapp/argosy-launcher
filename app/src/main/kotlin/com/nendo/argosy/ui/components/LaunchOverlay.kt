@@ -74,6 +74,7 @@ import com.nendo.argosy.ui.input.ModalInputEffect
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import com.nendo.argosy.ui.primitives.ActionButton
+import com.nendo.argosy.ui.retro.RETRO_LEAVE_MS
 import com.nendo.argosy.ui.retro.pixelMosaicMs
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
@@ -293,7 +294,7 @@ private fun LaunchOverlayContent(
 
     AnimatedVisibility(
         visible = progress != null,
-        enter = fadeIn(tween(fadeMs, delayMillis = pixelMosaicMs())),
+        enter = fadeIn(tween(fadeMs, delayMillis = pixelMosaicMs().let { if (it > 0) it + RETRO_LEAVE_MS else 0 })),
         exit = fadeOut(tween(fadeMs)),
         modifier = modifier.fillMaxSize().focusProperties { canFocus = false }
     ) {

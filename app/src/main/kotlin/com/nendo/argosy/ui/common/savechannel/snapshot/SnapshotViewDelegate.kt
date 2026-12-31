@@ -98,16 +98,9 @@ class SnapshotViewDelegate @Inject constructor(
     /**
      * Puts [snapshotId] of [channelId] on this device. [onSaveStatusChanged] is told once it is.
      */
-    fun useSave(
-        scope: CoroutineScope,
-        channelId: String,
-        snapshotId: Long,
-        onSaveStatusChanged: (SaveStatusEvent) -> Unit
-    ) = runner.useOnDevice(scope, channelId, onSaveStatusChanged, snapshotId)
+    fun useSave(scope: CoroutineScope, channelId: String, snapshotId: Long, onSaveStatusChanged: (SaveStatusEvent) -> Unit) =
+        runner.useOnDevice(scope, channelId, onSaveStatusChanged, snapshotId)
 
-    /**
-     * Puts a save this device keeps back into play, on the channel it belongs to.
-     */
     fun useDeviceSave(scope: CoroutineScope, cacheId: Long, onSaveStatusChanged: (SaveStatusEvent) -> Unit) =
         runner.useLocalCopy(scope, cacheId, onSaveStatusChanged, keepsItsChannel = true)
 

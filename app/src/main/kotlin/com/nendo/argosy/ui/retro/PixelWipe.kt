@@ -30,7 +30,7 @@ private const val WIPE_STEPS = 14
 private const val MOSAIC_STEPS = 8
 private const val MOSAIC_GROWTH = 3
 
-private const val MOSAIC_MS = 360
+private const val MOSAIC_MS = 280
 
 /**
  * How long the picture takes to break into blocks when a game starts, or 0 where it doesn't.
@@ -74,14 +74,15 @@ fun PixelWipe(route: String?) {
 
 /**
  * Breaks this into bigger and bigger blocks while [active] in the 16-bit look, and puts it back
- * together after. Android 12 and older leave it whole.
+ * together after. A page that [clearsFirst] has moved its bars away by then. Android 12 and older
+ * leave it whole.
  */
 @Composable
-fun Modifier.pixelMosaic(active: Boolean): Modifier {
+fun Modifier.pixelMosaic(active: Boolean, clearsFirst: Boolean): Modifier {
     if (!drawsMosaic()) return this
     val broken by animateFloatAsState(
         targetValue = if (active && !reducedMotion()) 1f else 0f,
-        animationSpec = tween(MOSAIC_MS, easing = LinearEasing),
+        animationSpec = tween(MOSAIC_MS, delayMillis = if (active && clearsFirst) RETRO_LEAVE_MS else 0, easing = LinearEasing),
         label = "pixel-mosaic"
     )
     return if (broken == 0f) this else mosaicOf((broken * MOSAIC_STEPS).roundToInt())

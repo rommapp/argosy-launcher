@@ -41,6 +41,8 @@ import com.nendo.argosy.ui.retro.RetroSkin
 import com.nendo.argosy.ui.retro.RetroTopBar
 import com.nendo.argosy.ui.retro.pageSprite
 import com.nendo.argosy.ui.retro.pixelAligned
+import com.nendo.argosy.ui.retro.pixelDown
+import com.nendo.argosy.ui.retro.rememberRetroLeave
 import com.nendo.argosy.ui.retro.rememberFadedSkin
 import com.nendo.argosy.ui.retro.rememberPageSkin
 import com.nendo.argosy.ui.retro.rememberRetroAccent
@@ -57,6 +59,8 @@ import kotlin.math.roundToInt
 private const val STRIP_TOP = 36
 private const val TITLE_TOP = 56
 private const val CARDS_CENTER = 191
+private const val HEAD_LEAVE = 120
+private const val FOOT_LEAVE = 130
 private const val LIST_TOP = 275
 private const val HINTS_TOP = 306
 private const val HEAD_LIFT = 72
@@ -104,7 +108,8 @@ fun RetroHomeSurface(
 ) {
     val accent = rememberRetroAccent()
     val motion = rememberRetroDrawerMotion(row.drawer)
-    val lift = { (motion.lift.value * HEAD_LIFT).roundToInt() }
+    val leave = rememberRetroLeave()
+    val lift = { (motion.lift.value * HEAD_LIFT + leave() * HEAD_LEAVE).roundToInt() }
     val skin = rememberFadedSkin(rememberPageSkin(uiState.skinSlug))
     ReportConsole(uiState.skinSlug)
     val press: (InputButton) -> Unit = LocalHintTapDispatch.current ?: {}
@@ -113,7 +118,7 @@ fun RetroHomeSurface(
             val spare = maxHeight.value.roundToInt() - PIXEL_GRID_HEIGHT
             val covers = rememberRetroCovers(uiState.repairedCoverPaths, actions.onCoverFailed)
             RetroBackdrop(skin)
-            Games(uiState, row, motion, covers, actions, skin)
+            Games(uiState, row, RetroHomeMotion(motion, leave), covers, actions, skin)
             RetroSectionStrip(
                 sections = retroSections(uiState),
                 current = uiState.availableRows.indexOf(uiState.currentRow).coerceAtLeast(0),
@@ -131,13 +136,16 @@ fun RetroHomeSurface(
                         RetroBarTap.Previous -> actions.onSectionStep(uiState, -1)
                         RetroBarTap.Next -> actions.onSectionStep(uiState, 1)
                     }
-                }
+                },
+                modifier = Modifier.pixelDown { -(leave() * RETRO_TOP_BAR_HEIGHT).roundToInt() }
             )
             RetroBottomBar(
                 hints = buttons,
                 skin = skin,
                 onPress = press,
-                modifier = Modifier.offset(y = (PIXEL_GRID_HEIGHT + spare - RETRO_BOTTOM_BAR_HEIGHT).dp)
+                modifier = Modifier.pixelDown {
+                    PIXEL_GRID_HEIGHT + spare - ((1 - leave()) * RETRO_BOTTOM_BAR_HEIGHT).roundToInt()
+                }
             )
         }
     }
@@ -148,15 +156,19 @@ private fun RetroHomeActions.onSectionStep(uiState: HomeUiState, delta: Int) {
     if (rows.isNotEmpty()) onSection((rows.indexOf(uiState.currentRow) + delta).mod(rows.size))
 }
 
+private class RetroHomeMotion(val drawer: RetroDrawerMotion, val leave: () -> Float)
+
 @Composable
 private fun BoxWithConstraintsScope.Games(
     uiState: HomeUiState,
     row: RetroRowState,
-    motion: RetroDrawerMotion,
+    moves: RetroHomeMotion,
     covers: RetroCovers,
     actions: RetroHomeActions,
     skin: RetroSkin
 ) {
+    val motion = moves.drawer
+    val leave = moves.leave
     val width = maxWidth.value.roundToInt()
     val spare = maxHeight.value.roundToInt() - PIXEL_GRID_HEIGHT
     val drop = spare.coerceAtLeast(0) / 2
@@ -181,12 +193,19 @@ private fun BoxWithConstraintsScope.Games(
         .filter { it.isDownloaded && it.id !in row.saveCounts }.map { it.id }
     LaunchedEffect(uncounted) { actions.onCountSaves(uncounted) }
     val groups = remember(uiState.currentRow, items) { retroGroups(uiState) }
-    val stage = remember(drop, squeeze, motion.lift, motion.aside) {
-        RetroStage(CARDS_CENTER + drop + squeeze / 2, { motion.lift.value }, { motion.aside.value })
+    val stage = remember(drop, squeeze, spare, motion.lift, motion.aside, leave) {
+        RetroStage(
+            centerY = CARDS_CENTER + drop + squeeze / 2,
+            screenCenterY = (PIXEL_GRID_HEIGHT + spare) / 2,
+            lift = { motion.lift.value },
+            aside = { motion.aside.value },
+            leave = leave
+        )
     }
     RetroScene(motion.shown, covers, { motion.aside.value }, Modifier.offset(y = RETRO_TOP_BAR_HEIGHT.dp))
     RetroCardRow(cards, position, covers, stage, skin, actions)
-    val lift = { (motion.lift.value * (HEAD_LIFT + drop)).roundToInt() }
+    val lift = { (motion.lift.value * (HEAD_LIFT + drop) + leave() * (HEAD_LEAVE + drop)).roundToInt() }
+    val sink = { (leave() * FOOT_LEAVE).roundToInt() }
     RetroTitle(
         titleOf(focused),
         retroFacts(focused, row.indicatorFor(focused)),
@@ -194,11 +213,11 @@ private fun BoxWithConstraintsScope.Games(
         Modifier.pixelDown { TITLE_TOP + drop - lift() }
     )
     if (row.drawer == null) {
-        RetroTinyList(cards, groups, position, covers, skin, actions, Modifier.offset(y = (LIST_TOP + drop + squeeze).dp))
+        RetroTinyList(cards, groups, position, covers, skin, actions, Modifier.pixelDown { LIST_TOP + drop + squeeze + sink() })
         RetroHintLine(
             hints = rowHints(focused, onSections, row, showsJump = groups.isNotEmpty() && row.triggersJump),
             onPress = LocalHintTapDispatch.current ?: {},
-            modifier = Modifier.offset(y = (HINTS_TOP + drop + squeeze).dp)
+            modifier = Modifier.pixelDown { HINTS_TOP + drop + squeeze + sink() }
         )
     }
     val shown = motion.shown

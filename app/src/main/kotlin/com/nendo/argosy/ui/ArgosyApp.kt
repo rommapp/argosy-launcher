@@ -92,6 +92,7 @@ import com.nendo.argosy.ui.components.CoreCrashModal
 import com.nendo.argosy.ui.components.SaveConflictModal
 import com.nendo.argosy.ui.components.ScreenDimmerOverlay
 import com.nendo.argosy.ui.retro.PixelWipe
+import com.nendo.argosy.ui.retro.isRetroPage
 import com.nendo.argosy.ui.retro.pixelMosaic
 import com.nendo.argosy.ui.input.BackgroundConflictInputHandler
 import com.nendo.argosy.ui.input.CapturingInputHandler
@@ -1314,7 +1315,8 @@ fun ArgosyApp(
                             modifier = Modifier.fillMaxSize().blur(contentBlur)
                         ) {
                             val starting = com.nendo.argosy.ui.components.launchStatusPhase() != null
-                            Box(Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop).pixelMosaic(starting)) {
+                            val blocks = Modifier.pixelMosaic(starting, clearsFirst = isRetroPage(currentRoute))
+                            Box(Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop).then(blocks)) {
                                 if (com.nendo.argosy.ui.navigation.drawsSharedBackdrop(currentRoute)) {
                                     ScreenBackdropLayer(
                                         com.nendo.argosy.ui.theme.backdrop.BackdropRole.CONTENT

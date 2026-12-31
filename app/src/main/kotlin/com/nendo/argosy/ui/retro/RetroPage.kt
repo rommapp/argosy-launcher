@@ -48,6 +48,7 @@ fun RetroPage(
 ) {
     val accent = rememberRetroAccent()
     val shown = rememberFadedSkin(skin)
+    val leave = rememberRetroLeave()
     val pages = LocalAppPages.current
     val over = LocalRetroBarOver.current
     PixelGrid(modifier.background(shown.ground)) {
@@ -59,6 +60,7 @@ fun RetroPage(
                     .offset(y = RETRO_TOP_BAR_HEIGHT.dp)
                     .fillMaxWidth()
                     .height((height - RETRO_TOP_BAR_HEIGHT - RETRO_BOTTOM_BAR_HEIGHT).dp)
+                    .fadesInSteps(leave)
                     .observeTouchDown { over.release() },
                 content = content
             )
@@ -75,10 +77,11 @@ fun RetroPage(
                     onTap = { tap ->
                         over.release()
                         pages.follow(tap, onJump)
-                    }
+                    },
+                    modifier = Modifier.pixelDown { -(leave() * RETRO_TOP_BAR_HEIGHT).roundToInt() }
                 )
             }
-            Box(Modifier.align(Alignment.TopStart).offset(y = (height - RETRO_BOTTOM_BAR_HEIGHT).dp)) {
+            Box(Modifier.align(Alignment.TopStart).pixelDown { height - ((1 - leave()) * RETRO_BOTTOM_BAR_HEIGHT).roundToInt() }) {
                 RetroBottomBar(if (over.slot != null) barButtons() else bars.buttons, shown, onPress)
             }
         }
@@ -91,7 +94,7 @@ private fun barButtons(): List<Pair<InputButton, String>> = listOf(
     InputButton.B to stringResource(R.string.retro_home_action_back)
 )
 
-private val retroPages =setOf(Screen.Home.route, Screen.Library.route, Screen.Music.route).map(NavRing::token)
+private val retroPages = setOf(Screen.Home.route, Screen.Library.route, Screen.Music.route).map(NavRing::token)
 
 /**
  * Whether the page at [route] draws the console's bars itself, as it does while the 16-bit look is on.

@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -52,11 +51,6 @@ fun rememberRetroDrawerMotion(drawer: RetroDrawer?): RetroDrawerMotion {
     val isGone by remember { derivedStateOf { lift.value == 0f } }
     return RetroDrawerMotion(lift, aside, drawer ?: last.takeUnless { isGone })
 }
-
-/**
- * [y] grid pixels down, read as the layout is placed.
- */
-fun Modifier.pixelDown(y: () -> Int): Modifier = offset { IntOffset(0, y() * density.roundToInt()) }
 
 /**
  * The screenshot under the cursor behind the cards, twice as coarse as they are.

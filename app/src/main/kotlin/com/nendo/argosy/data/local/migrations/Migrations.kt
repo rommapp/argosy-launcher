@@ -4903,6 +4903,16 @@ object Migration_252_253 : Migration(252, 253) {
     }
 }
 
+object Migration_253_254 : Migration(253, 254) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "UPDATE `games` SET `steamLauncher` = 'native', `launcherSetManually` = 0 " +
+                "WHERE `source` = 'STEAM' AND `steamLauncher` IN ('com.xiaoji.egggame', 'gamehub.lite', " +
+                "'com.antutu.ABenchMark', 'com.ludashi.benchmark', 'com.tencent.ig')"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

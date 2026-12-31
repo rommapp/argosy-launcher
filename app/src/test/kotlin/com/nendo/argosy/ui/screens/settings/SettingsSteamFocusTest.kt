@@ -18,8 +18,8 @@ class SettingsSteamFocusTest {
             displayName = GameNativeLauncher.displayName
         )),
         notInstalledLaunchers = listOf(
-            NotInstalledSteamLauncher("gamehub", "GameHub", false),
-            NotInstalledSteamLauncher("gamehub_lite", "GameHub Lite", true)
+            NotInstalledSteamLauncher("other", "Other", false),
+            NotInstalledSteamLauncher("droiddeck", "DroidDeck", true)
         )
     )
     private val removed = installed.copy(

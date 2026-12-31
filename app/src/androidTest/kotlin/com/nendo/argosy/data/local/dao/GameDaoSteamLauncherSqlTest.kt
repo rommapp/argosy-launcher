@@ -118,7 +118,7 @@ class GameDaoSteamLauncherSqlTest {
     fun missing_metadata_uses_current_columns_and_only_defaults_unassigned_launchers() = runBlocking {
         val dao = db.gameDao()
         val selected = dao.getById(1)!!.copy(
-            steamLauncher = "com.xiaoji.egggame", description = "Current description", genre = "Current genre",
+            steamLauncher = "com.example.launcher", description = "Current description", genre = "Current genre",
             rating = 80f, developer = "Current developer", publisher = "Current publisher",
             releaseYear = 2024, steamInstallDir = "Current"
         )

@@ -46,8 +46,8 @@ class SteamLauncherLinkController @Inject constructor(
         scope.launch {
             val game = gameDao.getById(gameId) ?: return@launch
             if (game.steamAppId == null) return@launch
-            val options = SteamLaunchers.getMarkOptions(context).map {
-                SteamMarkOption(it.launcherPackage, it.displayName)
+            val options = SteamLaunchers.getInstalled(context).map {
+                SteamMarkOption(it.packageName, it.displayName)
             }
             if (options.isEmpty()) {
                 notificationManager.show(

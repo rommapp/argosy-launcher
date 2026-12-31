@@ -336,8 +336,8 @@
 
     <!-- Steam launcher link prompt (SteamLauncherLinkController). -->
 
-    <!-- Error when a Steam game is opened for linking but no supported launcher app (GameNative,
-         GameHub, DroidDeck) is installed. "Settings &gt; Steam" is the path through Argosy's
+    <!-- Error when a Steam game is opened for linking but no supported launcher app (GameNative
+         or DroidDeck) is installed. "Settings &gt; Steam" is the path through Argosy's
          own settings screens. -->
     <string name="notif_steam_link_no_launcher_installed">No Steam launcher installed. Install one in Settings &gt; Steam.</string>
 

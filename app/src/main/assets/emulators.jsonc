@@ -1105,23 +1105,6 @@
     },
     // ---- Steam / Windows / PC ----
     {
-      "id": "gamehub",
-      "displayName": "GameHub",
-      "platforms": ["steam"],
-      "packageName": "com.xiaoji.egggame",
-      "downloadUrl": "https://play.google.com/store/apps/details?id=com.xiaoji.egggame",
-      "preferredFor": []
-    },
-    {
-      "id": "gamehub_lite",
-      "displayName": "GameHub Lite",
-      "platforms": ["steam"],
-      "packageName": "com.antutu.ABenchMark",
-      "downloadUrl": "https://github.com/Producdevity/gamehub-lite/releases",
-      "releaseSource": { "type": "github", "repo": "Producdevity/gamehub-lite" },
-      "preferredFor": []
-    },
-    {
       "id": "gamenative",
       "displayName": "GameNative",
       "platforms": ["steam", "windows", "pc"],

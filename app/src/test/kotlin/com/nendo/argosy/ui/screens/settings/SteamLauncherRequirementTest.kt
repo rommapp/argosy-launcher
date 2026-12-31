@@ -29,7 +29,7 @@ class SteamLauncherRequirementTest {
 
     @Test
     fun `another Steam launcher alone does not count as GameNative or DroidDeck`() {
-        val other = SteamSettingsState(installedLaunchers = installed("com.xiaoji.egggame"))
+        val other = SteamSettingsState(installedLaunchers = installed("com.example.launcher"))
         assertFalse(other.gnInstalled)
         assertFalse(other.droidDeckInstalled)
     }

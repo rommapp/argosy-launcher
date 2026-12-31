@@ -712,50 +712,46 @@ class GameLauncherTest {
 
     @Test
     fun `a newer user pin wins a racing automatic replacement`() = withBothSteamLaunchersInstalled {
-        val game = steamGame(launcher = gameNativePackage, pinned = false)
-        val gameHub = com.nendo.argosy.data.launcher.GameHubLauncher
+        val game = steamGame(launcher = REMOVED_LAUNCHER, pinned = false)
         var storedGame = game
         coEvery { gameDao.getById(game.id) } answers { storedGame }
-        every { com.nendo.argosy.data.launcher.GameNativeLauncher.isInstalled(any()) } returns false
-        every { gameHub.isInstalled(any()) } returns true
+        every { appsRepository.isPackageMissing(REMOVED_LAUNCHER) } returns true
         coEvery { steamInstallReports.launchersReporting(620L) } returns listOf(droidDeckPackage)
-        coEvery { gameDao.compareAndSetSteamLauncher(game.id, gameNativePackage, false, droidDeckPackage, false, null) } answers {
-            storedGame = storedGame.copy(steamLauncher = gameHub.packageName, launcherSetManually = true)
+        coEvery { gameDao.compareAndSetSteamLauncher(game.id, REMOVED_LAUNCHER, false, droidDeckPackage, false, null) } answers {
+            storedGame = storedGame.copy(steamLauncher = gameNativePackage, launcherSetManually = true)
             0
         }
 
         val result = launcher.launch(game.id)
 
         assertTrue(result is LaunchResult.Success)
-        assertEquals(gameHub.packageName, storedGame.steamLauncher)
+        assertEquals(gameNativePackage, storedGame.steamLauncher)
         assertEquals(true, storedGame.launcherSetManually)
         coVerify(exactly = 1) { gameDao.compareAndSetSteamLauncher(any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 1) { steamInstallReports.launchersReporting(620L) }
-        verify { gameHub.createLaunchIntent(620L) }
+        verify { com.nendo.argosy.data.launcher.GameNativeLauncher.createLaunchIntent(620L) }
         verify(exactly = 0) { com.nendo.argosy.data.launcher.DroidDeckLauncher.createLaunchIntent(any()) }
     }
 
     @Test
     fun `a newer user pin wins a racing retired pin reset`() = withBothSteamLaunchersInstalled {
-        val game = steamGame(launcher = gameNativePackage, pinned = true)
-        val gameHub = com.nendo.argosy.data.launcher.GameHubLauncher
+        val game = steamGame(launcher = REMOVED_LAUNCHER, pinned = true)
         var storedGame = game
         coEvery { gameDao.getById(game.id) } answers { storedGame }
-        every { com.nendo.argosy.data.launcher.GameNativeLauncher.isInstalled(any()) } returns false
-        every { gameHub.isInstalled(any()) } returns true
-        coEvery { gameDao.compareAndSetSteamLauncher(game.id, gameNativePackage, true, gameNativePackage, false, null) } answers {
-            storedGame = storedGame.copy(steamLauncher = gameHub.packageName, launcherSetManually = true)
+        every { appsRepository.isPackageMissing(REMOVED_LAUNCHER) } returns true
+        coEvery { gameDao.compareAndSetSteamLauncher(game.id, REMOVED_LAUNCHER, true, REMOVED_LAUNCHER, false, null) } answers {
+            storedGame = storedGame.copy(steamLauncher = gameNativePackage, launcherSetManually = true)
             0
         }
 
         val result = launcher.launch(game.id)
 
         assertTrue(result is LaunchResult.Success)
-        assertEquals(gameHub.packageName, storedGame.steamLauncher)
+        assertEquals(gameNativePackage, storedGame.steamLauncher)
         assertEquals(true, storedGame.launcherSetManually)
         coVerify(exactly = 1) { gameDao.compareAndSetSteamLauncher(any(), any(), any(), any(), any(), any()) }
         coVerify(exactly = 0) { steamInstallReports.launchersReporting(any()) }
-        verify { gameHub.createLaunchIntent(620L) }
+        verify { com.nendo.argosy.data.launcher.GameNativeLauncher.createLaunchIntent(620L) }
         verify(exactly = 0) { com.nendo.argosy.data.launcher.DroidDeckLauncher.createLaunchIntent(any()) }
     }
 
@@ -1882,5 +1878,9 @@ class GameLauncherTest {
             listOf("/storage/emulated/0/Android/data/dev.nxnative.android.peanuts/files/packs/$peanutsTitleId"),
             peanutsPackDirs("/storage/emulated/0/", null, peanutsTitleId)
         )
+    }
+
+    private companion object {
+        const val REMOVED_LAUNCHER = "removed.launcher"
     }
 }

@@ -127,10 +127,6 @@ internal sealed class SteamItem(val key: String, val section: String) {
     data object ResetLibrary : SteamItem("resetLibrary", "danger")
 }
 
-/**
- * The launcher rows survive a logged-out Steam account: GameHub and friends are scannable
- * without ever signing in, so they hang off the library group in both modes.
- */
 internal fun steamVisibleLaunchers(steam: SteamSettingsState): List<InstalledSteamLauncher> =
     if (isLoggedIn(steam)) {
         steam.installedLaunchers.filter { it.packageName != GN_PACKAGE }

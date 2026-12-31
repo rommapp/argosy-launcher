@@ -6,7 +6,7 @@ import org.junit.Test
 
 class ChooserInitialIndexTest {
 
-    private val packages = listOf("com.gamehub", "app.gamenative", "com.droiddeck")
+    private val packages = listOf("com.example.launcher", "app.gamenative", "com.droiddeck")
 
     @Test
     fun `a game following the automatic launcher opens on Automatic`() {

@@ -548,22 +548,6 @@ def flycast = EmulatorDef(id=flycast, packageName=com.flycast.emulator, displayN
   state flycast = null
   bios flycast = BiosPathConfig(emulatorId=flycast, defaultPaths=[/storage/emulated/0/Android/data/com.flycast.emulator/files/data, /storage/emulated/0/Flycast/data], supportedPlatforms=[dreamcast, naomi, atomiswave], acceptsAnyPlatform=false, fileNameOverrides={})
   configId flycast = flycast
-def gamehub = EmulatorDef(id=gamehub, packageName=com.xiaoji.egggame, displayName=GameHub, supportedPlatforms=[steam], launchAction=android.intent.action.VIEW, launchConfig=FileUri, defaultLaunchMethod=INTENT, downloadUrl=https://play.google.com/store/apps/details?id=com.xiaoji.egggame, releaseSource=null, packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
-  save gamehub = null
-  save gamehub@steam = null
-  layout gamehub@steam = null
-  layout gamehub_steam@steam = null
-  state gamehub = null
-  bios gamehub = null
-  configId gamehub = gamehub
-def gamehub_lite = EmulatorDef(id=gamehub_lite, packageName=com.antutu.ABenchMark, displayName=GameHub Lite, supportedPlatforms=[steam], launchAction=android.intent.action.VIEW, launchConfig=FileUri, defaultLaunchMethod=INTENT, downloadUrl=https://github.com/Producdevity/gamehub-lite/releases, releaseSource=GitHub(repo=Producdevity/gamehub-lite), packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
-  save gamehub_lite = null
-  save gamehub_lite@steam = null
-  layout gamehub_lite@steam = null
-  layout gamehub_lite_steam@steam = null
-  state gamehub_lite = null
-  bios gamehub_lite = null
-  configId gamehub_lite = gamehub_lite
 def gamenative = EmulatorDef(id=gamenative, packageName=app.gamenative, displayName=GameNative, supportedPlatforms=[steam, windows, pc], launchAction=android.intent.action.VIEW, launchConfig=FileUri, defaultLaunchMethod=INTENT, downloadUrl=https://github.com/utkarshdalal/GameNative/releases, releaseSource=GitHub(repo=utkarshdalal/GameNative), packagePatterns=[], drawsBothScreens=false, matchActivity=null, matchVersion=null, rootId=null)
   save gamenative = null
   save gamenative@pc = null
@@ -1875,7 +1859,6 @@ package aenu.ax360e.free = ax360e_free
 package app.gamenative = null
 package argosy.builtin.libretro = null
 package bruenor.magicbox = magic_dosbox
-package com.antutu.ABenchMark = null
 package com.armsx2 = armsx2_refresh
 package com.armsx3 = armsx3
 package com.armsx3.play = armsx3_play
@@ -1902,7 +1885,6 @@ package com.rfandango.haku_x = hakux
 package com.sa_moo_rai.picpic = picpic
 package com.seedlessds.app = seedlessds
 package com.seleuco.mame4droid = mame4droid
-package com.xiaoji.egggame = null
 package com.zsnes.superzsnes = super_zsnes
 package come.nanodata.armsx2 = armsx2
 package dev.bananative.android = banana_native
@@ -2013,7 +1995,7 @@ recommend scummvm = [argosy, scummvm, retroarch, retroarch_64, retroarch_32]
 recommend sg1000 = [argosy, retroarch, retroarch_64, retroarch_32]
 recommend sms = [argosy, md_emu, pizza_boy_sc_pro, pizza_boy_sc, retroarch, retroarch_64, retroarch_32]
 recommend snes = [argosy, retroarch, retroarch_64, retroarch_32, super_zsnes]
-recommend steam = [gamehub, gamehub_lite, gamenative]
+recommend steam = [gamenative]
 recommend switch = [eden, eden_duo, peanuts, lemon, citron, sudachi, ryujinx, yuzu, strato, skyline]
 recommend switch2 = [eden_nx2, banana_native]
 recommend tg16 = [argosy, retroarch, retroarch_64, retroarch_32]

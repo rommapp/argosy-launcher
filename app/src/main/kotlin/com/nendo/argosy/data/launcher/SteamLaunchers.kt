@@ -5,21 +5,8 @@ import com.nendo.argosy.domain.model.LaunchPromptOption
 
 object SteamLaunchers {
     val all: List<SteamLauncher> = listOf(
-        GameHubLauncher,
-        GameHubLiteLauncher,
-        GameHubLiteAntutuLauncher,
-        GameHubLiteLudashiLauncher,
-        GameHubLitePubgLauncher,
         GameNativeLauncher,
         DroidDeckLauncher
-    )
-
-    private val gameHubVariants: List<SteamLauncher> = listOf(
-        GameHubLauncher,
-        GameHubLiteLauncher,
-        GameHubLiteAntutuLauncher,
-        GameHubLiteLudashiLauncher,
-        GameHubLitePubgLauncher
     )
 
     fun getInstalled(context: Context): List<SteamLauncher> =
@@ -61,30 +48,6 @@ object SteamLaunchers {
         return all.firstOrNull { isInstalled(it.packageName) }?.let { listOf(it.packageName) }.orEmpty()
     }
 
-    /**
-     * User-facing grouping for the Mark-as-Installed modal. GameHub variants
-     * (proper + every GH Lite flavor) collapse into one option: the specific
-     * package stored is whichever variant is installed first.
-     */
-    sealed class MarkOption(val launcherPackage: String, val displayName: String) {
-        object GameNative : MarkOption(GameNativeLauncher.packageName, GameNativeLauncher.displayName)
-        class GameHub(launcherPackage: String) : MarkOption(launcherPackage, "GameHub")
-        object DroidDeck : MarkOption(DroidDeckLauncher.packageName, DroidDeckLauncher.displayName)
-    }
-
-    fun getMarkOptions(context: Context): List<MarkOption> = buildList {
-        if (GameNativeLauncher.isInstalled(context)) add(MarkOption.GameNative)
-        gameHubVariants.firstOrNull { it.isInstalled(context) }?.let {
-            add(MarkOption.GameHub(it.packageName))
-        }
-        if (DroidDeckLauncher.isInstalled(context)) add(MarkOption.DroidDeck)
-    }
-
-    /** Resolve a stored launcher package back to a user-friendly group label. */
-    fun displayNameForPackage(launcherPackage: String?): String = when {
-        launcherPackage == null -> ""
-        launcherPackage == GameNativeLauncher.packageName -> GameNativeLauncher.displayName
-        gameHubVariants.any { it.packageName == launcherPackage } -> "GameHub"
-        else -> getByPackage(launcherPackage)?.displayName ?: launcherPackage
-    }
+    fun displayNameForPackage(launcherPackage: String): String =
+        getByPackage(launcherPackage)?.displayName ?: launcherPackage
 }

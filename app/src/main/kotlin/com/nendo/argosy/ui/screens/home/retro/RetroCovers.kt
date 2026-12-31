@@ -68,6 +68,10 @@ class RetroCovers(
 
     fun fill(item: HomeRowItem): PixelFill? = fills[item.retroKey]
 
+    fun picture(path: String, size: PixelCoverSize): PixelCover? = store.cover(path, size)
+
+    fun preparePicture(path: String, size: PixelCoverSize) = store.prepare(path, size)
+
     fun prepare(item: HomeRowItem, size: PixelCoverSize) {
         val path = pathOf(item) ?: return
         store.prepare(path, size) { if (item is HomeRowItem.Game) onFailed(item.game.id, path) }

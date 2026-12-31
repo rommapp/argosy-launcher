@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +30,7 @@ import com.nendo.argosy.ui.retro.PixelGrid
 import com.nendo.argosy.ui.retro.PixelSprite
 import com.nendo.argosy.ui.retro.PixelText
 import com.nendo.argosy.ui.retro.RETRO_BOTTOM_BAR_HEIGHT
+import com.nendo.argosy.ui.retro.RETRO_TOP_BAR_HEIGHT
 import com.nendo.argosy.ui.retro.RetroBackdrop
 import com.nendo.argosy.ui.retro.RetroBarPage
 import com.nendo.argosy.ui.retro.RetroBarState
@@ -59,6 +59,7 @@ private const val TITLE_TOP = 56
 private const val CARDS_CENTER = 191
 private const val LIST_TOP = 275
 private const val HINTS_TOP = 306
+private const val HEAD_LIFT = 72
 private const val MEDIA_SKIN = "media"
 private const val LONGEST_PLATFORM = 17
 private const val LOADING_SHOWS_AFTER_MS = 400L
@@ -72,7 +73,20 @@ data class RetroHomeActions(
     val onHold: (Int) -> Unit,
     val onSwipe: (delta: Int) -> Unit,
     val onJump: (delta: Int) -> Unit,
-    val onCoverFailed: (gameId: Long, path: String) -> Unit
+    val onCoverFailed: (gameId: Long, path: String) -> Unit,
+    val onDrawerTap: (Int) -> Unit,
+    val onCountSaves: (gameIds: List<Long>) -> Unit
+)
+
+/**
+ * What the row under the platforms needs beside Home's own state.
+ */
+class RetroRowState(
+    val drawer: RetroDrawer?,
+    val saveCounts: Map<Long, Int>,
+    val hasFocus: Boolean,
+    val triggersJump: Boolean,
+    val indicatorFor: (HomeRowItem) -> GameDownloadIndicator
 )
 
 /**
@@ -82,13 +96,15 @@ data class RetroHomeActions(
 fun RetroHomeSurface(
     uiState: HomeUiState,
     input: RetroHomeInput,
-    bar: RetroBarFocus,
-    indicatorFor: (HomeRowItem) -> GameDownloadIndicator,
+    slot: Int?,
+    row: RetroRowState,
+    buttons: List<Pair<InputButton, String>>,
     actions: RetroHomeActions,
     modifier: Modifier = Modifier
 ) {
     val accent = rememberRetroAccent()
-    val slot by bar.slot.collectAsState()
+    val motion = rememberRetroDrawerMotion(row.drawer)
+    val lift = { (motion.lift.value * HEAD_LIFT).roundToInt() }
     val skin = rememberFadedSkin(retroSkinFor(uiState.skinSlug))
     val press: (InputButton) -> Unit = LocalHintTapDispatch.current ?: {}
     PixelGrid(modifier.background(skin.ground)) {
@@ -96,13 +112,13 @@ fun RetroHomeSurface(
             val spare = maxHeight.value.roundToInt() - PIXEL_GRID_HEIGHT
             val covers = rememberRetroCovers(uiState.repairedCoverPaths, actions.onCoverFailed)
             RetroBackdrop(skin)
-            Games(uiState, covers, slot == null, input.triggersJump(), indicatorFor, actions, skin)
+            Games(uiState, row, motion, covers, actions, skin)
             RetroSectionStrip(
                 sections = retroSections(uiState),
                 current = uiState.availableRows.indexOf(uiState.currentRow).coerceAtLeast(0),
                 focused = uiState.carouselRow == CarouselFocusRow.SECTIONS && slot == null,
                 onSelect = actions.onSection,
-                modifier = Modifier.offset(y = STRIP_TOP.dp)
+                modifier = Modifier.pixelDown { STRIP_TOP - lift() }
             )
             RetroTopBar(
                 state = barState(uiState, slot, input),
@@ -117,7 +133,7 @@ fun RetroHomeSurface(
                 }
             )
             RetroBottomBar(
-                hints = retroHomeButtons(uiState, slot != null, uiState.focusedItem?.let(indicatorFor) ?: GameDownloadIndicator.NONE),
+                hints = buttons,
                 skin = skin,
                 onPress = press,
                 modifier = Modifier.offset(y = (PIXEL_GRID_HEIGHT + spare - RETRO_BOTTOM_BAR_HEIGHT).dp)
@@ -134,10 +150,9 @@ private fun RetroHomeActions.onSectionStep(uiState: HomeUiState, delta: Int) {
 @Composable
 private fun BoxWithConstraintsScope.Games(
     uiState: HomeUiState,
+    row: RetroRowState,
+    motion: RetroDrawerMotion,
     covers: RetroCovers,
-    active: Boolean,
-    triggersJump: Boolean,
-    indicatorFor: (HomeRowItem) -> GameDownloadIndicator,
     actions: RetroHomeActions,
     skin: RetroSkin
 ) {
@@ -155,25 +170,65 @@ private fun BoxWithConstraintsScope.Games(
     val cards = RetroCards(
         items = items,
         focusedIndex = uiState.focusedGameIndex,
-        active = active && !onSections && !uiState.appBarFocused
+        active = row.hasFocus && !onSections && !uiState.appBarFocused,
+        saveCounts = row.saveCounts
     )
     val position = rememberRetroRowPosition(cards.focusedIndex, items.size, cards.loops, key = uiState.currentRow)
-    RetroCoversEffect(covers, items, cards.focusedIndex, cards.around(width), indicatorFor)
+    val nearby = cards.around(width)
+    RetroCoversEffect(covers, items, cards.focusedIndex, nearby, row.indicatorFor)
+    val uncounted = nearby.mapNotNull { (items[it] as? HomeRowItem.Game)?.game }
+        .filter { it.isDownloaded && it.id !in row.saveCounts }.map { it.id }
+    LaunchedEffect(uncounted) { actions.onCountSaves(uncounted) }
     val groups = remember(uiState.currentRow, items) { retroGroups(uiState) }
-    RetroCardRow(cards, position, covers, CARDS_CENTER + drop + squeeze / 2, skin, actions)
-    RetroTitle(titleOf(focused), retroFacts(focused, indicatorFor(focused)), skin, Modifier.offset(y = (TITLE_TOP + drop).dp))
-    RetroTinyList(cards, groups, position, covers, skin, actions, Modifier.offset(y = (LIST_TOP + drop + squeeze).dp))
-    RetroHintLine(
-        hints = listOfNotNull(
-            RetroHint(
-                listOf(InputButton.DPAD_UP),
-                stringResource(if (onSections) R.string.retro_home_hint_menu else R.string.retro_home_hint_platforms)
-            ).takeIf { active },
-            RetroHint(listOf(InputButton.LT, InputButton.RT), stringResource(R.string.retro_home_hint_jump))
-                .takeIf { groups.isNotEmpty() && triggersJump }
-        ),
-        onPress = LocalHintTapDispatch.current ?: {},
-        modifier = Modifier.offset(y = (HINTS_TOP + drop + squeeze).dp)
+    val stage = remember(drop, squeeze, motion.lift, motion.aside) {
+        RetroStage(CARDS_CENTER + drop + squeeze / 2, { motion.lift.value }, { motion.aside.value })
+    }
+    RetroScene(motion.shown, covers, { motion.aside.value }, Modifier.offset(y = RETRO_TOP_BAR_HEIGHT.dp))
+    RetroCardRow(cards, position, covers, stage, skin, actions)
+    val lift = { (motion.lift.value * (HEAD_LIFT + drop)).roundToInt() }
+    RetroTitle(
+        titleOf(focused),
+        retroFacts(focused, row.indicatorFor(focused)),
+        skin,
+        Modifier.pixelDown { TITLE_TOP + drop - lift() }
+    )
+    if (row.drawer == null) {
+        RetroTinyList(cards, groups, position, covers, skin, actions, Modifier.offset(y = (LIST_TOP + drop + squeeze).dp))
+        RetroHintLine(
+            hints = rowHints(focused, onSections, row, showsJump = groups.isNotEmpty() && row.triggersJump),
+            onPress = LocalHintTapDispatch.current ?: {},
+            modifier = Modifier.offset(y = (HINTS_TOP + drop + squeeze).dp)
+        )
+    }
+    val shown = motion.shown
+    val game = (focused as? HomeRowItem.Game)?.game
+    if (shown != null && game != null) {
+        val floor = PIXEL_GRID_HEIGHT + spare - RETRO_BOTTOM_BAR_HEIGHT
+        RetroDrawerPanel(
+            drawer = shown,
+            game = game,
+            indicator = row.indicatorFor(focused),
+            covers = covers,
+            skin = skin,
+            onTap = actions.onDrawerTap,
+            modifier = Modifier.pixelDown { floor - (motion.lift.value * RETRO_DRAWER_HEIGHT).roundToInt() }
+        )
+    }
+}
+
+@Composable
+private fun rowHints(item: HomeRowItem, onSections: Boolean, row: RetroRowState, showsJump: Boolean): List<RetroHint> {
+    val game = (item as? HomeRowItem.Game)?.game
+    val down = when {
+        onSections || game == null -> null
+        game.isDownloaded && (row.saveCounts[game.id] ?: 0) > 0 -> R.string.retro_home_hint_saves
+        else -> R.string.retro_home_hint_preview
+    }
+    val up = if (onSections) R.string.retro_home_hint_menu else R.string.retro_home_hint_platforms
+    return listOfNotNull(
+        down?.takeIf { row.hasFocus }?.let { RetroHint(listOf(InputButton.DPAD_DOWN), stringResource(it)) },
+        RetroHint(listOf(InputButton.DPAD_UP), stringResource(up)).takeIf { row.hasFocus },
+        RetroHint(listOf(InputButton.LT, InputButton.RT), stringResource(R.string.retro_home_hint_jump)).takeIf { showsJump }
     )
 }
 

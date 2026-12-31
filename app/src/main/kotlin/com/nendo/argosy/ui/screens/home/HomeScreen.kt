@@ -1033,6 +1033,7 @@ fun HomeScreen(
                             viewModel = viewModel,
                             input = retroInput,
                             onHold = { inputHandler.onTouchLongPress() },
+                            onGameSelect = onGameSelect,
                             indicatorFor = { item ->
                                 when (item) {
                                     is HomeRowItem.Game ->

@@ -121,6 +121,35 @@ fun retroHomeButtons(
     }
 }
 
+/**
+ * What the two buttons at the bottom say while [drawer] is open on [game].
+ */
+@Composable
+fun retroDrawerButtons(
+    drawer: RetroDrawer,
+    canPin: Boolean,
+    game: HomeGameUi?,
+    indicator: GameDownloadIndicator
+): List<Pair<InputButton, String>> {
+    val back = InputButton.B to stringResource(R.string.retro_home_action_back)
+    if (game == null) return listOf(back)
+    if (drawer.page != RetroDrawerPage.SAVES) {
+        val details = InputButton.Y to stringResource(R.string.retro_home_action_details)
+        return listOf(InputButton.A to stringResource(primaryAction(game, indicator).labelRes), details)
+    }
+    val go = when {
+        drawer.saves.isBusy -> R.string.retro_drawer_action_working
+        drawer.asksToReplace -> R.string.retro_drawer_action_replace
+        drawer.save != null && !drawer.canCarryOn -> R.string.retro_home_action_details
+        else -> R.string.retro_drawer_action_carry_on
+    }
+    val pin = if (drawer.save?.isPinned == true) R.string.retro_drawer_action_unpin else R.string.retro_drawer_action_pin
+    return listOf(
+        InputButton.A to stringResource(go),
+        if (canPin && !drawer.asksToReplace) InputButton.Y to stringResource(pin) else back
+    )
+}
+
 private fun canSync(uiState: HomeUiState): Boolean =
     uiState.isMediaRow ||
         (uiState.serverState == ServerState.ONLINE && !uiState.isPlatformRowLoading &&
@@ -130,14 +159,18 @@ private fun canSync(uiState: HomeUiState): Boolean =
 private fun gameButtons(game: HomeGameUi, indicator: GameDownloadIndicator): List<Pair<InputButton, String>> {
     val buttons = LocalGameButtons.current
     val confirm = gamePressAction(buttons, GameButtonView.HOME, GamePress.CONFIRM)
-    val streams = LocalStreamFirst.current.leads(game.platformSlug, game.isRommGame, game.isOnDevice(indicator))
-    val primary = homeGamePrimaryAction(game, LocalRunningGames.current.isRunning(game.id), indicator, streams)
-    val confirmLabel = if (confirm == GameButtonAction.PLAY) primary.labelRes else confirm.labelRes
+    val confirmLabel = if (confirm == GameButtonAction.PLAY) primaryAction(game, indicator).labelRes else confirm.labelRes
     val others = gameButtonHints(GameButtonView.HOME, game.isFavorite)
     val details = hintedGameButtons(buttons, GameButtonView.HOME)
         .indexOfFirst { it.second == GameButtonAction.DETAILS || it.second == GameButtonAction.PLAY }
     val second = others.getOrNull(details) ?: others.firstOrNull()
     return listOfNotNull(InputButton.A to stringResource(confirmLabel), second)
+}
+
+@Composable
+private fun primaryAction(game: HomeGameUi, indicator: GameDownloadIndicator): HomeGamePrimaryAction {
+    val streams = LocalStreamFirst.current.leads(game.platformSlug, game.isRommGame, game.isOnDevice(indicator))
+    return homeGamePrimaryAction(game, LocalRunningGames.current.isRunning(game.id), indicator, streams)
 }
 
 @get:StringRes

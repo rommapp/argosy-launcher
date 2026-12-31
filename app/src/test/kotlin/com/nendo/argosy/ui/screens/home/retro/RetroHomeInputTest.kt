@@ -67,7 +67,8 @@ class RetroHomeInputTest {
             open = { opened += it },
             openQuickPanel = { opened += "panel" }
         )
-        val input = RetroHomeInput(home, actions, bar, { moves += it }) { pages }
+        var drawerOpens = false
+        val input = RetroHomeInput(home, actions, bar, { moves += it }, { drawerOpens }) { pages }
     }
 
     private fun game(index: Int) = mockk<HomeGameUi>(relaxed = true).also {
@@ -205,7 +206,16 @@ class RetroHomeInputTest {
     }
 
     @Test
-    fun `down on the games goes nowhere without a dock`() {
+    fun `down on a game opens the drawer`() {
+        val fixture = Fixture()
+        fixture.drawerOpens = true
+
+        assertEquals(InputResult.handled(SoundType.OPEN_MODAL), fixture.input.onDown())
+        verify(exactly = 0) { fixture.home.onDown() }
+    }
+
+    @Test
+    fun `down where the drawer has nothing goes to the dock, or nowhere without one`() {
         val fixture = Fixture()
 
         assertEquals(boundary, fixture.input.onDown())

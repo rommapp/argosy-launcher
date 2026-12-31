@@ -170,6 +170,7 @@ class HomeViewModel @Inject constructor(
     runningGames: com.nendo.argosy.data.emulator.background.RunningGames,
     val overview: com.nendo.argosy.ui.screens.home.overview.HomeOverviewDelegate,
     val runningGameMenu: com.nendo.argosy.ui.screens.running.RunningGameMenu,
+    val retroDrawer: com.nendo.argosy.ui.screens.home.retro.RetroDrawerController,
     streamLaunch: com.nendo.argosy.ui.screens.stream.StreamLaunchController.Factory
 ) : ViewModel(), HomeInputActions {
 

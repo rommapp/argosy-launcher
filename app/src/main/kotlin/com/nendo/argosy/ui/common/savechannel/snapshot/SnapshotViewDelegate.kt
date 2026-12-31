@@ -86,6 +86,30 @@ class SnapshotViewDelegate @Inject constructor(
         }
     }
 
+    /**
+     * Opens the list of [channelId]'s saves, for a view that shows a channel as its saves.
+     */
+    fun openChannel(scope: CoroutineScope, channelId: String) {
+        if (snapshot?.pastSaves?.channelId == channelId) return
+        holder.updateSnapshot { SnapshotFocus.focusChannel(it.copy(pastSaves = null), channelId) }
+        runner.openPastSaves(scope, channelId, focusKey = null)
+    }
+
+    /**
+     * Puts [snapshotId] of [channelId] on this device. [onSaveStatusChanged] is told once it is.
+     */
+    fun useSave(
+        scope: CoroutineScope,
+        channelId: String,
+        snapshotId: Long,
+        onSaveStatusChanged: (SaveStatusEvent) -> Unit
+    ) = runner.useOnDevice(scope, channelId, onSaveStatusChanged, snapshotId)
+
+    fun canPin(channelId: String): Boolean = runner.entryOf(channelId)?.channel?.let { it.isOwn || it.isPublic } == true
+
+    fun setPinned(scope: CoroutineScope, channelId: String, snapshotId: Long, pinned: Boolean) =
+        runner.setPinned(scope, channelId, snapshotId, pinned)
+
     private fun confirmPastSave(scope: CoroutineScope, open: SnapshotPastSavesUi) {
         val fork = open.fork?.takeIf { open.isForkFocused }
         val card = open.focusedCard

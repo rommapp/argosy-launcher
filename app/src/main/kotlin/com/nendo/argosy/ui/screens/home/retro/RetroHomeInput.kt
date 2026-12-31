@@ -34,14 +34,16 @@ val AppPages.homeIndex: Int
     get() = items.indexOfFirst { NavRing.routeMatches(it.route, Screen.Home.route) }.coerceAtLeast(0)
 
 /**
- * The 16-bit Home's buttons: [home]'s own, plus the top bar above the sections, a row that goes
- * round, and triggers that jump between letters.
+ * The 16-bit Home's buttons: [home]'s own, plus the top bar above the sections, the drawer under the
+ * games, a row that goes round, and triggers that jump between letters. [openDrawer] is false for
+ * something the drawer has nothing on.
  */
 class RetroHomeInput(
     private val home: InputHandler,
     private val actions: HomeInputActions,
     private val bar: RetroBarFocus,
     private val moveTo: (Int) -> Unit,
+    private val openDrawer: () -> Boolean,
     private val pages: () -> AppPages
 ) : InputHandler by home {
 
@@ -65,6 +67,7 @@ class RetroHomeInput(
 
     override fun onDown(): InputResult = when {
         bar.slot.value != null -> leaveBar()
+        onCovers(state) && openDrawer() -> InputResult.handled(SoundType.OPEN_MODAL)
         onCovers(state) && !actions.appBarIsDrawn() -> InputResult.handled(SoundType.BOUNDARY)
         else -> home.onDown()
     }

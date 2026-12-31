@@ -44,6 +44,46 @@
     <string name="retro_home_action_back">Back</string>
     <string name="retro_home_action_sync">Sync</string>
 
+    <!-- Hints beside the d-pad's down icon: down opens the game's saves, or its pictures. Nouns. -->
+    <string name="retro_home_hint_saves">Saves</string>
+    <string name="retro_home_hint_preview">Preview</string>
+
+    <!-- The drawer under the games. Titles at its left end, small capitals. -->
+    <string name="retro_drawer_title">Saves</string>
+    <!-- The same title when other people on the server can use this save channel. -->
+    <string name="retro_drawer_title_shared">Shared saves</string>
+    <string name="retro_drawer_no_saves">No saves here</string>
+    <string name="retro_drawer_not_downloaded">Not downloaded</string>
+    <!-- Name of the drawer while it shows a game's screenshots. Noun. -->
+    <string name="retro_drawer_preview">Preview</string>
+    <!-- Which picture or save has focus, such as "2 of 7". -->
+    <string name="retro_drawer_position">%1$d of %2$d</string>
+    <!-- Tags in the corner of a save: the channel's newest one, and the one on this device. -->
+    <string name="retro_drawer_latest">Latest</string>
+    <string name="retro_drawer_in_use">In use</string>
+    <string name="retro_drawer_loading">Loading saves</string>
+    <string name="retro_drawer_failed">The saves could not be loaded</string>
+    <string name="retro_drawer_replace_question">Replace the save on this device?</string>
+    <string name="retro_drawer_no_screenshots">No screenshots</string>
+    <!-- Facts beside the screenshots, each followed by its value. -->
+    <string name="retro_drawer_fact_year">Year</string>
+    <string name="retro_drawer_fact_players">Players</string>
+    <string name="retro_drawer_fact_trophies">Trophies</string>
+    <string name="retro_drawer_fact_size">Size</string>
+    <string name="retro_drawer_fact_played">Played</string>
+    <!-- How much of the game has arrived, followed by a percentage. -->
+    <string name="retro_drawer_fact_downloaded">Downloaded</string>
+    <!-- Value of Trophies or Played when there are none. -->
+    <string name="retro_drawer_fact_none">None</string>
+    <!-- Buttons in the drawer. Carry On plays the game from the save that has focus. -->
+    <string name="retro_drawer_action_carry_on">Carry on</string>
+    <string name="retro_drawer_action_replace">Replace and play</string>
+    <!-- Not an action: a save is being put on the device. -->
+    <string name="retro_drawer_action_working">Working</string>
+    <!-- Keeps a save from being replaced by newer ones. Verbs. -->
+    <string name="retro_drawer_action_pin">Pin</string>
+    <string name="retro_drawer_action_unpin">Unpin</string>
+
     <!-- In place of the games when there are none to show. -->
     <string name="retro_home_empty">No games here yet</string>
     <string name="retro_home_empty_media">Nothing here yet</string>

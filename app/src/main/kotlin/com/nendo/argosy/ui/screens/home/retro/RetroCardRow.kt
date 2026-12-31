@@ -49,12 +49,22 @@ private const val FOOT = 31
 private const val BLOCKS = 10
 private const val BLOCK_PITCH = 4
 private const val CUP_BAR = 24
+private const val CUP_LEFT = 55
+private const val LIFT = 65
+private const val ASIDE_LEFT = 104
+private const val SCATTER = 420f
 private val NOT_DIGITS = Regex("\\D+")
 
 /**
  * The row the cards draw: its [items], the one under the cursor and whether it holds focus.
+ * [saveCounts] are the saves of the games that were counted.
  */
-data class RetroCards(val items: List<HomeRowItem>, val focusedIndex: Int, val active: Boolean) {
+data class RetroCards(
+    val items: List<HomeRowItem>,
+    val focusedIndex: Int,
+    val active: Boolean,
+    val saveCounts: Map<Long, Int> = emptyMap()
+) {
     val loops: Boolean get() = items.size >= RETRO_LOOP_FROM
 
     /**
@@ -68,26 +78,33 @@ data class RetroCards(val items: List<HomeRowItem>, val focusedIndex: Int, val a
     }
 }
 
-private class Card(offset: Float, middle: Int, centerY: Int) {
+/**
+ * Where the row stands. [lift] goes from 0 to 1 as the drawer under it opens, and [aside] as its
+ * preview pushes the focused card left and the others away.
+ */
+class RetroStage(val centerY: Int, val lift: () -> Float, val aside: () -> Float)
+
+private class Card(offset: Float, middle: Int, stage: RetroStage) {
+    private val push = stage.aside() * if (offset == 0f) (ASIDE_LEFT - middle).toFloat() else offset * SCATTER
     val grow = 1 - abs(offset).coerceAtMost(1f)
     val width = REST_WIDTH + (grow * GROW_WIDTH).roundToInt()
     val height = REST_HEIGHT + (grow * GROW_HEIGHT).roundToInt()
-    val left = (middle + offset * PITCH + sign(offset) * (1 - grow) * SHOULDER - width / 2f).roundToInt()
-    val top = centerY - height / 2
+    val left = (middle + offset * PITCH + sign(offset) * (1 - grow) * SHOULDER + push - width / 2f).roundToInt()
+    val top = stage.centerY - (stage.lift() * LIFT).roundToInt() - height / 2
 
     operator fun contains(at: Offset): Boolean =
         at.x >= left && at.x < left + width && at.y >= top && at.y < top + height
 }
 
 /**
- * One row of game cards around [centerY], with the focused one larger in the middle.
+ * One row of game cards on [stage], with the focused one larger in the middle.
  */
 @Composable
 fun RetroCardRow(
     cards: RetroCards,
     position: RetroRowPosition,
     covers: RetroCovers,
-    centerY: Int,
+    stage: RetroStage,
     skin: RetroSkin,
     actions: RetroHomeActions,
     modifier: Modifier = Modifier
@@ -100,12 +117,12 @@ fun RetroCardRow(
     val currentActions by rememberUpdatedState(actions)
     fun indexAt(at: Offset, width: Int, step: Float): Int? =
         current.around((width / step).roundToInt()).firstOrNull { index ->
-            Offset(at.x / step, at.y / step) in Card(position.offsetOf(index), (width / step / 2).roundToInt(), centerY)
+            Offset(at.x / step, at.y / step) in Card(position.offsetOf(index), (width / step / 2).roundToInt(), stage)
         }
     Canvas(
         modifier
             .fillMaxSize()
-            .pointerInput(position, centerY) {
+            .pointerInput(position, stage) {
                 detectTapGestures(
                     onTap = { at -> indexAt(at, size.width, density)?.let { currentActions.onTap(it) } },
                     onLongPress = { at -> indexAt(at, size.width, density)?.let { currentActions.onHold(it) } }
@@ -130,7 +147,7 @@ fun RetroCardRow(
             .map { it to position.offsetOf(it) }
             .sortedByDescending { abs(it.second) }
             .forEach { (index, offset) ->
-                val card = Card(offset, pixelWidth / 2, centerY)
+                val card = Card(offset, pixelWidth / 2, stage)
                 if (card.left < pixelWidth && card.left + card.width > 0) {
                     with(painter) { draw(index, card, pulse().takeIf { index == cards.focusedIndex }) }
                 }
@@ -176,19 +193,22 @@ private class CardPainter(
         val fill = covers.fill(item)
         val game = (item as? HomeRowItem.Game)?.game
         when {
-            fill != null -> loading(fill.dropped, x + 9, y + 4)
+            fill != null -> blocks(ceil(fill.dropped * BLOCKS).toInt(), x + 9, y + 4)
             !item.isHere -> pixelMark(PixelMark.DOWNLOAD, x + 9, y + 4, RetroColors.white)
-            game != null && game.achievementCount > 0 -> trophies(game, x + 8, y + 1, wide)
+            game != null -> {
+                blocks(cards.saveCounts[game.id] ?: 0, x + 9, y + 4)
+                if (wide && game.achievementCount > 0) trophies(game, x + CUP_LEFT, y + 1)
+            }
             item is HomeRowItem.Media && item.media.progressFraction > 0f ->
                 bar(x + 9, y + 4, width - 18, item.media.progressFraction)
         }
         if (game != null) players(game, x + width - 24, y)
     }
 
-    private fun DrawScope.loading(share: Float, x: Int, y: Int) = repeat(BLOCKS) { index ->
+    private fun DrawScope.blocks(lit: Int, x: Int, y: Int) = repeat(BLOCKS) { index ->
         val left = x + index * BLOCK_PITCH
         pixelRect(left, y, BLOCK_PITCH - 1, 6, RetroColors.well)
-        if (share * BLOCKS > index) {
+        if (index < lit) {
             pixelRect(left, y, BLOCK_PITCH - 1, 6, accent.block)
             pixelRect(left, y, BLOCK_PITCH - 1, 1, accent.blockLight)
         } else {
@@ -196,10 +216,9 @@ private class CardPainter(
         }
     }
 
-    private fun DrawScope.trophies(game: HomeGameUi, x: Int, y: Int, wide: Boolean) {
+    private fun DrawScope.trophies(game: HomeGameUi, x: Int, y: Int) {
         pixelSprite(PixelSprite.CUP, x, y, SpriteInk(accent = accent.block))
-        val share = game.earnedAchievementCount / game.achievementCount.toFloat()
-        bar(x + 14, y + 3, if (wide) CUP_BAR + 8 else CUP_BAR, share)
+        bar(x + 14, y + 3, CUP_BAR, game.earnedAchievementCount / game.achievementCount.toFloat())
     }
 
     private fun DrawScope.bar(x: Int, y: Int, width: Int, share: Float) {

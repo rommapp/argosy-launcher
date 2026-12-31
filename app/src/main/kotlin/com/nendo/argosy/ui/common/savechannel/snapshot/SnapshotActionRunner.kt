@@ -309,6 +309,7 @@ class SnapshotActionRunner @Inject constructor(
             val history = saves.map { if (it.id == snapshotId) applyToSnapshot(it) else it }
             holder.snapshotHistories.update { it + (channelId to history) }
             refreshPanel()
+            showPastSaves(channelId, focusKey = null, isLoaded = true)
             holder.updateSnapshot { state ->
                 val cards = mapper.cards(entry, history, holder.snapshotLibrary.value?.deviceSnapshotId)
                 state.copy(

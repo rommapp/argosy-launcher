@@ -175,6 +175,7 @@ object ColorTokens {
             val dimmed = Color(0x5908060E)
             val cast = Color(0x8C000000)
             val track = Color(0xB3000000)
+            val tag = Color(0xFF2C9A30)
             val shipHull = Color(0xFFB87A3C)
             val hint = Color(0xFFE9E4F2)
         }

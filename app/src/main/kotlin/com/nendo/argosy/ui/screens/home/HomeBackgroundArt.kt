@@ -42,7 +42,7 @@ fun rememberHomeColumnArt(game: HomeGameUi): HomeBackgroundArt? {
     val source = remember(context) { landscapeArtSource(context) }
     val resolved by produceState(source.peek(background, cover) to false, source, background, cover) {
         value = source.peek(background, cover) to false
-        value = source.resolve(background, cover) to true
+        value = source.resolve(game.id, background, cover) to true
     }
     val (art, isSettled) = resolved
     return when {

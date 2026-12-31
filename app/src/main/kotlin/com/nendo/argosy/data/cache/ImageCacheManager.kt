@@ -293,6 +293,7 @@ class ImageCacheManager @Inject constructor(
     private val missingArt = MissingArtRegistry(File(context.filesDir, "missing_art.tsv"))
 
     val heroFocus = HeroFocusStore(File(context.filesDir, "hero_focus.tsv"))
+    val screenshotText = ScreenshotTextCheck(gameScreenshotDao, File(context.filesDir, "screenshot_text_1.tsv"))
 
     private val coverQueue = Channel<ImageCacheRequest>(256)
 
@@ -457,7 +458,9 @@ class ImageCacheManager @Inject constructor(
         }
     }
 
-    private suspend fun processRequest(request: ImageCacheRequest, replacing: Boolean = false) {
+    private suspend fun processRequest(request: ImageCacheRequest, replacing: Boolean = false, skipsText: Boolean = true) {
+        val game = if (skipsText && request.urls.size > 1) storedGame(request) else null
+        var skipped = false
         val isGameIdRequest = request.gameId != null
         val prefix = when {
             isGameIdRequest -> "bg_g${request.gameId}"
@@ -508,6 +511,11 @@ class ImageCacheManager @Inject constructor(
                 logCandidateRejected("background", idLabel, index, request.urls.size, url, "no decodable image")
                 continue
             }
+            if (game != null && screenshotText.isMostlyText(game.id, url, bitmap)) {
+                bitmap.recycle()
+                skipped = true
+                continue
+            }
 
             FileOutputStream(cachedFile).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 87, out)
@@ -527,29 +535,10 @@ class ImageCacheManager @Inject constructor(
             return
         }
 
-        logAllCandidatesRejected("background", idLabel, request)
-    }
-
-    private fun logCandidateRejected(
-        kind: String,
-        idLabel: String,
-        index: Int,
-        total: Int,
-        url: String,
-        reason: String
-    ) {
-        Logger.warn(TAG, "$kind candidate ${index + 1}/$total rejected for $idLabel ($reason): $url")
-    }
-
-    private fun logAllCandidatesRejected(kind: String, idLabel: String, request: ImageCacheRequest) {
-        if (request.urls.isEmpty()) {
-            Logger.warn(TAG, "No $kind url offered for $idLabel (${request.gameTitle})")
+        if (skipped) {
+            processRequest(request, replacing = true, skipsText = false)
         } else {
-            Logger.warn(
-                TAG,
-                "No $kind candidate loaded for $idLabel (${request.gameTitle}), " +
-                    "${request.urls.size} tried: ${request.urls.joinToString(", ")}"
-            )
+            logAllCandidatesRejected("background", idLabel, request)
         }
     }
 

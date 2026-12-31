@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import com.nendo.argosy.data.cache.GradientPreset
+import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.util.Logger
 import dagger.hilt.EntryPoint
@@ -38,13 +39,14 @@ fun fillsLandscape(width: Int, height: Int): Boolean =
     height > 0 && width >= Tokens.minArtWidthPx && width.toFloat() / height >= Tokens.minArtAspect
 
 /**
- * One landscape picture per game: its background when that [fillsLandscape], or a title card drawn
- * from its cover's colours. [peek] never touches disk.
+ * One landscape picture per game: its background when that [fillsLandscape] and is no screenshot of
+ * text, or a title card drawn from its cover's colours. [peek] never touches disk.
  */
 @Singleton
 class LandscapeArtSource @Inject constructor(
     @ApplicationContext context: Context,
-    private val colors: GradientColorExtractor
+    private val colors: GradientColorExtractor,
+    private val images: ImageCacheManager
 ) {
     private val cardDir = File(context.cacheDir, CARD_DIR)
     private val fits = ConcurrentHashMap<String, Boolean>()
@@ -57,18 +59,19 @@ class LandscapeArtSource @Inject constructor(
         return cover?.let(cards::get)?.let { LandscapeArt(it, isTitleCard = true) }
     }
 
-    suspend fun resolve(background: String?, cover: String?): LandscapeArt? = withContext(Dispatchers.IO) {
-        if (background != null && fits.getOrPut(background) { fileFits(background) }) {
+    suspend fun resolve(gameId: Long, background: String?, cover: String?): LandscapeArt? = withContext(Dispatchers.IO) {
+        if (background != null && fits.getOrPut(background) { fileFits(gameId, background) }) {
             return@withContext LandscapeArt(background, isTitleCard = false)
         }
         cover?.let { drawing.withLock { cards[it] ?: drawCard(it)?.also { card -> cards[cover] = card } } }
             ?.let { LandscapeArt(it, isTitleCard = true) }
     }
 
-    private fun fileFits(path: String): Boolean {
+    private suspend fun fileFits(gameId: Long, path: String): Boolean {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, bounds)
-        return fillsLandscape(bounds.outWidth, bounds.outHeight)
+        return fillsLandscape(bounds.outWidth, bounds.outHeight) &&
+            !images.screenshotText.isMostlyText(gameId, File(path))
     }
 
     private fun drawCard(cover: String): String? = try {

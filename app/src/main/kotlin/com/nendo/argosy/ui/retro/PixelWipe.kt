@@ -88,6 +88,23 @@ fun Modifier.pixelMosaic(active: Boolean, clearsFirst: Boolean): Modifier {
     return if (broken == 0f) this else mosaicOf((broken * MOSAIC_STEPS).roundToInt())
 }
 
+/**
+ * How long the launch screen waits for the page under it to clear and break into blocks.
+ */
+@Composable
+fun pixelLaunchDelayMs(): Int = pixelMosaicMs().let { if (it > 0) it + RETRO_LEAVE_MS else 0 }
+
+/**
+ * Puts this together from the blocks the page before it broke into, once [pixelLaunchDelayMs] is over.
+ */
+@Composable
+fun Modifier.sharpensFromBlocks(): Modifier {
+    val wait = pixelLaunchDelayMs()
+    val broken = remember { Animatable(if (wait > 0) 1f else 0f) }
+    LaunchedEffect(Unit) { broken.animateTo(0f, tween(MOSAIC_MS, delayMillis = wait, easing = LinearEasing)) }
+    return if (!drawsMosaic() || broken.value == 0f) this else mosaicOf((broken.value * MOSAIC_STEPS).roundToInt())
+}
+
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 private fun Modifier.mosaicOf(step: Int): Modifier {

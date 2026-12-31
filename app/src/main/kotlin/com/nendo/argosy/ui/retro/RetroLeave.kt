@@ -6,10 +6,15 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
+import com.nendo.argosy.ui.common.backdropPath
+import com.nendo.argosy.ui.common.rememberResolvedArt
+import com.nendo.argosy.ui.components.launch.LaunchArtBackdrop
 import com.nendo.argosy.ui.components.launchStatusPhase
 import com.nendo.argosy.ui.theme.reducedMotion
 import kotlin.math.roundToInt
@@ -38,6 +43,16 @@ fun rememberRetroLeave(): () -> Float {
         label = "retro-leave"
     )
     return remember(gone) { { gone.value } }
+}
+
+/**
+ * The launch screen's picture of [gameId] behind a page that is [leave] of the way out.
+ */
+@Composable
+fun RetroLaunchScene(gameId: Long?, leave: () -> Float) {
+    val leaving by remember(leave) { derivedStateOf { leave() > 0f } }
+    if (!leaving || gameId == null) return
+    LaunchArtBackdrop(rememberResolvedArt(gameId)?.backdropPath, Modifier.graphicsLayer { alpha = leave() })
 }
 
 /**

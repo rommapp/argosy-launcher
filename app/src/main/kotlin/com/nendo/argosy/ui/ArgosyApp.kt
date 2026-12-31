@@ -91,6 +91,7 @@ import com.nendo.argosy.data.netplay.VerifySubState
 import com.nendo.argosy.ui.components.CoreCrashModal
 import com.nendo.argosy.ui.components.SaveConflictModal
 import com.nendo.argosy.ui.components.ScreenDimmerOverlay
+import com.nendo.argosy.ui.components.launchStatusPhase
 import com.nendo.argosy.ui.retro.PixelWipe
 import com.nendo.argosy.ui.retro.isRetroPage
 import com.nendo.argosy.ui.retro.pixelMosaic
@@ -1314,8 +1315,7 @@ fun ArgosyApp(
                             glass = overlayGlass,
                             modifier = Modifier.fillMaxSize().blur(contentBlur)
                         ) {
-                            val starting = com.nendo.argosy.ui.components.launchStatusPhase() != null
-                            val blocks = Modifier.pixelMosaic(starting, clearsFirst = isRetroPage(currentRoute))
+                            val blocks = Modifier.pixelMosaic(launchStatusPhase() != null, clearsFirst = isRetroPage(currentRoute))
                             Box(Modifier.fillMaxSize().frostedBackdropSource(frostedBackdrop).then(blocks)) {
                                 if (com.nendo.argosy.ui.navigation.drawsSharedBackdrop(currentRoute)) {
                                     ScreenBackdropLayer(

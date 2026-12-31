@@ -38,6 +38,7 @@ import com.nendo.argosy.ui.retro.RetroBarTap
 import com.nendo.argosy.ui.retro.RetroBottomBar
 import com.nendo.argosy.ui.retro.RetroJump
 import com.nendo.argosy.ui.retro.RetroSkin
+import com.nendo.argosy.ui.retro.RetroLaunchScene
 import com.nendo.argosy.ui.retro.RetroTopBar
 import com.nendo.argosy.ui.retro.pageSprite
 import com.nendo.argosy.ui.retro.pixelAligned
@@ -118,6 +119,7 @@ fun RetroHomeSurface(
             val spare = maxHeight.value.roundToInt() - PIXEL_GRID_HEIGHT
             val covers = rememberRetroCovers(uiState.repairedCoverPaths, actions.onCoverFailed)
             RetroBackdrop(skin)
+            RetroLaunchScene((uiState.focusedItem as? HomeRowItem.Game)?.game?.id, leave)
             Games(uiState, row, RetroHomeMotion(motion, leave), covers, actions, skin)
             RetroSectionStrip(
                 sections = retroSections(uiState),

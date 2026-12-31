@@ -20,6 +20,20 @@ import javax.inject.Singleton
 data class LocalSaveCopy(val cacheId: Long, val fileName: String, val cachedAt: Instant, val uncertainWith: String? = null)
 
 /**
+ * One save of a version's history on this device, under the RomM [channelLabel] it belongs to.
+ */
+data class CachedSave(
+    val cacheId: Long,
+    val channelLabel: String,
+    val cachedAt: Instant,
+    val contentHash: String?,
+    val serverSaveId: Long?,
+    val isActive: Boolean,
+    val isHardcore: Boolean,
+    val isOnServer: Boolean
+)
+
+/**
  * The ids and content hashes of every save a server holds for one game.
  */
 @JsonClass(generateAdapter = true)
@@ -58,6 +72,36 @@ class LocalSaveCopies @Inject constructor(
             .mapNotNull { row ->
                 cache.getCacheFile(row).takeIf { it.isFile }?.let { LocalSaveCopy(row.id, it.name, row.cachedAt, partners[row.contentHash]) }
             }
+    }
+
+    /**
+     * The whole history of [version], newest first and one per distinct save of a channel. A copy
+     * kept when a save was replaced counts to the channel in play. With no answer from the
+     * [server], a save is on it when it was sent or came from there.
+     */
+    suspend fun allOf(version: SaveVersion, server: ServerSaveKeys?): List<CachedSave> {
+        val cache = saveCacheManager.get()
+        val inPlay = SnapshotChannels.labelOf(activeSaveRepository.getActiveChannel(version))
+        val rows = cache.getCachesForGameOnce(version, activeSaveRepository.activeOwnerId())
+            .filter { cache.getCacheFile(it).isFile }
+            .sortedWith(compareByDescending<SaveCacheEntity> { it.isActive }.thenBy { it.isRollback }.thenByDescending { it.cachedAt })
+        val inChannels = rows.filterNot { it.isRollback }.mapNotNull { it.contentHash }.toSet()
+        return rows
+            .filterNot { it.isRollback && !it.isActive && it.contentHash in inChannels }
+            .map { row ->
+                CachedSave(
+                    cacheId = row.id,
+                    channelLabel = if (row.isRollback) inPlay else SnapshotChannels.labelOf(row.channelName),
+                    cachedAt = row.cachedAt,
+                    contentHash = row.contentHash,
+                    serverSaveId = row.rommSaveId,
+                    isActive = row.isActive,
+                    isHardcore = row.isHardcore,
+                    isOnServer = server?.has(row) ?: (row.rommSaveId != null || row.lastSyncedAt != null)
+                )
+            }
+            .distinctBy { it.channelLabel.lowercase() to (it.contentHash ?: it.cacheId) }
+            .sortedByDescending { it.cachedAt }
     }
 
     /**

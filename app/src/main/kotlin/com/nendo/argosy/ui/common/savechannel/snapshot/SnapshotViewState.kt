@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.common.savechannel.snapshot
 import androidx.annotation.StringRes
 import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import com.nendo.argosy.ui.components.TextEntryFocus
+import java.time.Instant
 
 sealed interface SnapshotDeviceUi {
     data object Unknown : SnapshotDeviceUi
@@ -43,9 +44,30 @@ data class SnapshotCardUi(
     val isHardcore: Boolean,
     val isArchival: Boolean = false,
     val isPublic: Boolean = false,
-    val isActive: Boolean = false
+    val isActive: Boolean = false,
+    val serverSaveId: Long? = saveId,
+    val contentHash: String? = null
 ) {
     val isOlderClient: Boolean get() = snapshotId == null
+}
+
+/**
+ * A save this device keeps, in the channel labelled [channelLabel]. [isOnServer] is false for one
+ * RomM doesn't have.
+ */
+data class SnapshotDeviceSaveUi(
+    val cacheId: Long,
+    val channelLabel: String,
+    val savedAt: Instant,
+    val thumbnailUrl: String?,
+    val contentHash: String?,
+    val serverSaveId: Long?,
+    val isActive: Boolean,
+    val isHardcore: Boolean,
+    val isOnServer: Boolean
+) {
+    fun isSameAs(card: SnapshotCardUi): Boolean =
+        (serverSaveId != null && serverSaveId == card.serverSaveId) || (contentHash != null && contentHash == card.contentHash)
 }
 
 /**
@@ -234,7 +256,8 @@ data class SnapshotViewState(
     val mine: List<SnapshotTileUi> = emptyList(),
     val backups: List<SnapshotBackupUi> = emptyList(),
     val community: List<SnapshotTileUi> = emptyList(),
-    val stop: SnapshotStop = SnapshotStop.MineTiles,
+    val onDevice: List<SnapshotDeviceSaveUi> = emptyList(),
+    val stop:SnapshotStop = SnapshotStop.MineTiles,
     val panelStop: SnapshotStop = SnapshotStop.MineTiles,
     val panel: SnapshotPanelUi? = null,
     val picked: SnapshotPickUi? = null,

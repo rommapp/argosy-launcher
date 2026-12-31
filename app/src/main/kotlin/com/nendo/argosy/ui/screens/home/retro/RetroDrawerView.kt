@@ -56,7 +56,7 @@ private const val FACT_PITCH = 18
 
 /**
  * One picture of the drawer. [lead] and [trail] are the two ends of the line under it, and [tag] a
- * word in its corner.
+ * word in its corner, in the warning color when it [warns].
  */
 data class RetroSlot(
     val key: String,
@@ -64,6 +64,7 @@ data class RetroSlot(
     val lead: String = "",
     val trail: String = "",
     val tag: String? = null,
+    val warns: Boolean = false,
     val isPinned: Boolean = false
 )
 
@@ -201,8 +202,9 @@ private fun DrawScope.slot(slot: RetroSlot, x: Int, focused: Boolean, covers: Re
     }
     slot.tag?.let {
         val tag = lines.line(it, PixelFont.LABEL)
-        pixelRect(x + SLOT_WIDTH - tag.width - 4, SLOT_TOP, tag.width + 4, 11, RetroColors.tag)
-        tag.drawTo(this, x + SLOT_WIDTH - tag.width - 2, SLOT_TOP + 2, RetroColors.white)
+        pixelRect(x + SLOT_WIDTH - tag.width - 4, SLOT_TOP, tag.width + 4, 11, if (slot.warns) RetroColors.signal else RetroColors.tag)
+        val ink = if (slot.warns) RetroColors.signalInk else RetroColors.white
+        tag.drawTo(this, x + SLOT_WIDTH - tag.width - 2, SLOT_TOP + 2, ink)
     }
 }
 
@@ -233,15 +235,22 @@ fun retroSlots(drawer: RetroDrawer): List<RetroSlot> {
     val latest = stringResource(R.string.retro_drawer_latest)
     val here = stringResource(R.string.retro_drawer_in_use)
     if (drawer.page == RetroDrawerPage.PREVIEW) return remember(drawer.shots) { drawer.shots.map { RetroSlot(it, it) } }
-    val devices = drawer.saves.saves.map { it.device?.label().orEmpty() }
-    return remember(drawer.saves.saves, devices, latest, here) {
+    val unsent = stringResource(R.string.retro_drawer_not_synced)
+    val thisDevice = stringResource(R.string.retro_drawer_this_device)
+    val devices = drawer.saves.saves.map { if (it.cacheId != null) thisDevice else it.device?.label().orEmpty() }
+    return remember(drawer.saves.saves, devices, latest, here, unsent) {
         drawer.saves.saves.mapIndexed { index, save ->
             RetroSlot(
                 key = save.key,
                 picture = save.picture,
                 lead = devices[index],
                 trail = save.savedAt?.let { formatRelativeTimeShort(context, it) }.orEmpty(),
-                tag = if (save.isActive) here else latest.takeIf { save.isLatest },
+                tag = when {
+                    !save.isOnServer -> unsent
+                    save.isActive -> here
+                    else -> latest.takeIf { save.isLatest }
+                },
+                warns = !save.isOnServer,
                 isPinned = save.isPinned
             )
         }

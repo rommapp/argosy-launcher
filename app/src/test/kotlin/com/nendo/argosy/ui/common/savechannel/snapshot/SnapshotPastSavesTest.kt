@@ -26,6 +26,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * "main" has 30 saves, 100 down to 71, and was forked from save 5 of "old", which has 40 down to 1.
@@ -34,7 +35,7 @@ import org.junit.Test
 class SnapshotPastSavesTest {
 
     private val holder = SaveChannelStateHolder().apply { state.value = state.value.copy(emulatorId = EMULATOR) }
-    private val service = mockk<SnapshotChannelService>()
+    private val service = mockk<SnapshotChannelService> { coEvery { cachedSaves(any(), any()) } returns emptyList() }
     private val useOnDevice = mockk<UseSnapshotChannelOnDeviceUseCase>()
     private val runner = SnapshotActionRunner(
         holder = holder,
@@ -42,7 +43,10 @@ class SnapshotPastSavesTest {
         useChannelOnDevice = useOnDevice,
         useLocalSaveCopy = mockk(),
         romMRepository = mockk<RomMRepository> { every { buildMediaUrlPublic(any()) } returns null },
-        saveScreenshots = mockk<SaveScreenshotCapture> { every { snapshotThumbFor(any()) } returns null },
+        saveScreenshots = mockk<SaveScreenshotCapture> {
+            every { snapshotThumbFor(any()) } returns null
+            every { fileFor(any()) } returns File("none")
+        },
         notificationManager = mockk(relaxed = true)
     )
     private val delegate = SnapshotViewDelegate(holder, runner)

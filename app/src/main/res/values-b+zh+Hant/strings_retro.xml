@@ -36,6 +36,8 @@
     <string name="retro_drawer_position">第 %1$d 個，共 %2$d 個</string>
     <string name="retro_drawer_latest">最新</string>
     <string name="retro_drawer_in_use">使用中</string>
+    <string name="retro_drawer_not_synced">未同步</string>
+    <string name="retro_drawer_this_device">本裝置</string>
     <string name="retro_drawer_loading">正在載入存檔</string>
     <string name="retro_drawer_failed">無法載入存檔</string>
     <string name="retro_drawer_replace_question">取代此裝置上的存檔？</string>
@@ -47,7 +49,7 @@
     <string name="retro_drawer_fact_played">已玩</string>
     <string name="retro_drawer_fact_downloaded">已下載</string>
     <string name="retro_drawer_fact_none">無</string>
-    <string name="retro_drawer_action_carry_on">繼續玩</string>
+    <string name="retro_drawer_action_load">讀取</string>
     <string name="retro_drawer_action_replace">取代並開始</string>
     <string name="retro_drawer_action_working">請稍候</string>
     <string name="retro_drawer_action_pin">釘選</string>

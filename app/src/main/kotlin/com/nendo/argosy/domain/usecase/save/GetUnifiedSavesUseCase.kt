@@ -208,6 +208,7 @@ class GetUnifiedSavesUseCase @Inject constructor(
                         size = cache.saveSize,
                         channelName = if (localIsArchival) null else channelName,
                         source = UnifiedSaveEntry.Source.LOCAL,
+                        wasNeverSent = cache.rommSaveId == null && cache.lastSyncedAt == null,
                         isLocked = shouldBeLocked,
                         isHardcore = cache.isHardcore,
                         cheatsUsed = cache.cheatsUsed,

@@ -67,10 +67,14 @@ class RetroDrawerController @Inject constructor(
     private fun showPage(page: RetroDrawerPage) = _drawer.update { it?.copy(page = page) }
 
     private fun follow(scope: CoroutineScope, state: SaveChannelState) {
-        val next = retroSaves(state)
         val view = state.snapshot
+        val inPlay = view?.let(::localChannels)?.firstOrNull { local -> view.onDevice.any { it.isActive && it.channelLabel == local.label } }
+        if (_drawer.value?.saves?.channels?.isEmpty() == true && inPlay != null) {
+            _drawer.update { it?.copy(localChannel = inPlay.key) }
+        }
+        val next = retroSaves(state, _drawer.value?.localChannel)
         val first = next.channel
-        if (view != null && !view.isLoading && !view.isBusy && view.pastSaves == null && first != null) {
+        if (view != null && !view.isLoading && !view.isBusy && view.pastSaves == null && first?.isLocalOnly == false) {
             channels.snapshotDelegate.openChannel(scope, first.key)
             return
         }
@@ -116,9 +120,13 @@ class RetroDrawerController @Inject constructor(
         val all = open.saves.channels
         if (open.page != RetroDrawerPage.SAVES || open.asksToReplace || open.saves.isBusy || all.size < 2) return false
         val index = (open.saves.channelIndex + delta).mod(all.size)
-        _drawer.value = open.copy(saveIndex = 0)
-        if (open.saves.usesSnapshots) {
-            channels.snapshotDelegate.openChannel(scope, all[index].key)
+        val target = all[index]
+        _drawer.value = open.copy(saveIndex = 0, localChannel = target.key.takeIf { target.isLocalOnly })
+        if (target.isLocalOnly) {
+            follow(scope, channels.state.value)
+        } else if (open.saves.usesSnapshots) {
+            channels.snapshotDelegate.openChannel(scope, target.key)
+            follow(scope, channels.state.value)
         } else {
             channels.setSlotIndex(retroSlotIndexes(channels.state.value)[index])
         }
@@ -137,6 +145,7 @@ class RetroDrawerController @Inject constructor(
         when {
             save.isActive -> onReady()
             save.snapshotId != null -> channels.snapshotDelegate.useSave(scope, channel.key, save.snapshotId) { onReady() }
+            save.cacheId != null -> channels.snapshotDelegate.useDeviceSave(scope, save.cacheId) { onReady() }
             save.historyIndex == null || open.saves.usesSnapshots -> return false
             !open.asksToReplace -> _drawer.value = open.copy(asksToReplace = true)
             else -> return restore(scope, save.historyIndex, onReady)
@@ -196,7 +205,7 @@ fun RetroDrawer.showing(next: RetroSaves): RetroDrawer {
         next.channels.isEmpty() -> RetroDrawerPage.LOADING
         else -> RetroDrawerPage.SAVES
     }
-    val isSameChannel = next.channel?.key == saves.channel?.key && saves.saves.isNotEmpty()
+    val isSameChannel = next.channel?.key == saves.channel?.key && saves.saves.isNotEmpty() && !saves.isLoading
     val index = if (isSameChannel) {
         next.saves.indexOfFirst { it.key == save?.key }.takeIf { it >= 0 } ?: saveIndex
     } else {

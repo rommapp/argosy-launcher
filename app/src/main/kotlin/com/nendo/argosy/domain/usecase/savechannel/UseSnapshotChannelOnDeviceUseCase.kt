@@ -16,7 +16,7 @@ import javax.inject.Inject
 /**
  * Makes one save of a channel the version's active save on this device, the channel's latest when
  * none is named. The save, its states and the channel change together, or nothing does. The save
- * that was active is sent or kept in the history first.
+ * that was active is sent first, or only kept in the history when RomM has moved on without it.
  */
 class UseSnapshotChannelOnDeviceUseCase @Inject constructor(
     private val activeSaveRepository: ActiveSaveRepository,
@@ -57,7 +57,9 @@ class UseSnapshotChannelOnDeviceUseCase @Inject constructor(
         if (!hasOwnSave) return null
         val synced = engine.sync(version, emulatorId, previous, placesServerSave = false)
         val hasNothingToKeep = (synced as? SnapshotSyncResult.Failed)?.failure == SnapshotFailure.NO_SAVE_HERE
-        return if (hasNothingToKeep) null else outcomeOf(version, "sync of the previous channel", synced)
+        val staysHere = synced is SnapshotSyncResult.Conflict
+        if (staysHere) Logger.info(TAG, "[SaveSync] SNAPSHOT gameId=${version.gameId} | the save before differs from RomM's, kept on this device only")
+        return if (hasNothingToKeep || staysHere) null else outcomeOf(version, "sync of the previous channel", synced)
     }
 
     private fun outcomeOf(version: SaveVersion, step: String, result: SnapshotSyncResult): SnapshotActionResult? = when (result) {

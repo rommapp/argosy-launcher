@@ -7,6 +7,7 @@ import com.nendo.argosy.data.repository.ActiveSaveRepository
 import com.nendo.argosy.data.repository.LinkSaveDoubts
 import com.nendo.argosy.data.repository.SaveCacheManager
 import com.nendo.argosy.data.sync.SaveBytes
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.fixtures.getCachesForGameOnce
 import com.nendo.argosy.data.sync.fixtures.missingFrom
 import io.mockk.coEvery
@@ -85,6 +86,42 @@ class LocalSaveCopiesTest {
         val gone = row(3, "gone").also { File(temp.root, it.cachePath).delete() }
 
         assertEquals(listOf(2L, 1L), listed(row(1, null), row(2, null), gone, row(4, null, isActive = true)))
+    }
+
+    private fun all(vararg rows: SaveCacheEntity, inPlay: String? = null, server: ServerSaveKeys? = this.server): List<CachedSave> = runBlocking {
+        coEvery { cache.getCachesForGameOnce(GAME, OWNER) } returns rows.toList()
+        coEvery { active.getActiveChannel(any()) } returns inPlay
+        copies.allOf(SaveVersionKeys.mainOf(GAME), server)
+    }
+
+    @Test
+    fun `the whole history is listed under its channels, sent or not`() {
+        val saves = all(
+            row(1, "on-server").copy(channelName = "autosave"),
+            row(2, "mine", isActive = true).copy(channelName = null),
+            row(3, "run").copy(channelName = "Speedrun")
+        )
+
+        assertEquals(listOf(3L to "Speedrun", 2L to "default", 1L to "default"), saves.map { it.cacheId to it.channelLabel })
+        assertEquals(listOf(false, false, true), saves.map { it.isOnServer })
+        assertEquals(2L, saves.single { it.isActive }.cacheId)
+    }
+
+    @Test
+    fun `a copy kept from a replaced save counts to the channel in play, unless its save is listed already`() {
+        val saves = all(
+            row(1, "lost", isRollback = true), row(2, "run", isRollback = true), row(3, "run").copy(channelName = "Speedrun"),
+            inPlay = "Speedrun"
+        )
+
+        assertEquals(listOf(3L to "Speedrun", 1L to "Speedrun"), saves.map { it.cacheId to it.channelLabel })
+    }
+
+    @Test
+    fun `without the server a save counts as sent when it has an id there or was sent once`() {
+        val saves = all(row(1, "a"), row(2, "b", serverId = 9), row(3, "c").copy(lastSyncedAt = Instant.now()), server = null)
+
+        assertEquals(mapOf(3L to true, 2L to true, 1L to false), saves.associate { it.cacheId to it.isOnServer })
     }
 
     @Test

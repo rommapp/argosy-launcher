@@ -16,8 +16,9 @@ enum class RetroDrawerPage { LOADING, SAVES, FAILED, PREVIEW }
 data class RetroChannel(val key: String, val label: String, val isShared: Boolean = false)
 
 /**
- * One save of a channel. [snapshotId] is null for a save from before channels, and
- * [historyIndex] is its place in the list of a server without them.
+ * One save of a channel. [snapshotId] is null for a save from before channels, [cacheId] is set for
+ * one that comes from this device, and [historyIndex] is its place in the list of a server without
+ * channels.
  */
 data class RetroSave(
     val key: String,
@@ -29,6 +30,8 @@ data class RetroSave(
     val isPinned: Boolean = false,
     val isHardcore: Boolean = false,
     val snapshotId: Long? = null,
+    val cacheId: Long? = null,
+    val isOnServer: Boolean = true,
     val historyIndex: Int? = null
 )
 
@@ -47,10 +50,11 @@ data class RetroSaves(
 
 /**
  * The open drawer of game [gameId]. [asksToReplace] is set while it waits for a yes to put an older
- * save on the device.
+ * save on the device. [localChannel] is the channel chosen among those only this device has.
  */
 data class RetroDrawer(
     val gameId: Long,
+    val localChannel: String? = null,
     val page: RetroDrawerPage = RetroDrawerPage.LOADING,
     val saves: RetroSaves = RetroSaves(),
     val saveIndex: Int = 0,
@@ -66,27 +70,33 @@ data class RetroDrawer(
      * be brought over on the game page.
      */
     val canCarryOn: Boolean
-        get() = save?.let { it.isActive || it.snapshotId != null || !saves.usesSnapshots } == true
+        get() = save?.let { it.isActive || it.snapshotId != null || it.cacheId != null || !saves.usesSnapshots } == true
 }
 
-fun retroSaves(state: SaveChannelState): RetroSaves =
-    state.snapshot?.let(::snapshotSaves) ?: slotSaves(state)
+fun retroSaves(state: SaveChannelState, localChannel: String? = null): RetroSaves =
+    state.snapshot?.let { snapshotSaves(it, localChannel) } ?: slotSaves(state)
 
-private fun snapshotSaves(view: SnapshotViewState): RetroSaves {
+private fun snapshotSaves(view: SnapshotViewState, localChannel: String?): RetroSaves {
+    val local = localChannels(view)
     val tiles = (view.mine + view.community).filter { it.hasSaves }
-    val open = view.pastSaves
+    val channels = local + tiles.map { RetroChannel(it.channelId, it.label, it.isShared || !it.isOwn) }
+    val listed = view.pastSaves
+    val chosen = channels.firstOrNull { it.key == localChannel }
+        ?: channels.firstOrNull { it.key == (listed?.channelId ?: view.focusedTile?.channelId) }
+        ?: channels.firstOrNull()
+    val open = listed?.takeIf { it.channelId == chosen?.key }
     return RetroSaves(
-        channels = tiles.map { RetroChannel(it.channelId, it.label, it.isShared || !it.isOwn) },
-        channelIndex = tiles.indexOfFirst { it.channelId == (open?.channelId ?: view.focusedTile?.channelId) }.coerceAtLeast(0),
-        saves = open?.cards.orEmpty().map(::snapshotSave),
-        isLoading = view.isLoading || (tiles.isNotEmpty() && open?.isLoading != false),
+        channels = channels,
+        channelIndex = channels.indexOf(chosen).coerceAtLeast(0),
+        saves = chosen?.let { savesOf(it, open, view.onDevice) }.orEmpty(),
+        isLoading = view.isLoading || (chosen != null && !chosen.isLocalOnly && open?.isLoading != false),
         isBusy = view.isBusy,
         hasFailed = view.loadFailed,
         usesSnapshots = true
     )
 }
 
-private fun snapshotSave(card: SnapshotCardUi) = RetroSave(
+internal fun snapshotSave(card: SnapshotCardUi) = RetroSave(
     key = card.key,
     picture = card.thumbnailUrl,
     device = card.device,
@@ -123,5 +133,6 @@ private fun slotSave(index: Int, item: SaveHistoryItem) = RetroSave(
     isLatest = item.isLatest,
     isActive = item.isActiveRestorePoint,
     isHardcore = item.isHardcore,
+    isOnServer = !item.wasNeverSent,
     historyIndex = index
 )

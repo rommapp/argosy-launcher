@@ -4,6 +4,7 @@ import com.nendo.argosy.ui.common.savechannel.SaveChannelState
 import com.nendo.argosy.ui.common.savechannel.SaveHistoryItem
 import com.nendo.argosy.ui.common.savechannel.SaveSlotItem
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotCardUi
+import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotDeviceSaveUi
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotPastSavesUi
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotTileUi
 import com.nendo.argosy.ui.common.savechannel.snapshot.SnapshotViewState
@@ -11,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class RetroDrawerTest {
 
@@ -89,6 +91,84 @@ class RetroDrawerTest {
         assertFalse(open.copy(saveIndex = 1).canCarryOn)
     }
 
+    private fun local(
+        id: Long, at: String, label: String = "a", isActive: Boolean = false, isOnServer: Boolean = false, serverId: Long? = null
+    ) = SnapshotDeviceSaveUi(
+        cacheId = id, channelLabel = label, savedAt = Instant.parse(at), thumbnailUrl = null, contentHash = "h$id",
+        serverSaveId = serverId, isActive = isActive, isHardcore = false, isOnServer = isOnServer
+    )
+
+    private fun SaveChannelState.with(vararg saves: SnapshotDeviceSaveUi) = copy(snapshot = snapshot!!.copy(onDevice = saves.toList()))
+
+    private val newer = "2026-12-31T12:00:00Z"
+    private val older = "2026-12-31T08:00:00Z"
+
+    @Test
+    fun `saves only this device has stand among RomM's by age`() {
+        val state = snapshots(card(2, isCurrent = true, isActive = true), card(1)).with(local(7, newer, isActive = true), local(8, older))
+
+        val saves = retroSaves(state).saves
+
+        assertEquals(listOf("d-7", "s-2", "s-1", "d-8"), saves.map { it.key })
+        assertEquals("d-7", saves.single { it.isActive }.key)
+        assertTrue("RomM's latest is not the newest", saves.none { it.isLatest })
+        assertEquals("d-7", drawer().showing(retroSaves(state)).save?.key)
+        assertTrue(drawer().showing(retroSaves(state)).copy(saveIndex = 3).canCarryOn)
+    }
+
+    @Test
+    fun `the cursor goes to the save in use once RomM's list is there`() {
+        val waiting = snapshots(isLoading = true).with(local(7, newer))
+        val arrived = snapshots(card(2, isActive = true)).with(local(7, newer))
+
+        val open = drawer().showing(retroSaves(waiting)).showing(retroSaves(arrived))
+
+        assertEquals("s-2", open.save?.key)
+    }
+
+    @Test
+    fun `a save RomM has too is shown once`() {
+        val byId = card(2).copy(serverSaveId = 70)
+        val byContent = card(1).copy(contentHash = "h8")
+        val state = snapshots(byId, byContent).with(local(7, newer, serverId = 70, isOnServer = true), local(8, older, isOnServer = true))
+
+        assertEquals(listOf("s-2", "s-1"), retroSaves(state).saves.map { it.key })
+    }
+
+    @Test
+    fun `a sent save RomM hasn't listed waits for the rest of the list, or shows when there is none to get`() {
+        val state = snapshots(card(2)).with(local(7, older, isOnServer = true))
+        fun keys(change: SnapshotPastSavesUi.() -> SnapshotPastSavesUi) =
+            retroSaves(state.copy(snapshot = state.snapshot!!.let { it.copy(pastSaves = it.pastSaves!!.change()) })).saves.map { it.key }
+
+        assertEquals(listOf("s-2"), keys { copy(hasMore = true) })
+        assertEquals(listOf("s-2", "d-7"), keys { copy(hasMore = true, hasOlderFailed = true) })
+        assertEquals(listOf("s-2", "d-7"), keys { this })
+    }
+
+    @Test
+    fun `a channel only this device has can be chosen, and other channels keep their saves apart`() {
+        val state = snapshots(card(2)).with(local(7, newer, label = "Mine", isActive = true))
+
+        assertEquals(listOf("Mine", "a", "b"), retroSaves(state).channels.map { it.label })
+        assertEquals(listOf("s-2"), retroSaves(state).saves.map { it.key })
+        val mine = retroSaves(state, localChannel = "local:mine")
+        assertEquals("Mine", mine.channel?.label)
+        assertEquals(listOf("d-7"), mine.saves.map { it.key })
+        assertFalse(mine.isLoading)
+    }
+
+    @Test
+    fun `without a server the saves on this device still show`() {
+        val state = SaveChannelState(snapshot = SnapshotViewState(isLoading = false, loadFailed = true))
+            .with(local(7, newer, label = "default", isActive = true, isOnServer = true), local(8, older, label = "default"))
+
+        val open = drawer().showing(retroSaves(state))
+
+        assertEquals(RetroDrawerPage.SAVES, open.page)
+        assertEquals(listOf("d-7", "d-8"), open.saves.saves.map { it.key })
+    }
+
     @Test
     fun `another channel starts over`() {
         val open = drawer().showing(retroSaves(snapshots(card(3), card(2), card(1)))).copy(saveIndex = 2, asksToReplace = true)
@@ -115,10 +195,12 @@ class RetroDrawerTest {
         val state = SaveChannelState(
             saveSlots = listOf(slot("autosave", 0), slot("Run", 2), slot(null, 0, isCreate = true)),
             selectedSlotIndex = 1,
-            saveHistory = listOf(history(20), history(10, isActive = true))
+            saveHistory = listOf(history(20).copy(wasNeverSent = true), history(10, isActive = true))
         )
 
         val saves = retroSaves(state)
+
+        assertEquals(listOf(false, true), saves.saves.map { it.isOnServer })
 
         assertEquals(listOf(1), retroSlotIndexes(state))
         assertEquals(listOf("Run"), saves.channels.map { it.label })

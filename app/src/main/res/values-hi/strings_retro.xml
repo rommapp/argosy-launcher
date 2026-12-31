@@ -36,6 +36,8 @@
     <string name="retro_drawer_position">%2$d में से %1$d</string>
     <string name="retro_drawer_latest">नवीनतम</string>
     <string name="retro_drawer_in_use">उपयोग में</string>
+    <string name="retro_drawer_not_synced">सिंक नहीं</string>
+    <string name="retro_drawer_this_device">यह डिवाइस</string>
     <string name="retro_drawer_loading">सेव लोड हो रहे हैं</string>
     <string name="retro_drawer_failed">सेव लोड नहीं हो सके</string>
     <string name="retro_drawer_replace_question">इस डिवाइस का सेव बदलें?</string>
@@ -47,7 +49,7 @@
     <string name="retro_drawer_fact_played">खेला गया</string>
     <string name="retro_drawer_fact_downloaded">डाउनलोड हुआ</string>
     <string name="retro_drawer_fact_none">कुछ नहीं</string>
-    <string name="retro_drawer_action_carry_on">जारी रखें</string>
+    <string name="retro_drawer_action_load">लोड करें</string>
     <string name="retro_drawer_action_replace">बदलकर खेलें</string>
     <string name="retro_drawer_action_working">रुकिए</string>
     <string name="retro_drawer_action_pin">पिन करें</string>

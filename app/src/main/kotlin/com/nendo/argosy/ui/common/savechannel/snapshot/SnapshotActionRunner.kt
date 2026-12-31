@@ -15,6 +15,7 @@ import com.nendo.argosy.data.sync.snapshot.SnapshotActionResult
 import com.nendo.argosy.data.sync.snapshot.SnapshotFailure
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelService
+import com.nendo.argosy.data.sync.snapshot.SnapshotChannels
 import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
 import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import com.nendo.argosy.domain.usecase.savechannel.UseLocalSaveCopyUseCase
@@ -56,7 +57,7 @@ class SnapshotActionRunner @Inject constructor(
     private val useChannelOnDevice: UseSnapshotChannelOnDeviceUseCase,
     private val useLocalSaveCopy: UseLocalSaveCopyUseCase,
     romMRepository: RomMRepository,
-    saveScreenshots: SaveScreenshotCapture,
+    private val saveScreenshots: SaveScreenshotCapture,
     private val notificationManager: NotificationManager
 ) {
     val mapper = SnapshotUiMapper(romMRepository::buildMediaUrlPublic) { snapshotId ->
@@ -90,12 +91,16 @@ class SnapshotActionRunner @Inject constructor(
 
     private var focusDeviceChannel = false
 
+    private suspend fun savesOnDevice(version: SaveVersion, library: SnapshotLibrary?): List<SnapshotDeviceSaveUi> =
+        mapper.onDevice(service.cachedSaves(version, library), saveScreenshots.fileFor(version))
+
     private suspend fun show(library: SnapshotLibrary, version: SaveVersion) {
         val localCopies = service.localCopies(version, library)
+        val onDevice = savesOnDevice(version, library)
         if (holder.currentVersion != version) return
         holder.snapshotLibrary.value = library
         holder.updateSnapshot { state ->
-            val applied = mapper.applyLibrary(state, library, localCopies)
+            val applied = mapper.applyLibrary(state, library, localCopies).copy(onDevice = onDevice)
             if (!focusDeviceChannel) return@updateSnapshot applied
             val index = applied.mine.indexOfFirst { it.channelId == library.deviceChannelId }
             if (index < 0) applied else SnapshotFocus.focusRow(applied, SnapshotStop.MineTiles, index)
@@ -160,12 +165,12 @@ class SnapshotActionRunner @Inject constructor(
         }
         showPastSaves(channelId, focusKey)
         scope.launch {
-            if (holder.snapshotHistories.value[channelId] == null) fetchHistory(channelId, more = false)
+            val isReached = holder.snapshotHistories.value[channelId] != null || fetchHistory(channelId, more = false)
             while (focusKey != null && isMissing(channelId, focusKey) && hasMore(channelId)) {
                 if (!fetchHistory(channelId, more = true)) break
             }
-            showPastSaves(channelId, focusKey, isLoaded = true)
-            showFork(channelId)
+            showPastSaves(channelId, focusKey, isLoaded = true, hasOlderFailed = !isReached)
+            if (isReached) showFork(channelId)
         }
     }
 
@@ -350,11 +355,17 @@ class SnapshotActionRunner @Inject constructor(
         }
     }
 
-    fun useLocalCopy(scope: CoroutineScope, cacheId: Long, onSaveStatusChanged: (SaveStatusEvent) -> Unit) {
+    fun useLocalCopy(
+        scope: CoroutineScope,
+        cacheId: Long,
+        onSaveStatusChanged: (SaveStatusEvent) -> Unit,
+        keepsItsChannel: Boolean = false
+    ) {
         val emulatorId = holder.state.value.emulatorId ?: return
-        val channel = holder.state.value.activeChannel
+        val label = holder.state.value.snapshot?.onDevice?.firstOrNull { it.cacheId == cacheId }?.channelLabel
+        val channel = if (keepsItsChannel && label != null) SnapshotChannels.argosyChannelOf(label) else holder.state.value.activeChannel
         call(scope, NotificationText.Res(R.string.ui_save_channel_notice_restored)) {
-            useLocalSaveCopy(holder.currentVersion, emulatorId, cacheId).also { result ->
+            useLocalSaveCopy(holder.currentVersion, emulatorId, cacheId, keepsItsChannel).also { result ->
                 if (result == SnapshotActionResult.Done) onSaveStatusChanged(SaveStatusEvent(channelName = channel, timestamp = null))
             }
         }
@@ -434,10 +445,13 @@ class SnapshotActionRunner @Inject constructor(
         if (holder.currentVersion != version) return
         if (library == null) {
             val isUnmatched = service.isMissingOnServer(version)
+            val onDevice = savesOnDevice(version, holder.snapshotLibrary.value)
             if (holder.currentVersion != version) return
             holder.updateSnapshot { state ->
                 if (state.mine.isEmpty() && state.community.isEmpty()) {
-                    val failed = state.copy(isLoading = false, loadFailed = true, hasNoMatchingFile = isUnmatched)
+                    val failed = state.copy(
+                        isLoading = false, loadFailed = true, hasNoMatchingFile = isUnmatched, onDevice = onDevice
+                    )
                     if (state.versionName == null) failed else failed.copy(stop = SnapshotStop.Version)
                 } else {
                     state.copy(isLoading = false)
@@ -447,6 +461,12 @@ class SnapshotActionRunner @Inject constructor(
         }
         dropChangedHistories(library)
         show(library, version)
+        holder.state.value.snapshot?.pastSaves?.takeUnless { it.isLoading }?.let { refreshPastSaves(it.channelId) }
+    }
+
+    private suspend fun refreshPastSaves(channelId: String) {
+        val isReached = holder.snapshotHistories.value[channelId] != null || fetchHistory(channelId, more = false, isQuiet = true)
+        showPastSaves(channelId, focusKey = null, isLoaded = true, hasOlderFailed = !isReached)
     }
 
     private fun dropChangedHistories(library: SnapshotLibrary) {

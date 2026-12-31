@@ -36,6 +36,8 @@
     <string name="retro_drawer_position">%1$d de %2$d</string>
     <string name="retro_drawer_latest">Mais recente</string>
     <string name="retro_drawer_in_use">Em uso</string>
+    <string name="retro_drawer_not_synced">Não enviado</string>
+    <string name="retro_drawer_this_device">Este dispositivo</string>
     <string name="retro_drawer_loading">Carregando saves</string>
     <string name="retro_drawer_failed">Não foi possível carregar os saves</string>
     <string name="retro_drawer_replace_question">Substituir o save deste dispositivo?</string>
@@ -47,7 +49,7 @@
     <string name="retro_drawer_fact_played">Jogado</string>
     <string name="retro_drawer_fact_downloaded">Baixado</string>
     <string name="retro_drawer_fact_none">Nenhum</string>
-    <string name="retro_drawer_action_carry_on">Continuar</string>
+    <string name="retro_drawer_action_load">Carregar</string>
     <string name="retro_drawer_action_replace">Substituir</string>
     <string name="retro_drawer_action_working">Aguarde</string>
     <string name="retro_drawer_action_pin">Fixar</string>

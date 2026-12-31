@@ -105,6 +105,12 @@ class SnapshotViewDelegate @Inject constructor(
         onSaveStatusChanged: (SaveStatusEvent) -> Unit
     ) = runner.useOnDevice(scope, channelId, onSaveStatusChanged, snapshotId)
 
+    /**
+     * Puts a save this device keeps back into play, on the channel it belongs to.
+     */
+    fun useDeviceSave(scope: CoroutineScope, cacheId: Long, onSaveStatusChanged: (SaveStatusEvent) -> Unit) =
+        runner.useLocalCopy(scope, cacheId, onSaveStatusChanged, keepsItsChannel = true)
+
     fun canPin(channelId: String): Boolean = runner.entryOf(channelId)?.channel?.let { it.isOwn || it.isPublic } == true
 
     fun setPinned(scope: CoroutineScope, channelId: String, snapshotId: Long, pinned: Boolean) =

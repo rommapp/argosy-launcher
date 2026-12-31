@@ -26,6 +26,7 @@ data class UnifiedSaveEntry(
     val isCurrent: Boolean = false,
     val isArchival: Boolean = false,
     val localCopyUploaded: Boolean = false,
+    val wasNeverSent: Boolean = false,
     val uncertainWith: String? = null
 ) {
     enum class Source { LOCAL, SERVER, BOTH }

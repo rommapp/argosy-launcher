@@ -63,6 +63,10 @@
     <!-- Tags in the corner of a save: the channel's newest one, and the one on this device. -->
     <string name="retro_drawer_latest">Latest</string>
     <string name="retro_drawer_in_use">In use</string>
+    <!-- Tag of a save that RomM doesn't have. At most about 14 letters. -->
+    <string name="retro_drawer_not_synced">Not synced</string>
+    <!-- Where that save was made, in place of another device's name. -->
+    <string name="retro_drawer_this_device">This device</string>
     <string name="retro_drawer_loading">Loading saves</string>
     <string name="retro_drawer_failed">The saves could not be loaded</string>
     <string name="retro_drawer_replace_question">Replace the save on this device?</string>
@@ -77,8 +81,8 @@
     <string name="retro_drawer_fact_downloaded">Downloaded</string>
     <!-- Value of Trophies or Played when there are none. -->
     <string name="retro_drawer_fact_none">None</string>
-    <!-- Buttons in the drawer. Carry On plays the game from the save that has focus. -->
-    <string name="retro_drawer_action_carry_on">Carry on</string>
+    <!-- Buttons in the drawer. Load starts the game from the save that has focus. Verb. -->
+    <string name="retro_drawer_action_load">Load</string>
     <string name="retro_drawer_action_replace">Replace and play</string>
     <!-- Not an action: a save is being put on the device. -->
     <string name="retro_drawer_action_working">Working</string>

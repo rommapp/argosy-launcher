@@ -110,6 +110,14 @@ class UseSnapshotChannelOnDeviceUseCaseTest {
     }
 
     @Test
+    fun `a save before that RomM has moved on without stays here and doesn't stop the switch`() = runTest {
+        syncBeforeAnswers(SnapshotSyncResult.Conflict(current = null, currentId = 40))
+        applyAnswers(latest.copy(snapshotId = 37), SnapshotSyncResult.Applied(37))
+
+        assertEquals(SnapshotActionResult.Done, useCase(GAME_ID, EMULATOR, FILE_ID, speedrun, snapshotId = 37))
+    }
+
+    @Test
     fun `a version with no save on the device still takes one`() = runTest {
         syncBeforeAnswers(SnapshotSyncResult.Failed("no save on disk to push", SnapshotFailure.NO_SAVE_HERE))
         applyAnswers(latest, SnapshotSyncResult.Applied(42))

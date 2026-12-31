@@ -147,7 +147,8 @@ fun retroDrawerButtons(
         drawer.saves.isBusy -> R.string.retro_drawer_action_working
         drawer.asksToReplace -> R.string.retro_drawer_action_replace
         drawer.save != null && !drawer.canCarryOn -> R.string.retro_home_action_details
-        else -> R.string.retro_drawer_action_carry_on
+        drawer.save?.isActive == true -> R.string.retro_home_action_play
+        else -> R.string.retro_drawer_action_load
     }
     val pin = if (drawer.save?.isPinned == true) R.string.retro_drawer_action_unpin else R.string.retro_drawer_action_pin
     return listOf(

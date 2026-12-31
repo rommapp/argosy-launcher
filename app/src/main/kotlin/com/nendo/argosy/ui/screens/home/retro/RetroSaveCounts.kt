@@ -50,7 +50,10 @@ class RetroSaveCounts @Inject constructor(
         val entry = library.mine.firstOrNull { it.channel.id == library.deviceChannelId } ?: library.mine.firstOrNull()
             ?: return null
         val kept = maxOf(entry.channel.snapshotCount, if (entry.channel.current == null) 0 else 1)
-        return kept + entry.olderClientSaves.size
+        val unsent = snapshots.cachedSaves(version, library).count {
+            !it.isOnServer && it.channelLabel.equals(entry.channel.label, ignoreCase = true)
+        }
+        return kept + entry.olderClientSaves.size + unsent
     }
 
     private suspend fun cachedCount(version: SaveVersion): Int {

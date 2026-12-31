@@ -48,7 +48,8 @@ data class SaveHistoryItem(
     val isHardcore: Boolean,
     val isRollback: Boolean,
     val isArchival: Boolean = false,
-    val serverSaveId: Long? = null
+    val serverSaveId: Long? = null,
+    val wasNeverSent: Boolean = false
 ) {
     val historyKey: String get() =
         if (cacheId >= 0) "c$cacheId" else "s${serverSaveId ?: timestamp}"

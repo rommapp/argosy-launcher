@@ -228,7 +228,8 @@ class SaveChannelSavesDelegate @Inject constructor(
                 isLatest = i == 0,
                 isHardcore = entry.isHardcore,
                 isRollback = entry.isRollback,
-                isArchival = entry.isArchival
+                isArchival = entry.isArchival,
+                wasNeverSent = entry.wasNeverSent
             )
         }
 

@@ -149,6 +149,13 @@ class SnapshotChannelService @Inject constructor(
         library.serverSaves?.let { localSaves.missingFrom(it, version) }.orEmpty()
     }
 
+    /**
+     * Every save this device keeps for [version]. [library] is null when the server gave none.
+     */
+    suspend fun cachedSaves(version: SaveVersion, library: SnapshotLibrary?): List<CachedSave> = withContext(Dispatchers.IO) {
+        localSaves.allOf(version, library?.serverSaves)
+    }
+
     suspend fun history(channelId: String, before: Long?): List<RomMSnapshot>? = withContext(Dispatchers.IO) {
         val api = apiClient.get().getApi() ?: return@withContext null
         runCatchingCancellable { api.listSnapshotHistory(channelId, HISTORY_PAGE, before?.toString()) }.getOrNull()

@@ -36,6 +36,8 @@
     <string name="retro_drawer_position">%1$d из %2$d</string>
     <string name="retro_drawer_latest">Последнее</string>
     <string name="retro_drawer_in_use">Текущее</string>
+    <string name="retro_drawer_not_synced">Только здесь</string>
+    <string name="retro_drawer_this_device">Это устройство</string>
     <string name="retro_drawer_loading">Загрузка сохранений</string>
     <string name="retro_drawer_failed">Не удалось загрузить сохранения</string>
     <string name="retro_drawer_replace_question">Заменить сохранение на этом устройстве?</string>
@@ -47,7 +49,7 @@
     <string name="retro_drawer_fact_played">Сыграно</string>
     <string name="retro_drawer_fact_downloaded">Скачано</string>
     <string name="retro_drawer_fact_none">Нет</string>
-    <string name="retro_drawer_action_carry_on">Продолжить</string>
+    <string name="retro_drawer_action_load">Загрузить</string>
     <string name="retro_drawer_action_replace">Заменить</string>
     <string name="retro_drawer_action_working">Подождите</string>
     <string name="retro_drawer_action_pin">Закрепить</string>

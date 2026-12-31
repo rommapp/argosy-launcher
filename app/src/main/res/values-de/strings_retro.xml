@@ -36,6 +36,8 @@
     <string name="retro_drawer_position">%1$d von %2$d</string>
     <string name="retro_drawer_latest">Neuester</string>
     <string name="retro_drawer_in_use">Aktiv</string>
+    <string name="retro_drawer_not_synced">Nur hier</string>
+    <string name="retro_drawer_this_device">Dieses Gerät</string>
     <string name="retro_drawer_loading">Spielstände werden geladen</string>
     <string name="retro_drawer_failed">Spielstände konnten nicht geladen werden</string>
     <string name="retro_drawer_replace_question">Spielstand auf diesem Gerät ersetzen?</string>
@@ -47,7 +49,7 @@
     <string name="retro_drawer_fact_played">Gespielt</string>
     <string name="retro_drawer_fact_downloaded">Geladen</string>
     <string name="retro_drawer_fact_none">Keine</string>
-    <string name="retro_drawer_action_carry_on">Weiterspielen</string>
+    <string name="retro_drawer_action_load">Laden</string>
     <string name="retro_drawer_action_replace">Ersetzen</string>
     <string name="retro_drawer_action_working">Moment</string>
     <string name="retro_drawer_action_pin">Anheften</string>

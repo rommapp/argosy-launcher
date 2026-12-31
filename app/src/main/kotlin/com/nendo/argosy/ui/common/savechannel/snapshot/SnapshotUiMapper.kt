@@ -4,12 +4,17 @@ import com.nendo.argosy.data.remote.romm.RomMChannel
 import com.nendo.argosy.data.remote.romm.RomMSave
 import com.nendo.argosy.data.remote.romm.RomMSnapshot
 import com.nendo.argosy.data.remote.romm.RomMSnapshotDevice
+import com.nendo.argosy.data.sync.snapshot.CachedSave
 import com.nendo.argosy.data.sync.snapshot.LocalSaveCopy
 import com.nendo.argosy.data.sync.snapshot.SnapshotChannelEntry
 import com.nendo.argosy.data.sync.snapshot.SnapshotLibrary
 import com.nendo.argosy.data.sync.snapshot.SnapshotSaveSource
 import com.nendo.argosy.data.sync.snapshot.SnapshotStates
 import com.nendo.argosy.data.sync.snapshot.StateBanks
+import java.io.File
+import kotlin.math.abs
+
+private const val FRAME_WITHIN_MS = 10 * 60_000L
 
 class SnapshotUiMapper(
     private val mediaUrl: (String?) -> String?,
@@ -77,7 +82,9 @@ class SnapshotUiMapper(
             isHardcore = snapshot.isHardcore,
             isArchival = snapshot.isArchival,
             isPublic = snapshot.isPublic,
-            isActive = snapshot.id == activeSnapshotId
+            isActive = snapshot.id == activeSnapshotId,
+            serverSaveId = snapshot.save?.id,
+            contentHash = snapshot.save?.contentHash
         )
 
     fun olderSaveCard(save: RomMSave): SnapshotCardUi =
@@ -92,8 +99,29 @@ class SnapshotUiMapper(
             isCurrent = false,
             isBranch = false,
             isPinned = false,
-            isHardcore = false
+            isHardcore = false,
+            contentHash = save.contentHash
         )
+
+    /**
+     * [saves] as the view shows them. [frame] is the picture taken as the save in play was written.
+     */
+    fun onDevice(saves: List<CachedSave>, frame: File?): List<SnapshotDeviceSaveUi> = saves.map { save ->
+        SnapshotDeviceSaveUi(
+            cacheId = save.cacheId,
+            channelLabel = save.channelLabel,
+            savedAt = save.cachedAt,
+            thumbnailUrl = frame?.takeIf { save.isActive && isFrameOf(save, it) }?.absolutePath,
+            contentHash = save.contentHash,
+            serverSaveId = save.serverSaveId,
+            isActive = save.isActive,
+            isHardcore = save.isHardcore,
+            isOnServer = save.isOnServer
+        )
+    }
+
+    private fun isFrameOf(save: CachedSave, frame: File): Boolean =
+        frame.isFile && abs(frame.lastModified() - save.cachedAt.toEpochMilli()) < FRAME_WITHIN_MS
 
     fun cards(entry: SnapshotChannelEntry, history: List<RomMSnapshot>, activeSnapshotId: Long? = null): List<SnapshotCardUi> =
         history.map { snapshotCard(it, entry.channel, activeSnapshotId) } + entry.olderClientSaves.map(::olderSaveCard)

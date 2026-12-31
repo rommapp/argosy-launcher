@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.LocalContentColor
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import androidx.compose.material3.ProvideTextStyle

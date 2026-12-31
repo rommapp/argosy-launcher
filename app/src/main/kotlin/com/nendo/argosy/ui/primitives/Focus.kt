@@ -22,9 +22,11 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.ui.retro.pixelFocus
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 enum class FocusDirection { Up, Down, Left, Right }
@@ -79,6 +81,15 @@ fun Modifier.argosyFocusIndicators(
     shape: Shape = RectangleShape,
     alphaSpec: AnimationSpec<Float>? = null,
 ): Modifier = composed {
+    if (PixelLook.isOn) {
+        val critical = LocalArgosyTheme.current.statusCritical
+        return@composed pixelFocus(
+            focused = focused && indicators != FocusIndicators.None,
+            fills = indicators.fill,
+            alert = tint == critical,
+            ringColor = ringColor ?: tint,
+        )
+    }
     val theme = LocalArgosyTheme.current
     val effectiveTint = tint ?: theme.accent
     val effectiveRingColor = ringColor ?: effectiveTint

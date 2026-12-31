@@ -27,7 +27,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

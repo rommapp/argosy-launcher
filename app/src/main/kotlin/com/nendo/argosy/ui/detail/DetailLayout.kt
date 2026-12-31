@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,7 +25,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,11 +42,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.nendo.argosy.ui.components.hintClusterReserve
 import com.nendo.argosy.ui.primitives.NavRow
+import com.nendo.argosy.ui.retro.pixelPane
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.isShortScreen
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -90,6 +95,8 @@ fun DetailFrame(
                 .padding(Dimens.spacingXs)
                 .size(Dimens.iconMd)
         )
+        val railWidth = if (railLabelled) tokens.railWidthDp.dp else tokens.railIconWidthDp.dp
+        val framed = PixelLook.isOn
         Row(modifier = Modifier.fillMaxSize()) {
             DetailRail(
                 entries = entries,
@@ -99,19 +106,31 @@ fun DetailFrame(
                 labelled = railLabelled,
                 modifier = Modifier
                     .padding(
-                        start = tokens.railStartDp.dp,
+                        start = if (framed) Dimens.spacingMd else tokens.railStartDp.dp,
                         top = if (short) tokens.railTopShortDp.dp else tokens.railTopDp.dp
                     )
-                    .width(if (railLabelled) tokens.railWidthDp.dp else tokens.railIconWidthDp.dp)
+                    .width(if (framed) railWidth + Dimens.spacingLg else railWidth)
+                    .pixelPane()
             )
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .padding(
-                        start = if (railLabelled) tokens.contentGapDp.dp else Dimens.spacingMd,
-                        end = if (railLabelled) tokens.contentEndDp.dp else Dimens.spacingLg,
-                        top = if (short) tokens.contentTopShortDp.dp else tokens.contentTopDp.dp
+                        when {
+                            framed -> PaddingValues(
+                                start = Dimens.spacingSm,
+                                top = Dimens.spacingMd,
+                                end = Dimens.spacingMd,
+                                bottom = Dimens.spacingMd + hintClusterReserve
+                            )
+                            else -> PaddingValues(
+                                start = if (railLabelled) tokens.contentGapDp.dp else Dimens.spacingMd,
+                                end = if (railLabelled) tokens.contentEndDp.dp else Dimens.spacingLg,
+                                top = if (short) tokens.contentTopShortDp.dp else tokens.contentTopDp.dp
+                            )
+                        }
                     )
+                    .then(if (framed) Modifier.fillMaxHeight().pixelPane().padding(Dimens.spacingSm) else Modifier)
             ) {
                 content(narrow)
             }

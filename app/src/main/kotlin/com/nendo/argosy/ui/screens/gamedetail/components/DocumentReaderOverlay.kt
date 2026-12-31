@@ -208,12 +208,12 @@ fun DocumentReaderOverlay(
                 Box(
                     modifier = Modifier
                         .size(Dimens.iconXl)
-                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .clip(com.nendo.argosy.ui.theme.CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickableNoFocus(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
-                    androidx.compose.material3.Icon(
+                    com.nendo.argosy.ui.primitives.Icon(
                         imageVector = androidx.compose.material.icons.Icons.Filled.Close,
                         contentDescription = stringResource(R.string.gamedetail_document_reader_close),
                         tint = MaterialTheme.colorScheme.onSurface,

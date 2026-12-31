@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import coil.imageLoader
+import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.nendo.argosy.ui.common.fileImageModel
 import kotlinx.coroutines.CoroutineScope
@@ -38,13 +39,23 @@ class PixelCoverStore(private val context: Context, private val scope: Coroutine
      * Makes the cover at [path] unless it is here or on its way. [onFailed] is told when the picture
      * can't be read.
      */
-    fun prepare(path: String, size: PixelCoverSize, onFailed: () -> Unit = {}) {
-        val key = Key(path, size)
+    fun prepare(path: String, size: PixelCoverSize, onFailed: () -> Unit = {}) =
+        ask(Key(path, size), onFailed) { data(fileImageModel(path)) }
+
+    /**
+     * Makes the picture at [url], which [cover] then finds under [cacheKey]. The key also names the
+     * download on disk, and is free of any credentials the url carries.
+     */
+    fun prepareRemote(url: String, cacheKey: String, size: PixelCoverSize) = ask(Key(cacheKey, size), {}) {
+        data(url).diskCacheKey(cacheKey).memoryCachePolicy(CachePolicy.DISABLED)
+    }
+
+    private fun ask(key: Key, onFailed: () -> Unit, source: ImageRequest.Builder.() -> Unit) {
         recent.remove(key)
         recent.add(key)
         if (!asked.add(key)) return
         scope.launch {
-            val cover = turns.withPermit { make(key) }
+            val cover = turns.withPermit { make(key.size, source) }
             if (cover == null) {
                 asked.remove(key)
                 onFailed()
@@ -64,14 +75,17 @@ class PixelCoverStore(private val context: Context, private val scope: Coroutine
         }
     }
 
-    private suspend fun make(key: Key): PixelCover? = withContext(Dispatchers.Default) {
+    private suspend fun make(
+        size: PixelCoverSize,
+        source: ImageRequest.Builder.() -> Unit
+    ): PixelCover? = withContext(Dispatchers.Default) {
         val request = ImageRequest.Builder(context)
-            .data(fileImageModel(key.path))
+            .apply(source)
             .size(SOURCE_SIDE)
             .allowHardware(false)
             .build()
         val bitmap = (context.imageLoader.execute(request).drawable as? BitmapDrawable)?.bitmap ?: return@withContext null
-        pixelCoverOf(bitmap, key.size)
+        pixelCoverOf(bitmap, size)
     }
 
     private companion object {

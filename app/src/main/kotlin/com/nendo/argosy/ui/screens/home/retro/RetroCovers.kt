@@ -133,6 +133,19 @@ fun RetroCoversEffect(
         nearby.forEach { covers.prepare(it, PixelCoverSize.RESTING) }
         nearby.forEach { covers.prepare(it, PixelCoverSize.FOCUSED) }
     }
+    RetroFillsEffect(covers, items, nearby, indicatorFor)
+}
+
+/**
+ * Starts the download fills of the [nearby] ones and runs every fill while its game is in [items].
+ */
+@Composable
+fun RetroFillsEffect(
+    covers: RetroCovers,
+    items: List<HomeRowItem>,
+    nearby: List<HomeRowItem>,
+    indicatorFor: (HomeRowItem) -> GameDownloadIndicator
+) {
     val indicators = nearby.map(indicatorFor)
     LaunchedEffect(covers, nearby, indicators) {
         nearby.forEachIndexed { index, item -> covers.watch(item, indicators[index]) }

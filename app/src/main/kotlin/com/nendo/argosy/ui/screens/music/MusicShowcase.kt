@@ -30,7 +30,6 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.MusicAlbum
 import com.nendo.argosy.domain.model.MusicArt
 import com.nendo.argosy.domain.model.MusicColumn
-import com.nendo.argosy.domain.model.MusicColumnKind
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -231,16 +230,11 @@ private fun ColumnScope.ShowcaseText(state: MusicShowcaseState, textAlign: TextA
 @Composable
 private fun ColumnText(state: MusicShowcaseState.Column, textAlign: TextAlign) {
     val column = state.column
-    val frontAlbum = state.stack?.front
-    val frontTitle = frontAlbum?.title ?: column.sleeveTitles.firstOrNull()?.takeIf { column.kind != MusicColumnKind.ALBUM }
-    val detail = frontTitle?.let { title ->
-        listOfNotNull(title, frontAlbum?.year?.toString()).joinToString(stringResource(R.string.music_library_showcase_separator))
-    }
     ShowcaseLines(
         kicker = stringResource(column.kind.kickerRes),
         title = musicColumnTitle(column),
         facts = musicColumnFacts(column),
-        detail = detail,
+        detail = musicFrontTitle(column, state.stack?.front),
         note = if (state.offline) stringResource(R.string.music_library_showcase_offline) else null,
         textAlign = textAlign
     )

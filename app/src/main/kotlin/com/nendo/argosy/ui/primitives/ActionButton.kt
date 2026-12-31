@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.pressScale
@@ -172,7 +172,7 @@ fun IconActionButton(
 
 @Composable
 internal fun Modifier.raisedButtonFill(raised: Boolean): Modifier {
-    if (!raised) return this
+    if (!raised || PixelLook.isOn) return this
     val restFill = LocalArgosyTheme.current.textPrimary.copy(alpha = ComponentDefaults.RowFrame.restFillAlpha)
     return background(restFill, RoundedCornerShape(Dimens.radiusControl))
 }
@@ -187,7 +187,7 @@ fun actionButtonLabelColor(
     val theme = LocalArgosyTheme.current
     return when {
         !enabled -> theme.textDisabled
-        destructive -> theme.statusCritical
+        destructive -> if (focused) criticalOnFocus() else theme.statusCritical
         primary -> theme.onAccent
         focused -> theme.textPrimary
         else -> theme.textSecondary
@@ -205,7 +205,7 @@ fun actionButtonIconColor(
     val theme = LocalArgosyTheme.current
     return when {
         !enabled -> theme.textDisabled
-        destructive -> theme.statusCritical
+        destructive -> if (focused) criticalOnFocus() else theme.statusCritical
         primary -> theme.onAccent
         focused -> accentColor ?: theme.accent
         else -> theme.textSecondary
@@ -228,6 +228,14 @@ private fun ActionButtonSurface(
     val accent = accentColor ?: theme.accent
     val accentFilled = primary && !destructive
     val interaction = remember { MutableInteractionSource() }
+    if (PixelLook.isOn) {
+        PixelButtonSurface(
+            look = pixelButtonLook(focused = focused && enabled, filled = accentFilled && enabled, alert = destructive),
+            modifier = modifier.clickableNoFocus(interactionSource = interaction, enabled = enabled, onClick = onClick),
+            content = content
+        )
+        return
+    }
     val shape = RoundedCornerShape(Dimens.radiusControl)
     val fill by animateColorAsState(
         targetValue = when {

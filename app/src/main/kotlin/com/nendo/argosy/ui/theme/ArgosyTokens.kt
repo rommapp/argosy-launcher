@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import com.nendo.argosy.ui.retro.pixelThemeTokens
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
@@ -171,7 +172,7 @@ fun contrastRatio(a: Color, b: Color): Float {
 }
 
 fun argosyThemeTokens(palette: ArgosyPalette): ArgosyThemeTokens =
-    argosyThemeTokens(
+    if (palette.inPixels) pixelThemeTokens(palette.effectivePrimary) else argosyThemeTokens(
         isDark = palette.isDarkTheme,
         accent = palette.effectivePrimary,
         tintHue = palette.surfaceTintHue,

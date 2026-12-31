@@ -7,8 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import com.nendo.argosy.ui.retro.pixelTypeSet
 import com.nendo.argosy.ui.theme.generated.TypographyTokens
 
 private const val UNSCALED_PERCENT = 100
@@ -100,7 +102,7 @@ fun rememberArgosyTypeSet(
 
 /**
  * MaterialTheme with [type] behind both `MaterialTheme.typography` and [LocalArgosyType]: the
- * single entry point for an Argosy theme root.
+ * single entry point for an Argosy theme root. The 16-bit look brings its own type.
  */
 @Composable
 fun ArgosyMaterialTheme(
@@ -108,10 +110,13 @@ fun ArgosyMaterialTheme(
     type: ArgosyTypeSet,
     content: @Composable () -> Unit
 ) {
-    CompositionLocalProvider(LocalArgosyType provides type.named) {
+    val density = LocalDensity.current.density
+    val pixels = PixelLook.isOn
+    val shown = remember(type, density, pixels) { if (pixels) pixelTypeSet(density) else type }
+    CompositionLocalProvider(LocalArgosyType provides shown.named) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = type.material,
+            typography = shown.material,
             content = content
         )
     }

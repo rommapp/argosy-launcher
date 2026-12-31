@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.nendo.argosy.ui.theme.CanvasPopup
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.gripReserveBottomInset
 
@@ -247,7 +248,7 @@ fun PublishOverlayDim(level: Float) {
 
 @Composable
 private fun Modifier.overlayGlassSource(glass: OverlayGlass): Modifier {
-    if (Build.VERSION.SDK_INT < ComponentDefaults.SurfaceMaterial.glassMinSdk) return this
+    if (Build.VERSION.SDK_INT < ComponentDefaults.SurfaceMaterial.glassMinSdk || PixelLook.isOn) return this
     return graphicsLayer {
         val radius = ComponentDefaults.Overlay.dimBlurDp.dp.toPx() * glass.dimLevels.strongest
         renderEffect = if (radius > 0f) BlurEffect(radius, radius, TileMode.Clamp) else null

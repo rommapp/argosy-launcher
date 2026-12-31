@@ -30,8 +30,11 @@ import com.nendo.argosy.ui.components.admitsGlassFrame
 import com.nendo.argosy.ui.components.coverGlow
 import com.nendo.argosy.ui.components.glassThrottleIntervalMs
 import com.nendo.argosy.ui.components.materialColor
+import com.nendo.argosy.ui.retro.menuSkin
+import com.nendo.argosy.ui.retro.pixelBackdrop
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlin.math.PI
@@ -67,6 +70,7 @@ private class BackdropLayer(val shader: Shader, val brush: ShaderBrush, val tile
 
 @Composable
 fun Modifier.surfaceBackdrop(role: BackdropRole): Modifier {
+    if (PixelLook.isOn) return pixelBackdrop(menuSkin)
     val base = materialColor(SurfaceRole.CANVAS)
     val config = LocalSurfaceBackdrop.current
     if (!config.enabled) return background(base)

@@ -6,6 +6,7 @@ import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
 import com.nendo.argosy.ui.screens.common.GameActionsDelegate
+import com.nendo.argosy.ui.screens.home.retro.RetroDrawerController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +22,8 @@ data class GameMenuState(
 class HomeGameMenuDelegate @Inject constructor(
     private val gameActions: GameActionsDelegate,
     private val gameRepository: GameRepository,
-    private val soundManager: SoundFeedbackManager
+    private val soundManager: SoundFeedbackManager,
+    val retroDrawer: RetroDrawerController
 ) {
     private val _state = MutableStateFlow(GameMenuState())
     val state: StateFlow<GameMenuState> = _state.asStateFlow()

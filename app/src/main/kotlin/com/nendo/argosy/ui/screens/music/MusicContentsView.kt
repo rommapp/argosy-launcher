@@ -29,7 +29,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.MusicOff
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -147,8 +147,6 @@ fun MusicContentsView(
         }
     }
 }
-
-private val MusicContentsUiState.steppable: Boolean get() = !isFlat && albums.size > 1
 
 @Composable
 private fun SplitContents(
@@ -337,17 +335,11 @@ private fun CoverPane(
 private fun TracksHeading(contents: MusicContentsUiState) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
-    val separator = stringResource(R.string.music_library_separator)
     val album = contents.focusedAlbum
     val trackCount = contents.tracks.size
-    val durationSec = remember(contents.tracks) { contents.tracks.sumOf { it.durationSec ?: 0 } }
     Column(Modifier.padding(end = Dimens.spacingLg, bottom = Dimens.spacingSm)) {
         if (album != null) {
-            val facts = buildList {
-                album.artist?.let(::add)
-                album.year?.let { add(it.toString()) }
-                if (durationSec > 0) add(formatMusicDuration(durationSec))
-            }.joinToString(separator)
+            val facts = musicAlbumFacts(album, contents.tracks)
             Text(
                 text = album.title,
                 style = type.sectionTitle,
@@ -427,7 +419,7 @@ private fun TrackList(
                     TrackRow(
                         track = track,
                         number = track.trackNumber ?: (index + 1),
-                        showArtist = contents.isFlat || track.artist != contents.focusedAlbum?.artist,
+                        showArtist = contents.showsArtist(track),
                         isFocused = focused,
                         isLifted = lifted,
                         isPlaying = track.key == playingTrackId,

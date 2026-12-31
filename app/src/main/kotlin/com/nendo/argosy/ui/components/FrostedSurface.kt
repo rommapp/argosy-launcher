@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.shape.CircleShape
+import com.nendo.argosy.ui.theme.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -57,10 +57,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.TextStyle
+import com.nendo.argosy.ui.retro.pixelChipGround
+import com.nendo.argosy.ui.retro.pixelPanelGround
+import com.nendo.argosy.ui.retro.pixelWindowGround
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalSurfaceMaterials
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.SurfacePaint
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -384,6 +388,7 @@ fun Modifier.overlayPanel(
 ): Modifier {
     val glass = LocalOverlayGlass.current
     val theme = LocalArgosyTheme.current
+    if (PixelLook.isOn) return if (framed) pixelWindowGround() else pixelPanelGround()
     val materials = LocalSurfaceMaterials.current
     val paintDepth = if (lifted) depth else LOWEST_OVERLAY_DEPTH
     val paint = overlayPanelPaint(
@@ -409,7 +414,7 @@ fun Modifier.overlayPanel(
  * Paints this element as the ground of a notice, with the paint of [noticeBandPaint].
  */
 @Composable
-fun Modifier.noticeBandGround(shape: Shape): Modifier = paintSurface(
+fun Modifier.noticeBandGround(shape: Shape): Modifier = if (PixelLook.isOn) pixelWindowGround() else paintSurface(
     noticeBandPaint(overlayPanelColor(), LocalArgosyTheme.current.hairlineHigh, LocalSurfaceMaterials.current.material),
     shape,
     mask = null,
@@ -432,6 +437,11 @@ private fun Modifier.paintSurface(
     shade: Color,
     backdrop: FrostedBackdrop?
 ): Modifier {
+    if (PixelLook.isOn && mask == null) {
+        val theme = LocalArgosyTheme.current
+        val fill = if (paint.samplesBackdrop) theme.surfaceBase else paint.fill.copy(alpha = 1f)
+        return pixelChipGround(fill, theme.hairlineHigh)
+    }
     if (!paint.samplesBackdrop && mask == null) return background(paint.fill, shape).surfaceEdge(paint.edge, shape)
     return frostedFill(shape, paint, mask, shade, backdrop.takeIf { paint.samplesBackdrop })
         .surfaceEdge(paint.edge, shape)

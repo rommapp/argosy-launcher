@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.progressColor
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -56,7 +57,12 @@ fun ArgosyProgressBar(
             label = "stripe-phase",
         ).value
     } else 0f
+    val inPixels = PixelLook.isOn
     Canvas(modifier = modifier.fillMaxWidth().height(ComponentDefaults.ProgressBar.height.dp)) {
+        if (inPixels) {
+            pixelBar(0f, progress ?: 1f, fillColor, trackColor, stripePhase.takeIf { style == ProgressBarStyle.Working })
+            return@Canvas
+        }
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
         drawRoundRect(color = trackColor, cornerRadius = radius)
         val fraction = progress?.coerceIn(0f, 1f) ?: 1f
@@ -133,7 +139,14 @@ fun ArgosyIndeterminateProgressBar(
     } else {
         remember { mutableFloatStateOf(RESTING_SWEEP_PHASE) }
     }
+    val inPixels = PixelLook.isOn
     Canvas(modifier = modifier.fillMaxWidth().height(ComponentDefaults.ProgressBar.height.dp)) {
+        if (inPixels) {
+            val share = ComponentDefaults.ProgressBar.sweepWidthRatio
+            val from = sweep.value * (1f + share) - share
+            pixelBar(from, from + share, fillColor, trackColor, stripes = null)
+            return@Canvas
+        }
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
         drawRoundRect(color = trackColor, cornerRadius = radius)
         val segment = size.width * ComponentDefaults.ProgressBar.sweepWidthRatio

@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -80,7 +81,7 @@ private fun RetroSkin.towards(other: RetroSkin, share: Float): RetroSkin = if (s
  */
 @Composable
 fun RetroBackdrop(skin: RetroSkin, modifier: Modifier = Modifier) {
-    val tile = remember(skin.motif, skin.ground, skin.pattern, skin.patternHigh) { patternTile(skin) }
+    val tile = rememberPatternTile(skin)
     val drift by rememberInfiniteTransition(label = "retro-drift").loopingFloat(
         initialValue = 0f,
         targetValue = TILE.toFloat(),
@@ -112,6 +113,13 @@ fun RetroBackdrop(skin: RetroSkin, modifier: Modifier = Modifier) {
         }
     }
 }
+
+@Composable
+internal fun rememberPatternTile(skin: RetroSkin): ImageBitmap =
+    remember(skin.motif, skin.ground, skin.pattern, skin.patternHigh) { patternTile(skin) }
+
+internal fun ImageBitmap.scaledTo(step: Int): ImageBitmap =
+    Bitmap.createScaledBitmap(asAndroidBitmap(), width * step, height * step, false).asImageBitmap()
 
 private fun patternTile(skin: RetroSkin): ImageBitmap {
     val pixels = IntArray(TILE * TILE) { index ->

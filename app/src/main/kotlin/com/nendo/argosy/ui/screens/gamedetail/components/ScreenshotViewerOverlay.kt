@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,13 +94,13 @@ fun ScreenshotViewerOverlay(
                 modifier = mediaModifier
             )
             useRemote -> AsyncImage(
-                model = screenshot.remoteUrl,
+                model = com.nendo.argosy.ui.coil.rememberSmoothImage(screenshot.remoteUrl),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = mediaModifier
             )
             else -> AsyncImage(
-                model = java.io.File(screenshot.cachedPath!!),
+                model = com.nendo.argosy.ui.coil.rememberSmoothImage(java.io.File(screenshot.cachedPath!!)),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 modifier = mediaModifier,

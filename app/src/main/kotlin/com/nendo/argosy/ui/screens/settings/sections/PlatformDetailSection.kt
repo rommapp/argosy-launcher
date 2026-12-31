@@ -33,7 +33,7 @@ import com.nendo.argosy.data.preferences.EmulatorDisplayTarget
 import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.common.resolve
 import com.nendo.argosy.ui.common.sourceLabelsWhereShared
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment

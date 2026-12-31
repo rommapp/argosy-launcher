@@ -81,7 +81,7 @@ fun RetroTinyList(
     val accent = LocalRetroAccent.current
     val lines = LocalPixelLines.current
     val group = groups.firstOrNull { cards.focusedIndex in it.range }
-    val bob = rememberBob()
+    val bob = rememberRetroBob()
     val currentCards by rememberUpdatedState(cards)
     val currentActions by rememberUpdatedState(actions)
     val nearby = shownThumbs(cards, group)
@@ -125,7 +125,7 @@ private fun shownThumbs(cards: RetroCards, group: RetroGroup?) =
     TinyLayout(cards, group, null, Int.MAX_VALUE / 2).shown.mapNotNull { cards.items.getOrNull(it) }
 
 @Composable
-private fun rememberBob(): () -> Int {
+internal fun rememberRetroBob(): () -> Int {
     val turn by rememberInfiniteTransition(label = "retro-ship").loopingFloat(
         initialValue = 0f,
         targetValue = 2f,

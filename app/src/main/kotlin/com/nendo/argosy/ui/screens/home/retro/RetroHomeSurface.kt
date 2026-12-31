@@ -21,13 +21,10 @@ import com.nendo.argosy.ui.common.labelRes
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.navigation.LocalAppPages
-import com.nendo.argosy.ui.navigation.NavRing
-import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.retro.LocalRetroAccent
 import com.nendo.argosy.ui.retro.PIXEL_GRID_HEIGHT
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelGrid
-import com.nendo.argosy.ui.retro.PixelSprite
 import com.nendo.argosy.ui.retro.PixelText
 import com.nendo.argosy.ui.retro.RETRO_BOTTOM_BAR_HEIGHT
 import com.nendo.argosy.ui.retro.RETRO_TOP_BAR_HEIGHT
@@ -40,6 +37,7 @@ import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.RetroJump
 import com.nendo.argosy.ui.retro.RetroSkin
 import com.nendo.argosy.ui.retro.RetroTopBar
+import com.nendo.argosy.ui.retro.pageSprite
 import com.nendo.argosy.ui.retro.pixelAligned
 import com.nendo.argosy.ui.retro.rememberFadedSkin
 import com.nendo.argosy.ui.retro.rememberRetroAccent
@@ -279,7 +277,7 @@ private fun retroSections(uiState: HomeUiState): List<RetroSection> = uiState.av
 @Composable
 private fun barState(uiState: HomeUiState, slot: Int?, input: RetroHomeInput): RetroBarState {
     val pages = LocalAppPages.current
-    val names = pages.items.map { RetroBarPage(iconFor(it.route), stringResource(it.labelRes)) }
+    val names = pages.items.map { RetroBarPage(pageSprite(it.route), stringResource(it.labelRes)) }
     val section = retroSections(uiState).getOrNull(uiState.availableRows.indexOf(uiState.currentRow))
     val shoulders = if (input.triggersJump()) "L" to "R" else "LT" to "RT"
     return RetroBarState(
@@ -289,20 +287,4 @@ private fun barState(uiState: HomeUiState, slot: Int?, input: RetroHomeInput): R
         clockName = stringResource(R.string.retro_top_bar_quick_panel),
         jump = section?.let { RetroJump(it.name, shoulders.first, shoulders.second) }
     )
-}
-
-private fun iconFor(route: String): PixelSprite = when (NavRing.token(route)) {
-    NavRing.token(Screen.Home.route) -> PixelSprite.HOME
-    NavRing.token(Screen.Social.route) -> PixelSprite.FRIENDS
-    NavRing.token(Screen.QuayPass.route) -> PixelSprite.PIN
-    NavRing.token(Screen.Collections.route) -> PixelSprite.STACK
-    NavRing.token(Screen.Library.route) -> PixelSprite.BOOKS
-    NavRing.token(Screen.MediaLibrary.route) -> PixelSprite.TV
-    NavRing.token(Screen.Music.route) -> PixelSprite.NOTE
-    NavRing.token(Screen.Downloads.route) -> PixelSprite.TRAY
-    NavRing.token(Screen.SyncMonitor.route) -> PixelSprite.CYCLE
-    NavRing.token(Screen.SaveSync.route) -> PixelSprite.FLOPPY
-    NavRing.token(Screen.Running.route) -> PixelSprite.RESUME
-    NavRing.token(Screen.Settings.route) -> PixelSprite.GEAR
-    else -> PixelSprite.APPS
 }

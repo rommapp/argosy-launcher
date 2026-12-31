@@ -2,15 +2,18 @@ package com.nendo.argosy.ui.screens.music
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
 import com.nendo.argosy.data.music.library.MusicColumnBuilder
+import com.nendo.argosy.domain.model.MusicAlbum
 import com.nendo.argosy.domain.model.MusicColumn
 import com.nendo.argosy.domain.model.MusicColumnKind
 import com.nendo.argosy.domain.model.MusicGrouping
 import com.nendo.argosy.domain.model.MusicSourceFilter
 import com.nendo.argosy.domain.model.MusicSourceKind
+import com.nendo.argosy.domain.model.MusicTrack
 
 @get:StringRes
 val MusicGrouping.labelRes: Int
@@ -85,6 +88,31 @@ fun musicColumnFacts(column: MusicColumn): String {
         MusicSourceKind.entries.filter { it in column.sources }.forEach { add(stringResource(it.labelRes)) }
     }
     return parts.joinToString(stringResource(R.string.music_library_separator))
+}
+
+/**
+ * The album at the front of [column]'s sleeves with its year, or null for a column that is an album
+ * itself. [front] is the album the player flipped to.
+ */
+@Composable
+fun musicFrontTitle(column: MusicColumn, front: MusicAlbum?): String? {
+    val title = front?.title
+        ?: column.sleeveTitles.firstOrNull()?.takeIf { column.kind != MusicColumnKind.ALBUM }
+        ?: return null
+    return listOfNotNull(title, front?.year?.toString()).joinToString(stringResource(R.string.music_library_separator))
+}
+
+/**
+ * The artist and year of [album], and how long [tracks] play.
+ */
+@Composable
+fun musicAlbumFacts(album: MusicAlbum, tracks: List<MusicTrack>): String {
+    val seconds = remember(tracks) { tracks.sumOf { it.durationSec ?: 0 } }
+    return listOfNotNull(
+        album.artist,
+        album.year?.toString(),
+        seconds.takeIf { it > 0 }?.let(::formatMusicDuration)
+    ).joinToString(stringResource(R.string.music_library_separator))
 }
 
 fun formatMusicDuration(totalSeconds: Int): String {

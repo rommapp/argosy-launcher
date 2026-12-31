@@ -89,7 +89,6 @@ data class ArgosyUiState(
     val isLoading: Boolean = true,
     @StringRes val startupStatusRes: Int? = null,
     val statusBarItems: com.nendo.argosy.ui.components.StatusBarItems = com.nendo.argosy.ui.components.StatusBarItems(),
-    val homeDrawsOwnBars: Boolean = false,
     val buttonGlyphs: ButtonGlyphs = ButtonGlyphs(),
     val menuWrapMode: MenuWrapMode = MenuWrapMode.HARD_STOP,
     val gameButtons: com.nendo.argosy.data.model.GameButtons = com.nendo.argosy.data.model.GameButtons()
@@ -363,7 +362,6 @@ class ArgosyViewModel @Inject constructor(
             isLoading = !startupDone,
             startupStatusRes = status,
             statusBarItems = com.nendo.argosy.ui.components.statusBarItemsOf(prefs),
-            homeDrawsOwnBars = prefs.display.homeLayout.selected == com.nendo.argosy.domain.model.HomeLayoutKind.RETRO,
             buttonGlyphs = prefs.buttonGlyphs(activePad),
             menuWrapMode = prefs.controls.menuWrapMode,
             gameButtons = prefs.controls.gameButtons

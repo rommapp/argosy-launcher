@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import com.nendo.argosy.ui.primitives.IconActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

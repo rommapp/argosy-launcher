@@ -109,7 +109,7 @@ fun retroHomeButtons(
         onBar -> listOf(InputButton.A to stringResource(R.string.retro_home_action_open), back)
         uiState.carouselRow == CarouselFocusRow.SECTIONS ->
             listOf(InputButton.DPAD_HORIZONTAL to stringResource(R.string.retro_home_action_change), back)
-        item is HomeRowItem.Game -> gameButtons(item.game, indicator)
+        item is HomeRowItem.Game -> retroGameButtons(GameButtonView.HOME, item.game, indicator)
         item is HomeRowItem.Media -> listOf(
             InputButton.A to stringResource(
                 if (item.media.hasResumePosition) R.string.retro_home_action_resume_game else R.string.retro_home_action_play
@@ -155,13 +155,21 @@ private fun canSync(uiState: HomeUiState): Boolean =
         (uiState.serverState == ServerState.ONLINE && !uiState.isPlatformRowLoading &&
             uiState.currentRow !is HomeRow.PinnedRegular && uiState.currentRow !is HomeRow.PinnedVirtual)
 
+/**
+ * What A and one other button do to [game] in [view]. The other one is the button that opens the
+ * game's page or plays it, when there is one.
+ */
 @Composable
-private fun gameButtons(game: HomeGameUi, indicator: GameDownloadIndicator): List<Pair<InputButton, String>> {
+fun retroGameButtons(
+    view: GameButtonView,
+    game: HomeGameUi,
+    indicator: GameDownloadIndicator
+): List<Pair<InputButton, String>> {
     val buttons = LocalGameButtons.current
-    val confirm = gamePressAction(buttons, GameButtonView.HOME, GamePress.CONFIRM)
+    val confirm = gamePressAction(buttons, view, GamePress.CONFIRM)
     val confirmLabel = if (confirm == GameButtonAction.PLAY) primaryAction(game, indicator).labelRes else confirm.labelRes
-    val others = gameButtonHints(GameButtonView.HOME, game.isFavorite)
-    val details = hintedGameButtons(buttons, GameButtonView.HOME)
+    val others = gameButtonHints(view, game.isFavorite)
+    val details = hintedGameButtons(buttons, view)
         .indexOfFirst { it.second == GameButtonAction.DETAILS || it.second == GameButtonAction.PLAY }
     val second = others.getOrNull(details) ?: others.firstOrNull()
     return listOfNotNull(InputButton.A to stringResource(confirmLabel), second)

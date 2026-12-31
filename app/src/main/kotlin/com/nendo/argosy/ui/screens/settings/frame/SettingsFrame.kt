@@ -16,7 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,6 +47,7 @@ import com.nendo.argosy.ui.screens.settings.railAhead
 import com.nendo.argosy.ui.screens.settings.settingsSectionTitle
 import com.nendo.argosy.ui.screens.settings.withRailFocusHidingRowFocus
 import com.nendo.argosy.ui.theme.AspectRatioClass
+import com.nendo.argosy.ui.retro.pixelPane
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -164,6 +165,7 @@ internal fun SettingsFrame(
                             onSelect = viewModel::selectRailEntry,
                             modifier = (if (layout.columnVisible) Modifier.width(railWidth) else Modifier.weight(1f))
                                 .fillMaxHeight()
+                                .pixelPane()
                                 .padding(top = Dimens.spacingMd)
                         )
                         Spacer(modifier = Modifier.width(columnInset(frame.columnGapDp.dp)))
@@ -173,6 +175,7 @@ internal fun SettingsFrame(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
+                                .pixelPane()
                         ) {
                             if (uiState.railAhead) {
                                 SettingsRowsSkeleton(Modifier.padding(Dimens.spacingMd))

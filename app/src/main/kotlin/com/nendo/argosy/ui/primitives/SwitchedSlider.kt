@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.trackGradientEnd
@@ -110,6 +110,11 @@ fun SwitchedTrackSlider(
             },
     ) {
         val fraction = value.coerceIn(0f, 1f)
+        if (PixelLook.isOn) {
+            val lit = if (editing) theme.accentInk else fillColor
+            pixelSlider(if (interactive) fraction else 0f, lit, theme.surfaceOverlay.copy(alpha = trackAlpha))
+            return@Canvas
+        }
         val trackPx = trackHeight.dp.toPx()
         val thumbPx = thumbSize.dp.toPx()
         val centerY = size.height / 2f

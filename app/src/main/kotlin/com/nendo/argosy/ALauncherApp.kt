@@ -295,6 +295,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     @Inject
     lateinit var playSessionSyncTriggers: dagger.Lazy<com.nendo.argosy.data.social.uploader.PlaySessionSyncTriggers>
 
+    @Inject
+    lateinit var pixelLookWatcher: com.nendo.argosy.ui.theme.PixelLookWatcher
+
     private val lastForegroundSteamRefreshAt = AtomicLong(NEVER_REFRESHED)
 
     private val foregroundObserver = object : androidx.lifecycle.DefaultLifecycleObserver {
@@ -317,6 +320,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         appScope.launch { com.nendo.argosy.hardware.pad.MutedPadDevices.watch(filesDir) }
         appScope.launch { com.nendo.argosy.core.input.VirtualPads.watch(filesDir) }
         appScope.launch { com.nendo.argosy.util.RootShell.checkRoutes() }
+        pixelLookWatcher.start(appScope)
         if (com.nendo.argosy.libretro.slot.GameSlots.isSlotProcess) {
             appScope.launch { applyStoredAbiOverride() }
             appScope.launch { customEmulatorRepository.reload() }
@@ -515,6 +519,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         return ImageLoader.Builder(this)
             .okHttpClient(okHttpClient)
             .components {
+                add(com.nendo.argosy.ui.coil.PixelLookInterceptor(this@ArgosyApp))
                 add(com.nendo.argosy.ui.coil.JellyfinArtworkInterceptor(jellyfinConnectionManager))
                 add(AppIconFetcher.Factory(packageManager, iconPackRepository))
                 add(com.nendo.argosy.ui.coil.AppIconKeyer(iconPackRepository))

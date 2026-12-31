@@ -60,7 +60,7 @@ import com.nendo.argosy.ui.dualscreen.SlotOwner
 import com.nendo.argosy.ui.components.VolumeMeterHero
 import com.nendo.argosy.ui.components.storageChartColor
 import com.nendo.argosy.ui.components.storageComputedLabel
-import androidx.compose.material3.Icon
+import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.ui.text.font.FontWeight
 import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.InputGlyph

@@ -68,6 +68,8 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
+import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.trackGradientEnd
@@ -93,6 +95,19 @@ fun ArgosyToggle(
     val knobHeight = ComponentDefaults.Toggle.knobHeight.dp
     val inset = (trackHeight - knobHeight) / 2
     val accent = if (focused) lerp(theme.accent, Color.White, 0.25f) else theme.accent
+    if (PixelLook.isOn) {
+        val colors = PixelSwitchColors(
+            track = if (checked && enabled) accent else theme.surfaceOverlay,
+            edge = if (checked && enabled) RetroColors.white else theme.hairlineHigh,
+            knob = if (checked && enabled) RetroColors.white else theme.textSecondary
+        )
+        Canvas(
+            modifier
+                .size(width = trackWidth, height = trackHeight)
+                .clickableNoFocus(enabled = enabled) { onToggle(!checked) }
+        ) { pixelSwitch(checked, colors) }
+        return
+    }
     val trackColor by animateColorAsState(
         targetValue = when {
             !enabled -> theme.surfaceRaised
@@ -404,6 +419,7 @@ fun ArgosyTrackSlider(
         else -> theme.accent
     }
     val trackColor = theme.surfaceOverlay
+    val inPixels = PixelLook.isOn
     fun fractionToValue(fraction: Float) = minValue + fraction.coerceIn(0f, 1f) * (maxValue - minValue)
     val input = if (locked) {
         Modifier
@@ -429,6 +445,10 @@ fun ArgosyTrackSlider(
             locked -> 1f
             maxValue > minValue -> ((value - minValue) / (maxValue - minValue)).coerceIn(0f, 1f)
             else -> 0f
+        }
+        if (inPixels) {
+            pixelSlider(fraction, lit = if (editing) theme.accentInk else fillColor, unlit = trackColor)
+            return@Canvas
         }
         val trackPx = trackHeight.dp.toPx()
         val thumbPx = thumbSize.dp.toPx()

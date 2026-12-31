@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.nendo.argosy.ui.coil.keepSmooth
 
 /**
  * The scrub thumbnails one item actually has, taken from that item's own trickplay manifest.
@@ -84,6 +85,7 @@ fun TrickplayThumbnail(
         .data(tile.url)
         .apply { authorizationHeader?.let { addHeader("Authorization", it) } }
         .crossfade(false)
+        .keepSmooth()
         .build()
 
     Box(

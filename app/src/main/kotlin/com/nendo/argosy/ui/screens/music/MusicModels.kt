@@ -191,6 +191,10 @@ data class MusicContentsUiState(
     val isMoving: Boolean get() = moveGroup != null
     val canPlayColumn: Boolean get() = !isFlat && !isLoading && !loadFailed
     val showsActions: Boolean get() = !isLoading && !loadFailed && !isMoving
+    val steppable: Boolean get() = !isFlat && albums.size > 1
+
+    fun showsArtist(track: MusicTrack): Boolean =
+        track.artist != null && (isFlat || track.artist != focusedAlbum?.artist)
 
     fun followingPlaying(previousId: String?, playingId: String?, listFocused: Boolean): MusicContentsUiState {
         if (!listFocused || isMoving || previousId == null || playingId == null || previousId == playingId) return this

@@ -37,7 +37,10 @@ import com.nendo.argosy.ui.input.LocalButtonGlyphs
 import com.nendo.argosy.ui.input.positionUnder
 import com.nendo.argosy.ui.input.printedMark
 import com.nendo.argosy.ui.primitives.InputGlyph
+import androidx.compose.ui.graphics.drawscope.inset
+import com.nendo.argosy.ui.retro.pixelPlate
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -282,11 +285,16 @@ private fun HintPills(
 ) {
     if (hints.isEmpty()) return
     val fill = LocalArgosyTheme.current.surfaceOverlay.copy(alpha = Cluster.pillFillAlpha)
+    val edge = LocalArgosyTheme.current.hairlineHigh
     Row(
         modifier = modifier
             .heightIn(min = Cluster.pillHeight.dp)
             .drawBehind {
                 val pillHeight = Cluster.pillHeight.dp.toPx()
+                if (PixelLook.isOn) {
+                    inset(0f, (size.height - pillHeight) / 2) { pixelPlate(fill.copy(alpha = 1f), edge) }
+                    return@drawBehind
+                }
                 drawRoundRect(
                     color = fill,
                     topLeft = Offset(0f, (size.height - pillHeight) / 2),

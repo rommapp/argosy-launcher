@@ -34,7 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.focusable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
+import com.nendo.argosy.ui.theme.blur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -1167,8 +1167,8 @@ fun ArgosyApp(
             }
 
             val onRingDestination = navRingState.destinations.any { NavRing.routeMatches(it.route, currentRoute) }
-            val homeAppBarOwnsBottom = currentRoute == Screen.Home.route &&
-                (presentationUp || uiState.homeDrawsOwnBars)
+            val homeAppBarOwnsBottom = (currentRoute == Screen.Home.route && presentationUp) ||
+                com.nendo.argosy.ui.retro.isRetroPage(currentRoute)
             val appPromptShowing = saveConflictInfo != null ||
                 backgroundConflictInfo != null ||
                 coreCrashPrompt != null ||

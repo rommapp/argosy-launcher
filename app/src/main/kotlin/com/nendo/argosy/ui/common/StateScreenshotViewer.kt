@@ -38,7 +38,7 @@ fun StateScreenshotViewer(
         val file = File(screenshotPath)
         if (file.exists()) {
             AsyncImage(
-                model = file,
+                model = com.nendo.argosy.ui.coil.rememberSmoothImage(file),
                 contentDescription = slotLabel,
                 contentScale = ContentScale.Fit,
                 modifier = Modifier.fillMaxSize()

@@ -12,10 +12,10 @@ object Dimens {
     val spacingXl: Dp get() = DimensionTokens.Spacing.Xl.base.dp
     val spacingXxl: Dp get() = DimensionTokens.Spacing.Xxl.base.dp
 
-    val radiusContainer: Dp get() = DimensionTokens.Radius.container.dp
-    val radiusControl: Dp get() = DimensionTokens.Radius.control.dp
-    val radiusSmall: Dp get() = DimensionTokens.Radius.small.dp
-    val radiusPill: Dp get() = DimensionTokens.Radius.pill.dp
+    val radiusContainer: Dp get() = cornerOf(DimensionTokens.Radius.container)
+    val radiusControl: Dp get() = cornerOf(DimensionTokens.Radius.control)
+    val radiusSmall: Dp get() = cornerOf(DimensionTokens.Radius.small)
+    val radiusPill: Dp get() = cornerOf(DimensionTokens.Radius.pill)
 
     val gameCardWidth: Dp get() = DimensionTokens.Layout.gameCardWidth.dp
     val gameCardHeight: Dp get() = DimensionTokens.Layout.gameCardHeight.dp
@@ -119,6 +119,8 @@ object Dimens {
     val elevationLg = DimensionTokens.Elevation.lg.dp
     val elevationFocused = DimensionTokens.Elevation.focused.dp
 }
+
+private fun cornerOf(units: Int): Dp = if (PixelLook.isOn) 0.dp else units.dp
 
 /**
  * The corner radius of a shape inset by [gap] inside a shape of radius [outer]. A gap smaller than

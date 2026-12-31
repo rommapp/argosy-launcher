@@ -16,7 +16,9 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.drawBehind
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.hexagonPath
@@ -83,6 +85,14 @@ fun BusyIndicator(
         )
     }
     val defaultSize = ComponentDefaults.BusyIndicator.sizeDp.dp
+    if (PixelLook.isOn) {
+        Box(
+            modifier
+                .defaultMinSize(minWidth = defaultSize, minHeight = defaultSize)
+                .drawBehind { pixelBusy(phase.value, color) }
+        )
+        return
+    }
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = defaultSize, minHeight = defaultSize)

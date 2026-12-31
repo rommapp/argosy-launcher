@@ -133,16 +133,27 @@ data class BoxArtStyleConfig(
     val platformIndicatorContent: PlatformIndicatorContent = PlatformIndicatorContent.NAME
 )
 
-val LocalBoxArtStyle = staticCompositionLocalOf { BoxArtStyleConfig() }
+private fun BoxArtStyleConfig.withoutEffects(): BoxArtStyleConfig = copy(
+    cornerRadiusDp = 0.dp,
+    borderStyle = BoxArtBorderStyle.SOLID,
+    glowAlpha = BoxArtGlowStrength.OFF.alpha,
+    isShadow = false,
+    outerEffect = BoxArtOuterEffect.OFF,
+    innerEffect = BoxArtInnerEffect.OFF
+)
+
+val LocalBoxArtStyle =staticCompositionLocalOf { BoxArtStyleConfig() }
 
 /**
  * The theme mode and the one accent resolved from a [ThemeState], plus the host-broadcast accent
  * the secondary display passes in. [effectivePrimary] has already been through [readableAccent].
+ * [inPixels] is the 16-bit look, which is always dark and has surfaces of its own.
  */
 data class ArgosyPalette(
     val isDarkTheme: Boolean,
     val effectivePrimary: Color,
-    val surfaceTintBleed: Int = 0
+    val surfaceTintBleed: Int = 0,
+    val inPixels: Boolean = false
 ) {
     val surfaceTintHue: Float get() = if (surfaceTintBleed > 0) hueOf(effectivePrimary) else 0f
 }
@@ -152,13 +163,15 @@ internal fun rememberArgosyPalette(
     themeState: ThemeState,
     primaryOverride: Color? = null
 ): ArgosyPalette {
-    val isDarkTheme = when (themeState.themeMode) {
+    val inPixels = PixelLook.isOn
+    val isDarkTheme = inPixels || when (themeState.themeMode) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
     val chosen = primaryOverride ?: themeState.primaryColor?.let { Color(it) }
-    return resolveArgosyPalette(isDarkTheme, chosen ?: defaultAccent(isDarkTheme), themeState.surfaceTintBleed)
+    val palette = resolveArgosyPalette(isDarkTheme, chosen ?: defaultAccent(isDarkTheme), themeState.surfaceTintBleed)
+    return palette.copy(inPixels = inPixels)
 }
 
 private fun defaultAccent(isDarkTheme: Boolean): Color = when {
@@ -263,8 +276,8 @@ private fun ProvideScaledThemeLocals(
     isSecondaryDisplay: Boolean,
     content: @Composable () -> Unit
 ) {
-    val boxArtStyle = BoxArtStyleConfig(
-        aspectRatio = themeState.boxArtShape.aspectRatio,
+    val chosenStyle = BoxArtStyleConfig(
+        aspectRatio =themeState.boxArtShape.aspectRatio,
         nativeAspectRatio = themeState.boxArtShape.isNative,
         cornerRadiusDp = themeState.boxArtCornerRadius.dp.dp,
         borderThicknessDp = themeState.boxArtBorderThickness.dp.dp,
@@ -283,6 +296,7 @@ private fun ProvideScaledThemeLocals(
         platformIndicatorStyle = themeState.platformIndicatorStyle,
         platformIndicatorContent = themeState.platformIndicatorContent
     )
+    val boxArtStyle = if (PixelLook.isOn) chosenStyle.withoutEffects() else chosenStyle
 
     val configuration = LocalConfiguration.current
     val aspectRatioClass = aspectRatioClassOf(configuration.screenWidthDp, configuration.screenHeightDp)
@@ -314,7 +328,7 @@ private fun ProvideScaledThemeLocals(
         animatorsEnabled = ValueAnimator.areAnimatorsEnabled()
     )
 
-    val surfaceMaterials = SurfaceMaterials(
+    val surfaceMaterials = if (PixelLook.isOn) SurfaceMaterials(chosen = SurfaceMaterial.SOLID) else SurfaceMaterials(
         material = resolveSurfaceMaterial(
             stored = themeState.surfaceMaterial,
             backdrop = themeState.surfaceBackdrop,

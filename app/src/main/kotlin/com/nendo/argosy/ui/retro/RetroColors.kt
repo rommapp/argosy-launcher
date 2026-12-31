@@ -10,6 +10,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -46,9 +47,10 @@ private const val GREY_BELOW = 0.08f
 /**
  * [base] in another [hue], as bright as before. A [grey] one loses its color.
  */
-fun recolored(base: Color, hue: Float, grey: Boolean = false): Color {
-    val saturation = if (grey) 0f else saturationOf(base)
-    val goal = base.luminance()
+fun recolored(base: Color, hue: Float, grey: Boolean = false): Color =
+    shadeAt(hue, if (grey) 0f else saturationOf(base), base.luminance())
+
+internal fun shadeAt(hue: Float, saturation: Float, goal: Float): Color {
     var low = 0f
     var high = 1f
     repeat(SEARCH_STEPS) {
@@ -65,7 +67,9 @@ private fun saturationOf(color: Color): Float {
     return ((high - low) / (1 - abs(high + low - 1))).coerceIn(0f, 1f)
 }
 
-private fun hueOf(color: Color): Float {
+internal fun isGrey(color: Color): Boolean = saturationOf(color) < GREY_BELOW
+
+internal fun hueOf(color: Color): Float {
     val high = maxOf(color.red, color.green, color.blue)
     val range = high - minOf(color.red, color.green, color.blue)
     if (range == 0f) return 0f
@@ -79,7 +83,7 @@ private fun hueOf(color: Color): Float {
 
 fun retroAccent(accent: Color): RetroAccent {
     val hue = hueOf(accent)
-    val grey = saturationOf(accent) < GREY_BELOW
+    val grey = isGrey(accent)
     fun shade(base: Color) = recolored(base, hue, grey)
     val bright = shade(Blues.ring)
     return RetroAccent(
@@ -143,6 +147,18 @@ private val superSkin = with(ColorTokens.Domain.RetroSkinSuper) {
 private val plainSkin = with(ColorTokens.Domain.RetroSkinPlain) {
     RetroSkin(bright, shell, low, ink, ground, pattern, patternHigh, RetroMotif.BARS)
 }
+
+private const val QUIET_PATTERN = 0.45f
+
+/**
+ * The dark shell of screens that belong to no console, such as Settings. Its pattern is faint, as
+ * their text lies right on it.
+ */
+val menuSkin: RetroSkin = plainSkin.copy(
+    pattern = lerp(plainSkin.ground, plainSkin.pattern, QUIET_PATTERN),
+    patternHigh = lerp(plainSkin.ground, plainSkin.patternHigh, QUIET_PATTERN)
+)
+
 private val platformSkins = mapOf(
     "snes" to superSkin,
     "nes" to with(ColorTokens.Domain.RetroSkinNes) {

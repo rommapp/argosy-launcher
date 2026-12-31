@@ -56,6 +56,7 @@ import com.nendo.argosy.ui.input.ModalPresenceEffect
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
 import com.nendo.argosy.ui.theme.motionDuration
@@ -259,7 +260,7 @@ internal fun Modifier.overlayLiftShadow(
     shownShare: () -> Float = { 1f },
     travel: Density.() -> Offset = { Offset.Zero },
 ): Modifier {
-    if (lift == OverlayLift.None) return this
+    if (lift == OverlayLift.None || PixelLook.isOn) return this
     return drawWithCache {
         val blur = ComponentDefaults.Overlay.shadowBlurDp.dp.toPx()
         val drop = if (lift == OverlayLift.Modal) ComponentDefaults.Overlay.shadowOffsetYDp.dp.toPx() else 0f

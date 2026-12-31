@@ -91,6 +91,20 @@ class MusicActionsDelegate(
         }
     }
 
+    /**
+     * The first [count] tracks of [front], or of the record at the front of [column] when no album is
+     * picked. A playlist gives its own tracks. Empty when they can't be loaded.
+     */
+    suspend fun firstTracks(column: MusicColumn, front: MusicAlbum?, count: Int): List<MusicTrack> {
+        val snapshot = state.value
+        val contents = musicGuarded(TAG, "first tracks") { resolver.contents(column, snapshot.grouping, snapshot.filter) }
+            ?: return emptyList()
+        val album = front ?: contents.albums.firstOrNull { it.title == column.sleeveTitles.firstOrNull() }
+            ?: contents.albums.firstOrNull()
+        val tracks = if (album == null || column.kind == MusicColumnKind.PLAYLIST) contents.tracks else albumTracks(album, contents)
+        return tracks.take(count)
+    }
+
     private suspend fun albumTracks(album: MusicAlbum, contents: MusicColumnContents): List<MusicTrack> =
         musicGuarded(TAG, "album tracks") { resolver.albumTracks(album, contents.tracks) }.orEmpty()
 

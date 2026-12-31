@@ -191,6 +191,19 @@ object ColorTokens {
             val chipInk = Color(0xFF141D58)
             val quiet = Color(0xFFCDD5FB)
         }
+        object RetroLook {
+            val ground = Color(0xFF0B0A14)
+            val raised = Color(0xFF2A3478)
+            val overlay = Color(0xFF3A4590)
+            val line = Color(0xFF5A6CC8)
+            val frame = Color(0xFF8B9BE0)
+            val soft = Color(0xFFC3CCF4)
+            val faint = Color(0xFF8B9BE0)
+            val off = Color(0xFF6474C4)
+            val alert = Color(0xFF8E1C2C)
+            val signalAlt = Color(0xFF7FE0FF)
+            val info = Color(0xFF7FD6FF)
+        }
         object RetroSkinSuper {
             val bright = Color(0xFFF4F2FA)
             val shell = Color(0xFFCFCBDC)

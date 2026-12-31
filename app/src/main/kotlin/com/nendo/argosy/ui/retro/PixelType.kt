@@ -8,11 +8,13 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontSynthesis
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.theme.ArgosyType
 import com.nendo.argosy.ui.theme.ArgosyTypeSet
+import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.PixelLook
 import kotlin.math.roundToInt
 
@@ -39,6 +41,11 @@ fun textStep(density: Float): Int = stepFor(density, BODY_STEPS_PER_UNIT)
  * Device pixels per pixel of a frame, the grid the 16-bit Home is drawn on.
  */
 fun frameStep(density: Float): Int = stepFor(density, TITLE_STEPS_PER_UNIT)
+
+/**
+ * The space over a tile's title: [normal], or in the 16-bit look what its taller line leaves.
+ */
+fun tileTitleTop(normal: Dp): Dp = if (PixelLook.isOn) Dimens.borderMedium else normal
 
 /**
  * [size], or in the 16-bit look the nearest one at which the body font's pixels are whole.

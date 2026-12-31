@@ -51,6 +51,9 @@ private const val BLOCK_PITCH = 4
 private const val CUP_BAR = 24
 private const val CUP_LEFT = 55
 private const val LIFT = 65
+private const val PLATE_ICON = 16
+private const val PLATE_LIFT = 16
+private const val PLATE_MARGIN = 20
 private const val ASIDE_LEFT = 104
 private const val SCATTER = 420f
 private val NOT_DIGITS = Regex("\\D+")
@@ -182,11 +185,27 @@ private class CardPainter(
 
     private fun DrawScope.picture(item: HomeRowItem, card: Card) {
         val big = if (card.grow > 0.5f) covers.cover(item, PixelCoverSize.FOCUSED) else null
-        val cover = big ?: covers.cover(item, PixelCoverSize.RESTING) ?: return
+        val cover = big ?: covers.cover(item, PixelCoverSize.RESTING)
+        if (cover == null) {
+            if (!covers.hasPicture(item)) nameplate(item, card)
+            return
+        }
         val left = card.left + (card.width - cover.width) / 2
         val top = card.top + 5 + (card.height - FOOT - cover.height) / 2
         pixelRect(left - 1, top - 1, cover.width + 2, cover.height + 2, RetroColors.shadow)
         pixelCover(cover, left, top, grey = !item.isHere, fill = covers.fill(item))
+    }
+
+    private fun DrawScope.nameplate(item: HomeRowItem, card: Card) {
+        val name = when (item) {
+            is HomeRowItem.Game -> item.game.title
+            is HomeRowItem.Media -> item.media.title
+            is HomeRowItem.ViewAll, is HomeRowItem.Section -> return
+        }
+        val middle = card.top + 5 + (card.height - FOOT) / 2
+        pixelSprite(PixelSprite.PAD, card.left + (card.width - PLATE_ICON) / 2, middle - PLATE_LIFT, SpriteInk(accent = skin.pattern))
+        val line = lines.fitting(name, PixelFont.BODY, card.width - PLATE_MARGIN)
+        line.drawShadowed(this, card.left + (card.width - line.width) / 2, middle, RetroColors.white)
     }
 
     private fun DrawScope.foot(item: HomeRowItem, x: Int, y: Int, width: Int, wide: Boolean) {

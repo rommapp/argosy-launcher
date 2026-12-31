@@ -411,7 +411,7 @@ private fun GamesViewTile(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(tokens.tileTitleHeightDp.dp)
-                    .padding(top = tokens.tileTitlePaddingTopDp.dp)
+                    .padding(top = com.nendo.argosy.ui.retro.tileTitleTop(tokens.tileTitlePaddingTopDp.dp))
                     .alpha(if (isCursor && topTitleShown) 0f else 1f)
             )
         }

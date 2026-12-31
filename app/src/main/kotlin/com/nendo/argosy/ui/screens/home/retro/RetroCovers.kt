@@ -66,6 +66,8 @@ class RetroCovers(
 
     fun cover(item: HomeRowItem, size: PixelCoverSize): PixelCover? = store.cover(pathOf(item), size)
 
+    fun hasPicture(item: HomeRowItem): Boolean = !pathOf(item).isNullOrEmpty()
+
     fun fill(item: HomeRowItem): PixelFill? = fills[item.retroKey]
 
     fun picture(path: String, size: PixelCoverSize): PixelCover? = store.cover(path, size)

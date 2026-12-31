@@ -40,7 +40,6 @@ import com.nendo.argosy.ui.common.RunningGamesUi
 import com.nendo.argosy.ui.common.reservesOverlayChrome
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.ui.components.nowplaying.NowPlayingPillSegment
-import com.nendo.argosy.ui.primitives.pixelBattery
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.util.clickableNoFocus
 import androidx.compose.material.icons.Icons
@@ -69,7 +68,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import com.nendo.argosy.domain.model.BatteryThresholds
 import com.nendo.argosy.hardware.toBatterySample
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
@@ -551,74 +549,6 @@ private fun BatteryIndicator(
                 maxLines = 1,
                 softWrap = false
             )
-        }
-    }
-}
-
-@Composable
-internal fun BatteryIcon(
-    level: Int,
-    isCharging: Boolean,
-    color: Color,
-    modifier: Modifier = Modifier
-) {
-    val fillColor = when {
-        isCharging -> ColorTokens.Domain.Battery.charging
-        level <= BatteryThresholds.LOW_PERCENT -> ColorTokens.Domain.Battery.low
-        else -> color
-    }
-
-    Canvas(modifier = modifier) {
-        if (com.nendo.argosy.ui.theme.PixelLook.isOn) {
-            pixelBattery(level / 100f, outline = color, fill = fillColor)
-            return@Canvas
-        }
-        val bodyWidth = size.width - 4.dp.toPx()
-        val bodyHeight = size.height
-        val cornerRadius = 2.dp.toPx()
-        val strokeWidth = 1.5f.dp.toPx()
-        val padding = strokeWidth
-        val terminalWidth = ComponentDefaults.BatteryIndicator.terminalWidthDp.dp.toPx()
-
-        drawRoundRect(
-            color = color,
-            topLeft = Offset(0f, 0f),
-            size = Size(bodyWidth, bodyHeight),
-            cornerRadius = CornerRadius(cornerRadius, cornerRadius),
-            style = Stroke(width = strokeWidth)
-        )
-
-        drawRect(
-            color = color,
-            topLeft = Offset(bodyWidth, bodyHeight * 0.3f),
-            size = Size(terminalWidth, bodyHeight * 0.4f)
-        )
-
-        val fillWidth = ((bodyWidth - padding * 2) * (level / 100f)).coerceAtLeast(0f)
-        if (fillWidth > 0) {
-            drawRoundRect(
-                color = fillColor,
-                topLeft = Offset(padding, padding),
-                size = Size(fillWidth, bodyHeight - padding * 2),
-                cornerRadius = CornerRadius(cornerRadius / 2, cornerRadius / 2)
-            )
-        }
-
-        if (isCharging) {
-            val centerX = bodyWidth / 2
-            val centerY = bodyHeight / 2
-            val boltSize = bodyHeight * 0.6f
-
-            val path = androidx.compose.ui.graphics.Path().apply {
-                moveTo(centerX + boltSize * 0.1f, centerY - boltSize * 0.4f)
-                lineTo(centerX - boltSize * 0.2f, centerY)
-                lineTo(centerX + boltSize * 0.05f, centerY)
-                lineTo(centerX - boltSize * 0.1f, centerY + boltSize * 0.4f)
-                lineTo(centerX + boltSize * 0.2f, centerY)
-                lineTo(centerX - boltSize * 0.05f, centerY)
-                close()
-            }
-            drawPath(path, Color.White)
         }
     }
 }

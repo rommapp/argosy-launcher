@@ -127,7 +127,7 @@ fun MediaPosterCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(frame.tileTitleHeightDp.dp)
-                    .padding(top = frame.tileTitlePaddingTopDp.dp)
+                    .padding(top = com.nendo.argosy.ui.retro.tileTitleTop(frame.tileTitlePaddingTopDp.dp))
                     .alpha(if (isFocused && !look.namesFocused) 0f else 1f)
             )
         }

@@ -30,15 +30,24 @@ object CircleShape : Shape {
 }
 
 internal fun steppedPill(size: Size, step: Float): Path {
-    val path = Path()
     val radius = size.minDimension / 2f
-    var top = 0f
-    while (top < size.height) {
+    val rows = generateSequence(0f) { it + step }.takeWhile { it < size.height }.map { top ->
         val bottom = minOf(top + step, size.height)
         val inset = pillInset((top + bottom) / 2f, size.height, radius, step)
-        path.addRect(Rect(inset, top, size.width - inset, bottom))
-        top = bottom
+        Rect(inset, top, size.width - inset, bottom)
+    }.toList()
+    val path = Path()
+    if (rows.isEmpty()) return path
+    path.moveTo(rows.first().left, rows.first().top)
+    rows.forEach { row ->
+        path.lineTo(row.right, row.top)
+        path.lineTo(row.right, row.bottom)
     }
+    rows.asReversed().forEach { row ->
+        path.lineTo(row.left, row.bottom)
+        path.lineTo(row.left, row.top)
+    }
+    path.close()
     return path
 }
 

@@ -2,6 +2,7 @@ package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.entity.PlaySessionEntity
 import com.nendo.argosy.data.model.PlayTimeSummary
+import com.nendo.argosy.data.model.PlayedPlatform
 import java.time.DayOfWeek
 
 object PlayTimeSummaryCalculator {
@@ -12,18 +13,23 @@ object PlayTimeSummaryCalculator {
      * row and column of [weekHourMs], the same matrix the waveform draws, so the sentence and the
      * figure never disagree. Null when the range holds no active time.
      */
-    fun compute(sessions: List<PlaySessionEntity>, weekHourMs: List<List<Long>>): PlayTimeSummary? {
+    fun compute(
+        sessions: List<PlaySessionEntity>,
+        weekHourMs: List<List<Long>>,
+        platformOf: (PlaySessionEntity) -> PlayedPlatform
+    ): PlayTimeSummary? {
         val active = sessions.filter { it.activePlayMs > 0L }
         val totalActiveMs = active.sumOf { it.activePlayMs }
         if (totalActiveMs <= 0L || weekHourMs.size != PlayWeekHourMatrix.DAYS) return null
-        val platformTotals = totalsBy(active) { it.platformSlug }
+        val platforms = active.map(platformOf).associateBy { it.key }
+        val platformTotals = totalsBy(active) { platformOf(it).key }
         val deviceTotals = totalsBy(active) { it.deviceId }
         val weekdayTotals = weekHourMs.map { row -> row.sum() }
         val hourTotals = (0 until PlayWeekHourMatrix.HOURS).map { hour -> weekHourMs.sumOf { row -> row.getOrElse(hour) { 0L } } }
         return PlayTimeSummary(
             totalActiveMs = totalActiveMs,
             platformCount = platformTotals.size,
-            topPlatformSlug = dominant(platformTotals),
+            topPlatform = platforms.getValue(dominant(platformTotals)),
             weekday = DayOfWeek.of(indexOfMax(weekdayTotals) + 1),
             hour = indexOfMax(hourTotals),
             topDeviceId = dominant(deviceTotals)

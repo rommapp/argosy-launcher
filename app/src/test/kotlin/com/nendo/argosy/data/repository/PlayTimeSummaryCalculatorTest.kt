@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.repository
 
 import com.nendo.argosy.data.local.entity.PlaySessionEntity
+import com.nendo.argosy.data.model.PlayedPlatform
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -37,7 +38,9 @@ class PlayTimeSummaryCalculatorTest {
     )
 
     private fun compute(sessions: List<PlaySessionEntity>) =
-        PlayTimeSummaryCalculator.compute(sessions, PlayWeekHourMatrix.build(sessions, zone))
+        PlayTimeSummaryCalculator.compute(sessions, PlayWeekHourMatrix.build(sessions, zone)) {
+            PlayedPlatform(key = it.platformSlug, slug = it.platformSlug, name = it.platformSlug)
+        }
 
     @Test
     fun `an empty range has no summary`() {
@@ -60,7 +63,7 @@ class PlayTimeSummaryCalculatorTest {
         val summary = compute(sessions)!!
         assertEquals(Duration.ofMinutes(120).toMillis(), summary.totalActiveMs)
         assertEquals(2, summary.platformCount)
-        assertEquals("n64", summary.topPlatformSlug)
+        assertEquals("n64", summary.topPlatform.key)
         assertEquals("device-a", summary.topDeviceId)
         assertEquals(DayOfWeek.SATURDAY, summary.weekday)
         assertEquals(21, summary.hour)
@@ -94,7 +97,7 @@ class PlayTimeSummaryCalculatorTest {
             session("2026-09-07T12:00", minutes = 30, platform = "gba", device = "device-a")
         )
         val summary = compute(sessions)!!
-        assertEquals("gba", summary.topPlatformSlug)
+        assertEquals("gba", summary.topPlatform.key)
         assertEquals("device-a", summary.topDeviceId)
     }
 }

@@ -97,7 +97,8 @@ class PrivateGameFinderTest {
             playSessionDao = playSessionDao,
             playRecordDeletionDao = mockk(),
             syncPreferencesRepository = preferences(marks),
-            privateGameFinder = finder(marks)
+            privateGameFinder = finder(marks),
+            platformRepository = mockk()
         )
 
         stats.activeMsPerGameSince(Instant.EPOCH)

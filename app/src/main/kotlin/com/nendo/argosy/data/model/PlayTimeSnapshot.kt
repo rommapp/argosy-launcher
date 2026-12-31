@@ -2,7 +2,6 @@ package com.nendo.argosy.data.model
 
 import com.nendo.argosy.data.local.dao.DevicePlayTotal
 import com.nendo.argosy.data.local.dao.GamePlayTotal
-import com.nendo.argosy.data.local.dao.PlatformPlayTotal
 import com.nendo.argosy.data.local.dao.PlaySessionSyncCounts
 import com.nendo.argosy.data.local.entity.PlaySessionEntity
 import java.time.DayOfWeek
@@ -21,12 +20,12 @@ data class PlayStreaks(
 
 /**
  * The dominant readings of a range. [weekday] and [hour] are the busiest row and column of the
- * weekday-by-hour matrix; [topPlatformSlug] and [topDeviceId] carry the most active time.
+ * weekday-by-hour matrix; [topPlatform] and [topDeviceId] carry the most active time.
  */
 data class PlayTimeSummary(
     val totalActiveMs: Long,
     val platformCount: Int,
-    val topPlatformSlug: String,
+    val topPlatform: PlayedPlatform,
     val weekday: DayOfWeek,
     val hour: Int,
     val topDeviceId: String
@@ -43,7 +42,8 @@ data class PlayTimeSnapshot(
     val weekHourMs: List<List<Long>>,
     val rangeSessions: List<PlaySessionEntity>,
     val summary: PlayTimeSummary?,
-    val platforms: List<PlatformPlayTotal>,
+    val playedPlatforms: PlayedPlatforms,
+    val platforms: List<PlayedPlatformTotal>,
     val devices: List<DevicePlayTotal>,
     val games: List<GamePlayTotal>,
     val localDeviceId: String,

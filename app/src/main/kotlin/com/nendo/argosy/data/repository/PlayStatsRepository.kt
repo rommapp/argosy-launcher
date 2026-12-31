@@ -10,6 +10,7 @@ import com.nendo.argosy.data.model.GamePlayActivity
 import com.nendo.argosy.data.model.GamePlayHistory
 import com.nendo.argosy.data.model.PlayDay
 import com.nendo.argosy.data.model.PlayTimeSnapshot
+import com.nendo.argosy.data.model.PlayedPlatforms
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.social.PrivateGameFinder
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -36,7 +37,8 @@ class PlayStatsRepository @Inject constructor(
     private val playSessionDao: PlaySessionDao,
     private val playRecordDeletionDao: PlayRecordDeletionDao,
     private val syncPreferencesRepository: SyncPreferencesRepository,
-    private val privateGameFinder: PrivateGameFinder
+    private val privateGameFinder: PrivateGameFinder,
+    private val platformRepository: PlatformRepository
 ) {
     suspend fun insert(session: PlaySessionEntity): Long =
         playSessionDao.insert(session)
@@ -199,13 +201,20 @@ class PlayStatsRepository @Inject constructor(
         val weekHourMs = PlayWeekHourMatrix.build(rangeSessions, zone)
         val shape = playSessionDao.getSessionShape(ownerUserId, since, igdbIds, gameIds)
         val localDeviceId = localDeviceId()
+        val playedPlatforms = PlayedPlatforms(
+            platforms = platformRepository.getAllPlatforms(),
+            platformIdByGame = playSessionDao.getPlayedGamePlatforms(ownerUserId).associate { it.gameId to it.platformId }
+        )
         PlayTimeSnapshot(
             days = days,
             streaks = PlayStreakCalculator.compute(playDays, today),
             weekHourMs = weekHourMs,
             rangeSessions = rangeSessions,
-            summary = PlayTimeSummaryCalculator.compute(rangeSessions, weekHourMs),
-            platforms = playSessionDao.getActiveMsPerPlatform(ownerUserId, since, MIN_DISPLAY_MS, igdbIds, gameIds),
+            summary = PlayTimeSummaryCalculator.compute(rangeSessions, weekHourMs) {
+                playedPlatforms.of(it.gameId, it.platformSlug)
+            },
+            playedPlatforms = playedPlatforms,
+            platforms = playedPlatforms.totals(rangeSessions, MIN_DISPLAY_MS),
             devices = playSessionDao.getActiveMsPerDevice(ownerUserId, since, MIN_DISPLAY_MS, igdbIds, gameIds),
             games = playSessionDao
                 .getActiveMsPerGame(ownerUserId, since, MIN_DISPLAY_MS, GAME_TOTALS_LIMIT, igdbIds, gameIds),

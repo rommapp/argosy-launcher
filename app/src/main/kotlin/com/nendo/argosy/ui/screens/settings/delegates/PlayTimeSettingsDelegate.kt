@@ -3,7 +3,6 @@ package com.nendo.argosy.ui.screens.settings.delegates
 import com.nendo.argosy.R
 import com.nendo.argosy.data.model.PlayTimeSnapshot
 import com.nendo.argosy.data.repository.GameRepository
-import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.repository.PlayStatsRepository
 import com.nendo.argosy.data.social.uploader.PlaySessionBackfill
 import com.nendo.argosy.data.social.uploader.PlaySessionPull
@@ -31,7 +30,6 @@ import javax.inject.Inject
 
 class PlayTimeSettingsDelegate @Inject constructor(
     private val playStatsRepository: PlayStatsRepository,
-    private val platformRepository: PlatformRepository,
     private val gameRepository: GameRepository,
     private val backfill: PlaySessionBackfill,
     private val pull: PlaySessionPull,
@@ -51,11 +49,10 @@ class PlayTimeSettingsDelegate @Inject constructor(
             val snapshot = playStatsRepository.loadSnapshot(
                 ComponentDefaults.PlayTimeChart.calendarWeeks * DAYS_IN_WEEK
             )
-            val platformNames = platformRepository.getAllPlatforms().associate { it.slug to it.name }
             val coverPaths = gameRepository.getArt(snapshot.games.map { it.gameId })
                 .mapNotNull { (gameId, art) -> art.coverPath?.let { gameId to it } }
                 .toMap()
-            _state.update { it.apply(snapshot, platformNames, coverPaths) }
+            _state.update { it.apply(snapshot, coverPaths) }
         }
     }
 
@@ -144,7 +141,6 @@ class PlayTimeSettingsDelegate @Inject constructor(
 
     private fun PlayTimeState.apply(
         snapshot: PlayTimeSnapshot,
-        platformNames: Map<String, String>,
         coverPaths: Map<Long, String>
     ): PlayTimeState {
         val deviceNames = snapshot.devices.associate { it.deviceId to "${it.deviceManufacturer} ${it.deviceModel}".trim() }
@@ -161,7 +157,7 @@ class PlayTimeSettingsDelegate @Inject constructor(
                 PlayTimeSummaryUi(
                     totalActiveMs = summary.totalActiveMs,
                     platformCount = summary.platformCount,
-                    platformName = platformNames[summary.topPlatformSlug] ?: summary.topPlatformSlug,
+                    platformName = summary.topPlatform.name,
                     weekday = summary.weekday,
                     hour = summary.hour,
                     deviceName = deviceNames[summary.topDeviceId] ?: summary.topDeviceId,
@@ -170,12 +166,14 @@ class PlayTimeSettingsDelegate @Inject constructor(
                 )
             },
             sessions = snapshot.rangeSessions.map { session ->
+                val platform = snapshot.playedPlatforms.of(session.gameId, session.platformSlug)
                 PlayTimeSessionUi(
                     id = session.id,
                     gameId = session.gameId,
                     gameTitle = session.gameTitle,
-                    platformSlug = session.platformSlug,
-                    platformName = platformNames[session.platformSlug] ?: session.platformSlug,
+                    platformSlug = platform.slug,
+                    platformKey = platform.key,
+                    platformName = platform.name,
                     startTime = session.startTime,
                     activeMs = session.activePlayMs,
                     deviceName = deviceName(session.deviceId, session.deviceManufacturer, session.deviceModel),
@@ -185,9 +183,9 @@ class PlayTimeSettingsDelegate @Inject constructor(
             coverPaths = coverPaths,
             platforms = snapshot.platforms.map { total ->
                 PlayTimeEntryUi(
-                    key = total.platformSlug,
-                    name = platformNames[total.platformSlug] ?: total.platformSlug,
-                    platformSlug = total.platformSlug,
+                    key = total.platform.key,
+                    name = total.platform.name,
+                    platformSlug = total.platform.slug,
                     activeMs = total.activeMs,
                     sessionCount = total.sessionCount,
                     lastPlayed = total.lastPlayed
@@ -205,11 +203,13 @@ class PlayTimeSettingsDelegate @Inject constructor(
                 )
             },
             games = snapshot.games.map { total ->
+                val platform = snapshot.playedPlatforms.of(total.gameId, total.platformSlug)
                 PlayTimeEntryUi(
                     key = total.gameId.toString(),
                     name = total.gameTitle,
-                    platformName = platformNames[total.platformSlug] ?: total.platformSlug,
-                    platformSlug = total.platformSlug,
+                    platformName = platform.name,
+                    platformSlug = platform.slug,
+                    platformKey = platform.key,
                     coverPath = coverPaths[total.gameId],
                     activeMs = total.activeMs,
                     sessionCount = total.sessionCount,

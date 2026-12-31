@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.musicstats
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.data.model.mainPlatformBySlug
 import com.nendo.argosy.data.music.library.MusicLibrary
 import com.nendo.argosy.data.music.stats.MusicStatsRepository
 import com.nendo.argosy.data.preferences.QuickNavigationSource
@@ -161,7 +162,7 @@ class MusicStatsViewModel @Inject constructor(
                     val platformNames = if (platforms.isEmpty()) {
                         emptyMap()
                     } else {
-                        platformRepository.getAllPlatforms().associate { it.slug to it.name }
+                        mainPlatformBySlug(platformRepository.getAllPlatforms()).mapValues { it.value.name }
                     }
                     MusicStatsShelves.pairingShelves(MusicStatsPairingKind.GAME, games, covers = covers) +
                         MusicStatsShelves.pairingShelves(MusicStatsPairingKind.PLATFORM, platforms, labels = platformNames) +

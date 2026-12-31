@@ -1507,7 +1507,8 @@ data class PlayTimeEntryUi(
     val activeMs: Long,
     val sessionCount: Int,
     val lastPlayed: java.time.Instant,
-    val isThisDevice: Boolean = false
+    val isThisDevice: Boolean = false,
+    val platformKey: String = platformSlug
 )
 
 data class PlayTimeSessionUi(
@@ -1519,7 +1520,8 @@ data class PlayTimeSessionUi(
     val startTime: java.time.Instant,
     val activeMs: Long,
     val deviceName: String,
-    val isThisDevice: Boolean
+    val isThisDevice: Boolean,
+    val platformKey: String = platformSlug
 )
 
 /**

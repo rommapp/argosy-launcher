@@ -319,22 +319,11 @@ interface PlaySessionDao : GameRunDao {
     ): List<PlaySessionEntity>
 
     @Query("""
-        SELECT platformSlug, SUM(activePlayMs) AS activeMs, COUNT(*) AS sessionCount,
-               MAX(startTime) AS lastPlayed
-        FROM play_sessions
-        WHERE ownerUserId IS :ownerUserId AND startTime >= :since
-          AND (igdbId IS NULL OR igdbId NOT IN (:hiddenIgdbIds)) AND gameId NOT IN (:hiddenGameIds)
-        GROUP BY platformSlug
-        HAVING activeMs >= :minActiveMs
-        ORDER BY activeMs DESC
+        SELECT DISTINCT g.id AS gameId, g.platformId AS platformId
+        FROM play_sessions ps JOIN games g ON g.id = ps.gameId
+        WHERE ps.ownerUserId IS :ownerUserId
     """)
-    suspend fun getActiveMsPerPlatform(
-        ownerUserId: Long?,
-        since: Instant,
-        minActiveMs: Long,
-        hiddenIgdbIds: List<Long>,
-        hiddenGameIds: List<Long>
-    ): List<PlatformPlayTotal>
+    suspend fun getPlayedGamePlatforms(ownerUserId: Long?): List<PlayedGamePlatform>
 
     @Query("""
         SELECT deviceId, MAX(deviceManufacturer) AS deviceManufacturer, MAX(deviceModel) AS deviceModel,
@@ -429,11 +418,9 @@ data class PlayDayTotal(
     val activeMs: Long
 )
 
-data class PlatformPlayTotal(
-    val platformSlug: String,
-    val activeMs: Long,
-    val sessionCount: Int,
-    val lastPlayed: Instant
+data class PlayedGamePlatform(
+    val gameId: Long,
+    val platformId: Long
 )
 
 data class DevicePlayTotal(

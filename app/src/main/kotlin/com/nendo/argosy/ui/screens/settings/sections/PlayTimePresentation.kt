@@ -117,7 +117,7 @@ private fun PlayTimeState.shareSlot(
     val series = remember(theme.isDark) { ChartPalette.series(theme.isDark) }
     val total = entries.sumOf { it.activeMs }
     val topMs = entries.first().activeMs.toFloat().coerceAtLeast(1f)
-    val gamesByPlatform = remember(games) { games.groupBy { it.platformSlug } }
+    val gamesByPlatform = remember(games) { games.groupBy { it.platformKey } }
     val gamesByDevice = remember(sessions, coverPaths) { topGamesByDevice(context) }
     return PresentationSlot.PlayShare(
         title = title,
@@ -133,7 +133,7 @@ private fun PlayTimeState.shareSlot(
                 ),
                 fraction = entry.activeMs / topMs,
                 color = series[index],
-                iconModel = entry.key
+                iconModel = entry.platformSlug
                     .takeIf { kind == ShareKind.PLATFORM }
                     ?.let { PlatformIconAssets.resolveAssetUri(context, it) },
                 showsCover = kind == ShareKind.GAME,
@@ -188,12 +188,12 @@ private fun PlayTimeState.timelineSlot(context: android.content.Context): Presen
     val theme = LocalArgosyTheme.current
     val series = remember(theme.isDark) { ChartPalette.series(theme.isDark) }
     val slots = ComponentDefaults.PlayTimeChart.seriesSlots
-    val slotOfSlug = remember(platforms, slots) {
+    val slotOfPlatform = remember(platforms, slots) {
         platforms.take(slots).withIndex().associate { (index, entry) -> entry.key to index }
     }
     val sessionsByDate = remember(sessions) { sessionsByDate(zone) }
-    val daySlots = remember(days, sessionsByDate, slotOfSlug) {
-        dayPlatformSlots(sessionsByDate, slotOfSlug)
+    val daySlots = remember(days, sessionsByDate, slotOfPlatform) {
+        dayPlatformSlots(sessionsByDate, slotOfPlatform)
     }
     val selectedIndex = playTimeScrubIndex(PlayTimeScrub.CALENDAR, this)
         ?.coerceIn(days.indices)

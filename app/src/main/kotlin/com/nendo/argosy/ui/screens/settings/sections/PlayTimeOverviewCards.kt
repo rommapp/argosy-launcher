@@ -99,13 +99,13 @@ internal fun PlayTimeState.sessionsByDate(zone: ZoneId): Map<java.time.LocalDate
 
 internal fun PlayTimeState.dayPlatformSlots(
     sessionsByDate: Map<java.time.LocalDate, List<PlayTimeSessionUi>>,
-    slotOfSlug: Map<String, Int>
+    slotOfPlatform: Map<String, Int>
 ): List<Int?> = days.map { day ->
     sessionsByDate[day.date]
-        ?.groupBy { it.platformSlug }
+        ?.groupBy { it.platformKey }
         ?.maxByOrNull { (_, rows) -> rows.sumOf { it.activeMs } }
         ?.key
-        ?.let { slotOfSlug[it] }
+        ?.let { slotOfPlatform[it] }
 }
 
 internal data class DayGame(
@@ -132,12 +132,12 @@ internal fun PlayTimeCalendarCard(
     val series = remember(theme.isDark) { ChartPalette.series(theme.isDark) }
     val othersColor = theme.textFaint
     val slots = chart.seriesSlots
-    val slotOfSlug = remember(state.platforms, slots) {
+    val slotOfPlatform = remember(state.platforms, slots) {
         state.platforms.take(slots).withIndex().associate { (index, entry) -> entry.key to index }
     }
     val sessionsByDate = remember(state.sessions) { state.sessionsByDate(zone) }
-    val daySlots = remember(state.days, sessionsByDate, slotOfSlug) {
-        state.dayPlatformSlots(sessionsByDate, slotOfSlug)
+    val daySlots = remember(state.days, sessionsByDate, slotOfPlatform) {
+        state.dayPlatformSlots(sessionsByDate, slotOfPlatform)
     }
     val othersLabel = stringResource(R.string.settings_play_time_platform_others)
     val legend = remember(daySlots, state.platforms, state.days, series, othersColor, othersLabel) {

@@ -220,6 +220,14 @@
     <string name="gamedetail_artwork_row_background">背景</string>
     <string name="gamedetail_artwork_row_logo">标志</string>
     <string name="gamedetail_artwork_row_box_3d">3D 盒装</string>
+    <string name="gamedetail_artwork_row_columns">分栏</string>
+    <string name="gamedetail_artwork_columns_automatic">自动</string>
+    <string name="gamedetail_artwork_columns_title_card">标题卡片</string>
+    <string name="gamedetail_art_picker_file_browser_title_columns">为分栏选择图片</string>
+    <string name="gamedetail_art_framing_column">选中的分栏</string>
+    <string name="gamedetail_art_framing_full_screen">全屏</string>
+    <string name="gamedetail_art_framing_confirm">使用这张图片</string>
+    <string name="gamedetail_art_framing_hint_move">移动图片</string>
     <string name="gamedetail_artwork_row_revert_cover">恢复封面</string>
     <string name="gamedetail_artwork_row_revert_background">恢复背景</string>
     <string name="gamedetail_artwork_row_revert_logo">恢复标志</string>

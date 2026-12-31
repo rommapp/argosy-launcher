@@ -279,6 +279,14 @@
     <!-- Row in the artwork menu. Noun: a picture of the game's box drawn at an angle so the spine
          shows; opens a picker to replace it. -->
     <string name="gamedetail_artwork_row_box_3d">Caixa 3D</string>
+    <string name="gamedetail_artwork_row_columns">Colunas</string>
+    <string name="gamedetail_artwork_columns_automatic">Automático</string>
+    <string name="gamedetail_artwork_columns_title_card">Cartão de título</string>
+    <string name="gamedetail_art_picker_file_browser_title_columns">Escolher uma imagem para Colunas</string>
+    <string name="gamedetail_art_framing_column">Coluna selecionada</string>
+    <string name="gamedetail_art_framing_full_screen">Tela cheia</string>
+    <string name="gamedetail_art_framing_confirm">Usar esta imagem</string>
+    <string name="gamedetail_art_framing_hint_move">Mover imagem</string>
     <!-- Row in the artwork menu, shown only after the user replaced the box art. Verb phrase: goes
          back to the box art the server supplies. -->
     <string name="gamedetail_artwork_row_revert_cover">Restaurar capa</string>

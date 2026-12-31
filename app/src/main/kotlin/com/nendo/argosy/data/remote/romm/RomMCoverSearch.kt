@@ -10,7 +10,7 @@ enum class RomMCoverArtType(val wireName: String) {
     companion object {
         fun forSlot(slot: ArtSlot): RomMCoverArtType? = when (slot) {
             ArtSlot.COVER -> GRID
-            ArtSlot.BACKGROUND -> HERO
+            ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> HERO
             ArtSlot.LOGO -> LOGO
             ArtSlot.BOX_3D, ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> null
         }

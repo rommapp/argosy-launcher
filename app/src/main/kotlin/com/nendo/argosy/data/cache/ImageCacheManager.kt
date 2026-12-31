@@ -351,7 +351,7 @@ class ImageCacheManager @Inject constructor(
         try {
             when (slot) {
                 ArtSlot.COVER -> processCoverRequest(request.copy(revalidateFrom = art.cachedPath))
-                ArtSlot.BACKGROUND -> processRequest(request.copy(revalidateFrom = art.cachedPath))
+                ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> processRequest(request.copy(revalidateFrom = art.cachedPath))
                 ArtSlot.LOGO, ArtSlot.BOX_3D, ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> processBoxFaceRequest(request)
             }
         } catch (e: CancellationException) {
@@ -364,7 +364,7 @@ class ImageCacheManager @Inject constructor(
     private val ArtSlot.imageType: ImageType
         get() = when (this) {
             ArtSlot.COVER -> ImageType.COVER
-            ArtSlot.BACKGROUND -> ImageType.BACKGROUND
+            ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> ImageType.BACKGROUND
             ArtSlot.LOGO -> ImageType.LOGO
             ArtSlot.BOX_3D -> ImageType.BOX_3D
             ArtSlot.BOX_SPINE -> ImageType.BOX_SPINE
@@ -1014,7 +1014,7 @@ class ImageCacheManager @Inject constructor(
                 rommId != null -> queueCoverCache(urls, rommId, title)
                 else -> queueCoverCacheByGameId(urls, gameId)
             }
-            ArtSlot.BACKGROUND -> when {
+            ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> when {
                 rommId != null && cachedPath != null -> queueBackgroundRevalidation(cachedPath, urls, rommId, title)
                 rommId != null -> queueBackgroundCache(urls, rommId, title)
                 steamAppId != null -> queueSteamBackgroundCache(url, steamAppId, title)
@@ -1731,25 +1731,26 @@ class ImageCacheManager @Inject constructor(
         return null
     }
 
-    suspend fun applyArtOverride(gameId: Long, slot: ArtSlot, url: String): Boolean =
+    suspend fun applyArtOverride(gameId: Long, slot: ArtSlot, url: String, focusX: Float? = null): Boolean =
         withContext(Dispatchers.IO) {
             val bitmap = downloadAndResize(url, slot.maxWidth) ?: return@withContext false
-            storeArtOverride(gameId, slot, url.md5Hash(), bitmap)
+            storeArtOverride(gameId, slot, url.md5Hash(), bitmap, focusX)
         }
 
     /**
      * Copies a picture the user already has into the cache as [slot]'s override, read through
      * [FileAccessLayer] so restricted storage paths resolve.
      */
-    suspend fun applyArtOverrideFromFile(gameId: Long, slot: ArtSlot, path: String): Boolean =
-        withContext(Dispatchers.IO) {
+    suspend fun applyArtOverrideFromFile(
+        gameId: Long, slot: ArtSlot, path: String, focusX: Float? = null, key: String? = null
+    ): Boolean = withContext(Dispatchers.IO) {
             val bytes = fileAccessLayer.readBytes(path) ?: return@withContext false
             val bitmap = runCatching {
                 decodeSampled(slot.maxWidth) { options ->
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
                 }
             }.getOrNull() ?: return@withContext false
-            storeArtOverride(gameId, slot, path.md5Hash(), bitmap)
+            storeArtOverride(gameId, slot, key ?: path.md5Hash(), bitmap, focusX)
         }
 
     suspend fun clearArtOverride(gameId: Long, slot: ArtSlot): Unit = withContext(Dispatchers.IO) {
@@ -1762,7 +1763,8 @@ class ImageCacheManager @Inject constructor(
         gameId: Long,
         slot: ArtSlot,
         sourceKey: String,
-        bitmap: Bitmap
+        bitmap: Bitmap,
+        focusX: Float?
     ): Boolean {
         val game = gameDao.getById(gameId)
         if (game == null) {
@@ -1774,7 +1776,7 @@ class ImageCacheManager @Inject constructor(
         val written: File? = try {
             when (slot) {
                 ArtSlot.COVER -> writeCoverBitmap(bitmap, dir, baseName)
-                ArtSlot.BACKGROUND -> writeValidatedBitmap(
+                ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> writeValidatedBitmap(
                     bitmap, File(dir, "$baseName.jpg"), Bitmap.CompressFormat.JPEG, BACKGROUND_JPEG_QUALITY
                 )
                 ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> writeCoverBitmap(bitmap, dir, baseName)
@@ -1789,7 +1791,7 @@ class ImageCacheManager @Inject constructor(
         val file = written ?: return false
 
         val previous = gameArtDao.get(gameId, slot.name)?.overridePath
-        gameArtDao.setOverride(gameId, slot, file.absolutePath)
+        gameArtDao.setOverride(gameId, slot, file.absolutePath, focusX)
         if (previous != null && previous != file.absolutePath) deleteOverrideFile(previous)
         return true
     }
@@ -1840,7 +1842,7 @@ class ImageCacheManager @Inject constructor(
     private val ArtSlot.maxWidth: Int
         get() = when (this) {
             ArtSlot.COVER -> COVER_MAX_WIDTH
-            ArtSlot.BACKGROUND -> BACKGROUND_MAX_WIDTH
+            ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> BACKGROUND_MAX_WIDTH
             ArtSlot.LOGO -> LOGO_MAX_WIDTH
             ArtSlot.BOX_3D -> BOX_3D_MAX_WIDTH
             ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> BOX_FACE_MAX_WIDTH
@@ -1849,7 +1851,7 @@ class ImageCacheManager @Inject constructor(
     private val ArtSlot.directoryName: String
         get() = when (this) {
             ArtSlot.COVER, ArtSlot.BOX_3D, ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> "covers"
-            ArtSlot.BACKGROUND -> "backgrounds"
+            ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> "backgrounds"
             ArtSlot.LOGO -> "logos"
         }
 
@@ -1861,6 +1863,7 @@ class ImageCacheManager @Inject constructor(
             ArtSlot.BOX_3D -> "box_3d_override_"
             ArtSlot.BOX_SPINE -> "box_spine_override_"
             ArtSlot.BOX_BACK -> "box_back_override_"
+            ArtSlot.COLUMNS -> "columns_override_"
         }
 
     private val badgeQueue = Channel<AchievementBadgeCacheRequest>(256)

@@ -103,6 +103,13 @@ fun heroArtLeft(
 }
 
 /**
+ * Left edge of art the player placed at [focusX], which fills the focused window but may leave the
+ * rest of the box uncovered.
+ */
+fun placedArtLeft(imageWidth: Float, imageHeight: Float, boxWidth: Float, wideAspect: Float, focusX: Float): Float =
+    boxWidth / 2f - subjectCenter(imageWidth, imageHeight, wideAspect, focusX)
+
+/**
  * [framedLeft], the art's left edge at rest, moved [open] of the way to where art [imageWidth] wide
  * sits centred in a box [boxWidth] wide.
  */

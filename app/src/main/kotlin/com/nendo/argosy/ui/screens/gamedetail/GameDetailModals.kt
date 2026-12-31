@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.components.MemcardPickerModal
 import com.nendo.argosy.ui.components.SyncOverlay
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
 import com.nendo.argosy.ui.screens.gamedetail.layout.credits
+import com.nendo.argosy.ui.screens.gamedetail.modals.ArtFramingModal
 import com.nendo.argosy.ui.screens.gamedetail.modals.ArtPickerModal
 import com.nendo.argosy.ui.screens.gamedetail.modals.CorePickerModal
 import com.nendo.argosy.ui.screens.gamedetail.modals.EmulatorPickerModal
@@ -367,9 +368,18 @@ internal fun GameDetailModals(
         enter = fadeIn(),
         exit = fadeOut()
     ) {
-        ArtPickerModal(
+        pickerState.artFraming?.let { framing ->
+            ArtFramingModal(
+                gameTitle = game.title,
+                framing = framing,
+                onMove = viewModel.pickerModalDelegate::frameArtAt,
+                onConfirm = viewModel::confirmArtFraming,
+                onDismiss = viewModel::dismissArtPicker
+            )
+        } ?: ArtPickerModal(
             gameTitle = game.title,
             slot = pickerState.artPickerSlot,
+            slots = pickerState.artPickerSlots,
             candidates = pickerState.artCandidates,
             focusIndex = pickerState.artPickerFocusIndex,
             isLoading = pickerState.artPickerLoading,
@@ -398,7 +408,8 @@ internal fun GameDetailModals(
             initialPath = uiState.game?.let { shown ->
                 when (pickerState.artPickerSlot) {
                     com.nendo.argosy.data.model.ArtSlot.COVER -> shown.coverPath
-                    com.nendo.argosy.data.model.ArtSlot.BACKGROUND -> shown.backgroundPath
+                    com.nendo.argosy.data.model.ArtSlot.BACKGROUND,
+                    com.nendo.argosy.data.model.ArtSlot.COLUMNS -> shown.backgroundPath
                     com.nendo.argosy.data.model.ArtSlot.BOX_SPINE -> shown.boxSpinePath
                     com.nendo.argosy.data.model.ArtSlot.BOX_BACK -> shown.boxBackPath
                     com.nendo.argosy.data.model.ArtSlot.BOX_3D -> shown.box3dPath

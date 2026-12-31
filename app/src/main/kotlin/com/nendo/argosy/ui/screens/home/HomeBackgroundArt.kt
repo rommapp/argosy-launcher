@@ -7,6 +7,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.data.model.ArtSlot
+import com.nendo.argosy.data.model.isTitleCardPick
 import com.nendo.argosy.ui.common.backdropArtPath
 import com.nendo.argosy.ui.common.landscapeArtSource
 import com.nendo.argosy.ui.common.rememberResolvedArt
@@ -14,7 +15,12 @@ import com.nendo.argosy.ui.common.rememberResolvedBackgroundPath
 import com.nendo.argosy.ui.common.rememberResolvedCoverPath
 
 @Immutable
-data class HomeBackgroundArt(val path: String, val isScreenshot: Boolean, val isTitleCard: Boolean = false)
+data class HomeBackgroundArt(
+    val path: String,
+    val isScreenshot: Boolean,
+    val isTitleCard: Boolean = false,
+    val focusX: Float? = null
+)
 
 /**
  * The art Home draws behind [game], picked by [backdropArtPath].
@@ -33,8 +39,12 @@ fun rememberHomeBackgroundArt(game: HomeGameUi): HomeBackgroundArt? {
  */
 @Composable
 fun rememberHomeColumnArt(game: HomeGameUi): HomeBackgroundArt? {
+    val stored = rememberResolvedArt(game.id)
+    stored?.columnsPath?.let { path ->
+        return HomeBackgroundArt(path, isScreenshot = false, isTitleCardPick(path), stored.columnsFocusX)
+    }
     val plain = rememberHomeBackgroundArt(game)
-    val picked = rememberResolvedArt(game.id)?.overriddenSlots?.contains(ArtSlot.BACKGROUND) == true
+    val picked = stored?.overriddenSlots?.contains(ArtSlot.BACKGROUND) == true
     val cover = rememberResolvedCoverPath(game.id, game.coverPath)?.takeIf { it.startsWith("/") }
     val background = plain?.path?.takeIf { it.startsWith("/") && it != cover }
     if (picked || cover == null) return plain

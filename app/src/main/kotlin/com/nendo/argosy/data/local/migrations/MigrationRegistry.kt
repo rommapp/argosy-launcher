@@ -258,6 +258,7 @@ object MigrationRegistry {
         Migration_251_252,
         Migration_252_253,
         Migration_253_254,
+        Migration_254_255,
     )
 
     val ARRAY: Array<Migration> = ALL.toTypedArray()

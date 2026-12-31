@@ -23,6 +23,8 @@ import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.screens.gamedetail.ArtCandidate
+import com.nendo.argosy.ui.screens.gamedetail.ArtFraming
+import com.nendo.argosy.ui.screens.gamedetail.PICKABLE_ART_SLOTS
 import com.nendo.argosy.ui.screens.gamedetail.artGridStep
 import com.nendo.argosy.ui.screens.gamedetail.pickerConfig
 import com.nendo.argosy.ui.screens.gamedetail.modals.emulatorPickerCurrentRow
@@ -71,6 +73,8 @@ data class PickerModalState(
 
     val showArtPicker: Boolean = false,
     val artPickerSlot: ArtSlot = ArtSlot.COVER,
+    val artPickerSlots: List<ArtSlot> = PICKABLE_ART_SLOTS,
+    val artFraming: ArtFraming? = null,
     val artPickerCanSearch: Boolean = false,
     val artCandidates: List<ArtCandidate> = emptyList(),
     val artPickerFocusIndex: Int = 0,
@@ -129,7 +133,19 @@ class PickerModalDelegate @Inject constructor(
         _selection.value = null
     }
 
-    fun showArtPicker(slot: ArtSlot, query: String, canSearch: Boolean) {
+    fun frameArt(candidate: ArtCandidate) =
+        _state.update { it.copy(artFraming = ArtFraming(candidate), showArtFileBrowser = false) }
+
+    fun frameArtAt(focusX: Float) = _state.update { it.copy(artFraming = it.artFraming?.movedTo(focusX)) }
+
+    fun closeArtFraming(): Boolean {
+        if (_state.value.artFraming == null) return false
+        _state.update { it.copy(artFraming = null) }
+        return true
+    }
+
+    fun showArtPicker(slot: ArtSlot, query: String, canSearch: Boolean, slots: List<ArtSlot>) {
+        _state.update { it.copy(artPickerSlots = slots) }
         openArtSlot(slot, query, canSearch)
         soundManager.play(SoundType.OPEN_MODAL)
     }
@@ -148,6 +164,7 @@ class PickerModalDelegate @Inject constructor(
             it.copy(
                 showArtPicker = true,
                 artPickerSlot = slot,
+                artFraming = null,
                 artPickerCanSearch = canSearch,
                 artCandidates = emptyList(),
                 artPickerFocusIndex = 0,
@@ -177,7 +194,7 @@ class PickerModalDelegate @Inject constructor(
     }
 
     fun openArtFileBrowser() {
-        _state.update { it.copy(showArtFileBrowser = true) }
+        _state.update { it.copy(showArtFileBrowser = it.artFraming == null) }
     }
 
     fun setArtPickerSearching() {
@@ -187,10 +204,12 @@ class PickerModalDelegate @Inject constructor(
     }
 
     fun setArtCandidates(candidates: List<ArtCandidate>, error: String? = null) {
+        val listed = candidates.distinctBy { it.source }
         _state.update {
+            val focused = it.artCandidates.getOrNull(it.artPickerFocusIndex)?.source
             it.copy(
-                artCandidates = candidates.distinctBy { candidate -> candidate.source },
-                artPickerFocusIndex = 0,
+                artCandidates = listed,
+                artPickerFocusIndex = listed.indexOfFirst { candidate -> candidate.source == focused }.coerceAtLeast(0),
                 artPickerLoading = false,
                 artPickerError = error
             )
@@ -202,6 +221,7 @@ class PickerModalDelegate @Inject constructor(
             it.copy(
                 showArtPicker = false,
                 showArtFileBrowser = false,
+                artFraming = null,
                 artCandidates = emptyList(),
                 artPickerError = null
             )
@@ -215,6 +235,8 @@ class PickerModalDelegate @Inject constructor(
             val movesUp = delta < 0 && kotlin.math.abs(delta) >= columns
             val movesDown = delta > 0 && delta >= columns
             when {
+                state.artFraming != null ->
+                    if (kotlin.math.abs(delta) == 1) state.copy(artFraming = state.artFraming.moved(delta)) else state
                 state.artPickerSearchFocused ->
                     if (movesDown && state.artCandidates.isNotEmpty()) {
                         state.copy(artPickerSearchFocused = false, artPickerFocusIndex = 0)

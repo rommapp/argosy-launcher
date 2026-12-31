@@ -17,7 +17,9 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Restore
 import com.nendo.argosy.ui.primitives.BusyIndicator
 import androidx.compose.material3.Icon
@@ -48,7 +50,6 @@ import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.gamedetail.ArtCandidate
 import com.nendo.argosy.ui.screens.gamedetail.ArtPickerConfig
-import com.nendo.argosy.ui.screens.gamedetail.PICKABLE_ART_SLOTS
 import com.nendo.argosy.ui.primitives.OptionItem
 import com.nendo.argosy.ui.screens.gamedetail.pickerConfig
 import com.nendo.argosy.ui.screens.gamedetail.stepped
@@ -64,6 +65,7 @@ import kotlin.math.ceil
 fun ArtPickerModal(
     gameTitle: String,
     slot: ArtSlot,
+    slots: List<ArtSlot>,
     candidates: List<ArtCandidate>,
     focusIndex: Int,
     isLoading: Boolean,
@@ -112,6 +114,7 @@ fun ArtPickerModal(
         }
     ) {
         ArtSlotTabs(
+            slots = slots,
             selected = slot,
             onSelect = onSelectSlot,
             modifier = Modifier.padding(bottom = Dimens.spacingSm)
@@ -178,6 +181,7 @@ private val ArtSlot.tabLabelRes: Int
         ArtSlot.BACKGROUND -> R.string.gamedetail_artwork_row_background
         ArtSlot.LOGO -> R.string.gamedetail_artwork_row_logo
         ArtSlot.BOX_3D -> R.string.gamedetail_artwork_row_box_3d
+        ArtSlot.COLUMNS -> R.string.gamedetail_artwork_row_columns
         ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> error("$this has no artwork picker tab")
     }
 
@@ -188,11 +192,13 @@ private val ArtSlot.revertLabelRes: Int
         ArtSlot.BACKGROUND -> R.string.gamedetail_artwork_row_revert_background
         ArtSlot.LOGO -> R.string.gamedetail_artwork_row_revert_logo
         ArtSlot.BOX_3D -> R.string.gamedetail_artwork_row_revert_box_3d
+        ArtSlot.COLUMNS -> R.string.gamedetail_artwork_columns_automatic
         ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> error("$this has no artwork picker tab")
     }
 
 @Composable
 private fun ArtSlotTabs(
+    slots: List<ArtSlot>,
     selected: ArtSlot,
     onSelect: (ArtSlot) -> Unit,
     modifier: Modifier = Modifier
@@ -201,7 +207,7 @@ private fun ArtSlotTabs(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
     ) {
-        PICKABLE_ART_SLOTS.forEach { slot ->
+        slots.forEach { slot ->
             val isSelected = slot == selected
             val shape = RoundedCornerShape(Dimens.radiusContainer)
             Box(
@@ -240,6 +246,7 @@ val ArtSlot.fileBrowserTitleRes: Int
         ArtSlot.BACKGROUND -> R.string.gamedetail_art_picker_file_browser_title_background
         ArtSlot.LOGO -> R.string.gamedetail_art_picker_file_browser_title_logo
         ArtSlot.BOX_3D -> R.string.gamedetail_art_picker_file_browser_title_box_3d
+        ArtSlot.COLUMNS -> R.string.gamedetail_art_picker_file_browser_title_columns
         ArtSlot.BOX_SPINE, ArtSlot.BOX_BACK -> error("$this has no artwork picker tab")
     }
 
@@ -272,20 +279,26 @@ private fun ArtTile(
                 )
                 .clickableNoFocus(onClick = onClick)
         ) {
-            if (candidate.isRevert) {
+            if (candidate.isRevert || candidate.titleCardCover != null) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
                     modifier = Modifier.align(Alignment.Center).padding(Dimens.spacingSm)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Restore,
+                        imageVector = when {
+                            candidate.titleCardCover != null -> Icons.Default.Palette
+                            slot == ArtSlot.COLUMNS -> Icons.Default.AutoAwesome
+                            else -> Icons.Default.Restore
+                        },
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(Dimens.iconMd)
                     )
                     Text(
-                        text = stringResource(slot.revertLabelRes),
+                        text = stringResource(
+                            if (candidate.isRevert) slot.revertLabelRes else R.string.gamedetail_artwork_columns_title_card
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center

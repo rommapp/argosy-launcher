@@ -251,6 +251,14 @@
     <string name="gamedetail_artwork_row_background">Arrière-plan</string>
     <string name="gamedetail_artwork_row_logo">Logo</string>
     <string name="gamedetail_artwork_row_box_3d">Boîtier 3D</string>
+    <string name="gamedetail_artwork_row_columns">Colonnes</string>
+    <string name="gamedetail_artwork_columns_automatic">Automatique</string>
+    <string name="gamedetail_artwork_columns_title_card">Carte de titre</string>
+    <string name="gamedetail_art_picker_file_browser_title_columns">Choisir une image pour Colonnes</string>
+    <string name="gamedetail_art_framing_column">Colonne sélectionnée</string>
+    <string name="gamedetail_art_framing_full_screen">Plein écran</string>
+    <string name="gamedetail_art_framing_confirm">Utiliser cette image</string>
+    <string name="gamedetail_art_framing_hint_move">Déplacer l\'image</string>
     <string name="gamedetail_artwork_row_revert_cover">Rétablir la jaquette</string>
     <string name="gamedetail_artwork_row_revert_background">Rétablir l\'arrière-plan</string>
     <string name="gamedetail_artwork_row_revert_logo">Rétablir le logo</string>

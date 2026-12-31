@@ -13,6 +13,8 @@ data class ResolvedGameArt(
     val boxBackPath: String? = null,
     val gradientColors: String? = null,
     val coverAspectRatio: Float? = null,
+    val columnsPath: String? = null,
+    val columnsFocusX: Float? = null,
     val overriddenSlots: Set<ArtSlot> = emptySet()
 ) {
     fun path(slot: ArtSlot): String? = when (slot) {
@@ -22,6 +24,7 @@ data class ResolvedGameArt(
         ArtSlot.BOX_3D -> box3dPath
         ArtSlot.BOX_SPINE -> boxSpinePath
         ArtSlot.BOX_BACK -> boxBackPath
+        ArtSlot.COLUMNS -> columnsPath
     }
 
     companion object {

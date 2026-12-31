@@ -45,11 +45,18 @@ internal fun columnsHeroFocusSpec(geometry: ColumnsGeometry, height: Float): Her
     )
 }
 
-internal data class ColumnHeroArt(val path: String?, val isScreenshot: Boolean, val isTitleCard: Boolean = false)
+internal data class ColumnHeroArt(
+    val path: String?,
+    val isScreenshot: Boolean,
+    val isTitleCard: Boolean = false,
+    val focusX: Float? = null
+)
 
 @Composable
 internal fun rememberColumnHeroArt(item: HomeRowItem): ColumnHeroArt = when (item) {
-    is HomeRowItem.Game -> rememberHomeColumnArt(item.game)?.let { ColumnHeroArt(it.path, it.isScreenshot, it.isTitleCard) }
+    is HomeRowItem.Game -> rememberHomeColumnArt(item.game)?.let {
+        ColumnHeroArt(it.path, it.isScreenshot, it.isTitleCard, it.focusX)
+    }
     is HomeRowItem.Media -> ColumnHeroArt(item.media.backdropUrl ?: item.media.posterUrl, isScreenshot = false)
     is HomeRowItem.ViewAll, is HomeRowItem.Section -> null
 } ?: ColumnHeroArt(path = null, isScreenshot = false)
@@ -78,7 +85,9 @@ internal fun ColumnsHeroArt(
     val focus = rememberHeroFocus(art.path, spec)
     val progress by rememberUpdatedState(widthProgress)
     val opened by rememberUpdatedState(open)
-    val alignment = remember(spec, focus) { HeroWindowAlignment(spec, focus, { progress() }, { opened() }) }
+    val alignment = remember(spec, focus, art.focusX) {
+        HeroWindowAlignment(spec, focus, art.focusX, { progress() }, { opened() })
+    }
     AsyncImage(
         model = request,
         contentDescription = null,
@@ -91,12 +100,15 @@ internal fun ColumnsHeroArt(
 private class HeroWindowAlignment(
     private val spec: HeroFocusSpec,
     private val focus: State<HeroFocus>,
+    private val pickedX: Float?,
     private val widthProgress: () -> Float,
     private val open: () -> Float
 ) : Alignment {
     override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection): IntOffset {
         val framed = focus.value
-        val framedLeft = heroArtLeft(
+        val framedLeft = pickedX?.let {
+            placedArtLeft(size.width.toFloat(), size.height.toFloat(), space.width.toFloat(), spec.wideAspect, it)
+        } ?: heroArtLeft(
             imageWidth = size.width.toFloat(),
             imageHeight = size.height.toFloat(),
             boxWidth = space.width.toFloat(),

@@ -29,7 +29,7 @@ val ArtSlot.pickerConfig: ArtPickerConfig
             offersScreenshots = false,
             searchNeedsCoverSearch = true
         )
-        ArtSlot.BACKGROUND -> ArtPickerConfig(
+        ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> ArtPickerConfig(
             columns = 2,
             tileAspectRatio = 16f / 9f,
             cropsToTile = false,
@@ -58,10 +58,8 @@ val ArtSlot.pickerConfig: ArtPickerConfig
 
 val PICKABLE_ART_SLOTS: List<ArtSlot> = listOf(ArtSlot.COVER, ArtSlot.BACKGROUND, ArtSlot.LOGO, ArtSlot.BOX_3D)
 
-fun ArtSlot.stepped(delta: Int): ArtSlot {
-    val index = PICKABLE_ART_SLOTS.indexOf(this).coerceAtLeast(0)
-    return PICKABLE_ART_SLOTS[(index + delta).mod(PICKABLE_ART_SLOTS.size)]
-}
+fun ArtSlot.stepped(delta: Int, slots: List<ArtSlot> = PICKABLE_ART_SLOTS): ArtSlot =
+    slots[(slots.indexOf(this).coerceAtLeast(0) + delta).mod(slots.size)]
 
 /**
  * [candidates] as the picker lists them for [slot]: led by a tile that puts the server's art

@@ -21,6 +21,7 @@ import com.nendo.argosy.data.local.dao.GameFileDao
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.data.model.ArtSlot
+import com.nendo.argosy.data.model.candidateSlot
 import com.nendo.argosy.data.model.GameSource
 import com.nendo.argosy.data.remote.ra.RAConsoleIds
 import com.nendo.argosy.data.remote.romm.RomMCapabilities
@@ -2134,7 +2135,8 @@ class GameDetailViewModel @Inject constructor(
         showArtPicker(ArtSlot.COVER)
     }
 
-    fun switchArtSlot(delta: Int) = selectArtSlot(pickerModalDelegate.state.value.artPickerSlot.stepped(delta))
+    fun switchArtSlot(delta: Int) =
+        selectArtSlot(pickerModalDelegate.state.value.let { it.artPickerSlot.stepped(delta, it.artPickerSlots) })
 
     fun selectArtSlot(slot: ArtSlot) {
         val picker = pickerModalDelegate.state.value
@@ -2155,7 +2157,7 @@ class GameDetailViewModel @Inject constructor(
         if (switching) {
             pickerModalDelegate.switchArtSlot(slot, game.title, canSearch)
         } else {
-            pickerModalDelegate.showArtPicker(slot, game.title, canSearch)
+            pickerModalDelegate.showArtPicker(slot, game.title, canSearch, pickableArtSlots(preferencesRepository.latest))
         }
         serverArtCandidates = emptyList()
         pickerModalDelegate.setArtPickerSearching()
@@ -2173,7 +2175,11 @@ class GameDetailViewModel @Inject constructor(
     }
 
     private fun showArtCandidates(slot: ArtSlot, candidates: List<ArtCandidate>, error: String? = null) =
-        pickerModalDelegate.setArtCandidates(withRevertTile(slot, overriddenArtSlots(), candidates), error)
+        pickerModalDelegate.setArtCandidates(
+            if (slot == ArtSlot.COLUMNS) withColumnsTiles(_uiState.value.game?.coverPath, candidates)
+            else withRevertTile(slot, overriddenArtSlots(), candidates),
+            error
+        )
 
     private suspend fun loadServerArt(slot: ArtSlot): List<ArtCandidate> {
         val gameId = currentGameId
@@ -2182,7 +2188,7 @@ class GameDetailViewModel @Inject constructor(
             is RomMResult.Success -> result.data
             is RomMResult.Error, null -> emptyList()
         }
-        return (romMArt + providerArtSource.artFor(gameId, slot))
+        return (romMArt + providerArtSource.artFor(gameId, slot.candidateSlot))
             .distinctBy { it.url }
             .map { art -> ArtCandidate(source = art.url, originRes = art.provider.labelRes) }
     }
@@ -2211,7 +2217,7 @@ class GameDetailViewModel @Inject constructor(
      */
     fun searchArtwork(query: String = pickerModalDelegate.state.value.artPickerQuery) {
         val picker = pickerModalDelegate.state.value
-        if (!picker.showArtPicker || !picker.artPickerCanSearch) return
+        if (!picker.showArtPicker || !picker.artPickerCanSearch || picker.artFraming != null) return
         val slot = picker.artPickerSlot
         val artType = RomMCoverArtType.forSlot(slot) ?: return
         val term = query.trim()
@@ -2219,26 +2225,17 @@ class GameDetailViewModel @Inject constructor(
             showArtCandidates(slot, offlineArtCandidates(slot))
             return
         }
-        pickerModalDelegate.setArtPickerSearching()
+        val onServer = offlineArtCandidates(slot)
+        if (onServer.isEmpty()) pickerModalDelegate.setArtPickerSearching() else showArtCandidates(slot, onServer)
         viewModelScope.launch {
-            val onServer = offlineArtCandidates(slot)
             val result = romMRepository.searchCovers(term, artType)
             val current = pickerModalDelegate.state.value
             if (!current.showArtPicker || current.artPickerSlot != slot) return@launch
             when (result) {
                 is RomMResult.Success -> showArtCandidates(
                     slot,
-                    serverArtCandidates + result.data.mapNotNull { resource ->
-                        resource.url?.let { url ->
-                            ArtCandidate(
-                                source = url,
-                                thumbUrl = resource.thumb,
-                                width = resource.width,
-                                height = resource.height,
-                                originRes = R.string.gamedetail_art_picker_origin_steamgriddb
-                            )
-                        }
-                    } + screenshotCandidates(slot).takeIf { serverArtCandidates.isEmpty() }.orEmpty()
+                    serverArtCandidates + result.data.toArtCandidates() +
+                        screenshotCandidates(slot).takeIf { serverArtCandidates.isEmpty() }.orEmpty()
                 )
                 is RomMResult.Error -> showArtCandidates(
                     slot,
@@ -2251,22 +2248,30 @@ class GameDetailViewModel @Inject constructor(
 
     fun selectArtCandidate(candidate: ArtCandidate) {
         val slot = pickerModalDelegate.state.value.artPickerSlot
-        if (candidate.isRevert) revertArtwork(slot) else applyArtwork(slot, candidate.source)
+        when {
+            candidate.isRevert -> revertArtwork(slot)
+            slot == ArtSlot.COLUMNS && candidate.titleCardCover == null -> pickerModalDelegate.frameArt(candidate)
+            else -> applyArtwork(slot, candidate)
+        }
     }
 
-    fun selectArtFile(path: String) {
-        applyArtwork(pickerModalDelegate.state.value.artPickerSlot, path)
+    fun selectArtFile(path: String) = selectArtCandidate(ArtCandidate(source = path))
+
+    fun confirmArtFraming() {
+        val framing = pickerModalDelegate.state.value.artFraming ?: return
+        applyArtwork(ArtSlot.COLUMNS, framing.candidate, framing.focusX.takeIf { it != 0f })
     }
 
     fun closeArtFileBrowser() = pickerModalDelegate.closeArtFileBrowser()
 
-    private fun applyArtwork(slot: ArtSlot, source: String) {
+    private fun applyArtwork(slot: ArtSlot, candidate: ArtCandidate, focusX: Float? = null) {
         val gameId = currentGameId
         closeArtwork()
-        artworkDelegate.applyOverride(viewModelScope, gameId, slot, source) { loadGame(gameId) }
+        artworkDelegate.applyOverride(viewModelScope, gameId, slot, candidate, focusX) { loadGame(gameId) }
     }
 
     fun dismissArtPicker() {
+        if (pickerModalDelegate.closeArtFraming()) return
         closeArtwork()
         moreOptionsDelegate.toggleMoreOptions()
     }
@@ -2277,6 +2282,7 @@ class GameDetailViewModel @Inject constructor(
 
     private fun confirmArtPickerSelection() {
         val picker = pickerModalDelegate.state.value
+        if (picker.artFraming != null) return confirmArtFraming()
         if (picker.artPickerSearchFocused) {
             pickerModalDelegate.openArtPickerKeyboard()
             return

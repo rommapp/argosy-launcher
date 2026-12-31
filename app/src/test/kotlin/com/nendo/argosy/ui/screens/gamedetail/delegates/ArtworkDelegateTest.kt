@@ -6,6 +6,9 @@ import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.NotificationType
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.model.ArtSlot
+import com.nendo.argosy.data.model.TITLE_CARD_KEY
+import com.nendo.argosy.data.model.isTitleCardPick
+import com.nendo.argosy.ui.common.LandscapeArtSource
 import com.nendo.argosy.ui.screens.gamedetail.ArtCandidate
 import com.nendo.argosy.ui.screens.gamedetail.stepped
 import com.nendo.argosy.ui.screens.gamedetail.withRevertTile
@@ -16,6 +19,7 @@ import io.mockk.verify
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -23,9 +27,11 @@ class ArtworkDelegateTest {
 
     private val imageCacheManager = mockk<ImageCacheManager>(relaxed = true)
     private val notificationManager = mockk<NotificationManager>(relaxed = true)
+    private val landscapeArt = mockk<LandscapeArtSource>(relaxed = true)
     private val delegate = ArtworkDelegate(
         imageCacheManager = imageCacheManager,
-        notificationManager = notificationManager
+        notificationManager = notificationManager,
+        landscapeArt = landscapeArt
     )
 
     private val found = listOf(ArtCandidate(source = "https://example.test/a.png"))
@@ -63,7 +69,7 @@ class ArtworkDelegateTest {
         coEvery { imageCacheManager.applyArtOverride(7L, ArtSlot.LOGO, any()) } returns false
         var finished = false
 
-        delegate.applyOverride(this, 7L, ArtSlot.LOGO, "https://example.test/logo.png") { finished = true }
+        delegate.applyOverride(this, 7L, ArtSlot.LOGO, ArtCandidate("https://example.test/logo.png"), null) { finished = true }
         advanceUntilIdle()
 
         assertTrue(finished)
@@ -81,12 +87,35 @@ class ArtworkDelegateTest {
     fun `a local path is read as a file and a success raises no notice`() = runTest {
         coEvery { imageCacheManager.applyArtOverrideFromFile(7L, ArtSlot.BACKGROUND, any()) } returns true
 
-        delegate.applyOverride(this, 7L, ArtSlot.BACKGROUND, "/storage/emulated/0/Pictures/bg.png") {}
+        delegate.applyOverride(this, 7L, ArtSlot.BACKGROUND, ArtCandidate("/storage/emulated/0/Pictures/bg.png"), null) {}
         advanceUntilIdle()
 
         coVerify { imageCacheManager.applyArtOverrideFromFile(7L, ArtSlot.BACKGROUND, "/storage/emulated/0/Pictures/bg.png") }
         coVerify(exactly = 0) { imageCacheManager.applyArtOverride(any(), any(), any()) }
         verify(exactly = 0) { notificationManager.show(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) }
+    }
+
+    @Test
+    fun `a placed picture keeps its position`() = runTest {
+        coEvery { imageCacheManager.applyArtOverride(7L, ArtSlot.COLUMNS, any(), 0.4f) } returns true
+
+        delegate.applyOverride(this, 7L, ArtSlot.COLUMNS, found.first(), 0.4f) {}
+        advanceUntilIdle()
+
+        coVerify { imageCacheManager.applyArtOverride(7L, ArtSlot.COLUMNS, found.first().source, 0.4f) }
+    }
+
+    @Test
+    fun `a title card is drawn from the cover and stored so it can be told apart`() = runTest {
+        coEvery { landscapeArt.titleCard("/covers/a.jpg") } returns "/cache/card.jpg"
+        coEvery { imageCacheManager.applyArtOverrideFromFile(any(), any(), any(), any(), any()) } returns true
+
+        delegate.applyOverride(this, 7L, ArtSlot.COLUMNS, ArtCandidate("titlecard", titleCardCover = "/covers/a.jpg"), null) {}
+        advanceUntilIdle()
+
+        coVerify { imageCacheManager.applyArtOverrideFromFile(7L, ArtSlot.COLUMNS, "/cache/card.jpg", null, TITLE_CARD_KEY) }
+        assertTrue(isTitleCardPick("/images/snes/backgrounds/columns_override_7_$TITLE_CARD_KEY.jpg"))
+        assertFalse(isTitleCardPick("/images/snes/backgrounds/columns_override_7_0a1b2c.jpg"))
     }
 
     @Test

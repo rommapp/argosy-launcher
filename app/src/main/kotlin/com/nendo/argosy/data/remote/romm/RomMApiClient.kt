@@ -107,7 +107,7 @@ class RomMApiClient @Inject constructor(
                 buildMediaUrl(rom.coverLarge)?.let { ServerArt(it, ArtProvider.ROMM) },
                 buildResourceUrl(rom.ssMetadata?.box2dPath)?.let { ServerArt(it, ArtProvider.SCREENSCRAPER) }
             ) + rom.boxFrontUrls.map { ServerArt(it, ArtProvider.LAUNCHBOX) }
-            ArtSlot.BACKGROUND -> backgroundArt(rom, includeProviderUrls = true)
+            ArtSlot.BACKGROUND, ArtSlot.COLUMNS -> backgroundArt(rom, includeProviderUrls = true)
             ArtSlot.LOGO -> listOfNotNull(
                 buildResourceUrl(rom.ssMetadata?.logoPath)?.let { ServerArt(it, ArtProvider.SCREENSCRAPER) }
             ) + rom.clearLogoUrls.map { ServerArt(it, ArtProvider.LAUNCHBOX) }

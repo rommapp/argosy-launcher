@@ -4913,6 +4913,12 @@ object Migration_253_254 : Migration(253, 254) {
     }
 }
 
+object Migration_254_255 : Migration(254, 255) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `game_art` ADD COLUMN `focusX` REAL")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

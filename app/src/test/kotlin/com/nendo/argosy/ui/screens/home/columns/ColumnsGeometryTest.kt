@@ -194,6 +194,21 @@ class ColumnsGeometryTest {
     }
 
     @Test
+    fun `art the player placed reaches its edges without uncovering the window, open or not`() {
+        listOf(-1f, 0f, 1f).forEach { bias ->
+            val framed = placedArtLeft(WIDE_WIDTH, HEIGHT, WIDE_WIDTH, WIDE_ASPECT, bias)
+            val window = minOf(HEIGHT * WIDE_ASPECT, WIDE_WIDTH)
+            assertEquals(-bias * (WIDE_WIDTH - window) / 2f, framed, EPSILON)
+            (0..STEPS).map { it / STEPS.toFloat() }.forEach { open ->
+                val half = (window + (WIDE_WIDTH - window) * open) / 2f
+                val left = heroArtLeftOpening(framed, WIDE_WIDTH, WIDE_WIDTH, open)
+                assertTrue("bias $bias at $open", left <= WIDE_WIDTH / 2f - half + EPSILON)
+                assertTrue("bias $bias at $open", left + WIDE_WIDTH >= WIDE_WIDTH / 2f + half - EPSILON)
+            }
+        }
+    }
+
+    @Test
     fun `row marks show for two games up to the mark limit`() {
         assertFalse(showsRowMarks(0))
         assertFalse(showsRowMarks(1))

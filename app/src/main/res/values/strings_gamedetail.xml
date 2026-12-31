@@ -686,6 +686,25 @@
     <!-- Row in the artwork menu. Noun: a picture of the game's box drawn at an angle so the spine
          shows; opens a picker to replace it. -->
     <string name="gamedetail_artwork_row_box_3d">3D Box</string>
+    <!-- Tab in the artwork menu. Noun: the Home screen layout named Columns; opens a picker for the
+         picture this game shows there. Same word as the layout's own name. -->
+    <string name="gamedetail_artwork_row_columns">Columns</string>
+    <!-- First tile in the artwork menu's Columns tab. Adjective: Argosy chooses the picture. -->
+    <string name="gamedetail_artwork_columns_automatic">Automatic</string>
+    <!-- Tile in the artwork menu's Columns tab. Noun: a plain background in the cover's colors with
+         the game's logo on it. -->
+    <string name="gamedetail_artwork_columns_title_card">Title Card</string>
+    <!-- Title of the file browser when picking a picture for the Columns home layout. -->
+    <string name="gamedetail_art_picker_file_browser_title_columns">Choose a picture for Columns</string>
+    <!-- Caption under a preview of the picture as the selected column on the Home screen. -->
+    <string name="gamedetail_art_framing_column">Selected column</string>
+    <!-- Caption under a preview of the same picture filling the screen as a game starts. -->
+    <string name="gamedetail_art_framing_full_screen">Full screen</string>
+    <!-- Button that keeps the picture at the position shown. Verb phrase. -->
+    <string name="gamedetail_art_framing_confirm">Use This Picture</string>
+    <!-- Read out for the arrows beside the column preview. Verb: slides the picture sideways inside
+         the column. -->
+    <string name="gamedetail_art_framing_hint_move">Move picture</string>
     <!-- Row in the artwork menu, shown only after the user replaced the box art. Verb phrase: goes
          back to the box art the server supplies. -->
     <string name="gamedetail_artwork_row_revert_cover">Revert cover</string>

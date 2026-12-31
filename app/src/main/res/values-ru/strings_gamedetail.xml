@@ -230,6 +230,14 @@
     <string name="gamedetail_artwork_row_background">Фон</string>
     <string name="gamedetail_artwork_row_logo">Логотип</string>
     <string name="gamedetail_artwork_row_box_3d">3D-коробка</string>
+    <string name="gamedetail_artwork_row_columns">Колонки</string>
+    <string name="gamedetail_artwork_columns_automatic">Автоматически</string>
+    <string name="gamedetail_artwork_columns_title_card">Титульная карточка</string>
+    <string name="gamedetail_art_picker_file_browser_title_columns">Выберите картинку для колонок</string>
+    <string name="gamedetail_art_framing_column">Выбранная колонка</string>
+    <string name="gamedetail_art_framing_full_screen">Во весь экран</string>
+    <string name="gamedetail_art_framing_confirm">Использовать эту картинку</string>
+    <string name="gamedetail_art_framing_hint_move">Сдвинуть картинку</string>
     <string name="gamedetail_artwork_row_revert_cover">Вернуть обложку</string>
     <string name="gamedetail_artwork_row_revert_background">Вернуть фон</string>
     <string name="gamedetail_artwork_row_revert_logo">Вернуть логотип</string>

@@ -121,6 +121,9 @@ interface GameArtDao {
     )
     suspend fun updateOverride(gameId: Long, slot: String, path: String?)
 
+    @Query("UPDATE game_art SET focusX = :focusX WHERE gameId = :gameId AND slot = :slot AND focusX IS NOT :focusX")
+    suspend fun updateFocusX(gameId: Long, slot: String, focusX: Float?)
+
     @Query("UPDATE game_art SET overridePath = :newPath WHERE gameId = :gameId AND slot = :slot AND overridePath = :oldPath")
     suspend fun relocateOverridePath(gameId: Long, slot: String, oldPath: String, newPath: String)
 
@@ -243,6 +246,9 @@ interface GameArtDao {
                 ELSE cachedFromUrl END,
             cachedPath = COALESCE(cachedPath,
                 (SELECT s.cachedPath FROM game_art s WHERE s.gameId = :sourceGameId AND s.slot = game_art.slot)),
+            focusX = CASE WHEN overridePath IS NULL
+                THEN (SELECT s.focusX FROM game_art s WHERE s.gameId = :sourceGameId AND s.slot = game_art.slot)
+                ELSE focusX END,
             overridePath = COALESCE(overridePath,
                 (SELECT s.overridePath FROM game_art s WHERE s.gameId = :sourceGameId AND s.slot = game_art.slot))
         WHERE gameId = :targetGameId
@@ -279,9 +285,10 @@ interface GameArtDao {
     }
 
     @Transaction
-    suspend fun setOverride(gameId: Long, slot: ArtSlot, path: String) {
+    suspend fun setOverride(gameId: Long, slot: ArtSlot, path: String, focusX: Float? = null) {
         insertSlotIfAbsent(gameId, slot.name)
         updateOverride(gameId, slot.name, path)
+        updateFocusX(gameId, slot.name, focusX)
     }
 
     @Transaction

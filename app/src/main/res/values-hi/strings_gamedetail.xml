@@ -247,6 +247,14 @@
     <string name="gamedetail_artwork_row_background">बैकग्राउंड</string>
     <string name="gamedetail_artwork_row_logo">लोगो</string>
     <string name="gamedetail_artwork_row_box_3d">3D बॉक्स</string>
+    <string name="gamedetail_artwork_row_columns">कॉलम</string>
+    <string name="gamedetail_artwork_columns_automatic">स्वचालित</string>
+    <string name="gamedetail_artwork_columns_title_card">टाइटल कार्ड</string>
+    <string name="gamedetail_art_picker_file_browser_title_columns">कॉलम के लिए तस्वीर चुनें</string>
+    <string name="gamedetail_art_framing_column">चुना हुआ कॉलम</string>
+    <string name="gamedetail_art_framing_full_screen">पूरी स्क्रीन</string>
+    <string name="gamedetail_art_framing_confirm">यह तस्वीर इस्तेमाल करें</string>
+    <string name="gamedetail_art_framing_hint_move">तस्वीर खिसकाएँ</string>
     <string name="gamedetail_artwork_row_revert_cover">कवर वापस लाएँ</string>
     <string name="gamedetail_artwork_row_revert_background">बैकग्राउंड वापस लाएँ</string>
     <string name="gamedetail_artwork_row_revert_logo">लोगो वापस लाएँ</string>

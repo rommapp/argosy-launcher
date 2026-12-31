@@ -30,6 +30,7 @@ data class GameArtEntity(
     val overridePath: String? = null,
     val gradientColors: String? = null,
     val coverAspectRatio: Float? = null,
+    val focusX: Float? = null,
     @ColumnInfo(defaultValue = "0")
     val changeSeq: Long = 0
 ) {
@@ -50,6 +51,8 @@ fun Collection<GameArtEntity>.toResolvedArt(): ResolvedGameArt {
         boxBackPath = bySlot[ArtSlot.BOX_BACK.name]?.resolvedPath,
         gradientColors = cover?.gradientColors,
         coverAspectRatio = cover?.coverAspectRatio,
+        columnsPath = bySlot[ArtSlot.COLUMNS.name]?.overridePath,
+        columnsFocusX = bySlot[ArtSlot.COLUMNS.name]?.focusX,
         overriddenSlots = mapNotNull { row -> row.artSlot?.takeIf { row.overridePath != null } }.toSet()
     )
 }

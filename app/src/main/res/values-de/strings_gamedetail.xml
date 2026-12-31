@@ -248,6 +248,14 @@
     <string name="gamedetail_artwork_row_background">Hintergrund</string>
     <string name="gamedetail_artwork_row_logo">Logo</string>
     <string name="gamedetail_artwork_row_box_3d">3D-Box</string>
+    <string name="gamedetail_artwork_row_columns">Spalten</string>
+    <string name="gamedetail_artwork_columns_automatic">Automatisch</string>
+    <string name="gamedetail_artwork_columns_title_card">Titelkarte</string>
+    <string name="gamedetail_art_picker_file_browser_title_columns">Bild für Spalten auswählen</string>
+    <string name="gamedetail_art_framing_column">Ausgewählte Spalte</string>
+    <string name="gamedetail_art_framing_full_screen">Vollbild</string>
+    <string name="gamedetail_art_framing_confirm">Dieses Bild verwenden</string>
+    <string name="gamedetail_art_framing_hint_move">Bild verschieben</string>
     <string name="gamedetail_artwork_row_revert_cover">Cover zurücksetzen</string>
     <string name="gamedetail_artwork_row_revert_background">Hintergrund zurücksetzen</string>
     <string name="gamedetail_artwork_row_revert_logo">Logo zurücksetzen</string>

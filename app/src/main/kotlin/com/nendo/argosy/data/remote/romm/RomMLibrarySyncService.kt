@@ -1403,9 +1403,9 @@ class RomMLibrarySyncService @Inject constructor(
         ArtSlot.entries.forEach { slot ->
             if (current[slot.name]?.overridePath != null) return@forEach
             val override = sourceGameIds.firstNotNullOfOrNull { id ->
-                sourceRows.firstOrNull { it.gameId == id && it.slot == slot.name }?.overridePath
+                sourceRows.firstOrNull { it.gameId == id && it.slot == slot.name && it.overridePath != null }
             } ?: return@forEach
-            gameArtDao.setOverride(targetGameId, slot, override)
+            gameArtDao.setOverride(targetGameId, slot, override.overridePath.orEmpty(), override.focusX)
         }
     }
 

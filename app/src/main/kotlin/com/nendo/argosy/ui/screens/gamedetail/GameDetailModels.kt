@@ -190,7 +190,8 @@ enum class RatingType(val maxValue: Int, val step: Int) {
 
 /**
  * A picture offered in the artwork picker. [source] is either a remote url or an absolute local
- * path; [thumbUrl] is what the tile shows when it differs.
+ * path; [thumbUrl] is what the tile shows when it differs. [titleCardCover] marks the tile that
+ * stands for a title card drawn from that cover.
  */
 data class ArtCandidate(
     val source: String,
@@ -198,7 +199,8 @@ data class ArtCandidate(
     val width: Int? = null,
     val height: Int? = null,
     @StringRes val originRes: Int? = null,
-    val isRevert: Boolean = false
+    val isRevert: Boolean = false,
+    val titleCardCover: String? = null
 ) {
     val dimensionLabel: String?
         get() = if (width != null && height != null) "$width x $height" else null

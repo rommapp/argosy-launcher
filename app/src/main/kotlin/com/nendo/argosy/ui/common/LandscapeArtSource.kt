@@ -63,8 +63,11 @@ class LandscapeArtSource @Inject constructor(
         if (background != null && fits.getOrPut(background) { fileFits(gameId, background) }) {
             return@withContext LandscapeArt(background, isTitleCard = false)
         }
-        cover?.let { drawing.withLock { cards[it] ?: drawCard(it)?.also { card -> cards[cover] = card } } }
-            ?.let { LandscapeArt(it, isTitleCard = true) }
+        cover?.let { titleCard(it) }?.let { LandscapeArt(it, isTitleCard = true) }
+    }
+
+    suspend fun titleCard(cover: String): String? = withContext(Dispatchers.IO) {
+        drawing.withLock { cards[cover] ?: drawCard(cover)?.also { cards[cover] = it } }
     }
 
     private suspend fun fileFits(gameId: Long, path: String): Boolean {

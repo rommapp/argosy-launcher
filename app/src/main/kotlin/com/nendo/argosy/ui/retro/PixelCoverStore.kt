@@ -10,7 +10,9 @@ import androidx.compose.ui.platform.LocalContext
 import coil.imageLoader
 import coil.request.CachePolicy
 import coil.request.ImageRequest
+import com.nendo.argosy.domain.model.RetroCoverColors
 import com.nendo.argosy.ui.common.fileImageModel
+import com.nendo.argosy.ui.theme.PixelLook
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,7 +24,11 @@ import kotlinx.coroutines.withContext
  * Pixel covers made from the app's own covers as they are asked for. It keeps the ones asked for
  * most recently.
  */
-class PixelCoverStore(private val context: Context, private val scope: CoroutineScope) {
+class PixelCoverStore(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val colors: RetroCoverColors
+) {
     private data class Key(val path: String, val size: PixelCoverSize)
 
     private val ready = mutableStateMapOf<Key, PixelCover>()
@@ -85,7 +91,7 @@ class PixelCoverStore(private val context: Context, private val scope: Coroutine
             .allowHardware(false)
             .build()
         val bitmap = (context.imageLoader.execute(request).drawable as? BitmapDrawable)?.bitmap ?: return@withContext null
-        pixelCoverOf(bitmap, size)
+        pixelCoverOf(bitmap, size, colors)
     }
 
     private companion object {
@@ -99,5 +105,6 @@ class PixelCoverStore(private val context: Context, private val scope: Coroutine
 fun rememberPixelCoverStore(): PixelCoverStore {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    return remember(context) { PixelCoverStore(context, scope) }
+    val colors = PixelLook.config.coverColors
+    return remember(context, colors) { PixelCoverStore(context, scope, colors) }
 }

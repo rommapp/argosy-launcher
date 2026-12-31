@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.nendo.argosy.domain.model.RetroCoverColors
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -73,16 +74,21 @@ private fun threshold(index: Int, width: Int): Float =
     bayer[(index / width and 3) * 4 + (index % width and 3)] / 16f - 0.47f
 
 /**
- * [source] drawn for [size]. A see-through part of the picture shows the card color behind it.
+ * [source] drawn for [size] with no more than [colors]. A see-through part of the picture shows the
+ * card color behind it.
  */
-fun pixelCoverOf(source: Bitmap, size: PixelCoverSize): PixelCover {
+fun pixelCoverOf(source: Bitmap, size: PixelCoverSize, colors: RetroCoverColors): PixelCover {
     val small = shrunk(source, size)
     val pixels = IntArray(small.width * small.height)
     small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
-    val palette = medianCut(pixels, size.colors)
-    val color = IntArray(pixels.size) { nearest(palette, nudged(pixels[it], threshold(it, small.width) * COLOR_DITHER)) }
+    val color = colors.limit?.let { fromPalette(pixels, small.width, minOf(it, size.colors)) } ?: pixels
     val grey = IntArray(pixels.size) { greyOf(pixels[it], threshold(it, small.width)) }
     return PixelCover(bitmapOf(color, small.width, small.height), bitmapOf(grey, small.width, small.height))
+}
+
+private fun fromPalette(pixels: IntArray, width: Int, colors: Int): IntArray {
+    val palette = medianCut(pixels, colors)
+    return IntArray(pixels.size) { nearest(palette, nudged(pixels[it], threshold(it, width) * COLOR_DITHER)) }
 }
 
 private fun bitmapOf(pixels: IntArray, width: Int, height: Int): ImageBitmap =

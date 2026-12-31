@@ -18,8 +18,10 @@ import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
 import com.nendo.argosy.domain.model.LaunchProgress
 import com.nendo.argosy.domain.model.LaunchStep
+import com.nendo.argosy.ui.common.ReportCoverGlowFocus
 import com.nendo.argosy.ui.components.launch.CalmLaunchContent
 import com.nendo.argosy.ui.components.launch.LaunchArtBackdrop
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 
@@ -59,6 +61,7 @@ fun GameArrival(
     )
     val alpha = if (reduced) target else animated
     val progress = remember(gameId, gameTitle) { LaunchProgress(gameTitle, LaunchStep.Launching, gameId) }
+    if (PixelLook.isOn) ReportCoverGlowFocus(gameId, coverPath)
     Box(
         modifier = modifier
             .fillMaxSize()

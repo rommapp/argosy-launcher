@@ -65,4 +65,26 @@
     <string name="retro_music_action_play">Abspielen</string>
     <string name="retro_music_action_back">Zurück</string>
     <string name="retro_music_action_done">Fertig</string>
+    <string name="settings_retro_accent_from_title">Akzent nach</string>
+    <string name="settings_retro_accent_from_subtitle">Konsole und Cover richten sich nach dem ausgewählten Spiel</string>
+    <string name="settings_retro_accent_from_mine">Meine Farbe</string>
+    <string name="settings_retro_accent_from_console">Konsole</string>
+    <string name="settings_retro_accent_from_cover">Cover</string>
+    <string name="settings_retro_accent_strength_title">Akzentstärke</string>
+    <string name="settings_retro_accent_strength_subtitle">Von Grau bis zur vollen Farbe</string>
+    <string name="settings_retro_window_shade_title">Fenstertönung</string>
+    <string name="settings_retro_window_shade_subtitle">Höher ist dunkler</string>
+    <string name="settings_retro_cover_colors_title">Cover-Farben</string>
+    <string name="settings_retro_cover_colors_subtitle">Weniger Farben wirken älter</string>
+    <string name="settings_retro_cover_colors_all">Alle</string>
+    <string name="settings_retro_shell_title">Konsolengehäuse</string>
+    <string name="settings_retro_shell_subtitle">Der Rahmen um Home, Bibliothek und Musik</string>
+    <string name="settings_retro_shell_match_game">Wie das Spiel</string>
+    <string name="settings_retro_shell_always_one">Immer gleich</string>
+    <string name="settings_retro_scanlines_title">Bildzeilen</string>
+    <string name="settings_retro_scanlines_subtitle">Dunkle Linien über den Menüs, wie bei einem alten Fernseher</string>
+    <string name="settings_retro_leave_title">16-Bit verlassen?</string>
+    <string name="settings_retro_leave_message">Die ganze App bekommt wieder ihr normales Aussehen. Ihre 16-Bit-Einstellungen bleiben erhalten.</string>
+    <string name="settings_retro_leave_confirm">%1$s verwenden</string>
+    <string name="settings_retro_leave_cancel">Bleiben</string>
 </resources>

@@ -66,4 +66,26 @@
     <string name="retro_music_action_play">Reproducir</string>
     <string name="retro_music_action_back">Atrás</string>
     <string name="retro_music_action_done">Listo</string>
+    <string name="settings_retro_accent_from_title">Origen del acento</string>
+    <string name="settings_retro_accent_from_subtitle">Consola y Carátula siguen al juego seleccionado</string>
+    <string name="settings_retro_accent_from_mine">Mi color</string>
+    <string name="settings_retro_accent_from_console">Consola</string>
+    <string name="settings_retro_accent_from_cover">Carátula</string>
+    <string name="settings_retro_accent_strength_title">Intensidad del acento</string>
+    <string name="settings_retro_accent_strength_subtitle">De gris a todo color</string>
+    <string name="settings_retro_window_shade_title">Tono de las ventanas</string>
+    <string name="settings_retro_window_shade_subtitle">Más alto es más oscuro</string>
+    <string name="settings_retro_cover_colors_title">Colores de las carátulas</string>
+    <string name="settings_retro_cover_colors_subtitle">Con menos colores parecen más antiguas</string>
+    <string name="settings_retro_cover_colors_all">Todos</string>
+    <string name="settings_retro_shell_title">Carcasa de consola</string>
+    <string name="settings_retro_shell_subtitle">El marco de Inicio, Biblioteca y Música</string>
+    <string name="settings_retro_shell_match_game">Según el juego</string>
+    <string name="settings_retro_shell_always_one">Siempre la misma</string>
+    <string name="settings_retro_scanlines_title">Líneas de barrido</string>
+    <string name="settings_retro_scanlines_subtitle">Líneas oscuras sobre los menús, como en una tele antigua</string>
+    <string name="settings_retro_leave_title">¿Salir de 16 bits?</string>
+    <string name="settings_retro_leave_message">Toda la aplicación vuelve a su aspecto normal. Tus ajustes de 16 bits se conservan.</string>
+    <string name="settings_retro_leave_confirm">Usar %1$s</string>
+    <string name="settings_retro_leave_cancel">Quedarse</string>
 </resources>

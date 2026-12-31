@@ -107,4 +107,45 @@
     <string name="retro_music_action_back">Back</string>
     <!-- Puts down the track that is being moved inside a playlist. -->
     <string name="retro_music_action_done">Done</string>
+
+    <!-- Settings of the 16-bit look. Row title: which color the look takes its accent from. -->
+    <string name="settings_retro_accent_from_title">Accent From</string>
+    <!-- Second line of that row. Console and Cover are two of its values. -->
+    <string name="settings_retro_accent_from_subtitle">Console and Cover follow the selected game</string>
+    <!-- Value of that row: the accent color the player set in Theme. Keep the values short. -->
+    <string name="settings_retro_accent_from_mine">My Color</string>
+    <!-- Value of that row: the color of the game\'s console. -->
+    <string name="settings_retro_accent_from_console">Console</string>
+    <!-- Value of that row: the main color of the game\'s box art. -->
+    <string name="settings_retro_accent_from_cover">Cover</string>
+    <!-- Row title: how colorful the accent is, in percent. -->
+    <string name="settings_retro_accent_strength_title">Accent Strength</string>
+    <string name="settings_retro_accent_strength_subtitle">From grey to full color</string>
+    <!-- Row title: how dark the windows are, in percent. -->
+    <string name="settings_retro_window_shade_title">Window Shade</string>
+    <string name="settings_retro_window_shade_subtitle">Higher is darker</string>
+    <!-- Row title: how many colors box art is drawn with. -->
+    <string name="settings_retro_cover_colors_title">Cover Colors</string>
+    <string name="settings_retro_cover_colors_subtitle">Fewer colors look older</string>
+    <string name="settings_retro_cover_colors_sixteen" translatable="false">16</string>
+    <string name="settings_retro_cover_colors_forty_eight" translatable="false">48</string>
+    <!-- Value of that row: every color the picture has. -->
+    <string name="settings_retro_cover_colors_all">All</string>
+    <!-- Row title: the frame around the screen, drawn like the plastic case of a game console. -->
+    <string name="settings_retro_shell_title">Console Shell</string>
+    <string name="settings_retro_shell_subtitle">The frame around Home, the Library and Music</string>
+    <!-- Value of that row: the frame looks like the selected game\'s console. -->
+    <string name="settings_retro_shell_match_game">Match Game</string>
+    <!-- Value of that row: the frame never changes. -->
+    <string name="settings_retro_shell_always_one">Always One</string>
+    <!-- Row title. Noun: the dark lines an old television shows between its picture lines. -->
+    <string name="settings_retro_scanlines_title">Scanlines</string>
+    <string name="settings_retro_scanlines_subtitle">Dark lines across the menus, like an old TV</string>
+    <!-- Shown when the player picks another Home layout while the 16-bit look is on. -->
+    <string name="settings_retro_leave_title">Leave 16-bit?</string>
+    <string name="settings_retro_leave_message">The whole app goes back to its normal look. Your 16-bit settings are kept.</string>
+    <!-- Button. %1$s is the name of the Home layout that was picked, such as Columns. -->
+    <string name="settings_retro_leave_confirm">Use %1$s</string>
+    <!-- Button that keeps the 16-bit look. Verb. -->
+    <string name="settings_retro_leave_cancel">Stay</string>
 </resources>

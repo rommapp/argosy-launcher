@@ -93,7 +93,7 @@ internal val homeScreenSettings = SettingsSectionList(
                             (it.display.box3dCapableGames > 0 || it.display.homeLayout.boxArt3d)
                     }
                 )
-            ) + layoutFieldRows()
+            ) + layoutFieldRows() + retroLayoutRows()
         ),
         SettingsGroup(
             key = "content",
@@ -285,7 +285,7 @@ private fun layoutSelectorRow() = SettingsRow.Custom(
     onConfirm = { _, _ -> InputResult.handled(SoundType.SILENT) },
     onAdjust = { vm, state, direction ->
         val layout = state.display.homeLayout
-        stepOption(layout.offeredKinds, layout.selected, direction) { vm.setHomeLayout(layout.choosing(it)) }
+        stepOption(layout.offeredKinds, layout.selected, direction) { chooseHomeLayout(vm, it) }
     },
     content = { uiState, viewModel, isFocused, focusIndex ->
         val layout = uiState.display.homeLayout
@@ -294,7 +294,7 @@ private fun layoutSelectorRow() = SettingsRow.Custom(
             isFocused = isFocused,
             onSelect = { kind ->
                 viewModel.setFocusIndex(focusIndex)
-                viewModel.setHomeLayout(layout.choosing(kind))
+                chooseHomeLayout(viewModel, kind)
             }
         )
     }

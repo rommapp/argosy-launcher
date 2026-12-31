@@ -88,10 +88,8 @@ fun LibraryScreen(
     val uiState by viewModel.uiState.collectAsState()
     val serverState by viewModel.serverState.collectAsState()
     val downloadIndicators = viewModel.downloadIndicators.collectAsState()
-    com.nendo.argosy.ui.common.ReportCoverGlowFocus(
-        gameId = uiState.focusedGame?.id,
-        coverPath = uiState.focusedGame?.coverPath
-    )
+    val gameInView = uiState.focusedGame?.takeUnless { PixelLook.isOn && uiState.isPlatformGrid }
+    com.nendo.argosy.ui.common.ReportCoverGlowFocus(gameId = gameInView?.id, coverPath = gameInView?.coverPath)
 
     LaunchedEffect(initialPlatformId) {
         if (initialPlatformId != null) viewModel.setInitialPlatform(initialPlatformId)

@@ -64,4 +64,26 @@
     <string name="retro_music_action_play">播放</string>
     <string name="retro_music_action_back">返回</string>
     <string name="retro_music_action_done">完成</string>
+    <string name="settings_retro_accent_from_title">强调色来源</string>
+    <string name="settings_retro_accent_from_subtitle">“主机”和“封面”会跟随所选游戏</string>
+    <string name="settings_retro_accent_from_mine">我的颜色</string>
+    <string name="settings_retro_accent_from_console">主机</string>
+    <string name="settings_retro_accent_from_cover">封面</string>
+    <string name="settings_retro_accent_strength_title">强调色浓度</string>
+    <string name="settings_retro_accent_strength_subtitle">从灰色到全彩</string>
+    <string name="settings_retro_window_shade_title">窗口深浅</string>
+    <string name="settings_retro_window_shade_subtitle">数值越高越暗</string>
+    <string name="settings_retro_cover_colors_title">封面颜色数</string>
+    <string name="settings_retro_cover_colors_subtitle">颜色越少越复古</string>
+    <string name="settings_retro_cover_colors_all">全部</string>
+    <string name="settings_retro_shell_title">主机外壳</string>
+    <string name="settings_retro_shell_subtitle">主页、游戏库和音乐周围的边框</string>
+    <string name="settings_retro_shell_match_game">跟随游戏</string>
+    <string name="settings_retro_shell_always_one">固定一种</string>
+    <string name="settings_retro_scanlines_title">扫描线</string>
+    <string name="settings_retro_scanlines_subtitle">在菜单上显示暗线，像老式电视一样</string>
+    <string name="settings_retro_leave_title">退出 16 位模式？</string>
+    <string name="settings_retro_leave_message">整个应用会恢复正常外观。16 位模式的设置会保留。</string>
+    <string name="settings_retro_leave_confirm">使用%1$s</string>
+    <string name="settings_retro_leave_cancel">留下</string>
 </resources>

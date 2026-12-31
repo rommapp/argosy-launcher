@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.primitives
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -17,7 +16,7 @@ import com.nendo.argosy.ui.retro.pixelRect
 import com.nendo.argosy.ui.retro.pixelRing
 import com.nendo.argosy.ui.retro.pixelRound
 import com.nendo.argosy.ui.retro.pixelWidth
-import com.nendo.argosy.ui.retro.retroAccent
+import com.nendo.argosy.ui.retro.rememberRetroAccent
 import com.nendo.argosy.ui.retro.textStep
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.generated.ColorTokens
@@ -36,7 +35,7 @@ internal data class PixelButtonLook(val face: Color, val edge: Color, val ring: 
 @Composable
 internal fun pixelButtonLook(focused: Boolean, filled: Boolean, alert: Boolean): PixelButtonLook {
     val theme = LocalArgosyTheme.current
-    val shades = remember(theme.accent) { retroAccent(theme.accent) }
+    val shades = rememberRetroAccent()
     return when {
         filled -> PixelButtonLook(shades.ring[1], shades.deep, RetroColors.white.takeIf { focused })
         focused && alert -> PixelButtonLook(ColorTokens.Domain.RetroLook.alert, theme.statusCritical, null)

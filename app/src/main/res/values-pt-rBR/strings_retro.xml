@@ -66,4 +66,26 @@
     <string name="retro_music_action_play">Tocar</string>
     <string name="retro_music_action_back">Voltar</string>
     <string name="retro_music_action_done">Pronto</string>
+    <string name="settings_retro_accent_from_title">Origem do destaque</string>
+    <string name="settings_retro_accent_from_subtitle">Console e Capa seguem o jogo selecionado</string>
+    <string name="settings_retro_accent_from_mine">Minha cor</string>
+    <string name="settings_retro_accent_from_console">Console</string>
+    <string name="settings_retro_accent_from_cover">Capa</string>
+    <string name="settings_retro_accent_strength_title">Intensidade do destaque</string>
+    <string name="settings_retro_accent_strength_subtitle">Do cinza à cor total</string>
+    <string name="settings_retro_window_shade_title">Tom das janelas</string>
+    <string name="settings_retro_window_shade_subtitle">Quanto maior, mais escuro</string>
+    <string name="settings_retro_cover_colors_title">Cores das capas</string>
+    <string name="settings_retro_cover_colors_subtitle">Menos cores parecem mais antigas</string>
+    <string name="settings_retro_cover_colors_all">Todas</string>
+    <string name="settings_retro_shell_title">Carcaça do console</string>
+    <string name="settings_retro_shell_subtitle">A moldura em volta do Início, da Biblioteca e da Música</string>
+    <string name="settings_retro_shell_match_game">Conforme o jogo</string>
+    <string name="settings_retro_shell_always_one">Sempre a mesma</string>
+    <string name="settings_retro_scanlines_title">Linhas de varredura</string>
+    <string name="settings_retro_scanlines_subtitle">Linhas escuras sobre os menus, como em uma TV antiga</string>
+    <string name="settings_retro_leave_title">Sair do 16 bits?</string>
+    <string name="settings_retro_leave_message">O app inteiro volta ao visual normal. Suas configurações do 16 bits são mantidas.</string>
+    <string name="settings_retro_leave_confirm">Usar %1$s</string>
+    <string name="settings_retro_leave_cancel">Ficar</string>
 </resources>

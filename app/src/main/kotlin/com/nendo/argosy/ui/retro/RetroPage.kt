@@ -46,7 +46,7 @@ fun RetroPage(
     content: @Composable BoxWithConstraintsScope.() -> Unit
 ) {
     val accent = rememberRetroAccent()
-    val shown = rememberFadedSkin(skin)
+    val shown = rememberShell(skin)
     val pages = LocalAppPages.current
     PixelGrid(modifier.background(shown.ground)) {
         CompositionLocalProvider(LocalRetroAccent provides accent) {

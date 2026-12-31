@@ -65,4 +65,26 @@
     <string name="retro_music_action_play">चलाएँ</string>
     <string name="retro_music_action_back">वापस</string>
     <string name="retro_music_action_done">हो गया</string>
+    <string name="settings_retro_accent_from_title">एक्सेंट का स्रोत</string>
+    <string name="settings_retro_accent_from_subtitle">कंसोल और कवर चुने हुए गेम के हिसाब से बदलते हैं</string>
+    <string name="settings_retro_accent_from_mine">मेरा रंग</string>
+    <string name="settings_retro_accent_from_console">कंसोल</string>
+    <string name="settings_retro_accent_from_cover">कवर</string>
+    <string name="settings_retro_accent_strength_title">एक्सेंट की गहराई</string>
+    <string name="settings_retro_accent_strength_subtitle">ग्रे से पूरे रंग तक</string>
+    <string name="settings_retro_window_shade_title">विंडो का शेड</string>
+    <string name="settings_retro_window_shade_subtitle">ज़्यादा मतलब और गहरा</string>
+    <string name="settings_retro_cover_colors_title">कवर के रंग</string>
+    <string name="settings_retro_cover_colors_subtitle">कम रंग ज़्यादा पुराने लगते हैं</string>
+    <string name="settings_retro_cover_colors_all">सभी</string>
+    <string name="settings_retro_shell_title">कंसोल का खोल</string>
+    <string name="settings_retro_shell_subtitle">होम, लाइब्रेरी और म्यूज़िक के चारों ओर का फ़्रेम</string>
+    <string name="settings_retro_shell_match_game">गेम के जैसा</string>
+    <string name="settings_retro_shell_always_one">हमेशा एक</string>
+    <string name="settings_retro_scanlines_title">स्कैनलाइन</string>
+    <string name="settings_retro_scanlines_subtitle">मेन्यू पर गहरी लाइनें, पुराने टीवी जैसी</string>
+    <string name="settings_retro_leave_title">16-बिट छोड़ें?</string>
+    <string name="settings_retro_leave_message">पूरा ऐप अपने सामान्य रूप में लौट आएगा। आपकी 16-बिट सेटिंग बनी रहेंगी।</string>
+    <string name="settings_retro_leave_confirm">%1$s चुनें</string>
+    <string name="settings_retro_leave_cancel">रुकें</string>
 </resources>

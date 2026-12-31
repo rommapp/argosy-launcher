@@ -64,4 +64,26 @@
     <string name="retro_music_action_play">播放</string>
     <string name="retro_music_action_back">返回</string>
     <string name="retro_music_action_done">完成</string>
+    <string name="settings_retro_accent_from_title">強調色來源</string>
+    <string name="settings_retro_accent_from_subtitle">「主機」和「封面」會跟隨所選遊戲</string>
+    <string name="settings_retro_accent_from_mine">我的顏色</string>
+    <string name="settings_retro_accent_from_console">主機</string>
+    <string name="settings_retro_accent_from_cover">封面</string>
+    <string name="settings_retro_accent_strength_title">強調色濃度</string>
+    <string name="settings_retro_accent_strength_subtitle">從灰色到全彩</string>
+    <string name="settings_retro_window_shade_title">視窗深淺</string>
+    <string name="settings_retro_window_shade_subtitle">數值越高越暗</string>
+    <string name="settings_retro_cover_colors_title">封面顏色數</string>
+    <string name="settings_retro_cover_colors_subtitle">顏色越少越復古</string>
+    <string name="settings_retro_cover_colors_all">全部</string>
+    <string name="settings_retro_shell_title">主機外殼</string>
+    <string name="settings_retro_shell_subtitle">首頁、遊戲庫和音樂周圍的邊框</string>
+    <string name="settings_retro_shell_match_game">跟隨遊戲</string>
+    <string name="settings_retro_shell_always_one">固定一種</string>
+    <string name="settings_retro_scanlines_title">掃描線</string>
+    <string name="settings_retro_scanlines_subtitle">在選單上顯示暗線，像老式電視一樣</string>
+    <string name="settings_retro_leave_title">離開 16 位元模式？</string>
+    <string name="settings_retro_leave_message">整個應用程式會恢復正常外觀。您的 16 位元設定會保留。</string>
+    <string name="settings_retro_leave_confirm">使用%1$s</string>
+    <string name="settings_retro_leave_cancel">留下</string>
 </resources>

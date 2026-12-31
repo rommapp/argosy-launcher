@@ -66,4 +66,26 @@
     <string name="retro_music_action_play">Lire</string>
     <string name="retro_music_action_back">Retour</string>
     <string name="retro_music_action_done">Terminé</string>
+    <string name="settings_retro_accent_from_title">Origine de l\'accent</string>
+    <string name="settings_retro_accent_from_subtitle">Console et Jaquette suivent le jeu sélectionné</string>
+    <string name="settings_retro_accent_from_mine">Ma couleur</string>
+    <string name="settings_retro_accent_from_console">Console</string>
+    <string name="settings_retro_accent_from_cover">Jaquette</string>
+    <string name="settings_retro_accent_strength_title">Intensité de l\'accent</string>
+    <string name="settings_retro_accent_strength_subtitle">Du gris à la pleine couleur</string>
+    <string name="settings_retro_window_shade_title">Teinte des fenêtres</string>
+    <string name="settings_retro_window_shade_subtitle">Plus la valeur est haute, plus c\'est sombre</string>
+    <string name="settings_retro_cover_colors_title">Couleurs des jaquettes</string>
+    <string name="settings_retro_cover_colors_subtitle">Moins de couleurs donne un air plus ancien</string>
+    <string name="settings_retro_cover_colors_all">Toutes</string>
+    <string name="settings_retro_shell_title">Coque de console</string>
+    <string name="settings_retro_shell_subtitle">Le cadre autour de l\'accueil, de la bibliothèque et de la musique</string>
+    <string name="settings_retro_shell_match_game">Selon le jeu</string>
+    <string name="settings_retro_shell_always_one">Toujours la même</string>
+    <string name="settings_retro_scanlines_title">Lignes de balayage</string>
+    <string name="settings_retro_scanlines_subtitle">Des lignes sombres sur les menus, comme sur une vieille télé</string>
+    <string name="settings_retro_leave_title">Quitter le 16 bits ?</string>
+    <string name="settings_retro_leave_message">Toute l\'application reprend son apparence normale. Vos réglages 16 bits sont conservés.</string>
+    <string name="settings_retro_leave_confirm">Utiliser %1$s</string>
+    <string name="settings_retro_leave_cancel">Rester</string>
 </resources>

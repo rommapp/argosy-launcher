@@ -33,6 +33,7 @@ import com.nendo.argosy.data.preferences.PlatformIndicatorStyle
 import com.nendo.argosy.data.preferences.SurfaceMaterial
 import com.nendo.argosy.data.preferences.SystemIconPosition
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.ui.common.LocalCoverGlowSource
 import com.nendo.argosy.ui.common.coverGlowSource
 import com.nendo.argosy.ui.theme.backdrop.LocalBackdropStamps
@@ -147,13 +148,13 @@ val LocalBoxArtStyle =staticCompositionLocalOf { BoxArtStyleConfig() }
 /**
  * The theme mode and the one accent resolved from a [ThemeState], plus the host-broadcast accent
  * the secondary display passes in. [effectivePrimary] has already been through [readableAccent].
- * [inPixels] is the 16-bit look, which is always dark and has surfaces of its own.
+ * [pixels] is set in the 16-bit look, which is always dark and has surfaces of its own.
  */
 data class ArgosyPalette(
     val isDarkTheme: Boolean,
     val effectivePrimary: Color,
     val surfaceTintBleed: Int = 0,
-    val inPixels: Boolean = false
+    val pixels: RetroConfig? = null
 ) {
     val surfaceTintHue: Float get() = if (surfaceTintBleed > 0) hueOf(effectivePrimary) else 0f
 }
@@ -169,9 +170,10 @@ internal fun rememberArgosyPalette(
         ThemeMode.DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val chosen = primaryOverride ?: themeState.primaryColor?.let { Color(it) }
+    val gameAccent = if (inPixels) PixelLook.gameAccent else null
+    val chosen = gameAccent ?: primaryOverride ?: themeState.primaryColor?.let { Color(it) }
     val palette = resolveArgosyPalette(isDarkTheme, chosen ?: defaultAccent(isDarkTheme), themeState.surfaceTintBleed)
-    return palette.copy(inPixels = inPixels)
+    return palette.copy(pixels = if (inPixels) PixelLook.config else null)
 }
 
 private fun defaultAccent(isDarkTheme: Boolean): Color = when {

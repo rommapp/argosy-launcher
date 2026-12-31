@@ -186,6 +186,7 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.observeTouchDown
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.components.SettingsTouchFocus
+import com.nendo.argosy.ui.screens.settings.sections.LeavePixelsPrompt
 import com.nendo.argosy.ui.screens.settings.sections.LibrarySection
 import com.nendo.argosy.ui.screens.common.ClientCertPasswordModal
 import com.nendo.argosy.ui.screens.settings.components.ClientCertManagerModal
@@ -1184,6 +1185,8 @@ fun SettingsScreen(
         onConfirm = { viewModel.confirmCustomFrameRemoval() },
         onDismiss = { viewModel.cancelCustomFrameRemoval() }
     )
+
+    LeavePixelsPrompt(uiState, viewModel)
 
     ArgosyConfirmModalHost(
         visible = uiState.syncSettings.showSecureSavesConfirm,

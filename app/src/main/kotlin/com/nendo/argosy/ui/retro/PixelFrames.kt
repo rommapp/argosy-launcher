@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.retro
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
@@ -16,7 +15,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 
@@ -151,8 +149,7 @@ fun DrawScope.pixelRing(color: Color, outset: Int, thickness: Int = SMALL_RING) 
 fun Modifier.pixelFocus(focused: Boolean, fills: Boolean, alert: Boolean, ringColor: Color?): Modifier {
     if (!focused) return this
     return composed {
-        val accent = LocalArgosyTheme.current.accent
-        val shades = remember(accent) { retroAccent(accent) }
+        val shades = rememberRetroAccent()
         if (fills) {
             val face = if (alert) ColorTokens.Domain.RetroLook.alert else shades.fill
             val edge = if (alert) RetroColors.low else shades.ring[1]

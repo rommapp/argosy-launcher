@@ -2423,6 +2423,10 @@ data class SettingsUiState(
     val rootScriptDialog: RootScriptDialogState? = null,
     val colorFocusIndex: Int = 0,
     val display: DisplayState = DisplayState(),
+    /**
+     * The Home layout waiting for a yes, as picking it ends the 16-bit look.
+     */
+    val layoutAfterPixels: com.nendo.argosy.domain.model.HomeLayoutKind? = null,
     val launchTargets: LaunchTargetsState = LaunchTargetsState(),
     val controls: ControlsState = ControlsState(),
     val managedInstallers: ManagedInstallersState = ManagedInstallersState(),

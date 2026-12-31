@@ -23,6 +23,7 @@ import com.nendo.argosy.ui.common.groupedCount
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
+import com.nendo.argosy.ui.retro.ReportConsole
 import com.nendo.argosy.ui.retro.RetroPage
 import com.nendo.argosy.ui.retro.retroSkinFor
 import com.nendo.argosy.ui.retro.retroWindow
@@ -71,6 +72,7 @@ fun RetroLibrary(
         viewModel.drawAsPlainGrid(true)
         onDispose { viewModel.drawAsPlainGrid(false) }
     }
+    ReportConsole(uiState.skinSlug)
     RetroPage(
         bars = retroLibraryBars(uiState, triggersChangeSets, links.onBack != null, indicatorFor),
         skin = retroSkinFor(uiState.skinSlug),

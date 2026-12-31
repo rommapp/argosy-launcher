@@ -67,4 +67,26 @@
     <string name="retro_music_action_play">Играть</string>
     <string name="retro_music_action_back">Назад</string>
     <string name="retro_music_action_done">Готово</string>
+    <string name="settings_retro_accent_from_title">Источник акцента</string>
+    <string name="settings_retro_accent_from_subtitle">«Консоль» и «Обложка» зависят от выбранной игры</string>
+    <string name="settings_retro_accent_from_mine">Мой цвет</string>
+    <string name="settings_retro_accent_from_console">Консоль</string>
+    <string name="settings_retro_accent_from_cover">Обложка</string>
+    <string name="settings_retro_accent_strength_title">Насыщенность акцента</string>
+    <string name="settings_retro_accent_strength_subtitle">От серого до полного цвета</string>
+    <string name="settings_retro_window_shade_title">Затемнение окон</string>
+    <string name="settings_retro_window_shade_subtitle">Чем выше, тем темнее</string>
+    <string name="settings_retro_cover_colors_title">Цвета обложек</string>
+    <string name="settings_retro_cover_colors_subtitle">Чем меньше цветов, тем старее вид</string>
+    <string name="settings_retro_cover_colors_all">Все</string>
+    <string name="settings_retro_shell_title">Корпус консоли</string>
+    <string name="settings_retro_shell_subtitle">Рамка вокруг главного экрана, библиотеки и музыки</string>
+    <string name="settings_retro_shell_match_game">Под игру</string>
+    <string name="settings_retro_shell_always_one">Всегда один</string>
+    <string name="settings_retro_scanlines_title">Строки развёртки</string>
+    <string name="settings_retro_scanlines_subtitle">Тёмные линии поверх меню, как на старом телевизоре</string>
+    <string name="settings_retro_leave_title">Выйти из режима 16 бит?</string>
+    <string name="settings_retro_leave_message">Всё приложение вернётся к обычному виду. Настройки режима 16 бит сохранятся.</string>
+    <string name="settings_retro_leave_confirm">Выбрать «%1$s»</string>
+    <string name="settings_retro_leave_cancel">Остаться</string>
 </resources>

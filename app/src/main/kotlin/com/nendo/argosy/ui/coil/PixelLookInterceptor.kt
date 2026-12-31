@@ -11,6 +11,7 @@ import coil.request.ImageResult
 import coil.size.Dimension
 import coil.size.Size
 import coil.transform.Transformation
+import com.nendo.argosy.domain.model.RetroCoverColors
 import com.nendo.argosy.ui.retro.PIXEL_GRID_HEIGHT
 import com.nendo.argosy.ui.retro.pixelStep
 import com.nendo.argosy.ui.theme.PixelLook
@@ -44,24 +45,32 @@ class PixelLookInterceptor(private val context: Context) : Interceptor {
         val step = pixelStep(screen.widthPixels, screen.heightPixels)
         return chain.proceed(
             request.newBuilder()
-                .transformations(request.transformations + PixelTransformation(step))
+                .transformations(request.transformations + PixelTransformation(step, colorStep(PixelLook.config.coverColors)))
                 .allowConversionToBitmap(false)
                 .build()
         )
     }
 }
 
-private const val COLOR_STEP = 17
+private const val SIXTEEN_SHADES = 17
+private const val SIX_SHADES = 51
+private const val EVERY_SHADE = 1
 private val dither = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
 
-internal fun fewerColors(pixel: Int, x: Int, y: Int): Int {
-    val push = dither[(y % 4) * 4 + x % 4]
-    fun channel(shift: Int): Int = (((pixel shr shift) and 0xFF) + push) / COLOR_STEP * COLOR_STEP
+internal fun colorStep(colors: RetroCoverColors): Int = when (colors) {
+    RetroCoverColors.SIXTEEN -> SIX_SHADES
+    RetroCoverColors.FORTY_EIGHT -> SIXTEEN_SHADES
+    RetroCoverColors.ALL -> EVERY_SHADE
+}
+
+internal fun fewerColors(pixel: Int, x: Int, y: Int, colorStep: Int): Int {
+    val push = dither[(y % 4) * 4 + x % 4] * colorStep / SIXTEEN_SHADES
+    fun channel(shift: Int): Int = (((pixel shr shift) and 0xFF) + push) / colorStep * colorStep
     return (pixel and (0xFF shl 24)) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
 }
 
-private class PixelTransformation(private val step: Int) : Transformation {
-    override val cacheKey: String = "pixels-$step"
+private class PixelTransformation(private val step: Int, private val colorStep: Int) : Transformation {
+    override val cacheKey: String = "pixels-$step-$colorStep"
 
     override suspend fun transform(input: Bitmap, size: Size): Bitmap {
         val drawn = shownSize(input, size)
@@ -71,7 +80,9 @@ private class PixelTransformation(private val step: Int) : Transformation {
         val small = Bitmap.createScaledBitmap(input, columns, rows, true).copy(Bitmap.Config.ARGB_8888, true)
         val pixels = IntArray(columns * rows)
         small.getPixels(pixels, 0, columns, 0, 0, columns, rows)
-        for (index in pixels.indices) pixels[index] = fewerColors(pixels[index], index % columns, index / columns)
+        for (index in pixels.indices) {
+            pixels[index] = fewerColors(pixels[index], index % columns, index / columns, colorStep)
+        }
         small.setPixels(pixels, 0, columns, 0, 0, columns, rows)
         return Bitmap.createScaledBitmap(small, drawn.first.coerceAtLeast(1), drawn.second.coerceAtLeast(1), false)
     }

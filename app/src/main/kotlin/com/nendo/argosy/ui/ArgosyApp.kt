@@ -1653,6 +1653,7 @@ fun ArgosyApp(
             com.nendo.argosy.ui.components.keyboard.ControllerKeyboardHost()
 
             com.nendo.argosy.ui.components.FullWindowLayer(fullWindowLayer)
+            com.nendo.argosy.ui.retro.PixelScanlines()
             }
         }
     }

@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.retro
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.nendo.argosy.domain.model.RetroConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -66,8 +67,8 @@ class PixelDrawingTest {
     @Test
     fun `an accent color changes the hue of a shade and not its brightness`() {
         listOf(Color.Red, Color.Yellow, Color.Green, Color.Magenta, Color.Gray).forEach { accent ->
-            val shades = retroAccent(accent)
-            val normal = retroAccent(Color(0f, 0.5f, 1f))
+            val shades = retroAccent(accent, RetroConfig())
+            val normal = retroAccent(Color(0f, 0.5f, 1f), RetroConfig())
             assertEquals(normal.button.luminance(), shades.button.luminance(), 0.01f)
             assertEquals(normal.fill.luminance(), shades.fill.luminance(), 0.01f)
             assertEquals(normal.quiet.luminance(), shades.quiet.luminance(), 0.01f)
@@ -76,7 +77,7 @@ class PixelDrawingTest {
 
     @Test
     fun `a grey accent takes the color out`() {
-        val shade = retroAccent(Color.Gray).button
+        val shade = retroAccent(Color.Gray, RetroConfig()).button
 
         assertEquals(shade.red, shade.green, 0.01f)
         assertEquals(shade.green, shade.blue, 0.01f)

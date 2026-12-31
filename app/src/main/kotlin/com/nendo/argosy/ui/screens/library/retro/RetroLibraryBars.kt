@@ -28,11 +28,12 @@ private const val MEDIA_SKIN = "media"
 val LibraryUiState.showsCursor: Boolean get() = !isTouchMode || hasSelectedGame
 
 /**
- * The console whose colors the page wears: the one under the hand on the list, or the one in view.
+ * The console whose colors the page wears: the one under the hand on the list, the one in view, or
+ * the selected game's among games of every console.
  */
 val LibraryUiState.skinSlug: String?
     get() {
-        if (!isPlatformGrid) return currentPlatform?.slug
+        if (!isPlatformGrid) return currentPlatform?.slug ?: focusedGame?.platformSlug
         val cell = platformCells.getOrNull(platformGridFocusedIndex) ?: return null
         return if (cell.isMedia) MEDIA_SKIN else cell.slug.ifEmpty { null }
     }

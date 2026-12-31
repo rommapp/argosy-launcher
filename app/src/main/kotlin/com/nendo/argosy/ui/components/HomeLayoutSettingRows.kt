@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
@@ -14,7 +15,10 @@ import com.nendo.argosy.domain.model.GamesLayoutMode
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.domain.model.HomeScrollAxis
+import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.SegmentedControl
+import com.nendo.argosy.ui.primitives.argosyFocusIndicators
+import com.nendo.argosy.ui.theme.Dimens
 
 /**
  * Every adjustable home field. [homeLayoutFieldsFor] lists the ones each layout has.
@@ -183,11 +187,13 @@ fun HomeLayoutSelectorRow(
 ) {
     val offered = settings.offeredKinds
     SegmentedControl(
-        options = offered.map { layoutLabel(it) },
+        options = offered.map { homeLayoutLabel(it) },
         selectedIndex = offered.indexOf(settings.selected),
         onSelect = { onSelect(offered[it]) },
         focused = isFocused,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .argosyFocusIndicators(isFocused, FocusIndicators.Ring, shape = RoundedCornerShape(Dimens.radiusPill))
     )
 }
 
@@ -294,7 +300,7 @@ fun HomeLayoutSettingRow(
 }
 
 @Composable
-private fun layoutLabel(kind: HomeLayoutKind): String = when (kind) {
+internal fun homeLayoutLabel(kind: HomeLayoutKind): String = when (kind) {
     HomeLayoutKind.CAROUSEL -> stringResource(R.string.ui_home_layout_kind_carousel)
     HomeLayoutKind.AUTO_GRID -> stringResource(R.string.home_games_layout_name)
     HomeLayoutKind.CUSTOM_GRID -> stringResource(R.string.ui_home_layout_kind_custom_grid)

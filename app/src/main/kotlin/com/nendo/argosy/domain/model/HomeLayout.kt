@@ -267,10 +267,6 @@ data class ColumnsConfig(
     override val kind: HomeLayoutKind get() = HomeLayoutKind.COLUMNS
 }
 
-data object RetroConfig : HomeLayoutConfig {
-    override val kind: HomeLayoutKind get() = HomeLayoutKind.RETRO
-}
-
 const val DEFAULT_LANE_COUNT = 3
 
 /**
@@ -284,6 +280,7 @@ data class HomeLayoutSettings(
     val autoGrid: GamesLayoutConfig = GamesLayoutConfig(),
     val customGrid: CustomGridConfig = CustomGridConfig(),
     val columns: ColumnsConfig = ColumnsConfig(),
+    val retro: RetroConfig = RetroConfig(),
     val sections: HomeSections = HomeSections(),
     val boxArt3d: Boolean = false,
     val fitsEveryLayout: Boolean = true,
@@ -326,7 +323,7 @@ data class HomeLayoutSettings(
             HomeLayoutKind.AUTO_GRID -> autoGrid
             HomeLayoutKind.CUSTOM_GRID -> customGrid
             HomeLayoutKind.COLUMNS -> columns
-            HomeLayoutKind.RETRO -> RetroConfig
+            HomeLayoutKind.RETRO -> retro
         }
 
     /**
@@ -402,6 +399,7 @@ data class HomeLayoutSettings(
                 put(KEY_INFO_BAND, columns.showInfoBand)
             }
         )
+        put(KEY_RETRO, retro.toJson())
         put(KEY_SECTIONS, sections.toJson())
     }.toString()
 
@@ -411,6 +409,7 @@ data class HomeLayoutSettings(
         private const val KEY_AUTO_GRID = "autoGrid"
         private const val KEY_CUSTOM_GRID = "customGrid"
         private const val KEY_COLUMNS_LAYOUT = "columns"
+        private const val KEY_RETRO = "retro"
         private const val KEY_DATA_LEVEL = "dataLevel"
         private const val KEY_PLATFORM_BADGE = "showPlatformBadge"
         private const val KEY_SCROLL_AXIS = "scrollAxis"
@@ -498,6 +497,7 @@ data class HomeLayoutSettings(
                     showInfoBand = columns?.optBoolean(KEY_INFO_BAND, defaults.columns.showInfoBand)
                         ?: defaults.columns.showInfoBand
                 ),
+                retro = RetroConfig.fromJson(root.optJSONObject(KEY_RETRO)),
                 sections = root.optJSONObject(KEY_SECTIONS)?.let(HomeSections::fromJson)
                     ?: legacySections(selected, root.optJSONObject(KEY_LEGACY_RAILS), columns),
                 boxArt3d = if (root.has(KEY_BOX_ART_3D)) {
@@ -590,10 +590,5 @@ data class HomeLayoutSettings(
             GridAxis.Fill -> TOKEN_FILL
             GridAxis.Scroll -> TOKEN_SCROLL
         }
-
-        private inline fun <reified T : Enum<T>> enumOrDefault(raw: String?, fallback: T): T =
-            raw?.takeIf { it.isNotBlank() }
-                ?.let { name -> enumValues<T>().firstOrNull { it.name == name } }
-                ?: fallback
     }
 }

@@ -2,9 +2,11 @@ package com.nendo.argosy.ui.screens.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.nendo.argosy.data.model.ArtSlot
 import com.nendo.argosy.data.model.isTitleCardPick
@@ -50,9 +52,11 @@ fun rememberHomeColumnArt(game: HomeGameUi): HomeBackgroundArt? {
     if (picked || cover == null) return plain
     val context = LocalContext.current
     val source = remember(context) { landscapeArtSource(context) }
-    val resolved by produceState(source.peek(background, cover) to false, source, background, cover) {
-        value = source.peek(background, cover) to false
-        value = source.resolve(game.id, background, cover) to true
+    var resolved by remember(source, game.id, background, cover) {
+        mutableStateOf(source.peek(background, cover) to false)
+    }
+    LaunchedEffect(source, game.id, background, cover) {
+        resolved = source.resolve(game.id, background, cover) to true
     }
     val (art, isSettled) = resolved
     return when {

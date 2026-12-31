@@ -326,8 +326,7 @@ private fun LaunchOverlayContent(
             color = scrimColor,
             modifier = Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = contentAlpha }
-                .sharpensFromBlocks()
+                .graphicsLayer { alpha = contentAlpha }.sharpensFromBlocks()
                 .clickableNoFocus { },
             contentAlignment = Alignment.Center
         ) {

@@ -14,7 +14,7 @@ class SigilNativeArrangementTest {
     )
 
     private fun arrangements(layout: String, options: Map<String, String>, files: Map<String, ByteArray>) =
-        SigilSaveHandler.nativeArrangements(layout, listOf("memcards"), options, files)
+        SigilSaveHandler.nativeArrangements(layout, listOf("memcards"), options, files, contentName = "Game (USA).iso")
 
     @Test
     fun `a PCSX2 folder card save from a standalone emulator is laid out on a formatted card under memcards`() {
@@ -107,17 +107,48 @@ class SigilNativeArrangementTest {
 
         val all = arrangements("pcsx2", emptyMap(), fileCard)
 
-        assertEquals(listOf(setOf("Mcd001.ps2"), setOf("memcards/Mcd001.ps2")), all.map { it.files.keys })
+        assertEquals(listOf(setOf("Mcd001.ps2"), setOf("memcards/Mcd001.ps2")), all.take(2).map { it.files.keys })
         assertEquals("pcsx2", all.first().layout)
     }
 
     @Test
     fun `a single file card or a layout without folder cards gets no card arrangement`() {
         val fileCard = mapOf("Mcd001.ps2" to ByteArray(16))
-        assertEquals(2, arrangements("pcsx2_standalone", emptyMap(), fileCard).size)
+        assertTrue(
+            arrangements("pcsx2_standalone", emptyMap(), fileCard).none { set ->
+                set.files.keys.any { "_pcsx2_superblock" in it }
+            }
+        )
 
         val psp = mapOf("ULUS10336DATA00/DATA.BIN" to byteArrayOf(1))
-        val pspArrangements = SigilSaveHandler.nativeArrangements("ppsspp_standalone", listOf("PSP/SAVEDATA"), emptyMap(), psp)
+        val pspArrangements =
+            SigilSaveHandler.nativeArrangements("ppsspp_standalone", listOf("PSP/SAVEDATA"), emptyMap(), psp, "Game.iso")
         assertEquals(listOf(psp.keys, setOf("PSP/SAVEDATA/ULUS10336DATA00/DATA.BIN")), pspArrangements.map { it.files.keys })
+    }
+
+    private fun gbaNames(cached: String) = SigilSaveHandler.nativeArrangements(
+        "mgba", emptyList(), emptyMap(), mapOf(cached to byteArrayOf(7)), contentName = "azul agua beta1.4ml.gba"
+    ).map { it.files.keys.single() }
+
+    @Test
+    fun `a save downloaded under the server's name is also tried under the game's own name`() {
+        val cached = "azul agua beta1.4ml [2026-11-15_11-15-48].srm"
+
+        assertEquals(listOf(cached, "azul agua beta1.4ml.srm"), gbaNames(cached))
+        assertEquals("azul agua beta1.4ml.srm", gbaNames("autosave [2026-11-06_12-08-53].srm").last())
+    }
+
+    @Test
+    fun `a save already under the game's name is tried once`() {
+        assertEquals(listOf("azul agua beta1.4ml.srm"), gbaNames("azul agua beta1.4ml.srm"))
+    }
+
+    @Test
+    fun `renaming a save keeps its bytes`() {
+        val renamed = SigilSaveHandler.nativeArrangements(
+            "mgba", emptyList(), emptyMap(), mapOf("autosave.srm" to byteArrayOf(7, 8)), contentName = "Game.gba"
+        ).last()
+
+        assertArrayEquals(byteArrayOf(7, 8), renamed.files.getValue("Game.srm"))
     }
 }

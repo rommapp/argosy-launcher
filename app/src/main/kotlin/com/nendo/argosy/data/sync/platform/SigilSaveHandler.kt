@@ -429,12 +429,24 @@ class SigilSaveHandler @Inject constructor(
             layout: String,
             subdirs: List<String>,
             options: Map<String, String>,
-            files: Map<String, ByteArray>
+            files: Map<String, ByteArray>,
+            contentName: String
         ): List<NativeArrangement> {
-            val asTheyAre = (listOf("") + subdirs).map { prefix ->
-                NativeArrangement(layout, if (prefix.isEmpty()) files else files.mapKeys { "$prefix/${it.key}" }, options)
+            val named = listOfNotNull(files, underContentName(files, contentName))
+            val placed = named.flatMap { set ->
+                (listOf("") + subdirs).map { prefix ->
+                    NativeArrangement(layout, if (prefix.isEmpty()) set else set.mapKeys { "$prefix/${it.key}" }, options)
+                }
             }
-            return listOfNotNull(folderCardArrangement(layout, options, files)) + asTheyAre
+            return listOfNotNull(folderCardArrangement(layout, options, files)) + placed
+        }
+
+        private fun underContentName(files: Map<String, ByteArray>, contentName: String): Map<String, ByteArray>? {
+            val (name, bytes) = files.entries.singleOrNull() ?: return null
+            val extension = name.substringAfterLast('.', "")
+            if ('/' in name || extension.isEmpty()) return null
+            val expected = "${contentName.substringBeforeLast('.')}.$extension"
+            return mapOf(expected to bytes).takeIf { expected != name }
         }
 
         private fun folderCardArrangement(
@@ -1171,7 +1183,8 @@ class SigilSaveHandler @Inject constructor(
             val ids = titleIdCandidates(file)
             val sigilGame = identity(route, game, ids)
             var refusal: String? = null
-            val arrangements = nativeArrangements(route.layout, Sigil.layoutSubdirs(route.layout), route.options, files)
+            val content = contentName(route, game, files.keys)
+            val arrangements = nativeArrangements(route.layout, Sigil.layoutSubdirs(route.layout), route.options, files, content)
             for (arrangement in arrangements) {
                 val scratch = File(context.cacheDir, "sigil_convert_${System.nanoTime()}")
                 try {
@@ -1179,7 +1192,7 @@ class SigilSaveHandler @Inject constructor(
                     fun collectAs(accepted: List<String>) = Sigil.collect(
                         game = sigilGame,
                         core = arrangement.layout,
-                        contentPath = contentName(route, game, files.keys),
+                        contentPath = content,
                         saveRoot = scratch.absolutePath,
                         options = arrangement.options,
                         gameIds = accepted,

@@ -1,0 +1,9 @@
+- Screensaver mode
+- Custom backdrop patterns for Classic
+- Rename Android games
+- Per-game settings before downloading a game
+- Save check mark shows only once the save is backed up on the device
+- Fix PokeDaisy 3DS saves sharing a folder with its other systems
+- Fix uninstalling apps from the dock
+- Fix folder games losing their pictures, notes and playlists on download
+- Fix cut-off text and flashing pages in Classic

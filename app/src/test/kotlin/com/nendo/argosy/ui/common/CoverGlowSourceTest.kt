@@ -39,6 +39,16 @@ class CoverGlowSourceTest {
     }
 
     @Test
+    fun `no game is focused once the screen showing it leaves`() = runBlocking {
+        source.focus(library, 1L, "/cover")
+        withTimeout(SETTLE_MS) { source.focusedGame.first { it == 1L } }
+
+        source.release(library)
+        withTimeout(SETTLE_MS) { source.focusedGame.first { it == null } }
+        Unit
+    }
+
+    @Test
     fun `a screen that leaves gives the glow back to the screen still open`() {
         source.focus(library, 1L, "/cover")
         source.focus(details, 2L, "/cover")

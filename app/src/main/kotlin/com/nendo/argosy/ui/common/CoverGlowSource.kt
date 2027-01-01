@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
@@ -61,10 +60,10 @@ class CoverGlowSource @Inject constructor(
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /**
-     * The game most recently focused, kept after its screen closes. Null until a screen focuses one.
+     * The game focused on the screen in view, or null on a screen without games.
      */
-    val lastFocusedGame: StateFlow<Long?> =
-        focused.mapNotNull { it.lastOrNull()?.gameId }.stateIn(scope, SharingStarted.Eagerly, null)
+    val focusedGame: StateFlow<Long?> =
+        focused.map { it.lastOrNull()?.gameId }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
      * Makes [gameId] the game the glow follows until [reporter] focuses another or is released, and

@@ -337,10 +337,24 @@ private const val CONSOLE_SATURATION = 0.8f
 private const val CONSOLE_LIGHTNESS = 0.6f
 
 /**
- * The accent that goes with the shell [retroSkinFor] gives [platformSlug].
+ * The accent that goes with the shell [retroSkinFor] gives [platformSlug], or null for a grey one and
+ * for no platform.
  */
-fun consoleAccent(platformSlug: String?): Color =
-    Color.hsl(hueOf(retroSkinFor(platformSlug).patternHigh), CONSOLE_SATURATION, CONSOLE_LIGHTNESS)
+fun consoleAccent(platformSlug: String?): Color? = platformSlug
+    ?.let { retroSkinFor(it).patternHigh }
+    ?.takeUnless(::isGrey)
+    ?.let { Color.hsl(hueOf(it), CONSOLE_SATURATION, CONSOLE_LIGHTNESS) }
+
+private const val LEAST_COVER_COLOR = 0.1f
+
+/**
+ * The accent a cover of [color] gives, or null when it is too close to grey, black or white to show
+ * one.
+ */
+fun coverAccent(color: Color): Color? {
+    val spread = maxOf(color.red, color.green, color.blue) - minOf(color.red, color.green, color.blue)
+    return color.takeIf { spread >= LEAST_COVER_COLOR }
+}
 
 /**
  * The skin of a page about [platformSlug], or of one for games of every platform.

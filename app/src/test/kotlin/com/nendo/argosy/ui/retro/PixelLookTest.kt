@@ -18,6 +18,7 @@ import com.nendo.argosy.ui.theme.wearsPixelLook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -164,8 +165,17 @@ class PixelLookTest {
 
     @Test
     fun `an accent from a console has that console's hue`() {
-        assertEquals(hueOf(retroSkinFor("gbc").patternHigh), hueOf(consoleAccent("gbc")), 2f)
+        assertEquals(hueOf(retroSkinFor("gbc").patternHigh), hueOf(consoleAccent("gbc")!!), 2f)
         assertNotEquals(consoleAccent("gbc"), consoleAccent("arcade"))
+        assertNull(consoleAccent(null))
+    }
+
+    @Test
+    fun `a cover without a color of its own gives no accent`() {
+        assertEquals(Color.Red, coverAccent(Color.Red))
+        listOf(Color.Gray, Color.Black, Color.White, Color(0xFF0C0404), Color(0xFFFFF8F8)).forEach {
+            assertNull(coverAccent(it))
+        }
     }
 
     @Test

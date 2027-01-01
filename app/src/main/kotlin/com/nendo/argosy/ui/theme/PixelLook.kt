@@ -19,6 +19,7 @@ import com.nendo.argosy.domain.model.RetroPattern
 import com.nendo.argosy.ui.common.CoverGlowSource
 import com.nendo.argosy.ui.retro.ConsoleInView
 import com.nendo.argosy.ui.retro.consoleAccent
+import com.nendo.argosy.ui.retro.coverAccent
 import com.nendo.argosy.ui.screens.common.GradientExtractionDelegate
 import dagger.Lazy
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +30,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -44,8 +44,8 @@ private const val ACCENT_SETTLE_MS = 220L
 /**
  * Whether the whole app draws in the 16-bit look. It is one value for the process, readable outside
  * composition, and a composable that reads it is drawn again when it changes. [config] is what the
- * player set for the look, [gameAccent] the accent of the game last selected while the accent follows
- * the games, and [patterns] the backdrops the player drew.
+ * player set for the look, [gameAccent] the selected game's accent while the accent follows the games
+ * and a page shows any, and [patterns] the backdrops the player drew.
  */
 object PixelLook {
     var isOn: Boolean by mutableStateOf(false)
@@ -121,11 +121,11 @@ class PixelLookWatcher @Inject constructor(
 
     private fun consoles(): Flow<String?> = combine(
         PixelLook.console,
-        coverGlow.get().lastFocusedGame.map { id -> id?.let { games.get().getById(it) }?.platformSlug }
-    ) { page, game -> page ?: game?.let(::ConsoleInView) }.filterNotNull().map { it.platformSlug }
+        coverGlow.get().focusedGame.map { id -> id?.let { games.get().getById(it) }?.platformSlug }
+    ) { page, game -> page?.platformSlug ?: game }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun covers(): Flow<Color> = coverGlow.get().lastFocusedGame.filterNotNull().flatMapLatest { game ->
-        gradients.get().gradients.mapNotNull { it[game]?.first }.distinctUntilChanged()
+    private fun covers(): Flow<Color?> = coverGlow.get().focusedGame.flatMapLatest { game ->
+        if (game == null) flowOf(null) else gradients.get().gradients.mapNotNull { it[game]?.first }.map(::coverAccent)
     }
 }

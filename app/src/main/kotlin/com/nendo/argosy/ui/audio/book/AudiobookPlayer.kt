@@ -96,7 +96,11 @@ class AudiobookPlayer(
     }
 
     fun play() {
-        val current = output ?: return
+        val current = output
+        if (current == null) {
+            _state.value?.takeIf { it.hasFailed }?.let { start(it.serverId, it.itemId) }
+            return
+        }
         _state.update { it?.copy(hasFailed = false) }
         current.setVolume(volume())
         current.play()
@@ -158,6 +162,15 @@ class AudiobookPlayer(
     fun setGameSession(session: GameSessionAudio?) {
         gameSession = session
         if (session != null && !playsThrough(session)) pause()
+        _state.update { it?.copy(isInGame = session != null) }
+        output?.setVolume(volume())
+    }
+
+    /**
+     * Changes how loud the book is in the game running now.
+     */
+    fun setGameVolume(percent: Int) {
+        gameSession = gameSession?.copy(bookVolumePercent = percent)
         output?.setVolume(volume())
     }
 
@@ -190,7 +203,8 @@ class AudiobookPlayer(
             chapters = book.chapters,
             chapterIndex = book.chapterAt(startSeconds)?.index ?: 0,
             isLoading = true,
-            speed = speed
+            speed = speed,
+            isInGame = gameSession != null
         )
         try {
             output = outputs.open(details, book.locate(startSeconds), OutputEvents()).also { it.setSpeed(speed) }

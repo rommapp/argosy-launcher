@@ -27,7 +27,8 @@ data class BookPlaybackState(
     val isLoading: Boolean = false,
     val hasFailed: Boolean = false,
     val speed: Float = 1f,
-    val sleepTimer: SleepTimer? = null
+    val sleepTimer: SleepTimer? = null,
+    val isInGame: Boolean = false
 ) {
     val chapter: BookChapter? get() = chapters.getOrNull(chapterIndex)
 }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_book_row">Livres audio</string>
+    <string name="quick_book_shelf_title">Livres audio</string>
+    <string name="quick_book_shelf_back">Retour</string>
+    <string name="quick_book_shelf_continue">Reprendre l\'écoute</string>
+    <string name="quick_book_shelf_empty">Les livres commencés apparaissent ici</string>
+    <string name="quick_book_shelf_failed">Impossible de joindre le serveur</string>
+    <string name="quick_book_shelf_retry">Réessayer</string>
+    <string name="quick_book_other_books">Autres livres audio</string>
+    <string name="quick_book_back_to_music">Revenir à la musique</string>
+    <string name="quick_book_play">Lire</string>
+    <string name="quick_book_pause">Mettre en pause</string>
+    <string name="quick_book_back">Reculer de 30 secondes</string>
+    <string name="quick_book_forward">Avancer de 30 secondes</string>
+    <string name="quick_book_chapters_button">Chapitres</string>
+    <string name="quick_book_background">Lire en arrière-plan</string>
+    <string name="quick_book_speed">Vitesse</string>
+    <string name="quick_book_speed_value">%1$.1fx</string>
+    <string name="quick_book_sleep">Minuterie de veille</string>
+    <string name="quick_book_sleep_off">Désactivée</string>
+    <string name="quick_book_sleep_minutes">%1$d min</string>
+    <string name="quick_book_sleep_chapter">Fin du chapitre</string>
+    <string name="quick_book_game_volume">Volume du livre en jeu</string>
+    <string name="quick_book_chapters_header">Chapitres</string>
+    <string name="quick_book_chapter_position">%1$d / %2$d</string>
+    <string name="quick_book_chapter_number">Chapitre %1$d</string>
+    <string name="quick_book_chapter_playing">En cours de lecture</string>
+    <string name="quick_book_opening">Ouverture…</string>
+    <string name="quick_book_failed">Ce livre n\'a pas été lu</string>
+    <string name="quick_book_left_hours">%1$d h %2$d min restantes</string>
+    <string name="quick_book_left_minutes">%1$d min restantes</string>
+</resources>

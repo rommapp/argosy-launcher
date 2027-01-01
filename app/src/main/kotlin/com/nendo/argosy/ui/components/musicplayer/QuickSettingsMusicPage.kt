@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.GraphicEq
@@ -41,6 +42,8 @@ import com.nendo.argosy.ui.components.LocalQuickPanelRowsFocused
 import com.nendo.argosy.ui.components.QuickRowFrame
 import com.nendo.argosy.ui.components.QuickSwitchedSliderRow
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
+import com.nendo.argosy.ui.components.musicplayer.book.QuickBookPage
+import com.nendo.argosy.ui.components.musicplayer.book.QuickBookShelf
 import com.nendo.argosy.ui.components.nowplaying.DiscArt
 import com.nendo.argosy.ui.components.nowplaying.NowPlayingProgress
 import com.nendo.argosy.ui.components.nowplaying.PlaybackTransportRow
@@ -84,11 +87,25 @@ fun QuickSettingsMusicPage(
         }
     }
 
+    val books by viewModel.books.state.collectAsState()
+    val book = books.book
     val addTracks = state.addTracks
-    if (addTracks == null) {
-        MusicPlayerMain(state = state, viewModel = viewModel, onOpenNowPlaying = onOpenNowPlaying)
-    } else {
-        QuickMusicAddTracks(view = addTracks, viewModel = viewModel, onOpenMusic = onOpenMusic)
+    when {
+        books.isShelfOpen -> QuickBookShelf(state = books, controller = viewModel.books)
+        book != null -> QuickBookPage(
+            state = books,
+            book = book,
+            controller = viewModel.books,
+            playInBackground = state.playInBackground,
+            onBackground = viewModel::togglePlayInBackground
+        )
+        addTracks != null -> QuickMusicAddTracks(view = addTracks, viewModel = viewModel, onOpenMusic = onOpenMusic)
+        else -> MusicPlayerMain(
+            state = state,
+            viewModel = viewModel,
+            hasAudiobooks = books.isSignedIn,
+            onOpenNowPlaying = onOpenNowPlaying
+        )
     }
 }
 
@@ -96,6 +113,7 @@ fun QuickSettingsMusicPage(
 private fun MusicPlayerMain(
     state: MusicPlayerUiState,
     viewModel: MusicPlayerViewModel,
+    hasAudiobooks: Boolean,
     onOpenNowPlaying: (() -> Unit)?
 ) {
     val launcherLabel = stringResource(R.string.ui_quick_settings_music_source_launcher)
@@ -141,6 +159,14 @@ private fun MusicPlayerMain(
             isFocused = rowsFocused && state.focusedRow == MusicPlayerRow.ADD_TRACKS,
             onClick = viewModel::openAddTracks
         )
+        if (hasAudiobooks) {
+            MusicLinkRow(
+                icon = Icons.AutoMirrored.Filled.MenuBook,
+                label = stringResource(R.string.quick_book_row),
+                isFocused = rowsFocused && state.focusedRow == MusicPlayerRow.AUDIOBOOKS,
+                onClick = viewModel::openAudiobooks
+            )
+        }
         TrackList(
             state = state,
             onPlay = { position -> viewModel.playTrack(position) },
@@ -150,14 +176,19 @@ private fun MusicPlayerMain(
 }
 
 @Composable
-private fun MusicLinkRow(icon: ImageVector, label: String, isFocused: Boolean, onClick: (() -> Unit)?) {
+internal fun MusicLinkRow(icon: ImageVector, label: String, isFocused: Boolean, onClick: (() -> Unit)?) {
     val enabled = onClick != null
     QuickRowFrame(isFocused = isFocused, onClick = onClick, enabled = enabled) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(rowGap)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
-            RowIcon(icon = icon, focused = isFocused && enabled)
+            Box(
+                modifier = Modifier.width(ComponentDefaults.SwitchedSlider.chipSizeDp.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                RowIcon(icon = icon, focused = isFocused && enabled)
+            }
             RowText(
                 label = label,
                 modifier = Modifier.weight(1f),

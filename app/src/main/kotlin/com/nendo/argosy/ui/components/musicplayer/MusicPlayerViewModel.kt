@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.components.musicplayer
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.data.audiobook.AudiobookRepository
 import com.nendo.argosy.data.music.analysis.TrackAnalysisStore
 import com.nendo.argosy.data.music.library.MusicLibrary
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
@@ -14,6 +15,8 @@ import com.nendo.argosy.domain.model.MusicSourceFilter
 import com.nendo.argosy.domain.model.MusicTrack
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientMusicSwitch
+import com.nendo.argosy.ui.audio.book.AudiobookPlayer
+import com.nendo.argosy.ui.components.musicplayer.book.QuickBooksController
 import com.nendo.argosy.ui.components.nowplaying.currentTrackAnalysis
 import com.nendo.argosy.ui.components.nowplaying.resolvedDurationMs
 import com.nendo.argosy.ui.screens.music.MusicLibrarySearch
@@ -46,8 +49,12 @@ class MusicPlayerViewModel @Inject constructor(
     private val ambientMusicSwitch: AmbientMusicSwitch,
     private val library: MusicLibrary,
     private val musicPlayback: MusicPlayback,
-    private val analysisStore: TrackAnalysisStore
+    private val analysisStore: TrackAnalysisStore,
+    audiobookPlayer: AudiobookPlayer,
+    audiobooks: AudiobookRepository
 ) : ViewModel() {
+
+    val books = QuickBooksController(audiobookPlayer, audiobooks, controlsPreferences, viewModelScope)
 
     private val _uiState = MutableStateFlow(MusicPlayerUiState())
     val uiState: StateFlow<MusicPlayerUiState> = _uiState.asStateFlow()
@@ -79,7 +86,7 @@ class MusicPlayerViewModel @Inject constructor(
                     val rowGone = when (state.focusedRow) {
                         MusicPlayerRow.TRANSPORT, MusicPlayerRow.NOW_PLAYING, MusicPlayerRow.VOLUME -> !next.hasQueue
                         MusicPlayerRow.TRACKS -> playback.tracks.isEmpty()
-                        MusicPlayerRow.ADD_TRACKS -> false
+                        MusicPlayerRow.ADD_TRACKS, MusicPlayerRow.AUDIOBOOKS -> false
                     }
                     if (rowGone) next.copy(focusedRow = MusicPlayerRow.ADD_TRACKS) else next
                 }
@@ -109,6 +116,7 @@ class MusicPlayerViewModel @Inject constructor(
     }
 
     fun samplePosition() {
+        books.samplePosition()
         val position = ambientAudioManager.positionSnapshot()
         _uiState.update {
             it.copy(
@@ -120,6 +128,7 @@ class MusicPlayerViewModel @Inject constructor(
 
     fun onPageHidden() {
         if (_uiState.value.addTracks != null) closeAddTracks()
+        books.closeShelf()
     }
 
     fun moveRow(delta: Int): Boolean {
@@ -135,21 +144,16 @@ class MusicPlayerViewModel @Inject constructor(
             )
             MusicPlayerRow.ADD_TRACKS -> when {
                 delta < 0 -> if (state.hasQueue) state.copy(focusedRow = MusicPlayerRow.VOLUME) else state
-                trackCount > 0 -> state.copy(
-                    focusedRow = MusicPlayerRow.TRACKS,
-                    trackFocus = trackListEntryFocus(
-                        cursor = state.trackCursor,
-                        playingIndex = state.playback.index,
-                        sourceId = state.playback.sourceId,
-                        trackCount = trackCount
-                    )
-                )
-                else -> state
+                hasAudiobooks -> state.copy(focusedRow = MusicPlayerRow.AUDIOBOOKS)
+                else -> state.enteringTracks()
             }
+            MusicPlayerRow.AUDIOBOOKS ->
+                if (delta < 0) state.copy(focusedRow = MusicPlayerRow.ADD_TRACKS) else state.enteringTracks()
             MusicPlayerRow.TRACKS -> {
                 val target = state.trackFocus + delta
+                val above = if (hasAudiobooks) MusicPlayerRow.AUDIOBOOKS else MusicPlayerRow.ADD_TRACKS
                 when {
-                    target < 0 -> state.copy(focusedRow = MusicPlayerRow.ADD_TRACKS, trackCursor = state.leavingCursor())
+                    target < 0 -> state.copy(focusedRow = above, trackCursor = state.leavingCursor())
                     target >= trackCount -> state
                     else -> state.copy(trackFocus = target)
                 }
@@ -160,6 +164,26 @@ class MusicPlayerViewModel @Inject constructor(
             current.copy(focusedRow = next.focusedRow, trackFocus = next.trackFocus, trackCursor = next.trackCursor)
         }
         return true
+    }
+
+    private val hasAudiobooks: Boolean get() = books.state.value.isSignedIn
+
+    private fun MusicPlayerUiState.enteringTracks(): MusicPlayerUiState {
+        if (playback.tracks.isEmpty()) return this
+        return copy(
+            focusedRow = MusicPlayerRow.TRACKS,
+            trackFocus = trackListEntryFocus(
+                cursor = trackCursor,
+                playingIndex = playback.index,
+                sourceId = playback.sourceId,
+                trackCount = playback.tracks.size
+            )
+        )
+    }
+
+    fun openAudiobooks() {
+        _uiState.update { it.copy(focusedRow = MusicPlayerRow.AUDIOBOOKS) }
+        books.openShelf()
     }
 
     private fun MusicPlayerUiState.leavingCursor(): TrackListCursor =
@@ -187,7 +211,7 @@ class MusicPlayerViewModel @Inject constructor(
             }
             MusicPlayerRow.VOLUME -> stepVolume(delta)
             MusicPlayerRow.TRACKS -> delta < 0 && leaveTrackList()
-            MusicPlayerRow.ADD_TRACKS, MusicPlayerRow.NOW_PLAYING -> false
+            MusicPlayerRow.ADD_TRACKS, MusicPlayerRow.AUDIOBOOKS, MusicPlayerRow.NOW_PLAYING -> false
         }
     }
 
@@ -247,6 +271,7 @@ class MusicPlayerViewModel @Inject constructor(
             MusicPlayerRow.TRANSPORT -> return activateTransport(state.transportButton)
             MusicPlayerRow.VOLUME -> toggleMusicEnabled()
             MusicPlayerRow.ADD_TRACKS -> openAddTracks()
+            MusicPlayerRow.AUDIOBOOKS -> openAudiobooks()
             MusicPlayerRow.TRACKS -> playTrack(state.trackFocus)
             MusicPlayerRow.NOW_PLAYING -> Unit
         }

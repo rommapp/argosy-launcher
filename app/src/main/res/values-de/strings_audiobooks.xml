@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_book_row">Hörbücher</string>
+    <string name="quick_book_shelf_title">Hörbücher</string>
+    <string name="quick_book_shelf_back">Zurück</string>
+    <string name="quick_book_shelf_continue">Weiterhören</string>
+    <string name="quick_book_shelf_empty">Angefangene Bücher erscheinen hier</string>
+    <string name="quick_book_shelf_failed">Server nicht erreichbar</string>
+    <string name="quick_book_shelf_retry">Erneut versuchen</string>
+    <string name="quick_book_other_books">Andere Hörbücher</string>
+    <string name="quick_book_back_to_music">Zurück zur Musik</string>
+    <string name="quick_book_play">Abspielen</string>
+    <string name="quick_book_pause">Pause</string>
+    <string name="quick_book_back">30 Sekunden zurück</string>
+    <string name="quick_book_forward">30 Sekunden vor</string>
+    <string name="quick_book_chapters_button">Kapitel</string>
+    <string name="quick_book_background">Im Hintergrund abspielen</string>
+    <string name="quick_book_speed">Geschwindigkeit</string>
+    <string name="quick_book_speed_value">%1$.1fx</string>
+    <string name="quick_book_sleep">Einschlaftimer</string>
+    <string name="quick_book_sleep_off">Aus</string>
+    <string name="quick_book_sleep_minutes">%1$d Min.</string>
+    <string name="quick_book_sleep_chapter">Ende des Kapitels</string>
+    <string name="quick_book_game_volume">Buchlautstärke in Spielen</string>
+    <string name="quick_book_chapters_header">Kapitel</string>
+    <string name="quick_book_chapter_position">%1$d / %2$d</string>
+    <string name="quick_book_chapter_number">Kapitel %1$d</string>
+    <string name="quick_book_chapter_playing">Wird abgespielt</string>
+    <string name="quick_book_opening">Wird geöffnet…</string>
+    <string name="quick_book_failed">Dieses Buch wurde nicht abgespielt</string>
+    <string name="quick_book_left_hours">Noch %1$d Std. %2$d Min.</string>
+    <string name="quick_book_left_minutes">Noch %1$d Min.</string>
+</resources>

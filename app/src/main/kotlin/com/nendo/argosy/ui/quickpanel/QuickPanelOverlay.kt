@@ -164,6 +164,8 @@ class QuickPanelOverlay @Inject constructor(
     private val musicLibrary: com.nendo.argosy.data.music.library.MusicLibrary,
     private val musicPlayback: com.nendo.argosy.ui.screens.music.MusicPlayback,
     private val analysisStore: TrackAnalysisStore,
+    private val audiobookPlayer: com.nendo.argosy.ui.audio.book.AudiobookPlayer,
+    private val audiobooks: com.nendo.argosy.data.audiobook.AudiobookRepository,
     private val powerActions: PowerActions,
     private val downloadManager: DownloadManager,
     private val syncQueueManager: SyncQueueManager,
@@ -527,7 +529,9 @@ class QuickPanelOverlay @Inject constructor(
                 ambientMusicSwitch = ambientMusicSwitch,
                 library = musicLibrary,
                 musicPlayback = musicPlayback,
-                analysisStore = analysisStore
+                analysisStore = analysisStore,
+                audiobookPlayer = audiobookPlayer,
+                audiobooks = audiobooks
             )
             ThemeViewModel::class.java -> ThemeViewModel(
                 preferencesRepository = preferencesRepository,

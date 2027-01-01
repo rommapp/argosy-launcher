@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Row in the quick menu's music page that opens the audiobooks the player has started. Plural noun. -->
+    <string name="quick_book_row">Audiobooks</string>
+    <!-- Title of the list of audiobooks in the quick menu. Plural noun. -->
+    <string name="quick_book_shelf_title">Audiobooks</string>
+    <!-- Screen reader text of the arrow that leaves the list of audiobooks. Verb. -->
+    <string name="quick_book_shelf_back">Back</string>
+    <!-- Heading over the audiobooks the player has started and not finished. Rendered in caps in English. -->
+    <string name="quick_book_shelf_continue">Continue Listening</string>
+    <!-- Shown when no audiobook is in progress. -->
+    <string name="quick_book_shelf_empty">Books you start show up here</string>
+    <!-- Shown when the audiobooks in progress could not be loaded from the server. -->
+    <string name="quick_book_shelf_failed">Could not reach the server</string>
+    <!-- Row that loads the audiobooks in progress again. Verb. -->
+    <string name="quick_book_shelf_retry">Try again</string>
+    <!-- Row in the audiobook player that lists the other audiobooks in progress. -->
+    <string name="quick_book_other_books">Other Audiobooks</string>
+    <!-- Row in the audiobook player that closes the book and plays music again. -->
+    <string name="quick_book_back_to_music">Back to Music</string>
+    <!-- Screen reader text of the button that plays the audiobook. Verb. -->
+    <string name="quick_book_play">Play</string>
+    <!-- Screen reader text of the button that pauses the audiobook. Verb. -->
+    <string name="quick_book_pause">Pause</string>
+    <!-- Screen reader text of the button that goes back half a minute. -->
+    <string name="quick_book_back">Back 30 seconds</string>
+    <!-- Screen reader text of the button that goes forward half a minute. -->
+    <string name="quick_book_forward">Forward 30 seconds</string>
+    <!-- Screen reader text of the button that jumps to the list of chapters. Plural noun. -->
+    <string name="quick_book_chapters_button">Chapters</string>
+    <!-- Screen reader text of the button that keeps the book playing with the screen off. -->
+    <string name="quick_book_background">Play in background</string>
+    <!-- Slider for how fast the audiobook is read. Noun. -->
+    <string name="quick_book_speed">Speed</string>
+    <!-- How fast the audiobook is read, such as 1.5x. -->
+    <string name="quick_book_speed_value">%1$.1fx</string>
+    <!-- Row that pauses the audiobook after a time. Noun. -->
+    <string name="quick_book_sleep">Sleep Timer</string>
+    <!-- Sleep timer choice: no timer. -->
+    <string name="quick_book_sleep_off">Off</string>
+    <!-- Sleep timer choice and time left on it. %1$d is minutes. -->
+    <string name="quick_book_sleep_minutes">%1$d min</string>
+    <!-- Sleep timer choice: pause when the chapter playing now ends. -->
+    <string name="quick_book_sleep_chapter">End of chapter</string>
+    <!-- Slider for how loud the audiobook is during a game. -->
+    <string name="quick_book_game_volume">Book Volume in Games</string>
+    <!-- Heading over the audiobook's chapters. Plural noun. Rendered in caps in English. -->
+    <string name="quick_book_chapters_header">Chapters</string>
+    <!-- Which chapter is playing, such as 3 / 12. -->
+    <string name="quick_book_chapter_position">%1$d / %2$d</string>
+    <!-- Name of a chapter that has none of its own. %1$d is its number. -->
+    <string name="quick_book_chapter_number">Chapter %1$d</string>
+    <!-- Screen reader text on the chapter playing now. -->
+    <string name="quick_book_chapter_playing">Now playing</string>
+    <!-- Shown while the audiobook is being opened. -->
+    <string name="quick_book_opening">Opening…</string>
+    <!-- Shown when the audiobook's sound could not be loaded from the server. -->
+    <string name="quick_book_failed">This book didn\'t play</string>
+    <!-- How much of an audiobook is left. %1$d is hours, %2$d is minutes. -->
+    <string name="quick_book_left_hours">%1$dh %2$dm left</string>
+    <!-- How much of an audiobook is left when under an hour. %1$d is minutes. -->
+    <string name="quick_book_left_minutes">%1$dm left</string>
+</resources>

@@ -18,6 +18,7 @@ enum class MusicPlayerRow {
     NOW_PLAYING,
     VOLUME,
     ADD_TRACKS,
+    AUDIOBOOKS,
     TRACKS
 }
 

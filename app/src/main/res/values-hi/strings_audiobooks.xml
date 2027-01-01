@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_book_row">ऑडियोबुक</string>
+    <string name="quick_book_shelf_title">ऑडियोबुक</string>
+    <string name="quick_book_shelf_back">वापस</string>
+    <string name="quick_book_shelf_continue">सुनना जारी रखें</string>
+    <string name="quick_book_shelf_empty">शुरू की गई किताबें यहां दिखेंगी</string>
+    <string name="quick_book_shelf_failed">सर्वर तक नहीं पहुँच सके</string>
+    <string name="quick_book_shelf_retry">फिर से कोशिश करें</string>
+    <string name="quick_book_other_books">दूसरी ऑडियोबुक</string>
+    <string name="quick_book_back_to_music">संगीत पर वापस जाएं</string>
+    <string name="quick_book_play">चलाएं</string>
+    <string name="quick_book_pause">रोकें</string>
+    <string name="quick_book_back">30 सेकंड पीछे</string>
+    <string name="quick_book_forward">30 सेकंड आगे</string>
+    <string name="quick_book_chapters_button">अध्याय</string>
+    <string name="quick_book_background">बैकग्राउंड में चलाएं</string>
+    <string name="quick_book_speed">गति</string>
+    <string name="quick_book_speed_value">%1$.1fx</string>
+    <string name="quick_book_sleep">स्लीप टाइमर</string>
+    <string name="quick_book_sleep_off">बंद</string>
+    <string name="quick_book_sleep_minutes">%1$d मिनट</string>
+    <string name="quick_book_sleep_chapter">अध्याय के अंत में</string>
+    <string name="quick_book_game_volume">गेम में किताब का वॉल्यूम</string>
+    <string name="quick_book_chapters_header">अध्याय</string>
+    <string name="quick_book_chapter_position">%1$d / %2$d</string>
+    <string name="quick_book_chapter_number">अध्याय %1$d</string>
+    <string name="quick_book_chapter_playing">अभी चल रहा है</string>
+    <string name="quick_book_opening">खुल रही है…</string>
+    <string name="quick_book_failed">यह किताब नहीं चली</string>
+    <string name="quick_book_left_hours">%1$d घं %2$d मि बाकी</string>
+    <string name="quick_book_left_minutes">%1$d मि बाकी</string>
+</resources>

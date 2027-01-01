@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.components.musicplayer
 
+import com.nendo.argosy.data.audiobook.AudiobookRepository
+import com.nendo.argosy.data.model.AudiobookServer
 import com.nendo.argosy.data.music.analysis.TrackAnalysisStore
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
@@ -9,6 +11,9 @@ import com.nendo.argosy.domain.model.MusicQueueTrack
 import com.nendo.argosy.domain.model.MusicTrackSource
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
+import com.nendo.argosy.ui.audio.book.AudiobookPlayer
+import com.nendo.argosy.ui.audio.book.BookPlaybackState
+import com.nendo.argosy.ui.components.musicplayer.book.QuickBookRow
 import com.nendo.argosy.ui.input.InputResult
 import io.mockk.every
 import io.mockk.mockk
@@ -28,6 +33,8 @@ import org.junit.Test
 class MusicPlayerTrackFocusTest {
 
     private val playback = MutableStateFlow(queue(index = 2))
+    private val book = MutableStateFlow<BookPlaybackState?>(null)
+    private val servers = MutableStateFlow(emptyList<AudiobookServer>())
     private lateinit var viewModel: MusicPlayerViewModel
 
     @Before
@@ -41,6 +48,11 @@ class MusicPlayerTrackFocusTest {
         every { nowPlaying.preferences } returns flowOf(NowPlayingPreferences())
         val analysis = mockk<TrackAnalysisStore>(relaxed = true)
         every { analysis.analysis(any()) } returns MutableStateFlow(null)
+        val bookPlayer = mockk<AudiobookPlayer>(relaxed = true)
+        every { bookPlayer.state } returns book
+        val audiobooks = mockk<AudiobookRepository>(relaxed = true)
+        every { audiobooks.servers } returns servers
+        every { audiobooks.continueListening } returns flowOf(emptyList())
         viewModel = MusicPlayerViewModel(
             ambientAudioManager = audio,
             controlsPreferences = controls,
@@ -48,7 +60,9 @@ class MusicPlayerTrackFocusTest {
             ambientMusicSwitch = mockk(relaxed = true),
             library = mockk(relaxed = true),
             musicPlayback = mockk(relaxed = true),
-            analysisStore = analysis
+            analysisStore = analysis,
+            audiobookPlayer = bookPlayer,
+            audiobooks = audiobooks
         )
     }
 
@@ -126,6 +140,32 @@ class MusicPlayerTrackFocusTest {
         pressDownToAddTracks()
         assertEquals(InputResult.UNHANDLED, input.onRight())
         assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
+    }
+
+    @Test
+    fun `the audiobooks row sits between add tracks and the track list while signed in`() {
+        servers.value = listOf(mockk(relaxed = true))
+        pressDownToAddTracks()
+        input.onDown()
+        assertEquals(MusicPlayerRow.AUDIOBOOKS, state.focusedRow)
+        input.onDown()
+        assertEquals(MusicPlayerRow.TRACKS, state.focusedRow)
+        repeat(3) { input.onUp() }
+        assertEquals(MusicPlayerRow.AUDIOBOOKS, state.focusedRow)
+        input.onUp()
+        assertEquals(MusicPlayerRow.ADD_TRACKS, state.focusedRow)
+    }
+
+    @Test
+    fun `a book takes the page over and closing it gives the music rows back`() {
+        book.value = BookPlaybackState("s", "b", "Book", null, null, 600.0, emptyList())
+        input.onDown()
+        assertEquals(QuickBookRow.SPEED, viewModel.books.state.value.row)
+        assertEquals(MusicPlayerRow.TRANSPORT, state.focusedRow)
+
+        book.value = null
+        input.onDown()
+        assertEquals(MusicPlayerRow.NOW_PLAYING, state.focusedRow)
     }
 
     @Test

@@ -16,6 +16,8 @@ class MusicPlayerInputHandler(
 
     private val addTracks: MusicAddTracksUi? get() = viewModel.uiState.value.addTracks
 
+    private val books get() = viewModel.books.takeIf { it.state.value.isShown }
+
     private val boundary: InputResult get() = InputResult.handled(SoundType.BOUNDARY)
 
     override fun onUp(): InputResult = vertical(-1)
@@ -23,6 +25,7 @@ class MusicPlayerInputHandler(
     override fun onDown(): InputResult = vertical(1)
 
     private fun vertical(delta: Int): InputResult {
+        books?.let { return if (it.move(delta)) InputResult.HANDLED else boundary }
         val moved = if (addTracks != null) viewModel.moveAddTracks(0, delta) else viewModel.moveRow(delta)
         return if (moved) InputResult.HANDLED else boundary
     }
@@ -35,6 +38,13 @@ class MusicPlayerInputHandler(
         get() = viewModel.uiState.value.focusedRow == MusicPlayerRow.VOLUME
 
     private fun horizontal(delta: Int): InputResult {
+        books?.let {
+            return when {
+                it.step(delta) -> InputResult.HANDLED
+                it.takesSteps -> boundary
+                else -> InputResult.UNHANDLED
+            }
+        }
         if (addTracks != null) {
             return if (viewModel.moveAddTracks(delta, 0)) InputResult.HANDLED else boundary
         }
@@ -47,6 +57,10 @@ class MusicPlayerInputHandler(
     }
 
     override fun onConfirm(): InputResult {
+        books?.let {
+            val pressed = it.confirm(onBackground = viewModel::togglePlayInBackground)
+            return if (pressed) InputResult.HANDLED else boundary
+        }
         val view = addTracks
         if (view != null) return confirmAddTracks(view)
         if (volumeFocused) return InputResult.toggled(viewModel.toggleMusicEnabled())
@@ -70,6 +84,7 @@ class MusicPlayerInputHandler(
     }
 
     override fun onBack(): InputResult {
+        books?.let { return if (it.back()) InputResult.handled(SoundType.CLOSE_MODAL) else InputResult.UNHANDLED }
         if (addTracks == null) {
             return if (viewModel.leaveTrackList()) InputResult.HANDLED else InputResult.UNHANDLED
         }

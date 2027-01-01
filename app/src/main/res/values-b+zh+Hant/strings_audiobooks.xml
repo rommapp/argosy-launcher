@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_book_row">有聲書</string>
+    <string name="quick_book_shelf_title">有聲書</string>
+    <string name="quick_book_shelf_back">返回</string>
+    <string name="quick_book_shelf_continue">繼續收聽</string>
+    <string name="quick_book_shelf_empty">開始收聽的書會顯示在這裡</string>
+    <string name="quick_book_shelf_failed">無法連線到伺服器</string>
+    <string name="quick_book_shelf_retry">重試</string>
+    <string name="quick_book_other_books">其他有聲書</string>
+    <string name="quick_book_back_to_music">返回音樂</string>
+    <string name="quick_book_play">播放</string>
+    <string name="quick_book_pause">暫停</string>
+    <string name="quick_book_back">倒退 30 秒</string>
+    <string name="quick_book_forward">快轉 30 秒</string>
+    <string name="quick_book_chapters_button">章節</string>
+    <string name="quick_book_background">背景播放</string>
+    <string name="quick_book_speed">速度</string>
+    <string name="quick_book_speed_value">%1$.1fx</string>
+    <string name="quick_book_sleep">睡眠計時器</string>
+    <string name="quick_book_sleep_off">關閉</string>
+    <string name="quick_book_sleep_minutes">%1$d 分鐘</string>
+    <string name="quick_book_sleep_chapter">本章結束時</string>
+    <string name="quick_book_game_volume">遊戲中的有聲書音量</string>
+    <string name="quick_book_chapters_header">章節</string>
+    <string name="quick_book_chapter_position">%1$d / %2$d</string>
+    <string name="quick_book_chapter_number">第 %1$d 章</string>
+    <string name="quick_book_chapter_playing">正在播放</string>
+    <string name="quick_book_opening">正在開啟…</string>
+    <string name="quick_book_failed">這本書未能播放</string>
+    <string name="quick_book_left_hours">剩餘 %1$d 小時 %2$d 分鐘</string>
+    <string name="quick_book_left_minutes">剩餘 %1$d 分鐘</string>
+</resources>

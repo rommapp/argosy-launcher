@@ -460,6 +460,7 @@ private fun PresentationDock(
         )
     }
 
+    val context = LocalContext.current
     menuPackage?.let { packageName ->
         val rows = remember(packageName, state.displays) {
             manager.appMenuRowsFor(manager.focusableDisplays())
@@ -476,7 +477,7 @@ private fun PresentationDock(
             onSelect = { index ->
                 val row = rows.getOrNull(index)
                 menuPackage = null
-                if (row != null) manager.runAppMenuRow(packageName, row)
+                if (row != null) manager.runAppMenuRow(packageName, row, context)
             },
             onDismiss = { menuPackage = null }
         )

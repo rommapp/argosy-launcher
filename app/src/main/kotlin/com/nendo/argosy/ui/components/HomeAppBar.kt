@@ -213,7 +213,7 @@ fun CompanionAppBar(
                             CompanionAppItem(
                                 packageName = app,
                                 isFocused = if (reorder != null) app == reorder.heldPackage else index == focusedIndex,
-                                onClick = { if (reorder == null && drag.draggingPackage == null) onAppClick(app) },
+                                onClick = { if (reorder == null && !drag.isHolding) onAppClick(app) },
                                 onSemanticReorder = { drag.startAccessible(app) },
                                 reorderActions = if (reorder?.heldPackage == app) reorderActions else emptyList(),
                                 modifier = Modifier

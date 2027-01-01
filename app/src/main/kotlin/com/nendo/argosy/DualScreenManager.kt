@@ -2255,7 +2255,7 @@ class DualScreenManager(
         )
     }
 
-    fun runAppMenuRow(packageName: String, row: com.nendo.argosy.ui.components.AppMenuRow) {
+    fun runAppMenuRow(packageName: String, row: com.nendo.argosy.ui.components.AppMenuRow, onScreen: Context) {
         when (row) {
             is com.nendo.argosy.ui.components.AppMenuRow.OpenOnScreen ->
                 launchCompanionApp(packageName, row.screenKey)
@@ -2263,7 +2263,7 @@ class DualScreenManager(
                 com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_SECONDARY_HOME ->
                     activityIndependentScope.launch { appShortcutActions.togglePinned(packageName) }
                 com.nendo.argosy.ui.components.AppContextMenuItem.UNINSTALL ->
-                    activityContext.startActivity(appShortcutActions.uninstallIntent(packageName))
+                    onScreen.startActivity(appShortcutActions.uninstallIntent(packageName))
                 else -> Unit
             }
         }

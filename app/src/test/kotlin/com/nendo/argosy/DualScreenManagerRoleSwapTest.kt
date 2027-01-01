@@ -850,7 +850,8 @@ class DualScreenManagerRoleSwapTest {
             APP_PACKAGE,
             com.nendo.argosy.ui.components.AppMenuRow.Action(
                 com.nendo.argosy.ui.components.AppContextMenuItem.TOGGLE_SECONDARY_HOME
-            )
+            ),
+            onScreen = mockk()
         )
         activityScope.cancel()
         testScope.testScheduler.runCurrent()
@@ -870,7 +871,8 @@ class DualScreenManagerRoleSwapTest {
                 LOWER_SCREEN.displayId,
                 LOWER_SCREEN.number,
                 LOWER_SCREEN.key
-            )
+            ),
+            onScreen = mockk()
         )
         activityScope.cancel()
         testScope.testScheduler.runCurrent()

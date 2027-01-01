@@ -36,6 +36,7 @@ private const val CARD_EDGE = 3
 private const val CARD_SIDES = 16
 private const val CARD_CORNER = 4
 private const val FACE_CORNER = 3
+private const val ROOM_FOR_MEDIUM = 110
 private const val ROOM_FOR_LARGE = 128
 private const val ROOM_FOR_HOME = 200
 
@@ -82,7 +83,8 @@ internal fun PatternSample(skin: RetroSkin, coverPath: String?, modifier: Modifi
             val size = when {
                 maxHeight.value >= ROOM_FOR_HOME -> PixelCoverSize.FOCUSED
                 maxHeight.value >= ROOM_FOR_LARGE -> PixelCoverSize.RESTING
-                else -> PixelCoverSize.TILE_MEDIUM
+                maxHeight.value >= ROOM_FOR_MEDIUM -> PixelCoverSize.TILE_MEDIUM
+                else -> PixelCoverSize.TILE
             }
             LaunchedEffect(store, coverPath, size) { coverPath?.let { store.prepare(it, size) } }
             DriftingPattern(skin)

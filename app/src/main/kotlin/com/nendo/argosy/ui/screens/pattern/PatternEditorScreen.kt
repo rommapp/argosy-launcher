@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,6 +65,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 private typealias Sizes = ComponentDefaults.PatternEditor
@@ -73,7 +75,7 @@ private const val OPTIONS_SHARE = 2f
 internal fun patternLayoutFor(width: Dp, height: Dp, hasSample: Boolean): PatternLayout = when {
     height > width -> PatternLayout.UPRIGHT
     width >= Sizes.wideFromDp.dp && width / height < Sizes.wideFromAspect && !hasSample -> PatternLayout.SPLIT
-    width < Sizes.wideFromDp.dp || width / height < Sizes.wideFromAspect -> PatternLayout.SQUARE
+    width < Sizes.wideFromDp.dp || width / height < Sizes.wideFromAspect -> PatternLayout.COMPACT
     else -> PatternLayout.WIDE
 }
 
@@ -142,17 +144,31 @@ private fun PatternEditorPanes(
             }
             SidePane(state, ownDemo, viewModel, Modifier.width(Sizes.optionPaneWidthDp.dp).fillMaxHeight())
         }
-        PatternLayout.SQUARE -> Row(Modifier.fillMaxSize(), horizontalArrangement = gap) {
+        PatternLayout.COMPACT -> Row(Modifier.fillMaxSize(), horizontalArrangement = gap) {
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                Column(
+                    Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    canvas(Modifier.weight(1f, fill = false))
+                    PatternButtonHints()
+                }
+                state.focus.drawerIn(layout)?.let { EditorDrawer(it, state, viewModel, actions) }
+            }
             Column(
-                Modifier.weight(1f).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
-                horizontalAlignment = Alignment.CenterHorizontally
+                Modifier.width(Sizes.compactPaneWidthDp.dp).fillMaxHeight(),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
             ) {
-                canvas(Modifier.weight(1f, fill = false))
-                PatternButtonHints()
+                if (ownDemo != null) {
+                    EditorSample(
+                        ownDemo,
+                        Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = Sizes.sampleMaxHeightDp.dp).fillMaxHeight()
+                    )
+                }
+                PatternSampleName(state, viewModel::flipSample)
                 tools(Modifier)
             }
-            SidePane(state, ownDemo, viewModel, Modifier.width(Sizes.squarePaneWidthDp.dp).fillMaxHeight())
         }
         PatternLayout.SPLIT -> Column(Modifier.fillMaxSize(), verticalArrangement = gap) {
             Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = gap) {
@@ -193,10 +209,47 @@ private fun rememberUprightScroll(focus: PatternFocus): ScrollState {
 }
 
 @Composable
-private fun SidePane(state: PatternEditorState, demo: PatternDemo?, viewModel: PatternEditorViewModel, modifier: Modifier) {
+private fun BoxScope.EditorDrawer(
+    drawer: PatternDrawer,
+    state: PatternEditorState,
+    viewModel: PatternEditorViewModel,
+    actions: PatternToolActions
+) {
+    Box(Modifier.matchParentSize().clickableNoFocus { viewModel.focus(PatternFocus.Canvas) })
+    val pane = Modifier
+        .align(Alignment.TopEnd)
+        .width(Sizes.drawerWidthDp.dp)
+        .background(materialColor(SurfaceRole.CANVAS))
+        .pixelPane()
+    when (drawer) {
+        PatternDrawer.STAMPS -> Box(pane) { PatternStampDrawer(state, PatternLayout.COMPACT, actions) }
+        PatternDrawer.OPTIONS -> ScrollingOptions(state, viewModel, PatternLayout.COMPACT, pane)
+    }
+}
+
+@Composable
+private fun ScrollingOptions(
+    state: PatternEditorState,
+    viewModel: PatternEditorViewModel,
+    layout: PatternLayout,
+    modifier: Modifier
+) {
     val scroll = rememberScrollState()
-    val row = (state.focus as? PatternFocus.Option)?.let { focus -> patternOptionRows.indexOfFirst { focus.option in it } } ?: 0
-    LaunchedEffect(row, scroll.maxValue) { scroll.animateScrollTo(scroll.maxValue * row / patternOptionRows.lastIndex) }
+    val rows = layout.options
+    val row = (state.focus as? PatternFocus.Option)?.let { focus -> rows.indexOfFirst { focus.option in it } } ?: 0
+    LaunchedEffect(row, scroll.maxValue) { scroll.animateScrollTo(scroll.maxValue * row / rows.lastIndex) }
+    PatternOptionPane(
+        state,
+        isSampleDark(state),
+        viewModel::press,
+        viewModel::stepValue,
+        modifier.scrollEdgeFade(scroll).verticalScroll(scroll),
+        rows
+    )
+}
+
+@Composable
+private fun SidePane(state: PatternEditorState, demo: PatternDemo?, viewModel: PatternEditorViewModel, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)) {
         if (demo != null) {
             EditorSample(
@@ -209,13 +262,7 @@ private fun SidePane(state: PatternEditorState, demo: PatternDemo?, viewModel: P
             verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
         ) {
             PatternSampleName(state, viewModel::flipSample)
-            PatternOptionPane(
-                state,
-                isSampleDark(state),
-                viewModel::press,
-                viewModel::stepValue,
-                Modifier.weight(1f, fill = false).scrollEdgeFade(scroll).verticalScroll(scroll)
-            )
+            ScrollingOptions(state, viewModel, PatternLayout.WIDE, Modifier.weight(1f, fill = false))
         }
     }
 }

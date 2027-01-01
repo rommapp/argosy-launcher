@@ -17,4 +17,9 @@
     <string name="pattern_chooser_unused">Not used yet</string>
     <!-- A drawing used for several games or platforms: the name of the first, and how many more. -->
     <string name="pattern_uses_more">%1$s +%2$d</string>
+
+    <!-- Buttons in the pattern editor on a small screen. Each opens a panel: the ready-made shapes the player
+         presses onto the drawing like rubber stamps, and what the drawing is for and how it repeats. Nouns. -->
+    <string name="pattern_open_stamps">Stamps</string>
+    <string name="pattern_open_options">Options</string>
 </resources>

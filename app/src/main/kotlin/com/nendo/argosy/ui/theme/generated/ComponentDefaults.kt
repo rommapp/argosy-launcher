@@ -1939,11 +1939,12 @@ object ComponentDefaults {
         const val swatchHeightDp = 32
         const val flatStampBoxHeightDp = 96
         const val optionPaneWidthDp = 300
-        const val squarePaneWidthDp = 260
+        const val compactPaneWidthDp = 256
+        const val drawerWidthDp = 320
         const val splitToolsWidthDp = 440
         const val splitToolsHeightDp = 176
         const val wideFromDp = 760
-        const val wideFromAspect = 1.25f
+        const val wideFromAspect = 1.45f
         const val sampleMinHeightDp = 120
         const val sampleMaxHeightDp = 240
         const val uprightSampleHeightDp = 180

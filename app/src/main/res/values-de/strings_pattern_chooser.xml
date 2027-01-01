@@ -8,4 +8,6 @@
     <string name="pattern_chooser_default">Standard</string>
     <string name="pattern_chooser_unused">Noch nicht verwendet</string>
     <string name="pattern_uses_more">%1$s +%2$d</string>
+    <string name="pattern_open_stamps">Stempel</string>
+    <string name="pattern_open_options">Optionen</string>
 </resources>

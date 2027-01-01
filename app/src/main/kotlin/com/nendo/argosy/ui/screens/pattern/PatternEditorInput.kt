@@ -56,7 +56,7 @@ class PatternEditorInput(
             state.discardFocus != null -> viewModel.answerDiscard(PatternEditorViewModel.KEEP_EDITING)
             state.editing != null -> viewModel.endEditing()
             state.sketch.isDown -> viewModel.lift()
-            else -> viewModel.leave()
+            else -> state.focus.drawerIn(layout())?.let { viewModel.focus(PatternFocus.Tool(it.opener)) } ?: viewModel.leave()
         }
         return InputResult.HANDLED
     }

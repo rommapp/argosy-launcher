@@ -130,16 +130,18 @@ class PatternSketchTest {
     @Test
     fun `every button is reachable on every screen and no press leads back to where it came from`() {
         PatternLayout.entries.forEach { layout ->
-            val seen = mutableSetOf<PatternFocus>(PatternFocus.Canvas)
-            val open = ArrayDeque<PatternFocus>(seen)
+            val drawers = setOf(PatternFocus.Stamp(0), PatternFocus.Option(PatternOption.GAME)).filter { it.drawerIn(layout) != null }
+            val seen = (drawers + PatternFocus.Canvas).toMutableSet()
+            val open = ArrayDeque(seen)
             while (open.isNotEmpty()) {
                 val from = open.removeFirst()
                 PatternMove.entries.mapNotNull { from.after(it, layout) }.forEach { next ->
                     assertTrue("$layout $from", next != from)
+                    from.drawerIn(layout)?.let { assertEquals("$layout $from", it, next.drawerIn(layout)) }
                     if (seen.add(next)) open += next
                 }
             }
-            val all = 1 + PatternToolButton.entries.size + patternStamps.size + PatternOption.entries.size
+            val all = 1 + (layout.tools.flatten() + stampSizes).distinct().size + patternStamps.size + layout.options.flatten().size
             assertEquals("$layout", all, seen.size)
         }
         assertNull(PatternFocus.Canvas.after(PatternMove.UP, PatternLayout.WIDE))

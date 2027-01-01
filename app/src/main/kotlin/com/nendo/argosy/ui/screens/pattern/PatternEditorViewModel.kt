@@ -133,7 +133,13 @@ class PatternEditorViewModel @Inject constructor(
      * Presses a button beside the canvas. A tool or a color takes the cursor back to the canvas with it.
      */
     fun press(button: PatternToolButton) {
-        sketch { after(button) }
+        when (button) {
+            PatternToolButton.STAMPS -> focus(PatternFocus.Stamp(_state.value.sketch.stamp))
+            PatternToolButton.OPTIONS -> focus(PatternFocus.Option(PatternOption.GAME))
+            PatternToolButton.DISCARD -> leave()
+            PatternToolButton.DONE -> finish()
+            else -> sketch { after(button) }
+        }
         if (button in heldButtons) focus(PatternFocus.Canvas)
     }
 
@@ -161,6 +167,7 @@ class PatternEditorViewModel @Inject constructor(
             PatternToolButton.CLEAR -> cleared()
             PatternToolButton.UNDO -> undone()
             PatternToolButton.REDO -> redone()
+            PatternToolButton.STAMPS, PatternToolButton.OPTIONS, PatternToolButton.DISCARD, PatternToolButton.DONE -> this
         }
 
     fun press(option: PatternOption) {

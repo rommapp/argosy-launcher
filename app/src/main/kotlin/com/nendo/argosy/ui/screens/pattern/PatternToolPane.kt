@@ -45,11 +45,13 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.dualscreen.selectSwapsRoles
+import com.nendo.argosy.ui.primitives.ActionButton
 import com.nendo.argosy.ui.primitives.ArgosyRow
 import com.nendo.argosy.ui.primitives.ChoiceChip
 import com.nendo.argosy.ui.primitives.FocusIndicators
 import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.InputGlyph
+import com.nendo.argosy.ui.primitives.RowChevron
 import com.nendo.argosy.ui.primitives.RowIcon
 import com.nendo.argosy.ui.primitives.RowText
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
@@ -84,14 +86,27 @@ internal fun PatternToolPane(
     }
     Column(modifier.pixelPane(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
         ToolRows(state, layout, actions)
+        if (layout != PatternLayout.COMPACT) StampBox(state, layout, actions.onStamp)
+    }
+}
+
+@Composable
+internal fun PatternStampDrawer(state: PatternEditorState, layout: PatternLayout, actions: PatternToolActions) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        ToolRows(state, layout, actions, listOf(stampSizes))
         StampBox(state, layout, actions.onStamp)
     }
 }
 
 @Composable
-private fun ToolRows(state: PatternEditorState, layout: PatternLayout, actions: PatternToolActions) {
+private fun ToolRows(
+    state: PatternEditorState,
+    layout: PatternLayout,
+    actions: PatternToolActions,
+    rows: List<List<PatternToolButton>> = layout.tools
+) {
     val isTall = layout == PatternLayout.WIDE
-    layout.tools.forEach { row ->
+    rows.forEach { row ->
         if (isTall) headerOver(row.first())?.let { GroupHeader(title = stringResource(it), inset = false) }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -124,6 +139,29 @@ private fun RowScope.ToolButton(
     val ink = button.ink
     when {
         ink != null -> Swatch(ink.color, button, chosen, focused, onPress)
+        button == PatternToolButton.STAMPS || button == PatternToolButton.OPTIONS -> ArgosyRow(
+            focused = focused,
+            restFill = true,
+            minHeight = ComponentDefaults.PatternEditor.toolRowHeightDp.dp,
+            onClick = { onPress(button) }
+        ) {
+            RowText(
+                label = stringResource(button.labelRes),
+                focused = focused,
+                chosen = chosen,
+                labelMaxLines = 1,
+                modifier = Modifier.weight(1f)
+            )
+            RowChevron(focused)
+        }
+        button == PatternToolButton.DISCARD || button == PatternToolButton.DONE -> ActionButton(
+            label = stringResource(button.labelRes),
+            onClick = { onPress(button) },
+            modifier = Modifier.weight(1f),
+            focused = focused,
+            primary = button == PatternToolButton.DONE,
+            enabled = button == PatternToolButton.DISCARD || state.canFinish
+        )
         isTall && icon != null -> ArgosyRow(
             focused = focused,
             restFill = chosen,
@@ -179,7 +217,7 @@ private fun ColumnScope.StampBox(state: PatternEditorState, layout: PatternLayou
     val grid = rememberLazyGridState()
     val focusedIndex = (state.focus as? PatternFocus.Stamp)?.index
     LaunchedEffect(focusedIndex) { focusedIndex?.let { grid.animateScrollToItem(it) } }
-    val height = if (layout == PatternLayout.WIDE || layout == PatternLayout.SPLIT) {
+    val height = if (layout != PatternLayout.UPRIGHT) {
         Modifier.weight(1f, fill = false)
     } else {
         Modifier.height(ComponentDefaults.PatternEditor.flatStampBoxHeightDp.dp)
@@ -233,6 +271,7 @@ private fun PatternSketch.isChosen(button: PatternToolButton): Boolean = when (b
     PatternToolButton.MOVE -> tool == PatternTool.MOVE
     PatternToolButton.SMALL_STAMP -> stampScale == STAMP_SCALES.first()
     PatternToolButton.LARGE_STAMP -> stampScale == STAMP_SCALES.last()
+    PatternToolButton.STAMPS -> tool == PatternTool.STAMP
     else -> button.ink == ink
 }
 
@@ -269,6 +308,10 @@ private val PatternToolButton.labelRes: Int
         PatternToolButton.REDO -> R.string.pattern_action_redo
         PatternToolButton.SMALL_STAMP -> R.string.pattern_stamp_small
         PatternToolButton.LARGE_STAMP -> R.string.pattern_stamp_large
+        PatternToolButton.STAMPS -> R.string.pattern_open_stamps
+        PatternToolButton.OPTIONS -> R.string.pattern_open_options
+        PatternToolButton.DISCARD -> R.string.pattern_action_discard
+        PatternToolButton.DONE -> R.string.pattern_action_done
     }
 
 private val editorButtons = listOf(

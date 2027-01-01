@@ -68,10 +68,11 @@ internal fun PatternOptionPane(
     isSampleDark: Boolean,
     onPress: (PatternOption) -> Unit,
     onStep: (PatternOption, Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    rows: List<List<PatternOption>> = patternOptionRows
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-        patternOptionRows.forEach { row ->
+        rows.forEach { row ->
             val only = row.singleOrNull()
             when {
                 only == PatternOption.PICK -> PickRow(state, onPress)

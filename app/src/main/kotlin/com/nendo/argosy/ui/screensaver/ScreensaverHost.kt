@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.DualScreenManagerHolder
 import com.nendo.argosy.data.preferences.ScreensaverPreferencesRepository
@@ -78,12 +79,13 @@ fun ScreensaverHost(
     var scene by remember { mutableStateOf<ScreensaverScene?>(null) }
     val canRun = allowed && argosyHasEveryScreen()
     val inPixels = PixelLook.isOn
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     HoldScreenEffect(canRun, settings, lastActivityAtMs)
     LaunchedEffect(canRun, settings.startAfterMinutes, lastActivityAtMs) {
         if (!canRun || !settings.isOn || isWanted) return@LaunchedEffect
         delay(screenDimmerRemainingMs(lastActivityAtMs, SystemClock.elapsedRealtime(), settings.startAfterMs))
-        isWanted = !foreignAppShows()
+        isWanted = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !foreignAppShows()
     }
     val currentCanRun by rememberUpdatedState(canRun)
     LaunchedEffect(Unit) { ScreensaverStage.previews.collect { if (currentCanRun) isWanted = true } }
@@ -121,6 +123,10 @@ fun ScreensaverHost(
         content = content
     )
     if (phase != SaverPhase.IDLE) {
+        DisposableEffect(Unit) {
+            ScreensaverStage.setShowing(true)
+            onDispose { ScreensaverStage.setShowing(false) }
+        }
         SaverInputEffect(onWake = wake, onOpenGame = { ScreensaverStage.shownGameId?.let(onOpenGame) })
     }
 }
@@ -130,7 +136,9 @@ private fun argosyHasEveryScreen(): Boolean {
     val manager = DualScreenManagerHolder.instance ?: return true
     val hasTwo by manager.isDualScreenDevice.collectAsState()
     val isCompanionUp by manager.isCompanionActive.collectAsState()
-    return !hasTwo || isCompanionUp
+    val hasPresentation by manager.presentationUp.collectAsState()
+    val presentationsInView by ScreensaverStage.presentationsInView.collectAsState()
+    return !hasTwo || isCompanionUp && (!hasPresentation || presentationsInView > 0)
 }
 
 private fun foreignAppShows(): Boolean = DualScreenManagerHolder.instance?.isForeignAppOnSecondary() == true
@@ -216,7 +224,7 @@ private fun SaverStage(
 private fun SaverOnScreens(scene: ScreensaverScene) {
     val hasPresentation = DualScreenManagerHolder.instance?.presentationUp?.collectAsState()?.value == true
     if (!hasPresentation) {
-        ScreensaverPicture(scene)
+        ScreensaverPicture(scene, onShown = ScreensaverStage::show)
         return
     }
     PresentOnCompanionLive(SlotOwner("screensaver"), PresentationSlot.Screensaver(scene))
@@ -241,7 +249,7 @@ fun ScreensaverOnPresentation(scene: ScreensaverScene) {
     }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Box(Modifier.fillMaxSize().brokenUpBy(breakup)) {
-            Box(Modifier.fillMaxSize().blurredAway(1f - shown)) { ScreensaverPicture(scene) }
+            Box(Modifier.fillMaxSize().blurredAway(1f - shown)) { ScreensaverPicture(scene, onShown = ScreensaverStage::show) }
         }
         PixelBlocks(breakup)
     }

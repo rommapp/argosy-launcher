@@ -92,6 +92,16 @@ class ScreensaverTest {
     }
 
     @Test
+    fun `small pictures are left out only where enough sharp ones are found`() {
+        val sharp = List(8) { 1280 }
+
+        assertEquals(null, minArtWidthFor(emptyList()))
+        assertEquals(0, minArtWidthFor(listOf(320, 480, 1280)))
+        assertEquals(0, minArtWidthFor(sharp.drop(1) + List(30) { 320 }))
+        assertTrue(minArtWidthFor(sharp + List(30) { 320 })!! in 641..1280)
+    }
+
+    @Test
     fun `the card turns at every edge and never leaves the field`() {
         val card = BouncingCard(10f, 10f)
         var meetings = 0

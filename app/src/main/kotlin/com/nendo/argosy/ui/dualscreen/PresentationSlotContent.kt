@@ -86,6 +86,10 @@ fun PresentationSlotContent(
     slot: PresentationSlot,
     showsNotifications: Boolean = false
 ) {
+    androidx.lifecycle.compose.LifecycleStartEffect(Unit) {
+        com.nendo.argosy.ui.screensaver.ScreensaverStage.presentationAppeared()
+        onStopOrDispose { com.nendo.argosy.ui.screensaver.ScreensaverStage.presentationLeft() }
+    }
     val manager = com.nendo.argosy.DualScreenManagerHolder.instance
     val dimmerPrefs = remember(manager) {
         manager?.preferencesRepository?.userPreferences

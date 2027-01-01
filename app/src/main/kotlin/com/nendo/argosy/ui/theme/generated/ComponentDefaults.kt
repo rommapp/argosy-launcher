@@ -1927,7 +1927,10 @@ object ComponentDefaults {
         const val wallTiltDegrees = -7
         const val wallScale = 1.25f
         const val wallCoverAspect = 0.72f
+        const val wallShadeAlpha = 0.45f
         const val previewHeightDp = 190
+        const val previewCanvasWidthDp = 853
+        const val sharpArtWidthPx = 1000
     }
 
     object PatternEditor {

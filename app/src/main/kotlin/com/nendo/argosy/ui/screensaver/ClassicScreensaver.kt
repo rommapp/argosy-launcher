@@ -25,6 +25,7 @@ import com.nendo.argosy.ui.retro.PixelCoverSize
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelGrid
 import com.nendo.argosy.ui.retro.PixelText
+import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.pixelCover
 import com.nendo.argosy.ui.retro.pixelRound
 import com.nendo.argosy.ui.retro.rememberFadedSkin
@@ -80,7 +81,7 @@ class BouncingCard(private var left: Float, private var top: Float) {
 }
 
 @Composable
-internal fun ClassicScreensaver(slide: ScreensaverSlide, modifier: Modifier = Modifier) {
+internal fun ClassicScreensaver(slide: ScreensaverSlide, onShown: (gameId: Long) -> Unit, modifier: Modifier = Modifier) {
     var shown by remember { mutableStateOf(slide) }
     var seen by remember { mutableIntStateOf(FADE_STEPS) }
     val waiting by rememberUpdatedState(slide)
@@ -88,14 +89,14 @@ internal fun ClassicScreensaver(slide: ScreensaverSlide, modifier: Modifier = Mo
     val skin = rememberFadedSkin(rememberPageSkin(shown.game.platformSlug, shown.game))
     val still = reducedMotion()
     LaunchedEffect(meetings, if (still) slide else null) {
-        ScreensaverStage.shownGameId = shown.game.id
+        onShown(shown.game.id)
         if (waiting == shown) return@LaunchedEffect
         while (seen > 0) {
             delay(FADE_STEP_MS)
             seen--
         }
         shown = waiting
-        ScreensaverStage.shownGameId = shown.game.id
+        onShown(shown.game.id)
         while (seen < FADE_STEPS) {
             delay(FADE_STEP_MS)
             seen++
@@ -144,8 +145,8 @@ private fun GameCard(slide: ScreensaverSlide, seen: Float) {
                 pixelCover(cover, (CARD_WIDTH - cover.width) / 2, COVER_TOP + (COVER_ROOM - cover.height) / 2, grey = false, fill = null)
             }
         }
-        CardLine(slide.platformName.uppercase(), PixelFont.LABEL, accent.onRing, PLATFORM_TOP)
-        CardLine(slide.game.title, PixelFont.TITLE, accent.onRing, TITLE_TOP, maxLines = 2)
+        CardLine(slide.platformName.uppercase(), PixelFont.LABEL, RetroColors.white, PLATFORM_TOP)
+        CardLine(slide.game.title, PixelFont.TITLE, RetroColors.white, TITLE_TOP, maxLines = 2)
     }
 }
 

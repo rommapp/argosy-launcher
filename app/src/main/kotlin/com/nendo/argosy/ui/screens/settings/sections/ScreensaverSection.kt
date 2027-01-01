@@ -2,21 +2,29 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.ScreensaverGames
@@ -38,6 +46,7 @@ import com.nendo.argosy.ui.screensaver.ScreensaverStage
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private const val SECONDS_PER_MINUTE = 60
@@ -125,7 +134,6 @@ internal val screensaverSettings = SettingsSectionList(
             key = "screensaverTiming",
             titleRes = null,
             items = listOf(
-                SettingsItem.Display(key = "screensaverPreview", content = { Preview(it.screensaver) }),
                 screensaverChoice(
                     key = "screensaverStartAfter",
                     labelRes = R.string.screensaver_start_after,
@@ -221,7 +229,10 @@ internal val screensaverSettings = SettingsSectionList(
 @Composable
 fun ScreensaverSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     LaunchedEffect(viewModel) { viewModel.screensaverDelegate.runPage() }
-    SettingsSectionPane(screensaverSettings, uiState, viewModel)
+    Column(Modifier.fillMaxSize().padding(Dimens.spacingMd), verticalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+        Preview(uiState.screensaver)
+        SettingsSectionPane(screensaverSettings, uiState, viewModel, Modifier.fillMaxWidth().weight(1f))
+    }
 }
 
 @Composable
@@ -237,7 +248,7 @@ private fun Preview(state: ScreensaverPageState) {
         ) {
             val scene = state.scene
             if (scene != null) {
-                ScreensaverPicture(scene)
+                if (PixelLook.isOn) ScreensaverPicture(scene) else AtScreenScale { ScreensaverPicture(scene) }
             } else if (state.matches == 0) {
                 Text(
                     text = stringResource(R.string.screensaver_preview_empty),
@@ -246,6 +257,15 @@ private fun Preview(state: ScreensaverPageState) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun AtScreenScale(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val scale = maxWidth.value / ComponentDefaults.Screensaver.previewCanvasWidthDp
+        CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale), content = content)
     }
 }
 

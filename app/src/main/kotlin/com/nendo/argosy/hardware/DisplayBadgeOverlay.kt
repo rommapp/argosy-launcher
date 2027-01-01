@@ -7,11 +7,14 @@ import android.view.View
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import com.nendo.argosy.ui.components.ScreenNumberBadge
 import com.nendo.argosy.ui.components.ScreenNumberChip
+import com.nendo.argosy.ui.screensaver.ScreensaverStage
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.Lifecycle
@@ -67,7 +70,8 @@ class DisplayBadgeOverlay(private val context: Context) {
             setViewTreeSavedStateRegistryOwner(lifecycleOwner)
             setViewTreeViewModelStoreOwner(lifecycleOwner)
             setContent {
-                Box(
+                val underScreensaver by ScreensaverStage.isShowing.collectAsState()
+                if (!underScreensaver) Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {

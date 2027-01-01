@@ -50,18 +50,19 @@ private val Tokens = ComponentDefaults.Screensaver
 private const val READ_SIDE = 128
 
 /**
- * The whole screensaver for [scene], in the look the app is in.
+ * The whole screensaver for [scene], in the look the app is in. [onShown] gets each game as it appears.
  */
 @Composable
-fun ScreensaverPicture(scene: ScreensaverScene, modifier: Modifier = Modifier) {
+fun ScreensaverPicture(scene: ScreensaverScene, modifier: Modifier = Modifier, onShown: (gameId: Long) -> Unit = {}) {
     if (PixelLook.isOn) {
-        ClassicScreensaver(scene.slide, modifier)
+        ClassicScreensaver(scene.slide, onShown, modifier)
         return
     }
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds().background(Color.Black)) {
-        val placed = rememberPlacedSlide(scene.slide, maxWidth / maxHeight)
+        val placed = rememberPlacedSlide(scene.slide, maxWidth / maxHeight, onShown)
         if (scene.covers.isNotEmpty()) {
             CoverWall(scene.covers, columns = (maxWidth.value / Tokens.wallColumnWidthDp).toInt().coerceAtLeast(2))
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = Tokens.wallShadeAlpha)))
         } else {
             Crossfade(
                 targetState = placed?.slide?.art,
@@ -74,14 +75,14 @@ fun ScreensaverPicture(scene: ScreensaverScene, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun rememberPlacedSlide(slide: ScreensaverSlide, aspect: Float): PlacedSlide? {
+private fun rememberPlacedSlide(slide: ScreensaverSlide, aspect: Float, onShown: (gameId: Long) -> Unit): PlacedSlide? {
     var placed by remember { mutableStateOf<PlacedSlide?>(null) }
     LaunchedEffect(slide, aspect) {
         val last = placed?.corner
         val corner = slide.art?.let { calmCornerOf(it, aspect, last) }
             ?: if (last == ScreenCorner.BOTTOM_LEFT) ScreenCorner.BOTTOM_RIGHT else ScreenCorner.BOTTOM_LEFT
         placed = PlacedSlide(slide, corner)
-        ScreensaverStage.shownGameId = slide.game.id
+        onShown(slide.game.id)
     }
     return placed
 }

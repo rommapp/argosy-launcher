@@ -44,6 +44,7 @@ import com.nendo.argosy.ui.retro.pageSprite
 import com.nendo.argosy.ui.retro.pixelAligned
 import com.nendo.argosy.ui.retro.pixelDown
 import com.nendo.argosy.ui.retro.rememberRetroLeave
+import com.nendo.argosy.ui.retro.PatternGame
 import com.nendo.argosy.ui.retro.rememberFadedSkin
 import com.nendo.argosy.ui.retro.rememberPageSkin
 import com.nendo.argosy.ui.retro.rememberRetroAccent
@@ -106,7 +107,7 @@ fun RetroHomeSurface(
     val accent = rememberRetroAccent()
     val motion = rememberRetroDrawerMotion(row.drawer)
     val leave = rememberRetroLeave()
-    val skin = rememberFadedSkin(rememberPageSkin(uiState.skinSlug))
+    val skin = rememberFadedSkin(rememberPageSkin(uiState.skinSlug, uiState.patternGame))
     ReportConsole(uiState.skinSlug)
     val press: (InputButton) -> Unit = LocalHintTapDispatch.current ?: {}
     PixelGrid(modifier.background(skin.ground)) {
@@ -285,6 +286,9 @@ internal val HomeUiState.skinSlug: String?
         isMediaRow || focusedMedia != null -> MEDIA_SKIN
         else -> focusedGame?.platformSlug ?: currentPlatform?.slug
     }
+
+private val HomeUiState.patternGame: PatternGame?
+    get() = focusedGame?.let { PatternGame(it.id, it.title, it.franchises, it.platformSlug) }
 
 @Composable
 private fun retroSections(uiState: HomeUiState): List<RetroSection> = uiState.availableRows.map { row ->

@@ -75,7 +75,7 @@ fun RetroLibrary(
     ReportConsole(uiState.skinSlug)
     RetroPage(
         bars = retroLibraryBars(uiState, triggersChangeSets, links.onBack != null, indicatorFor),
-        skin = rememberPageSkin(uiState.skinSlug),
+        skin = rememberPageSkin(uiState.skinSlug, uiState.patternGame),
         onJump = { delta ->
             when {
                 uiState.isPlatformGrid -> Unit

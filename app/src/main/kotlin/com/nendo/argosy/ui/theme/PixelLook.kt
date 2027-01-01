@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.RetroPatternsRepository
 import com.nendo.argosy.data.preferences.ScreenRoom
 import com.nendo.argosy.data.preferences.ScreenRoomStore
 import com.nendo.argosy.data.repository.GameRepository
@@ -12,6 +13,7 @@ import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.domain.model.RetroAccentFrom
 import com.nendo.argosy.domain.model.RetroConfig
+import com.nendo.argosy.domain.model.RetroPattern
 import com.nendo.argosy.ui.common.CoverGlowSource
 import com.nendo.argosy.ui.retro.ConsoleInView
 import com.nendo.argosy.ui.retro.consoleAccent
@@ -40,8 +42,8 @@ private const val ACCENT_SETTLE_MS = 220L
 /**
  * Whether the whole app draws in the 16-bit look. It is one value for the process, readable outside
  * composition, and a composable that reads it is drawn again when it changes. [config] is what the
- * player set for the look, and [gameAccent] the accent of the game last selected while the accent
- * follows the games.
+ * player set for the look, [gameAccent] the accent of the game last selected while the accent follows
+ * the games, and [patterns] the backdrops the player drew.
  */
 object PixelLook {
     var isOn: Boolean by mutableStateOf(false)
@@ -51,6 +53,9 @@ object PixelLook {
         internal set
 
     var gameAccent: Color? by mutableStateOf(null)
+        internal set
+
+    var patterns: List<RetroPattern> by mutableStateOf(emptyList())
         internal set
 
     internal val console = MutableStateFlow<ConsoleInView?>(null)
@@ -71,10 +76,12 @@ class PixelLookWatcher @Inject constructor(
     private val screenRoom: ScreenRoomStore,
     private val coverGlow: Lazy<CoverGlowSource>,
     private val gradients: Lazy<GradientExtractionDelegate>,
-    private val games: Lazy<GameRepository>
+    private val games: Lazy<GameRepository>,
+    private val drawnPatterns: RetroPatternsRepository
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start(scope: CoroutineScope) {
+        scope.launch { drawnPatterns.patterns.collect { PixelLook.patterns = it } }
         val worn = combine(displayPreferences.preferences, screenRoom.room) { display, room ->
             display.homeLayout.retro.takeIf { wearsPixelLook(display.homeLayout, room) }
         }

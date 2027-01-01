@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.domain.model.PatternDrawing
 import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.domain.model.RetroShell
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -129,6 +130,8 @@ private fun saturationOf(color: Color): Float {
     return ((high - low) / (1 - abs(high + low - 1))).coerceIn(0f, 1f)
 }
 
+internal fun luminanceOf(color: Color): Float = color.luminance()
+
 internal fun isGrey(color: Color): Boolean = saturationOf(color) < GREY_BELOW
 
 internal fun hueOf(color: Color): Float {
@@ -208,7 +211,7 @@ enum class RetroMotif { RINGS, BARS, TRIANGLES, CUBES, PLUS, DOTS }
 
 /**
  * The console around the screen, and the pattern behind everything on it. A [stripe] runs along the
- * edge of its bars.
+ * edge of its bars, and a [drawing] takes the place of its [motif].
  */
 data class RetroSkin(
     val bright: Color,
@@ -219,7 +222,8 @@ data class RetroSkin(
     val pattern: Color,
     val patternHigh: Color,
     val motif: RetroMotif,
-    val stripe: Color? = null
+    val stripe: Color? = null,
+    val drawing: PatternDrawing? = null
 )
 
 private val superSkin = with(ColorTokens.Domain.RetroSkinSuper) {

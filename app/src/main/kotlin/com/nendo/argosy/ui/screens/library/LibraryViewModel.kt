@@ -586,7 +586,8 @@ class LibraryViewModel @Inject constructor(
                         developer = entity.developer,
                         players = entity.players,
                         playCount = entity.playCount,
-                        sizeBytes = entity.fileSizeBytes
+                        sizeBytes = entity.fileSizeBytes,
+                        series = entity.franchises
                     )
                     _uiState.update { it.copy(focusedDetails = details) }
                 }

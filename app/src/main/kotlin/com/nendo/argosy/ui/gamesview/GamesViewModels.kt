@@ -104,7 +104,8 @@ data class GamesViewDetails(
     val players: String? = null,
     val playCount: Int = 0,
     val sizeBytes: Long? = null,
-    val saveState: SaveListState? = null
+    val saveState: SaveListState? = null,
+    val series: String? = null
 )
 
 enum class GamesViewRegion { GAMES, JUMP_LIST, SWITCHER, SEARCH_BUTTON, FILTER_BUTTON, ACTION_BUTTON, VIEW_BUTTON }

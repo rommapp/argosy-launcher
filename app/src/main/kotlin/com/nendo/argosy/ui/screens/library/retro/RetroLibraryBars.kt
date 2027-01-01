@@ -14,6 +14,7 @@ import com.nendo.argosy.ui.gamesview.GamesViewRegion
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.retro.RetroJump
 import com.nendo.argosy.ui.retro.RetroPageBars
+import com.nendo.argosy.ui.retro.PatternGame
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 import com.nendo.argosy.ui.screens.home.retro.retroGameButtons
 import com.nendo.argosy.ui.screens.library.LibraryGameUi
@@ -47,6 +48,11 @@ val LibraryUiState.skinSlug: String?
         if (!isPlatformGrid) return currentPlatform?.slug ?: focusedGame?.platformSlug
         val cell = platformCells.getOrNull(platformGridFocusedIndex) ?: return null
         return if (cell.isMedia) MEDIA_SKIN else cell.slug.ifEmpty { null }
+    }
+
+val LibraryUiState.patternGame: PatternGame?
+    get() = focusedGame?.takeUnless { isPlatformGrid }?.let { game ->
+        PatternGame(game.id, game.title, focusedDetails?.takeIf { it.gameId == game.id }?.series, game.platformSlug)
     }
 
 /**

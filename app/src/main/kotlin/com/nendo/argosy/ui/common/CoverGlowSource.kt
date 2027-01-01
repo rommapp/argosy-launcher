@@ -21,13 +21,16 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -75,6 +78,17 @@ class CoverGlowSource @Inject constructor(
         gradientExtractionDelegate.loadPersistedGradientsForGames(scope, listOf(gameId))
         gradientExtractionDelegate.extractForGame(scope, gameId, coverPath)
     }
+
+    /**
+     * The main color of [gameId]'s cover, read from the shared gradient cache. Null until it is known.
+     */
+    fun coverColor(gameId: Long): Flow<Color?> = gradientExtractionDelegate.gradients
+        .onStart {
+            if (!gradientExtractionDelegate.hasGradient(gameId)) {
+                gradientExtractionDelegate.loadPersistedGradientsForGames(scope, listOf(gameId))
+            }
+        }
+        .map { it[gameId]?.first }
 
     /**
      * Drops the game [reporter] focused. The glow returns to the game focused before it on a screen

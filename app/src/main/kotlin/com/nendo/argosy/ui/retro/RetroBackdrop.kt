@@ -79,7 +79,8 @@ private fun RetroSkin.towards(other: RetroSkin, share: Float): RetroSkin = if (s
     pattern = lerp(pattern, other.pattern, share),
     patternHigh = lerp(patternHigh, other.patternHigh, share),
     motif = other.motif,
-    stripe = other.stripe
+    stripe = other.stripe,
+    drawing = other.drawing
 )
 
 /**
@@ -132,7 +133,7 @@ private fun DriftingPattern(skin: RetroSkin, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun rememberPatternTile(skin: RetroSkin): ImageBitmap =
-    remember(skin.motif, skin.ground, skin.pattern, skin.patternHigh) { patternTile(skin) }
+    remember(skin.motif, skin.drawing, skin.ground, skin.pattern, skin.patternHigh) { patternTile(skin) }
 
 internal fun ImageBitmap.scaledTo(step: Int): ImageBitmap =
     Bitmap.createScaledBitmap(asAndroidBitmap(), width * step, height * step, false).asImageBitmap()
@@ -150,10 +151,10 @@ private fun patternTile(skin: RetroSkin): ImageBitmap {
 private fun patternAt(skin: RetroSkin, x: Int, y: Int, odd: Boolean): Color {
     val acrossCell = x % CELL
     val downCell = y % CELL
-    if (skin.motif == RetroMotif.CUBES) return cubeAt(skin, acrossCell, downCell)
+    if (skin.drawing == null && skin.motif == RetroMotif.CUBES) return cubeAt(skin, acrossCell, downCell)
     val across = abs(acrossCell - MIDDLE)
     val down = abs(downCell - MIDDLE)
-    val drawn = when (skin.motif) {
+    val drawn = skin.drawing?.get(acrossCell, downCell) ?: when (skin.motif) {
         RetroMotif.RINGS -> hypot(across, down).let { it > 9 && it < 13 }
         RetroMotif.DOTS -> hypot(across, down) < if (odd) 8 else 4
         RetroMotif.PLUS -> if (odd) (across < 3 || down < 3) && maxOf(across, down) < 10 else across + down < 5

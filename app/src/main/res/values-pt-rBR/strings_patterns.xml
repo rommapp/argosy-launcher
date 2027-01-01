@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">Duplicar</string>
     <string name="pattern_list_hint_delete">Excluir</string>
     <string name="pattern_delete_title">Excluir o padrão?</string>
+    <string name="pattern_ready_made_header">Padrões prontos</string>
+    <string name="pattern_ready_made_title">Usar padrões prontos</string>
+    <string name="pattern_ready_made_subtitle">Para os jogos destas séries, a menos que você tenha desenhado o seu</string>
     <string name="pattern_delete_message">Os jogos voltam a mostrar o padrão do console deles.</string>
     <string name="pattern_delete_confirm">Excluir</string>
     <string name="pattern_tool_pen">Caneta</string>

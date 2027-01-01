@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">Duplicar</string>
     <string name="pattern_list_hint_delete">Eliminar</string>
     <string name="pattern_delete_title">¿Eliminar el patrón?</string>
+    <string name="pattern_ready_made_header">Listos para usar</string>
+    <string name="pattern_ready_made_title">Usar patrones listos</string>
+    <string name="pattern_ready_made_subtitle">Para los juegos de estas series, salvo que hayas dibujado el tuyo</string>
     <string name="pattern_delete_message">Sus juegos volverán a mostrar el patrón de su consola.</string>
     <string name="pattern_delete_confirm">Eliminar</string>
     <string name="pattern_tool_pen">Lápiz</string>

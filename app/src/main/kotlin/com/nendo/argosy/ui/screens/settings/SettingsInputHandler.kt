@@ -88,7 +88,7 @@ class SettingsInputHandler(
         put(SettingsSection.BUILTIN_CONTROLS, PlatformContextSectionInput(viewModel, builtinControlsSettings))
         put(SettingsSection.BUILTIN_SAVES, PlatformContextSectionInput(viewModel, builtinSavesSettings))
         put(SettingsSection.BOX_ART, BoxArtSectionInput(viewModel))
-        put(SettingsSection.BACKDROP_PATTERNS, PatternBrowserInput(viewModel.patternBrowser))
+        put(SettingsSection.BACKDROP_PATTERNS, PatternBrowserInput(viewModel.patternBrowser, viewModel::setUsesReadyMadePatterns))
         put(SettingsSection.SYNC_SETTINGS, SyncSettingsSectionInput(viewModel))
         for ((section, list) in listOf(
             SettingsSection.THEME to themeSettings,

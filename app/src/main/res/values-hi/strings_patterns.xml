@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">कॉपी बनाएँ</string>
     <string name="pattern_list_hint_delete">हटाएँ</string>
     <string name="pattern_delete_title">पैटर्न हटाएँ?</string>
+    <string name="pattern_ready_made_header">तैयार पैटर्न</string>
+    <string name="pattern_ready_made_title">तैयार पैटर्न इस्तेमाल करें</string>
+    <string name="pattern_ready_made_subtitle">इन सीरीज़ के गेम के लिए, जब तक आपने अपना न बनाया हो</string>
     <string name="pattern_delete_message">इसके गेम फिर से अपने कंसोल का पैटर्न दिखाएँगे।</string>
     <string name="pattern_delete_confirm">हटाएँ</string>
     <string name="pattern_tool_pen">पेन</string>

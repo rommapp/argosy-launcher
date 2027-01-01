@@ -9,6 +9,7 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.domain.model.PatternColors
 import com.nendo.argosy.domain.model.PatternUse
 import com.nendo.argosy.domain.model.PatternUseKind
+import com.nendo.argosy.domain.model.ReadyMadePattern
 import com.nendo.argosy.domain.model.RetroPattern
 import com.nendo.argosy.ui.common.LocalCoverGlowSource
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -57,6 +58,24 @@ fun List<RetroPattern>.patternFor(game: PatternGame?, platformSlug: String?): Re
     .minWithOrNull(compareBy({ (use, _) -> use.kind }, { (use, _) -> -use.key.length }))
     ?.second
 
+private val betweenWords = Regex("[^\\p{L}\\p{N}]+")
+
+private fun words(text: String): String = " ${plain(text).replace(betweenWords, " ").trim()} "
+
+private fun ReadyMadePattern.placeIn(text: String): Int? =
+    names.map { words(text).indexOf(" $it ") }.filter { it >= 0 }.minOrNull()
+
+/**
+ * The ready-made pattern for the franchise [game] is in, going by its series, or by its title when it
+ * has none. In a game of several franchises the one named first in the title counts, and with none
+ * named there it gets no pattern.
+ */
+fun List<ReadyMadePattern>.readyMadeFor(game: PatternGame): ReadyMadePattern? {
+    val known = if (game.series.isEmpty()) this else filter { pattern -> game.series.any { pattern.placeIn(it) != null } }
+    return known.filter { it.placeIn(game.title) != null }.minByOrNull { it.placeIn(game.title) ?: 0 }
+        ?: known.singleOrNull()?.takeIf { game.series.isNotEmpty() }
+}
+
 private const val COVER_SATURATION = 0.55f
 
 /**
@@ -84,13 +103,17 @@ private fun RetroSkin.withClearShades(): RetroSkin {
 }
 
 /**
- * The skin of a page on which [game] is selected, with the pattern the player drew for it.
+ * The skin of a page on which [game] is selected, with the pattern the player drew for it or the
+ * ready-made one for its franchise.
  */
 @Composable
 fun rememberPageSkin(platformSlug: String?, game: PatternGame?): RetroSkin {
     val skin = rememberPageSkin(platformSlug)
     val patterns = PixelLook.patterns
-    val pattern = remember(patterns, game, platformSlug) { patterns.patternFor(game, platformSlug) }
+    val readyMade = PixelLook.readyMadePatterns
+    val pattern = remember(patterns, readyMade, game, platformSlug) {
+        patterns.patternFor(game, platformSlug) ?: game?.let(readyMade::readyMadeFor)?.asDrawn
+    }
     val cover = rememberCoverColor(game?.id?.takeIf { pattern?.colors == PatternColors.COVER })
     return remember(skin, pattern, cover) { pattern?.let { skin.drawnWith(it, cover) } ?: skin }
 }

@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.pattern
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.data.preferences.ReadyMadePatterns
 import com.nendo.argosy.data.preferences.RetroPatternsRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
@@ -43,6 +44,7 @@ private val heldButtons = setOf(
 class PatternEditorViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val patterns: RetroPatternsRepository,
+    private val readyMade: ReadyMadePatterns,
     private val games: GameRepository,
     private val platforms: PlatformRepository
 ) : ViewModel() {
@@ -67,7 +69,10 @@ class PatternEditorViewModel @Inject constructor(
     }
 
     private suspend fun load() {
-        val saved = patternId?.let { id -> patterns.patterns.first().firstOrNull { it.id == id } }
+        val own = patternId?.let { id -> patterns.patterns.first().firstOrNull { it.id == id } }
+        val ready = patternId?.takeIf { own == null }
+            ?.let { id -> readyMade.all.first().firstOrNull { it.id == id }?.asDrawn }
+        val saved = own ?: ready
         library = withContext(Dispatchers.Default) {
             PatternLibrary(
                 games = games.getNames().map { PatternGame(it.id, it.title, it.franchises, it.platformSlug) },
@@ -89,7 +94,7 @@ class PatternEditorViewModel @Inject constructor(
         }
         _state.update { it.copy(isLoaded = true) }
         val use = shown?.uses?.firstOrNull()
-        val isPicked = !isCopy || draft != null
+        val isPicked = !isCopy || draft != null || ready != null
         when {
             use != null -> show(use, isPicked)
             saved == null || isCopy -> firstUse()?.let { show(it, isPicked = !isCopy) }

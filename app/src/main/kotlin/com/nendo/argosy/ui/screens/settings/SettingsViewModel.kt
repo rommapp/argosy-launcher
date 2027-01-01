@@ -1226,6 +1226,8 @@ class SettingsViewModel @Inject constructor(
     ) = screensaverDelegate.change(viewModelScope, change)
 
     fun deletePattern() = patternBrowser.delete(viewModelScope)
+
+    fun setUsesReadyMadePatterns(isOn: Boolean) = patternBrowser.setUsesReadyMade(viewModelScope, isOn)
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)
     fun navigateToGameButtons() = routeNavigateToGameButtons(this)
     fun navigateToControls() = routeNavigateToControls(this)

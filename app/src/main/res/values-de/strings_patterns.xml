@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">Duplizieren</string>
     <string name="pattern_list_hint_delete">Löschen</string>
     <string name="pattern_delete_title">Muster löschen?</string>
+    <string name="pattern_ready_made_header">Fertige Muster</string>
+    <string name="pattern_ready_made_title">Fertige Muster verwenden</string>
+    <string name="pattern_ready_made_subtitle">Für Spiele dieser Reihen, sofern du kein eigenes gezeichnet hast</string>
     <string name="pattern_delete_message">Die Spiele zeigen wieder das Muster ihrer Konsole.</string>
     <string name="pattern_delete_confirm">Löschen</string>
     <string name="pattern_tool_pen">Stift</string>

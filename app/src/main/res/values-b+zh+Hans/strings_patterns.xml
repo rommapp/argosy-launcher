@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">复制</string>
     <string name="pattern_list_hint_delete">删除</string>
     <string name="pattern_delete_title">删除图案？</string>
+    <string name="pattern_ready_made_header">现成图案</string>
+    <string name="pattern_ready_made_title">使用现成图案</string>
+    <string name="pattern_ready_made_subtitle">用于这些系列的游戏，除非您画了自己的图案</string>
     <string name="pattern_delete_message">相关游戏将恢复显示主机自带的图案。</string>
     <string name="pattern_delete_confirm">删除</string>
     <string name="pattern_tool_pen">画笔</string>

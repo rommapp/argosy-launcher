@@ -5,12 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
+import com.nendo.argosy.data.preferences.ReadyMadePatterns
 import com.nendo.argosy.data.preferences.RetroPatternsRepository
 import com.nendo.argosy.data.preferences.ScreenRoom
 import com.nendo.argosy.data.preferences.ScreenRoomStore
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.domain.model.HomeLayoutKind
 import com.nendo.argosy.domain.model.HomeLayoutSettings
+import com.nendo.argosy.domain.model.ReadyMadePattern
 import com.nendo.argosy.domain.model.RetroAccentFrom
 import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.domain.model.RetroPattern
@@ -58,6 +60,12 @@ object PixelLook {
     var patterns: List<RetroPattern> by mutableStateOf(emptyList())
         internal set
 
+    /**
+     * The patterns that come with Argosy, empty while the player has them off.
+     */
+    var readyMadePatterns: List<ReadyMadePattern> by mutableStateOf(emptyList())
+        internal set
+
     internal val console = MutableStateFlow<ConsoleInView?>(null)
 }
 
@@ -77,11 +85,17 @@ class PixelLookWatcher @Inject constructor(
     private val coverGlow: Lazy<CoverGlowSource>,
     private val gradients: Lazy<GradientExtractionDelegate>,
     private val games: Lazy<GameRepository>,
-    private val drawnPatterns: RetroPatternsRepository
+    private val drawnPatterns: RetroPatternsRepository,
+    private val readyMade: ReadyMadePatterns
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start(scope: CoroutineScope) {
         scope.launch { drawnPatterns.patterns.collect { PixelLook.patterns = it } }
+        scope.launch {
+            drawnPatterns.usesReadyMade
+                .flatMapLatest { isOn -> if (isOn) readyMade.all else flowOf(emptyList()) }
+                .collect { PixelLook.readyMadePatterns = it }
+        }
         val worn = combine(displayPreferences.preferences, screenRoom.room) { display, room ->
             display.homeLayout.retro.takeIf { wearsPixelLook(display.homeLayout, room) }
         }

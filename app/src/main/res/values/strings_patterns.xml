@@ -20,6 +20,12 @@
     <string name="pattern_list_hint_duplicate">Duplicate</string>
     <string name="pattern_list_hint_delete">Delete</string>
 
+    <!-- Heading over the patterns that come with the app. Rendered in caps in English. -->
+    <string name="pattern_ready_made_header">Ready Made</string>
+    <!-- Switch: put the patterns that come with the app behind the games of well-known series. -->
+    <string name="pattern_ready_made_title">Use Ready Made Patterns</string>
+    <string name="pattern_ready_made_subtitle">Shown for games in these series unless you drew your own</string>
+
     <string name="pattern_delete_title">Delete Pattern?</string>
     <string name="pattern_delete_message">Its games go back to the console\'s own pattern.</string>
     <string name="pattern_delete_confirm">Delete</string>

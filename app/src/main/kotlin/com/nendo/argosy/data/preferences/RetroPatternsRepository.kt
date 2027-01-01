@@ -2,6 +2,7 @@ package com.nendo.argosy.data.preferences
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nendo.argosy.domain.model.RetroPattern
@@ -23,6 +24,16 @@ class RetroPatternsRepository @Inject constructor(
 ) {
     private object Keys {
         val PATTERNS = stringPreferencesKey("retro_patterns")
+        val USES_READY_MADE = booleanPreferencesKey("retro_ready_made_patterns")
+    }
+
+    /**
+     * Whether a game without a pattern of the player's gets the ready-made one for its franchise.
+     */
+    val usesReadyMade: Flow<Boolean> = dataStore.data.map { it[Keys.USES_READY_MADE] ?: true }.distinctUntilChanged()
+
+    suspend fun setUsesReadyMade(isOn: Boolean) {
+        dataStore.edit { it[Keys.USES_READY_MADE] = isOn }
     }
 
     val patterns: Flow<List<RetroPattern>> = dataStore.data

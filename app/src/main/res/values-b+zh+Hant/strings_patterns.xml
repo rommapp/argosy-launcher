@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">複製</string>
     <string name="pattern_list_hint_delete">刪除</string>
     <string name="pattern_delete_title">刪除圖案？</string>
+    <string name="pattern_ready_made_header">現成圖案</string>
+    <string name="pattern_ready_made_title">使用現成圖案</string>
+    <string name="pattern_ready_made_subtitle">用於這些系列的遊戲，除非您畫了自己的圖案</string>
     <string name="pattern_delete_message">相關遊戲將恢復顯示主機內建的圖案。</string>
     <string name="pattern_delete_confirm">刪除</string>
     <string name="pattern_tool_pen">畫筆</string>

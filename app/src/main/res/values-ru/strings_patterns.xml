@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">Копировать</string>
     <string name="pattern_list_hint_delete">Удалить</string>
     <string name="pattern_delete_title">Удалить узор?</string>
+    <string name="pattern_ready_made_header">Готовые узоры</string>
+    <string name="pattern_ready_made_title">Использовать готовые узоры</string>
+    <string name="pattern_ready_made_subtitle">Для игр этих серий, если вы не нарисовали свой</string>
     <string name="pattern_delete_message">У игр снова будет узор их консоли.</string>
     <string name="pattern_delete_confirm">Удалить</string>
     <string name="pattern_tool_pen">Перо</string>

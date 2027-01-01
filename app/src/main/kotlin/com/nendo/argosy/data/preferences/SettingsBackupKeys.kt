@@ -86,6 +86,7 @@ object SettingsBackupKeys {
     private val HOME_AND_LIBRARY = listOf(
         SettingsBackupKey("home_layout_config", SettingsBackupType.STRING),
         SettingsBackupKey("retro_patterns", SettingsBackupType.STRING),
+        SettingsBackupKey("retro_ready_made_patterns", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("screensaver_start_after_minutes", SettingsBackupType.INT),
         SettingsBackupKey("screensaver_sleep_after_minutes", SettingsBackupType.INT),
         SettingsBackupKey("screensaver_style", SettingsBackupType.STRING),

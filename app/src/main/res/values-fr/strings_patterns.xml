@@ -12,6 +12,9 @@
     <string name="pattern_list_hint_duplicate">Dupliquer</string>
     <string name="pattern_list_hint_delete">Supprimer</string>
     <string name="pattern_delete_title">Supprimer le motif ?</string>
+    <string name="pattern_ready_made_header">Motifs prêts à l\'emploi</string>
+    <string name="pattern_ready_made_title">Utiliser les motifs prêts à l\'emploi</string>
+    <string name="pattern_ready_made_subtitle">Pour les jeux de ces séries, sauf si vous avez dessiné le vôtre</string>
     <string name="pattern_delete_message">Ses jeux reprendront le motif de leur console.</string>
     <string name="pattern_delete_confirm">Supprimer</string>
     <string name="pattern_tool_pen">Stylo</string>

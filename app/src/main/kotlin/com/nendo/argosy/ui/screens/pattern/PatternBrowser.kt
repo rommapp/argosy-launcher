@@ -1,7 +1,9 @@
 package com.nendo.argosy.ui.screens.pattern
 
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.data.preferences.ReadyMadePatterns
 import com.nendo.argosy.data.preferences.RetroPatternsRepository
+import com.nendo.argosy.domain.model.ReadyMadePattern
 import com.nendo.argosy.domain.model.RetroPattern
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -11,42 +13,72 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+private class Block(val first: Int, val size: Int, val columns: Int) {
+    val lastRow: Int get() = (size - 1) / columns
+}
+
 /**
- * The player's own patterns in a grid, after the tile that starts a new one. [deleting] is the one the
- * player is asked about.
+ * The player's own patterns in a grid after the tile that starts a new one, then the switch for the
+ * ready-made ones and a grid of those while it is on. [deleting] is the one the player is asked about.
  */
 data class PatternBrowserState(
     val patterns: List<RetroPattern> = emptyList(),
+    val readyMade: List<ReadyMadePattern> = emptyList(),
+    val usesReadyMade: Boolean = true,
     val focusedIndex: Int = 0,
     val columns: Int = 1,
     val deleting: RetroPattern? = null
 ) {
     val focused: RetroPattern? get() = patterns.getOrNull(focusedIndex - 1)
 
+    val switchIndex: Int get() = patterns.size + 1
+
+    val shownReadyMade: List<ReadyMadePattern> get() = if (usesReadyMade) readyMade else emptyList()
+
+    val focusedReadyMade: ReadyMadePattern? get() = shownReadyMade.getOrNull(focusedIndex - switchIndex - 1)
+
+    val lastIndex: Int get() = switchIndex + shownReadyMade.size
+
+    private val blocks: List<Block>
+        get() = listOf(
+            Block(0, switchIndex, columns),
+            Block(switchIndex, 1, 1),
+            Block(switchIndex + 1, shownReadyMade.size, columns)
+        ).filter { it.size > 0 }
+
     /**
-     * The tile [dx] and [dy] away, or null past the edges of the grid.
+     * The tile [dx] and [dy] away, or null past the edges of the page.
      */
     fun beside(dx: Int, dy: Int): Int? {
-        if (focusedIndex % columns + dx !in 0 until columns) return null
-        val next = focusedIndex + dx + dy * columns
-        val last = patterns.size
+        val at = blocks.indexOfLast { focusedIndex >= it.first }
+        val block = blocks[at]
+        val place = focusedIndex - block.first
+        val column = place % block.columns
+        if (column + dx !in 0 until block.columns) return null
+        val next = place + dx + dy * block.columns
         return when {
-            next in 0..last -> next
-            dy > 0 && focusedIndex / columns < last / columns -> last
+            next in 0 until block.size -> block.first + next
+            dy > 0 && place / block.columns < block.lastRow -> block.first + block.size - 1
+            dy > 0 -> blocks.getOrNull(at + 1)?.let { it.first + column.coerceAtMost(minOf(it.size, it.columns) - 1) }
+            dy < 0 -> blocks.getOrNull(at - 1)?.let { it.first + (it.lastRow * it.columns + column).coerceAtMost(it.size - 1) }
             else -> null
         }
     }
 }
 
 /**
- * Lists the player's patterns and opens the editor on them.
+ * Lists the patterns and opens the editor on them.
  */
-class PatternBrowser @Inject constructor(private val repository: RetroPatternsRepository) {
+class PatternBrowser @Inject constructor(
+    private val repository: RetroPatternsRepository,
+    private val readyMade: ReadyMadePatterns
+) {
     private val _state = MutableStateFlow(PatternBrowserState())
     val state: StateFlow<PatternBrowserState> = _state.asStateFlow()
 
@@ -59,15 +91,20 @@ class PatternBrowser @Inject constructor(private val repository: RetroPatternsRe
 
     fun start(scope: CoroutineScope) {
         scope.launch {
-            repository.patterns.collect { patterns ->
-                _state.update { it.copy(patterns = patterns, focusedIndex = it.focusedIndex.coerceAtMost(patterns.size)) }
+            combine(repository.patterns, readyMade.all, repository.usesReadyMade) { own, ready, isOn ->
+                Triple(own, ready, isOn)
+            }.collect { (own, ready, isOn) ->
+                _state.update {
+                    val next = it.copy(patterns = own, readyMade = ready, usesReadyMade = isOn)
+                    next.copy(focusedIndex = it.focusedIndex.coerceAtMost(next.lastIndex))
+                }
             }
         }
     }
 
     fun setColumns(columns: Int) = _state.update { it.copy(columns = columns.coerceAtLeast(1)) }
 
-    fun focus(index: Int) = _state.update { it.copy(focusedIndex = index.coerceIn(0, it.patterns.size)) }
+    fun focus(index: Int) = _state.update { it.copy(focusedIndex = index.coerceIn(0, it.lastIndex)) }
 
     fun step(dx: Int, dy: Int): Boolean {
         focus(_state.value.beside(dx, dy) ?: return false)
@@ -75,7 +112,13 @@ class PatternBrowser @Inject constructor(private val repository: RetroPatternsRe
     }
 
     fun openFocused() {
-        _routes.trySend(Screen.PatternEditor.createRoute(patternId = _state.value.focused?.id))
+        val state = _state.value
+        val ready = state.focusedReadyMade
+        _routes.trySend(Screen.PatternEditor.createRoute(patternId = ready?.id ?: state.focused?.id, copy = ready != null))
+    }
+
+    fun setUsesReadyMade(scope: CoroutineScope, isOn: Boolean) {
+        scope.launch { repository.setUsesReadyMade(isOn) }
     }
 
     fun duplicateFocused(): Boolean {
@@ -99,7 +142,10 @@ class PatternBrowser @Inject constructor(private val repository: RetroPatternsRe
     }
 }
 
-class PatternBrowserInput(private val browser: PatternBrowser) : InputHandler {
+class PatternBrowserInput(
+    private val browser: PatternBrowser,
+    private val onUseReadyMade: (Boolean) -> Unit
+) : InputHandler {
     override fun onUp(): InputResult = move(0, -1)
 
     override fun onDown(): InputResult = move(0, 1)
@@ -112,6 +158,11 @@ class PatternBrowserInput(private val browser: PatternBrowser) : InputHandler {
         if (browser.step(dx, dy)) InputResult.HANDLED else InputResult.handled(SoundType.BOUNDARY)
 
     override fun onConfirm(): InputResult {
+        val state = browser.state.value
+        if (state.focusedIndex == state.switchIndex) {
+            onUseReadyMade(!state.usesReadyMade)
+            return InputResult.toggled(!state.usesReadyMade)
+        }
         browser.openFocused()
         return InputResult.HANDLED
     }

@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.pattern
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.GameNames
+import com.nendo.argosy.data.preferences.ReadyMadePatterns
 import com.nendo.argosy.data.preferences.RetroPatternsRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
@@ -11,6 +12,7 @@ import com.nendo.argosy.domain.model.PatternGrid
 import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.domain.model.PatternUse
 import com.nendo.argosy.domain.model.PatternUseKind
+import com.nendo.argosy.domain.model.ReadyMadePattern
 import com.nendo.argosy.domain.model.RetroPattern
 import io.mockk.coEvery
 import io.mockk.every
@@ -41,6 +43,8 @@ class PatternEditorDraftTest {
     private val square = PatternDrawing.BLANK.painted(listOf(1 to 1, 2 to 1), PatternInk.SHAPE)
     private val stored = RetroPattern("a", PatternGrid(square), uses = listOf(PatternUse(PatternUseKind.GAME, "1", "Contra")))
     private val patterns = mockk<RetroPatternsRepository> { every { patterns } returns flowOf(listOf(stored)) }
+    private val metroid = ReadyMadePattern("metroid", "Metroid", listOf("metroid"), PatternGrid(square))
+    private val readyMade = mockk<ReadyMadePatterns> { every { all } returns flowOf(listOf(metroid)) }
     private val games = mockk<GameRepository> {
         coEvery { getNames() } returns listOf(GameNames(1, "Contra", null, "nes"), GameNames(2, "Metroid", null, "nes"))
         coEvery { getRecentlyPlayed(any()) } returns emptyList()
@@ -60,10 +64,21 @@ class PatternEditorDraftTest {
     }
 
     private suspend fun editor(handle: SavedStateHandle): PatternEditorViewModel =
-        PatternEditorViewModel(handle, patterns, games, platforms).also { editor ->
+        PatternEditorViewModel(handle, patterns, readyMade, games, platforms).also { editor ->
             opened += editor
             withTimeout(WAIT_MS) { editor.state.first { it.isLoaded && it.matches.isNotEmpty() } }
         }
+
+    @Test
+    fun `a ready-made pattern opens as a new one for its franchise`() = runBlocking {
+        val editor = editor(SavedStateHandle(mapOf("patternId" to "metroid", "copy" to "true")))
+
+        val state = editor.state.value
+        assertEquals(square, state.grid.drawing)
+        assertEquals("Metroid", state.use?.key)
+        assertEquals(listOf("Metroid"), state.matches.map { it.title })
+        assertEquals(null, state.saved)
+    }
 
     private fun draw(editor: PatternEditorViewModel) {
         editor.touch(5, 5)

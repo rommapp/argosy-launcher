@@ -14,8 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,8 +37,10 @@ import com.nendo.argosy.R
 import com.nendo.argosy.domain.model.PatternUseKind
 import com.nendo.argosy.domain.model.RetroPattern
 import com.nendo.argosy.ui.components.LocalNavBarOverlayInset
+import com.nendo.argosy.ui.components.SwitchPreference
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.primitives.FocusIndicators
+import com.nendo.argosy.ui.primitives.GroupHeader
 import com.nendo.argosy.ui.primitives.Icon
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.rowRestFill
@@ -51,6 +55,7 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.util.clickableNoFocus
 
 private const val NEW_TILE = "newPattern"
+private const val READY_MADE_SWITCH = "readyMade"
 
 @Composable
 fun BackdropPatternsSection(viewModel: SettingsViewModel, hasFocus: Boolean) {
@@ -91,6 +96,28 @@ fun BackdropPatternsSection(viewModel: SettingsViewModel, hasFocus: Boolean) {
                     }
                 )
             }
+            item(key = READY_MADE_SWITCH, span = { GridItemSpan(maxLineSpan) }) {
+                ReadyMadeSwitch(
+                    isOn = state.usesReadyMade,
+                    focused = hasFocus && state.focusedIndex == state.switchIndex,
+                    onToggle = {
+                        browser.focus(state.switchIndex)
+                        viewModel.setUsesReadyMadePatterns(it)
+                    }
+                )
+            }
+            itemsIndexed(state.shownReadyMade, key = { _, pattern -> "$READY_MADE_SWITCH:${pattern.id}" }) { place, pattern ->
+                val index = state.switchIndex + 1 + place
+                PatternTile(
+                    pattern = pattern.asDrawn,
+                    focused = hasFocus && state.focusedIndex == index,
+                    onClick = {
+                        browser.focus(index)
+                        browser.openFocused()
+                    },
+                    showsKind = false
+                )
+            }
         }
     }
     ArgosyConfirmModalHost(
@@ -102,6 +129,23 @@ fun BackdropPatternsSection(viewModel: SettingsViewModel, hasFocus: Boolean) {
         onConfirm = viewModel::deletePattern,
         onDismiss = browser::keep
     )
+}
+
+@Composable
+private fun ReadyMadeSwitch(isOn: Boolean, focused: Boolean, onToggle: (Boolean) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        GroupHeader(
+            title = stringResource(R.string.pattern_ready_made_header),
+            modifier = Modifier.padding(vertical = Dimens.spacingXs)
+        )
+        SwitchPreference(
+            title = stringResource(R.string.pattern_ready_made_title),
+            subtitle = stringResource(R.string.pattern_ready_made_subtitle),
+            isEnabled = isOn,
+            isFocused = focused,
+            onToggle = onToggle
+        )
+    }
 }
 
 @Composable
@@ -140,7 +184,7 @@ private fun NewTile(focused: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PatternTile(pattern: RetroPattern, focused: Boolean, onClick: () -> Unit) {
+private fun PatternTile(pattern: RetroPattern, focused: Boolean, onClick: () -> Unit, showsKind: Boolean = true) {
     val theme = LocalArgosyTheme.current
     val type = LocalArgosyType.current
     val use = pattern.uses.firstOrNull()
@@ -165,7 +209,7 @@ private fun PatternTile(pattern: RetroPattern, focused: Boolean, onClick: () -> 
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            if (use != null) {
+            if (use != null && showsKind) {
                 Text(text = stringResource(use.kind.labelRes), style = type.caption, color = theme.accentInk, maxLines = 1)
             }
         }

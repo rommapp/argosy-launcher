@@ -261,6 +261,17 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
         }
     }.launchIn(vm.viewModelScope)
 
+    vm.audiobookshelfDelegate.state.onEach { audiobookshelf ->
+        vm._uiState.update { state ->
+            val updated = state.copy(audiobookshelf = audiobookshelf)
+            if (state.currentSection == SettingsSection.AUDIOBOOKSHELF) {
+                updated.copy(focusedIndex = state.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
+            } else {
+                updated
+            }
+        }
+    }.launchIn(vm.viewModelScope)
+
     vm.raDelegate.state.onEach { ra ->
         vm._uiState.update { it.copy(retroAchievements = ra) }
     }.launchIn(vm.viewModelScope)
@@ -1040,6 +1051,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
         ))
         vm.jellyfinDelegate.refreshMediaDirPath(vm.viewModelScope)
         vm.navidromeDelegate.hydrate()
+        vm.audiobookshelfDelegate.hydrate()
 
         vm.storageDelegate.updateState(StorageState(
             romStoragePath = prefs.storage.romStoragePath ?: "",

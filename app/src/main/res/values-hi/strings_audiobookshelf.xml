@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_audiobookshelf_section_server">सर्वर</string>
+    <string name="settings_audiobookshelf_server_title">ऑडियोबुक सर्वर</string>
+    <string name="settings_audiobookshelf_server_unconfigured">सेट नहीं है</string>
+    <string name="settings_audiobookshelf_browser_title">लॉगिन पेज पर साइन इन करें</string>
+    <string name="settings_audiobookshelf_browser_subtitle">आपके सर्वर का लॉगिन पेज खोलता है</string>
+    <string name="settings_audiobookshelf_password_title">पासवर्ड से साइन इन करें</string>
+    <string name="settings_audiobookshelf_signout_row">साइन आउट करें</string>
+    <string name="settings_audiobookshelf_signed_in_as">%1$s के रूप में साइन इन है</string>
+    <string name="settings_audiobookshelf_connection_title">कनेक्शन</string>
+    <string name="settings_audiobookshelf_connection_checking">सर्वर जाँचा जा रहा है</string>
+    <string name="settings_audiobookshelf_connection_connected">Audiobookshelf %1$s</string>
+    <plurals name="settings_audiobookshelf_connection_titles">
+        <item quantity="one">Audiobookshelf %1$s, %2$d टाइटल</item>
+        <item quantity="other">Audiobookshelf %1$s, %2$d टाइटल</item>
+    </plurals>
+    <string name="settings_audiobookshelf_connection_unknown">कनेक्शन जाँचने के लिए चुनें</string>
+    <string name="settings_audiobookshelf_address_label">सर्वर पता</string>
+    <string name="settings_audiobookshelf_address_save">सेव करें</string>
+    <string name="settings_audiobookshelf_address_saving">सर्वर जाँचा जा रहा है...</string>
+    <string name="settings_audiobookshelf_address_error_empty">सर्वर का पता डालें</string>
+    <string name="settings_audiobookshelf_username_label">यूज़रनेम</string>
+    <string name="settings_audiobookshelf_password_label">पासवर्ड</string>
+    <string name="settings_audiobookshelf_password_submit">साइन इन करें</string>
+    <string name="settings_audiobookshelf_password_busy">साइन इन हो रहा है...</string>
+    <string name="settings_audiobookshelf_password_error_empty">अपना यूज़रनेम और पासवर्ड डालें</string>
+    <string name="settings_audiobookshelf_keyboard_submit">हो गया</string>
+    <string name="settings_audiobookshelf_form_cancel">रद्द करें</string>
+    <string name="settings_audiobookshelf_error_other_server">यह पता किसी Audiobookshelf सर्वर का नहीं है</string>
+    <string name="settings_audiobookshelf_error_signed_out">सर्वर ने आपको साइन आउट कर दिया। फिर से साइन इन करें।</string>
+    <string name="settings_audiobookshelf_error_return_address">अपने सर्वर की सेटिंग में अनुमति वाले मोबाइल रीडायरेक्ट URI में audiobookshelf://oauth जोड़ें</string>
+    <string name="settings_audiobookshelf_error_login_page">लॉगिन पेज लोड नहीं हुआ</string>
+    <string name="settings_audiobookshelf_error_rejected">सर्वर ने साइन इन अस्वीकार कर दिया</string>
+    <string name="settings_audiobookshelf_error_server">सर्वर में कोई समस्या आई। थोड़ी देर में फिर से कोशिश करें।</string>
+    <string name="settings_audiobookshelf_error_unreachable">सर्वर तक नहीं पहुँच सके। पता जाँचें और फिर से कोशिश करें।</string>
+    <string name="settings_audiobookshelf_signout_title">Audiobookshelf से साइन आउट करें?</string>
+    <string name="settings_audiobookshelf_signout_message">आप इस डिवाइस पर Audiobookshelf से साइन आउट हो जाएँगे। आपकी किताबें और प्रगति सर्वर पर ही रहेंगी।</string>
+    <string name="settings_audiobookshelf_signout_confirm">साइन आउट करें</string>
+</resources>

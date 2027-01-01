@@ -59,6 +59,7 @@ import com.nendo.argosy.ui.components.surfaceMaterial
 import com.nendo.argosy.ui.theme.SurfaceRole
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import androidx.compose.ui.text.input.KeyboardType
 import com.nendo.argosy.ui.common.rememberStorageAccessRequest
@@ -879,6 +880,16 @@ fun SettingsScreen(
         destructive = true,
         onConfirm = { viewModel.confirmNavidromeSignOut() },
         onDismiss = { viewModel.cancelNavidromeSignOut() }
+    )
+
+    ArgosyConfirmModalHost(
+        visible = uiState.audiobookshelf.showSignOutConfirm,
+        title = stringResource(R.string.settings_audiobookshelf_signout_title),
+        message = stringResource(R.string.settings_audiobookshelf_signout_message),
+        confirmLabel = stringResource(R.string.settings_audiobookshelf_signout_confirm),
+        destructive = true,
+        onConfirm = { viewModel.audiobookshelfDelegate.confirmSignOut(viewModel.viewModelScope) },
+        onDismiss = { viewModel.audiobookshelfDelegate.cancelSignOut() }
     )
 
     ArgosyConfirmModalHost(

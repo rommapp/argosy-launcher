@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_audiobookshelf_section_server">服务器</string>
+    <string name="settings_audiobookshelf_server_title">有声书服务器</string>
+    <string name="settings_audiobookshelf_server_unconfigured">未配置</string>
+    <string name="settings_audiobookshelf_browser_title">在登录页面登录</string>
+    <string name="settings_audiobookshelf_browser_subtitle">打开你的服务器的登录页面</string>
+    <string name="settings_audiobookshelf_password_title">使用密码登录</string>
+    <string name="settings_audiobookshelf_signout_row">退出登录</string>
+    <string name="settings_audiobookshelf_signed_in_as">已登录为 %1$s</string>
+    <string name="settings_audiobookshelf_connection_title">连接</string>
+    <string name="settings_audiobookshelf_connection_checking">正在检查服务器</string>
+    <string name="settings_audiobookshelf_connection_connected">Audiobookshelf %1$s</string>
+    <plurals name="settings_audiobookshelf_connection_titles">
+        <item quantity="other">Audiobookshelf %1$s，%2$d 本</item>
+    </plurals>
+    <string name="settings_audiobookshelf_connection_unknown">选择以检查连接</string>
+    <string name="settings_audiobookshelf_address_label">服务器地址</string>
+    <string name="settings_audiobookshelf_address_save">保存</string>
+    <string name="settings_audiobookshelf_address_saving">正在检查服务器...</string>
+    <string name="settings_audiobookshelf_address_error_empty">请输入服务器地址</string>
+    <string name="settings_audiobookshelf_username_label">用户名</string>
+    <string name="settings_audiobookshelf_password_label">密码</string>
+    <string name="settings_audiobookshelf_password_submit">登录</string>
+    <string name="settings_audiobookshelf_password_busy">正在登录...</string>
+    <string name="settings_audiobookshelf_password_error_empty">请输入用户名和密码</string>
+    <string name="settings_audiobookshelf_keyboard_submit">完成</string>
+    <string name="settings_audiobookshelf_form_cancel">取消</string>
+    <string name="settings_audiobookshelf_error_other_server">该地址不是 Audiobookshelf 服务器</string>
+    <string name="settings_audiobookshelf_error_signed_out">服务器已让你退出登录。请重新登录。</string>
+    <string name="settings_audiobookshelf_error_return_address">请在服务器设置中将 audiobookshelf://oauth 添加到允许的移动端重定向 URI</string>
+    <string name="settings_audiobookshelf_error_login_page">登录页面未能加载</string>
+    <string name="settings_audiobookshelf_error_rejected">服务器拒绝了登录</string>
+    <string name="settings_audiobookshelf_error_server">服务器出现问题。请稍后重试。</string>
+    <string name="settings_audiobookshelf_error_unreachable">无法连接到服务器。请检查地址后重试。</string>
+    <string name="settings_audiobookshelf_signout_title">退出 Audiobookshelf 登录？</string>
+    <string name="settings_audiobookshelf_signout_message">你将在此设备上退出 Audiobookshelf 登录。你的书籍和进度仍保留在服务器上。</string>
+    <string name="settings_audiobookshelf_signout_confirm">退出登录</string>
+</resources>

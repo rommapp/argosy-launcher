@@ -172,6 +172,7 @@ class SettingsViewModel @Inject constructor(
     val steamDelegate: SteamSettingsDelegate,
     val jellyfinDelegate: com.nendo.argosy.ui.screens.settings.delegates.JellyfinSettingsDelegate,
     val navidromeDelegate: com.nendo.argosy.ui.screens.settings.delegates.NavidromeSettingsDelegate,
+    val audiobookshelfDelegate: com.nendo.argosy.ui.screens.settings.delegates.AudiobookshelfSettingsDelegate,
     val raDelegate: RASettingsDelegate,
     val metadataProvidersDelegate: com.nendo.argosy.ui.screens.settings.delegates.MetadataProvidersSettingsDelegate,
     val missingRomsDelegate: com.nendo.argosy.ui.screens.settings.delegates.MissingRomsSettingsDelegate,

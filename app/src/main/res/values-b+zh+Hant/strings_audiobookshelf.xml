@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_audiobookshelf_section_server">伺服器</string>
+    <string name="settings_audiobookshelf_server_title">有聲書伺服器</string>
+    <string name="settings_audiobookshelf_server_unconfigured">尚未設定</string>
+    <string name="settings_audiobookshelf_browser_title">在登入頁面登入</string>
+    <string name="settings_audiobookshelf_browser_subtitle">開啟你的伺服器的登入頁面</string>
+    <string name="settings_audiobookshelf_password_title">使用密碼登入</string>
+    <string name="settings_audiobookshelf_signout_row">登出</string>
+    <string name="settings_audiobookshelf_signed_in_as">已登入為 %1$s</string>
+    <string name="settings_audiobookshelf_connection_title">連線</string>
+    <string name="settings_audiobookshelf_connection_checking">正在檢查伺服器</string>
+    <string name="settings_audiobookshelf_connection_connected">Audiobookshelf %1$s</string>
+    <plurals name="settings_audiobookshelf_connection_titles">
+        <item quantity="other">Audiobookshelf %1$s，%2$d 本</item>
+    </plurals>
+    <string name="settings_audiobookshelf_connection_unknown">選取以檢查連線</string>
+    <string name="settings_audiobookshelf_address_label">伺服器位址</string>
+    <string name="settings_audiobookshelf_address_save">儲存</string>
+    <string name="settings_audiobookshelf_address_saving">正在檢查伺服器&#8230;</string>
+    <string name="settings_audiobookshelf_address_error_empty">請輸入伺服器位址</string>
+    <string name="settings_audiobookshelf_username_label">使用者名稱</string>
+    <string name="settings_audiobookshelf_password_label">密碼</string>
+    <string name="settings_audiobookshelf_password_submit">登入</string>
+    <string name="settings_audiobookshelf_password_busy">登入中&#8230;</string>
+    <string name="settings_audiobookshelf_password_error_empty">請輸入使用者名稱和密碼</string>
+    <string name="settings_audiobookshelf_keyboard_submit">完成</string>
+    <string name="settings_audiobookshelf_form_cancel">取消</string>
+    <string name="settings_audiobookshelf_error_other_server">該位址不是 Audiobookshelf 伺服器</string>
+    <string name="settings_audiobookshelf_error_signed_out">伺服器已將你登出。請重新登入。</string>
+    <string name="settings_audiobookshelf_error_return_address">請在伺服器設定中將 audiobookshelf://oauth 加入允許的行動裝置重新導向 URI</string>
+    <string name="settings_audiobookshelf_error_login_page">登入頁面未能載入</string>
+    <string name="settings_audiobookshelf_error_rejected">伺服器拒絕了登入</string>
+    <string name="settings_audiobookshelf_error_server">伺服器發生問題。請稍後再試一次。</string>
+    <string name="settings_audiobookshelf_error_unreachable">無法連線到伺服器。請檢查位址後再試一次。</string>
+    <string name="settings_audiobookshelf_signout_title">要登出 Audiobookshelf 嗎？</string>
+    <string name="settings_audiobookshelf_signout_message">你將在此裝置上登出 Audiobookshelf。你的書籍和進度仍會保留在伺服器上。</string>
+    <string name="settings_audiobookshelf_signout_confirm">登出</string>
+</resources>

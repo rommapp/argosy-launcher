@@ -35,6 +35,7 @@ import com.nendo.argosy.ui.screens.settings.sections.MainSettingsSection
 import com.nendo.argosy.ui.screens.settings.sections.ManagedInstallersSection
 import com.nendo.argosy.ui.screens.settings.sections.MetadataProvidersSection
 import com.nendo.argosy.ui.screens.settings.sections.MissingRomsSection
+import com.nendo.argosy.ui.screens.settings.sections.AudiobookshelfSection
 import com.nendo.argosy.ui.screens.settings.sections.NavidromeSection
 import com.nendo.argosy.ui.screens.settings.sections.NavigationSection
 import com.nendo.argosy.ui.screens.settings.sections.NetworkSection
@@ -80,6 +81,7 @@ internal fun SettingsSectionContent(
         SettingsSection.STEAM_SETTINGS -> SteamSection(uiState, viewModel)
         SettingsSection.JELLYFIN -> JellyfinSection(uiState, viewModel)
         SettingsSection.NAVIDROME -> NavidromeSection(uiState, viewModel)
+        SettingsSection.AUDIOBOOKSHELF -> AudiobookshelfSection(uiState, viewModel)
         SettingsSection.NETWORK_BLUETOOTH -> NetworkSection(viewModel)
         SettingsSection.RETRO_ACHIEVEMENTS -> RASettingsSection(uiState, viewModel)
         SettingsSection.METADATA_PROVIDERS -> MetadataProvidersSection(uiState, viewModel)

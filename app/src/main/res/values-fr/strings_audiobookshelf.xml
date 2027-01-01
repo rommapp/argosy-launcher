@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_audiobookshelf_section_server">SERVEUR</string>
+    <string name="settings_audiobookshelf_server_title">Serveur de livres audio</string>
+    <string name="settings_audiobookshelf_server_unconfigured">Non configuré</string>
+    <string name="settings_audiobookshelf_browser_title">Se connecter sur la page de connexion</string>
+    <string name="settings_audiobookshelf_browser_subtitle">Ouvre la page de connexion de votre serveur</string>
+    <string name="settings_audiobookshelf_password_title">Se connecter avec un mot de passe</string>
+    <string name="settings_audiobookshelf_signout_row">Se déconnecter</string>
+    <string name="settings_audiobookshelf_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="settings_audiobookshelf_connection_title">Connexion</string>
+    <string name="settings_audiobookshelf_connection_checking">Vérification du serveur</string>
+    <string name="settings_audiobookshelf_connection_connected">Audiobookshelf %1$s</string>
+    <plurals name="settings_audiobookshelf_connection_titles">
+        <item quantity="one">Audiobookshelf %1$s, %2$d titre</item>
+        <item quantity="many">Audiobookshelf %1$s, %2$d de titres</item>
+        <item quantity="other">Audiobookshelf %1$s, %2$d titres</item>
+    </plurals>
+    <string name="settings_audiobookshelf_connection_unknown">Sélectionnez pour vérifier la connexion</string>
+    <string name="settings_audiobookshelf_address_label">Adresse du serveur</string>
+    <string name="settings_audiobookshelf_address_save">Enregistrer</string>
+    <string name="settings_audiobookshelf_address_saving">Vérification du serveur...</string>
+    <string name="settings_audiobookshelf_address_error_empty">Saisissez une adresse de serveur</string>
+    <string name="settings_audiobookshelf_username_label">Nom d\'utilisateur</string>
+    <string name="settings_audiobookshelf_password_label">Mot de passe</string>
+    <string name="settings_audiobookshelf_password_submit">Se connecter</string>
+    <string name="settings_audiobookshelf_password_busy">Connexion en cours...</string>
+    <string name="settings_audiobookshelf_password_error_empty">Saisissez votre nom d\'utilisateur et votre mot de passe</string>
+    <string name="settings_audiobookshelf_keyboard_submit">Terminé</string>
+    <string name="settings_audiobookshelf_form_cancel">Annuler</string>
+    <string name="settings_audiobookshelf_error_other_server">Cette adresse n\'est pas un serveur Audiobookshelf</string>
+    <string name="settings_audiobookshelf_error_signed_out">Le serveur vous a déconnecté. Reconnectez-vous.</string>
+    <string name="settings_audiobookshelf_error_return_address">Ajoutez audiobookshelf://oauth aux URI de redirection mobile autorisées dans les paramètres de votre serveur</string>
+    <string name="settings_audiobookshelf_error_login_page">La page de connexion ne s\'est pas chargée</string>
+    <string name="settings_audiobookshelf_error_rejected">Le serveur a refusé la connexion</string>
+    <string name="settings_audiobookshelf_error_server">Le serveur a rencontré un problème. Réessayez dans un instant.</string>
+    <string name="settings_audiobookshelf_error_unreachable">Impossible de joindre le serveur. Vérifiez l\'adresse et réessayez.</string>
+    <string name="settings_audiobookshelf_signout_title">Se déconnecter d\'Audiobookshelf ?</string>
+    <string name="settings_audiobookshelf_signout_message">Vous serez déconnecté d\'Audiobookshelf sur cet appareil. Vos livres et votre progression restent sur le serveur.</string>
+    <string name="settings_audiobookshelf_signout_confirm">Se déconnecter</string>
+</resources>

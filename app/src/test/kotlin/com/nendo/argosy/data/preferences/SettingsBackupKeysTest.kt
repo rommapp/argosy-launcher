@@ -19,7 +19,9 @@ class SettingsBackupKeysTest {
         "ra_proxy_address", "social_session_token", "social_user_id", "social_username",
         "social_display_name", "jellyfin_access_token", "jellyfin_device_id",
         "jellyfin_server_url", "jellyfin_second_server_url", "jellyfin_server_id", "jellyfin_user_id", "jellyfin_user_name", "navidrome_server_url",
-        "navidrome_username", "navidrome_password", "navidrome_server_version", "quaypass_credential",
+        "navidrome_username", "navidrome_password", "navidrome_server_version",
+        "audiobookshelf_server_url", "audiobookshelf_username", "audiobookshelf_access_token",
+        "audiobookshelf_refresh_token","quaypass_credential",
         "quaypass_credential_expires_at", "quaypass_client_install_id",
         "quaypass_install_key_alias", "quaypass_install_social_user_id", "igdb_client_id",
         "igdb_client_secret"

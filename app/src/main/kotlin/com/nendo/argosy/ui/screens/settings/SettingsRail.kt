@@ -69,6 +69,11 @@ enum class SettingsRailEntry(
     STEAM(SettingsRailGroup.CONNECTIONS, R.string.settings_main_steam_title, SettingsSection.STEAM_SETTINGS),
     JELLYFIN(SettingsRailGroup.CONNECTIONS, R.string.settings_main_jellyfin_title, SettingsSection.JELLYFIN),
     NAVIDROME(SettingsRailGroup.CONNECTIONS, R.string.settings_navidrome_main_title, SettingsSection.NAVIDROME),
+    AUDIOBOOKSHELF(
+        SettingsRailGroup.CONNECTIONS,
+        R.string.settings_audiobookshelf_rail_title,
+        SettingsSection.AUDIOBOOKSHELF
+    ),
     SOCIAL(SettingsRailGroup.CONNECTIONS, R.string.settings_main_social_title, SettingsSection.SOCIAL),
     PERMISSIONS(SettingsRailGroup.SYSTEM, R.string.settings_main_permissions_title, SettingsSection.PERMISSIONS),
     MANAGED_INSTALLERS(

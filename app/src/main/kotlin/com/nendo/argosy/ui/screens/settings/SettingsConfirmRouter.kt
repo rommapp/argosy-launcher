@@ -109,6 +109,10 @@ import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_CONFIG_CANCEL_I
 import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_CONFIG_SAVE_INDEX
 import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_LOGIN_CANCEL_INDEX
 import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_LOGIN_SUBMIT_INDEX
+import com.nendo.argosy.ui.screens.settings.components.audiobookshelfFormMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.components.closeAudiobookshelfForm
+import com.nendo.argosy.ui.screens.settings.components.confirmAudiobookshelfForm
+import com.nendo.argosy.ui.screens.settings.sections.audiobookshelfSettings
 import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
@@ -156,6 +160,9 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         } else {
             navidromeSettings.confirm(vm, state)
         }
+        SettingsSection.AUDIOBOOKSHELF -> state.audiobookshelf.form
+            ?.let { confirmAudiobookshelfForm(vm, it, state.focusedIndex) }
+            ?: audiobookshelfSettings.confirm(vm, state)
         SettingsSection.NETWORK_BLUETOOTH -> InputResult.HANDLED
         SettingsSection.RETRO_ACHIEVEMENTS -> if (raFormOpen(state)) {
             when (state.focusedIndex) {
@@ -829,6 +836,7 @@ private fun routeDismissTopOverlay(vm: SettingsViewModel): Boolean {
         state.jellyfin.showLoginForm -> { vm.hideJellyfinLoginForm(); true }
         state.navidrome.configuring -> { vm.cancelNavidromeConfig(); true }
         state.navidrome.showLoginForm -> { vm.hideNavidromeLoginForm(); true }
+        state.audiobookshelf.form != null -> { closeAudiobookshelfForm(vm); true }
         state.retroAchievements.webApiKeyEditor != null -> { vm.closeRAWebApiKeyEditor(); true }
         state.metadataProviders.igdbEditor != null -> { vm.closeIgdbEditor(); true }
         state.metadataProviders.showScanChooser -> { vm.closeScanChooser(); true }
@@ -950,6 +958,8 @@ internal fun routeMaxFocusIndexOf(
         state.navidrome.showLoginForm -> NAVIDROME_LOGIN_CANCEL_INDEX
         else -> navidromeSettings.layout.maxFocusIndex(state)
     }
+    SettingsSection.AUDIOBOOKSHELF -> state.audiobookshelf.form?.let(::audiobookshelfFormMaxFocusIndex)
+        ?: audiobookshelfSettings.layout.maxFocusIndex(state)
     SettingsSection.NETWORK_BLUETOOTH -> 0
     SettingsSection.RETRO_ACHIEVEMENTS -> if (raFormOpen(state)) 3 else raSettings.layout.maxFocusIndex(state)
     SettingsSection.METADATA_PROVIDERS -> metadataProvidersSettings.layout.maxFocusIndex(state)

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings entry for the Audiobookshelf audiobook server. Product name, never translated. -->
+    <string name="settings_audiobookshelf_rail_title" translatable="false">Audiobookshelf</string>
+    <!-- Screen title of the Audiobookshelf settings page. Product name, never translated. -->
+    <string name="settings_audiobookshelf_header" translatable="false">Audiobookshelf</string>
+    <!-- Breadcrumb for search results inside the Audiobookshelf page. Product name. -->
+    <string name="settings_audiobookshelf_search_crumb" translatable="false">Audiobookshelf</string>
+
+    <!-- Heading over the server address and sign-in rows. Noun. Rendered in caps in English. -->
+    <string name="settings_audiobookshelf_section_server">SERVER</string>
+    <!-- Row naming the audiobook server's address. Noun phrase. -->
+    <string name="settings_audiobookshelf_server_title">Audiobook Server</string>
+    <!-- Second line of that row when no address has been entered. -->
+    <string name="settings_audiobookshelf_server_unconfigured">Not configured</string>
+
+    <!-- Row that opens the server's login page, for example Authentik. Verb phrase. -->
+    <string name="settings_audiobookshelf_browser_title">Sign In on the Login Page</string>
+    <!-- Second line of that row when the server gives its login button no text of its own. -->
+    <string name="settings_audiobookshelf_browser_subtitle">Opens your server\'s login page</string>
+    <!-- Row that opens the username and password form. Verb phrase. -->
+    <string name="settings_audiobookshelf_password_title">Sign In with a Password</string>
+    <!-- Row that signs the account out. Verb phrase. -->
+    <string name="settings_audiobookshelf_signout_row">Sign Out</string>
+    <!-- Second line of that row. %1$s is the user name. -->
+    <string name="settings_audiobookshelf_signed_in_as">Signed in as %1$s</string>
+
+    <!-- Row showing whether the server answers. Noun. -->
+    <string name="settings_audiobookshelf_connection_title">Connection</string>
+    <!-- Second line of that row while the server is being asked. -->
+    <string name="settings_audiobookshelf_connection_checking">Checking the server</string>
+    <!-- Second line of that row when the server answered and nobody is signed in. %1$s is the server version, e.g. 2.30.0. -->
+    <string name="settings_audiobookshelf_connection_connected">Audiobookshelf %1$s</string>
+    <!-- Second line of that row while signed in. %1$s is the server version, %2$d how many audiobooks, ebooks and podcasts the account can see. -->
+    <plurals name="settings_audiobookshelf_connection_titles">
+        <item quantity="one">Audiobookshelf %1$s, %2$d title</item>
+        <item quantity="other">Audiobookshelf %1$s, %2$d titles</item>
+    </plurals>
+    <!-- Second line of that row before the server has been asked. -->
+    <string name="settings_audiobookshelf_connection_unknown">Select to check the connection</string>
+
+    <!-- Label of the server address field. Noun phrase. -->
+    <string name="settings_audiobookshelf_address_label">Server Address</string>
+    <!-- Example address shown in the empty field. A URL, never translated. -->
+    <string name="settings_audiobookshelf_address_placeholder" translatable="false">https://audiobooks.example.com</string>
+    <!-- Row that saves the address. Verb. -->
+    <string name="settings_audiobookshelf_address_save">Save</string>
+    <!-- Same row while the server is being asked. -->
+    <string name="settings_audiobookshelf_address_saving">Checking the Server...</string>
+    <!-- Error under the address field when it is empty. -->
+    <string name="settings_audiobookshelf_address_error_empty">Enter a server address</string>
+
+    <!-- Label of the user name field. Noun. -->
+    <string name="settings_audiobookshelf_username_label">Username</string>
+    <!-- Label of the password field. Noun. -->
+    <string name="settings_audiobookshelf_password_label">Password</string>
+    <!-- Row that submits the sign-in form. Verb phrase. -->
+    <string name="settings_audiobookshelf_password_submit">Sign In</string>
+    <!-- Same row while the server is answering. -->
+    <string name="settings_audiobookshelf_password_busy">Signing In...</string>
+    <!-- Error when either field is empty. -->
+    <string name="settings_audiobookshelf_password_error_empty">Enter your username and password</string>
+    <!-- On-screen keyboard key that finishes a field. -->
+    <string name="settings_audiobookshelf_keyboard_submit">Done</string>
+    <!-- Row that leaves either form. Verb. -->
+    <string name="settings_audiobookshelf_form_cancel">Cancel</string>
+
+    <!-- Error when something other than Audiobookshelf answers at the address. -->
+    <string name="settings_audiobookshelf_error_other_server">That address isn\'t an Audiobookshelf server</string>
+    <!-- Error when the server ended the sign-in. -->
+    <string name="settings_audiobookshelf_error_signed_out">The server signed you out. Sign in again.</string>
+    <!-- Error when the server\'s settings don\'t allow apps to sign in through its login page. Keep audiobookshelf://oauth exactly as it is. -->
+    <string name="settings_audiobookshelf_error_return_address">Add audiobookshelf://oauth to the allowed mobile redirect URIs in your server\'s settings</string>
+    <!-- Error when the server\'s login page did not load. -->
+    <string name="settings_audiobookshelf_error_login_page">The login page didn\'t load</string>
+    <!-- Error when the server refused the sign-in. -->
+    <string name="settings_audiobookshelf_error_rejected">The server refused the sign-in</string>
+    <!-- Error when the server answered with a fault of its own. -->
+    <string name="settings_audiobookshelf_error_server">The server ran into a problem. Try again in a moment.</string>
+    <!-- Error when the server could not be reached at all. -->
+    <string name="settings_audiobookshelf_error_unreachable">Could not reach the server. Check the address and try again.</string>
+
+    <!-- Title of the sign-out confirmation. Question. -->
+    <string name="settings_audiobookshelf_signout_title">Sign Out of Audiobookshelf?</string>
+    <!-- Body of the sign-out confirmation. -->
+    <string name="settings_audiobookshelf_signout_message">You\'ll be signed out of Audiobookshelf on this device. Your books and progress stay on the server.</string>
+    <!-- Confirm button of the sign-out confirmation. Verb phrase. -->
+    <string name="settings_audiobookshelf_signout_confirm">Sign Out</string>
+</resources>

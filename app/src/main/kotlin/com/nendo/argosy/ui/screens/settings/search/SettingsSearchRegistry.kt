@@ -34,6 +34,8 @@ import com.nendo.argosy.ui.screens.settings.sections.hasRommConnection
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinSettings
 import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSettings
+import com.nendo.argosy.ui.screens.settings.sections.audiobookshelfFormOpen
+import com.nendo.argosy.ui.screens.settings.sections.audiobookshelfSettings
 import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
 import com.nendo.argosy.ui.screens.settings.sections.permissionsLayout
@@ -174,6 +176,15 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         keyOf = { it.key },
         reachable = { !navidromeFormOpen(it) },
         open = { it.navigateToSection(SettingsSection.NAVIDROME) }
+    )
+    SettingsSection.AUDIOBOOKSHELF -> SettingsSearchSource.Rows(
+        section = SettingsSection.AUDIOBOOKSHELF,
+        path = listOf(R.string.settings_audiobookshelf_search_crumb),
+        layout = audiobookshelfSettings.layout,
+        stateOf = { it },
+        keyOf = { it.key },
+        reachable = { !audiobookshelfFormOpen(it) },
+        open = { it.navigateToSection(SettingsSection.AUDIOBOOKSHELF) }
     )
     SettingsSection.NETWORK_BLUETOOTH -> SettingsSearchSource.NotSearchable(SettingsSection.NETWORK_BLUETOOTH)
     SettingsSection.RETRO_ACHIEVEMENTS -> SettingsSearchSource.Rows(

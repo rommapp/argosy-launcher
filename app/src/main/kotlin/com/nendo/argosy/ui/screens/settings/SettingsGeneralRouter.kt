@@ -194,6 +194,7 @@ internal fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSect
             vm.refreshJellyfinConnection()
         }
         SettingsSection.NAVIDROME -> vm.checkNavidromeConnection()
+        SettingsSection.AUDIOBOOKSHELF -> vm.audiobookshelfDelegate.checkConnection(vm.viewModelScope)
         SettingsSection.METADATA_PROVIDERS -> vm.verifyIgdbCredentials()
         SettingsSection.PERMISSIONS -> vm.permissionsDelegate.refreshPermissions()
         SettingsSection.SHADER_STACK -> vm.shaderChainManager.loadChain(

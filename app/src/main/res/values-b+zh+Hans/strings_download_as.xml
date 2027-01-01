@@ -9,5 +9,9 @@
     <string name="gamedetail_menu_play_button_converting">正在服务器上转换…</string>
     <string name="downloads_file_state_converting">正在服务器上转换…</string>
     <string name="downloads_item_status_converting">正在服务器上转换…</string>
+    <string name="retro_home_fact_converting">正在服务器上转换</string>
+    <string name="gamesview_pane_converting">正在服务器上转换</string>
+    <string name="gamesview_row_converting">转换中</string>
+    <string name="ui_download_mark_converting">正在服务器上转换</string>
     <string name="sync_download_service_converting">正在服务器上转换：%1$s</string>
 </resources>

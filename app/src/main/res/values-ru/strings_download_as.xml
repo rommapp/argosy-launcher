@@ -9,5 +9,9 @@
     <string name="gamedetail_menu_play_button_converting">Конвертация на сервере…</string>
     <string name="downloads_file_state_converting">Конвертация на сервере…</string>
     <string name="downloads_item_status_converting">Конвертация на сервере…</string>
+    <string name="retro_home_fact_converting">Конвертация на сервере</string>
+    <string name="gamesview_pane_converting">Конвертация на сервере</string>
+    <string name="gamesview_row_converting">Конвертация</string>
+    <string name="ui_download_mark_converting">Конвертация на сервере</string>
     <string name="sync_download_service_converting">Конвертация на сервере: %1$s</string>
 </resources>

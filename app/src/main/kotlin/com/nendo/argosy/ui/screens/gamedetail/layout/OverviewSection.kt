@@ -514,7 +514,7 @@ private fun OverviewButtons(
             }
         }
     )
-    PlayProgress(status = uiState.downloadStatus, downloadProgress = downloadProgress)
+    PlayProgress(uiState.downloadStatus, uiState.downloadWaitStatus, downloadProgress)
 }
 
 @Composable

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import com.nendo.argosy.R
 import com.nendo.argosy.data.download.DownloadManager
+import com.nendo.argosy.data.download.DownloadQueueState
 import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.model.VariantCategory
@@ -84,8 +85,32 @@ class DownloadDelegate @Inject constructor(
         _state.value = DownloadUiState()
     }
 
-    fun updateDownloadStatus(status: GameDownloadStatus, progress: Float) {
-        _state.update { it.copy(downloadStatus = status, downloadProgress = progress, downloadWaitStatus = null) }
+    /**
+     * Sets what the files on the device say about [gameId]. A download under way for it comes first.
+     */
+    fun updateDownloadStatus(gameId: Long, status: GameDownloadStatus, progress: Float) {
+        val queue = downloadManager.state.value
+        val download = underWay(queue, gameId)
+        if (download != null) trackedDownloadGameId = gameId
+        val (shownStatus, shownProgress) = download ?: (status to progress)
+        val waitStatus = queue.activeDownloads.find { it.gameId == gameId }?.toDownloadWaitStatus()
+        _state.update {
+            it.copy(downloadStatus = shownStatus, downloadProgress = shownProgress, downloadWaitStatus = waitStatus)
+        }
+    }
+
+    private fun underWay(queueState: DownloadQueueState, gameId: Long): Pair<GameDownloadStatus, Float>? {
+        val active = queueState.activeDownloads.find { it.gameId == gameId }
+        val download = active ?: queueState.queue.find { it.gameId == gameId } ?: return null
+        return when {
+            download.state == DownloadState.EXTRACTING || download.state == DownloadState.MOVING ->
+                GameDownloadStatus.EXTRACTING to download.extractionPercent
+            active != null -> GameDownloadStatus.DOWNLOADING to download.progressPercent
+            download.state == DownloadState.PAUSED -> GameDownloadStatus.PAUSED to download.progressPercent
+            download.state == DownloadState.WAITING_FOR_STORAGE ->
+                GameDownloadStatus.WAITING_FOR_STORAGE to download.progressPercent
+            else -> GameDownloadStatus.QUEUED to 0f
+        }
     }
 
     fun updateDownloadSize(sizeBytes: Long?) {
@@ -102,26 +127,7 @@ class DownloadDelegate @Inject constructor(
                 val queued = queueState.queue.find { it.gameId == gameId }
                 val completed = queueState.completed.filter { it.gameId == gameId }.maxByOrNull { it.id }
 
-                val result: Pair<GameDownloadStatus, Float>? = when {
-                    activeDownload?.state == DownloadState.EXTRACTING ||
-                        activeDownload?.state == DownloadState.MOVING -> {
-                        GameDownloadStatus.EXTRACTING to activeDownload.extractionPercent
-                    }
-                    activeDownload != null -> {
-                        GameDownloadStatus.DOWNLOADING to activeDownload.progressPercent
-                    }
-                    queued?.state == DownloadState.EXTRACTING || queued?.state == DownloadState.MOVING -> {
-                        GameDownloadStatus.EXTRACTING to queued.extractionPercent
-                    }
-                    queued?.state == DownloadState.PAUSED -> {
-                        GameDownloadStatus.PAUSED to queued.progressPercent
-                    }
-                    queued?.state == DownloadState.WAITING_FOR_STORAGE -> {
-                        GameDownloadStatus.WAITING_FOR_STORAGE to queued.progressPercent
-                    }
-                    queued != null -> {
-                        GameDownloadStatus.QUEUED to 0f
-                    }
+                val result: Pair<GameDownloadStatus, Float>? = underWay(queueState, gameId) ?: when {
                     completed?.state == DownloadState.COMPLETED -> {
                         onCompleted(gameId)
                         GameDownloadStatus.DOWNLOADED to 1f

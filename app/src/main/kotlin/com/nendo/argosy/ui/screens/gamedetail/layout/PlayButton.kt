@@ -109,15 +109,17 @@ internal fun PlayButton(
 }
 
 @Composable
-internal fun PlayProgress(status: GameDownloadStatus, downloadProgress: State<Float>) {
+internal fun PlayProgress(status: GameDownloadStatus, waitStatus: DownloadWaitStatus?, downloadProgress: State<Float>) {
+    val converting = status == GameDownloadStatus.DOWNLOADING && waitStatus == DownloadWaitStatus.CONVERTING
     val style = when (status) {
-        GameDownloadStatus.DOWNLOADING, GameDownloadStatus.QUEUED -> ProgressBarStyle.Active
+        GameDownloadStatus.DOWNLOADING, GameDownloadStatus.QUEUED ->
+            if (converting) ProgressBarStyle.Working else ProgressBarStyle.Active
         GameDownloadStatus.EXTRACTING -> ProgressBarStyle.Working
         GameDownloadStatus.PAUSED, GameDownloadStatus.WAITING_FOR_STORAGE -> ProgressBarStyle.Paused
         else -> return
     }
     ArgosyProgressBar(
-        progress = downloadProgress.value,
+        progress = if (converting) null else downloadProgress.value,
         style = style,
         modifier = Modifier
             .padding(top = Dimens.spacingSm)

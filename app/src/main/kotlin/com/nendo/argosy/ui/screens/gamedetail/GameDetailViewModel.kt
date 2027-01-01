@@ -843,7 +843,7 @@ class GameDetailViewModel @Inject constructor(
                 else -> game.fileSizeBytes
             }
 
-            downloadDelegate.updateDownloadStatus(downloadStatus, if (downloadStatus == GameDownloadStatus.DOWNLOADED) 1f else 0f)
+            downloadDelegate.updateDownloadStatus(gameId, downloadStatus, if (downloadStatus == GameDownloadStatus.DOWNLOADED) 1f else 0f)
             downloadDelegate.updateDownloadSize(downloadSizeBytes)
 
             val isHiddenForOwner = gameRepository.isGameHidden(gameId)

@@ -9,5 +9,9 @@
     <string name="gamedetail_menu_play_button_converting">Convertendo no servidor…</string>
     <string name="downloads_file_state_converting">Convertendo no servidor…</string>
     <string name="downloads_item_status_converting">Convertendo no servidor…</string>
+    <string name="retro_home_fact_converting">Convertendo no servidor</string>
+    <string name="gamesview_pane_converting">Convertendo no servidor</string>
+    <string name="gamesview_row_converting">Convertendo</string>
+    <string name="ui_download_mark_converting">Convertendo no servidor</string>
     <string name="sync_download_service_converting">Convertendo no servidor: %1$s</string>
 </resources>

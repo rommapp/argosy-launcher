@@ -45,6 +45,7 @@ import kotlin.math.sign
 private const val SHOULDER = 18
 private const val FOOT = RETRO_CARD_FOOT
 private const val BLOCKS = 10
+private const val RUNNER_BLOCKS = 3
 private const val BLOCK_PITCH = 4
 private const val CUP_BAR = 24
 private const val CUP_LEFT = 55
@@ -232,7 +233,9 @@ private class CardPainter(
         val wide = card.grow > 0.5f
         val fill = covers.fill(item)
         val game = (item as? HomeRowItem.Game)?.game
+        val runner = covers.runnerAt(item, BLOCKS + RUNNER_BLOCKS)
         when {
+            runner != null -> blocks(x + 9, y + 4) { it in runner - RUNNER_BLOCKS until runner }
             fill != null -> blocks(ceil(fill.dropped * BLOCKS).toInt(), x + 9, y + 4)
             !item.isHere -> pixelMark(PixelMark.DOWNLOAD, x + 9, y + 4, text)
             game != null -> {
@@ -245,10 +248,12 @@ private class CardPainter(
         if (game != null) players(game, x + width - 24, y, text)
     }
 
-    private fun DrawScope.blocks(lit: Int, x: Int, y: Int) = repeat(BLOCKS) { index ->
+    private fun DrawScope.blocks(lit: Int, x: Int, y: Int) = blocks(x, y) { it < lit }
+
+    private inline fun DrawScope.blocks(x: Int, y: Int, isLit: (Int) -> Boolean) = repeat(BLOCKS) { index ->
         val left = x + index * BLOCK_PITCH
         pixelRect(left, y, BLOCK_PITCH - 1, 6, RetroColors.well)
-        if (index < lit) {
+        if (isLit(index)) {
             pixelRect(left, y, BLOCK_PITCH - 1, 6, accent.block)
             pixelRect(left, y, BLOCK_PITCH - 1, 1, accent.blockLight)
         } else {

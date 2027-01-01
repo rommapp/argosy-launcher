@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Storage
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Warning
 import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.Text
@@ -490,6 +491,8 @@ private fun DownloadStatusLine(
             download.statusMessage ?: stringResource(R.string.downloads_item_status_extracting_fallback),
             theme.textSecondary
         )
+        DownloadRowIcon.CONVERTING ->
+            StatusFact(stringResource(R.string.downloads_item_status_converting), theme.textSecondary)
         DownloadRowIcon.DOWNLOADING -> TransferFacts(download = download, reason = null)
         DownloadRowIcon.STALLED -> TransferFacts(
             download = download,
@@ -566,6 +569,7 @@ private fun DownloadRowStateIcon(icon: DownloadRowIcon) {
     val (vector, tint) = when (icon) {
         DownloadRowIcon.QUEUED -> Icons.Default.Schedule to theme.textFaint
         DownloadRowIcon.DOWNLOADING -> Icons.Default.Download to theme.accentInk
+        DownloadRowIcon.CONVERTING -> Icons.Default.Sync to theme.progressColor
         DownloadRowIcon.STALLED -> Icons.Default.Download to theme.statusWarning
         DownloadRowIcon.EXTRACTING -> Icons.Default.FolderZip to theme.progressColor
         DownloadRowIcon.MOVING -> Icons.Filled.DriveFileMove to theme.progressColor

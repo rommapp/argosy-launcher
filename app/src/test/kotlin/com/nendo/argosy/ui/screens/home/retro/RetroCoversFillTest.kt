@@ -34,6 +34,21 @@ class RetroCoversFillTest {
     }
 
     @Test
+    fun `the blocks run round while the server converts and stop once bytes come in`() {
+        covers.watch(waiting, GameDownloadIndicator(isDownloading = true, isConverting = true))
+        val places = mutableSetOf<Int?>()
+        repeat(120) {
+            covers.step(1 / 60f, isConverting = { true }) { 0f }
+            places += covers.runnerAt(waiting, 13)
+        }
+        assertEquals((0..12).toSet<Int?>(), places)
+
+        covers.step(1 / 60f, isConverting = { false }) { 0.1f }
+        assertNull(covers.runnerAt(waiting, 13))
+        assertNotNull(covers.fill(waiting))
+    }
+
+    @Test
     fun `a cover stays filled between the end of the download and the game being here`() {
         downloadMostOfIt()
         run(1f, target = null)

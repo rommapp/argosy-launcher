@@ -5,7 +5,7 @@ import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.ui.common.DownloadShownState
 import com.nendo.argosy.ui.common.shownState
 
-enum class DownloadRowIcon { QUEUED, DOWNLOADING, STALLED, EXTRACTING, MOVING, PAUSED, NO_SPACE, FAILED, INSTALLED }
+enum class DownloadRowIcon { QUEUED, CONVERTING, DOWNLOADING, STALLED, EXTRACTING, MOVING, PAUSED, NO_SPACE, FAILED, INSTALLED }
 
 enum class DownloadRowBar { NONE, ACTIVE, PAUSED, WORKING, WORKING_UNKNOWN }
 
@@ -36,6 +36,7 @@ fun downloadRowModel(download: DownloadProgress, finished: Boolean, isMedia: Boo
 
 internal fun downloadRowIcon(state: DownloadState, shown: DownloadShownState): DownloadRowIcon = when (shown) {
     DownloadShownState.QUEUED, DownloadShownState.NOT_DOWNLOADED -> DownloadRowIcon.QUEUED
+    DownloadShownState.CONVERTING -> DownloadRowIcon.CONVERTING
     DownloadShownState.DOWNLOADING -> DownloadRowIcon.DOWNLOADING
     DownloadShownState.STALLED -> DownloadRowIcon.STALLED
     DownloadShownState.EXTRACTING ->
@@ -50,7 +51,7 @@ internal fun downloadRowBar(state: DownloadState, shown: DownloadShownState, fin
     when {
         finished -> DownloadRowBar.NONE
         state == DownloadState.MOVING -> DownloadRowBar.WORKING
-        shown == DownloadShownState.EXTRACTING -> DownloadRowBar.WORKING_UNKNOWN
+        shown == DownloadShownState.EXTRACTING || shown == DownloadShownState.CONVERTING -> DownloadRowBar.WORKING_UNKNOWN
         shown == DownloadShownState.DOWNLOADING || shown == DownloadShownState.STALLED -> DownloadRowBar.ACTIVE
         shown == DownloadShownState.PAUSED -> DownloadRowBar.PAUSED
         else -> DownloadRowBar.NONE

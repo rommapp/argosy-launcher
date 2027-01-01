@@ -41,6 +41,8 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 private const val NAME_PAD = 2
 private const val NAME_UP = 4
 private const val CHECK_BOX = 7
+private const val RUNNER_DOTS = 5
+private const val RUNNER_PITCH = 3
 
 /**
  * The games behind the grid. The cursor on [focusedIndex] is drawn while it [showsCursor], and pulses
@@ -154,6 +156,14 @@ private class TilePainter(
         } else if (item.game.coverPath == null) {
             val name = lines.fitting(item.game.title, PixelFont.LABEL, width - 2 * NAME_PAD)
             name.drawShadowed(this, left + (width - name.width) / 2, top + height / 2 - NAME_UP, if (ring != null) RetroColors.white else accent.ink.text)
+        }
+        covers.runnerAt(item, RUNNER_DOTS)?.let { lit ->
+            val start = left + (width - RUNNER_DOTS * RUNNER_PITCH) / 2
+            pixelRect(start - 1, top + height - CHECK_BOX, RUNNER_DOTS * RUNNER_PITCH + 1, CHECK_BOX, RetroColors.well)
+            repeat(RUNNER_DOTS) { dot ->
+                val color = if (dot == lit) accent.blockLight else RetroColors.empty
+                pixelRect(start + dot * RUNNER_PITCH, top + height - CHECK_BOX + 3, RUNNER_PITCH - 1, RUNNER_PITCH - 1, color)
+            }
         }
         if (item.game.isDownloaded && fill == null) {
             pixelRect(left + width - CHECK_BOX, top + height - CHECK_BOX, CHECK_BOX, CHECK_BOX, RetroColors.well)

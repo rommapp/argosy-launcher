@@ -4,12 +4,13 @@ import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.ui.screens.home.GameDownloadIndicator
 
 /**
- * The eight download states a tile, row or button outside the Downloads screen tells apart.
+ * The download states a tile, row or button outside the Downloads screen tells apart.
  * [INSTALLED] and [NOT_DOWNLOADED] come from the game, the rest from its queue entry.
  */
 enum class DownloadShownState {
     NOT_DOWNLOADED,
     QUEUED,
+    CONVERTING,
     DOWNLOADING,
     STALLED,
     EXTRACTING,
@@ -22,7 +23,7 @@ fun DownloadState.shownState(isAwaitingServer: Boolean = false): DownloadShownSt
     DownloadState.QUEUED -> DownloadShownState.QUEUED
     DownloadState.DOWNLOADING ->
         if (isAwaitingServer) DownloadShownState.STALLED else DownloadShownState.DOWNLOADING
-    DownloadState.CONVERTING,
+    DownloadState.CONVERTING -> DownloadShownState.CONVERTING
     DownloadState.RETRYING,
     DownloadState.WAITING_FOR_NETWORK -> DownloadShownState.STALLED
     DownloadState.EXTRACTING,
@@ -37,6 +38,7 @@ fun DownloadState.shownState(isAwaitingServer: Boolean = false): DownloadShownSt
 fun GameDownloadIndicator.shownState(isDownloaded: Boolean = false): DownloadShownState = when {
     needsAttention -> DownloadShownState.NEEDS_ATTENTION
     isExtracting -> DownloadShownState.EXTRACTING
+    isConverting -> DownloadShownState.CONVERTING
     isStalled -> DownloadShownState.STALLED
     isDownloading -> DownloadShownState.DOWNLOADING
     isPaused -> DownloadShownState.PAUSED
@@ -48,6 +50,7 @@ fun GameDownloadIndicator.shownState(isDownloaded: Boolean = false): DownloadSho
 val DownloadShownState.fillsCover: Boolean
     get() = when (this) {
         DownloadShownState.QUEUED,
+        DownloadShownState.CONVERTING,
         DownloadShownState.DOWNLOADING,
         DownloadShownState.STALLED,
         DownloadShownState.EXTRACTING,
@@ -60,4 +63,5 @@ val DownloadShownState.fillsCover: Boolean
 val DownloadShownState.fillMoves: Boolean
     get() = this == DownloadShownState.DOWNLOADING ||
         this == DownloadShownState.EXTRACTING ||
+        this == DownloadShownState.CONVERTING ||
         this == DownloadShownState.QUEUED

@@ -12,6 +12,7 @@ fun DownloadState.toIndicator(
 ): GameDownloadIndicator =
     when (shownState(isAwaitingServer)) {
         DownloadShownState.DOWNLOADING -> GameDownloadIndicator(isDownloading = true, progress = progressPercent)
+        DownloadShownState.CONVERTING -> GameDownloadIndicator(isDownloading = true, isConverting = true)
         DownloadShownState.STALLED ->
             GameDownloadIndicator(isDownloading = true, isStalled = true, progress = progressPercent)
         DownloadShownState.EXTRACTING -> GameDownloadIndicator(isExtracting = true, progress = extractionPercent)
@@ -26,7 +27,6 @@ fun DownloadState.toIndicator(
 @get:StringRes
 val DownloadState.retryStatusLabelRes: Int?
     get() = when (this) {
-        DownloadState.CONVERTING -> R.string.downloads_item_status_converting
         DownloadState.RETRYING -> R.string.downloads_item_status_retrying
         DownloadState.WAITING_FOR_NETWORK -> R.string.downloads_item_status_waiting_for_network
         else -> null

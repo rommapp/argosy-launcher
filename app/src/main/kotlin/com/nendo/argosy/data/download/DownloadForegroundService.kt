@@ -134,10 +134,11 @@ class DownloadForegroundService : Service() {
                             )
                         }
                         val inFlight = rommActive.sumOf { it.batchFraction().toDouble() }.toFloat()
+                        val hasNoEnd = rommActive.all { it.state == DownloadState.CONVERTING }
                         updateNotification(
                             withBatchPosition(name, batchDone + rommActive.size, batchTotal),
-                            batchPercent(batchDone + inFlight, batchTotal),
-                            100
+                            if (hasNoEnd) 0 else batchPercent(batchDone + inFlight, batchTotal),
+                            if (hasNoEnd) 0 else 100
                         )
                     } else {
                         val nextQueued = rommQueued.firstOrNull()

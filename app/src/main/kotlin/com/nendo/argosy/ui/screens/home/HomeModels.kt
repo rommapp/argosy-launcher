@@ -36,7 +36,8 @@ data class GameDownloadIndicator(
     val isQueued: Boolean = false,
     val progress: Float = 0f,
     val isStalled: Boolean = false,
-    val needsAttention: Boolean = false
+    val needsAttention: Boolean = false,
+    val isConverting: Boolean = false
 ) {
     /**
      * Whether work is moving right now. Paused is not active: nothing is progressing, and a cover

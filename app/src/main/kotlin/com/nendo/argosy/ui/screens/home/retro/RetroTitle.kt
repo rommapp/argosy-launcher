@@ -68,6 +68,7 @@ private fun stateFact(game: HomeGameUi, indicator: GameDownloadIndicator): Strin
             stringResource(R.string.retro_home_fact_played, formatPlayTime(LocalContext.current, game.playTimeMinutes))
         game.isDownloaded || game.needsInstall -> stringResource(R.string.retro_home_fact_not_played)
         indicator.isPaused -> stringResource(R.string.retro_home_fact_paused, percent)
+        indicator.isConverting -> stringResource(R.string.retro_home_fact_converting)
         indicator.isDownloading || indicator.isExtracting -> stringResource(R.string.retro_home_fact_downloading, percent)
         indicator.isQueued -> stringResource(R.string.retro_home_fact_queued)
         else -> stringResource(R.string.retro_home_fact_not_downloaded)

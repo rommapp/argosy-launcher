@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.pattern
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.local.entity.GameNames
 import com.nendo.argosy.data.preferences.RetroPatternsRepository
 import com.nendo.argosy.data.repository.GameRepository
@@ -16,8 +17,10 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -48,11 +51,17 @@ class PatternEditorDraftTest {
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
+    private val opened = mutableListOf<PatternEditorViewModel>()
+
     @After
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        runBlocking { opened.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() } }
+        Dispatchers.resetMain()
+    }
 
     private suspend fun editor(handle: SavedStateHandle): PatternEditorViewModel =
         PatternEditorViewModel(handle, patterns, games, platforms).also { editor ->
+            opened += editor
             withTimeout(WAIT_MS) { editor.state.first { it.isLoaded && it.matches.isNotEmpty() } }
         }
 

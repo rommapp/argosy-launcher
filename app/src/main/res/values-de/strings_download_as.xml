@@ -9,5 +9,9 @@
     <string name="gamedetail_menu_play_button_converting">Umwandlung auf dem Server…</string>
     <string name="downloads_file_state_converting">Umwandlung auf dem Server…</string>
     <string name="downloads_item_status_converting">Umwandlung auf dem Server…</string>
+    <string name="retro_home_fact_converting">Umwandlung auf dem Server</string>
+    <string name="gamesview_pane_converting">Umwandlung auf dem Server</string>
+    <string name="gamesview_row_converting">Umwandlung</string>
+    <string name="ui_download_mark_converting">Umwandlung auf dem Server</string>
     <string name="sync_download_service_converting">Umwandlung auf dem Server: %1$s</string>
 </resources>

@@ -244,6 +244,11 @@ private fun PaneStates(game: GamesViewGame, details: GamesViewDetails?, download
             )
         }
         when {
+            downloadIndicator.isConverting -> PaneMark(
+                icon = Icons.Default.Download,
+                text = stringResource(R.string.gamesview_pane_converting),
+                description = null
+            )
             downloadIndicator.isShown -> PaneMark(
                 icon = Icons.Default.Download,
                 text = stringResource(

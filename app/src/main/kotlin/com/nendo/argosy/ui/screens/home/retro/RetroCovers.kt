@@ -25,6 +25,8 @@ private const val NANOS = 1_000_000_000f
 private const val LONGEST_FRAME = 0.1f
 private const val FROM_START_BELOW = 0.05f
 private const val KEPT_SECONDS = 3f
+private const val RUNNER_STEP_SECONDS = 0.1f
+private const val CLOCK_ROUND_SECONDS = 1092f
 
 val HomeRowItem.retroKey: String
     get() = when (this) {
@@ -61,6 +63,19 @@ class RetroCovers(
         private set
 
     val isFilling: Boolean get() = fills.isNotEmpty()
+
+    private val converting = HashSet<String>()
+    private var clock = 0f
+
+    /**
+     * How far along [places] the mark of a download the server is still converting has run, or null for
+     * any other. It goes round without end, and stands still without motion.
+     */
+    fun runnerAt(item: HomeRowItem, places: Int): Int? = when {
+        item.retroKey !in converting -> null
+        falls -> (clock / RUNNER_STEP_SECONDS).toInt() % places
+        else -> places / 2
+    }
 
     private fun pathOf(item: HomeRowItem): String? = when (item) {
         is HomeRowItem.Game -> repaired()[item.game.id] ?: art?.artFor(item.game.id)?.coverPath ?: item.game.coverPath
@@ -104,7 +119,10 @@ class RetroCovers(
      * Moves every fill [seconds] on. [targetOf] is how far a download is, or null once it stopped. A
      * stopped one keeps its pixels for a moment, as a finished game takes one to be on the device.
      */
-    fun step(seconds: Float, targetOf: (key: String) -> Float?) {
+    fun step(seconds: Float, isConverting: (key: String) -> Boolean = { false }, targetOf: (key: String) -> Float?) {
+        clock = (clock + seconds) % CLOCK_ROUND_SECONDS
+        converting.clear()
+        fills.keys.filterTo(converting, isConverting)
         fills.keys.toList().forEach { key ->
             val fill = fills.getValue(key)
             val target = targetOf(key)
@@ -177,9 +195,11 @@ fun RetroFillsEffect(
         var last = withFrameNanos { it }
         while (covers.isFilling) {
             val now = withFrameNanos { it }
-            covers.step(((now - last) / NANOS).coerceAtMost(LONGEST_FRAME)) { key ->
-                fillTarget(currentItems.firstOrNull { it.retroKey == key }, currentIndicatorFor)
-            }
+            fun itemAt(key: String) = currentItems.firstOrNull { it.retroKey == key }
+            covers.step(
+                seconds = ((now - last) / NANOS).coerceAtMost(LONGEST_FRAME),
+                isConverting = { key -> itemAt(key)?.let { currentIndicatorFor(it).isConverting } == true }
+            ) { key -> fillTarget(itemAt(key), currentIndicatorFor) }
             last = now
         }
     }

@@ -122,7 +122,7 @@ private fun previewText(drawer: RetroDrawer, game: HomeGameUi, indicator: GameDo
     val isHere = game.isDownloaded || game.needsInstall
     val played = game.playTimeMinutes.takeIf { it > 0 }?.let { formatPlayTime(LocalContext.current, it) }
     val last = when {
-        indicator.isShown -> stringResource(R.string.retro_drawer_fact_downloaded) to "${(indicator.progress * PERCENT).toInt()}%"
+        indicator.isShown && !indicator.isConverting -> stringResource(R.string.retro_drawer_fact_downloaded) to "${(indicator.progress * PERCENT).toInt()}%"
         isHere -> stringResource(R.string.retro_drawer_fact_played) to (played ?: none)
         else -> drawer.sizeBytes?.takeIf { it > 0 }?.let { stringResource(R.string.retro_drawer_fact_size) to formatBytes(it) }
     }

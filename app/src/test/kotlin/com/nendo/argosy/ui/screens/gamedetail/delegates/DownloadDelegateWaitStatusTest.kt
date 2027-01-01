@@ -132,9 +132,31 @@ class DownloadDelegateWaitStatusTest {
         queue.value = DownloadQueueState(activeDownloads = listOf(progress.copy(state = DownloadState.RETRYING)))
         runCurrent()
 
-        delegate.updateDownloadStatus(GameDownloadStatus.DOWNLOADED, 1f)
+        queue.value = DownloadQueueState()
+        delegate.updateDownloadStatus(10, GameDownloadStatus.DOWNLOADED, 1f)
 
         assertNull(delegate.state.value.downloadWaitStatus)
         assertEquals(GameDownloadStatus.DOWNLOADED, delegate.state.value.downloadStatus)
+    }
+
+    @Test
+    fun `a page opened during a download shows it before its progress next changes`() = runTest {
+        delegate.observeDownloads(backgroundScope, { 10 }) {}
+        queue.value = DownloadQueueState(activeDownloads = listOf(progress.copy(state = DownloadState.CONVERTING)))
+        runCurrent()
+        delegate.reset()
+
+        delegate.updateDownloadStatus(10, GameDownloadStatus.NOT_DOWNLOADED, 0f)
+        assertEquals(GameDownloadStatus.DOWNLOADING, delegate.state.value.downloadStatus)
+        assertEquals(DownloadWaitStatus.CONVERTING, delegate.state.value.downloadWaitStatus)
+
+        delegate.reset()
+        queue.value = DownloadQueueState(queue = listOf(progress.copy(state = DownloadState.PAUSED)))
+        delegate.updateDownloadStatus(10, GameDownloadStatus.NOT_DOWNLOADED, 0f)
+        assertEquals(GameDownloadStatus.PAUSED, delegate.state.value.downloadStatus)
+
+        queue.value = DownloadQueueState()
+        runCurrent()
+        assertEquals(GameDownloadStatus.NOT_DOWNLOADED, delegate.state.value.downloadStatus)
     }
 }

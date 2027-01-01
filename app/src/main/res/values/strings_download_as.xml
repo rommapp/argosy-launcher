@@ -18,6 +18,12 @@
     <string name="gamedetail_menu_play_button_converting">Converting on server&#8230;</string>
     <string name="downloads_file_state_converting">Converting on server&#8230;</string>
     <string name="downloads_item_status_converting">Converting on server&#8230;</string>
+    <string name="retro_home_fact_converting">Converting on server</string>
+    <string name="gamesview_pane_converting">Converting on server</string>
+    <!-- The same in a narrow column of the game list, where a percentage stands during a download. Verb in progress. -->
+    <string name="gamesview_row_converting">Converting</string>
+    <!-- The same, read out for the turning mark on a cover. Verb in progress. -->
+    <string name="ui_download_mark_converting">Converting on server</string>
     <!-- The same in the download notification. %1$s is the game\'s title. -->
     <string name="sync_download_service_converting">Converting on server: %1$s</string>
 </resources>

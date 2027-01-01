@@ -39,6 +39,8 @@ class DownloadRowModelTest {
             DownloadState.QUEUED to Triple(DownloadShownState.QUEUED, DownloadRowIcon.QUEUED, DownloadRowBar.NONE),
             DownloadState.DOWNLOADING to
                 Triple(DownloadShownState.DOWNLOADING, DownloadRowIcon.DOWNLOADING, DownloadRowBar.ACTIVE),
+            DownloadState.CONVERTING to
+                Triple(DownloadShownState.CONVERTING, DownloadRowIcon.CONVERTING, DownloadRowBar.WORKING_UNKNOWN),
             DownloadState.RETRYING to Triple(DownloadShownState.STALLED, DownloadRowIcon.STALLED, DownloadRowBar.ACTIVE),
             DownloadState.WAITING_FOR_NETWORK to
                 Triple(DownloadShownState.STALLED, DownloadRowIcon.STALLED, DownloadRowBar.ACTIVE),

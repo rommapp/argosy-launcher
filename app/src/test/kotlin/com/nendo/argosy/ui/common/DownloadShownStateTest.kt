@@ -14,7 +14,7 @@ class DownloadShownStateTest {
         val expected = mapOf(
             DownloadState.QUEUED to DownloadShownState.QUEUED,
             DownloadState.WAITING_FOR_STORAGE to DownloadShownState.NEEDS_ATTENTION,
-            DownloadState.CONVERTING to DownloadShownState.STALLED,
+            DownloadState.CONVERTING to DownloadShownState.CONVERTING,
             DownloadState.DOWNLOADING to DownloadShownState.DOWNLOADING,
             DownloadState.RETRYING to DownloadShownState.STALLED,
             DownloadState.WAITING_FOR_NETWORK to DownloadShownState.STALLED,
@@ -80,6 +80,7 @@ class DownloadShownStateTest {
         assertEquals(
             setOf(
                 DownloadShownState.QUEUED,
+                DownloadShownState.CONVERTING,
                 DownloadShownState.DOWNLOADING,
                 DownloadShownState.STALLED,
                 DownloadShownState.EXTRACTING,

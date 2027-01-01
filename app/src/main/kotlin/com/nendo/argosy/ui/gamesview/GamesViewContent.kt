@@ -606,6 +606,7 @@ private fun GamesViewListRow(
             }
         }
         val status = when {
+            indicator.isConverting -> stringResource(R.string.gamesview_row_converting)
             indicator.isShown -> stringResource(
                 R.string.gamesview_row_download_progress,
                 (indicator.progress * PERCENT).toInt()

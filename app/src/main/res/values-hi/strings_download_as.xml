@@ -9,5 +9,9 @@
     <string name="gamedetail_menu_play_button_converting">सर्वर पर बदला जा रहा है…</string>
     <string name="downloads_file_state_converting">सर्वर पर बदला जा रहा है…</string>
     <string name="downloads_item_status_converting">सर्वर पर बदला जा रहा है…</string>
+    <string name="retro_home_fact_converting">सर्वर पर बदला जा रहा है</string>
+    <string name="gamesview_pane_converting">सर्वर पर बदला जा रहा है</string>
+    <string name="gamesview_row_converting">बदला जा रहा है</string>
+    <string name="ui_download_mark_converting">सर्वर पर बदला जा रहा है</string>
     <string name="sync_download_service_converting">सर्वर पर बदला जा रहा है: %1$s</string>
 </resources>

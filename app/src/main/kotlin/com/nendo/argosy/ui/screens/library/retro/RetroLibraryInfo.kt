@@ -129,6 +129,7 @@ private fun stateLine(game: LibraryGameUi, sizeBytes: Long?, indicator: GameDown
             StateLine(stringResource(R.string.gamesview_pane_running), theme.statusGood)
         indicator.isPaused -> StateLine(stringResource(R.string.retro_home_fact_paused, percent), theme.statusInfo)
         indicator.isQueued -> StateLine(stringResource(R.string.retro_home_fact_queued), theme.statusInfo)
+        indicator.isConverting -> StateLine(stringResource(R.string.retro_home_fact_converting), theme.statusInfo)
         indicator.isShown -> StateLine(stringResource(R.string.retro_home_fact_downloading, percent), theme.statusInfo)
         game.isDownloaded -> StateLine(withSize(R.string.gamesview_pane_downloaded, sizeBytes), theme.statusGood)
         game.needsInstall -> StateLine(stringResource(R.string.retro_library_ready_to_install), theme.statusInfo)

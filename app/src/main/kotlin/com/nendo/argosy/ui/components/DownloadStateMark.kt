@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.DownloadShownState
+import com.nendo.argosy.ui.primitives.BusyIndicator
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -45,10 +46,9 @@ private const val INNER_GLYPH_RATIO = 0.5f
 internal fun downloadMarkPercent(progress: Float): Int = (progress.coerceIn(0f, 1f) * PERCENT).toInt()
 
 /**
- * The one mark for a download's shown state on a tile, a row or a button: clock when queued, a ring
- * while downloading, the ring stilled when stalled or paused, a zip folder while extracting, an alert
- * when it needs attention and a check when installed. The ring carries its percent from
- * [ComponentDefaults.DownloadMark.labelMinSizeDp] up. [DownloadShownState.NOT_DOWNLOADED] draws nothing.
+ * The one mark for a download's shown state on a tile, a row or a button. The ring is stilled when
+ * stalled or paused, and carries its percent from [ComponentDefaults.DownloadMark.labelMinSizeDp] up.
+ * [DownloadShownState.NOT_DOWNLOADED] draws nothing.
  */
 @Composable
 fun DownloadStateMark(
@@ -67,6 +67,10 @@ fun DownloadStateMark(
             tint = theme.textSecondary,
             modifier = sized
         )
+        DownloadShownState.CONVERTING -> {
+            val label = stringResource(R.string.ui_download_mark_converting)
+            BusyIndicator(modifier = sized.semantics { contentDescription = label })
+        }
         DownloadShownState.DOWNLOADING -> ProgressRing(
             progress = progress,
             color = theme.accent,

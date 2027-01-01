@@ -78,13 +78,15 @@ data class RetroHomeActions(
 )
 
 /**
- * What the row under the platforms needs beside Home's own state.
+ * What the row under the platforms and the bar under it need beside Home's own state. The bar
+ * [holdsDock] on the screen that has the app dock.
  */
 class RetroRowState(
     val drawer: RetroDrawer?,
     val saveCounts: Map<Long, Int>,
     val hasFocus: Boolean,
     val triggersJump: Boolean,
+    val holdsDock: Boolean = false,
     val indicatorFor: (HomeRowItem) -> GameDownloadIndicator
 )
 
@@ -141,6 +143,7 @@ fun RetroHomeSurface(
                 hints = buttons,
                 skin = skin,
                 onPress = press,
+                dockApps = uiState.homeApps.size.takeIf { row.holdsDock },
                 modifier = Modifier.pixelDown { height - ((1 - leave()) * RETRO_BOTTOM_BAR_HEIGHT).roundToInt() }
             )
         }
@@ -277,7 +280,7 @@ private fun EmptyRow(uiState: HomeUiState) {
     }
 }
 
-private val HomeUiState.skinSlug: String?
+internal val HomeUiState.skinSlug: String?
     get() = when {
         isMediaRow || focusedMedia != null -> MEDIA_SKIN
         else -> focusedGame?.platformSlug ?: currentPlatform?.slug

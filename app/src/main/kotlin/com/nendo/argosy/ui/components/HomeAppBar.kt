@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Tv
 import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -126,12 +127,9 @@ fun CompanionAppBar(
         if (!toolsOpen) showToolFocus = true
     }
     val listState = rememberLazyListState()
-    val appIconSize = ComponentDefaults.LauncherDock.appIconSizeDp.dp
-    val controlIconSize = Dimens.iconMd
-    val slot = maxOf(minimumTouchTarget, appIconSize)
-    val gap = ComponentDefaults.LauncherDock.appGapDp.dp
-    val padding = Dimens.spacingMd
-    val ringOutset = Dimens.spacingXs
+    val usual = usualDockLook()
+    val look = LocalDockLook.current ?: usual
+    val (slot, appIconSize, controlIconSize, gap, padding, ringOutset, widthShare) = look.sizes
     val density = LocalDensity.current
     val drag = rememberDockDragReorderState(
         listState, with(density) { padding.toPx() },
@@ -169,7 +167,7 @@ fun CompanionAppBar(
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val widths = dockWidths(
             maximum = maxWidth.value,
-            preferredMaximum = maxWidth.value * DOCK_MAXIMUM_WIDTH_FRACTION,
+            preferredMaximum = maxWidth.value * widthShare,
             appCount = apps.size,
             slot = slot.value,
             gap = gap.value,
@@ -178,13 +176,7 @@ fun CompanionAppBar(
             controlIconSize = controlIconSize.value,
             controlCount = if (toolsAvailable) 2 else 1
         )
-        Box(
-            modifier = Modifier
-                .width(widths.width.dp)
-                .height(height)
-                .graphicsLayer { alpha = ComponentDefaults.LauncherDock.surfaceAlpha }
-                .frostedSurface()
-        )
+        Box(Modifier.width(widths.width.dp).height(height).then(look.ground))
         Row(
             modifier = Modifier
                 .width(widths.width.dp)
@@ -259,12 +251,12 @@ fun CompanionAppBar(
                             .graphicsLayer { rotationZ = caretRotation }
                     )
                 }
-                if (toolsOpen) {
+                if (toolsOpen) CompositionLocalProvider(LocalDockLook provides null) {
                     DockToolsPopup(
-                        slot = slot,
-                        height = height,
-                        gap = gap,
-                        padding = padding,
+                        slot = usual.sizes.slot,
+                        height = usual.sizes.slot + usual.sizes.gap * 2,
+                        gap = usual.sizes.gap,
+                        padding = usual.sizes.padding,
                         toolIndex = toolIndex,
                         showToolFocus = controllerInputEnabled && showToolFocus,
                         onToolFocusVisibilityChange = { showToolFocus = it },
@@ -493,11 +485,12 @@ private fun DockControl(
     showFocusRing: Boolean = false,
     content: @Composable (Color) -> Unit
 ) {
-    val tint = if (focused) LocalArgosyTheme.current.accentInk else LocalArgosyTheme.current.textPrimary
+    val look = LocalDockLook.current ?: usualDockLook()
+    val tint = if (focused) look.focusedInk else look.ink
     Box(
         Modifier.size(slot)
             .argosyFocusIndicators(
-                focused = showFocusRing && enabled,
+                focused = (showFocusRing || focused && !look.floats) && enabled,
                 indicators = FocusIndicators.Button,
                 shape = RoundedCornerShape(Dimens.radiusSmall)
             )
@@ -532,9 +525,11 @@ internal fun CompanionAppItem(
             }.getOrNull()
         }
     }
-    val iconSize = ComponentDefaults.LauncherDock.appIconSizeDp.dp
+    val look = LocalDockLook.current ?: usualDockLook()
+    val sizes = look.sizes
+    val iconSize = sizes.appIcon
     Box(
-        modifier = modifier.size(maxOf(minimumTouchTarget, iconSize))
+        modifier = modifier.size(sizes.slot)
             .touchOnly(onClick)
             .semantics(mergeDescendants = true) {
                 role = Role.Button
@@ -546,11 +541,11 @@ internal fun CompanionAppItem(
     ) {
         Box(
             modifier = Modifier
-                .requiredSize(iconSize + Dimens.spacingXs * 2)
+                .requiredSize(iconSize + sizes.ring * 2)
                 .argosyFocusIndicators(
                     focused = isFocused,
                     indicators = FocusIndicators.Ring,
-                    ringColor = LocalArgosyTheme.current.accent,
+                    ringColor = look.focusRing,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center

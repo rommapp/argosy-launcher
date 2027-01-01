@@ -111,8 +111,8 @@ fun retroHomeButtons(
     val item = uiState.focusedItem
     val back = InputButton.B to stringResource(R.string.retro_home_action_back)
     return when {
-        overlayShown() || uiState.appBarFocused -> emptyList()
-        onBar -> listOf(InputButton.A to stringResource(R.string.retro_home_action_open), back)
+        overlayShown() -> emptyList()
+        onBar || uiState.appBarFocused -> listOf(InputButton.A to stringResource(R.string.retro_home_action_open), back)
         uiState.carouselRow == CarouselFocusRow.SECTIONS ->
             listOf(InputButton.DPAD_HORIZONTAL to stringResource(R.string.retro_home_action_change), back)
         item is HomeRowItem.Game -> retroGameButtons(GameButtonView.HOME, item.game, indicator)

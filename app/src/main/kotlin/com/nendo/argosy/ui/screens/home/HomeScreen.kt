@@ -1045,6 +1045,7 @@ fun HomeScreen(
                             uiState = uiState,
                             viewModel = viewModel,
                             input = retroInput,
+                            holdsDock = dockOnControl,
                             onHold = { inputHandler.onTouchLongPress() },
                             onGameSelect = onGameSelect,
                             indicatorFor = { item ->
@@ -1218,33 +1219,40 @@ fun HomeScreen(
         }
         val canSwapRoles = com.nendo.argosy.ui.dualscreen.selectSwapModeState() != null
         if (dockOnControl && !uiState.isEditingSections) {
-            com.nendo.argosy.ui.components.LauncherDock(
-                apps = uiState.homeApps,
-                reorder = dockReorder,
-                onAppClick = { viewModel.launchTileApp(it) },
-                onAppHold = { viewModel.openDockAppMenuFor(it) },
-                onOpenDrawer = { viewModel.openAppsScreen() },
-                focusDisplays = focusDisplays,
-                focusPickerOpen = focusPickerOpen,
-                focusPickerIndex = focusPickerIndex,
-                canSwapRoles = canSwapRoles,
-                toolsOpen = uiState.appBarToolsOpen,
-                toolIndex = uiState.appBarToolIndex,
-                onToolsToggle = viewModel::toggleAppBarTools,
-                onToolFocus = viewModel::focusAppBarTool,
-                onToolsDismiss = viewModel::dismissAppBarTools,
-                topPadding = chromeVerticalPadding,
-                focusedIndex = if (uiState.appBarFocused) {
-                    uiState.appBarIndex
-                } else {
-                    com.nendo.argosy.ui.components.APP_BAR_NOTHING_FOCUSED
-                },
-                onKeyboardToggle = {
-                    com.nendo.argosy.DualScreenManagerHolder.instance?.toggleUpperKeyboard()
-                },
-                onHeightChanged = { if (it != dockHeight) dockHeight = it },
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
+            val dock: @Composable (Modifier) -> Unit = { place ->
+                com.nendo.argosy.ui.components.LauncherDock(
+                    apps = uiState.homeApps,
+                    reorder = dockReorder,
+                    onAppClick = { viewModel.launchTileApp(it) },
+                    onAppHold = { viewModel.openDockAppMenuFor(it) },
+                    onOpenDrawer = { viewModel.openAppsScreen() },
+                    focusDisplays = focusDisplays,
+                    focusPickerOpen = focusPickerOpen,
+                    focusPickerIndex = focusPickerIndex,
+                    canSwapRoles = canSwapRoles,
+                    toolsOpen = uiState.appBarToolsOpen,
+                    toolIndex = uiState.appBarToolIndex,
+                    onToolsToggle = viewModel::toggleAppBarTools,
+                    onToolFocus = viewModel::focusAppBarTool,
+                    onToolsDismiss = viewModel::dismissAppBarTools,
+                    topPadding = chromeVerticalPadding,
+                    focusedIndex = if (uiState.appBarFocused) {
+                        uiState.appBarIndex
+                    } else {
+                        com.nendo.argosy.ui.components.APP_BAR_NOTHING_FOCUSED
+                    },
+                    onKeyboardToggle = {
+                        com.nendo.argosy.DualScreenManagerHolder.instance?.toggleUpperKeyboard()
+                    },
+                    onHeightChanged = { if (it != dockHeight) dockHeight = it },
+                    modifier = place
+                )
+            }
+            if (isRetro) {
+                com.nendo.argosy.ui.screens.home.retro.RetroDock(uiState, Modifier.matchParentSize(), dock)
+            } else {
+                dock(Modifier.align(Alignment.BottomCenter))
+            }
         }
 
         uiState.appBarMenu?.let { menu ->

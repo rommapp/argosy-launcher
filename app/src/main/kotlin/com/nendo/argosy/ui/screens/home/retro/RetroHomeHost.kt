@@ -50,13 +50,15 @@ private fun rememberDrawerInput(viewModel: HomeViewModel, onGameSelect: (Long) -
 
 /**
  * The 16-bit Home over [viewModel]'s rows. [onHold] opens what a long press on the focused item
- * does, and [onGameSelect] a game's page.
+ * does, and [onGameSelect] a game's page. The bottom bar [holdsDock] on the screen that has the app
+ * dock.
  */
 @Composable
 fun RetroHomeHost(
     uiState: HomeUiState,
     viewModel: HomeViewModel,
     input: RetroHomeInput,
+    holdsDock: Boolean,
     onHold: () -> Unit,
     onGameSelect: (Long) -> Unit,
     indicatorFor: (HomeRowItem) -> GameDownloadIndicator
@@ -81,6 +83,7 @@ fun RetroHomeHost(
             saveCounts = saveCounts,
             hasFocus = slot == null,
             triggersJump = input.triggersJump(),
+            holdsDock = holdsDock,
             indicatorFor = indicatorFor
         ),
         buttons = drawer?.let { retroDrawerButtons(it, viewModel.retroDrawer.canPin(it), uiState.focusedGame, indicator) }

@@ -44,7 +44,9 @@ fun LauncherDock(
     val manager = DualScreenManagerHolder.instance
     val density = LocalDensity.current
     val footerHost = LocalFooterHost.current
-    val edgePadding = ComponentDefaults.Carousel.headerEdgePaddingDp.dp
+    val floats = LocalDockLook.current?.floats ?: true
+    val sidePadding = if (floats) Dimens.spacingMd else 0.dp
+    val edgePadding = if (floats) ComponentDefaults.Carousel.headerEdgePaddingDp.dp else 0.dp
     DisposableEffect(footerHost) {
         onDispose { footerHost.dock = null }
     }
@@ -80,9 +82,9 @@ fun LauncherDock(
         controllerInputEnabled = controllerInputEnabled,
         modifier = modifier
             .padding(
-                start = Dimens.spacingMd,
-                top = topPadding,
-                end = Dimens.spacingMd,
+                start = sidePadding,
+                top = if (floats) topPadding else 0.dp,
+                end = sidePadding,
                 bottom = edgePadding
             )
             .onSizeChanged {

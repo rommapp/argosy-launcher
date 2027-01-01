@@ -1379,7 +1379,7 @@ class GameLauncher @Inject constructor(
             return null
         }
 
-        val coreFileName = "$dataDir/cores/${coreName}_libretro_android.so"
+        val coreFileName = RetroArchLaunchPaths.coreFile(retroArchPackage, coreName)
         Logger.debug(TAG, "RetroArch core: $coreFileName for platform: ${game.platformSlug}")
 
         val romUri: Uri? = try {

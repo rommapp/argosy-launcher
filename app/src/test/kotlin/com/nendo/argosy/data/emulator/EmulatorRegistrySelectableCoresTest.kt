@@ -99,4 +99,13 @@ class EmulatorRegistrySelectableCoresTest {
         val byAlias = EmulatorRegistry.getSelectableCores("ps1", isBuiltIn = true).map { it.id }.toSet()
         assertEquals(bySlug, byAlias)
     }
+
+    @Test
+    fun `external mode offers Azahar for 3DS and still defaults to Citra`() {
+        val ids = EmulatorRegistry.getSelectableCores("3ds", isBuiltIn = false).map { it.id }
+
+        assertEquals(listOf("citra", "azahar", "panda3ds", "citra2018"), ids)
+        assertEquals(ids, EmulatorRegistry.getRetroArchCorePatterns()["3ds"])
+        assertEquals("citra", EmulatorRegistry.getDefaultCore("3ds")?.id)
+    }
 }

@@ -1090,7 +1090,7 @@
     "n64": { "cores": ["mupen64plus_next", "parallel_n64"] },
     "gc": { "builtinCores": ["dolphin"] },
     "wii": { "cores": ["dolphin"] },
-    "3ds": { "cores": ["citra"], "builtinCores": ["azahar"] },
+    "3ds": { "cores": ["citra", "azahar"] },
     "scd": { "cores": ["genesis_plus_gx"] },
     "saturn": { "cores": ["mednafen_saturn", "kronos", "yabause", "yabasanshiro"] },
     "dreamcast": { "cores": ["flycast"] },

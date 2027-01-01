@@ -705,6 +705,12 @@ sort-into-folders names the folder after the core's own `library_name`
 `GBA DS`. Its battery save is `RETRO_MEMORY_SAVE_RAM` (`retro_get_memory_data`), so the
 frontend writes `saves/GBA DS/<rom>.srm` as it does for mGBA; save sync covers it.
 
+Azahar (`azahar`, added to the RetroArch list 2027-01-02) has the `corename` `Azahar`. The core
+keeps its user folder at `<save dir>/Azahar/` unless its save path option is changed
+(`azahar-emu/azahar` `src/citra_libretro/core_settings.cpp`, `ParseStorageOptions`), so a game's
+save is under `Azahar/sdmc/Nintendo 3DS`. RetroArch's buildbot names the Android file
+`azahar_libretro.so`, without the `_android` every other core has.
+
 ### DuckStation and PPSSPP name states after the disc
 
 Both keep one state folder for every game, so a state belongs to a game only

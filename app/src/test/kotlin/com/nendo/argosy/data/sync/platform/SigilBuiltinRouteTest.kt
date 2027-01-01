@@ -100,13 +100,14 @@ class SigilBuiltinRouteTest {
     @Test
     fun `the built-in-only layouts never route under RetroArch`() {
         assertNull(SigilSaveHandler.libretroLayoutFor("psx", "pcsx_rearmed", retroArch = true))
-        assertNull(SigilSaveHandler.libretroLayoutFor("3ds", "azahar", retroArch = true))
         assertNull(SigilSaveHandler.libretroLayoutFor("gc", "dolphin", retroArch = true))
         assertEquals("dolphin", SigilSaveHandler.libretroLayoutFor("wii", "dolphin", retroArch = true))
     }
 
     @Test
-    fun `RetroArch's PPSSPP and Citra cores route through their own layouts`() {
+    fun `RetroArch's PPSSPP, Citra and Azahar cores route through their own layouts`() {
+        assertEquals("azahar", SigilSaveHandler.libretroLayoutFor("3ds", "azahar", retroArch = true))
+        assertEquals("azahar", SigilSaveHandler.libretroLayoutFor("3ds", "azahar", retroArch = false))
         assertEquals("ppsspp", SigilSaveHandler.libretroLayoutFor("psp", "ppsspp", retroArch = true))
         assertEquals("citra", SigilSaveHandler.libretroLayoutFor("3ds", "citra", retroArch = true))
         assertEquals("citra", SigilSaveHandler.libretroLayoutFor("n3ds", "citra", retroArch = true))
@@ -138,6 +139,20 @@ class SigilBuiltinRouteTest {
 
         assertEquals("citra", route?.layout)
         assertEquals(File(RETROARCH_CITRA_SAVES, "Citra").absolutePath, route?.root)
+    }
+
+    @Test
+    fun `RetroArch Azahar roots at the Azahar user folder under its save folder`() = runTest {
+        val game = builtinGame("3ds", "azahar")
+        coEvery { saveUnitResolver.layoutFor(game, RETROARCH, null) } returns "azahar"
+        coEvery {
+            retroArchPathResolver.resolveSaveDirectories(match { it.coreName == "azahar" })
+        } returns listOf(RETROARCH_CITRA_SAVES)
+
+        val route = handler.localRoute(GAME_ID, RETROARCH)
+
+        assertEquals("azahar", route?.layout)
+        assertEquals(File(RETROARCH_CITRA_SAVES, "Azahar").absolutePath, route?.root)
     }
 
     @Test

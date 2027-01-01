@@ -852,7 +852,7 @@ object EmulatorRegistry {
         "gbc" to listOf("gambatte", "mgba", "sameboy", "gearboy", "tgbdual", "armgba", "mesen2", "gba_ds"),
         "gba" to listOf("mgba", "vbam", "gpsp", "armgba", "mesen2", "skyemu", "gba_ds"),
         "nds" to listOf("melondsds", "melonds", "desmume", "noods", "skyemu"),
-        "3ds" to listOf("citra", "panda3ds", "citra2018"),
+        "3ds" to listOf("citra", "azahar", "panda3ds", "citra2018"),
         "ps2" to listOf("pcsx2", "play", "armsx2"),
         "ps3" to listOf("rpcs3"),
         "vita" to listOf("vita3k"),
@@ -993,6 +993,7 @@ object EmulatorRegistry {
         ),
         "3ds" to listOf(
             RetroArchCore("citra", "Citra"),
+            RetroArchCore("azahar", "Azahar"),
             RetroArchCore("panda3ds", "Panda3DS"),
             RetroArchCore("citra2018", "Citra 2018")
         ),

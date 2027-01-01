@@ -43,6 +43,7 @@ import com.nendo.argosy.data.model.PerformanceProfile
 import com.nendo.argosy.data.model.ProfileScope
 import com.nendo.argosy.data.model.ProfileTier
 import com.nendo.argosy.hardware.DeviceTuning
+import com.nendo.argosy.data.sync.SaveVersionKeys
 import com.nendo.argosy.data.sync.platform.MemcardInfo
 import com.nendo.argosy.data.sync.platform.PlatformSaveHandlerRegistry
 import com.nendo.argosy.domain.usecase.game.ConfigureEmulatorUseCase
@@ -418,6 +419,9 @@ class PerGameSettingsDelegate @Inject constructor(
         refresh(gameId)
     }
 
+    private suspend fun coreSaveFolder(gameId: Long, emulatorId: String): String? =
+        saveHandlerRegistry.sigil.localRoute(SaveVersionKeys.mainOf(gameId), emulatorId)?.root
+
     private suspend fun buildState(gameId: Long): PerGameSettingsState? {
         val game = gameRepository.getById(gameId) ?: return null
         if (emulatorDetector.installedEmulators.value.isEmpty()) {
@@ -487,6 +491,7 @@ class PerGameSettingsDelegate @Inject constructor(
             null
         } else {
             emulatorContext.memcardCardsDir
+                ?: effectiveEmulatorId?.takeIf { isRetroArch }?.let { coreSaveFolder(gameId, it) }
                 ?: emulatorSaveConfigRepository.resolveEffectiveSavePath(saveConfig.emulatorId, game.platformSlug, effectivePackage)
                 ?: SavePathRegistry.resolvePathWithPackage(saveConfig, effectivePackage, context.filesDir.absolutePath).firstOrNull()
         }

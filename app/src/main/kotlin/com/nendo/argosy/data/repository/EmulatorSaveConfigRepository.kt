@@ -65,8 +65,14 @@ class EmulatorSaveConfigRepository @Inject constructor(
 
     private fun rowInCharge(rows: List<EmulatorSaveConfigEntity>, scope: String): EmulatorSaveConfigEntity? =
         rows.platformRow(scope)
-            ?: rows.filter { it.holdsChoice }
+            ?: rows.filter { it.holdsChoice && it.suits(scope) }
                 .minWithOrNull(compareBy({ it.platformSlug.isNotEmpty() }, { it.id }))
+
+    private fun EmulatorSaveConfigEntity.suits(scope: String): Boolean = when {
+        scope.isEmpty() -> true
+        platformSlug.isEmpty() -> !SavePathRegistry.isOtherPlatformsFolder(emulatorId, scope, savePathPattern)
+        else -> SavePathRegistry.sharesSaveFolder(emulatorId, platformSlug, scope)
+    }
 
     private fun List<EmulatorSaveConfigEntity>.platformRow(scope: String): EmulatorSaveConfigEntity? =
         if (scope.isEmpty()) null else firstOrNull { it.platformSlug == scope }
@@ -169,9 +175,10 @@ class EmulatorSaveConfigRepository @Inject constructor(
         emulatorPackage: String?
     ): String? {
         val rows = rowsOf(emulatorId)
+        val scope = scopeOf(emulatorId, platformSlug)
         return listOfNotNull(
-            rows.platformRow(scopeOf(emulatorId, platformSlug)),
-            rows.firstOrNull { it.platformSlug.isEmpty() }
+            rows.platformRow(scope),
+            rows.firstOrNull { it.platformSlug.isEmpty() && it.suits(scope) }
         )
             .firstOrNull { it.isAutoDetected && !it.isUserOverride && it.savePathPattern.isNotBlank() }
             ?.let { SavePathRegistry.pathForPackage(it.savePathPattern, emulatorPackage) }
@@ -186,16 +193,25 @@ class EmulatorSaveConfigRepository @Inject constructor(
         resolveUserSavePath(emulatorId, platformSlug, emulatorPackage)
             ?: resolveEvaluatedSavePath(emulatorId, platformSlug, emulatorPackage)
 
+    private fun hasFolderApart(emulatorId: String, scope: String): Boolean =
+        scope.isNotEmpty() && EmulatorRegistry.getById(emulatorId)?.supportedPlatforms.orEmpty()
+            .any { !SavePathRegistry.sharesSaveFolder(emulatorId, scope, it) }
+
     suspend fun setEvaluatedSavePath(emulatorId: String, platformSlug: String?, path: String) {
         val rows = rowsOf(emulatorId)
+        val scope = scopeOf(emulatorId, platformSlug)
         val shared = rows.firstOrNull { it.platformSlug.isEmpty() }
-        val existing = if (shared?.isUserOverride == true) {
-            rows.platformRow(scopeOf(emulatorId, platformSlug))?.takeIf { !it.isUserOverride } ?: return
-        } else {
-            shared
+        val own = rows.platformRow(scope)
+        val isApart = hasFolderApart(emulatorId, scope)
+        val existing = when {
+            isApart -> own
+            shared?.isUserOverride == true -> own ?: return
+            else -> shared
         }
+        if (existing?.isUserOverride == true) return
         val base = existing ?: EmulatorSaveConfigEntity(
             emulatorId = emulatorId,
+            platformSlug = if (isApart) scope else "",
             savePathPattern = path,
             isAutoDetected = true
         )

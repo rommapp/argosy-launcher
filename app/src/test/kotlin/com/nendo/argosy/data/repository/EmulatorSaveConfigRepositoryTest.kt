@@ -19,6 +19,8 @@ import org.junit.Test
 
 private const val SHARED = "/storage/emulated/0/PSP/SAVEDATA"
 private const val CHOSEN = "/sd/psp-saves"
+private const val DAISY_SAVES = "/storage/emulated/0/Android/data/com.pokedaisy.app/files/saves"
+private const val DAISY_3DS = "/storage/emulated/0/Android/data/com.pokedaisy.app/files/n3ds/sdmc/Nintendo 3DS"
 
 /**
  * The evaluated default lives in the same row as the user's choice, told apart by the two flags.
@@ -180,6 +182,51 @@ class EmulatorSaveConfigRepositoryTest {
         val row = upserted()
         assertEquals(SHARED, row.savePathPattern)
         assertNull(row.selectedMemcardPath)
+    }
+
+    private fun daisyRow(platformSlug: String, path: String, isUserOverride: Boolean) = EmulatorSaveConfigEntity(
+        emulatorId = "pokedaisy", platformSlug = platformSlug, savePathPattern = path,
+        isAutoDetected = !isUserOverride, isUserOverride = isUserOverride
+    )
+
+    @Test
+    fun `a folder chosen for one platform is followed only by platforms saved in the same place`() = runTest {
+        coEvery { dao.getByEmulator("pokedaisy") } returns null
+        coEvery { dao.getPlatformRows("pokedaisy") } returns listOf(daisyRow("gba", DAISY_SAVES, isUserOverride = true))
+
+        assertEquals(DAISY_SAVES, repo.resolveUserSavePath("pokedaisy", "gbc", null))
+        assertNull(repo.resolveUserSavePath("pokedaisy", "3ds", null))
+        assertFalse(repo.hasUserSavePath("pokedaisy", "3ds"))
+
+        coEvery { dao.getPlatformRows("pokedaisy") } returns listOf(daisyRow("3ds", DAISY_3DS, isUserOverride = true))
+        assertEquals(DAISY_3DS, repo.resolveUserSavePath("pokedaisy", "3ds", null))
+        assertNull(repo.resolveUserSavePath("pokedaisy", "gb", null))
+    }
+
+    @Test
+    fun `a shared row holding one platform's own folder answers for no other`() = runTest {
+        coEvery { dao.getPlatformRows("pokedaisy") } returns emptyList()
+        coEvery { dao.getByEmulator("pokedaisy") } returns daisyRow("", DAISY_3DS, isUserOverride = false)
+
+        assertEquals(DAISY_3DS, repo.resolveEvaluatedSavePath("pokedaisy", "3ds", null))
+        assertNull(repo.resolveEvaluatedSavePath("pokedaisy", "gba", null))
+
+        coEvery { dao.getByEmulator("pokedaisy") } returns daisyRow("", DAISY_3DS, isUserOverride = true)
+        assertEquals(DAISY_3DS, repo.resolveUserSavePath("pokedaisy", "3ds", null))
+        assertNull(repo.resolveUserSavePath("pokedaisy", "gba", null))
+
+        coEvery { dao.getByEmulator("pokedaisy") } returns daisyRow("", "/sd/my-saves", isUserOverride = true)
+        assertEquals("/sd/my-saves", repo.resolveUserSavePath("pokedaisy", "gba", null))
+    }
+
+    @Test
+    fun `a platform with a folder of its own is evaluated apart from the others`() = runTest {
+        coEvery { dao.getPlatformRows("pokedaisy") } returns emptyList()
+        coEvery { dao.getByEmulator("pokedaisy") } returns null
+
+        repo.setEvaluatedSavePath("pokedaisy", "3ds", DAISY_3DS)
+
+        assertEquals("3ds", upserted().platformSlug)
     }
 
     @Test

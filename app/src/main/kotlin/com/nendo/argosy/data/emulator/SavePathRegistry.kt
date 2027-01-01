@@ -263,6 +263,29 @@ object SavePathRegistry {
             }
     }
 
+    private fun foldersUnderKey(configId: String, platformSlug: String): List<String>? =
+        getConfigForPlatformIncludingUnsupported(configId, platformSlug)?.takeIf { it.emulatorId == configId }?.defaultPaths
+
+    /**
+     * Whether [platformSlug] and [otherSlug] are saved in the same packaged folders, of the platforms
+     * whose folder is stored under [configId]. PokeDaisy saves GB and GBA together, and 3DS apart.
+     */
+    fun sharesSaveFolder(configId: String, platformSlug: String, otherSlug: String): Boolean {
+        val own = foldersUnderKey(configId, platformSlug) ?: return true
+        val other = foldersUnderKey(configId, otherSlug) ?: return true
+        return own == other
+    }
+
+    /**
+     * Whether [path] is the packaged folder of another platform stored under [emulatorId] and not
+     * [platformSlug]'s.
+     */
+    fun isOtherPlatformsFolder(emulatorId: String, platformSlug: String, path: String): Boolean {
+        fun holds(slug: String) = foldersUnderKey(emulatorId, slug).orEmpty()
+            .any { path.trimEnd('/').endsWith(it.substringAfter('}').trimEnd('/')) }
+        return !holds(platformSlug) && EmulatorRegistry.getById(emulatorId)?.supportedPlatforms.orEmpty().any(::holds)
+    }
+
     fun getConfigForPlatformByPackage(packageName: String, platformSlug: String): SavePathConfig? {
         val configId = resolveConfigIdForPackage(packageName) ?: return null
         return getConfigForPlatform(configId, platformSlug)

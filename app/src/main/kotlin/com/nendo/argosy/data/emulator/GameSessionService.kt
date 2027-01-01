@@ -525,10 +525,8 @@ class GameSessionService : Service() {
         }
         com.nendo.argosy.util.SaveDebugLogger.logLiveCacheFire(gameId = gameId, savePath = savePath)
 
-        updateNotification(currentGameTitle, NotificationState.SAVE_DETECTED)
         val isBuiltin = currentEmulatorPackage == EmulatorRegistry.BUILTIN_PACKAGE
         val externalPackage = currentEmulatorPackage.takeUnless { isBuiltin }
-        if (!isBuiltin) showOverlayBriefly()
 
         broadcastSaveStateChanged(isDirty = true)
         val writtenFolders = sessionWrittenFolders.toSet()
@@ -574,6 +572,9 @@ class GameSessionService : Service() {
                             Logger.warn(TAG, "Live cache failed for gameId=$gameId")
                         }
                     }
+                    if (result is SaveCacheManager.CacheResult.Created || result is SaveCacheManager.CacheResult.Duplicate) {
+                        handler.post { showSaveKept(gameId, showsCheck = !isBuiltin) }
+                    }
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -581,7 +582,12 @@ class GameSessionService : Service() {
                 }
             }
         }
+    }
 
+    private fun showSaveKept(gameId: Long, showsCheck: Boolean) {
+        if (gameId != currentGameId) return
+        updateNotification(currentGameTitle, NotificationState.SAVE_DETECTED)
+        if (showsCheck) showOverlayBriefly()
         handler.removeCallbacks(resetRunnable)
         handler.postDelayed(resetRunnable, RESET_DELAY_MS)
     }

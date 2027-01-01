@@ -33,6 +33,18 @@ class RetroLibraryShapeTest {
     }
 
     @Test
+    fun `on a narrow page the console names get the room no cover fits in`() {
+        val shape = page(413, 360)
+
+        assertEquals(143, shape.listWidth)
+        assertEquals(4, shape.columns)
+        GridDensity.entries.forEach { density ->
+            val sized = RetroLibraryShape(413, 360 - bars, density = density)
+            assertTrue("$density", sized.listWidth in 106..146)
+        }
+    }
+
+    @Test
     fun `the covers stay between the letter ticks and the scrollbar`() {
         listOf(413 to 360, 480 to 360, 640 to 360, 640 to 480, 800 to 360).forEach { (width, height) ->
             val shape = page(width, height)

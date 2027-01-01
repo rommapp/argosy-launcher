@@ -52,7 +52,7 @@ data class RetroLibraryShape(
     val innerWidth: Int = width - 2 * margin
     val listWidth: Int = when {
         isUpright -> innerWidth
-        width < WIDE_LIST_FROM -> SLIM_LIST_WIDTH
+        width < WIDE_LIST_FROM -> minOf(SLIM_LIST_WIDTH + besideTiles(), LIST_WIDTH)
         else -> LIST_WIDTH
     }
     val windowTop: Int = HEADER_TOP + HEADER_HEIGHT + HEADER_TOP
@@ -73,6 +73,9 @@ data class RetroLibraryShape(
     val tilesLeft: Int = gamesLeft + TICKS_ROOM + (tilesRoom - tilesWidth) / 2
     val tilesTop: Int = gamesTop + (gamesHeight - tilesHeight) / 2
     val barLeft: Int = gamesLeft + gamesWidth - BAR_INSET
+
+    private fun besideTiles(): Int =
+        (innerWidth - SLIM_LIST_WIDTH - GAP - TICKS_ROOM - BAR_ROOM).coerceAtLeast(0) % tileWidth
 }
 
 fun rowCount(items: Int, columns: Int): Int = (items + columns - 1) / columns

@@ -39,6 +39,7 @@ private const val PERCENT = 100
 private const val NUMBER_ROOM = 24
 private const val TIME_GAP = 8
 private const val RULE_ALPHA = 0.22f
+private const val MOST_FACT_ROWS = 2
 private const val MOST_TRACKS = 16
 private const val RESTS_FOR_MS = 350L
 
@@ -71,17 +72,18 @@ internal fun rememberFirstTracks(actions: MusicActionsDelegate, state: MusicUiSt
 private class DetailsText(val title: PixelLine, val facts: List<PixelLine>, val front: PixelLine?, val badge: PixelLine?, val note: PixelLine?)
 
 @Composable
-private fun rememberDetailsText(state: MusicUiState, column: MusicColumn, width: Int): DetailsText {
+private fun rememberDetailsText(state: MusicUiState, column: MusicColumn, width: Int, rows: Int): DetailsText {
     val lines = LocalPixelLines.current
     val title = musicColumnTitle(column)
     val facts = musicColumnFacts(column)
     val front = musicFrontTitle(column, state.focusedStack?.front)
     val badge = musicColumnBadge(column, isPlaying = column.key == state.playing.sourceId)
     val note = if (state.page?.offline == true) stringResource(R.string.music_library_offline) else null
-    return remember(lines, width, title, facts, front, badge, note) {
+    val factRows = (rows - 1 - listOfNotNull(front, badge, note).size).coerceIn(1, MOST_FACT_ROWS)
+    return remember(lines, width, title, facts, front, badge, note, factRows) {
         DetailsText(
             title = lines.fitting(title, PixelFont.BODY, width),
-            facts = lines.wrapped(facts, PixelFont.BODY, width, most = if (front == null) 2 else 1),
+            facts = lines.wrapped(facts, PixelFont.BODY, width, most = factRows),
             front = front?.let { lines.fitting(it, PixelFont.BODY, width) },
             badge = badge?.let { lines.fitting(it, PixelFont.LABEL, width) },
             note = note?.let { lines.fitting(it, PixelFont.BODY, width) }
@@ -106,8 +108,9 @@ internal fun RetroShelfDetails(
     val rule = if (layout.isUpright) 0 else PAD + textWidth + PAD / 2
     val right = layout.windowWidth - PAD
     val titleLeft = rule + NUMBER_ROOM + PAD / 2
-    val text = rememberDetailsText(state, column, textWidth)
     val tracksTop = if (layout.isUpright) UPRIGHT_TRACKS_TOP else TOP
+    val textBottom = if (layout.isUpright) tracksTop - TOP else layout.windowHeight - TOP
+    val text = rememberDetailsText(state, column, textWidth, rows = (textBottom - TOP) / ROW)
     val shown = ((layout.windowHeight - tracksTop) / TRACK_ROW).coerceAtLeast(0)
     val rows = remember(lines, tracks, shown, right, titleLeft) {
         tracks.take(shown).mapIndexed { index, track ->

@@ -420,6 +420,7 @@ class ArgosyActivity : ComponentActivity() {
         systemBars.apply()
         if (::dualScreenManager.isInitialized) {
             dualScreenManager.notifyUserActivity("mainResume")
+            window.decorView.post { dualScreenManager.onLauncherResumed(this) }
         }
         Log.d(TAG, "onResume: swapped=${dualScreenManager.isRolesSwapped.value} gameActive=${if (::dualScreenManager.isInitialized) dualScreenManager.swappedIsGameActive.value else "N/A"} hasResumedBefore=$hasResumedBefore")
 

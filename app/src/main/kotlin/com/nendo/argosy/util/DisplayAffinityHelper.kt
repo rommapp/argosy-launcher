@@ -366,11 +366,19 @@ class DisplayAffinityHelper @Inject constructor(
          */
         fun dockedExternalDisplayId(context: Context): Int? {
             val desktopMode = DesktopMode.isActive(context)
+            val displayManager = context.getSystemService(DisplayManager::class.java)
             return dockedExternalDisplayId(
-                displayManager = context.getSystemService(DisplayManager::class.java),
-                firmwareBlanksPanels = !desktopMode && firmwareBlanksPanels(context),
+                displayManager = displayManager,
+                firmwareBlanksPanels = !desktopMode && displayManager.displays.any { it.isLitExternal() } &&
+                    firmwareBlanksPanels(context),
                 desktopMode = desktopMode
             )
+        }
+
+        private fun Display.isLitExternal(): Boolean {
+            val type = displayType()
+            val external = type == DISPLAY_TYPE_EXTERNAL || (type == null && flags and Display.FLAG_PRESENTATION != 0)
+            return external && state == Display.STATE_ON
         }
 
         internal fun dockedExternalDisplayId(
@@ -385,12 +393,7 @@ class DisplayAffinityHelper @Inject constructor(
             }
             if (panels.isEmpty()) return null
             if (!firmwareBlanksPanels && panels.any { it.state != Display.STATE_OFF }) return null
-            return displays.firstOrNull { display ->
-                val type = display.displayType()
-                val external = type == DISPLAY_TYPE_EXTERNAL ||
-                    (type == null && display.flags and Display.FLAG_PRESENTATION != 0)
-                external && display.state == Display.STATE_ON
-            }?.displayId
+            return displays.firstOrNull { it.isLitExternal() }?.displayId
         }
 
         /**
@@ -419,12 +422,14 @@ class DisplayAffinityHelper @Inject constructor(
                 BLANK_PANELS_ON_VIDEO_OUTPUT_SETTING,
                 0
             ) == 1
-            if (!enabled) return false
             val powers = java.io.File(BACKLIGHT_CLASS_DIR).listFiles().orEmpty().mapNotNull { dir ->
                 runCatching { java.io.File(dir, "bl_power").readText().trim().toInt() }.getOrNull()
             }
-            return powers.isEmpty() || powers.all { it != 0 }
+            return panelsBlanked(enabled, powers)
         }
+
+        internal fun panelsBlanked(settingEnabled: Boolean, backlightPowers: List<Int>): Boolean =
+            if (backlightPowers.isEmpty()) settingEnabled else backlightPowers.all { it != 0 }
 
         private fun Display.displayType(): Int? = try {
             Display::class.java.getMethod("getType").invoke(this) as? Int

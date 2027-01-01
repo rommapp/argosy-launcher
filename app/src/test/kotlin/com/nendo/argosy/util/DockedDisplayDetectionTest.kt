@@ -5,7 +5,9 @@ import android.view.Display
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DockedDisplayDetectionTest {
@@ -66,6 +68,14 @@ class DockedDisplayDetectionTest {
         )
 
         assertEquals(7, docked(dm, firmwareBlanksPanels = true))
+    }
+
+    @Test
+    fun `the backlights say whether the panels are dark, and the setting only when they can't be read`() {
+        assertTrue(DisplayAffinityHelper.panelsBlanked(settingEnabled = false, backlightPowers = listOf(4, 4)))
+        assertFalse(DisplayAffinityHelper.panelsBlanked(settingEnabled = true, backlightPowers = listOf(4, 0)))
+        assertTrue(DisplayAffinityHelper.panelsBlanked(settingEnabled = true, backlightPowers = emptyList()))
+        assertFalse(DisplayAffinityHelper.panelsBlanked(settingEnabled = false, backlightPowers = emptyList()))
     }
 
     @Test

@@ -37,7 +37,6 @@ import com.nendo.argosy.util.LauncherSystemBars
 class AppScreenActivity : ComponentActivity(), DualScreenManager.AppScreenHost {
 
     private var hostDisplayId: Int = Display.DEFAULT_DISPLAY
-    private var coveredByApp = false
     private val systemBars by lazy { LauncherSystemBars(window) }
 
     override fun releaseAppScreen() {
@@ -103,17 +102,11 @@ class AppScreenActivity : ComponentActivity(), DualScreenManager.AppScreenHost {
             return
         }
         dsm.registerAppScreenHost(hostDisplayId, this)
-        if (coveredByApp) {
-            coveredByApp = false
-            dsm.interactiveDisplayId()
-                ?.takeIf { it != hostDisplayId }
-                ?.let { dsm.focusDisplay(it) }
-        }
     }
 
-    override fun onPause() {
-        coveredByApp = !isFinishing
-        super.onPause()
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !isFinishing) DualScreenManagerHolder.instance?.passOnAppScreenFocus(hostDisplayId)
     }
 
     override fun onDestroy() {

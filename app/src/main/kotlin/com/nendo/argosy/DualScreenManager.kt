@@ -1069,6 +1069,16 @@ class DualScreenManager(
         FocusDirectorActivity.launchOnDisplay(activityContext, displayId)
     }
 
+    /**
+     * Passes on the focus the app screen was given. Nothing on it takes a controller, so the focus
+     * goes to the running game's display, or to the one the player drives.
+     */
+    fun passOnAppScreenFocus(appScreenDisplayId: Int) {
+        if (isMovingGame || launchProgressTracker.launchLive.value) return
+        val game = emulatorDisplayId.takeIf { gameInFront.value && it != appScreenDisplayId }
+        (game ?: interactiveDisplayId())?.takeIf { it != appScreenDisplayId }?.let(::focusDisplay)
+    }
+
     fun releaseStaleAppScreens() {
         appScreenHosts.displayIds()
             .filterNot { holdsAppScreen(it) }
@@ -1503,9 +1513,12 @@ class DualScreenManager(
                 if (live) focusCheck?.cancel()
                 if (!fell) return@collect
                 yield()
-                focusedLaunchers.values.mapNotNull { it.get() }
-                    .filter { it.hasWindowFocus() }
-                    .forEach(::onLauncherWindowFocused)
+                focusedLaunchers.values.mapNotNull { it.get() }.forEach { launcher ->
+                    when {
+                        launcher.hasWindowFocus() -> onLauncherWindowFocused(launcher)
+                        launcher is androidx.activity.ComponentActivity && launcher.isResumed -> onLauncherResumed(launcher)
+                    }
+                }
             }
         }
     }
@@ -2167,11 +2180,38 @@ class DualScreenManager(
      */
     fun onLauncherWindowFocused(activity: android.app.Activity) {
         val ownDisplay = activity.window.decorView.display?.displayId ?: return
+        val gameDisplay = emulatorDisplayId
+        if (gameDisplay != null && gameDisplay != ownDisplay) {
+            focusedLaunchers[ownDisplay] = java.lang.ref.WeakReference(activity)
+            return
+        }
+        checkGameClosed(activity, ownDisplay, trustsFocus = gameDisplay == ownDisplay) { activity.hasWindowFocus() }
+    }
+
+    /**
+     * A launcher surface coming back into view on the display its game ran on, which is how a game
+     * that closes while another screen holds the focus shows. The session ends once the emulator is
+     * confirmed gone.
+     */
+    fun onLauncherResumed(activity: androidx.activity.ComponentActivity) {
+        if (!displayAffinityHelper.hasSecondaryDisplay) return
+        val ownDisplay = activity.window.decorView.display?.displayId ?: return
+        if (emulatorDisplayId != ownDisplay) return
+        checkGameClosed(activity, ownDisplay, trustsFocus = false) { activity.isResumed }
+    }
+
+    private val androidx.activity.ComponentActivity.isResumed: Boolean
+        get() = lifecycle.currentState == androidx.lifecycle.Lifecycle.State.RESUMED
+
+    private fun checkGameClosed(
+        activity: android.app.Activity,
+        ownDisplay: Int,
+        trustsFocus: Boolean,
+        stillInFront: () -> Boolean
+    ) {
         focusedLaunchers[ownDisplay] = java.lang.ref.WeakReference(activity)
         if (launchProgressTracker.launchLive.value) return
         if (isMovingGame || focusCheck?.isActive == true) return
-        val gameDisplay = emulatorDisplayId
-        if (gameDisplay != null && gameDisplay != ownDisplay) return
         focusCheck = scope.launch {
             val live = playSessionTracker.activeSession.value
             if (live?.isStream == true) return@launch
@@ -2180,8 +2220,9 @@ class DualScreenManager(
             val left = emulatorLeftScreen(
                 activity,
                 launcherDisplay = ownDisplay,
-                onGameDisplay = gameDisplay == ownDisplay
-            ) { activity.hasWindowFocus() }
+                onGameDisplay = trustsFocus,
+                launcherStillInFront = stillInFront
+            )
             if (!left) {
                 return@launch
             }

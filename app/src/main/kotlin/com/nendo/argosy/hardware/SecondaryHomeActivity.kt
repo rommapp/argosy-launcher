@@ -290,6 +290,7 @@ class SecondaryHomeActivity :
         dsm.notifyUserActivity("companionResume")
         syncFromSessionStore()
         dsm.onCompanionResumed()
+        window.decorView.post { dsm.onLauncherResumed(this) }
     }
 
     private fun syncFromSessionStore() {

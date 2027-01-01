@@ -1,0 +1,5 @@
+- Classic style, a 16-bit console look for the whole app
+- Backdrop fills the edge beside the camera
+- Fix Next Up and Continue Watching not updating after a video
+- Fix Argosy missing from the second screen after a restart
+- Fix setup opening on a second screen that isn't there

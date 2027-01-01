@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -69,19 +71,35 @@ internal fun PatternToolPane(
     actions: PatternToolActions,
     modifier: Modifier = Modifier
 ) {
-    val isTall = layout == PatternLayout.WIDE
-    Column(modifier.pixelPane(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
-        layout.tools.forEach { row ->
-            if (isTall) headerOver(row.first())?.let { GroupHeader(title = stringResource(it), inset = false) }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                row.forEach { button -> ToolButton(button, state, isTall, actions.onPress) }
-            }
+    if (layout == PatternLayout.SPLIT) {
+        val sizes = ComponentDefaults.PatternEditor
+        Row(modifier.height(sizes.splitToolsHeightDp.dp), horizontalArrangement = Arrangement.spacedBy(Dimens.spacingMd)) {
+            Column(
+                Modifier.width(sizes.splitToolsWidthDp.dp).fillMaxHeight().pixelPane(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) { ToolRows(state, layout, actions) }
+            Column(Modifier.weight(1f).fillMaxHeight().pixelPane()) { StampBox(state, layout, actions.onStamp) }
         }
+        return
+    }
+    Column(modifier.pixelPane(), verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)) {
+        ToolRows(state, layout, actions)
         StampBox(state, layout, actions.onStamp)
+    }
+}
+
+@Composable
+private fun ToolRows(state: PatternEditorState, layout: PatternLayout, actions: PatternToolActions) {
+    val isTall = layout == PatternLayout.WIDE
+    layout.tools.forEach { row ->
+        if (isTall) headerOver(row.first())?.let { GroupHeader(title = stringResource(it), inset = false) }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            row.forEach { button -> ToolButton(button, state, isTall, actions.onPress) }
+        }
     }
 }
 
@@ -161,7 +179,7 @@ private fun ColumnScope.StampBox(state: PatternEditorState, layout: PatternLayou
     val grid = rememberLazyGridState()
     val focusedIndex = (state.focus as? PatternFocus.Stamp)?.index
     LaunchedEffect(focusedIndex) { focusedIndex?.let { grid.animateScrollToItem(it) } }
-    val height = if (layout == PatternLayout.WIDE) {
+    val height = if (layout == PatternLayout.WIDE || layout == PatternLayout.SPLIT) {
         Modifier.weight(1f, fill = false)
     } else {
         Modifier.height(ComponentDefaults.PatternEditor.flatStampBoxHeightDp.dp)

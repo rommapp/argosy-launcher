@@ -1940,6 +1940,8 @@ object ComponentDefaults {
         const val flatStampBoxHeightDp = 96
         const val optionPaneWidthDp = 300
         const val squarePaneWidthDp = 260
+        const val splitToolsWidthDp = 440
+        const val splitToolsHeightDp = 176
         const val wideFromDp = 760
         const val wideFromAspect = 1.25f
         const val sampleMinHeightDp = 120

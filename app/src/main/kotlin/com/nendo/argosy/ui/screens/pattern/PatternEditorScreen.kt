@@ -70,8 +70,9 @@ private typealias Sizes = ComponentDefaults.PatternEditor
 
 private const val OPTIONS_SHARE = 2f
 
-internal fun patternLayoutFor(width: Dp, height: Dp): PatternLayout = when {
+internal fun patternLayoutFor(width: Dp, height: Dp, hasSample: Boolean): PatternLayout = when {
     height > width -> PatternLayout.UPRIGHT
+    width >= Sizes.wideFromDp.dp && width / height < Sizes.wideFromAspect && !hasSample -> PatternLayout.SPLIT
     width < Sizes.wideFromDp.dp || width / height < Sizes.wideFromAspect -> PatternLayout.SQUARE
     else -> PatternLayout.WIDE
 }
@@ -87,14 +88,17 @@ fun PatternEditorScreen(onClose: () -> Unit, viewModel: PatternEditorViewModel =
     PatternEditorInputEffect(viewModel) { layout }
     LaunchedEffect(viewModel) { viewModel.closed.collect { onClose() } }
     val inset = Dimens.spacingMd
+    val demo = rememberPatternDemo(state)
+    val ownDemo = demo.takeUnless { presentationTakesSlotsState() }
+    PresentOnCompanionLive(SlotOwner("pattern-editor"), PresentationSlot.PatternDemo(demo))
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(materialColor(SurfaceRole.CANVAS))
             .padding(start = inset, end = inset, top = inset, bottom = withNavBarClearance(inset))
     ) {
-        layout = patternLayoutFor(maxWidth, maxHeight)
-        PatternEditorPanes(state, viewModel, layout)
+        layout = patternLayoutFor(maxWidth, maxHeight, hasSample = ownDemo != null)
+        PatternEditorPanes(state, ownDemo, viewModel, layout)
     }
     state.picker?.let { PickerModal(it, viewModel) }
     state.discardFocus?.let { DiscardModal(it, viewModel::answerDiscard) }
@@ -115,11 +119,13 @@ private fun PatternEditorInputEffect(viewModel: PatternEditorViewModel, layout: 
 }
 
 @Composable
-private fun PatternEditorPanes(state: PatternEditorState, viewModel: PatternEditorViewModel, layout: PatternLayout) {
+private fun PatternEditorPanes(
+    state: PatternEditorState,
+    ownDemo: PatternDemo?,
+    viewModel: PatternEditorViewModel,
+    layout: PatternLayout
+) {
     val gap = Arrangement.spacedBy(Dimens.spacingMd)
-    val demo = rememberPatternDemo(state)
-    val ownDemo = demo.takeUnless { presentationTakesSlotsState() }
-    PresentOnCompanionLive(SlotOwner("pattern-editor"), PresentationSlot.PatternDemo(demo))
     val actions = remember(viewModel) { PatternToolActions(viewModel::press, viewModel::holdStamp) }
     val tools: @Composable (Modifier) -> Unit = { PatternToolPane(state, layout, actions, it) }
     val canvas: @Composable (Modifier) -> Unit = { EditorCanvas(state, viewModel, it) }
@@ -147,6 +153,20 @@ private fun PatternEditorPanes(state: PatternEditorState, viewModel: PatternEdit
                 tools(Modifier)
             }
             SidePane(state, ownDemo, viewModel, Modifier.width(Sizes.squarePaneWidthDp.dp).fillMaxHeight())
+        }
+        PatternLayout.SPLIT -> Column(Modifier.fillMaxSize(), verticalArrangement = gap) {
+            Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = gap) {
+                Column(
+                    Modifier.fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    canvas(Modifier.weight(1f, fill = false))
+                    PatternButtonHints()
+                }
+                SidePane(state, ownDemo, viewModel, Modifier.weight(1f).fillMaxHeight())
+            }
+            tools(Modifier.fillMaxWidth())
         }
         PatternLayout.UPRIGHT -> Column(
             Modifier.fillMaxSize().verticalScroll(rememberUprightScroll(state.focus)),

@@ -47,10 +47,11 @@ private val flatTools = listOf(
 /**
  * How the editor is laid out: the tools left of the canvas on a wide screen and under it on any other,
  * and the options at the right, or at the bottom of an upright screen. The stamps follow the tools,
- * [stampColumns] to a row.
+ * [stampColumns] to a row. [SPLIT] is [SQUARE] with the sample on another screen, and has the stamps
+ * beside the tools.
  */
 enum class PatternLayout(val tools: List<List<PatternToolButton>>, val stampColumns: Int) {
-    WIDE(tallTools, 4), SQUARE(flatTools, 7), UPRIGHT(flatTools, 7)
+    WIDE(tallTools, 4), SQUARE(flatTools, 7), SPLIT(flatTools, 10), UPRIGHT(flatTools, 7)
 }
 
 enum class PatternMove(val dx: Int, val dy: Int) { UP(0, -1), DOWN(0, 1), LEFT(-1, 0), RIGHT(1, 0) }
@@ -95,11 +96,17 @@ private fun fromCanvas(move: PatternMove, layout: PatternLayout): PatternFocus? 
 private fun fromTool(button: PatternToolButton, move: PatternMove, layout: PatternLayout): PatternFocus? {
     besideIn(layout.tools, button, move)?.let { return PatternFocus.Tool(it) }
     return when (move) {
-        PatternMove.DOWN -> PatternFocus.Stamp(layout.tools.last().indexOf(button).coerceAtLeast(0))
+        PatternMove.DOWN ->
+            PatternFocus.Stamp(layout.tools.last().indexOf(button).coerceAtLeast(0)).takeIf { layout != PatternLayout.SPLIT }
         PatternMove.UP -> PatternFocus.Canvas.takeIf { layout != PatternLayout.WIDE }
-        PatternMove.RIGHT -> rightOfTools(layout)
+        PatternMove.RIGHT -> if (layout == PatternLayout.SPLIT) stampBeside(button, layout) else rightOfTools(layout)
         PatternMove.LEFT -> null
     }
+}
+
+private fun stampBeside(button: PatternToolButton, layout: PatternLayout): PatternFocus {
+    val row = layout.tools.indexOfFirst { button in it }
+    return PatternFocus.Stamp((row * layout.stampColumns).coerceAtMost(patternStamps.lastIndex))
 }
 
 private fun fromStamp(index: Int, move: PatternMove, layout: PatternLayout): PatternFocus? {
@@ -108,6 +115,11 @@ private fun fromStamp(index: Int, move: PatternMove, layout: PatternLayout): Pat
     val next = index + move.dx + move.dy * columns
     return when {
         column in 0 until columns && next in patternStamps.indices -> PatternFocus.Stamp(next)
+        layout == PatternLayout.SPLIT -> when (move) {
+            PatternMove.LEFT -> PatternFocus.Tool(layout.tools[(index / columns).coerceAtMost(layout.tools.lastIndex)].last())
+            PatternMove.UP -> PatternFocus.Option(PatternOption.DISCARD)
+            else -> null
+        }
         move == PatternMove.UP -> PatternFocus.Tool(layout.tools.last().let { it.getOrElse(index) { _ -> it.last() } })
         move == PatternMove.RIGHT -> rightOfTools(layout)
         move == PatternMove.DOWN -> firstOption.takeIf { layout == PatternLayout.UPRIGHT }
@@ -118,13 +130,14 @@ private fun fromStamp(index: Int, move: PatternMove, layout: PatternLayout): Pat
 private fun rightOfTools(layout: PatternLayout): PatternFocus? = when (layout) {
     PatternLayout.WIDE -> PatternFocus.Canvas
     PatternLayout.SQUARE -> firstOption
-    PatternLayout.UPRIGHT -> null
+    PatternLayout.SPLIT, PatternLayout.UPRIGHT -> null
 }
 
 private fun fromOptions(move: PatternMove, layout: PatternLayout): PatternFocus? = when (move) {
     PatternMove.LEFT -> PatternFocus.Canvas.takeIf { layout != PatternLayout.UPRIGHT }
     PatternMove.UP -> PatternFocus.Stamp(0).takeIf { layout == PatternLayout.UPRIGHT }
-    else -> null
+    PatternMove.DOWN -> PatternFocus.Stamp(layout.stampColumns / 2).takeIf { layout == PatternLayout.SPLIT }
+    PatternMove.RIGHT -> null
 }
 
 private fun <T> besideIn(rows: List<List<T>>, item: T, move: PatternMove): T? {

@@ -91,7 +91,7 @@ fun rememberPixelBreakup(): PixelBreakup {
     return remember(layer) { PixelBreakup(layer) }
 }
 
-fun Modifier.brokenUpBy(breakup: PixelBreakup): Modifier = with(breakup) { recorded() }
+fun Modifier.brokenUpBy(breakup: PixelBreakup): Modifier = with(breakup) { this@brokenUpBy.recorded() }
 
 @Composable
 fun PixelBlocks(breakup: PixelBreakup) {

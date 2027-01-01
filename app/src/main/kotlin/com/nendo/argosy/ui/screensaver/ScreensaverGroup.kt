@@ -145,7 +145,7 @@ private fun AnimatedVisibilityScope.GroupRow(placed: PlacedSlide, showsTitle: Bo
 
 @OptIn(ExperimentalAnimationApi::class)
 private fun Modifier.risesIn(scope: AnimatedVisibilityScope, fromPx: Int, lagMs: Int): Modifier = with(scope) {
-    animateEnterExit(
+    this@risesIn.animateEnterExit(
         enter = slideInVertically(tween(Tokens.textInMs, Tokens.textOutMs + lagMs, Motion.argosyEase)) { fromPx },
         exit = ExitTransition.None
     )

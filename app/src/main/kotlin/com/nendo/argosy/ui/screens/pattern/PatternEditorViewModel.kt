@@ -10,7 +10,8 @@ import com.nendo.argosy.domain.model.PatternColors
 import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.domain.model.PatternUse
 import com.nendo.argosy.domain.model.PatternUseKind
-import com.nendo.argosy.domain.model.RetroPattern
+import com.nendo.argosy.domain.model.retroPatternsFromJson
+import com.nendo.argosy.domain.model.retroPatternsToJson
 import com.nendo.argosy.ui.retro.PatternGame
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +21,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,6 +32,7 @@ import java.util.UUID
 import javax.inject.Inject
 
 private const val SEARCH_SETTLES_MS = 150L
+private const val KEY_DRAFT = "draft"
 
 private val heldButtons = setOf(
     PatternToolButton.PEN, PatternToolButton.LINE, PatternToolButton.FILL, PatternToolButton.MOVE,
@@ -37,7 +41,7 @@ private val heldButtons = setOf(
 
 @HiltViewModel
 class PatternEditorViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val patterns: RetroPatternsRepository,
     private val games: GameRepository,
     private val platforms: PlatformRepository
@@ -70,24 +74,33 @@ class PatternEditorViewModel @Inject constructor(
                 platformNames = platforms.getAllPlatforms().associate { it.slug to it.name }
             )
         }
-        if (saved != null) {
+        val draft = retroPatternsFromJson(savedStateHandle[KEY_DRAFT]).firstOrNull()
+        val shown = draft ?: saved
+        if (shown != null) {
             _state.update {
                 it.copy(
-                    sketch = it.sketch.copy(drawing = saved.grid.drawing),
-                    spacing = saved.grid.spacing,
-                    offset = saved.grid.offset,
-                    colors = saved.colors,
+                    sketch = it.sketch.copy(drawing = shown.grid.drawing),
+                    spacing = shown.grid.spacing,
+                    offset = shown.grid.offset,
+                    colors = shown.colors,
                     saved = saved.takeUnless { isCopy }
                 )
             }
         }
         _state.update { it.copy(isLoaded = true) }
-        val use = saved?.uses?.firstOrNull()
+        val use = shown?.uses?.firstOrNull()
+        val isPicked = !isCopy || draft != null
         when {
-            use != null -> show(use, isPicked = !isCopy)
+            use != null -> show(use, isPicked)
             saved == null || isCopy -> firstUse()?.let { show(it, isPicked = !isCopy) }
         }
+        viewModelScope.launch { keepDraft() }
     }
+
+    private suspend fun keepDraft() = _state
+        .map { state -> state.pattern(state.saved?.id ?: KEY_DRAFT).takeIf { state.hasChanges } }
+        .distinctUntilChanged()
+        .collect { draft -> savedStateHandle[KEY_DRAFT] = draft?.let { retroPatternsToJson(listOf(it)) } }
 
     private suspend fun firstUse(): PatternUse? {
         startPlatform?.let { slug ->

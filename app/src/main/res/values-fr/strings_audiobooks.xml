@@ -30,4 +30,8 @@
     <string name="quick_book_failed">Ce livre n\'a pas été lu</string>
     <string name="quick_book_left_hours">%1$d h %2$d min restantes</string>
     <string name="quick_book_left_minutes">%1$d min restantes</string>
+    <string name="book_session_channel">Livres audio</string>
+    <string name="book_session_back">Reculer de 30 secondes</string>
+    <string name="book_session_forward">Avancer de 30 secondes</string>
+    <string name="book_session_chapter_number">Chapitre %1$d</string>
 </resources>

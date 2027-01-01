@@ -30,4 +30,8 @@
     <string name="quick_book_failed">Dieses Buch wurde nicht abgespielt</string>
     <string name="quick_book_left_hours">Noch %1$d Std. %2$d Min.</string>
     <string name="quick_book_left_minutes">Noch %1$d Min.</string>
+    <string name="book_session_channel">Hörbücher</string>
+    <string name="book_session_back">30 Sekunden zurück</string>
+    <string name="book_session_forward">30 Sekunden vor</string>
+    <string name="book_session_chapter_number">Kapitel %1$d</string>
 </resources>

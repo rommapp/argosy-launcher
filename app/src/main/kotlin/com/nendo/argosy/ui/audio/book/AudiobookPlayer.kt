@@ -61,6 +61,13 @@ class AudiobookPlayer(
     private val _state = MutableStateFlow<BookPlaybackState?>(null)
     val state: StateFlow<BookPlaybackState?> = _state.asStateFlow()
 
+    private val _jumps = MutableStateFlow(0)
+
+    /**
+     * Counts the moves to another place in the book.
+     */
+    val jumps: StateFlow<Int> = _jumps.asStateFlow()
+
     private val listening = BookListeningLog(clock)
     private var output: BookOutput? = null
     private var timeline: BookTimeline? = null
@@ -122,6 +129,7 @@ class AudiobookPlayer(
         val book = timeline ?: return
         output?.seekTo(book.locate(seconds))
         showChapter(book.clamp(seconds))
+        _jumps.update { it + 1 }
         if (_state.value?.isPlaying != true) store(ends = false, sends = true)
     }
 

@@ -60,4 +60,12 @@
     <string name="quick_book_left_hours">%1$dh %2$dm left</string>
     <!-- How much of an audiobook is left when under an hour. %1$d is minutes. -->
     <string name="quick_book_left_minutes">%1$dm left</string>
+    <!-- Name of the kind of notification that holds the audiobook controls, in Android's settings. Plural noun. -->
+    <string name="book_session_channel">Audiobooks</string>
+    <!-- Screen reader text of the lock screen button that goes back half a minute. -->
+    <string name="book_session_back">Back 30 seconds</string>
+    <!-- Screen reader text of the lock screen button that goes forward half a minute. -->
+    <string name="book_session_forward">Forward 30 seconds</string>
+    <!-- On the lock screen, name of a chapter that has none of its own. %1$d is its number. -->
+    <string name="book_session_chapter_number">Chapter %1$d</string>
 </resources>

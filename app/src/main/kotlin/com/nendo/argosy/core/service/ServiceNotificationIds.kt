@@ -7,4 +7,5 @@ object ServiceNotificationIds {
     const val COMPANION_GUARD = 0x4001
     const val GAME_SESSION = 0x5000
     const val STEAM = 0x6000
+    const val AUDIOBOOK = 0x7000
 }

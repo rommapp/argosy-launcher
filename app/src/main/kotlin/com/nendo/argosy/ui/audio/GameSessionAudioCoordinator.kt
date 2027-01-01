@@ -11,6 +11,7 @@ import com.nendo.argosy.domain.model.ArgosyPermission
 import com.nendo.argosy.domain.model.PermissionAvailability
 import com.nendo.argosy.ui.audio.book.AudiobookPlayer
 import com.nendo.argosy.ui.audio.book.BookAwayRule
+import com.nendo.argosy.ui.audio.book.BookSessionStarter
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,8 @@ class GameSessionAudioCoordinator @Inject constructor(
     private val permissionRegistry: PermissionRegistry,
     private val ambientAudioManager: AmbientAudioManager,
     private val audiobookPlayer: AudiobookPlayer,
-    private val bookAwayRule: BookAwayRule
+    private val bookAwayRule: BookAwayRule,
+    private val bookSessionStarter: BookSessionStarter
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var started = false
@@ -57,6 +59,7 @@ class GameSessionAudioCoordinator @Inject constructor(
                 }
         }
         bookAwayRule.start()
+        bookSessionStarter.start()
         scope.launch {
             combine(
                 playSessionTracker.activeSession.map { it != null },

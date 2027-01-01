@@ -30,4 +30,8 @@
     <string name="quick_book_failed">Не удалось воспроизвести книгу</string>
     <string name="quick_book_left_hours">Осталось %1$d ч %2$d мин</string>
     <string name="quick_book_left_minutes">Осталось %1$d мин</string>
+    <string name="book_session_channel">Аудиокниги</string>
+    <string name="book_session_back">Назад на 30 секунд</string>
+    <string name="book_session_forward">Вперёд на 30 секунд</string>
+    <string name="book_session_chapter_number">Глава %1$d</string>
 </resources>

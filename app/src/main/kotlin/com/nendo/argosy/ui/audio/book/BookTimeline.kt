@@ -49,6 +49,8 @@ class BookTimeline(files: List<AudiobookFileEntity>, chapters: List<AudiobookCha
     fun secondsAt(position: FilePosition): Double =
         clamp((starts.getOrNull(position.fileIndex) ?: 0.0) + position.offsetMs / MS_PER_SECOND)
 
-    fun chapterAt(seconds: Double): BookChapter? =
-        chapters.lastOrNull { it.startSeconds <= seconds } ?: chapters.firstOrNull()
+    fun chapterAt(seconds: Double): BookChapter? = chapters.chapterAt(seconds)
 }
+
+fun List<BookChapter>.chapterAt(seconds: Double): BookChapter? =
+    lastOrNull { it.startSeconds <= seconds } ?: firstOrNull()

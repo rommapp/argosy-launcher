@@ -30,4 +30,8 @@
     <string name="quick_book_failed">यह किताब नहीं चली</string>
     <string name="quick_book_left_hours">%1$d घं %2$d मि बाकी</string>
     <string name="quick_book_left_minutes">%1$d मि बाकी</string>
+    <string name="book_session_channel">ऑडियोबुक</string>
+    <string name="book_session_back">30 सेकंड पीछे</string>
+    <string name="book_session_forward">30 सेकंड आगे</string>
+    <string name="book_session_chapter_number">अध्याय %1$d</string>
 </resources>

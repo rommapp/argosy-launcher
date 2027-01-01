@@ -193,6 +193,15 @@
             android:exported="false" />
 
         <service
+            android:name=".ui.audio.book.BookSessionService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".data.sync.SyncForegroundService"
             android:foregroundServiceType="specialUse|dataSync"
             android:exported="false">

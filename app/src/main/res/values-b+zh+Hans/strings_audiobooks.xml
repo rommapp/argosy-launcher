@@ -30,4 +30,8 @@
     <string name="quick_book_failed">这本书未能播放</string>
     <string name="quick_book_left_hours">剩余 %1$d 小时 %2$d 分钟</string>
     <string name="quick_book_left_minutes">剩余 %1$d 分钟</string>
+    <string name="book_session_channel">有声书</string>
+    <string name="book_session_back">后退 30 秒</string>
+    <string name="book_session_forward">前进 30 秒</string>
+    <string name="book_session_chapter_number">第 %1$d 章</string>
 </resources>

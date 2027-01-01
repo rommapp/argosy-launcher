@@ -48,6 +48,16 @@ class BookTimelineTest {
     }
 
     @Test
+    fun `a place in the book is a chapter and the time into it`() {
+        val chapters = BookTimeline(files, listOf(chapter(0, 0.0, 100.0), chapter(1, 100.0, 400.0))).chapters
+
+        assertEquals(ChapterPlace(0, 99_500), chapters.placeOf(99.5))
+        assertEquals(ChapterPlace(1, 0), chapters.placeOf(100.0))
+        assertEquals(ChapterPlace(1, 300_000), chapters.placeOf(700.0))
+        assertEquals(ChapterPlace(0, 0), emptyList<BookChapter>().placeOf(50.0))
+    }
+
+    @Test
     fun `a book without chapters has one for each file, without a title`() {
         val book = BookTimeline(files, emptyList())
 

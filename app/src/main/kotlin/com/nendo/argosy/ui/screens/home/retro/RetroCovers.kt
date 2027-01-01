@@ -24,6 +24,7 @@ import com.nendo.argosy.ui.theme.reducedMotion
 private const val NANOS = 1_000_000_000f
 private const val LONGEST_FRAME = 0.1f
 private const val FROM_START_BELOW = 0.05f
+private const val KEPT_SECONDS = 3f
 
 val HomeRowItem.retroKey: String
     get() = when (this) {
@@ -50,6 +51,8 @@ class RetroCovers(
 ) {
     private val fills = mutableStateMapOf<String, PixelFill>()
     private val wasHere = HashMap<String, Boolean>()
+    private val stoppedFor = HashMap<String, Float>()
+    private val gotTo = HashMap<String, Float>()
 
     /**
      * Changes on every step of a fill.
@@ -81,27 +84,39 @@ class RetroCovers(
     }
 
     /**
-     * Starts a fill for [item] once it downloads, or once it is here having not been a moment ago.
+     * Starts a fill for [item] once it downloads, or once it is here having not been a moment ago. That
+     * one goes on from where the download's own fill got to.
      */
     fun watch(item: HomeRowItem, indicator: GameDownloadIndicator) {
         val key = item.retroKey
         val before = wasHere.put(key, item.isHere)
         if (key in fills) return
         when {
-            !item.isHere && indicator.isShown ->
+            !item.isHere && indicator.isShown -> {
+                gotTo.remove(key)
                 fills[key] = PixelFill(indicator.progress.takeIf { it > FROM_START_BELOW } ?: 0f, falls)
-            item.isHere && before == false && falls -> fills[key] = PixelFill(0f)
+            }
+            item.isHere && before == false && falls -> fills[key] = PixelFill(gotTo.remove(key) ?: 0f)
         }
     }
 
     /**
-     * Moves every fill [seconds] on. [targetOf] is how far a download is, or null once it stopped.
+     * Moves every fill [seconds] on. [targetOf] is how far a download is, or null once it stopped. A
+     * stopped one keeps its pixels for a moment, as a finished game takes one to be on the device.
      */
     fun step(seconds: Float, targetOf: (key: String) -> Float?) {
         fills.keys.toList().forEach { key ->
             val fill = fills.getValue(key)
             val target = targetOf(key)
-            if (target == null || fill.isDone) fills.remove(key) else fill.advance(seconds, target)
+            val stopped = if (target == null) (stoppedFor[key] ?: 0f) + seconds else 0f
+            stoppedFor[key] = stopped
+            if (stopped > KEPT_SECONDS) gotTo[key] = fill.dropped
+            if (stopped > KEPT_SECONDS || fill.isDone) {
+                fills.remove(key)
+                stoppedFor.remove(key)
+            } else {
+                fill.advance(seconds, target ?: fill.dropped)
+            }
         }
         frame++
     }

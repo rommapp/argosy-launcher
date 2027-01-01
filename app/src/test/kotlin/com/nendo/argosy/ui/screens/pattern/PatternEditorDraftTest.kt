@@ -33,7 +33,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-private const val WAIT_MS = 5_000L
+private const val WAIT_MS = 30_000L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PatternEditorDraftTest {

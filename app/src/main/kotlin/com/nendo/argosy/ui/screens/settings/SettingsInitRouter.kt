@@ -575,7 +575,7 @@ internal fun routeObserveModalResetSignal(vm: SettingsViewModel) {
 
 internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
     vm.viewModelScope.launch {
-        val prefs = vm.preferencesRepository.preferences.first()
+        val offersBuiltin = vm.preferencesRepository.preferences.first().builtinLibretroEnabled
         vm.customEmulatorRepository.reload()
         val installedEmulators = vm.emulatorDetector.detectEmulators()
         val platforms = vm.platformRepository.observeAllPlatforms().first()
@@ -589,7 +589,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             val defaultConfig = vm.emulatorConfigRepo.getDefaultForPlatform(platform.id)
             val available = installedEmulators
                 .filter { canonicalSlug in it.def.supportedPlatforms }
-                .filter { prefs.builtinLibretroEnabled || it.def.packageName != EmulatorRegistry.BUILTIN_PACKAGE }
+                .filter { offersBuiltin || it.def.packageName != EmulatorRegistry.BUILTIN_PACKAGE }
             val isUserConfigured = defaultConfig != null
 
             val recommended = EmulatorRegistry.getRecommendedEmulators()[canonicalSlug] ?: emptyList()
@@ -601,7 +601,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                 .filter { it.packageName !in installedPackages && EmulatorRegistry.offersDownload(it) }
 
             val rawSelectedEmulatorDef = defaultConfig?.packageName?.let { vm.emulatorDetector.getByPackage(it) }
-            val selectedEmulatorDef = if (!prefs.builtinLibretroEnabled && rawSelectedEmulatorDef?.id == EmulatorRegistry.BUILTIN_ID) {
+            val selectedEmulatorDef = if (!offersBuiltin && rawSelectedEmulatorDef?.id == EmulatorRegistry.BUILTIN_ID) {
                 null
             } else {
                 rawSelectedEmulatorDef
@@ -611,7 +611,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                 selectedEmulatorDef == null && pkg != null &&
                     !EmulatorRegistry.isKnownPackage(pkg) && vm.installedAppResolver.isAppInstalled(pkg)
             }
-            val autoResolvedEmulator = vm.emulatorDetector.getPreferredEmulator(platform.slug, prefs.builtinLibretroEnabled)?.def
+            val autoResolvedEmulator = vm.emulatorDetector.getPreferredEmulator(platform.slug, offersBuiltin)?.def
             val effectiveEmulatorDef = selectedEmulatorDef ?: if (adHocConfig != null) null else autoResolvedEmulator
             val isRetroArch = effectiveEmulatorDef?.launchConfig is com.nendo.argosy.data.emulator.LaunchConfig.RetroArch
             val hasCoreSelection = effectiveEmulatorDef?.launchConfig?.isCoreSelectable == true
@@ -686,7 +686,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
                 effectivePackage = effectiveEmulatorDef?.packageName ?: adHocConfig?.packageName,
                 effectiveSaveConfigId = effectiveSaveConfigId,
                 installedPackages = installedPackages,
-                builtinEnabled = prefs.builtinLibretroEnabled
+                builtinEnabled = offersBuiltin
             )
 
             val extensionOptions = EmulatorRegistry.getExtensionOptionsForPlatform(platform.slug)
@@ -757,6 +757,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
         val box3dCapableGames = vm.gameRepository.countBox3dCapableGames()
         val libraryRegionOptions = vm.gameRepository.getDistinctRegions()
         val iconPacks = vm.iconPackRepository.installedPacks()
+        val prefs = vm.preferencesRepository.preferences.first()
 
         vm.displayDelegate.updateState(DisplayState(
             themeMode = prefs.display.themeMode,

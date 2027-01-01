@@ -22,6 +22,7 @@ fun DownloadState.shownState(isAwaitingServer: Boolean = false): DownloadShownSt
     DownloadState.QUEUED -> DownloadShownState.QUEUED
     DownloadState.DOWNLOADING ->
         if (isAwaitingServer) DownloadShownState.STALLED else DownloadShownState.DOWNLOADING
+    DownloadState.CONVERTING,
     DownloadState.RETRYING,
     DownloadState.WAITING_FOR_NETWORK -> DownloadShownState.STALLED
     DownloadState.EXTRACTING,

@@ -32,6 +32,7 @@ enum class GameOptionId {
     PLAY,
     STREAM,
     DOWNLOAD,
+    DOWNLOAD_AS,
     DETAILS,
     PLAY_ON_DISPLAY,
     START_OPTIONS,
@@ -213,6 +214,7 @@ enum class GameOptionsResync { NONE, ONLINE, OFFLINE }
  */
 data class GameOptionsDetails(
     val offersDownload: Boolean = false,
+    val offersDownloadAs: Boolean = false,
     val launchScreenCount: Int = 0,
     val launchScreenNumber: Int? = null,
     val isMultiDisc: Boolean = false,
@@ -397,6 +399,9 @@ private fun playRows(context: GameOptionsContext): List<GameOptionRow> = buildLi
         if (details == null) return@buildList
         if (details.offersDownload) {
             add(row(GameOptionId.DOWNLOAD, GameOptionGroup.PLAY, R.string.stream_gamedetail_options_download, GameOptionIcon.DOWNLOAD))
+        }
+        if (details.offersDownloadAs) {
+            add(row(GameOptionId.DOWNLOAD_AS, GameOptionGroup.PLAY, R.string.gamedetail_more_options_download_as, GameOptionIcon.DOWNLOAD))
         }
         details.secondaryStream?.let { stream ->
             add(

@@ -12,7 +12,9 @@ import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
+import com.nendo.argosy.data.download.DownloadFormats
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.repository.PlatformRepository
 import java.io.File
 import javax.inject.Inject
 
@@ -59,11 +61,25 @@ class DownloadGameUseCase @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val downloadQueueDao: DownloadQueueDao,
     private val gameRepository: GameRepository,
-    private val syncPreferencesRepository: SyncPreferencesRepository
+    private val syncPreferencesRepository: SyncPreferencesRepository,
+    private val platformRepository: PlatformRepository
 ) {
+    /**
+     * The formats RomM can convert the game to for download, none when it can't or isn't reachable.
+     */
+    suspend fun formatsOf(gameId: Long): List<String> {
+        val rommId = gameDao.getById(gameId)?.takeUnless { it.isMultiDisc }?.rommId ?: return emptyList()
+        return (romMRepository.getRom(rommId) as? RomMResult.Success)?.data?.downloadFormats.orEmpty()
+    }
+
+    /**
+     * Queues the game's download. [format] is one the player picked for it, [DownloadFormats.ORIGINAL]
+     * for the stored file, or null for what its platform is set to.
+     */
     suspend operator fun invoke(
         gameId: Long,
-        selectedFileIds: List<Long>? = null
+        selectedFileIds: List<Long>? = null,
+        format: String? = null
     ): DownloadResult {
         val game = gameDao.getById(gameId)
             ?: return DownloadResult.Error(DownloadGameFailureReason.GameNotFound)
@@ -158,7 +174,12 @@ class DownloadGameUseCase @Inject constructor(
                     coverPath = coverPath,
                     expectedSizeBytes = expectedSize,
                     isMultiFileRom = rom.needsServerBuiltZipExtraction && selection == null,
-                    selectedFileIds = selection
+                    selectedFileIds = selection,
+                    format = DownloadFormats.toRequest(
+                        chosen = format,
+                        platformFormat = platformRepository.downloadFormat(game.platformId),
+                        offered = rom.downloadFormats
+                    ).takeIf { selection == null }
                 )
                 DownloadResult.Queued
             }

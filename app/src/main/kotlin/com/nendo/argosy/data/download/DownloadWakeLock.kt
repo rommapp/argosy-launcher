@@ -19,7 +19,7 @@ internal class DownloadWakeLock(
     fun update(states: List<DownloadState>, mediaBusy: Boolean) {
         val needsWakeLock = mediaBusy || states.any {
             it == DownloadState.DOWNLOADING || it == DownloadState.EXTRACTING ||
-                it == DownloadState.MOVING
+                it == DownloadState.MOVING || it == DownloadState.CONVERTING
         }
         if (!needsWakeLock) {
             stop()

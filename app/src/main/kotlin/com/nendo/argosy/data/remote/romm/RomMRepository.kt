@@ -154,16 +154,26 @@ class RomMRepository @Inject constructor(
         rangeHeader: String? = null,
         fileIds: String? = null,
         ifRange: String? = null,
-        isGameFile: Boolean = false
+        isGameFile: Boolean = false,
+        format: String? = null
     ): retrofit2.Call<okhttp3.ResponseBody> =
-        apiClient.newDownloadCall(romId, fileName, rangeHeader, fileIds, ifRange, isGameFile)
+        apiClient.newDownloadCall(romId, fileName, rangeHeader, fileIds, ifRange, isGameFile, format)
 
     fun downloadRequestKey(
         romId: Long,
         fileName: String,
         fileIds: String? = null,
-        isGameFile: Boolean = false
-    ): String = apiClient.downloadRequestKey(romId, fileName, fileIds, isGameFile)
+        isGameFile: Boolean = false,
+        format: String? = null
+    ): String = apiClient.downloadRequestKey(romId, fileName, fileIds, isGameFile, format)
+
+    suspend fun convertedCopy(romId: Long, fileName: String, format: String): ConvertedCopy =
+        apiClient.convertedCopy(romId, fileName, format)
+
+    /**
+     * Whether the server converts games while they download.
+     */
+    suspend fun convertsDownloads(): Boolean = apiClient.convertsDownloads()
 
     suspend fun downloadRom(
         romId: Long,

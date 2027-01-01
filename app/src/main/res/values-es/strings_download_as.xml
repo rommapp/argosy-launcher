@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamedetail_more_options_download_as">Descargar como</string>
+    <string name="gamedetail_download_as_title">Descargar como</string>
+    <string name="gamedetail_download_as_original">Original</string>
+    <string name="settings_platform_download_as_title">Descargar como</string>
+    <string name="settings_platform_download_as_subtitle">RomM convierte los juegos antes de enviarlos</string>
+    <string name="settings_platform_download_as_original">Original</string>
+    <string name="gamedetail_menu_play_button_converting">Convirtiendo en el servidor…</string>
+    <string name="downloads_file_state_converting">Convirtiendo en el servidor…</string>
+    <string name="downloads_item_status_converting">Convirtiendo en el servidor…</string>
+    <string name="sync_download_service_converting">Convirtiendo en el servidor: %1$s</string>
+</resources>

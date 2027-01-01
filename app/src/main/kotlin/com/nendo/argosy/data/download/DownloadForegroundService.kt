@@ -114,6 +114,9 @@ class DownloadForegroundService : Service() {
                     val currentDownload = rommActive.firstOrNull()
                     if (currentDownload != null) {
                         val name = when (currentDownload.state) {
+                            DownloadState.CONVERTING -> getString(
+                                R.string.sync_download_service_converting, currentDownload.displayTitle
+                            )
                             DownloadState.RETRYING -> getString(
                                 R.string.sync_download_service_retrying, currentDownload.displayTitle
                             )

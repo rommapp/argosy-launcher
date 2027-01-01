@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamedetail_more_options_download_as">下载为</string>
+    <string name="gamedetail_download_as_title">下载为</string>
+    <string name="gamedetail_download_as_original">原始格式</string>
+    <string name="settings_platform_download_as_title">下载为</string>
+    <string name="settings_platform_download_as_subtitle">RomM 在发送前转换游戏</string>
+    <string name="settings_platform_download_as_original">原始格式</string>
+    <string name="gamedetail_menu_play_button_converting">正在服务器上转换…</string>
+    <string name="downloads_file_state_converting">正在服务器上转换…</string>
+    <string name="downloads_item_status_converting">正在服务器上转换…</string>
+    <string name="sync_download_service_converting">正在服务器上转换：%1$s</string>
+</resources>

@@ -26,6 +26,9 @@ interface RomMApi {
     @GET("api/heartbeat")
     suspend fun heartbeat(): Response<RomMHeartbeatResponse>
 
+    @GET("api/config")
+    suspend fun config(): Response<RomMServerConfig>
+
     @POST("api/client-tokens/exchange")
     suspend fun exchangePairingCode(
         @Body body: RomMPairingExchangeRequest
@@ -106,7 +109,8 @@ interface RomMApi {
         @Path("id") romId: Long,
         @Path("fileName", encoded = true) fileName: String,
         @Header("Range") range: String? = null,
-        @Query("file_ids") fileIds: String? = null
+        @Query("file_ids") fileIds: String? = null,
+        @Query("format") format: String? = null
     ): Response<ResponseBody>
 
     @Streaming
@@ -125,7 +129,8 @@ interface RomMApi {
         @Path("fileName", encoded = true) fileName: String,
         @Header("Range") range: String? = null,
         @Query("file_ids") fileIds: String? = null,
-        @Header("If-Range") ifRange: String? = null
+        @Header("If-Range") ifRange: String? = null,
+        @Query("format") format: String? = null
     ): Call<ResponseBody>
 
     @Streaming

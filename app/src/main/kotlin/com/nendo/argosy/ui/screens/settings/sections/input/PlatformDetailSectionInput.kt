@@ -150,6 +150,10 @@ internal class PlatformDetailSectionInput(
                 viewModel.cycleExtensionForPlatform(config, direction)
                 InputResult.HANDLED
             }
+            PlatformDetailItem.DownloadFormat -> {
+                viewModel.cyclePlatformDownloadFormat(config.platform.id, direction)
+                InputResult.HANDLED
+            }
             PlatformDetailItem.DisplayTarget -> {
                 viewModel.cycleDisplayTarget(config, direction)
                 InputResult.HANDLED

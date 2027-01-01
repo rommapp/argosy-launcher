@@ -245,6 +245,7 @@ data class MoreOptionsContext(
     val platformSlug: String? = null,
     val launchDisplayCount: Int = 0,
     val offersDownload: Boolean = false,
+    val offersDownloadAs: Boolean = false,
     val hasMusic: Boolean = false,
     val canRemoveOriginal: Boolean = false,
     val isHidden: Boolean = false,
@@ -294,6 +295,7 @@ fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOpti
         delete = ctx.deleteOption,
         details = GameOptionsDetails(
             offersDownload = ctx.offersDownload,
+            offersDownloadAs = ctx.offersDownloadAs,
             launchScreenCount = ctx.launchDisplayCount,
             launchScreenNumber = ctx.launchDisplayNumber,
             isMultiDisc = ctx.isMultiDisc,
@@ -328,6 +330,7 @@ fun GameOptionRow.moreOptionAction(): MoreOptionAction? = when (id) {
     GameOptionId.VISIBLE_TO_FRIENDS -> MoreOptionAction.VisibleToFriends
     GameOptionId.PER_GAME_SETTINGS -> MoreOptionAction.PerGameSettings
     GameOptionId.DOWNLOAD -> MoreOptionAction.Download
+    GameOptionId.DOWNLOAD_AS -> MoreOptionAction.DownloadAs
     GameOptionId.LAUNCH_ON_DISPLAY -> MoreOptionAction.LaunchOnDisplay
     GameOptionId.SELECT_DISC -> MoreOptionAction.SelectDisc
     GameOptionId.SELECT_VARIANT -> MoreOptionAction.SelectVariant
@@ -366,6 +369,7 @@ sealed class MoreOptionAction {
     data object Pattern : MoreOptionAction()
     data object Rename : MoreOptionAction()
     data object Download : MoreOptionAction()
+    data object DownloadAs : MoreOptionAction()
     data object LaunchOnDisplay : MoreOptionAction()
     data object ManageSaves : MoreOptionAction()
     data object SteamBackups : MoreOptionAction()
@@ -492,6 +496,7 @@ data class GameDetailUiState(
     val hasVariants: Boolean = false,
     val hasSiblingGroup: Boolean = false,
     val hasGameMusic: Boolean = false,
+    val hasDownloadFormats: Boolean = false,
     val canLinkConsoles: Boolean = false,
     val hasSocialAccount: Boolean = false,
     val isPrivate: Boolean = false,
@@ -573,6 +578,7 @@ data class GameDetailUiState(
         platformSlug = game?.platformSlug,
         launchDisplayCount = launchDisplayNumbers.size,
         offersDownload = stream?.leads == true,
+        offersDownloadAs = hasDownloadFormats && downloadStatus == GameDownloadStatus.NOT_DOWNLOADED,
         hasMusic = hasGameMusic,
         canRemoveOriginal = canRemoveOriginal,
         isHidden = game?.isHidden == true,

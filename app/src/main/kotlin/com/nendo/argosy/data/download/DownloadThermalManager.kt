@@ -257,7 +257,8 @@ class DownloadThermalManager @Inject constructor(
 
     private fun hasActiveRomDownloads(state: DownloadQueueState): Boolean =
         state.activeDownloads.any {
-            it.state != DownloadState.RETRYING && it.state != DownloadState.WAITING_FOR_NETWORK
+            it.state != DownloadState.RETRYING && it.state != DownloadState.WAITING_FOR_NETWORK &&
+                it.state != DownloadState.CONVERTING
         }
 
     private fun hasActiveDownloads(): Boolean {

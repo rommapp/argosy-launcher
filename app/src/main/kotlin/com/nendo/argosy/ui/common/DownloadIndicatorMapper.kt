@@ -26,6 +26,7 @@ fun DownloadState.toIndicator(
 @get:StringRes
 val DownloadState.retryStatusLabelRes: Int?
     get() = when (this) {
+        DownloadState.CONVERTING -> R.string.downloads_item_status_converting
         DownloadState.RETRYING -> R.string.downloads_item_status_retrying
         DownloadState.WAITING_FOR_NETWORK -> R.string.downloads_item_status_waiting_for_network
         else -> null

@@ -4919,6 +4919,14 @@ object Migration_254_255 : Migration(254, 255) {
     }
 }
 
+object Migration_255_256 : Migration(255, 256) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `platforms` ADD COLUMN `downloadFormat` TEXT")
+        db.execSQL("ALTER TABLE `download_queue` ADD COLUMN `format` TEXT")
+        db.execSQL("ALTER TABLE `download_queue` ADD COLUMN `sourceFileName` TEXT")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

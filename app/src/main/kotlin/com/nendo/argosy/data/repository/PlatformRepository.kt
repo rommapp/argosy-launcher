@@ -99,6 +99,11 @@ class PlatformRepository @Inject constructor(
     suspend fun updateDecompressNsw(platformId: Long, enabled: Boolean) =
         platformDao.updateDecompressNsw(platformId, enabled)
 
+    suspend fun updateDownloadFormat(platformId: Long, format: String?) =
+        platformDao.updateDownloadFormat(platformId, format)
+
+    suspend fun downloadFormat(platformId: Long): String? = platformDao.getDownloadFormat(platformId)
+
     suspend fun updateSkipFullSync(platformId: Long, skip: Boolean) =
         platformDao.updateSkipFullSync(platformId, skip)
 }

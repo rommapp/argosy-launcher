@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamedetail_more_options_download_as">Скачать как</string>
+    <string name="gamedetail_download_as_title">Скачать как</string>
+    <string name="gamedetail_download_as_original">Оригинал</string>
+    <string name="settings_platform_download_as_title">Скачивать как</string>
+    <string name="settings_platform_download_as_subtitle">RomM конвертирует игры перед отправкой</string>
+    <string name="settings_platform_download_as_original">Оригинал</string>
+    <string name="gamedetail_menu_play_button_converting">Конвертация на сервере…</string>
+    <string name="downloads_file_state_converting">Конвертация на сервере…</string>
+    <string name="downloads_item_status_converting">Конвертация на сервере…</string>
+    <string name="sync_download_service_converting">Конвертация на сервере: %1$s</string>
+</resources>

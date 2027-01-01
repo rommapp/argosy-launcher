@@ -102,7 +102,8 @@ data class RomMRom(
     @Json(name = "title_id") val titleId: String? = null,
     @Json(name = "save_target") val saveTarget: String? = null,
     @Json(name = "save_target_layout") val saveTargetLayout: String? = null,
-    @Json(name = "is_identified") val isIdentified: Boolean = true
+    @Json(name = "is_identified") val isIdentified: Boolean = true,
+    @Json(name = "download_formats") val downloadFormats: List<String> = emptyList()
 ) {
     /**
      * True for a game the server lists without any file behind it, a physical copy or a

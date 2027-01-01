@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Row in the options menu of a game that isn\'t downloaded: pick the file format to download it in. Verb. -->
+    <string name="gamedetail_more_options_download_as">Download As</string>
+    <!-- Title of the menu that row opens. The game\'s name is under it. Verb. -->
+    <string name="gamedetail_download_as_title">Download As</string>
+    <!-- Choice in that menu: the file in the format the server has it in. The other choices are format names. -->
+    <string name="gamedetail_download_as_original">Original</string>
+
+    <!-- Setting of one platform: the file format its games are downloaded in. -->
+    <string name="settings_platform_download_as_title">Download As</string>
+    <!-- Second line of that row. RomM is the server\'s name. -->
+    <string name="settings_platform_download_as_subtitle">RomM converts games before sending them</string>
+    <!-- Value of that row: the file in the format the server has it in. The other values are format names. -->
+    <string name="settings_platform_download_as_original">Original</string>
+
+    <!-- Shown while the server changes a game\'s file format, before the download starts. Verb in progress. -->
+    <string name="gamedetail_menu_play_button_converting">Converting on server&#8230;</string>
+    <string name="downloads_file_state_converting">Converting on server&#8230;</string>
+    <string name="downloads_item_status_converting">Converting on server&#8230;</string>
+    <!-- The same in the download notification. %1$s is the game\'s title. -->
+    <string name="sync_download_service_converting">Converting on server: %1$s</string>
+</resources>

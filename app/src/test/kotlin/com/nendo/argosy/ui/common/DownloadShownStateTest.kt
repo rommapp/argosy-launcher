@@ -10,10 +10,11 @@ import org.junit.Test
 class DownloadShownStateTest {
 
     @Test
-    fun `the eleven queue states fold into the shown states`() {
+    fun `the queue states fold into the shown states`() {
         val expected = mapOf(
             DownloadState.QUEUED to DownloadShownState.QUEUED,
             DownloadState.WAITING_FOR_STORAGE to DownloadShownState.NEEDS_ATTENTION,
+            DownloadState.CONVERTING to DownloadShownState.STALLED,
             DownloadState.DOWNLOADING to DownloadShownState.DOWNLOADING,
             DownloadState.RETRYING to DownloadShownState.STALLED,
             DownloadState.WAITING_FOR_NETWORK to DownloadShownState.STALLED,

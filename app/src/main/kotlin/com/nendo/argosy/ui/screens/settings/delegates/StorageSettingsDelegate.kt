@@ -435,6 +435,7 @@ class StorageSettingsDelegate @Inject constructor(
                     syncEnabled = platform.syncEnabled,
                     combineContent = platform.combineContent,
                     decompressNsw = platform.decompressNsw,
+                    downloadFormat = platform.downloadFormat,
                     skipFullSync = platform.skipFullSync,
                     customRomPath = platform.customRomPath,
                     effectivePath = effectivePath,
@@ -519,6 +520,13 @@ class StorageSettingsDelegate @Inject constructor(
         scope.launch {
             platformRepository.updateDecompressNsw(platformId, enabled)
             updatePlatformConfigInState(platformId) { it.copy(decompressNsw = enabled) }
+        }
+    }
+
+    fun setPlatformDownloadFormat(scope: CoroutineScope, platformId: Long, format: String?) {
+        scope.launch {
+            platformRepository.updateDownloadFormat(platformId, format)
+            updatePlatformConfigInState(platformId) { it.copy(downloadFormat = format) }
         }
     }
 

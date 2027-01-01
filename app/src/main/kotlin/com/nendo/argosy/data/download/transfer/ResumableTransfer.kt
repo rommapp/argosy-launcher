@@ -77,7 +77,7 @@ class ResumableTransfer {
                         code == 416 -> if (resume) {
                             completedPrefix(partFile, requestOffset, checkpoint, response.headers()["Content-Range"], persist, requireZip)
                         } else TransferResult.RestartRequired
-                        code == 408 || code == 429 || code in setOf(500, 502, 503, 504, 524) ->
+                        code == 202 || code == 408 || code == 429 || code in setOf(500, 502, 503, 504, 524) ->
                             TransferResult.Retryable("HTTP $code", response.headers()["Retry-After"])
                         code != 200 && code != 206 -> TransferResult.Permanent(DownloadFailureReason.HttpError(code), "HTTP $code")
                         code == 206 && !rangeRequested -> TransferResult.Permanent(DownloadFailureReason.InvalidResponse, "Unsolicited partial response")

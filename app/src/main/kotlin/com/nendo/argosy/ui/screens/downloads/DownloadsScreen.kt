@@ -625,6 +625,7 @@ private fun fileStateLabel(file: DownloadProgress): String = when (file.state) {
     DownloadState.COMPLETED -> stringResource(R.string.downloads_file_state_done)
     DownloadState.EXTRACTING -> stringResource(R.string.downloads_file_state_extracting)
     DownloadState.MOVING -> stringResource(R.string.downloads_file_state_moving)
+    DownloadState.CONVERTING -> stringResource(R.string.downloads_file_state_converting)
     DownloadState.RETRYING -> stringResource(R.string.downloads_file_state_retrying)
     DownloadState.WAITING_FOR_NETWORK -> stringResource(R.string.downloads_file_state_waiting_for_network)
     DownloadState.DOWNLOADING -> if (file.isAwaitingServer) {

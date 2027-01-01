@@ -568,6 +568,12 @@ class GameDetailViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            downloadAs.state.map { it != null }.distinctUntilChanged().collect { hasFormats ->
+                _uiState.update { it.copy(hasDownloadFormats = hasFormats) }
+            }
+        }
+
+        viewModelScope.launch {
             socialRepository.connectionState.collect { state ->
                 _uiState.update {
                     it.copy(hasSocialAccount = state is com.nendo.argosy.data.social.SocialConnectionState.Connected)
@@ -714,6 +720,7 @@ class GameDetailViewModel @Inject constructor(
         gameThemeAudio.enter(gameId)
         loadPlayHistory(gameId)
         steamBackupsDelegate.bind(viewModelScope, gameId)
+        downloadAs.bind(viewModelScope, gameId)
         viewModelScope.launch { prefetchGameSaveDataUseCase(gameId) }
         viewModelScope.launch {
             if (emulatorDetector.installedEmulators.value.isEmpty()) {
@@ -1598,6 +1605,10 @@ class GameDetailViewModel @Inject constructor(
             MoreOptionAction.Download -> {
                 toggleMoreOptions()
                 promptOrDownload()
+            }
+            MoreOptionAction.DownloadAs -> {
+                toggleMoreOptions()
+                downloadAs.open()
             }
             MoreOptionAction.LaunchOnDisplay -> launchOnSelectedDisplay()
             MoreOptionAction.ManageSaves -> showSaveCacheDialog()
@@ -2589,6 +2600,7 @@ class GameDetailViewModel @Inject constructor(
 
     val rename get() = moreOptionsDelegate.rename
     val pattern get() = moreOptionsDelegate.pattern
+    val downloadAs get() = moreOptionsDelegate.downloadAs
 
     fun renameGame(name: String) = rename.submit(viewModelScope, name, ::loadGame)
 

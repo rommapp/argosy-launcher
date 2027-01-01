@@ -37,6 +37,7 @@ data class DownloadGroup(val items: List<DownloadProgress>) {
         get() = when {
             !isGroup -> primary.state
             items.any { it.state == DownloadState.DOWNLOADING } -> DownloadState.DOWNLOADING
+            items.any { it.state == DownloadState.CONVERTING } -> DownloadState.CONVERTING
             items.any { it.state == DownloadState.RETRYING } -> DownloadState.RETRYING
             items.any { it.state == DownloadState.WAITING_FOR_NETWORK } -> DownloadState.WAITING_FOR_NETWORK
             items.any { it.state == DownloadState.EXTRACTING } -> DownloadState.EXTRACTING
@@ -379,7 +380,7 @@ class DownloadsViewModel @Inject constructor(
                 continue
             }
             when (item.state) {
-                DownloadState.DOWNLOADING, DownloadState.RETRYING,
+                DownloadState.CONVERTING, DownloadState.DOWNLOADING, DownloadState.RETRYING,
                 DownloadState.WAITING_FOR_NETWORK -> downloadManager.pauseDownload(item.rommId)
                 DownloadState.PAUSED, DownloadState.WAITING_FOR_STORAGE ->
                     downloadManager.resumeDownload(item.gameId)

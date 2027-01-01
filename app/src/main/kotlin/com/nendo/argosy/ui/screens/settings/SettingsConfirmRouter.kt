@@ -1033,6 +1033,10 @@ private fun routePlatformDetailConfirm(vm: SettingsViewModel, state: SettingsUiS
             vm.requestEnumPicker(PlatformDetailItem.Extension.key)
             return InputResult.handled(SoundType.OPEN_MODAL)
         }
+        PlatformDetailItem.DownloadFormat -> {
+            vm.requestEnumPicker(PlatformDetailItem.DownloadFormat.key)
+            return InputResult.handled(SoundType.OPEN_MODAL)
+        }
         PlatformDetailItem.DisplayTarget -> {
             vm.requestEnumPicker(PlatformDetailItem.DisplayTarget.key)
             return InputResult.handled(SoundType.OPEN_MODAL)

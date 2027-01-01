@@ -24,13 +24,14 @@ class GameDownloadActions @Inject constructor(
     /**
      * Queues the game's download and reports anything the player would not see from the download
      * itself. A screen that can offer a retry passes [onExtractionFailed] and shows its own prompt
-     * in place of the notice.
+     * in place of the notice. [format] is the one picked for this download, if any.
      */
     suspend fun queueDownload(
         gameId: Long,
+        format: String? = null,
         onExtractionFailed: ((DownloadResult.ExtractionFailed) -> Unit)? = null
     ) {
-        when (val result = downloadGameUseCase(gameId)) {
+        when (val result = downloadGameUseCase(gameId, format = format)) {
             is DownloadResult.Queued -> Unit
             is DownloadResult.AlreadyDownloaded ->
                 notificationManager.showSuccess(NotificationText.Res(R.string.common_notice_already_downloaded))

@@ -11,6 +11,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val TAG = "RomMApiClient"
+private const val FIRST_BYTE = "bytes=0-0"
 const val STEAM_METADATA_PROVIDER = "steam"
 
 @Singleton
@@ -257,13 +258,14 @@ class RomMApiClient @Inject constructor(
         rangeHeader: String? = null,
         fileIds: String? = null,
         ifRange: String? = null,
-        isGameFile: Boolean = false
+        isGameFile: Boolean = false,
+        format: String? = null
     ): retrofit2.Call<okhttp3.ResponseBody> {
         val currentApi = api ?: throw java.io.IOException("Not connected")
         return if (isGameFile) {
             currentApi.downloadRomFileCall(romId, fileName, rangeHeader, ifRange)
         } else {
-            currentApi.downloadRomCall(romId, fileName, rangeHeader, fileIds, ifRange)
+            currentApi.downloadRomCall(romId, fileName, rangeHeader, fileIds, ifRange, format)
         }
     }
 
@@ -271,10 +273,44 @@ class RomMApiClient @Inject constructor(
         romId: Long,
         fileName: String,
         fileIds: String? = null,
-        isGameFile: Boolean = false
+        isGameFile: Boolean = false,
+        format: String? = null
     ): String = DownloadRequestKey.of(
-        newDownloadCall(romId, fileName, fileIds = fileIds, isGameFile = isGameFile).request().url
+        newDownloadCall(romId, fileName, fileIds = fileIds, isGameFile = isGameFile, format = format).request().url
     )
+
+    /**
+     * Asks RomM for a game in [format] and reads only the first byte. It starts the conversion when
+     * there is no copy yet.
+     */
+    suspend fun convertedCopy(romId: Long, fileName: String, format: String): ConvertedCopy {
+        val currentApi = api ?: return ConvertedCopy.Unreachable("Not connected")
+        return try {
+            val response = currentApi.downloadRom(romId, fileName, range = FIRST_BYTE, format = format)
+            response.body()?.close()
+            response.errorBody()?.close()
+            val headers = response.headers()
+            when (val code = response.code()) {
+                202 -> ConvertedCopy.Converting(headers["Retry-After"])
+                200 -> ConvertedCopy.Ready(fileNameIn(headers["Content-Disposition"]), headers["Content-Length"]?.toLongOrNull())
+                206 -> ConvertedCopy.Ready(fileNameIn(headers["Content-Disposition"]), totalBytesIn(headers["Content-Range"]))
+                408, 429 -> ConvertedCopy.Unreachable("HTTP $code")
+                in 500..599 -> ConvertedCopy.Unreachable("HTTP $code")
+                else -> ConvertedCopy.Unavailable
+            }
+        } catch (e: java.io.IOException) {
+            ConvertedCopy.Unreachable(e.message ?: "Network error")
+        }
+    }
+
+    suspend fun convertsDownloads(): Boolean = try {
+        api?.config()?.body()?.conversion?.convertsDownloads == true
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Logger.info(TAG, "Server config not read | ${e.message}")
+        false
+    }
 
     suspend fun downloadRom(
         romId: Long,

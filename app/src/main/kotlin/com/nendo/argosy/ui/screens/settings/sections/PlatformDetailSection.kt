@@ -184,6 +184,8 @@ internal sealed class PlatformDetailItem(
         Row("combine_content", "sync", R.string.settings_platform_combine_content_title, { it.showCombineContent })
     data object DecompressNsw :
         Row("decompress_nsw", "sync", R.string.settings_platform_decompress_nsw_title, { it.showDecompressNsw })
+    data object DownloadFormat :
+        Row("download_format", "sync", R.string.settings_platform_download_as_title, { it.showDownloadFormat })
     data object SyncNow : Row(
         "sync_now", "sync", R.string.settings_platform_sync_now_title,
         { it.syncEnabled && it.serverConfigured }
@@ -247,7 +249,7 @@ internal sealed class PlatformDetailItem(
                 InfoItem("info_bios_status", "bios", { it.hasBios && !it.isAndroid }),
                 BiosDownload, BiosFolder, BiosInstall, BiosCopy,
                 Header("header_sync", "sync", R.string.settings_platform_section_sync),
-                SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, CombineContent, DecompressNsw,
+                SyncToggle, SyncNow, SkipFullSync, DownloadDefaults, DownloadFormat, CombineContent, DecompressNsw,
                 InfoItem("info_custom_emulator_warnings", "sync", { it.hasCustomEmulatorWarnings && !it.isAndroid }),
                 InfoItem("info_package_path", "sync", { it.showSavePath && !it.isBuiltin && !it.isRetroArch }),
                 RomPath, SavePath, MemoryCard, StatePath,
@@ -285,6 +287,7 @@ internal data class PlatformDetailVisibility(
     val showMemoryCard: Boolean = false,
     val showCombineContent: Boolean = false,
     val showDecompressNsw: Boolean = false,
+    val showDownloadFormat: Boolean = false,
     val showEmulatorOptions: Boolean = false,
     val showPeanutsBuildFolder: Boolean = false,
     val showDsScreenLayout: Boolean = false,
@@ -342,6 +345,8 @@ internal data class PlatformDetailVisibility(
                     .familyBaseIdFor(config.effectiveEmulatorId ?: "") == "eden",
             showDecompressNsw = com.nendo.argosy.data.download.ZipExtractor
                 .isNswPlatform(config.platform.slug),
+            showDownloadFormat = detail.serverConvertsDownloads &&
+                downloadFormatChoices(config.platform.slug).size > 1,
             showEmulatorOptions = config.effectiveEmulatorPackage != null &&
                 !config.effectiveEmulatorIsRetroArch &&
                 config.effectiveEmulatorId
@@ -1007,6 +1012,18 @@ fun PlatformDetailSection(
                     isFocused = isFocused(item),
                     onToggle = { viewModel.togglePlatformCombineContent(config.platform.id, it) }
                 )
+                is PlatformDetailItem.DownloadFormat -> {
+                    val choices = remember(config.platform.slug) { downloadFormatChoices(config.platform.slug) }
+                    CyclePreference(
+                        title = stringResource(item.labelRes),
+                        value = downloadFormatLabel(storageConfig?.downloadFormat),
+                        subtitle = stringResource(R.string.settings_platform_download_as_subtitle),
+                        isFocused = isFocused(item),
+                        options = choices.map { downloadFormatLabel(it) },
+                        onSelect = { viewModel.setPlatformDownloadFormat(config.platform.id, choices[it]) },
+                        pickerRequestToken = pickerToken(item)
+                    )
+                }
                 is PlatformDetailItem.DecompressNsw -> SwitchPreference(
                     title = stringResource(item.labelRes),
                     subtitle = stringResource(R.string.settings_platform_decompress_nsw_subtitle),
@@ -1377,6 +1394,14 @@ private fun retroArchPathSubtitle(
     return "$path\n$source"
 }
 
+
+internal fun downloadFormatChoices(platformSlug: String): List<String?> =
+    listOf(null) + com.nendo.argosy.data.download.DownloadFormats.forPlatform(platformSlug)
+
+@Composable
+private fun downloadFormatLabel(format: String?): String =
+    format?.let(com.nendo.argosy.data.download.DownloadFormats::label)
+        ?: stringResource(R.string.settings_platform_download_as_original)
 
 @Composable
 private fun DownloadDefaultsModal(

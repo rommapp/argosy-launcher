@@ -1007,7 +1007,8 @@ data class PlatformDetailState(
     val globalDownloadDefaults: Map<String, Boolean> = emptyMap(),
     val showDownloadDefaults: Boolean = false,
     val downloadDefaultsFocusIndex: Int = 0,
-    val downloadDefaultsSlug: String? = null
+    val downloadDefaultsSlug: String? = null,
+    val serverConvertsDownloads: Boolean = false
 ) {
     val playTimeFormatted: String get() {
         if (totalPlayTimeMs <= 0) return "--"
@@ -1306,6 +1307,7 @@ data class PlatformStorageConfig(
     val syncEnabled: Boolean,
     val combineContent: Boolean = false,
     val decompressNsw: Boolean = true,
+    val downloadFormat: String? = null,
     val skipFullSync: Boolean = false,
     val customRomPath: String?,
     val effectivePath: String,

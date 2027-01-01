@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamedetail_more_options_download_as">इस रूप में डाउनलोड करें</string>
+    <string name="gamedetail_download_as_title">इस रूप में डाउनलोड करें</string>
+    <string name="gamedetail_download_as_original">मूल</string>
+    <string name="settings_platform_download_as_title">इस रूप में डाउनलोड करें</string>
+    <string name="settings_platform_download_as_subtitle">RomM गेम भेजने से पहले उन्हें बदलता है</string>
+    <string name="settings_platform_download_as_original">मूल</string>
+    <string name="gamedetail_menu_play_button_converting">सर्वर पर बदला जा रहा है…</string>
+    <string name="downloads_file_state_converting">सर्वर पर बदला जा रहा है…</string>
+    <string name="downloads_item_status_converting">सर्वर पर बदला जा रहा है…</string>
+    <string name="sync_download_service_converting">सर्वर पर बदला जा रहा है: %1$s</string>
+</resources>

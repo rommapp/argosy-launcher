@@ -119,6 +119,12 @@ interface PlatformDao {
     @Query("SELECT decompressNsw FROM platforms WHERE id = :platformId")
     suspend fun getDecompressNsw(platformId: Long): Boolean?
 
+    @Query("UPDATE platforms SET downloadFormat = :format WHERE id = :platformId")
+    suspend fun updateDownloadFormat(platformId: Long, format: String?)
+
+    @Query("SELECT downloadFormat FROM platforms WHERE id = :platformId")
+    suspend fun getDownloadFormat(platformId: Long): String?
+
     @Query("UPDATE platforms SET skipFullSync = :skip WHERE id = :platformId")
     suspend fun updateSkipFullSync(platformId: Long, skip: Boolean)
 

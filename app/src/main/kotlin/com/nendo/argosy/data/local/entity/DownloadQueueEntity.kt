@@ -51,5 +51,13 @@ data class DownloadQueueEntity(
     val retryAttempt: Int = 0,
     val nextRetryAt: Long? = null,
     val requestKey: String? = null,
-    val representationChecksum: String? = null
+    val representationChecksum: String? = null,
+    /**
+     * The format RomM converts the file to, or null for the stored file.
+     */
+    val format: String? = null,
+    /**
+     * The stored file's name, kept while [fileName] can be a converted copy's.
+     */
+    val sourceFileName: String? = null
 )

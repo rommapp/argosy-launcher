@@ -17,7 +17,9 @@ import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.remote.romm.RomMResult
 import com.nendo.argosy.data.remote.romm.RomMRom
 import com.nendo.argosy.data.remote.romm.RomMRomFile
+import com.nendo.argosy.data.download.DownloadFormats
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.data.repository.PlatformRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -52,7 +54,34 @@ class DownloadGameUseCaseTest {
         gameFileDao = mockk(relaxed = true)
         val syncPreferencesRepository = mockk<SyncPreferencesRepository>(relaxed = true)
         coEvery { syncPreferencesRepository.getRommUserId() } returns OWNER_ID
-        useCase = DownloadGameUseCase(gameDao, gameDiscDao, gameFileDao, romMRepository, downloadManager, emulatorConfigDao, downloadQueueDao, gameRepository, syncPreferencesRepository)
+        useCase = DownloadGameUseCase(gameDao, gameDiscDao, gameFileDao, romMRepository, downloadManager, emulatorConfigDao, downloadQueueDao, gameRepository, syncPreferencesRepository, platformRepository)
+        coEvery { platformRepository.downloadFormat(any()) } returns null
+    }
+
+    private val platformRepository = mockk<PlatformRepository>()
+
+    private suspend fun formatAsked(platformFormat: String?, chosen: String?, offered: List<String>): String? {
+        val asked = mutableListOf<String?>()
+        coEvery { gameDao.getById(123L) } returns createGameEntity(rommId = 456L, title = "Test Game")
+        coEvery { platformRepository.downloadFormat(any()) } returns platformFormat
+        coEvery { romMRepository.getRom(456L) } returns RomMResult.Success(
+            createRom(fileName = "game.iso", platformSlug = "ps2").copy(downloadFormats = offered)
+        )
+        coEvery {
+            downloadManager.enqueueDownload(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), captureNullable(asked))
+        } returns Unit
+        assertEquals(DownloadResult.Queued, useCase(123L, format = chosen))
+        return asked.single()
+    }
+
+    @Test
+    fun `a game comes in the format picked for it, then its platform's, when the server can make it`() = runTest {
+        val offered = listOf("chd", "cso")
+        assertEquals("chd", formatAsked(platformFormat = "chd", chosen = null, offered = offered))
+        assertEquals("cso", formatAsked(platformFormat = "chd", chosen = "cso", offered = offered))
+        assertEquals(null, formatAsked(platformFormat = "chd", chosen = DownloadFormats.ORIGINAL, offered = offered))
+        assertEquals(null, formatAsked(platformFormat = "zso", chosen = null, offered = offered))
+        assertEquals(null, formatAsked(platformFormat = null, chosen = null, offered = offered))
     }
 
     @Test

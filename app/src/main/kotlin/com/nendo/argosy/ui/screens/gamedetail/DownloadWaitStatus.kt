@@ -8,6 +8,9 @@ import com.nendo.argosy.data.download.DownloadState
 enum class DownloadWaitStatus(
     @get:StringRes val menuLabelRes: Int
 ) {
+    CONVERTING(
+        R.string.gamedetail_menu_play_button_converting
+    ),
     RETRYING(
         R.string.gamedetail_menu_play_button_retrying
     ),
@@ -20,6 +23,7 @@ enum class DownloadWaitStatus(
 }
 
 fun DownloadProgress.toDownloadWaitStatus(): DownloadWaitStatus? = when (state) {
+    DownloadState.CONVERTING -> DownloadWaitStatus.CONVERTING
     DownloadState.RETRYING -> DownloadWaitStatus.RETRYING
     DownloadState.WAITING_FOR_NETWORK -> DownloadWaitStatus.WAITING_FOR_NETWORK
     DownloadState.DOWNLOADING -> DownloadWaitStatus.WAITING_FOR_SERVER.takeIf { isAwaitingServer }

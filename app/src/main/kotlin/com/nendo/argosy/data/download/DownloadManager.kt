@@ -91,7 +91,9 @@ data class DownloadProgress(
      * What the storage gate asked for when it held this download back, which is the transfer plus
      * the room its unpack needs, not the transfer alone. Null until a gate refuses.
      */
-    val requiredStorageBytes: Long? = null
+    val requiredStorageBytes: Long? = null,
+    val format: String? = null,
+    val sourceFileName: String? = null
 ) {
     val progressPercent: Float
         get() = if (totalBytes > 0) bytesDownloaded.toFloat() / totalBytes else 0f
@@ -113,6 +115,7 @@ data class DownloadProgress(
 enum class DownloadState {
     QUEUED,
     WAITING_FOR_STORAGE,
+    CONVERTING,
     DOWNLOADING,
     RETRYING,
     WAITING_FOR_NETWORK,
@@ -297,6 +300,7 @@ class DownloadManager internal constructor(
         }
 
         val statesToReset = setOf(
+            DownloadState.CONVERTING.name,
             DownloadState.DOWNLOADING.name,
             DownloadState.RETRYING.name,
             DownloadState.WAITING_FOR_NETWORK.name,
@@ -514,17 +518,40 @@ class DownloadManager internal constructor(
         return expectedSizeBytes <= thresholdBytes
     }
 
+    private val serverConversion = ServerConversion(connectivity, ask = romMRepository::convertedCopy)
+
+    private suspend fun inRequestedFormat(progress: DownloadProgress): DownloadProgress {
+        val format = progress.format ?: return progress
+        if ((downloadQueueDao.getById(progress.id)?.bytesDownloaded ?: 0) > 0) return progress
+        val source = progress.sourceFileName ?: progress.fileName
+        val copy = serverConversion.await(progress.rommId, source, format) { updateTransferState(progress, it) }
+        val settled = if (copy == null) {
+            Logger.warn(TAG, "RomM can't convert, downloading the stored file | game=${progress.gameTitle} format=$format")
+            progress.copy(fileName = source, format = null)
+        } else {
+            progress.copy(
+                fileName = copy.fileName?.let(FileNames::sanitize) ?: progress.fileName,
+                totalBytes = copy.bytes ?: progress.totalBytes
+            )
+        }
+        downloadQueueDao.updateFile(settled.id, settled.fileName, settled.totalBytes, settled.format)
+        updateProgress(settled.copy(state = DownloadState.DOWNLOADING, isAwaitingServer = true))
+        return settled
+    }
+
     private suspend fun startDownloadJob(
-        progress: DownloadProgress,
+        queued: DownloadProgress,
         onResult: (DownloadResult) -> Unit = {}
     ): Job {
-        downloadJobs[progress.id]?.let { return it }
+        downloadJobs[queued.id]?.let { return it }
         val job = scope.launch(start = CoroutineStart.LAZY) {
+            var progress = queued
             try {
                 if (downloadQueueDao.getById(progress.id) == null) {
                     removeProgress(progress.id)
                     return@launch
                 }
+                progress = inRequestedFormat(queued)
                 val plan = planStorage(progress, claimStaging = true)
                 if (plan is StoragePlan.StagingBusy) {
                     _state.update { current -> current.copy(
@@ -559,12 +586,12 @@ class DownloadManager internal constructor(
                 }
             }
         }
-        downloadJobs[progress.id] = job
+        downloadJobs[queued.id] = job
         _state.update { current ->
             current.copy(
                 activeDownloads = current.activeDownloads +
-                    progress.copy(state = DownloadState.DOWNLOADING, isAwaitingServer = true),
-                queue = current.queue.filter { it.id != progress.id }
+                    queued.copy(state = DownloadState.DOWNLOADING, isAwaitingServer = true),
+                queue = current.queue.filter { it.id != queued.id }
             )
         }
         job.start()
@@ -684,7 +711,8 @@ class DownloadManager internal constructor(
         expectedSizeBytes: Long = 0,
         isMultiFileRom: Boolean = false,
         selectedFileIds: List<Long>? = null,
-        startNow: Boolean = false
+        startNow: Boolean = false,
+        format: String? = null
     ) {
         val effectiveMultiFile = isMultiFileRom || (selectedFileIds?.size ?: 0) > 1
         enqueueMutex.withLock {
@@ -711,7 +739,9 @@ class DownloadManager internal constructor(
                 createdAt = Instant.now(),
                 isMultiFileRom = effectiveMultiFile,
                 selectedFileIds = selectedFileIds?.joinToString(","),
-                ownerUserId = syncPreferencesRepository.getRommUserId()
+                ownerUserId = syncPreferencesRepository.getRommUserId(),
+                format = format,
+                sourceFileName = diskFileName.takeIf { format != null }
             )
 
             if (reuseFailedDownload(entity)) return@withLock
@@ -719,7 +749,7 @@ class DownloadManager internal constructor(
             Logger.info(
                 TAG,
                 "Enqueue base rom | game=$gameTitle gameId=$gameId rommId=$rommId " +
-                    "file=$fileName platform=$platformSlug multiFile=$isMultiFileRom"
+                    "file=$fileName platform=$platformSlug multiFile=$isMultiFileRom format=$format"
             )
 
             val progress = DownloadProgress(
@@ -734,12 +764,16 @@ class DownloadManager internal constructor(
                 totalBytes = expectedSizeBytes,
                 state = initialState,
                 isMultiFileRom = effectiveMultiFile,
-                selectedFileIds = selectedFileIds
+                selectedFileIds = selectedFileIds,
+                format = entity.format,
+                sourceFileName = entity.sourceFileName
             )
 
             admitEnqueued(progress, expectedSizeBytes)
         }
     }
+
+    private val DownloadQueueEntity.storedFileName: String get() = sourceFileName ?: fileName
 
     private suspend fun reuseFailedDownload(request: DownloadQueueEntity): Boolean {
         val row = downloadQueueDao.getRecoverableDownloads().firstOrNull {
@@ -754,7 +788,8 @@ class DownloadManager internal constructor(
                 return@withLock false
             }
             if (currentRow.state != DownloadState.FAILED.name) return@withLock false
-            if (currentRow.rommId != request.rommId || currentRow.fileName != request.fileName ||
+            if (currentRow.rommId != request.rommId || currentRow.storedFileName != request.storedFileName ||
+                currentRow.format != request.format ||
                 currentRow.platformSlug != request.platformSlug ||
                 currentRow.isMultiFileRom != request.isMultiFileRom ||
                 currentRow.selectedFileIds != request.selectedFileIds
@@ -1225,7 +1260,7 @@ class DownloadManager internal constructor(
                         romMRepository.downloadRequestKey(
                             progress.rommId, progress.fileName,
                             fileIds = progress.selectedFileIds?.joinToString(","),
-                            isGameFile = progress.isGameFileDownload
+                            isGameFile = progress.isGameFileDownload, format = progress.format
                         )
                     },
                     persistRetry = { attempt, at -> downloadQueueDao.updateRetry(progress.id, attempt, at) },
@@ -1355,7 +1390,7 @@ class DownloadManager internal constructor(
                 val call = romMRepository.newDownloadCall(
                     progress.rommId, progress.fileName, range,
                     fileIds = progress.selectedFileIds?.joinToString(","),
-                    ifRange = ifRange, isGameFile = progress.isGameFileDownload
+                    ifRange = ifRange, isGameFile = progress.isGameFileDownload, format = progress.format
                 )
                 if (DownloadRequestKey.of(call.request().url) != requestKey) {
                     call.cancel()
@@ -2194,14 +2229,15 @@ class DownloadManager internal constructor(
             else -> enqueueDownload(
                 gameId = item.gameId,
                 rommId = item.rommId,
-                fileName = item.fileName,
+                fileName = item.sourceFileName ?: item.fileName,
                 gameTitle = item.gameTitle,
                 platformSlug = item.platformSlug,
                 coverPath = item.coverPath,
                 expectedSizeBytes = item.totalBytes,
                 isMultiFileRom = item.isMultiFileRom,
                 selectedFileIds = item.selectedFileIds,
-                startNow = true
+                startNow = true,
+                format = item.format
             )
         }
     }
@@ -2500,7 +2536,9 @@ class DownloadManager internal constructor(
             errorReason = DownloadFailureReasonCodec.decode(errorReason),
             isMultiFileRom = isMultiFileRom,
             selectedFileIds = selectedFileIds
-                ?.split(",")?.mapNotNull { it.trim().toLongOrNull() }
+                ?.split(",")?.mapNotNull { it.trim().toLongOrNull() },
+            format = format,
+            sourceFileName = sourceFileName
         )
     }
 

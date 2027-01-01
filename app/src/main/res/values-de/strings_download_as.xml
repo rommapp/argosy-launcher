@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamedetail_more_options_download_as">Herunterladen als</string>
+    <string name="gamedetail_download_as_title">Herunterladen als</string>
+    <string name="gamedetail_download_as_original">Original</string>
+    <string name="settings_platform_download_as_title">Herunterladen als</string>
+    <string name="settings_platform_download_as_subtitle">RomM wandelt Spiele vor dem Senden um</string>
+    <string name="settings_platform_download_as_original">Original</string>
+    <string name="gamedetail_menu_play_button_converting">Umwandlung auf dem Server…</string>
+    <string name="downloads_file_state_converting">Umwandlung auf dem Server…</string>
+    <string name="downloads_item_status_converting">Umwandlung auf dem Server…</string>
+    <string name="sync_download_service_converting">Umwandlung auf dem Server: %1$s</string>
+</resources>

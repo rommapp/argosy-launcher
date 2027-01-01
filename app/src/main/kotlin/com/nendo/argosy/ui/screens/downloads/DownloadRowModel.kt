@@ -65,6 +65,7 @@ internal fun downloadMainAction(state: DownloadState, finished: Boolean, isMedia
         DownloadState.EXTRACTING,
         DownloadState.MOVING -> DownloadMainAction.NONE
         DownloadState.QUEUED -> if (finished || isMedia) DownloadMainAction.NONE else DownloadMainAction.PAUSE
+        DownloadState.CONVERTING,
         DownloadState.DOWNLOADING,
         DownloadState.RETRYING,
         DownloadState.WAITING_FOR_NETWORK -> if (finished) DownloadMainAction.NONE else DownloadMainAction.PAUSE

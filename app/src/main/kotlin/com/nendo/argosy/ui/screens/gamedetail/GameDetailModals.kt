@@ -148,6 +148,7 @@ internal fun GameDetailModals(
     }
 
     com.nendo.argosy.ui.screens.pattern.PatternChooserHost(viewModel.pattern, viewModel.viewModelScope)
+    com.nendo.argosy.ui.screens.gamedetail.modals.DownloadAsHost(viewModel.downloadAs, viewModel.viewModelScope)
 
     val renaming by viewModel.rename.renaming.collectAsState()
     renaming?.let {

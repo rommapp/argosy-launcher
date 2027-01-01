@@ -26,7 +26,11 @@ data class PlatformEntity(
      * Left out of the full library pass. The changes pass and a sync of this platform alone
      * still cover it.
      */
-    val skipFullSync: Boolean = false
+    val skipFullSync: Boolean = false,
+    /**
+     * The format RomM converts this platform's games to for download, or null for the stored file.
+     */
+    val downloadFormat: String? = null
 )
 
 fun PlatformEntity.getDisplayName(maxLength: Int? = null): String {

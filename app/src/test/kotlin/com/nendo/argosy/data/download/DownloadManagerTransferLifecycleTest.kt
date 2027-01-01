@@ -15,6 +15,7 @@ import com.nendo.argosy.data.preferences.StoragePreferences
 import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.remote.romm.ConnectionState
+import com.nendo.argosy.data.remote.romm.ConvertedCopy
 import com.nendo.argosy.data.remote.romm.DownloadRequestKey
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import io.mockk.coEvery
@@ -230,6 +231,68 @@ class DownloadManagerTransferLifecycleTest {
         part.writeBytes(bytes.copyOf(offset))
         rows[1] = rows.getValue(1).copy(state = state.name, bytesDownloaded = 17,
             resumeValidator = "\"v1\"", responseTotalBytes = bytes.size.toLong())
+    }
+
+    private fun askFor(format: String, vararg answers: ConvertedCopy) {
+        rows[1] = rows.getValue(1).copy(
+            gameFileId = null, fileCategory = null, selectedFileIds = null, requestKey = null, tempFilePath = null,
+            fileName = "Game.iso", totalBytes = 5, format = format, sourceFileName = "Game.iso"
+        )
+        coEvery { dao.updateFile(any(), any(), any(), any()) } answers {
+            rows.computeIfPresent(firstArg()) { _, row ->
+                row.copy(fileName = arg(1), totalBytes = arg(2), format = arg(3))
+            }; Unit
+        }
+        coEvery { repository.convertedCopy(100, "Game.iso", format) } returnsMany answers.toList()
+        every { repository.newDownloadCall(any(), any(), any(), any(), any(), any(), any()) } answers {
+            requestedFormats += arg<String?>(6)
+            api.content(arg(2), arg(4))
+        }
+        every { repository.downloadRequestKey(any(), any(), any(), any(), any()) } answers {
+            DownloadRequestKey.of(api.content(null, null).request().url)
+        }
+    }
+
+    private val requestedFormats = mutableListOf<String?>()
+
+    @Test fun `a converted download waits for the server and takes the copy's name and size`() = runBlocking {
+        askFor(
+            "chd",
+            ConvertedCopy.Converting("0"), ConvertedCopy.Ready("Game.chd", bytes.size.toLong())
+        )
+        server.enqueue(full())
+
+        val manager = manager()
+        manager.awaitState(DownloadState.CONVERTING)
+        manager.awaitState(DownloadState.COMPLETED)
+
+        assertArrayEquals(bytes, File(destination, "Game.chd").readBytes())
+        assertFalse(File(destination, "Game.iso").exists())
+        assertEquals(File(destination, "Game.chd").absolutePath, linkedPath)
+        assertEquals(bytes.size.toLong(), rows.getValue(1).totalBytes)
+        assertEquals(listOf("chd"), requestedFormats.distinct())
+    }
+
+    @Test fun `a game the server can't convert downloads as it is stored`() = runBlocking {
+        askFor("chd", ConvertedCopy.Unavailable)
+        server.enqueue(full())
+
+        manager().awaitState(DownloadState.COMPLETED)
+
+        assertArrayEquals(bytes, File(destination, "Game.iso").readBytes())
+        assertNull(rows.getValue(1).format)
+        assertEquals(listOf<String?>(null), requestedFormats.distinct())
+    }
+
+    @Test fun `a download already given the copy's name goes back to the stored one when the copy is gone`() = runBlocking {
+        askFor("chd", ConvertedCopy.Unavailable)
+        rows[1] = rows.getValue(1).copy(fileName = "Game.chd")
+        server.enqueue(full())
+
+        manager().awaitState(DownloadState.COMPLETED)
+
+        assertTrue(File(destination, "Game.iso").isFile)
+        assertFalse(File(destination, "Game.chd").exists())
     }
 
     @Test fun `unbound download preserves other owner target and orphan shared partial`() = runBlocking {

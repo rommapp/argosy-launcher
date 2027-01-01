@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.Texture
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -266,7 +267,8 @@ private fun GameOptionIcon.imageVector(): ImageVector = when (this) {
     GameOptionIcon.HOME_GRID -> Icons.Default.GridView
     GameOptionIcon.ACTIVE_VARIANT -> Icons.Default.Layers
     GameOptionIcon.ARTWORK -> Icons.Default.Image
-    GameOptionIcon.RENAME -> Icons.Default.DriveFileRenameOutline
+    GameOptionIcon.PATTERN -> Icons.Default.Texture
+    GameOptionIcon.RENAME ->Icons.Default.DriveFileRenameOutline
     GameOptionIcon.MUSIC -> Icons.Default.LibraryMusic
     GameOptionIcon.LAUNCHER -> Icons.Default.SwapHoriz
     GameOptionIcon.SPEEDRUN -> Icons.Default.Timer

@@ -136,7 +136,8 @@ fun LibraryScreen(
                 LibraryEvent.OpenSearch -> openSearch(null)
                 is LibraryEvent.OpenCardArt -> cardArt.open(
                     event.cell.artKey,
-                    if (event.cell.isAllGames) context.getString(R.string.library_cell_all_games) else event.cell.name
+                    if (event.cell.isAllGames) context.getString(R.string.library_cell_all_games) else event.cell.name,
+                    offersPattern = PixelLook.isOn
                 )
             }
         }

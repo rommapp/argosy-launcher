@@ -6,6 +6,8 @@ import com.nendo.argosy.data.preferences.CardArt
 import com.nendo.argosy.data.preferences.CardArtRepository
 import com.nendo.argosy.domain.model.HomeSectionKey
 import com.nendo.argosy.ui.ModalResetSignal
+import com.nendo.argosy.ui.screens.pattern.PatternChooser
+import com.nendo.argosy.ui.screens.pattern.PatternTarget
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -18,14 +20,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class CardArtRow { CHOOSE, SHOW_NAME, REMOVE }
+enum class CardArtRow { CHOOSE, SHOW_NAME, REMOVE, PATTERN }
 
 /**
- * The card being given a picture. [isBrowsing] is while the player picks the file.
+ * The card being given a picture, and the [rows] of its menu. [isBrowsing] is while the player picks the
+ * file.
  */
 data class CardArtTarget(
     val key: HomeSectionKey,
     val title: String,
+    val rows: List<CardArtRow>,
     val focusIndex: Int = 0,
     val isBrowsing: Boolean = false
 )
@@ -33,6 +37,7 @@ data class CardArtTarget(
 @HiltViewModel
 class CardArtViewModel @Inject constructor(
     private val repository: CardArtRepository,
+    val pattern: PatternChooser,
     modalResetSignal: ModalResetSignal
 ) : ViewModel() {
 
@@ -47,11 +52,18 @@ class CardArtViewModel @Inject constructor(
     }
 
     /**
-     * Opens the menu of a card that has a picture, and goes straight to picking one for a card
-     * without.
+     * Opens the menu of a card, and goes straight to picking a picture when that is all there is to do.
+     * [offersPattern] adds the platform's backdrop pattern.
      */
-    fun open(key: HomeSectionKey, title: String) {
-        _target.value = CardArtTarget(key, title, isBrowsing = key !in arts.value)
+    fun open(key: HomeSectionKey, title: String, offersPattern: Boolean = false) {
+        val rows = CardArtRow.entries.filter { row ->
+            when (row) {
+                CardArtRow.CHOOSE -> true
+                CardArtRow.SHOW_NAME, CardArtRow.REMOVE -> key in arts.value
+                CardArtRow.PATTERN -> offersPattern && key.platformSlug != null
+            }
+        }
+        _target.value = CardArtTarget(key, title, rows, isBrowsing = rows.size == 1)
     }
 
     fun close() {
@@ -61,13 +73,13 @@ class CardArtViewModel @Inject constructor(
     fun moveFocus(delta: Int): Boolean {
         val target = _target.value ?: return false
         val next = target.focusIndex + delta
-        if (next !in CardArtRow.entries.indices) return false
+        if (next !in target.rows.indices) return false
         _target.value = target.copy(focusIndex = next)
         return true
     }
 
     fun confirmFocused() {
-        _target.value?.let { run(CardArtRow.entries[it.focusIndex]) }
+        _target.value?.let { run(it.rows[it.focusIndex]) }
     }
 
     fun run(row: CardArtRow) {
@@ -78,6 +90,10 @@ class CardArtViewModel @Inject constructor(
             CardArtRow.REMOVE -> {
                 change(target.key) { null }
                 close()
+            }
+            CardArtRow.PATTERN -> {
+                close()
+                target.key.platformSlug?.let { pattern.open(viewModelScope, PatternTarget.platform(it, target.title)) }
             }
         }
     }

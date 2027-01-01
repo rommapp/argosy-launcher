@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamedetail_more_options_pattern">Узор фона</string>
+    <string name="card_art_menu_pattern">Узор фона</string>
+    <string name="card_art_hint_customize">Настроить</string>
+    <string name="pattern_chooser_title">Узор фона</string>
+    <string name="pattern_chooser_new">Новый узор</string>
+    <string name="pattern_chooser_default">По умолчанию</string>
+    <string name="pattern_chooser_unused">Пока не используется</string>
+    <string name="pattern_uses_more">%1$s +%2$d</string>
+</resources>

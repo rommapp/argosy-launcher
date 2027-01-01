@@ -14,6 +14,7 @@ import com.nendo.argosy.ui.components.AddToCollectionModal
 import com.nendo.argosy.ui.components.CollectionItem
 import com.nendo.argosy.ui.components.DiscPickerModal
 import com.nendo.argosy.ui.components.InputButton
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.ui.components.MemcardPickerModal
 import com.nendo.argosy.ui.components.SyncOverlay
 import com.nendo.argosy.ui.screens.collections.dialogs.CreateCollectionDialog
@@ -145,6 +146,8 @@ internal fun GameDetailModals(
             delegate = viewModel.speedrunSplitsDelegate
         )
     }
+
+    com.nendo.argosy.ui.screens.pattern.PatternChooserHost(viewModel.pattern, viewModel.viewModelScope)
 
     val renaming by viewModel.rename.renaming.collectAsState()
     renaming?.let {

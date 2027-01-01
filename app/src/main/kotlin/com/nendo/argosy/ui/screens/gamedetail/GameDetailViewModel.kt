@@ -1628,6 +1628,14 @@ class GameDetailViewModel @Inject constructor(
                 toggleMoreOptions()
                 openMetadataMatch()
             }
+            MoreOptionAction.Pattern -> {
+                toggleMoreOptions()
+                val game = _uiState.value.game ?: return
+                moreOptionsDelegate.pattern.open(
+                    viewModelScope,
+                    com.nendo.argosy.ui.screens.pattern.PatternTarget.game(game.id, game.title, game.platformSlug)
+                )
+            }
             MoreOptionAction.Rename -> {
                 toggleMoreOptions()
                 rename.open(currentGameId, _uiState.value.game?.title.orEmpty())
@@ -2580,6 +2588,7 @@ class GameDetailViewModel @Inject constructor(
     }
 
     val rename get() = moreOptionsDelegate.rename
+    val pattern get() = moreOptionsDelegate.pattern
 
     fun renameGame(name: String) = rename.submit(viewModelScope, name, ::loadGame)
 

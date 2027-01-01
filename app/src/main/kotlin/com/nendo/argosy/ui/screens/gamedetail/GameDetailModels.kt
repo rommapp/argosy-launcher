@@ -311,6 +311,7 @@ fun moreOptionRows(ctx: MoreOptionsContext): List<GameOptionRow> = buildGameOpti
             offersSyncSaves = ctx.offersSyncSaves,
             visibleToFriends = ctx.visibleToFriends,
             offersPerGameSettings = ctx.offersPerGameSettings,
+            offersPattern = com.nendo.argosy.ui.theme.PixelLook.isOn,
             secondaryStream = ctx.secondaryStream
         )
     )
@@ -336,6 +337,7 @@ fun GameOptionRow.moreOptionAction(): MoreOptionAction? = when (id) {
     GameOptionId.ADD_TO_COLLECTION -> MoreOptionAction.AddToCollection
     GameOptionId.ACTIVE_VARIANT -> MoreOptionAction.ActiveVariant
     GameOptionId.ARTWORK -> MoreOptionAction.Artwork
+    GameOptionId.PATTERN -> MoreOptionAction.Pattern
     GameOptionId.RENAME -> MoreOptionAction.Rename
     GameOptionId.PLAY_MUSIC -> MoreOptionAction.PlayMusic
     GameOptionId.CHANGE_STEAM_LAUNCHER -> MoreOptionAction.ChangeSteamLauncher
@@ -361,6 +363,7 @@ sealed class MoreOptionAction {
     data object SyncSaves : MoreOptionAction()
     data object VisibleToFriends : MoreOptionAction()
     data object PerGameSettings : MoreOptionAction()
+    data object Pattern : MoreOptionAction()
     data object Rename : MoreOptionAction()
     data object Download : MoreOptionAction()
     data object LaunchOnDisplay : MoreOptionAction()

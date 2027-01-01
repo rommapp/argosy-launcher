@@ -41,6 +41,7 @@ import com.nendo.argosy.ui.primitives.Icon
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.primitives.rowRestFill
 import com.nendo.argosy.ui.screens.pattern.PatternSample
+import com.nendo.argosy.ui.screens.pattern.patternUsesText
 import com.nendo.argosy.ui.screens.pattern.rememberPatternSkin
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.theme.Dimens
@@ -157,7 +158,7 @@ private fun PatternTile(pattern: RetroPattern, focused: Boolean, onClick: () -> 
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = use?.label ?: stringResource(R.string.pattern_list_unused),
+                text = patternUsesText(pattern) ?: stringResource(R.string.pattern_list_unused),
                 style = type.body,
                 color = if (use != null) theme.textPrimary else theme.textSecondary,
                 maxLines = 1,

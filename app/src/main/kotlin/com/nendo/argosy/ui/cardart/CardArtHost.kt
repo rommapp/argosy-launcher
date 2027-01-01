@@ -4,11 +4,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Texture
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.components.Modal
@@ -19,6 +21,7 @@ import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.OptionItem
+import com.nendo.argosy.ui.screens.pattern.PatternChooserHost
 
 private val PICTURE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp")
 
@@ -36,6 +39,7 @@ fun CardArtHost(viewModel: CardArtViewModel) {
         handler = handler,
         onInputLost = { if (viewModel.target.value?.isBrowsing == false) viewModel.close() }
     )
+    PatternChooserHost(viewModel.pattern, viewModel.viewModelScope)
     if (shown == null) return
     if (shown.isBrowsing) {
         FileBrowserScreen(
@@ -49,7 +53,7 @@ fun CardArtHost(viewModel: CardArtViewModel) {
         return
     }
     Modal(centered = true, title = shown.title, onDismiss = viewModel::close) {
-        CardArtRow.entries.forEachIndexed { index, row ->
+        shown.rows.forEachIndexed { index, row ->
             OptionItem(
                 label = stringResource(row.labelRes),
                 icon = row.icon,
@@ -70,6 +74,7 @@ private val CardArtRow.labelRes: Int
         CardArtRow.CHOOSE -> R.string.card_art_menu_choose
         CardArtRow.SHOW_NAME -> R.string.card_art_menu_show_name
         CardArtRow.REMOVE -> R.string.card_art_menu_covers
+        CardArtRow.PATTERN -> R.string.card_art_menu_pattern
     }
 
 private val CardArtRow.icon
@@ -77,6 +82,7 @@ private val CardArtRow.icon
         CardArtRow.CHOOSE -> Icons.Outlined.Image
         CardArtRow.SHOW_NAME -> Icons.Outlined.TextFields
         CardArtRow.REMOVE -> Icons.Outlined.Layers
+        CardArtRow.PATTERN -> Icons.Outlined.Texture
     }
 
 private class CardArtInput(private val viewModel: CardArtViewModel) : InputHandler {

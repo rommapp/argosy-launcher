@@ -1124,6 +1124,7 @@ fun ArgosyApp(
         LocalButtonGlyphs provides uiState.buttonGlyphs,
         com.nendo.argosy.ui.gamebuttons.LocalGameButtons provides uiState.gameButtons,
         com.nendo.argosy.ui.navigation.LocalOpenSearch provides searchFromQuickMenu,
+        com.nendo.argosy.ui.navigation.LocalOpenPatternEditor provides remember(navController) { { navController.navigate(it) } },
         LocalFooterHost provides footerHostController,
         LocalFrostedBackdrop provides frostedBackdrop,
         com.nendo.argosy.ui.components.LocalOverlayGlass provides overlayGlass,

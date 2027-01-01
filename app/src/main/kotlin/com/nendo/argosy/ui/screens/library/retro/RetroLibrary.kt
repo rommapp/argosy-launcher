@@ -212,7 +212,7 @@ private fun ConsoleWindows(uiState: LibraryUiState, cardArt: CardArtViewModel, c
     RetroConsoleInfo(
         name = wholeName ?: cell.shownName(),
         countText = groupedPluralResource(cell.itemCountRes, cell.itemCount, cell.itemCount),
-        hint = if (uiState.focusedPlatformCell != null && !uiState.isReorderingPlatforms) cardArtButton() else null,
+        hint = if (uiState.focusedPlatformCell != null && !uiState.isReorderingPlatforms) customizeButton() else null,
         modifier = Modifier.infoWindow(shape)
     )
 }

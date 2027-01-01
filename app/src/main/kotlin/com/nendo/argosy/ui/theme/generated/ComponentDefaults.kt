@@ -1946,6 +1946,8 @@ object ComponentDefaults {
         const val uprightSampleHeightDp = 180
         const val listTileMinWidthDp = 220
         const val listTileHeightDp = 132
+        const val chooserSwatchWidthDp = 72
+        const val chooserSwatchHeightDp = 36
     }
 
     object Setup {

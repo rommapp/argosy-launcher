@@ -25,6 +25,9 @@ enum class HomeSectionGroup(val prefix: String, val repeat: Boolean, val follows
 value class HomeSectionKey(val value: String) {
     val group: HomeSectionGroup? get() = HomeSectionGroup.entries.firstOrNull { value.startsWith(it.prefix) }
 
+    val platformSlug: String?
+        get() = value.takeIf { group == HomeSectionGroup.PLATFORM }?.removePrefix(HomeSectionGroup.PLATFORM.prefix)?.substringBefore('/')
+
     val theme: HomeColumnTheme?
         get() = HomeColumnTheme.entries.firstOrNull { this == theme(it) }
 

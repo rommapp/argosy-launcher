@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.gamedetail.delegates
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.ui.gameoptions.GameOptionsController
+import com.nendo.argosy.ui.screens.pattern.PatternChooser
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +18,8 @@ data class MoreOptionsState(
 class MoreOptionsDelegate @Inject constructor(
     private val soundManager: SoundFeedbackManager,
     val linkPlay: LinkPlayDelegate,
-    val rename: RenameGameDelegate
+    val rename: RenameGameDelegate,
+    val pattern: PatternChooser
 ) {
     private val _state = MutableStateFlow(MoreOptionsState())
     val state: StateFlow<MoreOptionsState> = _state.asStateFlow()

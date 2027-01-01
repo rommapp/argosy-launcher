@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Row in a game\'s options menu, and in the menu of a platform\'s card: choose the small drawing that
+         repeats behind it in the Classic look. Noun. -->
+    <string name="gamedetail_more_options_pattern">Backdrop Pattern</string>
+    <string name="card_art_menu_pattern">Backdrop Pattern</string>
+    <!-- Button hint on a platform in the library: opens the menu for its picture and its pattern. Verb. -->
+    <string name="card_art_hint_customize">Customize</string>
+
+    <!-- Title of the menu both rows open. The name of the game or platform is under it. -->
+    <string name="pattern_chooser_title">Backdrop Pattern</string>
+    <!-- Row that opens the editor on an empty drawing. -->
+    <string name="pattern_chooser_new">New Pattern</string>
+    <!-- Row for no pattern of its own. -->
+    <string name="pattern_chooser_default">Default</string>
+    <!-- Name of a drawing that is behind no game yet. -->
+    <string name="pattern_chooser_unused">Not used yet</string>
+    <!-- A drawing used for several games or platforms: the name of the first, and how many more. -->
+    <string name="pattern_uses_more">%1$s +%2$d</string>
+</resources>

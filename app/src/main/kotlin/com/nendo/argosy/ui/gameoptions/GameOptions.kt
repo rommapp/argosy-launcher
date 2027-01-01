@@ -50,6 +50,7 @@ enum class GameOptionId {
     ADD_TO_HOME_GRID,
     ACTIVE_VARIANT,
     ARTWORK,
+    PATTERN,
     RENAME,
     PLAY_MUSIC,
     CHANGE_STEAM_LAUNCHER,
@@ -97,6 +98,7 @@ enum class GameOptionIcon {
     HOME_GRID,
     ACTIVE_VARIANT,
     ARTWORK,
+    PATTERN,
     RENAME,
     MUSIC,
     LAUNCHER,
@@ -228,6 +230,7 @@ data class GameOptionsDetails(
     val offersSyncSaves: Boolean = false,
     val visibleToFriends: Boolean? = null,
     val offersPerGameSettings: Boolean = false,
+    val offersPattern: Boolean = false,
     val secondaryStream: StreamOffer? = null
 )
 
@@ -558,6 +561,9 @@ private fun thisGameRows(context: GameOptionsContext): List<GameOptionRow> = bui
     }
     if (details != null) {
         add(row(GameOptionId.ARTWORK, group, R.string.gamedetail_more_options_artwork, GameOptionIcon.ARTWORK))
+        if (details.offersPattern) {
+            add(row(GameOptionId.PATTERN, group, R.string.gamedetail_more_options_pattern, GameOptionIcon.PATTERN))
+        }
         if (game.isAndroidApp && !game.isRommGame) {
             add(row(GameOptionId.RENAME, group, R.string.gamedetail_more_options_rename, GameOptionIcon.RENAME))
         }

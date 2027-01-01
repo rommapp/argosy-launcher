@@ -7,14 +7,20 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nendo.argosy.data.preferences.CardArt
 import com.nendo.argosy.data.preferences.CardArtRepository
+import com.nendo.argosy.data.preferences.RetroPatternsRepository
 import com.nendo.argosy.domain.model.HomeSectionKey
 import com.nendo.argosy.ui.ModalResetSignal
 import com.nendo.argosy.ui.components.SectionCardUi
 import com.nendo.argosy.ui.components.withArt
+import com.nendo.argosy.ui.screens.pattern.PatternChooser
+import com.nendo.argosy.ui.screens.pattern.PatternTarget
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -43,9 +49,28 @@ class CardArtTest {
         return PreferenceDataStoreFactory.create(scope = CoroutineScope(StandardTestDispatcher(testScheduler))) { file }
     }
 
-    private fun TestScope.viewModel(repository: CardArtRepository): CardArtViewModel {
+    private fun TestScope.viewModel(repository: CardArtRepository, patterns: RetroPatternsRepository = mockk()): CardArtViewModel {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        return CardArtViewModel(repository, ModalResetSignal()).also { advanceUntilIdle() }
+        return CardArtViewModel(repository, PatternChooser(patterns), ModalResetSignal()).also { advanceUntilIdle() }
+    }
+
+    @Test
+    fun `a platform that can have a pattern opens the menu without a picture, and no other card does`() = runTest {
+        val patterns = mockk<RetroPatternsRepository> { every { patterns } returns flowOf(emptyList()) }
+        val viewModel = viewModel(CardArtRepository(store()), patterns)
+
+        viewModel.open(HomeSectionKey.ALL_GAMES, "All Games", offersPattern = true)
+        assertTrue(viewModel.target.value!!.isBrowsing)
+
+        viewModel.open(HomeSectionKey.platform("snes", "sfc"), "SNES", offersPattern = true)
+        assertEquals(listOf(CardArtRow.CHOOSE, CardArtRow.PATTERN), viewModel.target.value!!.rows)
+        assertTrue(viewModel.moveFocus(1))
+        assertFalse(viewModel.moveFocus(1))
+        viewModel.confirmFocused()
+        advanceUntilIdle()
+
+        assertNull(viewModel.target.value)
+        assertEquals(PatternTarget.platform("snes", "SNES"), viewModel.pattern.state.value!!.target)
     }
 
     @After

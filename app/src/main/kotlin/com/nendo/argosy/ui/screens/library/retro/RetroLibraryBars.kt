@@ -108,6 +108,9 @@ private fun consoleButtons(uiState: LibraryUiState): List<Pair<InputButton, Stri
 internal fun cardArtButton(): Pair<InputButton, String> = InputButton.X to stringResource(R.string.card_art_hint_library)
 
 @Composable
+internal fun customizeButton(): Pair<InputButton, String> = InputButton.X to stringResource(R.string.card_art_hint_customize)
+
+@Composable
 private fun gamesButtons(
     uiState: LibraryUiState,
     canGoBack: Boolean,

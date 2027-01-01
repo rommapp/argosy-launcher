@@ -63,9 +63,12 @@ data class PatternEditorState(
     val grid: PatternGrid get() = PatternGrid(sketch.drawing, spacing, offset)
 
     /**
-     * The pattern as it is now, under [id].
+     * The pattern as it is now, under [id]. It stays for everything else it was saved for.
      */
-    fun pattern(id: String): RetroPattern = RetroPattern(id, grid, colors, listOfNotNull(use))
+    fun pattern(id: String): RetroPattern {
+        val others = saved?.uses.orEmpty().drop(1).filterNot { use?.isSameAs(it) == true }
+        return RetroPattern(id, grid, colors, listOfNotNull(use) + others)
+    }
 
     /**
      * The state with the value of [option] moved [delta] places along its range.

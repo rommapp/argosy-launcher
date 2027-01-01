@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gamedetail_more_options_pattern">बैकग्राउंड पैटर्न</string>
+    <string name="card_art_menu_pattern">बैकग्राउंड पैटर्न</string>
+    <string name="card_art_hint_customize">अपने हिसाब से बदलें</string>
+    <string name="pattern_chooser_title">बैकग्राउंड पैटर्न</string>
+    <string name="pattern_chooser_new">नया पैटर्न</string>
+    <string name="pattern_chooser_default">डिफ़ॉल्ट</string>
+    <string name="pattern_chooser_unused">अभी इस्तेमाल में नहीं</string>
+    <string name="pattern_uses_more">%1$s +%2$d</string>
+</resources>

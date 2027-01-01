@@ -23,8 +23,30 @@ class RetroShelfLayoutTest {
     }
 
     @Test
+    fun `covers are as large as the page has room for`() {
+        assertEquals(ShelfSize.LARGE, RetroShelfLayout(640, 287).size)
+        assertEquals(ShelfSize.SMALL, RetroShelfLayout(640, 267).size)
+        assertEquals(ShelfSize.LARGE, RetroShelfLayout(360, 560).size)
+        assertEquals(ShelfSize.HUGE, RetroShelfLayout(360, 727).size)
+    }
+
+    @Test
+    fun `an upright page shows the record and a part of both neighbours`() {
+        listOf(560, 610, 727, 880).forEach { height ->
+            val layout = RetroShelfLayout(360, height)
+            val (before, focused, after) = listOf(-1f, 0f, 1f).map { ShelfPlace(it, layout) }
+
+            assertTrue(before.left + before.side > 0)
+            assertTrue(focused.left + focused.side + focused.recordOut <= after.left)
+            assertTrue(after.left < layout.width)
+            assertTrue(focused.top > 36)
+            assertTrue(layout.windowTop + layout.windowHeight <= height - WINDOW_GAP)
+        }
+    }
+
+    @Test
     fun `sleeves at rest stand beside each other without overlapping`() {
-        sizes.forEach { (width, height) ->
+        (sizes + listOf(360 to 560, 360 to 727)).forEach { (width, height) ->
             val layout = RetroShelfLayout(width, height)
             val places = (-3..3).map { ShelfPlace(it.toFloat(), layout) }
 

@@ -1,41 +1,58 @@
 package com.nendo.argosy.ui.screens.music.retro
 
+import com.nendo.argosy.ui.retro.PixelCoverSize
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 internal const val SLEEVE_SIDE = 96
-internal const val SMALL_SLEEVE_SIDE = 64
 internal const val PLANK_HEIGHT = 14
 internal const val WINDOW_GAP = 4
 
 private const val DRAWN_HEIGHT = 287
 private const val UPRIGHT_HEIGHT = 536
+private const val HUGE_TALLER = 72
 private const val PLANK_TOP = 163
 private const val WINDOW_TOP = 183
 private const val MARGIN_SHARE = 40
-private const val PITCH = 74
-private const val OUT_PITCH = 120
-private const val OUT_LEFT = 64
-private const val REST_LEFT = 48
-private const val ROOM_BEFORE = 14
-private const val ROOM_AFTER = 62
+private const val SLEEVES_GAP = 10
+private const val FOCUS_GAP = 8
 private const val STANDS_OUT_FROM = 0.6f
 private const val SLEEVE_LIFT = 2
 
+internal enum class ShelfSize(val out: PixelCoverSize, val resting: PixelCoverSize, val left: Int) {
+    SMALL(PixelCoverSize.SLEEVE, PixelCoverSize.SLEEVE_SMALL, 64),
+    LARGE(PixelCoverSize.SLEEVE_LARGE, PixelCoverSize.SLEEVE_MEDIUM, 80),
+    HUGE(PixelCoverSize.SLEEVE_HUGE, PixelCoverSize.SLEEVE_LARGE, 136);
+
+    val recordOut = out.width * 7 / 12
+    val pitch = resting.width + SLEEVES_GAP
+    val outPitch = out.width * 5 / 4
+    val restLeft = resting.width * 3 / 4
+    val roomBefore = left + FOCUS_GAP + resting.width - restLeft - pitch
+    val roomAfter = out.width + recordOut + FOCUS_GAP + restLeft - left - pitch
+}
+
 internal class RetroShelfLayout(val width: Int, val height: Int) {
     val isUpright = isUpright(width, height)
-    private val spare = height - if (isUpright) UPRIGHT_HEIGHT else DRAWN_HEIGHT
+    val size = when {
+        isUpright && height >= UPRIGHT_HEIGHT + HUGE_TALLER -> ShelfSize.HUGE
+        isUpright || height >= DRAWN_HEIGHT -> ShelfSize.LARGE
+        else -> ShelfSize.SMALL
+    }
+    private val taller = if (size == ShelfSize.HUGE) HUGE_TALLER else 0
+    private val spare = height - if (isUpright) UPRIGHT_HEIGHT + taller else DRAWN_HEIGHT
     private val drop = if (spare > 0) spare / 2 else spare
     val margin = marginOf(width)
-    val plankTop = PLANK_TOP + drop
-    val windowTop = WINDOW_TOP + drop
+    val plankTop = PLANK_TOP + taller + drop
+    val windowTop = WINDOW_TOP + taller + drop
     val windowWidth = width - 2 * margin
-    val windowHeight = if (isUpright) UPRIGHT_HEIGHT - WINDOW_TOP else height - WINDOW_GAP - windowTop
+    private val windowRoom = height - WINDOW_GAP - windowTop
+    val windowHeight = if (isUpright) minOf(UPRIGHT_HEIGHT - WINDOW_TOP, windowRoom) else windowRoom
 
     fun around(focus: Int, count: Int, loops: Boolean): List<Int> {
         if (count <= 0) return emptyList()
-        val reach = ceil(width / 2f / PITCH).toInt() + 1
+        val reach = ceil(width / 2f / size.pitch).toInt() + 1
         val near = (0..reach).flatMap { listOf(focus + it, focus - it) }
         return near.mapNotNull { index -> if (loops) index.mod(count) else index.takeIf { it in 0 until count } }.distinct()
     }
@@ -53,12 +70,15 @@ internal class RetroShelfLayout(val width: Int, val height: Int) {
 internal class ShelfPlace(offset: Float, layout: RetroShelfLayout) {
     val near = (1 - abs(offset)).coerceAtLeast(0f)
     val standsOut = near > STANDS_OUT_FROM
-    val side = if (standsOut) SLEEVE_SIDE else SMALL_SLEEVE_SIDE
+    private val size = layout.size
+    val cover = if (standsOut) size.out else size.resting
+    val side = cover.width
+    val recordOut = size.recordOut
     val left = if (standsOut) {
-        (layout.width / 2 - OUT_LEFT + offset * OUT_PITCH).roundToInt()
+        (layout.width / 2 - size.left + offset * size.outPitch).roundToInt()
     } else {
-        val room = if (offset > 0) ROOM_AFTER else -ROOM_BEFORE
-        (layout.width / 2 - REST_LEFT + offset * PITCH + room * (1 - near)).roundToInt()
+        val room = if (offset > 0) size.roomAfter else -size.roomBefore
+        (layout.width / 2 - size.restLeft + offset * size.pitch + room * (1 - near)).roundToInt()
     }
     val top = layout.plankTop - side - if (standsOut) SLEEVE_LIFT else 0
 

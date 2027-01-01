@@ -20,7 +20,6 @@ import com.nendo.argosy.domain.model.MusicColumn
 import com.nendo.argosy.domain.model.MusicColumnKind
 import com.nendo.argosy.ui.retro.LocalPixelLines
 import com.nendo.argosy.ui.retro.LocalRetroAccent
-import com.nendo.argosy.ui.retro.PixelCoverSize
 import com.nendo.argosy.ui.retro.PixelFont
 import com.nendo.argosy.ui.retro.PixelLines
 import com.nendo.argosy.ui.retro.RetroColors
@@ -36,7 +35,6 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
 
-private const val RECORD_OUT = 56
 private const val BEHIND_ACROSS = 7
 private const val BEHIND_UP = 6
 private const val RING = 4
@@ -80,9 +78,10 @@ internal fun RetroShelf(
     val nearby = remember(layout, focus, columns.size, state.wraps) { layout.around(focus, columns.size, state.wraps) }
     val names = nearby.associateWith { musicColumnTitle(columns[it]) }
     val sleeves = remember(focused, stack) { shelfSleeves(focused, stack) }
-    PrepareSleeves(art, sleeves, nearby.map { columns[it] })
+    PrepareSleeves(art, sleeves, nearby.map { columns[it] }, layout.size)
     val name = stack?.front?.title ?: names.getValue(focus)
-    val label = art.cover(sleeves.record, PixelCoverSize.SLEEVE)
+    val label = art.cover(sleeves.record, layout.size.out)
+    val disc = remember(layout.size) { DiscShape(layout.size.out.width) }
     val out = OutRecord(
         sleeves = sleeves,
         name = name,
@@ -91,7 +90,7 @@ internal fun RetroShelf(
             focused.hiddenAlbumCount > 0 -> stringResource(R.string.music_library_more_albums, focused.hiddenAlbumCount)
             else -> null
         },
-        frames = rememberRecordFrames(label, plainSleeveColor(name))
+        frames = rememberRecordFrames(label, plainSleeveColor(name), disc)
     )
     val painter = remember(art, lines) { RetroSleevePainter(art, lines) }
     fun stepsTo(x: Int, y: Int): Int? = nearby.firstOrNull { ShelfPlace(position.offsetOf(it), layout).holds(x, y) }
@@ -108,7 +107,7 @@ internal fun RetroShelf(
         plank(layout)
         nearby.map { it to position.offsetOf(it) }.sortedByDescending { abs(it.second) }.forEach { (index, offset) ->
             val place = ShelfPlace(offset, layout)
-            if (place.left >= pixelWidth || place.left + place.side + RECORD_OUT <= 0) return@forEach
+            if (place.left >= pixelWidth || place.left + place.side + layout.size.recordOut <= 0) return@forEach
             if (index == focus && place.standsOut) {
                 outRecord(painter, out, place, turn(), pulse().takeIf { state.zone == MusicZone.COLUMNS })
                 out.chip?.let { chip(it, place, lines) }
@@ -124,12 +123,12 @@ internal fun RetroShelf(
 }
 
 @Composable
-private fun PrepareSleeves(art: RetroSleeveArt, focused: RetroSleeves, nearby: List<MusicColumn>) {
-    LaunchedEffect(art, focused, nearby) {
-        focused.all.forEach { art.prepare(it, PixelCoverSize.SLEEVE) }
+private fun PrepareSleeves(art: RetroSleeveArt, focused: RetroSleeves, nearby: List<MusicColumn>, size: ShelfSize) {
+    LaunchedEffect(art, focused, nearby, size) {
+        focused.all.forEach { art.prepare(it, size.out) }
         val fronts = nearby.mapNotNull { shelfSleeves(it, null).front }
-        fronts.forEach { art.prepare(it, PixelCoverSize.SLEEVE_SMALL) }
-        fronts.take(BIG_AROUND).forEach { art.prepare(it, PixelCoverSize.SLEEVE) }
+        fronts.forEach { art.prepare(it, size.resting) }
+        fronts.take(BIG_AROUND).forEach { art.prepare(it, size.out) }
     }
 }
 
@@ -174,22 +173,22 @@ private fun DrawScope.outRecord(painter: RetroSleevePainter, out: OutRecord, pla
     val x = place.left
     val y = place.top
     with(painter) {
-        record(out.frames, x + (place.near * RECORD_OUT).roundToInt(), y, step)
+        record(out.frames, x + (place.near * place.recordOut).roundToInt(), y, step)
         out.sleeves.behind.withIndex().reversed().forEach { (index, picture) ->
             val left = x - (index + 1) * BEHIND_ACROSS
             val top = y - (index + 1) * BEHIND_UP
-            sleeve(picture, out.name, left, top, SLEEVE_SIDE)
-            pixelRect(left, top, SLEEVE_SIDE, SLEEVE_SIDE, RetroColors.dimmed)
+            sleeve(picture, out.name, left, top, place.cover)
+            pixelRect(left, top, place.side, place.side, RetroColors.dimmed)
         }
-        if (ring != null) pixelRound(x - RING, y - RING, SLEEVE_SIDE + 2 * RING, SLEEVE_SIDE + RING + 2, 3, ring)
-        sleeve(out.sleeves.front, out.name, x, y, SLEEVE_SIDE)
+        if (ring != null) pixelRound(x - RING, y - RING, place.side + 2 * RING, place.side + RING + 2, 3, ring)
+        sleeve(out.sleeves.front, out.name, x, y, place.cover)
     }
 }
 
 private fun DrawScope.resting(painter: RetroSleevePainter, column: MusicColumn, name: String, place: ShelfPlace) {
     with(painter) {
         val front = shelfSleeves(column, null).front
-        sleeve(front, name, place.left, place.top, place.side)
+        sleeve(front, name, place.left, place.top, place.cover)
         if (front != null && column.kind != MusicColumnKind.ALBUM) tag(name, place.left, place.top, place.side)
     }
     pixelRect(place.left, place.top, place.side, place.side, RetroColors.dimmed)

@@ -173,10 +173,10 @@ private fun RecordSide(
             record(frames, PAD + minOf(RECORD_ACROSS, room - SLEEVE_SIDE), PAD, turn())
             sleeves.behind.withIndex().reversed().forEach { (index, picture) ->
                 val left = PAD + (index + 1) * BEHIND_ACROSS
-                sleeve(picture, name, left, PAD, SLEEVE_SIDE)
+                sleeve(picture, name, left, PAD, PixelCoverSize.SLEEVE)
                 pixelRect(left, PAD, SLEEVE_SIDE, SLEEVE_SIDE, accent.ink.dimmed)
             }
-            sleeve(sleeves.front, name, PAD, PAD, SLEEVE_SIDE)
+            sleeve(sleeves.front, name, PAD, PAD, PixelCoverSize.SLEEVE)
         }
         text.position?.let { stepper(it, width, accent.ink) }
         text.kicker.drawShadowed(this, PAD, KICKER_TOP, accent.ink.signal)

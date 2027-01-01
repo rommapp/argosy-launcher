@@ -88,14 +88,15 @@ internal class RetroSleevePainter(private val art: RetroSleeveArt, private val l
     private fun nameOn(name: String, side: Int): List<PixelLine> {
         if (names.size > KEPT_NAMES) names.clear()
         return names.getOrPut(name to side) {
-            val font = if (side == SLEEVE_SIDE) PixelFont.BODY else PixelFont.LABEL
+            val font = if (side >= SLEEVE_SIDE) PixelFont.BODY else PixelFont.LABEL
             lines.wrapped(name, font, side - 2 * PLAIN_PAD, MOST_ROWS)
         }
     }
 
-    fun DrawScope.sleeve(picture: MusicArt?, name: String, x: Int, y: Int, side: Int) {
+    fun DrawScope.sleeve(picture: MusicArt?, name: String, x: Int, y: Int, size: PixelCoverSize) {
+        val side = size.width
         pixelRect(x - 1, y - 1, side + 2, side + 2, RetroColors.well)
-        val cover = art.cover(picture, if (side == SLEEVE_SIDE) PixelCoverSize.SLEEVE else PixelCoverSize.SLEEVE_SMALL)
+        val cover = art.cover(picture, size)
         if (cover != null) {
             pixelCover(cover, x, y, grey = false, fill = null)
         } else {
@@ -107,7 +108,7 @@ internal class RetroSleevePainter(private val art: RetroSleeveArt, private val l
     private fun DrawScope.plain(name: String, x: Int, y: Int, side: Int) {
         pixelRect(x, y, side, side, plainSleeveColor(name))
         val rows = nameOn(name, side)
-        val pitch = if (side == SLEEVE_SIDE) BODY_ROW else SMALL_ROW
+        val pitch = if (side >= SLEEVE_SIDE) BODY_ROW else SMALL_ROW
         val top = y + (side - rows.size * pitch) / 2
         rows.forEachIndexed { row, line ->
             line.drawShadowed(this, x + (side - line.width) / 2, top + row * pitch, RetroColors.white)
@@ -126,10 +127,11 @@ internal class RetroSleevePainter(private val art: RetroSleeveArt, private val l
     fun DrawScope.record(frames: List<ImageBitmap>, x: Int, y: Int, step: Int) {
         if (frames.isEmpty()) return
         val scale = density.roundToInt()
+        val frame = frames[step.mod(frames.size)]
         drawImage(
-            image = frames[step.mod(frames.size)],
+            image = frame,
             dstOffset = IntOffset(x * scale, y * scale),
-            dstSize = IntSize(SLEEVE_SIDE * scale, SLEEVE_SIDE * scale),
+            dstSize = IntSize(frame.width * scale, frame.height * scale),
             filterQuality = FilterQuality.None
         )
     }

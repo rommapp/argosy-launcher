@@ -39,6 +39,9 @@ enum class PixelCoverSize(val width: Int, val height: Int, val colors: Int, val 
     SLOT(104, 78, 32, cropped = true),
     SLEEVE(96, 96, 48, cropped = true),
     SLEEVE_SMALL(64, 64, 32, cropped = true),
+    SLEEVE_MEDIUM(80, 80, 32, cropped = true),
+    SLEEVE_LARGE(120, 120, 48, cropped = true),
+    SLEEVE_HUGE(184, 184, 48, cropped = true),
     SCENE(320, 144, 48, cropped = true)
 }
 

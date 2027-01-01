@@ -26,6 +26,8 @@ import androidx.compose.material.icons.filled.BluetoothSearching
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Security
@@ -143,7 +145,7 @@ private class RowActions(
 )
 
 internal fun QuickConnectionsRow.isArrival(): Boolean =
-    this is QuickConnectionsRow.Nearby || this is QuickConnectionsRow.NearbyController
+    this is QuickConnectionsRow.Nearby || this is QuickConnectionsRow.NearbyDevice
 
 internal fun QuickConnectionsRow.isKept(): Boolean =
     this is QuickConnectionsRow.Paired || this is QuickConnectionsRow.Saved || this is QuickConnectionsRow.ConnectedNetwork
@@ -249,7 +251,7 @@ private fun ConnectionsRow(
                 inset = false
             )
             QuickConnectionsRow.FoundHeader -> GroupHeader(
-                title = stringResource(R.string.ui_quick_connections_nearby_controllers),
+                title = stringResource(R.string.ui_quick_connections_nearby_devices),
                 modifier = Modifier.connectionsHeaderPadding(),
                 ruled = true,
                 inset = false
@@ -258,8 +260,8 @@ private fun ConnectionsRow(
             QuickConnectionsRow.PairedPlaceholder -> PlaceholderText(R.string.ui_quick_connections_no_paired)
             QuickConnectionsRow.ForgetDeviceHint -> PlaceholderText(R.string.ui_quick_connections_forget_device_hint)
             QuickConnectionsRow.FoundPlaceholder -> PlaceholderText(
-                if (state.discovering) R.string.ui_quick_connections_controllers_searching
-                else R.string.ui_quick_connections_no_controllers
+                if (state.discovering) R.string.ui_quick_connections_devices_searching
+                else R.string.ui_quick_connections_no_devices
             )
             is QuickConnectionsRow.ConnectedNetwork -> QuickDetailRow(
                 icon = signalIcon(row.network.signalLevel),
@@ -282,11 +284,11 @@ private fun ConnectionsRow(
             )
             is QuickConnectionsRow.Nearby -> NearbyRow(row, state, isFocused, actions)
             is QuickConnectionsRow.Paired -> PairedRow(row, state, isFocused, actions)
-            QuickConnectionsRow.PairController -> QuickDetailRow(
+            QuickConnectionsRow.PairDevice -> QuickDetailRow(
                 icon = if (state.discovering) Icons.Default.Bluetooth else Icons.Default.Add,
                 label = stringResource(
                     if (state.discovering) R.string.ui_quick_connections_searching_controllers
-                    else R.string.ui_quick_connections_pair_controller
+                    else R.string.ui_quick_connections_pair_device
                 ),
                 isFocused = isFocused,
                 onClick = { actions.onRowClick(row) },
@@ -311,7 +313,7 @@ private fun ConnectionsRow(
                     actions = actions
                 ) {}
             }
-            is QuickConnectionsRow.NearbyController -> FoundControllerRow(row, state, isFocused, actions)
+            is QuickConnectionsRow.NearbyDevice -> FoundDeviceRow(row, state, isFocused, actions)
         }
     }
 }
@@ -343,8 +345,16 @@ private fun focusedRowActionOf(state: QuickConnectionsState, row: QuickConnectio
             FocusedRowAction.Press(R.string.ui_quick_connections_retry_pair, Icons.Default.Refresh)
         ConnectionsRowAction.STOP_SEARCH ->
             FocusedRowAction.Press(R.string.ui_quick_connections_pair_stop, Icons.Default.Close)
+        ConnectionsRowAction.CONNECT ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_device_connect, Icons.Default.Link)
+        ConnectionsRowAction.DISCONNECT ->
+            FocusedRowAction.Press(R.string.ui_quick_connections_device_disconnect, Icons.Default.LinkOff)
+        ConnectionsRowAction.LINK_OUTSIDE -> FocusedRowAction.Press(
+            R.string.ui_quick_connections_device_settings,
+            Icons.AutoMirrored.Filled.OpenInNew,
+            outside = true
+        )
         ConnectionsRowAction.FORGET_NETWORK -> FocusedRowAction.Forget(R.string.ui_quick_connections_forget)
-        ConnectionsRowAction.FORGET_DEVICE -> FocusedRowAction.Forget(R.string.ui_quick_connections_forget_device)
     }
 
 @Composable
@@ -374,19 +384,28 @@ private fun SavedRow(row: QuickConnectionsRow.Saved, state: QuickConnectionsStat
 
 @Composable
 private fun PairedRow(row: QuickConnectionsRow.Paired, state: QuickConnectionsState, isFocused: Boolean, actions: RowActions) {
-    val restValue = pairedValue(row.device)
+    val address = row.device.address
+    val linking = state.linkingAddress == address
+    val restValue = when {
+        linking && !row.device.connected -> stringResource(R.string.ui_quick_connections_device_connecting)
+        linking -> stringResource(R.string.ui_quick_connections_device_disconnecting)
+        state.linkFailedAddress == address -> stringResource(R.string.ui_quick_connections_device_link_failed)
+        else -> pairedValue(row.device)
+    }
     QuickDetailRow(
         icon = row.device.kind.icon,
         label = row.device.name,
         isFocused = isFocused,
         onClick = { actions.onRowClick(row) },
-        labelWraps = true
+        labelWraps = true,
+        leading = { icon -> ProgressRingIcon(active = linking) { icon() } }
     ) {
         FocusedAction(
             row = row,
             focused = isFocused,
             action = focusedRowActionOf(state, row),
-            actions = actions
+            actions = actions,
+            alsoForget = quickConnectionsCanForget(state, row)
         ) {
             QuickValueText(restValue, isFocused)
         }
@@ -423,8 +442,8 @@ private fun NearbyRow(row: QuickConnectionsRow.Nearby, state: QuickConnectionsSt
 }
 
 @Composable
-private fun FoundControllerRow(
-    row: QuickConnectionsRow.NearbyController,
+private fun FoundDeviceRow(
+    row: QuickConnectionsRow.NearbyDevice,
     state: QuickConnectionsState,
     isFocused: Boolean,
     actions: RowActions
@@ -434,7 +453,7 @@ private fun FoundControllerRow(
     val failed = state.pairFailedAddress == address
     val landed = state.justAddedKey == row.key
     QuickDetailRow(
-        icon = Icons.Default.SportsEsports,
+        icon = row.device.kind.icon,
         label = row.device.name,
         isFocused = isFocused,
         onClick = { actions.onRowClick(row) },
@@ -476,6 +495,7 @@ private fun FocusedAction(
     focused: Boolean,
     action: FocusedRowAction?,
     actions: RowActions,
+    alsoForget: Boolean = false,
     rest: @Composable () -> Unit
 ) {
     FocusedActionSlot(
@@ -485,12 +505,7 @@ private fun FocusedAction(
     ) {
         when (action) {
             null -> Unit
-            is FocusedRowAction.Forget -> ForgetHoldButton(
-                label = stringResource(action.labelRes),
-                tracker = actions.forgetHold.takeIf { focused },
-                onHoldStart = { actions.onFocusRow(row) },
-                onConfirmed = { actions.onForget(row) }
-            )
+            is FocusedRowAction.Forget -> RowForgetButton(row, focused, action.labelRes, actions)
             is FocusedRowAction.Press -> if (action.outside) {
                 OutsideLaunchButton(label = stringResource(action.labelRes), onClick = { actions.onRowClick(row) })
             } else {
@@ -503,7 +518,21 @@ private fun FocusedAction(
                 )
             }
         }
+        if (alsoForget) {
+            Spacer(modifier = Modifier.width(Dimens.spacingSm))
+            RowForgetButton(row, focused, R.string.ui_quick_connections_forget_device, actions)
+        }
     }
+}
+
+@Composable
+private fun RowForgetButton(row: QuickConnectionsRow, focused: Boolean, @StringRes labelRes: Int, actions: RowActions) {
+    ForgetHoldButton(
+        label = stringResource(labelRes),
+        tracker = actions.forgetHold.takeIf { focused },
+        onHoldStart = { actions.onFocusRow(row) },
+        onConfirmed = { actions.onForget(row) }
+    )
 }
 
 private fun Modifier.connectionsHeaderPadding(): Modifier =

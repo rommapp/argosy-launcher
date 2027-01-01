@@ -25,7 +25,7 @@
         <item quantity="other">已连接 %1$d 台设备</item>
     </plurals>
     <string name="settings_network_wifi_off_hint">开启后即可查看附近的网络</string>
-    <string name="settings_network_bluetooth_off_hint">开启后即可配对手柄</string>
+    <string name="settings_network_bluetooth_off_hint">开启后即可配对手柄和耳机</string>
     <string name="settings_network_wifi_sign_in">此网络需要登录</string>
     <string name="settings_network_wifi_sign_in_open">登录</string>
     <string name="settings_network_wifi_permission">允许位置信息权限以查看网络名称和附近的网络</string>
@@ -53,14 +53,20 @@
     <string name="settings_network_no_paired">没有已配对的设备</string>
     <string name="settings_network_device_connected">已连接</string>
     <string name="settings_network_device_not_connected">未连接</string>
+    <string name="settings_network_device_connect">连接</string>
+    <string name="settings_network_device_disconnect">断开</string>
+    <string name="settings_network_device_connecting">正在连接</string>
+    <string name="settings_network_device_disconnecting">正在断开</string>
+    <string name="settings_network_device_link_failed">无响应</string>
+    <string name="settings_network_device_settings">蓝牙设置</string>
     <string name="settings_network_battery">%1$d%%</string>
     <string name="settings_network_forget_device">忘记</string>
     <string name="settings_network_forget_device_hint">请在 Android 蓝牙设置中忘记设备</string>
-    <string name="settings_network_pair_controller">配对手柄</string>
-    <string name="settings_network_pair_searching">正在搜索手柄</string>
-    <string name="settings_network_pair_searching_hint">按住手柄的配对按钮</string>
+    <string name="settings_network_pair_device">配对设备</string>
+    <string name="settings_network_pair_searching">正在搜索设备</string>
+    <string name="settings_network_pair_searching_hint">按住设备的配对按钮</string>
     <string name="settings_network_pair_stop">停止</string>
-    <string name="settings_network_no_controllers">未找到手柄</string>
+    <string name="settings_network_no_devices">未找到设备</string>
     <string name="settings_network_found_pairing">正在配对</string>
     <string name="settings_network_found_pair_failed">无法配对</string>
     <string name="settings_network_found_pair">配对</string>

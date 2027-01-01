@@ -28,7 +28,7 @@
         <item quantity="other">Подключено %1$d устройства</item>
     </plurals>
     <string name="settings_network_wifi_off_hint">Включите его, чтобы видеть сети рядом</string>
-    <string name="settings_network_bluetooth_off_hint">Включите его, чтобы подключать контроллеры</string>
+    <string name="settings_network_bluetooth_off_hint">Включите его, чтобы подключать контроллеры и наушники</string>
     <string name="settings_network_wifi_sign_in">В этой сети нужно войти</string>
     <string name="settings_network_wifi_sign_in_open">Войти</string>
     <string name="settings_network_wifi_permission">Разрешите доступ к местоположению, чтобы видеть названия сетей и сети рядом</string>
@@ -56,14 +56,20 @@
     <string name="settings_network_no_paired">Нет сопряжённых устройств</string>
     <string name="settings_network_device_connected">Подключено</string>
     <string name="settings_network_device_not_connected">Не подключено</string>
+    <string name="settings_network_device_connect">Подключить</string>
+    <string name="settings_network_device_disconnect">Отключить</string>
+    <string name="settings_network_device_connecting">Подключение</string>
+    <string name="settings_network_device_disconnecting">Отключение</string>
+    <string name="settings_network_device_link_failed">Нет ответа</string>
+    <string name="settings_network_device_settings">Настройки Bluetooth</string>
     <string name="settings_network_battery">%1$d%%</string>
     <string name="settings_network_forget_device">Забыть</string>
     <string name="settings_network_forget_device_hint">Удаляйте устройства в настройках Bluetooth Android</string>
-    <string name="settings_network_pair_controller">Подключить контроллер</string>
-    <string name="settings_network_pair_searching">Поиск контроллеров</string>
-    <string name="settings_network_pair_searching_hint">Удерживайте кнопку сопряжения на контроллере</string>
+    <string name="settings_network_pair_device">Добавить устройство</string>
+    <string name="settings_network_pair_searching">Поиск устройств</string>
+    <string name="settings_network_pair_searching_hint">Удерживайте кнопку сопряжения на устройстве</string>
     <string name="settings_network_pair_stop">Стоп</string>
-    <string name="settings_network_no_controllers">Контроллеры не найдены</string>
+    <string name="settings_network_no_devices">Устройства не найдены</string>
     <string name="settings_network_found_pairing">Сопряжение</string>
     <string name="settings_network_found_pair_failed">Не удалось</string>
     <string name="settings_network_found_pair">Подключить</string>

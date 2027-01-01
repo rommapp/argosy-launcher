@@ -27,7 +27,7 @@
         <item quantity="other">%1$d dispositivos conectados</item>
     </plurals>
     <string name="settings_network_wifi_off_hint">Actívalo para ver las redes cercanas</string>
-    <string name="settings_network_bluetooth_off_hint">Actívalo para vincular mandos</string>
+    <string name="settings_network_bluetooth_off_hint">Actívalo para vincular mandos y auriculares</string>
     <string name="settings_network_wifi_sign_in">Esta red requiere iniciar sesión</string>
     <string name="settings_network_wifi_sign_in_open">Iniciar sesión</string>
     <string name="settings_network_wifi_permission">Permite el acceso a la ubicación para ver los nombres de red y las redes cercanas</string>
@@ -55,14 +55,20 @@
     <string name="settings_network_no_paired">No hay dispositivos vinculados</string>
     <string name="settings_network_device_connected">Conectado</string>
     <string name="settings_network_device_not_connected">Sin conexión</string>
+    <string name="settings_network_device_connect">Conectar</string>
+    <string name="settings_network_device_disconnect">Desconectar</string>
+    <string name="settings_network_device_connecting">Conectando</string>
+    <string name="settings_network_device_disconnecting">Desconectando</string>
+    <string name="settings_network_device_link_failed">Sin respuesta</string>
+    <string name="settings_network_device_settings">Ajustes de Bluetooth</string>
     <string name="settings_network_battery">%1$d %%</string>
     <string name="settings_network_forget_device">Olvidar</string>
     <string name="settings_network_forget_device_hint">Olvida dispositivos en los ajustes de Bluetooth de Android</string>
-    <string name="settings_network_pair_controller">Vincular un mando</string>
-    <string name="settings_network_pair_searching">Buscando mandos</string>
-    <string name="settings_network_pair_searching_hint">Mantén pulsado el botón de vinculación del mando</string>
+    <string name="settings_network_pair_device">Vincular un dispositivo</string>
+    <string name="settings_network_pair_searching">Buscando dispositivos</string>
+    <string name="settings_network_pair_searching_hint">Mantén pulsado el botón de vinculación del dispositivo</string>
     <string name="settings_network_pair_stop">Detener</string>
-    <string name="settings_network_no_controllers">No se encontraron mandos</string>
+    <string name="settings_network_no_devices">No se encontraron dispositivos</string>
     <string name="settings_network_found_pairing">Vinculando</string>
     <string name="settings_network_found_pair_failed">No se pudo vincular</string>
     <string name="settings_network_found_pair">Vincular</string>

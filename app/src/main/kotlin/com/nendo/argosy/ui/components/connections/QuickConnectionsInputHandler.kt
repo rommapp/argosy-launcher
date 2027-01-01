@@ -117,11 +117,15 @@ class QuickConnectionsInputHandler(
                 controller.requestPermission(ConnectionsList.BLUETOOTH)
                 InputResult.HANDLED
             }
-            QuickConnectionsRow.PairController -> {
+            is QuickConnectionsRow.Paired -> {
+                controller.toggleLink(row.device)
+                InputResult.HANDLED
+            }
+            QuickConnectionsRow.PairDevice -> {
                 controller.toggleSearch()
                 InputResult.HANDLED
             }
-            is QuickConnectionsRow.NearbyController -> {
+            is QuickConnectionsRow.NearbyDevice -> {
                 controller.pair(row.device)
                 InputResult.HANDLED
             }

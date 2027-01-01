@@ -27,7 +27,7 @@
         <item quantity="other">%1$d appareils connectés</item>
     </plurals>
     <string name="settings_network_wifi_off_hint">Activez-le pour voir les réseaux à proximité</string>
-    <string name="settings_network_bluetooth_off_hint">Activez-le pour associer des manettes</string>
+    <string name="settings_network_bluetooth_off_hint">Activez-le pour associer des manettes et des casques</string>
     <string name="settings_network_wifi_sign_in">Ce réseau demande de s\'identifier</string>
     <string name="settings_network_wifi_sign_in_open">S\'identifier</string>
     <string name="settings_network_wifi_permission">Autorisez l\'accès à la position pour voir les noms des réseaux et les réseaux à proximité</string>
@@ -55,14 +55,20 @@
     <string name="settings_network_no_paired">Aucun appareil associé</string>
     <string name="settings_network_device_connected">Connecté</string>
     <string name="settings_network_device_not_connected">Non connecté</string>
+    <string name="settings_network_device_connect">Connecter</string>
+    <string name="settings_network_device_disconnect">Déconnecter</string>
+    <string name="settings_network_device_connecting">Connexion</string>
+    <string name="settings_network_device_disconnecting">Déconnexion</string>
+    <string name="settings_network_device_link_failed">Aucune réponse</string>
+    <string name="settings_network_device_settings">Paramètres Bluetooth</string>
     <string name="settings_network_battery">%1$d %%</string>
     <string name="settings_network_forget_device">Oublier</string>
     <string name="settings_network_forget_device_hint">Oubliez les appareils dans les paramètres Bluetooth d\'Android</string>
-    <string name="settings_network_pair_controller">Associer une manette</string>
-    <string name="settings_network_pair_searching">Recherche de manettes</string>
-    <string name="settings_network_pair_searching_hint">Maintenez le bouton d\'association de la manette</string>
+    <string name="settings_network_pair_device">Associer un appareil</string>
+    <string name="settings_network_pair_searching">Recherche d\'appareils</string>
+    <string name="settings_network_pair_searching_hint">Maintenez le bouton d\'association de l\'appareil</string>
     <string name="settings_network_pair_stop">Arrêter</string>
-    <string name="settings_network_no_controllers">Aucune manette trouvée</string>
+    <string name="settings_network_no_devices">Aucun appareil trouvé</string>
     <string name="settings_network_found_pairing">Association</string>
     <string name="settings_network_found_pair_failed">Échec de l\'association</string>
     <string name="settings_network_found_pair">Associer</string>

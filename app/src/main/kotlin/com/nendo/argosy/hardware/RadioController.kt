@@ -13,6 +13,7 @@ import android.os.Build
 import android.view.InputDevice
 import androidx.core.content.ContextCompat
 import com.nendo.argosy.core.input.controllerBatteryPercent
+import com.nendo.argosy.util.Logger
 import com.nendo.argosy.util.RootShell
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -72,6 +73,28 @@ class RadioController @Inject constructor(
     fun setBluetoothEnabled(enabled: Boolean): Boolean {
         val state = if (enabled) "enable" else "disable"
         return runRoot("cmd bluetooth_manager $state || svc bluetooth $state")
+    }
+
+    /**
+     * Whether [linkDevice] can work here. It needs root and Android 11.
+     */
+    val canLinkDevice: Boolean
+        get() = canToggle && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+
+    /**
+     * Asks Android to connect or disconnect the paired device at [address]. True means Android took
+     * the request; [pairedDevices] tells when the device has followed it.
+     */
+    fun linkDevice(address: String, connects: Boolean): Boolean {
+        val request = if (connects) BluetoothLinkMain.CONNECT else BluetoothLinkMain.DISCONNECT
+        val result = RootShell.run(
+            context,
+            "app_process -Djava.class.path=${RootShell.quote(context.applicationInfo.sourceDir)} /system/bin " +
+                "${BluetoothLinkMain::class.java.name} $request ${RootShell.quote(address)}"
+        )
+        if (result?.succeeded == true) return true
+        Logger.warn(TAG, "Bluetooth $request refused: exit=${result?.exitCode} ${result?.output}")
+        return false
     }
 
     fun hasBluetoothPermission(): Boolean =
@@ -189,4 +212,8 @@ class RadioController @Inject constructor(
 
     private fun InputDevice.isGamepad(): Boolean =
         supportsSource(InputDevice.SOURCE_GAMEPAD) || supportsSource(InputDevice.SOURCE_JOYSTICK)
+
+    private companion object {
+        const val TAG = "RadioController"
+    }
 }

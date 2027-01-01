@@ -70,7 +70,7 @@
     <!-- Shown under the Wi-Fi switch while Wi-Fi is off. "It" is Wi-Fi. -->
     <string name="settings_network_wifi_off_hint">Turn it on to see nearby networks</string>
     <!-- Shown under the Bluetooth switch while Bluetooth is off. "It" is Bluetooth. -->
-    <string name="settings_network_bluetooth_off_hint">Turn it on to pair controllers</string>
+    <string name="settings_network_bluetooth_off_hint">Turn it on to pair controllers and headphones</string>
 
     <!-- Line of the row shown while the joined Wi-Fi network has no internet until the player
          signs in on its login page, as in a hotel. Full sentence without a final period. -->
@@ -136,29 +136,44 @@
     <string name="settings_network_device_connected">Connected</string>
     <!-- Line under a paired Bluetooth device that is not linked right now. Adjective. -->
     <string name="settings_network_device_not_connected">Not connected</string>
+    <!-- Button on the focused paired device that connects it. Verb. -->
+    <string name="settings_network_device_connect">Connect</string>
+    <!-- Button on the focused connected device that disconnects it and keeps it paired. Verb. -->
+    <string name="settings_network_device_disconnect">Disconnect</string>
+    <!-- Line under a paired device while it connects. Verb, in progress. -->
+    <string name="settings_network_device_connecting">Connecting</string>
+    <!-- Line under a paired device while it disconnects. Verb, in progress. -->
+    <string name="settings_network_device_disconnecting">Disconnecting</string>
+    <!-- Line under a paired device that did not connect or disconnect when asked, such as
+         headphones that are switched off. -->
+    <string name="settings_network_device_link_failed">No response</string>
+    <!-- Button on the focused paired device that opens Android\'s Bluetooth settings, where it
+         can be connected. Verb phrase; keep short. -->
+    <string name="settings_network_device_settings">Bluetooth settings</string>
     <!-- Battery charge of a connected controller, for example "80%". %1$d is the number. -->
     <string name="settings_network_battery">%1$d%%</string>
     <!-- Button on the focused paired device that unpairs it from this device. Verb. -->
     <string name="settings_network_forget_device">Forget</string>
     <!-- Line under the paired devices on devices where Argosy cannot unpair them. -->
     <string name="settings_network_forget_device_hint">Forget devices in Android Bluetooth settings</string>
-    <!-- Title of the row that starts a Bluetooth search for controllers to pair. Verb
-         phrase. -->
-    <string name="settings_network_pair_controller">Pair a controller</string>
+    <!-- Title of the row that starts a Bluetooth search for controllers, headphones and speakers
+         to pair. Verb phrase. -->
+    <string name="settings_network_pair_device">Pair a device</string>
     <!-- That same row while the search runs. Verb phrase in progress. -->
-    <string name="settings_network_pair_searching">Searching for controllers</string>
-    <!-- Line under that row while the search runs: what to do with the controller. -->
-    <string name="settings_network_pair_searching_hint">Hold the pairing button on your controller</string>
+    <string name="settings_network_pair_searching">Searching for devices</string>
+    <!-- Line under that row while the search runs: what to do with the controller or
+         headphones. -->
+    <string name="settings_network_pair_searching_hint">Hold the pairing button on your device</string>
     <!-- Button on the focused search row that stops the search. Verb. -->
     <string name="settings_network_pair_stop">Stop</string>
     <!-- Under Found nearby after a search that found nothing. -->
-    <string name="settings_network_no_controllers">No controllers found</string>
-    <!-- Line under a found controller while it pairs. Verb, in progress. -->
+    <string name="settings_network_no_devices">No devices found</string>
+    <!-- Line under a found Bluetooth device while it pairs. Verb, in progress. -->
     <string name="settings_network_found_pairing">Pairing</string>
-    <!-- Line under a found controller that did not pair. -->
+    <!-- Line under a found Bluetooth device that did not pair. -->
     <string name="settings_network_found_pair_failed">Couldn\'t pair</string>
-    <!-- Button on the focused found controller that pairs it. Verb. -->
+    <!-- Button on the focused found device that pairs it. Verb. -->
     <string name="settings_network_found_pair">Pair</string>
-    <!-- Button on a found controller that did not pair; pairs it again. Verb phrase. -->
+    <!-- Button on a found device that did not pair; pairs it again. Verb phrase. -->
     <string name="settings_network_found_retry">Try again</string>
 </resources>

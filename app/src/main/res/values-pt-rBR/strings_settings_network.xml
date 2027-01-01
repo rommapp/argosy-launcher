@@ -27,7 +27,7 @@
         <item quantity="other">%1$d dispositivos conectados</item>
     </plurals>
     <string name="settings_network_wifi_off_hint">Ative para ver as redes por perto</string>
-    <string name="settings_network_bluetooth_off_hint">Ative para parear controles</string>
+    <string name="settings_network_bluetooth_off_hint">Ative para parear controles e fones</string>
     <string name="settings_network_wifi_sign_in">Esta rede exige login</string>
     <string name="settings_network_wifi_sign_in_open">Fazer login</string>
     <string name="settings_network_wifi_permission">Permita o acesso à localização para ver os nomes das redes e as redes por perto</string>
@@ -55,14 +55,20 @@
     <string name="settings_network_no_paired">Nenhum dispositivo pareado</string>
     <string name="settings_network_device_connected">Conectado</string>
     <string name="settings_network_device_not_connected">Não conectado</string>
+    <string name="settings_network_device_connect">Conectar</string>
+    <string name="settings_network_device_disconnect">Desconectar</string>
+    <string name="settings_network_device_connecting">Conectando</string>
+    <string name="settings_network_device_disconnecting">Desconectando</string>
+    <string name="settings_network_device_link_failed">Sem resposta</string>
+    <string name="settings_network_device_settings">Configurações de Bluetooth</string>
     <string name="settings_network_battery">%1$d%%</string>
     <string name="settings_network_forget_device">Esquecer</string>
     <string name="settings_network_forget_device_hint">Esqueça dispositivos nas configurações de Bluetooth do Android</string>
-    <string name="settings_network_pair_controller">Parear um controle</string>
-    <string name="settings_network_pair_searching">Procurando controles</string>
-    <string name="settings_network_pair_searching_hint">Segure o botão de pareamento do controle</string>
+    <string name="settings_network_pair_device">Parear um dispositivo</string>
+    <string name="settings_network_pair_searching">Procurando dispositivos</string>
+    <string name="settings_network_pair_searching_hint">Segure o botão de pareamento do dispositivo</string>
     <string name="settings_network_pair_stop">Parar</string>
-    <string name="settings_network_no_controllers">Nenhum controle encontrado</string>
+    <string name="settings_network_no_devices">Nenhum dispositivo encontrado</string>
     <string name="settings_network_found_pairing">Pareando</string>
     <string name="settings_network_found_pair_failed">Falha ao parear</string>
     <string name="settings_network_found_pair">Parear</string>

@@ -1486,23 +1486,23 @@
     <!-- Button on a paired Bluetooth device that unpairs it so this device stops remembering it.
          Verb. -->
     <string name="ui_quick_connections_forget_device">Forget</string>
-    <!-- Connections page row that starts searching for Bluetooth controllers to pair. Verb
-         phrase. -->
-    <string name="ui_quick_connections_pair_controller">Pair a controller</string>
+    <!-- Connections page row that starts searching for Bluetooth controllers, headphones and
+         speakers to pair. Verb phrase. -->
+    <string name="ui_quick_connections_pair_device">Pair a device</string>
     <!-- Button on the pair row while a search runs; pressing it stops the search. Verb; keep
          short. -->
     <string name="ui_quick_connections_pair_stop">Stop</string>
-    <!-- Connections page heading over Bluetooth controllers found in pairing mode. Short phrase:
+    <!-- Connections page heading over Bluetooth devices found in pairing mode. Short phrase:
          found close to this device. Shown in capitals. -->
-    <string name="ui_quick_connections_nearby_controllers">Found nearby</string>
+    <string name="ui_quick_connections_nearby_devices">Found nearby</string>
     <!-- Under Found nearby while the search runs and nothing has turned up yet. Tells the player
-         what to do with the controller. -->
-    <string name="ui_quick_connections_controllers_searching">Hold the pairing button on your controller</string>
+         what to do with the controller or headphones. -->
+    <string name="ui_quick_connections_devices_searching">Hold the pairing button on your device</string>
     <!-- Under Found nearby after a search that found nothing. -->
-    <string name="ui_quick_connections_no_controllers">No controllers found</string>
-    <!-- Value beside a found controller while it pairs. Verb, in progress; keep short. -->
+    <string name="ui_quick_connections_no_devices">No devices found</string>
+    <!-- Value beside a found Bluetooth device while it pairs. Verb, in progress; keep short. -->
     <string name="ui_quick_connections_row_pairing">Pairing</string>
-    <!-- Value beside a found controller that did not pair. Keep short. -->
+    <!-- Value beside a found Bluetooth device that did not pair. Keep short. -->
     <string name="ui_quick_connections_row_pair_failed">Couldn\'t pair</string>
     <!-- Connections page notice when Argosy may not read the paired Bluetooth devices. Full
          sentence. -->
@@ -1513,6 +1513,20 @@
     <string name="ui_quick_connections_device_connected">Connected</string>
     <!-- Value beside a paired Bluetooth device that is not linked right now. Adjective. -->
     <string name="ui_quick_connections_device_not_connected">Not connected</string>
+    <!-- Button on a paired Bluetooth device that connects it. Verb. -->
+    <string name="ui_quick_connections_device_connect">Connect</string>
+    <!-- Button on a connected Bluetooth device that disconnects it and keeps it paired. Verb. -->
+    <string name="ui_quick_connections_device_disconnect">Disconnect</string>
+    <!-- Value beside a paired device while it connects. Verb, in progress; keep short. -->
+    <string name="ui_quick_connections_device_connecting">Connecting</string>
+    <!-- Value beside a paired device while it disconnects. Verb, in progress; keep short. -->
+    <string name="ui_quick_connections_device_disconnecting">Disconnecting</string>
+    <!-- Value beside a paired device that did not connect or disconnect when asked, such as
+         headphones that are switched off. Keep short. -->
+    <string name="ui_quick_connections_device_link_failed">No response</string>
+    <!-- Button on a paired device that opens Android\'s Bluetooth settings, where it can be
+         connected. Verb phrase; keep short. -->
+    <string name="ui_quick_connections_device_settings">Bluetooth settings</string>
     <!-- Battery charge of a connected controller, for example "80%". %1$d is the number. -->
     <string name="ui_quick_connections_battery">%1$d%%</string>
     <!-- Wi-Fi frequency band of the current network. Keep the unit abbreviation. -->
@@ -1548,12 +1562,12 @@
     <!-- Status line under the Wi-Fi switch. %1$s is the network name, %2$s its band, such as
          "5 GHz". Keep the separator dot. -->
     <string name="ui_quick_connections_wifi_status_network">%1$s · %2$s</string>
-    <!-- The pair row while a Bluetooth search for controllers runs. Verb, in progress; keep it
+    <!-- The pair row while a Bluetooth search for devices runs. Verb, in progress; keep it
          one short word, it shares the row with the Stop button. -->
     <string name="ui_quick_connections_searching_controllers">Searching</string>
-    <!-- Button on a found controller that pairs it. Verb. -->
+    <!-- Button on a found Bluetooth device that pairs it. Verb. -->
     <string name="ui_quick_connections_found_pair">Pair</string>
-    <!-- Button on a found controller that did not pair; pairs it again. Verb phrase. -->
+    <!-- Button on a found Bluetooth device that did not pair; pairs it again. Verb phrase. -->
     <string name="ui_quick_connections_retry_pair">Try again</string>
     <!-- Button on a nearby network the device could not join; joins it again. Verb phrase. -->
     <string name="ui_quick_connections_retry_join">Try again</string>
@@ -1572,7 +1586,7 @@
          phrase. -->
     <string name="ui_quick_connections_nearby_join_outside">Join in Wi-Fi settings</string>
     <!-- Hint under "Bluetooth is off". "It" is Bluetooth. -->
-    <string name="ui_quick_connections_bluetooth_off_hint">Turn it on to pair controllers</string>
+    <string name="ui_quick_connections_bluetooth_off_hint">Turn it on to pair controllers and headphones</string>
     <!-- Hint under "Wi-Fi is off". "It" is Wi-Fi. -->
     <string name="ui_quick_connections_wifi_off_hint">Turn it on to see nearby networks</string>
     <!-- Line under the Bluetooth switch while it has focus, on devices where Android keeps

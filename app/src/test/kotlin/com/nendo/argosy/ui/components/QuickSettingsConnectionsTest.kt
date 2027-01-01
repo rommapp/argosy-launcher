@@ -130,16 +130,16 @@ class QuickSettingsConnectionsTest {
 
     @Test
     fun `full bluetooth lists paired devices, then the pair row, then found controllers`() {
-        val found = BluetoothNearbyUi(address = "AA:BB", name = "SNES Controller")
-        val state = fullState.copy(list = ConnectionsList.BLUETOOTH, searched = true, nearbyControllers = listOf(found))
+        val found = BluetoothNearbyUi("AA:BB", "SNES Controller", BluetoothDeviceKind.CONTROLLER)
+        val state = fullState.copy(list = ConnectionsList.BLUETOOTH, searched = true, nearbyDevices = listOf(found))
 
         assertEquals(
             listOf(
                 QuickConnectionsRow.ListTabs,
                 QuickConnectionsRow.BluetoothToggle,
                 QuickConnectionsRow.Paired(pad),
-                QuickConnectionsRow.PairController,
-                QuickConnectionsRow.NearbyController(found)
+                QuickConnectionsRow.PairDevice,
+                QuickConnectionsRow.NearbyDevice(found)
             ),
             quickConnectionsFocusableRows(state)
         )
@@ -194,7 +194,7 @@ class QuickSettingsConnectionsTest {
                 QuickConnectionsRow.ListTabs,
                 QuickConnectionsRow.BluetoothToggle,
                 QuickConnectionsRow.Paired(pad),
-                QuickConnectionsRow.PairController
+                QuickConnectionsRow.PairDevice
             ),
             quickConnectionsFocusableRows(state)
         )
@@ -240,16 +240,16 @@ class QuickSettingsConnectionsTest {
 
     @Test
     fun `a found controller and the paired device it becomes share one row key`() {
-        val found = BluetoothNearbyUi(address = "AA:BB", name = "Pro Controller")
+        val found = BluetoothNearbyUi("AA:BB", "Pro Controller", BluetoothDeviceKind.CONTROLLER)
         val paired = BluetoothPairedUi("AA:BB", "Pro Controller", connected = true, kind = BluetoothDeviceKind.CONTROLLER, batteryPercent = null)
-        val searching = fullState.copy(list = ConnectionsList.BLUETOOTH, searched = true, nearbyControllers = listOf(found))
+        val searching = fullState.copy(list = ConnectionsList.BLUETOOTH, searched = true, nearbyDevices = listOf(found))
         val landed = searching.copy(paired = listOf(pad, paired))
 
-        assertEquals(QuickConnectionsRow.NearbyController(found).key, QuickConnectionsRow.Paired(paired).key)
+        assertEquals(QuickConnectionsRow.NearbyDevice(found).key, QuickConnectionsRow.Paired(paired).key)
         val landedRows = quickConnectionsRows(landed)
         assertEquals(landedRows.size, landedRows.map { it.key }.toSet().size)
         assertTrue(QuickConnectionsRow.Paired(paired) in landedRows)
-        assertFalse(landedRows.any { it is QuickConnectionsRow.NearbyController })
+        assertFalse(landedRows.any { it is QuickConnectionsRow.NearbyDevice })
     }
 
     @Test

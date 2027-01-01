@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 private val RADIO_SETTLE_MS = listOf(1_000L, 2_000L, 3_000L)
 private val SCAN_POLL_MS = listOf(1_500L, 2_500L, 3_000L)
 private val JOIN_SETTLE_MS = listOf(2_000L, 3_000L, 5_000L)
+private val LINK_SETTLE_MS = listOf(listOf(1_000L, 2_000L), listOf(1_000L, 2_000L, 3_000L))
 private const val FORGET_SETTLE_MS = 1_000L
 private val SUCCESS_HOLD_MS = ComponentDefaults.Connections.successHoldMs.toLong()
 private val SUCCESS_TINT_MS = MotionTokens.Tween.longMs.toLong()
@@ -87,8 +88,9 @@ class QuickConnectionsController(
     private val pairingListener = object : BluetoothPairing.Listener {
         override fun onFound(device: NearbyBluetoothDevice) {
             updateKeepingFocus { state ->
-                if (state.nearbyControllers.any { it.address == device.address }) return@updateKeepingFocus state
-                state.copy(nearbyControllers = state.nearbyControllers + BluetoothNearbyUi(device.address, device.name))
+                if (state.nearbyDevices.any { it.address == device.address }) return@updateKeepingFocus state
+                val found = BluetoothNearbyUi(device.address, device.name, device.kind)
+                state.copy(nearbyDevices = state.nearbyDevices + found)
             }
         }
 
@@ -145,7 +147,7 @@ class QuickConnectionsController(
                 join = null,
                 scanning = false,
                 searched = false,
-                nearbyControllers = emptyList(),
+                nearbyDevices = emptyList(),
                 wifiNeedsSignIn = false
             )
         }
@@ -216,7 +218,7 @@ class QuickConnectionsController(
                 bluetoothEnabled = enabled,
                 paired = if (enabled) it.paired else emptyList(),
                 searched = it.searched && enabled,
-                nearbyControllers = if (enabled) it.nearbyControllers else emptyList()
+                nearbyDevices = if (enabled) it.nearbyDevices else emptyList()
             )
         }
         switchRadio(rescan = false) { radioController.setBluetoothEnabled(enabled) }
@@ -335,10 +337,47 @@ class QuickConnectionsController(
             delay(SUCCESS_HOLD_MS)
             val paired = readPaired()
             updateKeepingFocus { state ->
-                state.copy(paired = paired, nearbyControllers = state.nearbyControllers.filterNot { it.address == address })
+                state.copy(paired = paired, nearbyDevices = state.nearbyDevices.filterNot { it.address == address })
             }
             clearJustAdded(key)
+            paired.firstOrNull { it.address == address && !it.connected }
+                ?.takeIf { _state.value.canLinkDevice }
+                ?.let(::toggleLink)
         }
+    }
+
+    /**
+     * Connects [device], or disconnects it while it is connected. Without root it opens Android's
+     * Bluetooth settings.
+     */
+    fun toggleLink(device: BluetoothPairedUi) {
+        val state = _state.value
+        if (!state.canLinkDevice) {
+            openBluetoothSettings()
+            return
+        }
+        if (state.linkingAddress != null) return
+        val address = device.address
+        _state.update { it.copy(linkingAddress = address, linkFailedAddress = null) }
+        scope.launch(deviceDispatcher) {
+            val settled = try {
+                LINK_SETTLE_MS.any { waits -> link(address, connects = !device.connected, waits) }
+            } finally {
+                _state.update { it.copy(linkingAddress = null) }
+            }
+            if (!settled) _state.update { it.copy(linkFailedAddress = address) }
+        }
+    }
+
+    private suspend fun link(address: String, connects: Boolean, waits: List<Long>): Boolean {
+        if (!radioController.linkDevice(address, connects)) return false
+        for (wait in waits) {
+            delay(wait)
+            val paired = readPaired()
+            updateKeepingFocus { it.copy(paired = paired) }
+            if (paired.firstOrNull { it.address == address }?.connected == connects) return true
+        }
+        return false
     }
 
     private suspend fun clearJustAdded(key: String) {
@@ -352,7 +391,7 @@ class QuickConnectionsController(
             it.copy(
                 discovering = started,
                 searched = true,
-                nearbyControllers = if (started) emptyList() else it.nearbyControllers,
+                nearbyDevices = if (started) emptyList() else it.nearbyDevices,
                 pairFailedAddress = null
             )
         }
@@ -574,8 +613,10 @@ class QuickConnectionsController(
         val enabled = radioController.status().bluetoothEnabled
         val paired = readPaired()
         val canForget = radioController.bluetooth.canForget
+        val canLink = radioController.canLinkDevice
         updateKeepingFocus {
             it.copy(
+                canLinkDevice = canLink,
                 bluetoothEnabled = enabled,
                 bluetoothPermission = permissionOf(permitted, it.bluetoothPermission),
                 paired = paired,

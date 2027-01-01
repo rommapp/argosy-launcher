@@ -21,7 +21,7 @@ data class BluetoothPairedUi(
     val batteryPercent: Int?
 )
 
-data class BluetoothNearbyUi(val address: String, val name: String)
+data class BluetoothNearbyUi(val address: String, val name: String, val kind: BluetoothDeviceKind)
 
 data class WifiJoinDraft(
     val ssid: String,
@@ -72,9 +72,12 @@ data class QuickConnectionsState(
     val bluetoothPermission: RadioPermission = RadioPermission.GRANTED,
     val paired: List<BluetoothPairedUi> = emptyList(),
     val canForgetDevice: Boolean = false,
+    val canLinkDevice: Boolean = false,
+    val linkingAddress: String? = null,
+    val linkFailedAddress: String? = null,
     val discovering: Boolean = false,
     val searched: Boolean = false,
-    val nearbyControllers: List<BluetoothNearbyUi> = emptyList(),
+    val nearbyDevices: List<BluetoothNearbyUi> = emptyList(),
     val pairingAddress: String? = null,
     val pairFailedAddress: String? = null,
     val justAddedKey: String? = null,
@@ -125,18 +128,18 @@ sealed class QuickConnectionsRow(val key: String, val focusable: Boolean) {
     data object PairedPlaceholder : QuickConnectionsRow("pairedPlaceholder", focusable = false)
     data class Paired(val device: BluetoothPairedUi) :
         QuickConnectionsRow(bluetoothRowKey(device.address), focusable = true)
-    data object PairController : QuickConnectionsRow("pairController", focusable = true)
+    data object PairDevice : QuickConnectionsRow("pairDevice", focusable = true)
     data object ForgetDeviceHint : QuickConnectionsRow("forgetDeviceHint", focusable = false)
     data object FoundHeader : QuickConnectionsRow("foundHeader", focusable = false)
     data object FoundPlaceholder : QuickConnectionsRow("foundPlaceholder", focusable = false)
-    data class NearbyController(val device: BluetoothNearbyUi) :
+    data class NearbyDevice(val device: BluetoothNearbyUi) :
         QuickConnectionsRow(bluetoothRowKey(device.address), focusable = true)
 }
 
 /**
  * Every row the Connections page draws for the open tab, in order, behind the tabs row. A found
- * controller and the paired device it becomes share one key, as do a nearby network and the saved
- * one it becomes.
+ * device and the paired one it becomes share one key, as do a nearby network and the saved one it
+ * becomes.
  */
 fun quickConnectionsRows(state: QuickConnectionsState): List<QuickConnectionsRow> {
     val base = buildList {
@@ -147,7 +150,7 @@ fun quickConnectionsRows(state: QuickConnectionsState): List<QuickConnectionsRow
         }
     }
     if (state.canForgetDevice || base.none { it is QuickConnectionsRow.Paired }) return base
-    val hintAt = base.indexOf(QuickConnectionsRow.PairController) + 1
+    val hintAt = base.indexOf(QuickConnectionsRow.PairDevice) + 1
     return base.toMutableList().apply { add(hintAt, QuickConnectionsRow.ForgetDeviceHint) }
 }
 
@@ -213,13 +216,13 @@ private fun MutableList<QuickConnectionsRow>.addBluetoothRows(state: QuickConnec
     }
     if (state.paired.isEmpty()) add(QuickConnectionsRow.PairedPlaceholder)
     state.paired.forEach { add(QuickConnectionsRow.Paired(it)) }
-    add(QuickConnectionsRow.PairController)
+    add(QuickConnectionsRow.PairDevice)
     if (state.discovering || state.searched) {
         add(QuickConnectionsRow.FoundHeader)
         val pairedAddresses = state.paired.mapTo(mutableSetOf()) { it.address }
-        val found = state.nearbyControllers.filter { it.address !in pairedAddresses }
+        val found = state.nearbyDevices.filter { it.address !in pairedAddresses }
         if (found.isEmpty()) add(QuickConnectionsRow.FoundPlaceholder)
-        found.forEach { add(QuickConnectionsRow.NearbyController(it)) }
+        found.forEach { add(QuickConnectionsRow.NearbyDevice(it)) }
     }
 }
 
@@ -279,7 +282,7 @@ fun bluetoothStatusOf(state: QuickConnectionsState): BluetoothStatus? {
 }
 
 enum class ConnectionsRowAction {
-    JOIN, JOIN_OUTSIDE, RETRY_JOIN, PAIR, RETRY_PAIR, STOP_SEARCH, FORGET_NETWORK, FORGET_DEVICE
+    JOIN, JOIN_OUTSIDE, RETRY_JOIN, PAIR, RETRY_PAIR, STOP_SEARCH, CONNECT, DISCONNECT, LINK_OUTSIDE, FORGET_NETWORK
 }
 
 /**
@@ -288,24 +291,30 @@ enum class ConnectionsRowAction {
 fun quickConnectionsRowAction(state: QuickConnectionsState, row: QuickConnectionsRow): ConnectionsRowAction? =
     when (row) {
         is QuickConnectionsRow.Saved -> ConnectionsRowAction.FORGET_NETWORK.takeIf { state.canForgetWifi }
-        is QuickConnectionsRow.Paired -> ConnectionsRowAction.FORGET_DEVICE.takeIf { state.canForgetDevice }
+        is QuickConnectionsRow.Paired -> when {
+            state.linkingAddress == row.device.address -> null
+            !state.canLinkDevice -> ConnectionsRowAction.LINK_OUTSIDE
+            row.device.connected -> ConnectionsRowAction.DISCONNECT
+            else -> ConnectionsRowAction.CONNECT
+        }
         is QuickConnectionsRow.Nearby -> when {
             state.joiningSsid == row.network.ssid || state.justAddedKey == row.key -> null
             state.failedSsid == row.network.ssid -> ConnectionsRowAction.RETRY_JOIN
             state.canJoinWifi -> ConnectionsRowAction.JOIN
             else -> ConnectionsRowAction.JOIN_OUTSIDE
         }
-        is QuickConnectionsRow.NearbyController -> when {
+        is QuickConnectionsRow.NearbyDevice -> when {
             state.pairingAddress == row.device.address || state.justAddedKey == row.key -> null
             state.pairFailedAddress == row.device.address -> ConnectionsRowAction.RETRY_PAIR
             else -> ConnectionsRowAction.PAIR
         }
-        QuickConnectionsRow.PairController -> ConnectionsRowAction.STOP_SEARCH.takeIf { state.discovering }
+        QuickConnectionsRow.PairDevice -> ConnectionsRowAction.STOP_SEARCH.takeIf { state.discovering }
         else -> null
     }
 
 fun quickConnectionsCanForget(state: QuickConnectionsState, row: QuickConnectionsRow): Boolean =
-    when (quickConnectionsRowAction(state, row)) {
-        ConnectionsRowAction.FORGET_NETWORK, ConnectionsRowAction.FORGET_DEVICE -> true
+    when (row) {
+        is QuickConnectionsRow.Saved -> state.canForgetWifi
+        is QuickConnectionsRow.Paired -> state.canForgetDevice && state.linkingAddress != row.device.address
         else -> false
     }

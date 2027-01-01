@@ -83,6 +83,8 @@
 
 -keep class com.nendo.argosy.hardware.ScreenColorMain { public static void main(java.lang.String[]); }
 
+-keep class com.nendo.argosy.hardware.BluetoothLinkMain { public static void main(java.lang.String[]); }
+
 # Discord Social SDK (optional, may not be present)
 -keep class com.discord.socialsdk.** { *; }
 -keep class discordpp.** { *; }

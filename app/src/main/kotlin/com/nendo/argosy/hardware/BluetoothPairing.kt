@@ -14,11 +14,11 @@ import android.os.Build
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 
-data class NearbyBluetoothDevice(val address: String, val name: String)
+data class NearbyBluetoothDevice(val address: String, val name: String, val kind: BluetoothDeviceKind)
 
 /**
- * Finding, pairing and forgetting Bluetooth controllers. Discovery reports only devices whose
- * class marks them as a gamepad or joystick. Forgetting goes through the platform's hidden
+ * Finding, pairing and forgetting Bluetooth devices. Discovery reports only controllers and audio
+ * devices, by the class each one announces. Forgetting goes through the platform's hidden
  * removeBond, so [canForget] is false where it is unreachable.
  */
 class BluetoothPairing(
@@ -50,7 +50,7 @@ class BluetoothPairing(
             override fun onReceive(context: Context, intent: Intent) {
                 when (intent.action) {
                     BluetoothDevice.ACTION_FOUND -> intent.device()?.let { device ->
-                        nearbyController(device, intent)?.let(listener::onFound)
+                        nearbyDevice(device, intent)?.let(listener::onFound)
                     }
                     BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> listener.onDiscoveryFinished()
                     BluetoothDevice.ACTION_BOND_STATE_CHANGED -> intent.device()?.let { device ->
@@ -100,15 +100,16 @@ class BluetoothPairing(
     }
 
     @SuppressLint("MissingPermission")
-    private fun nearbyController(device: BluetoothDevice, intent: Intent): NearbyBluetoothDevice? {
+    private fun nearbyDevice(device: BluetoothDevice, intent: Intent): NearbyBluetoothDevice? {
         val deviceClass = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_CLASS, BluetoothClass::class.java)
             ?: guardedOrNull { device.bluetoothClass }
-        if (kindOf(deviceClass) != BluetoothDeviceKind.CONTROLLER) return null
+        val kind = kindOf(deviceClass)
+        if (kind == BluetoothDeviceKind.OTHER) return null
         if (guardedOrNull { device.bondState } == BluetoothDevice.BOND_BONDED) return null
         val name = intent.getStringExtra(BluetoothDevice.EXTRA_NAME)?.takeIf { it.isNotBlank() }
             ?: guardedOrNull { device.name }?.takeIf { it.isNotBlank() }
             ?: return null
-        return NearbyBluetoothDevice(address = device.address, name = name)
+        return NearbyBluetoothDevice(address = device.address, name = name, kind = kind)
     }
 
     private fun Intent.device(): BluetoothDevice? =

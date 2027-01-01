@@ -26,7 +26,7 @@
         <item quantity="other">%1$d Geräte verbunden</item>
     </plurals>
     <string name="settings_network_wifi_off_hint">Einschalten, um Netzwerke in der Nähe zu sehen</string>
-    <string name="settings_network_bluetooth_off_hint">Einschalten, um Controller zu koppeln</string>
+    <string name="settings_network_bluetooth_off_hint">Einschalten, um Controller und Kopfhörer zu koppeln</string>
     <string name="settings_network_wifi_sign_in">Dieses Netzwerk erfordert eine Anmeldung</string>
     <string name="settings_network_wifi_sign_in_open">Anmelden</string>
     <string name="settings_network_wifi_permission">Standortzugriff erlauben, um Netzwerknamen und Netzwerke in der Nähe zu sehen</string>
@@ -54,14 +54,20 @@
     <string name="settings_network_no_paired">Keine gekoppelten Geräte</string>
     <string name="settings_network_device_connected">Verbunden</string>
     <string name="settings_network_device_not_connected">Nicht verbunden</string>
+    <string name="settings_network_device_connect">Verbinden</string>
+    <string name="settings_network_device_disconnect">Trennen</string>
+    <string name="settings_network_device_connecting">Wird verbunden</string>
+    <string name="settings_network_device_disconnecting">Wird getrennt</string>
+    <string name="settings_network_device_link_failed">Keine Antwort</string>
+    <string name="settings_network_device_settings">Bluetooth-Einstellungen</string>
     <string name="settings_network_battery">%1$d %%</string>
     <string name="settings_network_forget_device">Entfernen</string>
     <string name="settings_network_forget_device_hint">Geräte in den Android-Bluetooth-Einstellungen entfernen</string>
-    <string name="settings_network_pair_controller">Controller koppeln</string>
-    <string name="settings_network_pair_searching">Suche nach Controllern</string>
-    <string name="settings_network_pair_searching_hint">Kopplungstaste am Controller gedrückt halten</string>
+    <string name="settings_network_pair_device">Gerät koppeln</string>
+    <string name="settings_network_pair_searching">Suche nach Geräten</string>
+    <string name="settings_network_pair_searching_hint">Kopplungstaste am Gerät gedrückt halten</string>
     <string name="settings_network_pair_stop">Stopp</string>
-    <string name="settings_network_no_controllers">Keine Controller gefunden</string>
+    <string name="settings_network_no_devices">Keine Geräte gefunden</string>
     <string name="settings_network_found_pairing">Wird gekoppelt</string>
     <string name="settings_network_found_pair_failed">Kopplung fehlgeschlagen</string>
     <string name="settings_network_found_pair">Koppeln</string>

@@ -51,7 +51,7 @@ class NetworkSettingsSectionTest {
     private val savedHome = WifiSavedUi(networkId = 0, ssid = "perseus")
     private val savedOffice = WifiSavedUi(networkId = 1, ssid = "office")
     private val pad = BluetoothPairedUi("00:11", "Pad", connected = true, kind = BluetoothDeviceKind.CONTROLLER, batteryPercent = 80)
-    private val found = BluetoothNearbyUi(address = "AA:BB", name = "Pro Controller")
+    private val found = BluetoothNearbyUi("AA:BB", "Pro Controller", BluetoothDeviceKind.CONTROLLER)
 
     private val full = QuickConnectionsState(
         loaded = true,
@@ -67,7 +67,7 @@ class NetworkSettingsSectionTest {
         paired = listOf(pad),
         canForgetDevice = true,
         searched = true,
-        nearbyControllers = listOf(found)
+        nearbyDevices = listOf(found)
     )
 
     private val fullBluetooth = full.copy(list = ConnectionsList.BLUETOOTH)
@@ -79,7 +79,7 @@ class NetworkSettingsSectionTest {
         wifiPermission = RadioPermission.GRANTED,
         canForgetDevice = false,
         searched = false,
-        nearbyControllers = emptyList()
+        nearbyDevices = emptyList()
     )
 
     private val standardBluetooth = standard.copy(list = ConnectionsList.BLUETOOTH)
@@ -109,9 +109,9 @@ class NetworkSettingsSectionTest {
                 QuickConnectionsRow.BluetoothToggle,
                 QuickConnectionsRow.PairedHeader,
                 QuickConnectionsRow.Paired(pad),
-                QuickConnectionsRow.PairController,
+                QuickConnectionsRow.PairDevice,
                 QuickConnectionsRow.FoundHeader,
-                QuickConnectionsRow.NearbyController(found)
+                QuickConnectionsRow.NearbyDevice(found)
             ),
             quickConnectionsRows(fullBluetooth)
         )
@@ -123,13 +123,13 @@ class NetworkSettingsSectionTest {
             ConnectionsRowAction.FORGET_NETWORK,
             quickConnectionsRowAction(full, QuickConnectionsRow.Saved(savedOffice, connected = false, inRange = false))
         )
-        assertEquals(ConnectionsRowAction.FORGET_DEVICE, quickConnectionsRowAction(full, QuickConnectionsRow.Paired(pad)))
+        assertTrue(quickConnectionsCanForget(full, QuickConnectionsRow.Paired(pad)))
         assertEquals(ConnectionsRowAction.JOIN, quickConnectionsRowAction(full, QuickConnectionsRow.Nearby(cafe)))
-        assertEquals(ConnectionsRowAction.PAIR, quickConnectionsRowAction(full, QuickConnectionsRow.NearbyController(found)))
-        assertEquals(null, quickConnectionsRowAction(full, QuickConnectionsRow.PairController))
+        assertEquals(ConnectionsRowAction.PAIR, quickConnectionsRowAction(full, QuickConnectionsRow.NearbyDevice(found)))
+        assertEquals(null, quickConnectionsRowAction(full, QuickConnectionsRow.PairDevice))
         assertEquals(
             ConnectionsRowAction.STOP_SEARCH,
-            quickConnectionsRowAction(full.copy(discovering = true), QuickConnectionsRow.PairController)
+            quickConnectionsRowAction(full.copy(discovering = true), QuickConnectionsRow.PairDevice)
         )
     }
 
@@ -157,7 +157,7 @@ class NetworkSettingsSectionTest {
                 QuickConnectionsRow.BluetoothToggle,
                 QuickConnectionsRow.PairedHeader,
                 QuickConnectionsRow.Paired(pad),
-                QuickConnectionsRow.PairController,
+                QuickConnectionsRow.PairDevice,
                 QuickConnectionsRow.ForgetDeviceHint
             ),
             quickConnectionsRows(standardBluetooth)
@@ -235,7 +235,7 @@ class NetworkSettingsSectionTest {
 
     @Test
     fun `a found group holding only its placeholder gets no rail section`() {
-        val searching = fullBluetooth.copy(nearbyControllers = emptyList(), discovering = true)
+        val searching = fullBluetooth.copy(nearbyDevices = emptyList(), discovering = true)
 
         assertTrue(QuickConnectionsRow.FoundPlaceholder in quickConnectionsRows(searching))
         assertEquals(2, networkSettingsSections(searching).size)

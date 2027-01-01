@@ -25,7 +25,7 @@
         <item quantity="other">已連線 %1$d 台裝置</item>
     </plurals>
     <string name="settings_network_wifi_off_hint">開啟後即可查看附近的網路</string>
-    <string name="settings_network_bluetooth_off_hint">開啟後即可配對控制器</string>
+    <string name="settings_network_bluetooth_off_hint">開啟後即可配對控制器和耳機</string>
     <string name="settings_network_wifi_sign_in">此網路需要登入</string>
     <string name="settings_network_wifi_sign_in_open">登入</string>
     <string name="settings_network_wifi_permission">允許位置資訊權限以查看網路名稱和附近的網路</string>
@@ -53,14 +53,20 @@
     <string name="settings_network_no_paired">沒有已配對的裝置</string>
     <string name="settings_network_device_connected">已連線</string>
     <string name="settings_network_device_not_connected">未連線</string>
+    <string name="settings_network_device_connect">連線</string>
+    <string name="settings_network_device_disconnect">中斷連線</string>
+    <string name="settings_network_device_connecting">連線中</string>
+    <string name="settings_network_device_disconnecting">正在中斷連線</string>
+    <string name="settings_network_device_link_failed">沒有回應</string>
+    <string name="settings_network_device_settings">藍牙設定</string>
     <string name="settings_network_battery">%1$d%%</string>
     <string name="settings_network_forget_device">忘記</string>
     <string name="settings_network_forget_device_hint">請在 Android 藍牙設定中忘記裝置</string>
-    <string name="settings_network_pair_controller">配對控制器</string>
-    <string name="settings_network_pair_searching">正在搜尋控制器</string>
-    <string name="settings_network_pair_searching_hint">按住控制器的配對按鈕</string>
+    <string name="settings_network_pair_device">配對裝置</string>
+    <string name="settings_network_pair_searching">正在搜尋裝置</string>
+    <string name="settings_network_pair_searching_hint">按住裝置的配對按鈕</string>
     <string name="settings_network_pair_stop">停止</string>
-    <string name="settings_network_no_controllers">找不到控制器</string>
+    <string name="settings_network_no_devices">找不到裝置</string>
     <string name="settings_network_found_pairing">配對中</string>
     <string name="settings_network_found_pair_failed">無法配對</string>
     <string name="settings_network_found_pair">配對</string>

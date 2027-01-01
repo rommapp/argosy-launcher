@@ -10,16 +10,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +48,7 @@ import com.nendo.argosy.ui.components.connections.ConnectionsList
 import com.nendo.argosy.ui.components.connections.ConnectionsRowAction
 import com.nendo.argosy.ui.components.connections.FocusedActionSlot
 import com.nendo.argosy.ui.components.connections.ForgetHoldButton
+import com.nendo.argosy.ui.components.connections.ProgressRingIcon
 import com.nendo.argosy.ui.components.connections.QuickConnectionsEffects
 import com.nendo.argosy.ui.components.connections.QuickConnectionsInputHandler
 import com.nendo.argosy.ui.components.connections.QuickConnectionsModals
@@ -61,6 +64,7 @@ import com.nendo.argosy.ui.components.connections.isArrival
 import com.nendo.argosy.ui.components.connections.isGroupHeader
 import com.nendo.argosy.ui.components.connections.isKept
 import com.nendo.argosy.ui.components.connections.newArrivals
+import com.nendo.argosy.ui.components.connections.quickConnectionsCanForget
 import com.nendo.argosy.ui.components.connections.quickConnectionsFocusIndex
 import com.nendo.argosy.ui.components.connections.quickConnectionsRowAction
 import com.nendo.argosy.ui.components.connections.quickConnectionsRows
@@ -309,28 +313,38 @@ private fun NetworkRow(
                 null
             } else {
                 {
-                    RowActionSlot(row, action, isFocused, input, forgetHold) {
+                    RowActionSlot(
+                        row, action, isFocused, input, forgetHold,
+                        alsoForget = quickConnectionsCanForget(state, row)
+                    ) {
                         battery?.let { BatteryText(it, isFocused) }
                     }
                 }
             }
+            val linking = state.linkingAddress == row.device.address
             ActionPreference(
                 title = row.device.name,
                 subtitle = stringResource(
-                    if (row.device.connected) R.string.settings_network_device_connected
-                    else R.string.settings_network_device_not_connected
+                    when {
+                        linking && !row.device.connected -> R.string.settings_network_device_connecting
+                        linking -> R.string.settings_network_device_disconnecting
+                        state.linkFailedAddress == row.device.address -> R.string.settings_network_device_link_failed
+                        row.device.connected -> R.string.settings_network_device_connected
+                        else -> R.string.settings_network_device_not_connected
+                    }
                 ),
                 isFocused = isFocused,
                 icon = row.device.kind.icon,
+                leading = { icon -> ProgressRingIcon(active = linking) { icon() } },
                 trailingText = battery?.takeIf { action == null },
                 trailingContent = pairedSlot,
                 onClick = onClick
             )
         }
-        QuickConnectionsRow.PairController -> ActionPreference(
+        QuickConnectionsRow.PairDevice -> ActionPreference(
             title = stringResource(
                 if (state.discovering) R.string.settings_network_pair_searching
-                else R.string.settings_network_pair_controller
+                else R.string.settings_network_pair_device
             ),
             subtitle = null,
             isFocused = isFocused,
@@ -343,9 +357,9 @@ private fun NetworkRow(
         QuickConnectionsRow.ForgetDeviceHint -> NetworkNote(R.string.settings_network_forget_device_hint)
         QuickConnectionsRow.FoundPlaceholder -> NetworkNote(
             if (state.discovering) R.string.settings_network_pair_searching_hint
-            else R.string.settings_network_no_controllers
+            else R.string.settings_network_no_devices
         )
-        is QuickConnectionsRow.NearbyController -> {
+        is QuickConnectionsRow.NearbyDevice -> {
             val address = row.device.address
             val pairing = state.pairingAddress == address
             ActionPreference(
@@ -356,7 +370,7 @@ private fun NetworkRow(
                     else -> null
                 },
                 isFocused = isFocused,
-                icon = Icons.Default.SportsEsports,
+                icon = row.device.kind.icon,
                 leading = { icon -> ArrivalIcon(working = pairing, landed = state.justAddedKey == row.key, icon = icon) },
                 trailingContent = actionSlot,
                 onClick = onClick
@@ -388,6 +402,7 @@ private fun RowActionSlot(
     isFocused: Boolean,
     input: QuickConnectionsInputHandler,
     forgetHold: GamepadHoldTracker,
+    alsoForget: Boolean = false,
     rest: @Composable () -> Unit
 ) {
     FocusedActionSlot(
@@ -395,21 +410,28 @@ private fun RowActionSlot(
         animationSpec = Motion.focusSpring,
         rest = rest
     ) {
-        val forgetRes = forgetLabelOf(action)
+        val forgetRes = when {
+            action == ConnectionsRowAction.FORGET_NETWORK -> R.string.settings_network_forget
+            alsoForget -> R.string.settings_network_forget_device
+            else -> null
+        }
         val pressRes = pressLabelOf(action)
         val pressIcon = pressIconOf(action)
-        when {
-            forgetRes != null -> ForgetHoldButton(
-                label = stringResource(forgetRes),
-                tracker = forgetHold.takeIf { isFocused },
-                onHoldStart = { input.focusRow(row) },
-                onConfirmed = { input.forget(row) }
-            )
-            pressRes != null && pressIcon != null -> PreferenceTrailingButton(
+        if (pressRes != null && pressIcon != null) {
+            PreferenceTrailingButton(
                 label = stringResource(pressRes),
                 icon = pressIcon,
                 isFocused = true,
                 onClick = { input.tapRow(row) }
+            )
+            if (forgetRes != null) Spacer(modifier = Modifier.width(Dimens.spacingSm))
+        }
+        if (forgetRes != null) {
+            ForgetHoldButton(
+                label = stringResource(forgetRes),
+                tracker = forgetHold.takeIf { isFocused },
+                onHoldStart = { input.focusRow(row) },
+                onConfirmed = { input.forget(row) }
             )
         }
     }
@@ -432,7 +454,10 @@ private fun pressLabelOf(action: ConnectionsRowAction): Int? = when (action) {
     ConnectionsRowAction.PAIR -> R.string.settings_network_found_pair
     ConnectionsRowAction.RETRY_PAIR -> R.string.settings_network_found_retry
     ConnectionsRowAction.STOP_SEARCH -> R.string.settings_network_pair_stop
-    ConnectionsRowAction.FORGET_NETWORK, ConnectionsRowAction.FORGET_DEVICE -> null
+    ConnectionsRowAction.CONNECT -> R.string.settings_network_device_connect
+    ConnectionsRowAction.DISCONNECT -> R.string.settings_network_device_disconnect
+    ConnectionsRowAction.LINK_OUTSIDE -> R.string.settings_network_device_settings
+    ConnectionsRowAction.FORGET_NETWORK -> null
 }
 
 private fun pressIconOf(action: ConnectionsRowAction): ImageVector? = when (action) {
@@ -441,14 +466,10 @@ private fun pressIconOf(action: ConnectionsRowAction): ImageVector? = when (acti
     ConnectionsRowAction.RETRY_JOIN, ConnectionsRowAction.RETRY_PAIR -> Icons.Default.Refresh
     ConnectionsRowAction.PAIR -> Icons.Default.Bluetooth
     ConnectionsRowAction.STOP_SEARCH -> Icons.Default.Close
-    ConnectionsRowAction.FORGET_NETWORK, ConnectionsRowAction.FORGET_DEVICE -> null
-}
-
-@StringRes
-private fun forgetLabelOf(action: ConnectionsRowAction): Int? = when (action) {
-    ConnectionsRowAction.FORGET_NETWORK -> R.string.settings_network_forget
-    ConnectionsRowAction.FORGET_DEVICE -> R.string.settings_network_forget_device
-    else -> null
+    ConnectionsRowAction.CONNECT -> Icons.Default.Link
+    ConnectionsRowAction.DISCONNECT -> Icons.Default.LinkOff
+    ConnectionsRowAction.LINK_OUTSIDE -> Icons.AutoMirrored.Filled.OpenInNew
+    ConnectionsRowAction.FORGET_NETWORK -> null
 }
 
 @Composable

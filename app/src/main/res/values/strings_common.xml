@@ -1583,6 +1583,11 @@
     <!-- Line under the Wi-Fi switch while it has focus, on devices where Android keeps the
          switch to its own Wi-Fi panel. -->
     <string name="ui_quick_connections_wifi_toggle_standard">Turn Wi-Fi on or off in the Wi-Fi panel</string>
+    <!-- Connections page notice while the joined Wi-Fi network has no internet until the player
+         signs in on its login page, as in a hotel. Full sentence without a final period. -->
+    <string name="ui_quick_connections_wifi_sign_in">This network needs you to sign in</string>
+    <!-- Button beside that notice that opens the network\'s login page. Verb. -->
+    <string name="ui_quick_connections_wifi_sign_in_open">Sign in</string>
     <!-- Connections page notice asking for the location permission Android requires before it
          shares Wi-Fi network names. Full sentence without a final period. -->
     <string name="ui_quick_connections_wifi_permission">Allow location access to see network names and nearby networks</string>

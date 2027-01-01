@@ -352,6 +352,15 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.screens.webpage.WifiSignInActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment|layoutDirection|locale|mcc|mnc"
+            android:screenOrientation="fullUser"
+            android:theme="@style/Theme.Argosy"
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.screens.webpage.AudiobookshelfLoginActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|uiMode|colorMode|keyboard|keyboardHidden|navigation|touchscreen|fontScale|fontWeightAdjustment|layoutDirection|locale|mcc|mnc"
             android:screenOrientation="fullUser"

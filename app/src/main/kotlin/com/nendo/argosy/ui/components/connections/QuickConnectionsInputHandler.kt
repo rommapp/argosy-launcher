@@ -105,6 +105,10 @@ class QuickConnectionsInputHandler(
                 controller.scanNetworks()
                 InputResult.HANDLED
             }
+            QuickConnectionsRow.WifiSignIn -> {
+                controller.openWifiSignIn()
+                InputResult.HANDLED
+            }
             QuickConnectionsRow.WifiPermission -> {
                 controller.requestPermission(ConnectionsList.WIFI)
                 InputResult.HANDLED

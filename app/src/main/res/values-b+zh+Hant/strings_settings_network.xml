@@ -26,6 +26,8 @@
     </plurals>
     <string name="settings_network_wifi_off_hint">開啟後即可查看附近的網路</string>
     <string name="settings_network_bluetooth_off_hint">開啟後即可配對控制器</string>
+    <string name="settings_network_wifi_sign_in">此網路需要登入</string>
+    <string name="settings_network_wifi_sign_in_open">登入</string>
     <string name="settings_network_wifi_permission">允許位置資訊權限以查看網路名稱和附近的網路</string>
     <string name="settings_network_wifi_permission_allow">允許</string>
     <string name="settings_network_wifi_permission_denied">Argosy 的位置資訊權限已關閉</string>

@@ -28,6 +28,8 @@
     </plurals>
     <string name="settings_network_wifi_off_hint">Actívalo para ver las redes cercanas</string>
     <string name="settings_network_bluetooth_off_hint">Actívalo para vincular mandos</string>
+    <string name="settings_network_wifi_sign_in">Esta red requiere iniciar sesión</string>
+    <string name="settings_network_wifi_sign_in_open">Iniciar sesión</string>
     <string name="settings_network_wifi_permission">Permite el acceso a la ubicación para ver los nombres de red y las redes cercanas</string>
     <string name="settings_network_wifi_permission_allow">Permitir</string>
     <string name="settings_network_wifi_permission_denied">El acceso a la ubicación está desactivado para Argosy</string>

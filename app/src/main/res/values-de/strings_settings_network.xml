@@ -27,6 +27,8 @@
     </plurals>
     <string name="settings_network_wifi_off_hint">Einschalten, um Netzwerke in der Nähe zu sehen</string>
     <string name="settings_network_bluetooth_off_hint">Einschalten, um Controller zu koppeln</string>
+    <string name="settings_network_wifi_sign_in">Dieses Netzwerk erfordert eine Anmeldung</string>
+    <string name="settings_network_wifi_sign_in_open">Anmelden</string>
     <string name="settings_network_wifi_permission">Standortzugriff erlauben, um Netzwerknamen und Netzwerke in der Nähe zu sehen</string>
     <string name="settings_network_wifi_permission_allow">Erlauben</string>
     <string name="settings_network_wifi_permission_denied">Standortzugriff ist für Argosy deaktiviert</string>

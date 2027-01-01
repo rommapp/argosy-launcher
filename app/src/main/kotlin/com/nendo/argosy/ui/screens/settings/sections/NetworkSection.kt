@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SportsEsports
@@ -220,6 +221,13 @@ private fun NetworkRow(
         )
         QuickConnectionsRow.WifiOff -> NetworkNote(R.string.settings_network_wifi_off_hint)
         QuickConnectionsRow.BluetoothOff -> NetworkNote(R.string.settings_network_bluetooth_off_hint)
+        QuickConnectionsRow.WifiSignIn -> ActionPreference(
+            title = stringResource(R.string.settings_network_wifi_sign_in_open),
+            subtitle = stringResource(R.string.settings_network_wifi_sign_in),
+            isFocused = isFocused,
+            icon = Icons.Default.LockOpen,
+            onClick = onClick
+        )
         QuickConnectionsRow.WifiPermission -> PermissionRow(
             denied = state.wifiPermission == RadioPermission.DENIED,
             askRes = R.string.settings_network_wifi_permission,

@@ -27,6 +27,8 @@
     </plurals>
     <string name="settings_network_wifi_off_hint">आसपास के नेटवर्क देखने के लिए इसे चालू करें</string>
     <string name="settings_network_bluetooth_off_hint">कंट्रोलर पेयर करने के लिए इसे चालू करें</string>
+    <string name="settings_network_wifi_sign_in">इस नेटवर्क के लिए साइन इन करना ज़रूरी है</string>
+    <string name="settings_network_wifi_sign_in_open">साइन इन करें</string>
     <string name="settings_network_wifi_permission">नेटवर्क के नाम और आसपास के नेटवर्क देखने के लिए लोकेशन की अनुमति दें</string>
     <string name="settings_network_wifi_permission_allow">अनुमति दें</string>
     <string name="settings_network_wifi_permission_denied">Argosy के लिए लोकेशन की अनुमति बंद है</string>

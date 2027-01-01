@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.nendo.argosy.ui.screens.webpage.WifiSignInActivity
 
 /**
  * Drives [controller] from the host: page shown and hidden, re-reads when the host resumes, the
@@ -130,6 +131,7 @@ private fun intentFor(context: Context, launch: OutsideLaunch): Intent = when (l
     } else {
         Intent(Settings.ACTION_WIFI_SETTINGS)
     }
+    OutsideLaunch.WIFI_SIGN_IN -> Intent(context, WifiSignInActivity::class.java)
     OutsideLaunch.APP_PERMISSIONS -> Intent(
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
         Uri.fromParts("package", context.packageName, null)

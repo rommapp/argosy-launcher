@@ -50,6 +50,8 @@ class RadioController @Inject constructor(
 
     val wifi: WifiNetworks = WifiNetworks { script -> RootShell.run(context, script) }
 
+    val portal: WifiPortal = WifiPortal(context)
+
     val bluetooth: BluetoothPairing = BluetoothPairing(context) { bluetoothManager?.adapter }
 
     val canToggle: Boolean

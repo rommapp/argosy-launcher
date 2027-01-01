@@ -72,6 +72,11 @@
     <!-- Shown under the Bluetooth switch while Bluetooth is off. "It" is Bluetooth. -->
     <string name="settings_network_bluetooth_off_hint">Turn it on to pair controllers</string>
 
+    <!-- Line of the row shown while the joined Wi-Fi network has no internet until the player
+         signs in on its login page, as in a hotel. Full sentence without a final period. -->
+    <string name="settings_network_wifi_sign_in">This network needs you to sign in</string>
+    <!-- Title of that row; pressing it opens the network\'s login page. Verb. -->
+    <string name="settings_network_wifi_sign_in_open">Sign in</string>
     <!-- Line of the row that asks for the permission Android needs before it shares Wi-Fi
          network names. Full sentence without a final period. -->
     <string name="settings_network_wifi_permission">Allow location access to see network names and nearby networks</string>

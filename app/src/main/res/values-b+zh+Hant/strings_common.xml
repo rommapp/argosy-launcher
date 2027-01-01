@@ -1210,6 +1210,8 @@
     <string name="ui_quick_connections_bluetooth_toggle_standard">請在藍牙設定中關閉</string>
     <string name="ui_quick_connections_forget_device_hint">請在 Android 藍牙設定中忘記裝置</string>
     <string name="ui_quick_connections_wifi_toggle_standard">在 Wi-Fi 面板中開啟或關閉 Wi-Fi</string>
+    <string name="ui_quick_connections_wifi_sign_in">此網路需要登入</string>
+    <string name="ui_quick_connections_wifi_sign_in_open">登入</string>
     <string name="ui_quick_connections_wifi_permission">允許位置資訊權限以查看網路名稱和附近的網路</string>
     <string name="ui_quick_connections_wifi_permission_allow">允許</string>
     <string name="ui_quick_connections_wifi_permission_denied">Argosy 的位置資訊權限已關閉</string>

@@ -49,7 +49,7 @@ enum class RadioPermission { GRANTED, ASKABLE, DENIED }
 
 enum class BluetoothEnableRoute { DIRECT, SYSTEM_PROMPT }
 
-enum class OutsideLaunch { BLUETOOTH_ENABLE_PROMPT, BLUETOOTH_SETTINGS, WIFI_PANEL, APP_PERMISSIONS }
+enum class OutsideLaunch { BLUETOOTH_ENABLE_PROMPT, BLUETOOTH_SETTINGS, WIFI_PANEL, WIFI_SIGN_IN, APP_PERMISSIONS }
 
 data class ConnectionsPermissionRequest(val radio: ConnectionsList, val permissions: List<String>)
 
@@ -59,6 +59,7 @@ data class QuickConnectionsState(
     val bluetoothTier: RadioTier = RadioTier.STANDARD,
     val wifiEnabled: Boolean = false,
     val wifiConnected: Boolean = false,
+    val wifiNeedsSignIn: Boolean = false,
     val bluetoothEnabled: Boolean = false,
     val current: WifiCurrentUi? = null,
     val nearby: List<WifiNearbyUi> = emptyList(),
@@ -106,6 +107,7 @@ sealed class QuickConnectionsRow(val key: String, val focusable: Boolean) {
     data object ListTabs : QuickConnectionsRow("listTabs", focusable = true)
     data object WifiToggle : QuickConnectionsRow("wifiToggle", focusable = true)
     data object WifiOff : QuickConnectionsRow("wifiOff", focusable = false)
+    data object WifiSignIn : QuickConnectionsRow("wifiSignIn", focusable = true)
     data object WifiPermission : QuickConnectionsRow("wifiPermission", focusable = true)
     data object SavedHeader : QuickConnectionsRow("savedHeader", focusable = false)
     data class ConnectedNetwork(val network: WifiCurrentUi) :
@@ -161,6 +163,7 @@ private fun MutableList<QuickConnectionsRow>.addWifiRows(state: QuickConnections
         add(QuickConnectionsRow.WifiOff)
         return
     }
+    if (state.wifiNeedsSignIn) add(QuickConnectionsRow.WifiSignIn)
     val kept = if (state.canReadSavedWifi) keptWifiRows(state) else emptyList()
     if (kept.isNotEmpty()) {
         add(QuickConnectionsRow.SavedHeader)

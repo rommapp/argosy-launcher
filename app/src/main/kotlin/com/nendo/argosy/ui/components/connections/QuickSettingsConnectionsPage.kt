@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.NetworkWifi1Bar
 import androidx.compose.material.icons.filled.NetworkWifi2Bar
@@ -203,6 +204,13 @@ private fun ConnectionsRow(
                 icon = Icons.Default.BluetoothDisabled,
                 titleRes = R.string.ui_quick_connections_bluetooth_off,
                 hintRes = R.string.ui_quick_connections_bluetooth_off_hint
+            )
+            QuickConnectionsRow.WifiSignIn -> QuickNoticeRow(
+                message = stringResource(R.string.ui_quick_connections_wifi_sign_in),
+                actionLabel = stringResource(R.string.ui_quick_connections_wifi_sign_in_open),
+                actionIcon = Icons.Default.LockOpen,
+                isFocused = isFocused,
+                onAction = { actions.onRowClick(row) }
             )
             QuickConnectionsRow.WifiPermission -> PermissionNotice(
                 permission = state.wifiPermission,

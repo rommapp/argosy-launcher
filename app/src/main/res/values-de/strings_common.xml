@@ -1252,6 +1252,8 @@
     <string name="ui_quick_connections_bluetooth_toggle_standard">In den Bluetooth-Einstellungen ausschalten</string>
     <string name="ui_quick_connections_forget_device_hint">Geräte in den Android-Bluetooth-Einstellungen entfernen</string>
     <string name="ui_quick_connections_wifi_toggle_standard">WLAN im WLAN-Bereich ein- oder ausschalten</string>
+    <string name="ui_quick_connections_wifi_sign_in">Dieses Netzwerk erfordert eine Anmeldung</string>
+    <string name="ui_quick_connections_wifi_sign_in_open">Anmelden</string>
     <string name="ui_quick_connections_wifi_permission">Standortzugriff erlauben, um Netzwerknamen und Netzwerke in der Nähe zu sehen</string>
     <string name="ui_quick_connections_wifi_permission_allow">Erlauben</string>
     <string name="ui_quick_connections_wifi_permission_denied">Standortzugriff ist für Argosy deaktiviert</string>

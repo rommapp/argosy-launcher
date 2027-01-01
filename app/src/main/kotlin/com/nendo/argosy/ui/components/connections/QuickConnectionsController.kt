@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.components.connections
 
+import android.net.Network
 import com.nendo.argosy.core.input.SoundType
 import com.nendo.argosy.data.preferences.MenuWrapMode
 import com.nendo.argosy.hardware.BluetoothPairing
@@ -76,8 +77,12 @@ class QuickConnectionsController(
 
     private var scanJob: Job? = null
     private var bluetoothWatch: AutoCloseable? = null
+    private var portalWatch: AutoCloseable? = null
     private var searchAfterPermission = false
     private var shown = false
+
+    @Volatile
+    private var opensSignIn = false
 
     private val pairingListener = object : BluetoothPairing.Listener {
         override fun onFound(device: NearbyBluetoothDevice) {
@@ -109,6 +114,7 @@ class QuickConnectionsController(
         forgetHold.forceRelease()
         _state.update { it.copy(focusIndices = emptyMap(), join = null) }
         if (bluetoothWatch == null) bluetoothWatch = radioController.bluetooth.watch(pairingListener)
+        if (portalWatch == null) portalWatch = radioController.portal.watch(::onSignInNeeded)
         scope.launch(deviceDispatcher) {
             readAll()
             scanIfReadable()
@@ -131,7 +137,29 @@ class QuickConnectionsController(
         stopSearch()
         bluetoothWatch?.close()
         bluetoothWatch = null
-        _state.update { it.copy(join = null, scanning = false, searched = false, nearbyControllers = emptyList()) }
+        portalWatch?.close()
+        portalWatch = null
+        opensSignIn = false
+        _state.update {
+            it.copy(
+                join = null,
+                scanning = false,
+                searched = false,
+                nearbyControllers = emptyList(),
+                wifiNeedsSignIn = false
+            )
+        }
+    }
+
+    private fun onSignInNeeded(network: Network?) {
+        updateKeepingFocus { it.copy(wifiNeedsSignIn = network != null) }
+        if (network == null || !opensSignIn) return
+        opensSignIn = false
+        openWifiSignIn()
+    }
+
+    fun openWifiSignIn() {
+        _outsideLaunches.tryEmit(OutsideLaunch.WIFI_SIGN_IN)
     }
 
     fun setFocus(index: Int) {
@@ -396,12 +424,14 @@ class QuickConnectionsController(
     }
 
     private fun join(ssid: String, security: WifiSecurity, passphrase: String?) {
+        opensSignIn = true
         _state.update { state ->
             state.copy(joiningSsid = ssid, failedSsid = null, join = state.join?.copy(busy = true, failed = false))
         }
         scope.launch(deviceDispatcher) {
             val accepted = radioController.wifi.join(ssid, security, passphrase)
             if (!accepted) {
+                opensSignIn = false
                 _state.update { state ->
                     state.copy(
                         joiningSsid = null,

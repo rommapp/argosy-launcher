@@ -1305,6 +1305,8 @@
     <string name="ui_quick_connections_bluetooth_toggle_standard">Désactivez-le dans les paramètres Bluetooth</string>
     <string name="ui_quick_connections_forget_device_hint">Oubliez les appareils dans les paramètres Bluetooth d\'Android</string>
     <string name="ui_quick_connections_wifi_toggle_standard">Activez ou désactivez le Wi-Fi dans le panneau Wi-Fi</string>
+    <string name="ui_quick_connections_wifi_sign_in">Ce réseau demande de s\'identifier</string>
+    <string name="ui_quick_connections_wifi_sign_in_open">S\'identifier</string>
     <string name="ui_quick_connections_wifi_permission">Autorisez l\'accès à la position pour voir les noms des réseaux et les réseaux à proximité</string>
     <string name="ui_quick_connections_wifi_permission_allow">Autoriser</string>
     <string name="ui_quick_connections_wifi_permission_denied">L\'accès à la position est désactivé pour Argosy</string>

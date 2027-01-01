@@ -1,13 +1,8 @@
 package com.nendo.argosy.data.remote.audiobookshelf
 
-import com.nendo.argosy.data.preferences.AudiobookshelfPreferences
-import com.nendo.argosy.data.preferences.AudiobookshelfPreferencesRepository
-import com.nendo.argosy.data.remote.ssl.UserCertStore
-import com.squareup.moshi.Moshi
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
-import kotlinx.coroutines.flow.MutableStateFlow
+import com.nendo.argosy.data.audiobook.AudiobookBench
+import com.nendo.argosy.data.preferences.AudiobookshelfTokens
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.mockwebserver.MockResponse
@@ -23,24 +18,10 @@ import org.junit.Test
 class AudiobookshelfSignInTest {
 
     private val server = MockWebServer()
-    private val stored = MutableStateFlow(AudiobookshelfPreferences())
-    private val preferences = mockk<AudiobookshelfPreferencesRepository> {
-        every { preferences } returns stored
-        coEvery { setAccount(any(), any(), any()) } answers {
-            stored.value = stored.value.copy(
-                username = firstArg(),
-                accessToken = secondArg(),
-                refreshToken = thirdArg()
-            )
-        }
-        coEvery { clearAccount() } answers {
-            stored.value = AudiobookshelfPreferences(serverUrl = stored.value.serverUrl)
-        }
-    }
-    private val certs = mockk<UserCertStore> { every { trustManager() } returns null }
-    private val api = AudiobookshelfApiClient(Moshi.Builder().build(), certs)
+    private val bench = AudiobookBench()
+    private val api = bench.api
     private val browser = AudiobookshelfBrowserSignIn(api)
-    private val session = AudiobookshelfSession(preferences, api)
+    private val session = bench.session
     private lateinit var address: String
 
     @Before
@@ -156,15 +137,14 @@ class AudiobookshelfSignInTest {
 
     @Test
     fun `an expired token is renewed once and the call repeated`() = runBlocking {
-        stored.value = AudiobookshelfPreferences(address, "reader", "a1", "r1")
+        bench.signIn(address)
         server.enqueue(json("Unauthorized", code = 401))
         server.enqueue(tokens("a2", "r2"))
         server.enqueue(json("""{"libraries":[{"id":"lib"}]}"""))
         server.enqueue(json("""{"results":[],"total":42}"""))
 
         assertEquals(42, session.itemCount().getOrThrow())
-        assertEquals("a2", stored.value.accessToken)
-        assertEquals("r2", stored.value.refreshToken)
+        assertEquals(AudiobookshelfTokens("a2", "r2"), bench.servers.current.first()?.tokens)
         server.takeRequest()
         assertEquals("r1", server.takeRequest().getHeader("x-refresh-token"))
         assertEquals("Bearer a2", server.takeRequest().getHeader("Authorization"))
@@ -172,15 +152,18 @@ class AudiobookshelfSignInTest {
 
     @Test
     fun `a refused renewal signs out and a broken server does not`() = runBlocking {
-        stored.value = AudiobookshelfPreferences(address, "reader", "a1", "r1")
+        bench.signIn(address)
         server.enqueue(json("Unauthorized", code = 401))
         server.enqueue(json("", code = 502))
         assertTrue(session.itemCount().isFailure)
-        assertTrue(stored.value.isSignedIn)
+        assertTrue(bench.servers.current.first()!!.isSignedIn)
 
         server.enqueue(json("Unauthorized", code = 401))
         server.enqueue(json("""{"error":"Invalid refresh token"}""", code = 401))
         assertTrue(session.itemCount().exceptionOrNull() is AudiobookshelfSignedOutException)
-        assertFalse(stored.value.isSignedIn)
+        val account = bench.servers.current.first()!!
+        assertFalse(account.isSignedIn)
+        assertTrue(account.server.needsSignIn)
+        assertEquals(address, account.server.address)
     }
 }

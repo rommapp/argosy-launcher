@@ -410,4 +410,16 @@ object DatabaseModule {
     @Provides
     fun provideGameOverlayLayoutDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.GameOverlayLayoutDao =
         database.gameOverlayLayoutDao()
+
+    @Provides
+    fun provideAudiobookServerDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.AudiobookServerDao =
+        database.audiobookServerDao()
+
+    @Provides
+    fun provideAudiobookDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.AudiobookDao =
+        database.audiobookDao()
+
+    @Provides
+    fun provideAudiobookProgressDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.AudiobookProgressDao =
+        database.audiobookProgressDao()
 }

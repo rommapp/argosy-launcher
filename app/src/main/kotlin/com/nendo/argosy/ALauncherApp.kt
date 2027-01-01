@@ -296,6 +296,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var playSessionSyncTriggers: dagger.Lazy<com.nendo.argosy.data.social.uploader.PlaySessionSyncTriggers>
 
     @Inject
+    lateinit var audiobookSendTrigger: dagger.Lazy<com.nendo.argosy.data.audiobook.AudiobookSendTrigger>
+
+    @Inject
     lateinit var pixelLookWatcher: com.nendo.argosy.ui.theme.PixelLookWatcher
 
     private val lastForegroundSteamRefreshAt = AtomicLong(NEVER_REFRESHED)
@@ -367,6 +370,7 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
         setupStateRepository.start()
         permissionWatch.start()
         playSessionSyncTriggers.get().start()
+        audiobookSendTrigger.get().start()
         appScope.launch { observeSteamPackageChanges() }
         saveSyncDownloadObserver.start()
         cheatsDownloadObserver.start()

@@ -1,0 +1,220 @@
+package com.nendo.argosy.data.audiobook
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import com.nendo.argosy.data.local.dao.AudiobookDao
+import com.nendo.argosy.data.local.dao.AudiobookProgressDao
+import com.nendo.argosy.data.local.dao.AudiobookServerDao
+import com.nendo.argosy.data.local.entity.AudiobookChapterEntity
+import com.nendo.argosy.data.local.entity.AudiobookEntity
+import com.nendo.argosy.data.local.entity.AudiobookFileEntity
+import com.nendo.argosy.data.local.entity.AudiobookInProgress
+import com.nendo.argosy.data.local.entity.AudiobookProgressEntity
+import com.nendo.argosy.data.local.entity.AudiobookServerEntity
+import com.nendo.argosy.data.local.entity.AudiobookSessionEntity
+import com.nendo.argosy.data.preferences.AudiobookshelfPreferencesRepository
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfAccount
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
+import com.nendo.argosy.data.remote.romm.LibrarySyncPace
+import com.nendo.argosy.data.remote.ssl.UserCertStore
+import com.squareup.moshi.Moshi
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import java.time.Instant
+
+class MemoryPreferences(initial: Preferences = emptyPreferences()) : DataStore<Preferences> {
+    val state = MutableStateFlow(initial)
+    override val data: Flow<Preferences> = state
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+        transform(state.value).toPreferences().also { state.value = it }
+}
+
+class FakeAudiobookServerDao : AudiobookServerDao {
+    val rows = MutableStateFlow(emptyList<AudiobookServerEntity>())
+
+    override fun observeAll(): Flow<List<AudiobookServerEntity>> =
+        rows.map { all -> all.sortedByDescending { it.addedAt } }
+
+    override suspend fun getAll(): List<AudiobookServerEntity> = observeAll().first()
+
+    override suspend fun get(serverId: String): AudiobookServerEntity? = rows.value.firstOrNull { it.id == serverId }
+
+    override suspend fun upsert(server: AudiobookServerEntity) =
+        rows.update { all -> all.filterNot { it.id == server.id } + server }
+
+    override suspend fun setUsername(serverId: String, username: String) =
+        change({ it.id == serverId }) { it.copy(username = username) }
+
+    override suspend fun setVersion(address: String, version: String) =
+        change({ it.address == address }) { it.copy(version = version) }
+
+    override suspend fun setNeedsSignIn(serverId: String, needsSignIn: Boolean) =
+        change({ it.id == serverId }) { it.copy(needsSignIn = needsSignIn) }
+
+    override suspend fun delete(serverId: String) = rows.update { all -> all.filterNot { it.id == serverId } }
+
+    private fun change(
+        matches: (AudiobookServerEntity) -> Boolean,
+        change: (AudiobookServerEntity) -> AudiobookServerEntity
+    ) = rows.update { all -> all.map { if (matches(it)) change(it) else it } }
+}
+
+class FakeAudiobookDao : AudiobookDao {
+    val books = MutableStateFlow(emptyList<AudiobookEntity>())
+    val files = MutableStateFlow(emptyList<AudiobookFileEntity>())
+    val chapters = MutableStateFlow(emptyList<AudiobookChapterEntity>())
+
+    override fun observeLibrary(serverIds: List<String>): Flow<List<AudiobookEntity>> =
+        books.map { all -> all.filter { it.serverId in serverIds }.sortedBy { it.sortTitle.lowercase() } }
+
+    override fun observeBook(serverId: String, itemId: String): Flow<AudiobookEntity?> =
+        books.map { all -> all.firstOrNull { it.serverId == serverId && it.itemId == itemId } }
+
+    override fun observeFiles(serverId: String, itemId: String): Flow<List<AudiobookFileEntity>> =
+        files.map { all ->
+            all.filter { it.serverId == serverId && it.itemId == itemId }.sortedBy { it.fileIndex }
+        }
+
+    override fun observeChapters(serverId: String, itemId: String): Flow<List<AudiobookChapterEntity>> =
+        chapters.map { all ->
+            all.filter { it.serverId == serverId && it.itemId == itemId }.sortedBy { it.chapterIndex }
+        }
+
+    override suspend fun getBook(serverId: String, itemId: String): AudiobookEntity? =
+        observeBook(serverId, itemId).first()
+
+    override suspend fun getBooks(serverId: String, itemIds: List<String>): List<AudiobookEntity> =
+        books.value.filter { it.serverId == serverId && it.itemId in itemIds }
+
+    override suspend fun getFiles(serverId: String, itemId: String): List<AudiobookFileEntity> =
+        observeFiles(serverId, itemId).first()
+
+    override suspend fun getItemIds(serverId: String, libraryId: String): List<String> =
+        books.value.filter { it.serverId == serverId && it.libraryId == libraryId }.map { it.itemId }
+
+    override suspend fun getLibraryIds(serverId: String): List<String> =
+        books.value.filter { it.serverId == serverId }.map { it.libraryId }.distinct()
+
+    override suspend fun getItemIdsOnDevice(serverId: String): List<String> =
+        files.value.filter { it.serverId == serverId && it.localPath != null }.map { it.itemId }.distinct()
+
+    override suspend fun upsertBooks(books: List<AudiobookEntity>) {
+        val keys = books.map { it.serverId to it.itemId }.toSet()
+        this.books.update { all -> all.filterNot { (it.serverId to it.itemId) in keys } + books }
+    }
+
+    override suspend fun upsertFiles(files: List<AudiobookFileEntity>) {
+        val keys = files.map { Triple(it.serverId, it.itemId, it.ino) }.toSet()
+        this.files.update { all -> all.filterNot { Triple(it.serverId, it.itemId, it.ino) in keys } + files }
+    }
+
+    override suspend fun upsertChapters(chapters: List<AudiobookChapterEntity>) {
+        val keys = chapters.map { Triple(it.serverId, it.itemId, it.chapterIndex) }.toSet()
+        this.chapters.update { all ->
+            all.filterNot { Triple(it.serverId, it.itemId, it.chapterIndex) in keys } + chapters
+        }
+    }
+
+    override suspend fun deleteBooks(serverId: String, itemIds: List<String>) =
+        books.update { all -> all.filterNot { it.serverId == serverId && it.itemId in itemIds } }
+
+    override suspend fun deleteFiles(serverId: String, itemIds: List<String>) =
+        files.update { all -> all.filterNot { it.serverId == serverId && it.itemId in itemIds } }
+
+    override suspend fun deleteChapters(serverId: String, itemIds: List<String>) =
+        chapters.update { all -> all.filterNot { it.serverId == serverId && it.itemId in itemIds } }
+}
+
+class FakeAudiobookProgressDao(private val books: FakeAudiobookDao) : AudiobookProgressDao {
+    val rows = MutableStateFlow(emptyList<AudiobookProgressEntity>())
+    val sessions = MutableStateFlow(emptyList<AudiobookSessionEntity>())
+
+    override fun observeContinueListening(serverIds: List<String>): Flow<List<AudiobookInProgress>> =
+        rows.map { all ->
+            all.filter { it.serverId in serverIds && !it.isFinished && !it.isHidden && it.currentTimeSeconds > 0 }
+                .sortedByDescending { it.lastUpdate }
+                .mapNotNull { row -> books.getBook(row.serverId, row.itemId)?.let { AudiobookInProgress(it, row) } }
+        }
+
+    override fun observe(serverId: String, itemId: String): Flow<AudiobookProgressEntity?> =
+        rows.map { all -> all.firstOrNull { it.serverId == serverId && it.itemId == itemId } }
+
+    override suspend fun get(serverId: String, itemId: String): AudiobookProgressEntity? =
+        observe(serverId, itemId).first()
+
+    override suspend fun getAll(serverId: String): List<AudiobookProgressEntity> =
+        rows.value.filter { it.serverId == serverId }
+
+    override suspend fun getPending(serverId: String): List<AudiobookProgressEntity> =
+        getAll(serverId).filter { it.isPending }.sortedBy { it.lastUpdate }
+
+    override suspend fun upsert(rows: List<AudiobookProgressEntity>) {
+        val keys = rows.map { it.serverId to it.itemId }.toSet()
+        this.rows.update { all -> all.filterNot { (it.serverId to it.itemId) in keys } + rows }
+    }
+
+    override suspend fun settle(serverId: String, itemId: String, sentUpdate: Instant) = rows.update { all ->
+        all.map {
+            val isSent = it.serverId == serverId && it.itemId == itemId && it.lastUpdate == sentUpdate
+            if (isSent) it.copy(isPending = false) else it
+        }
+    }
+
+    override suspend fun getSessions(serverId: String): List<AudiobookSessionEntity> =
+        sessions.value.filter { it.serverId == serverId }.sortedBy { it.startedAt }
+
+    override suspend fun upsertSession(session: AudiobookSessionEntity) =
+        sessions.update { all -> all.filterNot { it.id == session.id } + session }
+
+    override suspend fun deleteSession(id: String, sentUpdate: Instant) =
+        sessions.update { all -> all.filterNot { it.id == id && it.updatedAt == sentUpdate } }
+}
+
+/**
+ * The audiobook data layer over in-memory tables, talking to whatever address a test signs in to.
+ */
+class AudiobookBench(val store: DataStore<Preferences> = MemoryPreferences()) {
+    private val moshi = Moshi.Builder().build()
+    private val certs = mockk<UserCertStore> { every { trustManager() } returns null }
+
+    val api = AudiobookshelfApiClient(moshi, certs)
+    val preferences = AudiobookshelfPreferencesRepository(store, moshi)
+    val serverDao = FakeAudiobookServerDao()
+    val bookDao = FakeAudiobookDao()
+    val progressDao = FakeAudiobookProgressDao(bookDao)
+    val servers = AudiobookshelfServerStore(serverDao, preferences)
+    val session = AudiobookshelfSession(servers, api)
+    val repository = AudiobookRepository(
+        serverStore = servers,
+        api = api,
+        bookDao = bookDao,
+        progressDao = progressDao,
+        librarySync = AudiobookLibrarySync(session, api, bookDao, LibrarySyncPace(playingPauseMs = 0L)),
+        progressSync = AudiobookProgressSync(session, api, progressDao, preferences)
+    )
+
+    /**
+     * Signs in and returns the server's id.
+     */
+    suspend fun signIn(address: String, access: String = "a1", refresh: String? = "r1"): String {
+        servers.setCurrentAddress(address)
+        servers.signIn(AudiobookshelfAccount("reader", access, refresh))
+        return servers.current.first()!!.server.id
+    }
+
+    /**
+     * Adds a server beside the ones signed in to.
+     */
+    suspend fun addServer(id: String, address: String, access: String, refresh: String?) {
+        serverDao.upsert(AudiobookServerEntity(id, address, "reader", null, false, Instant.ofEpochMilli(1)))
+        preferences.setTokens(id, com.nendo.argosy.data.preferences.AudiobookshelfTokens(access, refresh))
+    }
+}

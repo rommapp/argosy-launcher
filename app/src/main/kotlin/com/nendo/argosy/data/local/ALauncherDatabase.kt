@@ -206,9 +206,15 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.AutoTuningGameEntity::class,
         com.nendo.argosy.data.local.entity.SteamAchievementEntity::class,
         com.nendo.argosy.data.local.entity.GameOverlayLayoutEntity::class,
-        com.nendo.argosy.data.local.entity.GameRunEntity::class
+        com.nendo.argosy.data.local.entity.GameRunEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookServerEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookFileEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookChapterEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookProgressEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookSessionEntity::class
     ],
-    version = 256,
+    version = 257,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -295,5 +301,8 @@ abstract class ALauncherDatabase : RoomDatabase() {
     abstract fun musicPlaylistOrderDao(): com.nendo.argosy.data.local.dao.MusicPlaylistOrderDao
     abstract fun rommSteamGameDao(): com.nendo.argosy.data.local.dao.RommSteamGameDao
     abstract fun performanceProfileDao(): com.nendo.argosy.data.local.dao.PerformanceProfileDao
+    abstract fun audiobookServerDao(): com.nendo.argosy.data.local.dao.AudiobookServerDao
+    abstract fun audiobookDao(): com.nendo.argosy.data.local.dao.AudiobookDao
+    abstract fun audiobookProgressDao(): com.nendo.argosy.data.local.dao.AudiobookProgressDao
 
 }

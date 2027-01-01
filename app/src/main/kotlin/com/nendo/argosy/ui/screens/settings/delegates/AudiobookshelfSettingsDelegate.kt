@@ -2,7 +2,6 @@ package com.nendo.argosy.ui.screens.settings.delegates
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
-import com.nendo.argosy.data.preferences.AudiobookshelfPreferencesRepository
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfBrowserSignIn
@@ -10,6 +9,7 @@ import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfHttpException
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfLoginPageException
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfReturnAddressException
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServer
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSignedOutException
 import com.nendo.argosy.data.remote.audiobookshelf.NotAudiobookshelfException
@@ -34,7 +34,7 @@ private const val HTTP_SERVER_ERROR = 500
  * an account once the server has accepted it.
  */
 class AudiobookshelfSettingsDelegate @Inject constructor(
-    private val preferences: AudiobookshelfPreferencesRepository,
+    private val servers: AudiobookshelfServerStore,
     private val api: AudiobookshelfApiClient,
     private val session: AudiobookshelfSession,
     private val browserSignIn: AudiobookshelfBrowserSignIn
@@ -43,12 +43,13 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
     val state: StateFlow<AudiobookshelfState> = _state.asStateFlow()
 
     suspend fun hydrate() {
-        val prefs = preferences.preferences.first()
+        val account = servers.current.first()
+        val isSignedIn = account?.isSignedIn == true
         _state.update {
             it.copy(
-                serverUrl = prefs.serverUrl.orEmpty(),
-                isSignedIn = prefs.isSignedIn,
-                userName = prefs.username.orEmpty()
+                serverUrl = account?.server?.address.orEmpty(),
+                isSignedIn = isSignedIn,
+                userName = account?.server?.username.takeIf { isSignedIn }.orEmpty()
             )
         }
     }
@@ -135,7 +136,7 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
             val address = ServerAddress.resolve(typed) { api.status(it).isSuccess }
             api.status(address)
                 .onSuccess { server ->
-                    preferences.setServerUrl(server.address)
+                    servers.setCurrentAddress(server.address)
                     hydrate()
                     showServer(server)
                     closeForm()
@@ -164,7 +165,7 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
     }
 
     private suspend fun storeAccount(account: AudiobookshelfAccount) {
-        preferences.setAccount(account.username, account.accessToken, account.refreshToken)
+        servers.signIn(account)
         hydrate()
         refreshConnection()
     }
@@ -179,6 +180,7 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
             return
         }
         showServer(status)
+        servers.setVersion(server, status.version)
         if (!_state.value.isSignedIn) {
             _state.update { it.copy(connection = AudiobookshelfConnection.CONNECTED) }
             return

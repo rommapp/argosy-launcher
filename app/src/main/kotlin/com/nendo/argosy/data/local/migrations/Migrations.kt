@@ -4927,6 +4927,63 @@ object Migration_255_256 : Migration(255, 256) {
     }
 }
 
+object Migration_256_257 : Migration(256, 257) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_servers` (" +
+                "`id` TEXT NOT NULL, `address` TEXT NOT NULL, `username` TEXT, `version` TEXT, " +
+                "`needsSignIn` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobooks` (" +
+                "`serverId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `libraryId` TEXT NOT NULL, `mediaId` TEXT, " +
+                "`title` TEXT NOT NULL, `sortTitle` TEXT NOT NULL, `subtitle` TEXT, `author` TEXT, " +
+                "`authorSort` TEXT, `narrator` TEXT, `seriesName` TEXT, `seriesSequence` TEXT, " +
+                "`description` TEXT, `genres` TEXT, `publishedYear` INTEGER, `language` TEXT, " +
+                "`durationSeconds` REAL NOT NULL, `sizeBytes` INTEGER, `addedAt` INTEGER, `updatedAt` INTEGER, " +
+                "PRIMARY KEY(`serverId`, `itemId`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_audiobooks_serverId_libraryId` ON `audiobooks` (`serverId`, `libraryId`)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_files` (" +
+                "`serverId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `ino` TEXT NOT NULL, " +
+                "`fileIndex` INTEGER NOT NULL, `mimeType` TEXT, `durationSeconds` REAL NOT NULL, " +
+                "`startOffsetSeconds` REAL NOT NULL, `sizeBytes` INTEGER, `localPath` TEXT, " +
+                "`downloadState` TEXT NOT NULL, PRIMARY KEY(`serverId`, `itemId`, `ino`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_chapters` (" +
+                "`serverId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `chapterIndex` INTEGER NOT NULL, " +
+                "`startSeconds` REAL NOT NULL, `endSeconds` REAL NOT NULL, `title` TEXT NOT NULL, " +
+                "PRIMARY KEY(`serverId`, `itemId`, `chapterIndex`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_progress` (" +
+                "`serverId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `currentTimeSeconds` REAL NOT NULL, " +
+                "`durationSeconds` REAL NOT NULL, `isFinished` INTEGER NOT NULL, `isHidden` INTEGER NOT NULL, " +
+                "`lastUpdate` INTEGER NOT NULL, `isPending` INTEGER NOT NULL, `speed` REAL, " +
+                "PRIMARY KEY(`serverId`, `itemId`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_audiobook_progress_serverId_isPending` " +
+                "ON `audiobook_progress` (`serverId`, `isPending`)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_sessions` (" +
+                "`id` TEXT NOT NULL, `serverId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `libraryId` TEXT NOT NULL, " +
+                "`mediaId` TEXT, `title` TEXT NOT NULL, `author` TEXT, `durationSeconds` REAL NOT NULL, " +
+                "`startTimeSeconds` REAL NOT NULL, `currentTimeSeconds` REAL NOT NULL, " +
+                "`listenedSeconds` REAL NOT NULL, `startedAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_audiobook_sessions_serverId` ON `audiobook_sessions` (`serverId`)"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

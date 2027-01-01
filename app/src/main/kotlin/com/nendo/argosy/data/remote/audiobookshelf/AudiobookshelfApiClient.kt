@@ -27,6 +27,8 @@ private const val READ_TIMEOUT_SECONDS = 60L
 private const val APP_NAME = "audiobookshelf"
 private const val STATUS_PATH = "status"
 private const val MAX_ERROR_LENGTH = 200L
+private const val ITEMS_IN_PROGRESS_LIMIT = 100
+private const val HTTP_NOT_FOUND = 404
 private val JSON = "application/json".toMediaType()
 
 @Singleton
@@ -38,7 +40,14 @@ class AudiobookshelfApiClient @Inject constructor(
     private val loginAdapter = moshi.adapter(AudiobookshelfLoginDto::class.java)
     private val librariesAdapter = moshi.adapter(AudiobookshelfLibrariesDto::class.java)
     private val itemPageAdapter = moshi.adapter(AudiobookshelfItemPageDto::class.java)
-    private val credentialsAdapter = moshi.adapter<Map<String, String>>(
+    private val itemAdapter = moshi.adapter(AudiobookshelfItemDto::class.java)
+    private val itemsInProgressAdapter = moshi.adapter(AudiobookshelfItemsInProgressDto::class.java)
+    private val meAdapter = moshi.adapter(AudiobookshelfMeDto::class.java)
+    private val progressAdapter = moshi.adapter(AudiobookshelfProgressDto::class.java)
+    private val progressUpdateAdapter = moshi.adapter(AudiobookshelfProgressUpdate::class.java)
+    private val sessionsAdapter = moshi.adapter(AudiobookshelfSessionsRequest::class.java)
+    private val sessionResultsAdapter = moshi.adapter(AudiobookshelfSessionResultsDto::class.java)
+    private val credentialsAdapter =moshi.adapter<Map<String, String>>(
         Types.newParameterizedType(Map::class.java, String::class.java, String::class.java)
     )
 
@@ -88,9 +97,105 @@ class AudiobookshelfApiClient @Inject constructor(
         httpClient.newCall(withRefreshToken(serverUrl, "logout", refreshToken)).execute().use(::requireSuccess)
     }
 
-    suspend fun libraryIds(serverUrl: String, accessToken: String): Result<List<String>> = request {
+    suspend fun libraries(serverUrl: String, accessToken: String): Result<List<AudiobookshelfLibraryDto>> = request {
         get(endpoint(serverUrl, "api/libraries").build(), accessToken, librariesAdapter)
-            .libraries.orEmpty().map { it.id }
+            .libraries ?: throw IOException("The answer has no libraries")
+    }
+
+    /**
+     * One page of a library, oldest book first, with [page] counted from 0.
+     */
+    suspend fun items(
+        serverUrl: String,
+        accessToken: String,
+        libraryId: String,
+        page: Int,
+        limit: Int
+    ): Result<AudiobookshelfItemPageDto> = request {
+        val url = endpoint(serverUrl, "api/libraries").addPathSegment(libraryId).addPathSegment("items")
+            .addQueryParameter("limit", limit.toString())
+            .addQueryParameter("page", page.toString())
+            .addQueryParameter("sort", "addedAt")
+            .addQueryParameter("minified", "1")
+            .build()
+        get(url, accessToken, itemPageAdapter)
+    }
+
+    suspend fun item(serverUrl: String, accessToken: String, itemId: String): Result<AudiobookshelfItemDto> = request {
+        val url = endpoint(serverUrl, "api/items").addPathSegment(itemId).addQueryParameter("expanded", "1").build()
+        get(url, accessToken, itemAdapter)
+    }
+
+    suspend fun itemsInProgress(serverUrl: String, accessToken: String): Result<List<AudiobookshelfItemDto>> =
+        request {
+            val url = endpoint(serverUrl, "api/me/items-in-progress")
+                .addQueryParameter("limit", ITEMS_IN_PROGRESS_LIMIT.toString())
+                .build()
+            get(url, accessToken, itemsInProgressAdapter).libraryItems.orEmpty()
+        }
+
+    /**
+     * The address of a book's cover, which the server gives out without a sign-in. A new [version]
+     * makes it a new address.
+     */
+    fun coverUrl(serverUrl: String, itemId: String, version: Long?): String? = runCatching {
+        endpoint(serverUrl, "api/items").addPathSegment(itemId).addPathSegment("cover")
+            .apply { if (version != null) addQueryParameter("ts", version.toString()) }
+            .build().toString()
+    }.getOrNull()
+
+    suspend fun allProgress(serverUrl: String, accessToken: String): Result<List<AudiobookshelfProgressDto>> =
+        request {
+            get(endpoint(serverUrl, "api/me").build(), accessToken, meAdapter)
+                .mediaProgress ?: throw IOException("The answer has no progress")
+        }
+
+    /**
+     * The server's progress for one book, or null when it has none.
+     */
+    suspend fun itemProgress(
+        serverUrl: String,
+        accessToken: String,
+        itemId: String
+    ): Result<AudiobookshelfProgressDto?> = request {
+        try {
+            get(progressUrl(serverUrl, itemId), accessToken, progressAdapter)
+        } catch (e: AudiobookshelfHttpException) {
+            if (e.code == HTTP_NOT_FOUND) null else throw e
+        }
+    }
+
+    suspend fun updateProgress(
+        serverUrl: String,
+        accessToken: String,
+        itemId: String,
+        update: AudiobookshelfProgressUpdate
+    ): Result<Unit> = request {
+        val call = Request.Builder()
+            .url(progressUrl(serverUrl, itemId))
+            .header("Authorization", "Bearer $accessToken")
+            .patch(progressUpdateAdapter.toJson(update).toRequestBody(JSON))
+            .build()
+        httpClient.newCall(call).execute().use(::requireSuccess)
+    }
+
+    /**
+     * Sends listening done away from the server and returns the ids of the sessions it turned down.
+     */
+    suspend fun sendSessions(
+        serverUrl: String,
+        accessToken: String,
+        sessions: AudiobookshelfSessionsRequest
+    ): Result<Set<String>> = request {
+        val call = Request.Builder()
+            .url(endpoint(serverUrl, "api/session/local-all").build())
+            .header("Authorization", "Bearer $accessToken")
+            .post(sessionsAdapter.toJson(sessions).toRequestBody(JSON))
+            .build()
+        httpClient.newCall(call).execute().use { decode(it, sessionResultsAdapter) }
+            .results.orEmpty()
+            .filter { it.success == false }
+            .mapNotNullTo(mutableSetOf()) { it.id }
     }
 
     suspend fun itemCount(serverUrl: String, accessToken: String, libraryId: String): Result<Int> = request {
@@ -110,6 +215,9 @@ class AudiobookshelfApiClient @Inject constructor(
 
     internal suspend fun <T> request(block: () -> T): Result<T> =
         withContext(Dispatchers.IO) { runCatching(block) }
+
+    private fun progressUrl(serverUrl: String, itemId: String): HttpUrl =
+        endpoint(serverUrl, "api/me/progress").addPathSegment(itemId).build()
 
     private fun withRefreshToken(serverUrl: String, path: String, refreshToken: String): Request =
         Request.Builder()

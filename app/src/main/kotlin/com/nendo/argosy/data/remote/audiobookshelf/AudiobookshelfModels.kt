@@ -73,12 +73,3 @@ data class AudiobookshelfUserDto(
         return AudiobookshelfAccount(username.orEmpty(), access, refreshToken?.takeIf { it.isNotBlank() })
     }
 }
-
-@JsonClass(generateAdapter = true)
-data class AudiobookshelfLibrariesDto(val libraries: List<AudiobookshelfLibraryDto>? = null)
-
-@JsonClass(generateAdapter = true)
-data class AudiobookshelfLibraryDto(val id: String)
-
-@JsonClass(generateAdapter = true)
-data class AudiobookshelfItemPageDto(val total: Int? = null)

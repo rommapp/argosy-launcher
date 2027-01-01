@@ -26,6 +26,7 @@ import com.nendo.argosy.data.model.ResolvedOverlayLayout
 import com.nendo.argosy.data.preferences.ControlsPreferences
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.domain.model.RetroAccentFrom
 import com.nendo.argosy.hardware.DeviceScreens
 import com.nendo.argosy.hardware.FanController
 import com.nendo.argosy.data.model.TuningScope
@@ -83,6 +84,7 @@ data class QuickSettingsState(
     val hapticEnabled: Boolean = true,
     val vibrationStrength: Float = ControlsPreferences.DEFAULT_HAPTIC_STRENGTH,
     val primaryColor: Int? = null,
+    val accentFrom: RetroAccentFrom = RetroAccentFrom.MINE,
     val swapAB: Boolean = false,
     val swapXY: Boolean = false,
     val swapStartSelect: Boolean = false,
@@ -117,8 +119,15 @@ data class QuickSettingsState(
     val tuning: QuickTuningUi? = null,
     val controllers: QuickControllersUi? = null
 ) {
+    val accentFollowsGame: Boolean get() = accentFrom != RetroAccentFrom.MINE
+    val hasAccent: Boolean get() = primaryColor != null || accentFollowsGame
     val deviceControlsLocked: Boolean get() = deviceSettingsSupported && !deviceSettingsEnabled
     val activityIdle: Boolean get() = activity.downloads.isEmpty() && activity.sync == null
+
+    /**
+     * The accent on screen, where [gameAccent] is the selected game's. Null is the default one.
+     */
+    fun accentInUse(gameAccent: Int?): Int? = gameAccent.takeIf { accentFollowsGame } ?: primaryColor
 }
 
 /**

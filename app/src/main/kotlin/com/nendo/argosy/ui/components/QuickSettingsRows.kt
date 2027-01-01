@@ -395,7 +395,8 @@ internal fun QuickSwitchedSliderRow(
     onFocus: () -> Unit,
     onToggle: (Boolean) -> Unit,
     onFractionChange: (Float) -> Unit,
-    offText: String? = null
+    offText: String? = null,
+    spectrum: List<Color>? = null
 ) {
     val phase = rememberSwitchedPhase(on)
     val offLabel = offText ?: stringResource(R.string.ui_quick_settings_off)
@@ -430,7 +431,8 @@ internal fun QuickSwitchedSliderRow(
                     onFocus()
                     onFractionChange(value)
                 },
-                focused = isFocused
+                focused = isFocused,
+                spectrum = spectrum
             )
         }
     }

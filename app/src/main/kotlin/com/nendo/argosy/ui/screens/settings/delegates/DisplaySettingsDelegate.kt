@@ -168,7 +168,12 @@ class DisplaySettingsDelegate @Inject constructor(
     fun setPrimaryColor(scope: CoroutineScope, color: Int?) {
         scope.launch {
             displayPreferences.setPrimaryColor(color)
-            _state.update { it.copy(primaryColor = color) }
+            _state.update {
+                it.copy(
+                    primaryColor = color,
+                    homeLayout = it.homeLayout.copy(retro = it.homeLayout.retro.withOwnAccent())
+                )
+            }
         }
     }
 

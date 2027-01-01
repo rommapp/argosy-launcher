@@ -31,6 +31,11 @@ object AccentHue {
 
     fun colorAt(hue: Float): Int = Color.hsl(hue.mod(360f), SATURATION, LIGHTNESS).toArgb()
 
+    /**
+     * The colors of [colorAt] from one end of the color wheel to the other.
+     */
+    val SPECTRUM: List<Color> = (0..360 step 30).map { Color.hsl(it.toFloat(), SATURATION, LIGHTNESS) }
+
     fun shifted(color: Int?, delta: Float): Int = colorAt(hueOf(color) + delta)
 
     val SWATCHES: List<Int?> = listOf(

@@ -449,9 +449,16 @@ class DisplayPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.COMPACT_STATUS_BAR] = compact }
     }
 
+    /**
+     * Stores the player's accent, null for the default one. The 16-bit look then uses it in place of
+     * the console's or the cover's.
+     */
     suspend fun setPrimaryColor(color: Int?) {
         dataStore.edit { prefs ->
             if (color != null) prefs[Keys.PRIMARY_COLOR] = color else prefs.remove(Keys.PRIMARY_COLOR)
+            val layout = prefs[Keys.HOME_LAYOUT_CONFIG]
+                ?.let(com.nendo.argosy.domain.model.HomeLayoutSettings::fromJson) ?: return@edit
+            prefs[Keys.HOME_LAYOUT_CONFIG] = layout.copy(retro = layout.retro.withOwnAccent()).toJson()
         }
     }
 

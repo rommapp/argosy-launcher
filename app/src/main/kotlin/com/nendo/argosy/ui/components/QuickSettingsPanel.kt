@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.ThemeMode
+import com.nendo.argosy.domain.model.RetroAccentFrom
 import com.nendo.argosy.hardware.FanController
 import com.nendo.argosy.ui.common.OverlayEditingEffect
 import com.nendo.argosy.ui.components.tuning.ClockLimitStrings
@@ -76,7 +77,9 @@ import com.nendo.argosy.ui.primitives.Overlay
 import com.nendo.argosy.ui.primitives.OverlayEdge
 import com.nendo.argosy.ui.primitives.OverlayTier
 import com.nendo.argosy.ui.primitives.rowPaddingHorizontal
+import androidx.compose.ui.graphics.toArgb
 import com.nendo.argosy.ui.theme.AccentHue
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -347,14 +350,19 @@ private fun QuickSettingsItemRow(
         QuickSettingsItem.Accent -> QuickSwitchedSliderRow(
             icon = Icons.Default.Palette,
             label = stringResource(R.string.ui_quick_settings_accent),
-            on = state.primaryColor != null,
-            fraction = AccentHue.hueOf(state.primaryColor) / 360f,
-            valueText = "",
+            on = state.hasAccent,
+            fraction = AccentHue.hueOf(state.accentInUse(PixelLook.gameAccent?.toArgb())) / 360f,
+            valueText = when (state.accentFrom) {
+                RetroAccentFrom.MINE -> ""
+                RetroAccentFrom.CONSOLE -> stringResource(R.string.ui_quick_settings_accent_console)
+                RetroAccentFrom.COVER -> stringResource(R.string.ui_quick_settings_accent_cover)
+            },
             offText = stringResource(R.string.ui_quick_settings_accent_default),
             isFocused = isFocused,
             onFocus = focus,
             onToggle = controller::setAccentEnabled,
-            onFractionChange = controller::setAccentHue
+            onFractionChange = controller::setAccentHue,
+            spectrum = AccentHue.SPECTRUM
         )
 
         QuickSettingsItem.ScreenBrightness -> QuickSliderRow(

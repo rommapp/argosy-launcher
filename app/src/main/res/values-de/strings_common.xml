@@ -629,6 +629,8 @@
     <string name="ui_quick_settings_theme">Design</string>
     <string name="ui_quick_settings_accent">Akzentfarbe</string>
     <string name="ui_quick_settings_accent_default">Standard</string>
+    <string name="ui_quick_settings_accent_console">Konsole</string>
+    <string name="ui_quick_settings_accent_cover">Cover</string>
     <string name="ui_quick_settings_theme_light">Hell</string>
     <string name="ui_quick_settings_theme_dark">Dunkel</string>
     <string name="ui_quick_settings_theme_system">System</string>

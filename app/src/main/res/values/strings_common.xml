@@ -1392,6 +1392,10 @@
     <!-- Value of that row while it uses the theme's own colour instead of a custom one.
          Adjective. -->
     <string name="ui_quick_settings_accent_default">Default</string>
+    <!-- Value of that row in the Classic look while the color follows the selected game's console,
+         or its cover picture. Nouns. -->
+    <string name="ui_quick_settings_accent_console">Console</string>
+    <string name="ui_quick_settings_accent_cover">Cover</string>
     <!-- Theme option on a narrow segment: always light. Adjective. -->
     <string name="ui_quick_settings_theme_light">Light</string>
     <!-- Theme option on a narrow segment: always dark. Adjective. -->

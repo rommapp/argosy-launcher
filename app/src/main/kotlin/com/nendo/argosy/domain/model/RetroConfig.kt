@@ -44,6 +44,8 @@ data class RetroConfig(
 ) : HomeLayoutConfig {
     override val kind: HomeLayoutKind get() = HomeLayoutKind.RETRO
 
+    fun withOwnAccent(): RetroConfig = copy(accentFrom = RetroAccentFrom.MINE)
+
     fun toJson(): JSONObject = JSONObject().apply {
         put(KEY_ACCENT_FROM, accentFrom.name)
         put(KEY_ACCENT_STRENGTH, accentStrength)

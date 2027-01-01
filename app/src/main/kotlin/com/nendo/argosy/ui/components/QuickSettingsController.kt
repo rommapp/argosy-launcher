@@ -19,6 +19,8 @@ import com.nendo.argosy.data.preferences.ScreenOrientationMode
 import com.nendo.argosy.data.preferences.SyncPreferencesRepository
 import com.nendo.argosy.data.preferences.ThemeMode
 import com.nendo.argosy.data.preferences.UserPreferencesRepository
+import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.RetroAccentFrom
 import com.nendo.argosy.data.social.SocialConnectionState
 import com.nendo.argosy.data.social.SocialRepository
 import com.nendo.argosy.hardware.AynFanSettings
@@ -46,7 +48,9 @@ import com.nendo.argosy.ui.components.power.QuickPowerController
 import com.nendo.argosy.ui.components.power.QuickPowerState
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.input.HapticFeedbackManager
+import androidx.compose.ui.graphics.toArgb
 import com.nendo.argosy.ui.theme.AccentHue
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.input.HapticPattern
 import com.nendo.argosy.ui.input.InputDispatcher.Companion.computeWrappedIndex
 import com.nendo.argosy.ui.primitives.ValueEditState
@@ -264,6 +268,8 @@ class QuickSettingsController(
             themeMode = prefs.display.themeMode,
             screenOrientation = prefs.display.screenOrientation,
             primaryColor = prefs.display.primaryColor,
+            accentFrom = prefs.display.homeLayout.takeIf { it.selected == HomeLayoutKind.RETRO }?.retro?.accentFrom
+                ?: RetroAccentFrom.MINE,
             soundEnabled = prefs.controls.soundEnabled,
             hapticEnabled = prefs.controls.hapticEnabled,
             vibrationStrength = prefs.controls.hapticStrength,
@@ -672,18 +678,19 @@ class QuickSettingsController(
 
     fun setAccentEnabled(enabled: Boolean) {
         val current = state.value.primaryColor
-        if (!enabled && current != null) lastCustomAccent = current
+        if (current != null) lastCustomAccent = current
         val next = if (enabled) lastCustomAccent ?: AccentHue.colorAt(AccentHue.hueOf(null)) else null
         scope.launch { displayPreferencesRepository.setPrimaryColor(next) }
     }
 
     fun setAccentHue(fraction: Float) {
-        if (state.value.primaryColor == null) return
+        if (!state.value.hasAccent) return
         scope.launch { displayPreferencesRepository.setPrimaryColor(AccentHue.colorAt(fraction.coerceIn(0f, 1f) * 360f)) }
     }
 
     private fun stepAccent(state: QuickSettingsState, delta: Int): InputResult {
-        val color = state.primaryColor ?: return InputResult.handled(SoundType.BOUNDARY)
+        if (!state.hasAccent) return InputResult.handled(SoundType.BOUNDARY)
+        val color = state.accentInUse(PixelLook.gameAccent?.toArgb())
         scope.launch { displayPreferencesRepository.setPrimaryColor(AccentHue.shifted(color, AccentHue.STEP * delta)) }
         return InputResult.HANDLED
     }
@@ -859,7 +866,7 @@ class QuickSettingsController(
                 InputResult.toggled(enabled, if (enabled) SoundType.TOGGLE else SoundType.SILENT)
             }
             QuickSettingsItem.Accent -> {
-                val enabled = snapshot.primaryColor == null
+                val enabled = !snapshot.hasAccent
                 setAccentEnabled(enabled)
                 InputResult.toggled(enabled, if (enabled) SoundType.TOGGLE else SoundType.SILENT)
             }

@@ -629,6 +629,8 @@
     <string name="ui_quick_settings_theme">थीम</string>
     <string name="ui_quick_settings_accent">एक्सेंट रंग</string>
     <string name="ui_quick_settings_accent_default">डिफ़ॉल्ट</string>
+    <string name="ui_quick_settings_accent_console">कंसोल</string>
+    <string name="ui_quick_settings_accent_cover">कवर</string>
     <string name="ui_quick_settings_theme_light">लाइट</string>
     <string name="ui_quick_settings_theme_dark">डार्क</string>
     <string name="ui_quick_settings_theme_system">सिस्टम</string>

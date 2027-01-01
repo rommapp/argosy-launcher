@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.lerp
 import com.nendo.argosy.ui.retro.RetroColors
 import com.nendo.argosy.ui.retro.alertFace
 import com.nendo.argosy.ui.retro.frameStep
@@ -93,6 +94,20 @@ internal fun DrawScope.pixelSlider(fraction: Float, lit: Color, unlit: Color) = 
         pixelRect(x, top, (fill - x).coerceIn(0, wide), CELL_HEIGHT, lit)
     }
 }
+
+internal fun DrawScope.pixelSpectrum(colors: List<Color>, marker: Color?, fraction: Float) =
+    inPixels(frameStep(density)) {
+        val top = (pixelHeight - CELL_HEIGHT) / 2
+        val pitch = CELL_WIDTH + CELL_GAP
+        val chosen = ((pixelWidth - 1) * fraction).roundToInt() / pitch * pitch
+        for (x in 0 until pixelWidth step pitch) {
+            val place = x.toFloat() / pixelWidth * (colors.size - 1)
+            val color = lerp(colors[place.toInt()], colors[(place.toInt() + 1).coerceAtMost(colors.lastIndex)], place % 1f)
+            val wide = minOf(CELL_WIDTH, pixelWidth - x)
+            if (marker != null && x == chosen) pixelRect(x - 1, top - 2, wide + 2, CELL_HEIGHT + 4, marker)
+            pixelRect(x, top, wide, CELL_HEIGHT, color)
+        }
+    }
 
 internal fun DrawScope.pixelBusy(phase: Float, color: Color) = inPixels(frameStep(density)) {
     val block = ((minOf(pixelWidth, pixelHeight) - 2) / BUSY_BLOCKS).coerceAtLeast(1)

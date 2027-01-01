@@ -74,6 +74,10 @@ fun rememberSwitchedPhase(on: Boolean): Float {
 private fun phaseTween(distance: Float) =
     tween<Float>((Motion.durationMicro * distance.coerceIn(0f, 1f)).toInt(), easing = Motion.argosyEase)
 
+/**
+ * The slider of a switched control at [phase]. With a [spectrum] the whole track shows those colors
+ * and only the thumb marks the value.
+ */
 @Composable
 fun SwitchedTrackSlider(
     value: Float,
@@ -81,6 +85,7 @@ fun SwitchedTrackSlider(
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
     focused: Boolean = false,
+    spectrum: List<Color>? = null,
 ) {
     val theme = LocalArgosyTheme.current
     val editing = ValueRowClaim(focused, ValueRowKind.Adjust)
@@ -110,6 +115,10 @@ fun SwitchedTrackSlider(
             },
     ) {
         val fraction = value.coerceIn(0f, 1f)
+        if (PixelLook.isOn && spectrum != null) {
+            pixelSpectrum(spectrum, marker = theme.textPrimary.takeIf { interactive }, fraction)
+            return@Canvas
+        }
         if (PixelLook.isOn) {
             val lit = if (editing) theme.accentInk else fillColor
             pixelSlider(if (interactive) fraction else 0f, lit, theme.surfaceOverlay.copy(alpha = trackAlpha))
@@ -126,7 +135,15 @@ fun SwitchedTrackSlider(
             size = Size(size.width, trackPx),
             cornerRadius = radius,
         )
-        if (fillScale < 1f && fillWidth > 0f) {
+        if (spectrum != null) {
+            drawRoundRect(
+                brush = Brush.horizontalGradient(spectrum),
+                topLeft = Offset(0f, centerY - trackPx / 2f),
+                size = Size(size.width, trackPx),
+                cornerRadius = radius,
+            )
+        }
+        if (spectrum == null && fillScale < 1f && fillWidth > 0f) {
             drawRoundRect(
                 color = theme.hairlineHigh.copy(alpha = theme.hairlineHigh.alpha * (1f - fillScale)),
                 topLeft = Offset(0f, centerY - trackPx / 2f),
@@ -135,7 +152,7 @@ fun SwitchedTrackSlider(
                 style = Stroke(width = Dimens.borderThin.toPx()),
             )
         }
-        if (fillScale > 0f) {
+        if (spectrum == null && fillScale > 0f) {
             val fillHeight = trackPx * fillScale
             drawRoundRect(
                 brush = Brush.horizontalGradient(

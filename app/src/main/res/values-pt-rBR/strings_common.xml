@@ -624,6 +624,8 @@
     <string name="ui_quick_settings_root_access_request">Solicitar</string>
     <string name="ui_quick_settings_accent">Cor de destaque</string>
     <string name="ui_quick_settings_accent_default">Padrão</string>
+    <string name="ui_quick_settings_accent_console">Console</string>
+    <string name="ui_quick_settings_accent_cover">Capa</string>
     <string name="ui_quick_settings_theme_light">Claro</string>
     <string name="ui_quick_settings_theme_dark">Escuro</string>
     <string name="ui_quick_settings_theme_system">Sistema</string>

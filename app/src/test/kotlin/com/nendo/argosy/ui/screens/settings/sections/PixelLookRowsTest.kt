@@ -21,7 +21,7 @@ class PixelLookRowsTest {
         assertEquals(
             listOf(
                 "style", "theme", "accentColor", "retroAccentFrom", "retroAccentStrength", "retroWindowShade",
-                "retroCoverColors", "retroShell", "retroBackdrop", "retroScanlines", "iconPack"
+                "retroCoverColors", "retroShell", "retroBackdrop", "retroNotices", "retroScanlines", "iconPack"
             ),
             rows(themeSettings, HomeLayoutKind.RETRO)
         )

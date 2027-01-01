@@ -151,7 +151,7 @@ fun UserAvatar(user: SocialUser, size: Dp, modifier: Modifier = Modifier) = Soci
 fun presenceOnlineColor(): Color =
     if (LocalArgosyTheme.current.isDark) ColorTokens.Domain.Presence.Online.dark else ColorTokens.Domain.Presence.Online.light
 
-private fun decodeAvatarPng(base64: String?): ImageBitmap? {
+internal fun decodeAvatarPng(base64: String?): ImageBitmap? {
     if (base64.isNullOrEmpty()) return null
     return runCatching {
         val bytes = android.util.Base64.decode(base64, android.util.Base64.NO_WRAP)

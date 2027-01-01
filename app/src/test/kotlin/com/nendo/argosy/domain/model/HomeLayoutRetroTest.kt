@@ -12,7 +12,8 @@ class HomeLayoutRetroTest {
         coverColors = RetroCoverColors.SIXTEEN,
         scanlines = true,
         shell = RetroShell.GENESIS,
-        backdrop = RetroBackdropKind.GAME_ART
+        backdrop = RetroBackdropKind.GAME_ART,
+        notices = RetroNotices.CARD
     )
 
     @Test

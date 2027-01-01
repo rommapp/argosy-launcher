@@ -30,6 +30,12 @@ enum class RetroShell { MATCH_GAME, MATCH_MODE, SNES, GENESIS }
 enum class RetroBackdropKind { PATTERN, GAME_ART, THEME }
 
 /**
+ * What a notice is drawn as: a piece of the console with a display in it, a title card its art
+ * stands out of, or a window like the menus.
+ */
+enum class RetroNotices { PLATE, CARD, WINDOW }
+
+/**
  * The 16-bit layout's settings. [accentStrength] runs from 0, grey, to 100, full color, and
  * [windowShade] from 0, the lightest windows, to 100, nearly black ones.
  */
@@ -40,7 +46,8 @@ data class RetroConfig(
     val coverColors: RetroCoverColors = RetroCoverColors.FORTY_EIGHT,
     val scanlines: Boolean = false,
     val shell: RetroShell = RetroShell.MATCH_GAME,
-    val backdrop: RetroBackdropKind = RetroBackdropKind.PATTERN
+    val backdrop: RetroBackdropKind = RetroBackdropKind.PATTERN,
+    val notices: RetroNotices = RetroNotices.PLATE
 ) : HomeLayoutConfig {
     override val kind: HomeLayoutKind get() = HomeLayoutKind.RETRO
 
@@ -54,6 +61,7 @@ data class RetroConfig(
         put(KEY_SCANLINES, scanlines)
         put(KEY_SHELL, shell.name)
         put(KEY_BACKDROP, backdrop.name)
+        put(KEY_NOTICES, notices.name)
     }
 
     companion object {
@@ -66,6 +74,7 @@ data class RetroConfig(
         private const val KEY_SCANLINES = "scanlines"
         private const val KEY_SHELL = "shell"
         private const val KEY_BACKDROP = "backdrop"
+        private const val KEY_NOTICES = "notices"
 
         fun fromJson(json: JSONObject?): RetroConfig {
             val defaults = RetroConfig()
@@ -77,7 +86,8 @@ data class RetroConfig(
                 coverColors = enumOrDefault(json.optString(KEY_COVER_COLORS), defaults.coverColors),
                 scanlines = json.optBoolean(KEY_SCANLINES, defaults.scanlines),
                 shell = enumOrDefault(json.optString(KEY_SHELL), defaults.shell),
-                backdrop = enumOrDefault(json.optString(KEY_BACKDROP), defaults.backdrop)
+                backdrop = enumOrDefault(json.optString(KEY_BACKDROP), defaults.backdrop),
+                notices = enumOrDefault(json.optString(KEY_NOTICES), defaults.notices)
             )
         }
     }

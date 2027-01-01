@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.theme
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -67,6 +68,8 @@ object PixelLook {
         internal set
 
     internal val console = MutableStateFlow<ConsoleInView?>(null)
+
+    internal var pagesWithBars: Int by mutableIntStateOf(0)
 }
 
 /**

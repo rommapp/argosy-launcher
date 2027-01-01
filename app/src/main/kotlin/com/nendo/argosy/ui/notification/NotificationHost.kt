@@ -49,6 +49,7 @@ import com.nendo.argosy.ui.notification.milestones.isNarrowForMilestones
 import com.nendo.argosy.ui.notification.milestones.runMilestoneHold
 import com.nendo.argosy.ui.notification.milestones.timeline
 import com.nendo.argosy.ui.notification.runNoticeHold
+import com.nendo.argosy.ui.retro.retroBarRoom
 
 @Composable
 fun NotificationText.resolve(): String = when (this) {
@@ -143,6 +144,7 @@ fun NotificationHost(
         Column(
             modifier = Modifier
                 .align(corner.overlayAlignment)
+                .padding(retroBarRoom())
                 .padding(placement.bandEdgeInsets()),
             horizontalAlignment = if (corner.isStart) Alignment.Start else Alignment.End
         ) {

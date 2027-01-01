@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Warning
@@ -57,6 +58,7 @@ import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.MotionTokens
@@ -132,21 +134,24 @@ private fun RAConnectionNotice(info: RAConnectionInfo, onDismissed: () -> Unit) 
         visible = rememberNoticeVisibility(info, onDismissed),
         tint = tint,
         countdownKey = null,
-        title = stringResource(
-            if (info.connected) R.string.ingame_raconnect_title else R.string.ingame_raconnect_unavailable_title
-        ),
-        statusWord = stringResource(
-            when {
-                !info.isVersionSupported -> R.string.ingame_raconnect_version_unsupported
-                info.isHardcore -> R.string.ingame_raconnect_hardcore
-                else -> R.string.ingame_raconnect_casual
+        text = RANoticeText(
+            title = stringResource(
+                if (info.connected) R.string.ingame_raconnect_title else R.string.ingame_raconnect_unavailable_title
+            ),
+            statusWord = stringResource(
+                when {
+                    !info.isVersionSupported -> R.string.ingame_raconnect_version_unsupported
+                    info.isHardcore -> R.string.ingame_raconnect_hardcore
+                    else -> R.string.ingame_raconnect_casual
+                }
+            ),
+            fact = if (info.totalCount > 0) {
+                stringResource(R.string.ingame_raconnect_earned, info.earnedCount, info.totalCount)
+            } else {
+                null
             }
         ),
-        fact = if (info.totalCount > 0) {
-            stringResource(R.string.ingame_raconnect_earned, info.earnedCount, info.totalCount)
-        } else {
-            null
-        }
+        picture = RANoticePicture(if (info.connected) Icons.Filled.Check else Icons.Filled.Warning)
     ) {
         Icon(
             imageVector = if (info.connected) Icons.Filled.CheckCircle else Icons.Filled.Warning,
@@ -168,11 +173,14 @@ private fun RAUnlockNotice(unlock: AchievementUnlock, onDismissed: () -> Unit) {
         visible = rememberNoticeVisibility(unlock.id, onDismissed),
         tint = tint,
         countdownKey = unlock.id,
-        title = unlock.title,
-        statusWord = stringResource(
-            if (unlock.isHardcore) R.string.ingame_ra_unlock_hardcore else R.string.ingame_ra_unlock_unlocked
+        text = RANoticeText(
+            title = unlock.title,
+            statusWord = stringResource(
+                if (unlock.isHardcore) R.string.ingame_ra_unlock_hardcore else R.string.ingame_ra_unlock_unlocked
+            ),
+            fact = pluralStringResource(R.plurals.ingame_ra_unlock_points, unlock.points, unlock.points)
         ),
-        fact = pluralStringResource(R.plurals.ingame_ra_unlock_points, unlock.points, unlock.points)
+        picture = RANoticePicture(Icons.Filled.EmojiEvents, unlock.badgeUrl)
     ) {
         RAUnlockBadge(badgeUrl = unlock.badgeUrl, tint = tint)
     }
@@ -210,9 +218,8 @@ private fun RANoticeBanner(
     visible: Boolean,
     tint: Color,
     countdownKey: Any?,
-    title: String,
-    statusWord: String,
-    fact: String?,
+    text: RANoticeText,
+    picture: RANoticePicture,
     leading: @Composable () -> Unit
 ) {
     val visibleState = remember { MutableTransitionState(false) }
@@ -223,6 +230,10 @@ private fun RANoticeBanner(
         if (countdownKey == null || reduced) return@LaunchedEffect
         remaining.snapTo(1f)
         remaining.animateTo(0f, tween(RA_NOTICE_MS.toInt(), easing = LinearEasing))
+    }
+    if (PixelLook.isOn) {
+        PixelRANotice(visibleState, tint, text, picture, if (countdownKey == null) null else ({ remaining.value }))
+        return
     }
 
     AnimatedVisibility(
@@ -247,7 +258,7 @@ private fun RANoticeBanner(
             reveal = { reveal },
             edgeFraction = { remaining.value }
         ) {
-            RANoticeContent(tint = tint, title = title, statusWord = statusWord, fact = fact, leading = leading)
+            RANoticeContent(tint, text.title, text.statusWord, text.fact, leading)
         }
     }
 }

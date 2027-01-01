@@ -47,7 +47,9 @@ import com.nendo.argosy.ui.notification.NoticeHoldFrame
 import com.nendo.argosy.ui.notification.bandEnter
 import com.nendo.argosy.ui.notification.bandExit
 import com.nendo.argosy.ui.notification.edgeSign
+import com.nendo.argosy.ui.notification.pixel.PixelMilestoneBand
 import com.nendo.argosy.ui.theme.Motion
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -61,7 +63,7 @@ private const val PULSE_DELAY_MS = 420
 private const val PULSE_MS = 620
 private const val PULSE_GROWTH = 0.42f
 private const val PULSE_ALPHA = 0.9f
-private const val RING_GRID = 72f
+internal const val RING_GRID = 72f
 
 @Composable
 internal fun MilestoneBand(
@@ -72,6 +74,10 @@ internal fun MilestoneBand(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
 ) {
+    if (PixelLook.isOn) {
+        PixelMilestoneBand(notice, frame, corner, inGame, modifier, onClick)
+        return
+    }
     val isNarrow = isNarrowForMilestones()
     val timeline = remember(notice, inGame, isNarrow) { notice.timeline(inGame, isNarrow) }
     val clock = rememberMilestoneClock(notice.id, timeline.totalMs, frame)

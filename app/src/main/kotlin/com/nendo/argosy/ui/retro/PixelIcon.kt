@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.painter.Painter
@@ -27,14 +28,34 @@ private const val OPAQUE = 0xFF
 
 /**
  * Draws [painter] in this space in pixels as large as the body text's, each either there or not. An
- * unspecified [tint] keeps the picture's own colors.
+ * unspecified [tint] keeps the picture's own colors. [onGrid] is for a canvas where one dp is one
+ * grid pixel, and takes that as the size.
  */
-fun Modifier.pixelated(painter: Painter, tint: Color): Modifier = drawWithCache {
-    val step = textStep(density)
+fun Modifier.pixelated(painter: Painter, tint: Color, onGrid: Boolean = false): Modifier =
+    inPixelsOf(tint, { if (onGrid) density.roundToInt() else textStep(density) }) {
+        val drawn = painter.fittedSize(size)
+        translate((size.width - drawn.width) / 2, (size.height - drawn.height) / 2) {
+            with(painter) { draw(drawn) }
+        }
+    }
+
+/**
+ * Draws [block] on a canvas where one dp is one grid pixel, and then each of its pixels as large as
+ * that, either there or not.
+ */
+fun Modifier.drawnInPixels(block: DrawScope.() -> Unit): Modifier =
+    inPixelsOf(Color.Unspecified, { density.roundToInt() }, block)
+
+private fun Modifier.inPixelsOf(
+    tint: Color,
+    stepOf: Density.() -> Int,
+    block: DrawScope.() -> Unit
+): Modifier = drawWithCache {
+    val step = stepOf()
     val columns = (size.width / step).toInt()
     val rows = (size.height / step).toInt()
     if (columns < 1 || rows < 1) return@drawWithCache onDrawBehind {}
-    val picture = painter.toPixels(columns, rows, layoutDirection)
+    val picture = pixelPicture(columns, rows, layoutDirection, block)
     val left = ((size.width - columns * step) / 2).roundToInt()
     val top = ((size.height - rows * step) / 2).roundToInt()
     val filter = if (tint.isSpecified) ColorFilter.tint(tint) else null
@@ -49,15 +70,10 @@ fun Modifier.pixelated(painter: Painter, tint: Color): Modifier = drawWithCache 
     }
 }
 
-private fun Painter.toPixels(columns: Int, rows: Int, direction: LayoutDirection): ImageBitmap {
+private fun pixelPicture(columns: Int, rows: Int, direction: LayoutDirection, block: DrawScope.() -> Unit): ImageBitmap {
     val soft = ImageBitmap(columns, rows)
     val room = Size(columns.toFloat(), rows.toFloat())
-    val drawn = fittedSize(room)
-    CanvasDrawScope().draw(Density(1f), direction, Canvas(soft), room) {
-        translate((room.width - drawn.width) / 2, (room.height - drawn.height) / 2) {
-            with(this@toPixels) { draw(drawn) }
-        }
-    }
+    CanvasDrawScope().draw(Density(1f), direction, Canvas(soft), room, block)
     val pixels = IntArray(columns * rows)
     soft.asAndroidBitmap().getPixels(pixels, 0, columns, 0, 0, columns, rows)
     for (index in pixels.indices) pixels[index] = hardened(pixels[index])

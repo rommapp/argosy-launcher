@@ -89,6 +89,13 @@
     <string name="settings_retro_backdrop_pattern">Patrón</string>
     <string name="settings_retro_backdrop_game_art">Arte del juego</string>
     <string name="settings_retro_backdrop_theme">Moderno</string>
+    <string name="settings_retro_notices_title">Avisos</string>
+    <string name="settings_retro_notices_subtitle">Los mensajes que aparecen en una esquina</string>
+    <string name="settings_retro_notices_plate">Consola</string>
+    <string name="settings_retro_notices_card">Tarjeta</string>
+    <string name="settings_retro_notices_window">Ventana</string>
+    <string name="settings_retro_notices_sample_title">Aviso de ejemplo</string>
+    <string name="settings_retro_notices_sample_subtitle">Así se ven los avisos</string>
     <string name="settings_retro_scanlines_title">Líneas de barrido</string>
     <string name="settings_retro_scanlines_subtitle">Líneas oscuras sobre los menús, como en una tele antigua</string>
     <string name="settings_theme_style_title">Estilo</string>

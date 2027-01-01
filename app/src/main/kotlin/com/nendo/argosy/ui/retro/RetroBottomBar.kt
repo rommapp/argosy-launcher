@@ -92,6 +92,7 @@ fun RetroBottomBar(
 ) {
     val accent = LocalRetroAccent.current
     val lines = LocalPixelLines.current
+    ReportRetroBars()
     BoxWithConstraints(modifier.fillMaxWidth().height(RETRO_BOTTOM_BAR_HEIGHT.dp).graphicsLayer()) {
         val width = maxWidth.value.roundToInt()
         val layout = remember(width, dockApps) { RetroBottomLayout(width, dockApps) }

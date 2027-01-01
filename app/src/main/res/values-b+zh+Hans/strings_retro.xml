@@ -87,6 +87,13 @@
     <string name="settings_retro_backdrop_pattern">图案</string>
     <string name="settings_retro_backdrop_game_art">游戏美术图</string>
     <string name="settings_retro_backdrop_theme">现代</string>
+    <string name="settings_retro_notices_title">通知</string>
+    <string name="settings_retro_notices_subtitle">在角落弹出的消息</string>
+    <string name="settings_retro_notices_plate">主机</string>
+    <string name="settings_retro_notices_card">标题卡</string>
+    <string name="settings_retro_notices_window">窗口</string>
+    <string name="settings_retro_notices_sample_title">通知示例</string>
+    <string name="settings_retro_notices_sample_subtitle">通知会是这个样子</string>
     <string name="settings_retro_scanlines_title">扫描线</string>
     <string name="settings_retro_scanlines_subtitle">在菜单上显示暗线，像老式电视一样</string>
     <string name="settings_theme_style_title">风格</string>

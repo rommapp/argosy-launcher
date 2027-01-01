@@ -156,6 +156,18 @@
     <string name="settings_retro_backdrop_game_art">Game Art</string>
     <!-- Value of that row: the backdrop of the Modern style, which the player can set up. -->
     <string name="settings_retro_backdrop_theme">Modern</string>
+    <!-- Row title: what the short messages that pop up in a corner are drawn as. Plural noun. -->
+    <string name="settings_retro_notices_title">Notices</string>
+    <string name="settings_retro_notices_subtitle">The messages that pop up in a corner</string>
+    <!-- Value of that row: a piece of the game console\'s plastic case. Keep the values short. -->
+    <string name="settings_retro_notices_plate">Console</string>
+    <!-- Value of that row: a plain card like the one with the game\'s title on Home. -->
+    <string name="settings_retro_notices_card">Title Card</string>
+    <!-- Value of that row: a framed window like the menus. -->
+    <string name="settings_retro_notices_window">Window</string>
+    <!-- The example message shown when that row changes: its title and its second line. -->
+    <string name="settings_retro_notices_sample_title">Sample notice</string>
+    <string name="settings_retro_notices_sample_subtitle">Notices look like this</string>
     <!-- Row title. Noun: the dark lines an old television shows between its picture lines. -->
     <string name="settings_retro_scanlines_title">Scanlines</string>
     <string name="settings_retro_scanlines_subtitle">Dark lines across the menus, like an old TV</string>

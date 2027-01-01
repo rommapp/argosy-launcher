@@ -7,6 +7,7 @@ import com.nendo.argosy.domain.model.RetroAccentFrom
 import com.nendo.argosy.domain.model.RetroBackdropKind
 import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.domain.model.RetroCoverColors
+import com.nendo.argosy.domain.model.RetroNotices
 import com.nendo.argosy.domain.model.RetroShell
 import com.nendo.argosy.ui.screens.settings.SettingsInputHandler
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -81,6 +82,19 @@ internal fun retroLayoutRows(): List<SettingsRow> = listOf(
         subtitle = { stringResource(R.string.settings_retro_backdrop_subtitle) },
         visibleWhen = ::isInPixels
     ),
+    SettingsRow.Choice(
+        key = "retroNotices",
+        labelRes = R.string.settings_retro_notices_title,
+        options = RetroNotices.entries,
+        optionLabelRes = ::noticesLabelRes,
+        current = { it.retro.notices },
+        change = { vm, notices ->
+            vm.changeRetro { copy(notices = notices) }
+            vm.showSampleNotice()
+        },
+        subtitle = { stringResource(R.string.settings_retro_notices_subtitle) },
+        visibleWhen = ::isInPixels
+    ),
     SettingsRow.Toggle(
         key = "retroScanlines",
         labelRes = R.string.settings_retro_scanlines_title,
@@ -119,6 +133,13 @@ private fun backdropLabelRes(backdrop: RetroBackdropKind): Int = when (backdrop)
     RetroBackdropKind.PATTERN -> R.string.settings_retro_backdrop_pattern
     RetroBackdropKind.GAME_ART -> R.string.settings_retro_backdrop_game_art
     RetroBackdropKind.THEME -> R.string.settings_retro_backdrop_theme
+}
+
+@StringRes
+private fun noticesLabelRes(notices: RetroNotices): Int = when (notices) {
+    RetroNotices.PLATE -> R.string.settings_retro_notices_plate
+    RetroNotices.CARD -> R.string.settings_retro_notices_card
+    RetroNotices.WINDOW -> R.string.settings_retro_notices_window
 }
 
 @StringRes

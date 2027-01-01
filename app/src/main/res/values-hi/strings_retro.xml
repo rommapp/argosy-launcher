@@ -88,6 +88,13 @@
     <string name="settings_retro_backdrop_pattern">पैटर्न</string>
     <string name="settings_retro_backdrop_game_art">गेम आर्ट</string>
     <string name="settings_retro_backdrop_theme">मॉडर्न</string>
+    <string name="settings_retro_notices_title">सूचनाएँ</string>
+    <string name="settings_retro_notices_subtitle">कोने में दिखने वाले संदेश</string>
+    <string name="settings_retro_notices_plate">कंसोल</string>
+    <string name="settings_retro_notices_card">टाइटल कार्ड</string>
+    <string name="settings_retro_notices_window">विंडो</string>
+    <string name="settings_retro_notices_sample_title">नमूना सूचना</string>
+    <string name="settings_retro_notices_sample_subtitle">सूचनाएँ ऐसी दिखती हैं</string>
     <string name="settings_retro_scanlines_title">स्कैनलाइन</string>
     <string name="settings_retro_scanlines_subtitle">मेन्यू पर गहरी लाइनें, पुराने टीवी जैसी</string>
     <string name="settings_theme_style_title">स्टाइल</string>

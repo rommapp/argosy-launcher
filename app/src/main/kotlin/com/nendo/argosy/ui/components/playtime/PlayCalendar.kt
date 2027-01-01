@@ -169,7 +169,10 @@ fun PlayCalendar(
                                     style = labelStyle,
                                     color = theme.textSecondary,
                                     maxLines = 1,
-                                    modifier = Modifier.wrapContentWidth(align = Alignment.Start, unbounded = true)
+                                    modifier = Modifier.wrapContentWidth(
+                                        align = if (week == grid.weeks - 1) Alignment.End else Alignment.Start,
+                                        unbounded = true
+                                    )
                                 )
                             }
                         }

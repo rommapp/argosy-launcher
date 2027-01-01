@@ -130,6 +130,7 @@ object DimensionTokens {
         const val companionAppBarSlotWidth = 64
         const val companionProgressHeight = 6
         const val companionRailWidth = 80
+        const val companionRailWidthPixel = 120
         const val companionRailWidthWide = 200
         const val companionRailItemHeight = 48
         const val companionRailCoverWidth = 44

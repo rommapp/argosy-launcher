@@ -74,6 +74,7 @@ import com.nendo.argosy.ui.screens.gamedetail.components.DocumentReaderPane
 import com.nendo.argosy.ui.theme.generated.ColorTokens
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.generated.DimensionTokens
@@ -106,6 +107,7 @@ class DashboardActions(
 )
 
 private val RAIL_WIDTH = DimensionTokens.Layout.companionRailWidth.dp
+private val RAIL_WIDTH_PIXEL = DimensionTokens.Layout.companionRailWidthPixel.dp
 private val RAIL_WIDTH_WIDE = DimensionTokens.Layout.companionRailWidthWide.dp
 private val RAIL_ITEM_HEIGHT = DimensionTokens.Layout.companionRailItemHeight.dp
 private val RAIL_COVER_WIDTH = DimensionTokens.Layout.companionRailCoverWidth.dp
@@ -324,9 +326,10 @@ private fun DashboardRail(
     onQuit: () -> Unit
 ) {
     val theme = LocalArgosyTheme.current
+    val narrow = if (PixelLook.isOn) RAIL_WIDTH_PIXEL else RAIL_WIDTH
     Column(
         modifier = Modifier
-            .width(if (wide) RAIL_WIDTH_WIDE else RAIL_WIDTH)
+            .width(if (wide) RAIL_WIDTH_WIDE else narrow)
             .fillMaxHeight()
             .background(dashboardGlassColor())
             .padding(bottom = content.bottomInset)

@@ -630,6 +630,13 @@
     <!-- Row in the options menu. Noun: opens a menu for replacing the game's pictures (box art,
          backdrop, logo). -->
     <string name="gamedetail_more_options_artwork">Artwork</string>
+    <!-- Row in the options menu of an Android app, and the dialog it opens. The player gives the app
+         a name of their own, which only Argosy uses. Verb. -->
+    <string name="gamedetail_more_options_rename">Rename</string>
+    <string name="gamedetail_rename_game_title">Rename Game</string>
+    <!-- Over the text field. Noun. -->
+    <string name="gamedetail_rename_game_label">Name</string>
+    <string name="gamedetail_rename_game_confirm">Rename</string>
     <!-- Row in the options menu for a game another launcher installed and owns. Verb phrase:
          Argosy forgets the game without deleting it. %1$s is the other launcher's name. -->
     <string name="gamedetail_more_options_unlink_from_launcher">Unlink from %1$s</string>

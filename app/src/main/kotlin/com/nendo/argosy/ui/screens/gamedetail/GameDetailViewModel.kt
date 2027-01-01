@@ -1628,6 +1628,10 @@ class GameDetailViewModel @Inject constructor(
                 toggleMoreOptions()
                 openMetadataMatch()
             }
+            MoreOptionAction.Rename -> {
+                toggleMoreOptions()
+                rename.open(currentGameId, _uiState.value.game?.title.orEmpty())
+            }
             MoreOptionAction.SpeedrunSplits -> {
                 toggleMoreOptions()
                 speedrunSplitsDelegate.open(viewModelScope, currentGameId, _uiState.value.game?.title ?: "")
@@ -2574,6 +2578,10 @@ class GameDetailViewModel @Inject constructor(
             viewModelScope.launch { loadGame(gameId) }
         }
     }
+
+    val rename get() = moreOptionsDelegate.rename
+
+    fun renameGame(name: String) = rename.submit(viewModelScope, name, ::loadGame)
 
     fun openStream() {
         if (_uiState.value.stream == null) return

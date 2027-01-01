@@ -59,6 +59,9 @@ interface PlaySessionDao : GameRunDao {
     @Query("SELECT COALESCE(SUM(activePlayMs), 0) FROM play_sessions WHERE platformSlug = :platformSlug")
     suspend fun getTotalActivePlayMsByPlatform(platformSlug: String): Long
 
+    @Query("UPDATE play_sessions SET gameTitle = :title WHERE gameId = :gameId")
+    suspend fun renameGame(gameId: Long, title: String)
+
     @Query("UPDATE play_sessions SET gameId = :toGameId WHERE gameId = :fromGameId")
     suspend fun moveSessionsToGame(fromGameId: Long, toGameId: Long): Int
 

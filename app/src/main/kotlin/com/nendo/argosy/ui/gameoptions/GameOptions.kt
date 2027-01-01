@@ -50,6 +50,7 @@ enum class GameOptionId {
     ADD_TO_HOME_GRID,
     ACTIVE_VARIANT,
     ARTWORK,
+    RENAME,
     PLAY_MUSIC,
     CHANGE_STEAM_LAUNCHER,
     SPEEDRUN_SPLITS,
@@ -96,6 +97,7 @@ enum class GameOptionIcon {
     HOME_GRID,
     ACTIVE_VARIANT,
     ARTWORK,
+    RENAME,
     MUSIC,
     LAUNCHER,
     SPEEDRUN,
@@ -556,6 +558,9 @@ private fun thisGameRows(context: GameOptionsContext): List<GameOptionRow> = bui
     }
     if (details != null) {
         add(row(GameOptionId.ARTWORK, group, R.string.gamedetail_more_options_artwork, GameOptionIcon.ARTWORK))
+        if (game.isAndroidApp && !game.isRommGame) {
+            add(row(GameOptionId.RENAME, group, R.string.gamedetail_more_options_rename, GameOptionIcon.RENAME))
+        }
         if (details.hasMusic) {
             add(row(GameOptionId.PLAY_MUSIC, group, R.string.music_stats_game_action, GameOptionIcon.MUSIC))
         }

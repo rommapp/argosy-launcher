@@ -1684,6 +1684,12 @@ interface GameDao : VersionRecordMoves {
     @Query("UPDATE games SET verifiedRaId = :raId, raIdVerified = 1 WHERE id = :gameId")
     suspend fun updateVerifiedRaId(gameId: Long, raId: Long?)
 
+    @Query(
+        "UPDATE games SET title = :title, sortTitle = :sortTitle, searchTitle = :searchTitle " +
+            "WHERE id = :gameId AND (source = 'ANDROID_APP' OR platformSlug = 'android') AND rommId IS NULL"
+    )
+    suspend fun renameAndroidApp(gameId: Long, title: String, sortTitle: String, searchTitle: String): Int
+
     @Query("UPDATE games SET titleId = :titleId WHERE id = :gameId AND titleIdLocked = 0")
     suspend fun updateTitleId(gameId: Long, titleId: String?)
 

@@ -336,6 +336,7 @@ fun GameOptionRow.moreOptionAction(): MoreOptionAction? = when (id) {
     GameOptionId.ADD_TO_COLLECTION -> MoreOptionAction.AddToCollection
     GameOptionId.ACTIVE_VARIANT -> MoreOptionAction.ActiveVariant
     GameOptionId.ARTWORK -> MoreOptionAction.Artwork
+    GameOptionId.RENAME -> MoreOptionAction.Rename
     GameOptionId.PLAY_MUSIC -> MoreOptionAction.PlayMusic
     GameOptionId.CHANGE_STEAM_LAUNCHER -> MoreOptionAction.ChangeSteamLauncher
     GameOptionId.SPEEDRUN_SPLITS -> MoreOptionAction.SpeedrunSplits
@@ -360,6 +361,7 @@ sealed class MoreOptionAction {
     data object SyncSaves : MoreOptionAction()
     data object VisibleToFriends : MoreOptionAction()
     data object PerGameSettings : MoreOptionAction()
+    data object Rename : MoreOptionAction()
     data object Download : MoreOptionAction()
     data object LaunchOnDisplay : MoreOptionAction()
     data object ManageSaves : MoreOptionAction()
@@ -518,8 +520,7 @@ data class GameDetailUiState(
         }
 
     val offersPerGameSettings: Boolean
-        get() = game != null && !game.isSteamGame && !game.isAndroidApp &&
-            downloadStatus == GameDownloadStatus.DOWNLOADED
+        get() = game != null && !game.isSteamGame && !game.isAndroidApp
 
     val offersStartOptions: Boolean
         get() = downloadStatus == GameDownloadStatus.DOWNLOADED && game?.isBuiltInEmulator == true

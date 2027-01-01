@@ -56,6 +56,33 @@ class MoreOptionsDeleteTest {
     }
 
     @Test
+    fun `an emulated game offers its own settings before it is downloaded, a Steam or Android one never`() {
+        fun offers(isSteam: Boolean, isAndroid: Boolean, status: GameDownloadStatus): Boolean {
+            val game = mockk<GameDetailUi>(relaxed = true) {
+                every { isSteamGame } returns isSteam
+                every { isAndroidApp } returns isAndroid
+            }
+            return GameDetailUiState(game = game, downloadStatus = status).offersPerGameSettings
+        }
+
+        GameDownloadStatus.entries.forEach { status ->
+            assertEquals("$status", true, offers(isSteam = false, isAndroid = false, status = status))
+            assertFalse("$status", offers(isSteam = true, isAndroid = false, status = status))
+            assertFalse("$status", offers(isSteam = false, isAndroid = true, status = status))
+        }
+    }
+
+    @Test
+    fun `only an Android app that isn't from RomM can be renamed`() {
+        fun offers(context: MoreOptionsContext) = buildMoreOptions(context).contains(MoreOptionAction.Rename)
+
+        assertEquals(true, offers(MoreOptionsContext(isAndroidApp = true)))
+        assertFalse(offers(MoreOptionsContext(isAndroidApp = true, isRommGame = true)))
+        assertFalse(offers(MoreOptionsContext(isRommGame = true)))
+        assertFalse(offers(MoreOptionsContext(isSteamGame = true)))
+    }
+
+    @Test
     fun `a game that is not downloaded offers no delete`() {
         assertFalse(buildMoreOptions(MoreOptionsContext(isRommGame = true)).contains(MoreOptionAction.Delete))
     }

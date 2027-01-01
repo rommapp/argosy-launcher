@@ -223,6 +223,10 @@
     <string name="gamedetail_more_options_select_variant">वर्शन चुनें</string>
     <string name="gamedetail_more_options_files">फ़ाइलें</string>
     <string name="gamedetail_more_options_artwork">आर्टवर्क</string>
+    <string name="gamedetail_more_options_rename">नाम बदलें</string>
+    <string name="gamedetail_rename_game_title">गेम का नाम बदलें</string>
+    <string name="gamedetail_rename_game_label">नाम</string>
+    <string name="gamedetail_rename_game_confirm">नाम बदलें</string>
     <string name="gamedetail_more_options_unlink_from_launcher">%1$s से अनलिंक करें</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">लॉन्चर</string>
 

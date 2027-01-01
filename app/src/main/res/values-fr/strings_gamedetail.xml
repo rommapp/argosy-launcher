@@ -227,6 +227,10 @@
     <string name="gamedetail_more_options_select_variant">Sélectionner une version</string>
     <string name="gamedetail_more_options_files">Fichiers</string>
     <string name="gamedetail_more_options_artwork">Illustrations</string>
+    <string name="gamedetail_more_options_rename">Renommer</string>
+    <string name="gamedetail_rename_game_title">Renommer le jeu</string>
+    <string name="gamedetail_rename_game_label">Nom</string>
+    <string name="gamedetail_rename_game_confirm">Renommer</string>
     <string name="gamedetail_more_options_unlink_from_launcher">Dissocier de %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Lanceur</string>
 

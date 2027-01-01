@@ -198,6 +198,10 @@
     <string name="gamedetail_more_options_select_variant">選擇版本</string>
     <string name="gamedetail_more_options_files">檔案</string>
     <string name="gamedetail_more_options_artwork">美術圖</string>
+    <string name="gamedetail_more_options_rename">重新命名</string>
+    <string name="gamedetail_rename_game_title">重新命名遊戲</string>
+    <string name="gamedetail_rename_game_label">名稱</string>
+    <string name="gamedetail_rename_game_confirm">重新命名</string>
     <string name="gamedetail_more_options_unlink_from_launcher">取消與%1$s的連結</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">啟動程式</string>
 

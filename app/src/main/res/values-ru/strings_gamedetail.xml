@@ -208,6 +208,10 @@
     <string name="gamedetail_more_options_select_variant">Выбрать версию</string>
     <string name="gamedetail_more_options_files">Файлы</string>
     <string name="gamedetail_more_options_artwork">Оформление</string>
+    <string name="gamedetail_more_options_rename">Переименовать</string>
+    <string name="gamedetail_rename_game_title">Переименовать игру</string>
+    <string name="gamedetail_rename_game_label">Название</string>
+    <string name="gamedetail_rename_game_confirm">Переименовать</string>
     <string name="gamedetail_more_options_unlink_from_launcher">Отвязать от %1$s</string>
     <string name="gamedetail_more_options_unlink_launcher_fallback">Лаунчер</string>
 

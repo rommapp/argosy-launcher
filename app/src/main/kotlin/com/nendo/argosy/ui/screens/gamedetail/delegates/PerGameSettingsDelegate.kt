@@ -569,7 +569,7 @@ class PerGameSettingsDelegate @Inject constructor(
             showCoreRow = showCoreRow,
             coreName = coreName,
             isCoreOverride = gameConfig?.coreName != null,
-            showSavePathRow = showSavePathRow,
+            showSavePathRow = showSavePathRow && (game.localPath != null || perGamePath != null),
             showSaveBasePathRow = showSaveBasePathRow,
             saveBasePath = saveBasePath,
             saveBasePathIsInherited = saveBasePathIsInherited,

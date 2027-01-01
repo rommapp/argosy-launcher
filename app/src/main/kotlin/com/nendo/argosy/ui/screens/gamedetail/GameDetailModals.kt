@@ -146,6 +146,19 @@ internal fun GameDetailModals(
         )
     }
 
+    val renaming by viewModel.rename.renaming.collectAsState()
+    renaming?.let {
+        com.nendo.argosy.ui.screens.collections.dialogs.CollectionNameDialog(
+            title = stringResource(R.string.gamedetail_rename_game_title),
+            label = stringResource(R.string.gamedetail_rename_game_label),
+            confirmLabel = stringResource(R.string.gamedetail_rename_game_confirm),
+            initialName = it.title,
+            gamepadInput = true,
+            onDismiss = viewModel.rename::dismiss,
+            onSubmit = viewModel::renameGame
+        )
+    }
+
     val metadataMatchState by viewModel.metadataMatchDelegate.state.collectAsState()
     if (metadataMatchState.visible) {
         com.nendo.argosy.ui.screens.gamedetail.modals.MetadataMatchModal(

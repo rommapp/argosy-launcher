@@ -1,6 +1,6 @@
 package com.nendo.argosy.ui.screens.pattern
 
-enum class PatternToolButton { PEN, LINE, FILL, MOVE, SHAPE, BACK, FLIP, INVERT, CLEAR, UNDO, REDO, SMALL_STAMP, LARGE_STAMP }
+enum class PatternToolButton { PEN, LINE, FILL, MOVE, SHAPE, HALF, BACK, FLIP, INVERT, CLEAR, UNDO, REDO, SMALL_STAMP, LARGE_STAMP }
 
 enum class PatternOption {
     GAME, SERIES, NAME, PLATFORM, PICK, SPACING, OFFSET, CONSOLE, COVER, DARK, LIGHT, DISCARD, DONE;
@@ -30,7 +30,7 @@ private val tallTools = listOf(
     listOf(PatternToolButton.LINE),
     listOf(PatternToolButton.FILL),
     listOf(PatternToolButton.MOVE),
-    listOf(PatternToolButton.SHAPE, PatternToolButton.BACK),
+    listOf(PatternToolButton.SHAPE, PatternToolButton.HALF, PatternToolButton.BACK),
     listOf(PatternToolButton.UNDO, PatternToolButton.REDO),
     listOf(PatternToolButton.FLIP, PatternToolButton.INVERT),
     listOf(PatternToolButton.CLEAR),
@@ -39,8 +39,8 @@ private val tallTools = listOf(
 
 private val flatTools = listOf(
     listOf(PatternToolButton.PEN, PatternToolButton.LINE, PatternToolButton.FILL, PatternToolButton.MOVE),
-    listOf(PatternToolButton.SHAPE, PatternToolButton.BACK, PatternToolButton.UNDO, PatternToolButton.REDO),
-    listOf(PatternToolButton.FLIP, PatternToolButton.INVERT, PatternToolButton.CLEAR),
+    listOf(PatternToolButton.SHAPE, PatternToolButton.HALF, PatternToolButton.BACK, PatternToolButton.CLEAR),
+    listOf(PatternToolButton.UNDO, PatternToolButton.REDO, PatternToolButton.FLIP, PatternToolButton.INVERT),
     listOf(PatternToolButton.SMALL_STAMP, PatternToolButton.LARGE_STAMP)
 )
 

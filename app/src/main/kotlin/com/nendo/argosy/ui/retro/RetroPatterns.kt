@@ -65,11 +65,22 @@ private const val COVER_SATURATION = 0.55f
  */
 fun RetroSkin.drawnWith(pattern: RetroPattern, cover: Color?): RetroSkin {
     val drawn = copy(drawn = pattern.grid)
-    if (pattern.colors != PatternColors.COVER || cover == null) return drawn
+    if (pattern.colors != PatternColors.COVER || cover == null) return drawn.withClearShades()
     val hue = hueOf(cover)
     val saturation = if (isGrey(cover)) 0f else COVER_SATURATION
     fun shade(of: Color) = shadeAt(hue, saturation, luminanceOf(of))
-    return drawn.copy(ground = shade(ground), pattern = shade(this.pattern), patternHigh = shade(patternHigh))
+    return drawn.copy(ground = shade(ground), pattern = shade(this.pattern), patternHigh = shade(patternHigh)).withClearShades()
+}
+
+private const val LIGHT_GROUND = 0.5f
+private const val LIGHT_CONTRAST = 1.6f
+
+private fun RetroSkin.withClearShades(): RetroSkin {
+    if (luminanceOf(ground) < LIGHT_GROUND) return this
+    fun further(from: Float, to: Float) = (from + (to - from) * LIGHT_CONTRAST).coerceIn(0f, 1f)
+    fun clear(shade: Color) =
+        Color(further(ground.red, shade.red), further(ground.green, shade.green), further(ground.blue, shade.blue))
+    return copy(pattern = clear(pattern), patternHigh = clear(patternHigh))
 }
 
 /**

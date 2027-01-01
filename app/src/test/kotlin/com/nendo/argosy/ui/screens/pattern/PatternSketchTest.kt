@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.pattern
 
 import com.nendo.argosy.domain.model.PatternDrawing
+import com.nendo.argosy.domain.model.PatternInk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,7 +12,12 @@ class PatternSketchTest {
 
     private val start = PatternSketch(cursorX = 0, cursorY = 0)
 
-    private fun PatternDrawing.count() = (0 until 32).sumOf { y -> (0 until 32).count { x -> this[x, y] } }
+    private fun shape(isShape: (x: Int, y: Int) -> Boolean) =
+        PatternDrawing.of { x, y -> if (isShape(x, y)) PatternInk.SHAPE else PatternInk.BACK }
+
+    private fun PatternDrawing.hasShape(x: Int, y: Int) = this[x, y] == PatternInk.SHAPE
+
+    private fun PatternDrawing.count() = (0 until 32).sumOf { y -> (0 until 32).count { x -> hasShape(x, y) } }
 
     @Test
     fun `a stroke runs from one press to the next and is undone in one go`() {
@@ -35,21 +41,33 @@ class PatternSketchTest {
 
     @Test
     fun `a fill goes around the edges and stops at the other color`() {
-        val wall = PatternSketch(drawing = PatternDrawing.of { x, _ -> x == 5 || x == 10 }, cursorX = 0, cursorY = 0)
+        val wall = PatternSketch(drawing = shape { x, _ -> x == 5 || x == 10 }, cursorX = 0, cursorY = 0)
 
         val filled = wall.withTool(PatternTool.FILL).pressed()
 
-        assertTrue(filled.drawing[31, 31])
-        assertFalse(filled.drawing[7, 0])
+        assertTrue(filled.drawing.hasShape(31, 31))
+        assertFalse(filled.drawing.hasShape(7, 0))
         assertEquals(filled, filled.pressed())
     }
 
     @Test
-    fun `the move tool slides the drawing around the edges, and a finger drags it`() {
-        val dot = PatternSketch(drawing = PatternDrawing.of { x, y -> x == 0 && y == 0 }).withTool(PatternTool.MOVE)
+    fun `a half fill covers only the color it starts on`() {
+        val wall = PatternSketch(drawing = shape { x, _ -> x == 5 || x == 10 }, cursorX = 0, cursorY = 0)
 
-        assertTrue(dot.pressed().step(-1, 0).drawing[31, 0])
-        assertTrue(dot.touched(10, 10).dragged(13, 12).drawing[3, 2])
+        val filled = wall.withTool(PatternTool.FILL).withInk(PatternInk.HALF).pressed().drawing
+
+        assertEquals(
+            listOf(PatternInk.HALF, PatternInk.SHAPE, PatternInk.BACK, PatternInk.SHAPE, PatternInk.HALF),
+            listOf(0, 5, 7, 10, 31).map { filled[it, 0] }
+        )
+    }
+
+    @Test
+    fun `the move tool slides the drawing around the edges, and a finger drags it`() {
+        val dot = PatternSketch(drawing = shape { x, y -> x == 0 && y == 0 }).withTool(PatternTool.MOVE)
+
+        assertTrue(dot.pressed().step(-1, 0).drawing.hasShape(31, 0))
+        assertTrue(dot.touched(10, 10).dragged(13, 12).drawing.hasShape(3, 2))
         assertEquals(dot.drawing, dot.step(-1, 0).drawing)
     }
 
@@ -62,7 +80,7 @@ class PatternSketchTest {
 
         assertEquals(16 to 16, held.cursorX to held.cursorY)
         assertEquals(drawn.drawing, held.drawing)
-        assertTrue(held.preview.all { (x, y) -> stamped.drawing[x, y] })
+        assertTrue(held.preview.all { (x, y) -> stamped.drawing.hasShape(x, y) })
         assertEquals(1 + held.preview.size, stamped.drawing.count())
         assertEquals(drawn.drawing, stamped.undone().drawing)
     }
@@ -74,7 +92,7 @@ class PatternSketchTest {
 
         assertEquals(large.preview.size, 4 * small.preview.size)
         assertEquals(small.preview.map { (x, y) -> x + 1 to y }, small.step(1, 0).preview)
-        assertTrue(large.pressed().withColor(isShape = false).pressed().drawing.isBlank)
+        assertTrue(large.pressed().withInk(PatternInk.BACK).pressed().drawing.isBlank)
     }
 
     @Test

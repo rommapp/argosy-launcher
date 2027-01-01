@@ -3,69 +3,77 @@ package com.nendo.argosy.domain.model
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val ROW_DIGITS = 8
-private const val HEX = 16
+/**
+ * A color to draw a pattern with. [HALF] is halfway between the background and the shape.
+ */
+enum class PatternInk { BACK, HALF, SHAPE }
 
 /**
- * A square drawing in two colors that repeats behind a page. [bits] has a row of eight hex digits for
- * each line, and a set bit is part of the shape.
+ * A square drawing that repeats behind a page. [cells] has one digit for each pixel, row by row, which
+ * is the place of its color in [PatternInk].
  */
-data class PatternDrawing(val bits: String) {
-    val isBlank: Boolean get() = bits.all { it == '0' }
+data class PatternDrawing(val cells: String) {
+    val isBlank: Boolean get() = cells.all { it == BLANK_CELL }
 
-    private val rows: LongArray = LongArray(SIDE) { bits.substring(it * ROW_DIGITS, (it + 1) * ROW_DIGITS).toLong(HEX) }
-
-    operator fun get(x: Int, y: Int): Boolean = rows[y] shr (SIDE - 1 - x) and 1L == 1L
+    operator fun get(x: Int, y: Int): PatternInk = PatternInk.entries[cells[y * SIDE + x] - BLANK_CELL]
 
     /**
      * The drawing slid by [dx] and [dy]. What leaves one edge comes back in at the opposite one.
      */
     fun moved(dx: Int, dy: Int): PatternDrawing = of { x, y -> this[(x - dx).mod(SIDE), (y - dy).mod(SIDE)] }
 
-    fun inverted(): PatternDrawing = of { x, y -> !this[x, y] }
+    /**
+     * The drawing with the shape and the background swapped. What is halfway between them stays.
+     */
+    fun inverted(): PatternDrawing = of { x, y -> PatternInk.entries[PatternInk.entries.lastIndex - this[x, y].ordinal] }
 
     fun mirrored(): PatternDrawing = of { x, y -> this[SIDE - 1 - x, y] }
 
-    fun painted(points: Collection<Pair<Int, Int>>, isShape: Boolean): PatternDrawing {
+    fun painted(points: Collection<Pair<Int, Int>>, ink: PatternInk): PatternDrawing {
         val spots = points.toSet()
-        return of { x, y -> if (x to y in spots) isShape else this[x, y] }
+        return of { x, y -> if (x to y in spots) ink else this[x, y] }
     }
 
     /**
      * The drawing with the patch of one color around [x] and [y] painted over. A patch goes on past an
      * edge where the drawing repeats.
      */
-    fun filled(x: Int, y: Int, isShape: Boolean): PatternDrawing {
-        if (this[x, y] == isShape) return this
+    fun filled(x: Int, y: Int, ink: PatternInk): PatternDrawing {
+        val before = this[x, y]
+        if (before == ink) return this
         val patch = HashSet<Pair<Int, Int>>()
         val open = ArrayDeque(listOf(x to y))
         while (open.isNotEmpty()) {
             val (left, top) = open.removeLast()
             val spot = left.mod(SIDE) to top.mod(SIDE)
-            if (this[spot.first, spot.second] == isShape || !patch.add(spot)) continue
+            if (this[spot.first, spot.second] != before || !patch.add(spot)) continue
             open += listOf(left + 1 to top, left - 1 to top, left to top + 1, left to top - 1)
                 .map { it.first.mod(SIDE) to it.second.mod(SIDE) }
         }
-        return painted(patch, isShape)
+        return painted(patch, ink)
     }
 
     companion object {
         const val SIDE = 32
+        private const val BLANK_CELL = '0'
 
-        val BLANK = PatternDrawing("0".repeat(SIDE * ROW_DIGITS))
+        val BLANK = of { _, _ -> PatternInk.BACK }
 
-        fun of(isShape: (x: Int, y: Int) -> Boolean): PatternDrawing = PatternDrawing(
-            (0 until SIDE).joinToString("") { y ->
-                (0 until SIDE).fold(0L) { row, x -> row shl 1 or if (isShape(x, y)) 1L else 0L }
-                    .toString(HEX).padStart(ROW_DIGITS, '0')
-            }
+        fun of(inkAt: (x: Int, y: Int) -> PatternInk): PatternDrawing = PatternDrawing(
+            String(CharArray(SIDE * SIDE) { BLANK_CELL + inkAt(it % SIDE, it / SIDE).ordinal })
         )
 
-        fun parse(bits: String?): PatternDrawing? =
-            bits?.lowercase()?.takeIf { it.length == SIDE * ROW_DIGITS && it.all { digit -> digit in "0123456789abcdef" } }
+        fun parse(cells: String?): PatternDrawing? =
+            cells?.takeIf { it.length == SIDE * SIDE && it.all { cell -> cell - BLANK_CELL in PatternInk.entries.indices } }
                 ?.let(::PatternDrawing)
     }
 }
+
+/**
+ * A drawn pixel of a [PatternGrid]: which of the two alternating copies it belongs to, 0 or 1, and its
+ * color.
+ */
+data class PatternSpot(val copy: Int, val ink: PatternInk)
 
 /**
  * [drawing] repeated every [spacing] pixels, so copies closer than its own side overlap. Every other
@@ -78,9 +86,9 @@ data class PatternGrid(val drawing: PatternDrawing, val spacing: Int = PatternDr
     val period: Int get() = 2 * spacing
 
     /**
-     * Which of the two alternating copies has its shape at [x] and [y], 0 or 1, or null behind them.
+     * What is drawn at [x] and [y], or null on the background.
      */
-    fun copyAt(x: Int, y: Int): Int? {
+    fun spotAt(x: Int, y: Int): PatternSpot? {
         for (row in y.floorDiv(spacing) downTo (y - PatternDrawing.SIDE).floorDiv(spacing)) {
             val down = y - row * spacing
             if (down >= PatternDrawing.SIDE) break
@@ -88,7 +96,8 @@ data class PatternGrid(val drawing: PatternDrawing, val spacing: Int = PatternDr
             for (column in across.floorDiv(spacing) downTo (across - PatternDrawing.SIDE).floorDiv(spacing)) {
                 val right = across - column * spacing
                 if (right >= PatternDrawing.SIDE) break
-                if (drawing[right, down]) return (row + column).mod(2)
+                val ink = drawing[right, down]
+                if (ink != PatternInk.BACK) return PatternSpot((row + column).mod(2), ink)
             }
         }
         return null
@@ -142,7 +151,7 @@ fun retroPatternsToJson(patterns: List<RetroPattern>): String = JSONArray().appl
         put(
             JSONObject()
                 .put(KEY_ID, pattern.id)
-                .put(KEY_DRAWING, pattern.grid.drawing.bits)
+                .put(KEY_DRAWING, pattern.grid.drawing.cells)
                 .put(KEY_SPACING, pattern.grid.spacing)
                 .put(KEY_OFFSET, pattern.grid.offset)
                 .put(KEY_COLORS, pattern.colors.name)

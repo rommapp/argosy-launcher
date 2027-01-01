@@ -70,7 +70,7 @@ class PatternEditorInput(
 
     override fun onContextMenu(): InputResult = shortcut(viewModel::cycleTool)
 
-    override fun onSecondaryAction(): InputResult = shortcut(viewModel::swapColor)
+    override fun onSecondaryAction(): InputResult = shortcut(viewModel::cycleInk)
 
     override fun onPrevSection(): InputResult = shortcut { viewModel.flipSample(-1) }
 

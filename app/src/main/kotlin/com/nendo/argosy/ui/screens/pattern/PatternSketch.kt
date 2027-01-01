@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.pattern
 
 import com.nendo.argosy.domain.model.PatternDrawing
+import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.ui.screens.doodle.bresenhamLine
 
 enum class PatternTool { PEN, LINE, FILL, MOVE, STAMP }
@@ -9,7 +10,7 @@ private const val MOST_UNDO = 60
 private const val LAST = PatternDrawing.SIDE - 1
 
 /**
- * A pattern being drawn. [isShape] is the color in hand, and [isDown] holds from the press that starts
+ * A pattern being drawn. [ink] is the color in hand, and [isDown] holds from the press that starts
  * a stroke, a line or a move to the one that ends it. [lineStart] is where a line began. [stamp] is the
  * place in [patternStamps] of the one in hand, with cells [stampScale] pixels wide.
  */
@@ -18,7 +19,7 @@ data class PatternSketch(
     val cursorX: Int = PatternDrawing.SIDE / 2,
     val cursorY: Int = PatternDrawing.SIDE / 2,
     val tool: PatternTool = PatternTool.PEN,
-    val isShape: Boolean = true,
+    val ink: PatternInk = PatternInk.SHAPE,
     val isDown: Boolean = false,
     val lineStart: Pair<Int, Int>? = null,
     val stamp: Int = 0,
@@ -41,7 +42,7 @@ data class PatternSketch(
 
     fun withTool(tool: PatternTool): PatternSketch = lifted().copy(tool = tool)
 
-    fun withColor(isShape: Boolean): PatternSketch = copy(isShape = isShape)
+    fun withInk(ink: PatternInk): PatternSketch = copy(ink = ink)
 
     /**
      * The stamp at [index] in hand, over the middle of the canvas.
@@ -66,18 +67,18 @@ data class PatternSketch(
         return if (tool == PatternTool.PEN && isDown) there.painted() else there
     }
 
-    private fun painted(): PatternSketch = copy(drawing = drawing.painted(listOf(cursor), isShape))
+    private fun painted(): PatternSketch = copy(drawing = drawing.painted(listOf(cursor), ink))
 
     /**
      * The confirm button on the canvas.
      */
     fun pressed(): PatternSketch = when {
-        isDown && tool == PatternTool.LINE -> kept().copy(drawing = drawing.painted(preview, isShape)).lifted()
+        isDown && tool == PatternTool.LINE -> kept().copy(drawing = drawing.painted(preview, ink)).lifted()
         isDown -> lifted()
         tool == PatternTool.PEN -> kept().copy(isDown = true).painted()
         tool == PatternTool.LINE -> copy(isDown = true, lineStart = cursor)
-        tool == PatternTool.FILL -> changed { filled(cursorX, cursorY, isShape) }
-        tool == PatternTool.STAMP -> changed { painted(stampSpots, isShape) }
+        tool == PatternTool.FILL -> changed { filled(cursorX, cursorY, ink) }
+        tool == PatternTool.STAMP -> changed { painted(stampSpots, ink) }
         else -> kept().copy(isDown = true)
     }
 
@@ -108,7 +109,7 @@ data class PatternSketch(
         tool == PatternTool.MOVE && isDown ->
             copy(drawing = drawing.moved(x - cursorX, y - cursorY), cursorX = x, cursorY = y)
         tool == PatternTool.PEN && isDown ->
-            copy(drawing = drawing.painted(bresenhamLine(cursorX, cursorY, x, y), isShape), cursorX = x, cursorY = y)
+            copy(drawing = drawing.painted(bresenhamLine(cursorX, cursorY, x, y), ink), cursorX = x, cursorY = y)
         else -> copy(cursorX = x, cursorY = y)
     }
 

@@ -19,6 +19,7 @@
     <string name="pattern_tool_fill">Заливка</string>
     <string name="pattern_tool_move">Сдвиг</string>
     <string name="pattern_color_shape">Фигура</string>
+    <string name="pattern_color_half">Полутон</string>
     <string name="pattern_color_back">Фон</string>
     <string name="pattern_header_tool">Инструмент</string>
     <string name="pattern_header_color">Цвет</string>

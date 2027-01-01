@@ -19,6 +19,7 @@
     <string name="pattern_tool_fill">Füllen</string>
     <string name="pattern_tool_move">Bewegen</string>
     <string name="pattern_color_shape">Form</string>
+    <string name="pattern_color_half">Halbton</string>
     <string name="pattern_color_back">Grund</string>
     <string name="pattern_header_tool">Werkzeug</string>
     <string name="pattern_header_color">Farbe</string>

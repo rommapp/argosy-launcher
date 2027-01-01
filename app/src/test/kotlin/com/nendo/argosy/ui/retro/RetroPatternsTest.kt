@@ -4,9 +4,11 @@ import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.domain.model.PatternColors
 import com.nendo.argosy.domain.model.PatternDrawing
 import com.nendo.argosy.domain.model.PatternGrid
+import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.domain.model.PatternUse
 import com.nendo.argosy.domain.model.PatternUseKind
 import com.nendo.argosy.domain.model.RetroPattern
+import com.nendo.argosy.domain.model.RetroShell
 import com.nendo.argosy.domain.model.retroPatternsFromJson
 import com.nendo.argosy.domain.model.retroPatternsToJson
 import com.nendo.argosy.domain.model.with
@@ -18,15 +20,21 @@ import org.junit.Test
 
 class RetroPatternsTest {
 
-    private val corner = PatternDrawing.of { x, y -> x == 0 && y == 0 }
-    private val ocarina = PatternGame(7, "The Legend of Zelda: Ocarina of Time", "The Legend of Zelda, Zelda", "n64")
+    private fun shape(isShape: (x: Int, y: Int) -> Boolean) =
+        PatternDrawing.of { x, y -> if (isShape(x, y)) PatternInk.SHAPE else PatternInk.BACK }
+
+    private fun PatternGrid.copyAt(x: Int, y: Int) = spotAt(x, y)?.copy
+
+    private val corner = shape { x, y -> x == 0 && y == 0 }
+    private val half = PatternDrawing.of { _, _ -> PatternInk.HALF }
+    private val ocarina =PatternGame(7, "The Legend of Zelda: Ocarina of Time", "The Legend of Zelda, Zelda", "n64")
 
     private fun pattern(id: String, kind: PatternUseKind, key: String) =
         RetroPattern(id, PatternGrid(corner), uses = listOf(PatternUse(kind, key)))
 
     @Test
     fun `copies repeat at the spacing, overlap when it is tight, and shift on every other row`() {
-        val dot = PatternDrawing.of { x, y -> x == 0 && y == 0 || x == 20 && y == 0 }
+        val dot = shape { x, y -> x == 0 && y == 0 || x == 20 && y == 0 }
         val tight = PatternGrid(dot, spacing = 16, offset = 50)
 
         assertEquals(listOf(0, 1, 0), listOf(tight.copyAt(0, 0), tight.copyAt(16, 0), tight.copyAt(32, 0)))
@@ -40,20 +48,25 @@ class RetroPatternsTest {
 
     @Test
     fun `at its own size with no offset a pattern tiles as it was drawn`() {
-        val grid = PatternGrid(PatternDrawing.of { x, y -> (x + y) % 5 == 0 })
+        val grid = PatternGrid(PatternDrawing.of { x, y -> if ((x + y) % 5 == 0) PatternInk.SHAPE else PatternInk.entries[y % 2] })
 
-        for (y in 0..63) for (x in 0..63) assertEquals(grid.drawing[x % 32, y % 32], grid.copyAt(x, y) != null)
+        for (y in 0..63) for (x in 0..63) {
+            assertEquals(grid.drawing[x % 32, y % 32], grid.spotAt(x, y)?.ink ?: PatternInk.BACK)
+        }
         assertEquals(0, grid.copyAt(5, 0))
         assertEquals(1, grid.copyAt(37, 0))
     }
 
     @Test
     fun `a drawing keeps its pixels, and moving it wraps around the edges`() {
-        assertTrue(corner[0, 0])
-        assertFalse(corner[1, 0])
-        assertTrue(corner.moved(-1, -1)[31, 31])
+        assertEquals(PatternInk.SHAPE, corner[0, 0])
+        assertEquals(PatternInk.BACK, corner[1, 0])
+        assertEquals(PatternInk.SHAPE, corner.moved(-1, -1)[31, 31])
         assertEquals(corner, corner.moved(5, 3).moved(-5, -3))
+        assertEquals(PatternInk.BACK, corner.inverted()[0, 0])
         assertEquals(corner, corner.inverted().inverted())
+        assertEquals(half, half.inverted())
+        assertFalse(half.isBlank)
         assertTrue(PatternDrawing.BLANK.isBlank)
     }
 
@@ -61,7 +74,8 @@ class RetroPatternsTest {
     fun `patterns come back from storage as they were`() {
         val stored = listOf(
             RetroPattern("a", PatternGrid(corner.inverted(), spacing = 20, offset = 75), PatternColors.COVER, listOf(PatternUse(PatternUseKind.GAME, "7", "Ocarina of Time"))),
-            pattern("b", PatternUseKind.NAME, "zelda")
+            pattern("b", PatternUseKind.NAME, "zelda"),
+            RetroPattern("c", PatternGrid(half))
         )
 
         assertEquals(stored, retroPatternsFromJson(retroPatternsToJson(stored)))
@@ -106,6 +120,20 @@ class RetroPatternsTest {
 
         assertEquals(listOf("first", "second"), changed.map { it.id })
         assertEquals(listOf(0, 1), changed.map { it.uses.size })
+    }
+
+    @Test
+    fun `a drawn pattern stands out more in light mode and is unchanged in dark`() {
+        val drawing = pattern("a", PatternUseKind.GAME, "7")
+        fun contrast(skin: RetroSkin) = luminanceOf(skin.ground) - luminanceOf(skin.pattern)
+
+        listOf("n64", "gba", "nes", null).forEach { platform ->
+            val light = pageSkin(platform, RetroShell.MATCH_GAME, isDark = false)
+            val dark = pageSkin(platform, RetroShell.MATCH_GAME, isDark = true)
+
+            assertTrue(contrast(light.drawnWith(drawing, null)) > 1.3f * contrast(light))
+            assertEquals(dark.pattern, dark.drawnWith(drawing, null).pattern)
+        }
     }
 
     @Test

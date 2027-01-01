@@ -7,6 +7,7 @@ import com.nendo.argosy.data.preferences.RetroPatternsRepository
 import com.nendo.argosy.data.repository.GameRepository
 import com.nendo.argosy.data.repository.PlatformRepository
 import com.nendo.argosy.domain.model.PatternColors
+import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.domain.model.PatternUse
 import com.nendo.argosy.domain.model.PatternUseKind
 import com.nendo.argosy.domain.model.RetroPattern
@@ -31,7 +32,7 @@ private const val SEARCH_SETTLES_MS = 150L
 
 private val heldButtons = setOf(
     PatternToolButton.PEN, PatternToolButton.LINE, PatternToolButton.FILL, PatternToolButton.MOVE,
-    PatternToolButton.SHAPE, PatternToolButton.BACK
+    PatternToolButton.SHAPE, PatternToolButton.HALF, PatternToolButton.BACK
 )
 
 @HiltViewModel
@@ -122,7 +123,7 @@ class PatternEditorViewModel @Inject constructor(
 
     fun cycleTool() = sketch { withTool(PatternTool.entries[(tool.ordinal + 1).mod(PatternTool.entries.size)]) }
 
-    fun swapColor() = sketch { withColor(!isShape) }
+    fun cycleInk() = sketch { withInk(PatternInk.entries[(ink.ordinal - 1).mod(PatternInk.entries.size)]) }
 
     fun undo() = sketch { undone() }
 
@@ -153,8 +154,9 @@ class PatternEditorViewModel @Inject constructor(
             PatternToolButton.LINE -> withTool(PatternTool.LINE)
             PatternToolButton.FILL -> withTool(PatternTool.FILL)
             PatternToolButton.MOVE -> withTool(PatternTool.MOVE)
-            PatternToolButton.SHAPE -> withColor(isShape = true)
-            PatternToolButton.BACK -> withColor(isShape = false)
+            PatternToolButton.SHAPE -> withInk(PatternInk.SHAPE)
+            PatternToolButton.HALF -> withInk(PatternInk.HALF)
+            PatternToolButton.BACK -> withInk(PatternInk.BACK)
             PatternToolButton.INVERT -> inverted()
             PatternToolButton.CLEAR -> cleared()
             PatternToolButton.UNDO -> undone()

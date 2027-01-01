@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.domain.model.PatternGrid
+import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.domain.model.RetroBackdropKind
 import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
@@ -145,10 +146,12 @@ internal fun rememberPatternTile(skin: RetroSkin): ImageBitmap =
 private fun drawnTile(skin: RetroSkin, grid: PatternGrid): ImageBitmap {
     val side = grid.period * ((TILE + grid.period - 1) / grid.period)
     val pixels = IntArray(side * side) { index ->
-        when (grid.copyAt(index % side, index / side)) {
-            null -> skin.ground
-            0 -> skin.patternHigh
-            else -> skin.pattern
+        val spot = grid.spotAt(index % side, index / side)
+        val shade = if (spot?.copy == 0) skin.patternHigh else skin.pattern
+        when (spot?.ink) {
+            null, PatternInk.BACK -> skin.ground
+            PatternInk.HALF -> lerp(skin.ground, shade, 0.5f)
+            PatternInk.SHAPE -> shade
         }.toArgb()
     }
     return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888).asImageBitmap()

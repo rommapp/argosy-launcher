@@ -19,6 +19,7 @@
     <string name="pattern_tool_fill">Preencher</string>
     <string name="pattern_tool_move">Mover</string>
     <string name="pattern_color_shape">Forma</string>
+    <string name="pattern_color_half">Meio-tom</string>
     <string name="pattern_color_back">Fundo</string>
     <string name="pattern_header_tool">Ferramenta</string>
     <string name="pattern_header_color">Cor</string>

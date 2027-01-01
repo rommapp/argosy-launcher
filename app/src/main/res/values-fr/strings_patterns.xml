@@ -19,6 +19,7 @@
     <string name="pattern_tool_fill">Remplir</string>
     <string name="pattern_tool_move">Déplacer</string>
     <string name="pattern_color_shape">Forme</string>
+    <string name="pattern_color_half">Demi-teinte</string>
     <string name="pattern_color_back">Fond</string>
     <string name="pattern_header_tool">Outil</string>
     <string name="pattern_header_color">Couleur</string>

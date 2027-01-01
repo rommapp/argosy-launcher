@@ -19,6 +19,7 @@
     <string name="pattern_tool_fill">भरें</string>
     <string name="pattern_tool_move">खिसकाएँ</string>
     <string name="pattern_color_shape">आकृति</string>
+    <string name="pattern_color_half">बीच का रंग</string>
     <string name="pattern_color_back">बैकग्राउंड</string>
     <string name="pattern_header_tool">टूल</string>
     <string name="pattern_header_color">रंग</string>

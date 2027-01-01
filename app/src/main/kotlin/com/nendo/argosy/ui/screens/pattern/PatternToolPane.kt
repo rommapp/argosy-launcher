@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.dualscreen.selectSwapsRoles
 import com.nendo.argosy.ui.primitives.ArgosyRow
@@ -102,9 +103,9 @@ private fun RowScope.ToolButton(
     val focused = state.focus == PatternFocus.Tool(button)
     val chosen = state.sketch.isChosen(button)
     val icon = button.icon
+    val ink = button.ink
     when {
-        button == PatternToolButton.SHAPE -> Swatch(Color.White, button, chosen, focused, onPress)
-        button == PatternToolButton.BACK -> Swatch(Color.Black, button, chosen, focused, onPress)
+        ink != null -> Swatch(ink.color, button, chosen, focused, onPress)
         isTall && icon != null -> ArgosyRow(
             focused = focused,
             restFill = chosen,
@@ -212,12 +213,18 @@ private fun PatternSketch.isChosen(button: PatternToolButton): Boolean = when (b
     PatternToolButton.LINE -> tool == PatternTool.LINE
     PatternToolButton.FILL -> tool == PatternTool.FILL
     PatternToolButton.MOVE -> tool == PatternTool.MOVE
-    PatternToolButton.SHAPE -> isShape
-    PatternToolButton.BACK -> !isShape
     PatternToolButton.SMALL_STAMP -> stampScale == STAMP_SCALES.first()
     PatternToolButton.LARGE_STAMP -> stampScale == STAMP_SCALES.last()
-    else -> false
+    else -> button.ink == ink
 }
+
+private val PatternToolButton.ink: PatternInk?
+    get() = when (this) {
+        PatternToolButton.SHAPE -> PatternInk.SHAPE
+        PatternToolButton.HALF -> PatternInk.HALF
+        PatternToolButton.BACK -> PatternInk.BACK
+        else -> null
+    }
 
 private val PatternToolButton.icon: ImageVector?
     get() = when (this) {
@@ -235,6 +242,7 @@ private val PatternToolButton.labelRes: Int
         PatternToolButton.FILL -> R.string.pattern_tool_fill
         PatternToolButton.MOVE -> R.string.pattern_tool_move
         PatternToolButton.SHAPE -> R.string.pattern_color_shape
+        PatternToolButton.HALF -> R.string.pattern_color_half
         PatternToolButton.BACK -> R.string.pattern_color_back
         PatternToolButton.FLIP -> R.string.pattern_action_flip
         PatternToolButton.INVERT -> R.string.pattern_action_invert

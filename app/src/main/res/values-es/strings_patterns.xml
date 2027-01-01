@@ -19,6 +19,7 @@
     <string name="pattern_tool_fill">Rellenar</string>
     <string name="pattern_tool_move">Mover</string>
     <string name="pattern_color_shape">Forma</string>
+    <string name="pattern_color_half">Medio tono</string>
     <string name="pattern_color_back">Fondo</string>
     <string name="pattern_header_tool">Herramienta</string>
     <string name="pattern_header_color">Color</string>

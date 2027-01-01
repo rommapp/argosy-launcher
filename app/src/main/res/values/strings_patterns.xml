@@ -38,9 +38,10 @@
     <!-- How many pixels wide and high each square of a stamp is. -->
     <string name="pattern_stamp_small" translatable="false">1x1</string>
     <string name="pattern_stamp_large" translatable="false">2x2</string>
-    <!-- Read aloud for the two colors to draw with: white for the shape and black for what is behind it.
-         "Back" is short for background. -->
+    <!-- Read aloud for the colors to draw with: white for the shape, black for what is behind it, and gray
+         for halfway between the two. "Back" is short for background. -->
     <string name="pattern_color_shape">Shape</string>
+    <string name="pattern_color_half">Half</string>
     <string name="pattern_color_back">Back</string>
     <!-- Mirrors the drawing, left to right. Verb. -->
     <string name="pattern_action_flip">Flip</string>

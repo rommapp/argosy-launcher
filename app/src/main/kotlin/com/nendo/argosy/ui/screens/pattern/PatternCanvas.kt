@@ -16,11 +16,19 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import com.nendo.argosy.domain.model.PatternDrawing
+import com.nendo.argosy.domain.model.PatternInk
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 
 private const val SIDE = PatternDrawing.SIDE
 private const val GUIDE_EVERY = 8
 private const val OUTLINE_SHARE = 5
+
+internal val PatternInk.color: Color
+    get() = when (this) {
+        PatternInk.BACK -> Color.Black
+        PatternInk.HALF -> Color.Gray
+        PatternInk.SHAPE -> Color.White
+    }
 
 /**
  * What a finger does on the canvas, in the drawing's own pixels.
@@ -47,8 +55,11 @@ internal fun PatternCanvas(sketch: PatternSketch, showsCursor: Boolean, touch: P
             }
         }
     ) {
-        drawRect(Color.Black)
-        for (y in 0 until SIDE) for (x in 0 until SIDE) if (sketch.drawing[x, y]) cell(x, y, Color.White)
+        drawRect(PatternInk.BACK.color)
+        for (y in 0 until SIDE) for (x in 0 until SIDE) {
+            val ink = sketch.drawing[x, y]
+            if (ink != PatternInk.BACK) cell(x, y, ink.color)
+        }
         guides(theme.hairlineHigh)
         val isStamping = sketch.tool == PatternTool.STAMP
         if (showsCursor || sketch.lineStart != null || isStamping) outline(sketch.preview.toSet(), theme.accent)

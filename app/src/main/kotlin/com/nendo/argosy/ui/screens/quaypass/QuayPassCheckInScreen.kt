@@ -375,7 +375,7 @@ private fun CheckInCardView(
                     },
                     style = type.fact,
                     color = theme.textFaint,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
@@ -450,10 +450,11 @@ private fun LastGame(title: String, coverUrl: String?) {
     val width = ComponentDefaults.CheckIn.coverWidthDp.dp
     Column(
         modifier = Modifier.width(width),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
     ) {
         val coverModifier = Modifier
-            .fillMaxWidth()
+            .weight(1f, fill = false)
             .aspectRatio(COVER_ASPECT)
             .clip(RoundedCornerShape(Dimens.radiusSmall))
             .background(theme.surfaceOverlay)

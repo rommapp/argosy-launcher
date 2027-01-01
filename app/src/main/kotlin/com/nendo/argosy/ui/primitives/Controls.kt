@@ -69,7 +69,7 @@ import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.SurfaceRole
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.PixelLook
-import com.nendo.argosy.ui.retro.RetroColors
+import com.nendo.argosy.ui.retro.rememberRetroAccent
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import com.nendo.argosy.ui.theme.trackGradientEnd
@@ -95,19 +95,6 @@ fun ArgosyToggle(
     val knobHeight = ComponentDefaults.Toggle.knobHeight.dp
     val inset = (trackHeight - knobHeight) / 2
     val accent = if (focused) lerp(theme.accent, Color.White, 0.25f) else theme.accent
-    if (PixelLook.isOn) {
-        val colors = PixelSwitchColors(
-            track = if (checked && enabled) accent else theme.surfaceOverlay,
-            edge = if (checked && enabled) RetroColors.white else theme.hairlineHigh,
-            knob = if (checked && enabled) theme.onAccent else theme.textSecondary
-        )
-        Canvas(
-            modifier
-                .size(width = trackWidth, height = trackHeight)
-                .clickableNoFocus(enabled = enabled) { onToggle(!checked) }
-        ) { pixelSwitch(checked, colors) }
-        return
-    }
     val trackColor by animateColorAsState(
         targetValue = when {
             !enabled -> theme.surfaceRaised
@@ -123,6 +110,20 @@ fun ArgosyToggle(
         label = "toggle-knob",
     )
     val travel = ((knobX - inset) / (trackWidth - knobWidth - inset * 2)).coerceIn(0f, 1f)
+    if (PixelLook.isOn) {
+        val lit = checked && enabled
+        val colors = PixelSwitchColors(
+            track = trackColor,
+            edge = if (lit) rememberRetroAccent().deep else theme.hairlineHigh,
+            knob = if (lit) theme.onAccent else theme.textSecondary
+        )
+        Canvas(
+            modifier
+                .size(width = trackWidth, height = trackHeight)
+                .clickableNoFocus(enabled = enabled) { onToggle(!checked) }
+        ) { pixelSwitch(travel, colors) }
+        return
+    }
     val squash = (kotlin.math.sin(travel * Math.PI).toFloat() * 2).dp
     Box(
         modifier = modifier

@@ -29,6 +29,9 @@ private const val CELL_HEIGHT = 8
 private const val STRIPE = 4
 private const val CORNER = 2
 private const val FILLED_RING_OUTSET = 2
+private const val SWITCH_INSET = 2
+private const val SWITCH_KNOB_CORNER = 1
+internal const val SWITCH_KNOB = 8
 
 internal data class PixelButtonLook(val face: Color, val edge: Color, val ring: Color?)
 
@@ -69,11 +72,16 @@ internal fun DrawScope.pixelBattery(share: Float, outline: Color, fill: Color) =
 
 internal data class PixelSwitchColors(val track: Color, val edge: Color, val knob: Color)
 
-internal fun DrawScope.pixelSwitch(on: Boolean, colors: PixelSwitchColors) = inPixels(frameStep(density)) {
-    val knob = pixelHeight - 2
+internal fun DrawScope.pixelSwitch(travel: Float, colors: PixelSwitchColors) = inPixels(frameStep(density)) {
     pixelRound(0, 0, pixelWidth, pixelHeight, CORNER, colors.edge)
     pixelRound(1, 1, pixelWidth - 2, pixelHeight - 2, CORNER, colors.track)
-    pixelRect(if (on) pixelWidth - 1 - knob else 1, 1, knob, knob, colors.knob)
+    val x = switchKnobLeft(travel, pixelWidth)
+    pixelRound(x, SWITCH_INSET, SWITCH_KNOB, pixelHeight - 2 * SWITCH_INSET, SWITCH_KNOB_CORNER, colors.knob)
+}
+
+internal fun switchKnobLeft(travel: Float, trackWidth: Int): Int {
+    val room = trackWidth - 2 * SWITCH_INSET - SWITCH_KNOB
+    return SWITCH_INSET + (room * travel.coerceIn(0f, 1f)).roundToInt()
 }
 
 internal fun DrawScope.pixelSlider(fraction: Float, lit: Color, unlit: Color) = inPixels(frameStep(density)) {

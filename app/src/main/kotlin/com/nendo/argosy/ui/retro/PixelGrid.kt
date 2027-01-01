@@ -103,6 +103,7 @@ fun DrawScope.pixelRect(x: Int, y: Int, width: Int, height: Int, color: Color) {
 
 private val cornerCuts = mapOf(
     0 to intArrayOf(),
+    1 to intArrayOf(1),
     2 to intArrayOf(2, 1),
     3 to intArrayOf(3, 1, 1),
     4 to intArrayOf(4, 2, 1, 1),
@@ -110,7 +111,7 @@ private val cornerCuts = mapOf(
 )
 
 /**
- * A rectangle whose corners step in by whole grid pixels. [corner] is 0, 2, 3, 4 or 6.
+ * A rectangle whose corners step in by whole grid pixels. [corner] is 0, 1, 2, 3, 4 or 6.
  */
 fun DrawScope.pixelRound(x: Int, y: Int, width: Int, height: Int, corner: Int, color: Color) {
     val cuts = cornerCuts.getValue(corner)

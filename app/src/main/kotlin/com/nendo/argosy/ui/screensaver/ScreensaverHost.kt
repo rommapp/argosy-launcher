@@ -53,7 +53,8 @@ private const val START_GRACE_MS = 700L
 @HiltViewModel
 class ScreensaverViewModel @Inject constructor(
     preferences: ScreensaverPreferencesRepository,
-    val slides: ScreensaverSlides
+    val slides: ScreensaverSlides,
+    val sleep: ScreensaverSleep
 ) : ViewModel() {
     val settings: StateFlow<ScreensaverSettings> =
         preferences.settings.stateIn(viewModelScope, SharingStarted.Eagerly, ScreensaverSettings())
@@ -81,7 +82,7 @@ fun ScreensaverHost(
     val inPixels = PixelLook.isOn
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
-    HoldScreenEffect(canRun, settings, lastActivityAtMs)
+    HoldScreenEffect(canRun, settings, lastActivityAtMs, viewModel.sleep)
     LaunchedEffect(canRun, settings.startAfterMinutes, lastActivityAtMs) {
         if (!canRun || !settings.isOn || isWanted) return@LaunchedEffect
         delay(screenDimmerRemainingMs(lastActivityAtMs, SystemClock.elapsedRealtime(), settings.startAfterMs))
@@ -144,7 +145,7 @@ private fun argosyHasEveryScreen(): Boolean {
 private fun foreignAppShows(): Boolean = DualScreenManagerHolder.instance?.isForeignAppOnSecondary() == true
 
 @Composable
-private fun HoldScreenEffect(canRun: Boolean, settings: ScreensaverSettings, lastActivityAtMs: Long) {
+private fun HoldScreenEffect(canRun: Boolean, settings: ScreensaverSettings, lastActivityAtMs: Long, sleep: ScreensaverSleep) {
     LaunchedEffect(canRun, settings, lastActivityAtMs) {
         val idleMs = SystemClock.elapsedRealtime() - lastActivityAtMs
         val holds = canRun && settings.holdsScreen(idleMs)
@@ -152,6 +153,7 @@ private fun HoldScreenEffect(canRun: Boolean, settings: ScreensaverSettings, las
         if (!holds || settings.sleepAfterMinutes == ScreensaverSettings.NEVER) return@LaunchedEffect
         delay(settings.heldForMs - idleMs)
         ScreensaverStage.holdScreen(false)
+        sleep.sleepIfAndroidDoesNot()
     }
     DisposableEffect(Unit) { onDispose { ScreensaverStage.holdScreen(false) } }
 }

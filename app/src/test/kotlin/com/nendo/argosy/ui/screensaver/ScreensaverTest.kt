@@ -92,6 +92,12 @@ class ScreensaverTest {
     }
 
     @Test
+    fun `Android gets its own screen timeout to sleep, and none where that is never`() {
+        assertTrue(waitForAndroidMs(60_000) > 60_000)
+        assertEquals(0L, waitForAndroidMs(Int.MAX_VALUE.toLong()))
+    }
+
+    @Test
     fun `small pictures are left out only where enough sharp ones are found`() {
         val sharp = List(8) { 1280 }
 

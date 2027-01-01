@@ -70,6 +70,13 @@ class JellyfinLibrarySyncService @Inject constructor(
     private val _syncProgress = MutableStateFlow(JellyfinSyncProgress())
     val syncProgress: StateFlow<JellyfinSyncProgress> = _syncProgress.asStateFlow()
 
+    private val _watchStateReports = MutableStateFlow(0L)
+
+    /**
+     * How many times the server has taken watch state from this device since the app started.
+     */
+    val watchStateReports: StateFlow<Long> = _watchStateReports.asStateFlow()
+
     /**
      * Watch state recorded while the server could not be told is drained the moment one can be
      * reached again. Without this the queue only moves when the user happens to open the media
@@ -470,6 +477,7 @@ class JellyfinLibrarySyncService @Inject constructor(
                     ReportOutcome.Unreachable -> Unit
                 }
             }
+            if (reported > 0) _watchStateReports.update { it + 1 }
             JellyfinResult.Success(reported)
         }
     }

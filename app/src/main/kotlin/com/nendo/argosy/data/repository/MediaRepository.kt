@@ -34,7 +34,11 @@ import com.nendo.argosy.data.remote.jellyfin.toStreamEntities
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import dagger.Lazy
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -96,6 +100,16 @@ class MediaRepository @Inject constructor(
     private val _continueWatching = MutableStateFlow(OwnedRail())
     private val nextUpLock = Mutex()
     private val continueWatchingLock = Mutex()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    init {
+        scope.launch {
+            librarySyncService.watchStateReports.collect { reports ->
+                if (_nextUp.value.isBehind(reports)) launch { refreshNextUp() }
+                if (_continueWatching.value.isBehind(reports)) launch { refreshContinueWatching() }
+            }
+        }
+    }
 
     val isSignedIn: Flow<Boolean> = jellyfinPreferencesRepository.preferences
         .map { it.isSignedIn }
@@ -485,12 +499,14 @@ class MediaRepository @Inject constructor(
     ): JellyfinResult<List<MediaItemEntity>> = lock.withLock {
         val owner = currentOwner()
         val held = rail.value
-        if (held.owner == owner && SystemClock.elapsedRealtime() - held.fetchedAt < RAIL_REUSE_MS) {
+        val reports = librarySyncService.watchStateReports.value
+        val isFresh = SystemClock.elapsedRealtime() - held.fetchedAt < RAIL_REUSE_MS
+        if (held.owner == owner && held.reportsWhenAsked == reports && isFresh) {
             return@withLock JellyfinResult.Success(held.items)
         }
         fetch().also { result ->
             if (result is JellyfinResult.Success) {
-                rail.value = OwnedRail(owner, result.data, SystemClock.elapsedRealtime())
+                rail.value = OwnedRail(owner, result.data, SystemClock.elapsedRealtime(), reports)
             }
         }
     }
@@ -606,10 +622,13 @@ class MediaRepository @Inject constructor(
     private data class OwnedRail(
         val owner: String? = null,
         val items: List<MediaItemEntity> = emptyList(),
-        val fetchedAt: Long = 0L
+        val fetchedAt: Long = 0L,
+        val reportsWhenAsked: Long = 0L
     ) {
         fun itemsFor(currentOwner: String): List<MediaItemEntity> =
             if (owner == currentOwner) items else emptyList()
+
+        fun isBehind(reported: Long): Boolean = owner != null && reportsWhenAsked < reported
     }
 
     companion object {

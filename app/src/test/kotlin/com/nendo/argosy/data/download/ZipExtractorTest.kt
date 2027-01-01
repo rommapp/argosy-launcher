@@ -358,6 +358,45 @@ class ZipExtractorTest {
     }
 
     @Test
+    fun `extractFolderRom keeps every file of a game made of loose files`() {
+        val zipFile = File(tempDir, "game.zip")
+        val files = mapOf(
+            "penumbra.scummvm" to "penumbra",
+            "cover.jpg" to "a picture far bigger than the file that starts the game",
+            "music.m3u" to "track.ogg",
+            "graphics/effect/effect_white.jpg" to "texture",
+            "graphics/model.jpeg" to "texture",
+            "docs/readme.nfo" to "notes",
+            "sound/list.m3u" to "sounds"
+        )
+        createTestZip(zipFile, files)
+
+        val result = ZipExtractor.extractFolderRom(zipFile, "Penumbra", tempDir, "scummvm")
+
+        files.forEach { (path, content) -> assertEquals(path, content, File(result.gameFolder, path).readText()) }
+        assertEquals("penumbra.scummvm", File(result.launchPath).name)
+    }
+
+    @Test
+    fun `extractFolderRom keeps the files beside discs and launches the disc list`() {
+        val zipFile = File(tempDir, "game.zip")
+        createTestZip(zipFile, mapOf(
+            "Game (Disc 1).chd" to "disc1",
+            "Game (Disc 2).chd" to "disc2",
+            "Game.m3u" to "old list",
+            "cover.jpg" to "cover",
+            "extras/list.m3u" to "extras"
+        ))
+
+        val result = ZipExtractor.extractFolderRom(zipFile, "Multi Disc Game", tempDir, "psx")
+
+        assertTrue(File(result.gameFolder, "cover.jpg").exists())
+        assertTrue(File(result.gameFolder, "extras/list.m3u").exists())
+        assertFalse(File(result.gameFolder, "Game.m3u").exists())
+        assertEquals("Multi Disc Game.m3u", File(result.launchPath).name)
+    }
+
+    @Test
     fun `extractFolderRom does not generate m3u for single disc file`() {
         val zipFile = File(tempDir, "game.zip")
         createTestZip(zipFile, mapOf("Game.chd" to "single disc"))

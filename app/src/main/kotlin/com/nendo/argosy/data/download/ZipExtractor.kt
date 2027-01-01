@@ -242,22 +242,16 @@ object ZipExtractor {
         }
     }
 
-    /**
-     * Files a rom folder carries that are not part of the game: scene notes, checksums, cover
-     * art, and any m3u the archive supplied, which is regenerated from the discs that survive.
-     *
-     * Every entry other than m3u is absent from [PlatformDefinitions]' extension sets, so none
-     * can be the rom a platform launches. png is deliberately not here: a PICO-8 cart is a png.
-     */
     private val COMPANION_EXTENSIONS = setOf(
         "m3u", "nfo", "sfv", "md5", "sha1", "diz", "url", "jpg", "jpeg"
     )
 
+    /**
+     * Whether [fileName] is a file that never starts a game: a scene note, checksum, picture or
+     * playlist. A png is not one, as a PICO-8 cart is a png.
+     */
     fun isCompanionFileName(fileName: String): Boolean =
         fileName.substringAfterLast('.', "").lowercase() in COMPANION_EXTENSIONS
-
-    private fun isPrunableCompanionFile(file: File): Boolean =
-        isCompanionFileName(file.name)
 
     sealed class ArchiveValidationResult {
         data object Valid : ArchiveValidationResult()
@@ -624,9 +618,11 @@ object ZipExtractor {
         val launchableDiscFiles = filterToLaunchableDiscs(extractionResult.rootDiscFiles)
         Log.d(TAG, "Launchable disc files: ${launchableDiscFiles.size}")
 
-        extractionResult.allFiles
-            .filter { isPrunableCompanionFile(it) }
-            .forEach { if (it.delete()) Log.d(TAG, "Pruned companion file: ${it.name}") }
+        if (M3uManager.supportsM3u(platformSlug)) {
+            extractionResult.allFiles
+                .filter { it.parentFile == gameFolder && it.extension.equals("m3u", ignoreCase = true) }
+                .forEach { if (it.delete()) Log.d(TAG, "Dropped the archive's playlist: ${it.name}") }
+        }
 
         val m3uFile = when {
             !M3uManager.supportsM3u(platformSlug) -> null
@@ -634,7 +630,7 @@ object ZipExtractor {
             else -> generateM3uFile(gameFolder, sanitizedTitle, launchableDiscFiles)
         }
 
-        val allFiles = extractionResult.allFiles.filterNot { isPrunableCompanionFile(it) }
+        val allFiles = extractionResult.allFiles.filterNot { isCompanionFileName(it.name) }
 
         if (m3uFile == null) {
             return ExtractedFolderRom(

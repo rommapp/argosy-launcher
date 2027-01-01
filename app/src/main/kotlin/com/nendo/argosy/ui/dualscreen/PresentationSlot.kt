@@ -104,6 +104,8 @@ sealed interface PresentationSlot {
         val achievements: List<com.nendo.argosy.core.game.AchievementUi>
     ) : PresentationSlot
 
+    data class Screensaver(val scene: com.nendo.argosy.ui.screensaver.ScreensaverScene) : PresentationSlot
+
     data class SaveGame(
         val title: String,
         val subtitle: String,

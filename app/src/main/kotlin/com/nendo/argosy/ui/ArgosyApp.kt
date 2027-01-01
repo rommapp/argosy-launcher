@@ -1163,8 +1163,19 @@ fun ArgosyApp(
             enabled = dimmerEnabled,
             timeoutMs = screenDimmerPrefs.timeoutMinutes * 60_000L,
             dimLevel = screenDimmerPrefs.level / 100f,
-            lastActivityAtMs = lastUserActivityAtMs,
+            lastActivityAtMs = maxOf(
+                lastUserActivityAtMs,
+                com.nendo.argosy.ui.screensaver.ScreensaverStage.startedAtMs.collectAsState().value
+            ),
             onWake = { dsm?.notifyUserActivity("mainDimmerTap") }
+        ) { com.nendo.argosy.ui.screensaver.ScreensaverHost(
+            allowed = dsm != null && !isEmulatorRunning && !setupActive && mediaPlayback == null &&
+                !screenSetPromptVisible && saveConflictInfo == null && backgroundConflictInfo == null &&
+                netplayInvitePrompt == null && !netplayJoinModalActive,
+            lastActivityAtMs = lastUserActivityAtMs,
+            onOpenGame = { gameId ->
+                navController.navigate(Screen.GameDetail.createRoute(gameId)) { launchSingleTop = true }
+            }
         ) {
             var keySinkFocused by remember { mutableStateOf(false) }
             val imeManager = remember(context) {
@@ -1660,7 +1671,7 @@ fun ArgosyApp(
             com.nendo.argosy.ui.components.FullWindowLayer(fullWindowLayer)
             com.nendo.argosy.ui.retro.PixelTopLayer()
             }
-        }
+        } }
     }
 }
 

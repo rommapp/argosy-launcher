@@ -5,6 +5,7 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Texture
+import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
@@ -53,12 +54,27 @@ internal val presentationPatternsRow = SettingsRow.Link(
     keywordsRes = R.string.settings_search_keywords_presentation
 )
 
-internal val presentationPagesSettings = SettingsSectionList(
+internal val presentationScreensaverRow = SettingsRow.Link(
+    key = "screensaver",
+    labelRes = R.string.screensaver_settings_title,
+    icon = Icons.Outlined.Wallpaper,
+    open = { it.navigateToScreensaver() },
+    subtitle = { stringResource(R.string.screensaver_settings_subtitle) },
+    keywordsRes = R.string.settings_search_keywords_presentation
+)
+
+internal val presentationPagesSettings =SettingsSectionList(
     groups = listOf(
         SettingsGroup(
             key = "presentationPages",
             titleRes = null,
-            items = listOf(presentationHomeScreenRow, presentationLibraryRow, presentationBoxArtRow, presentationPatternsRow)
+            items = listOf(
+                presentationHomeScreenRow,
+                presentationLibraryRow,
+                presentationBoxArtRow,
+                presentationPatternsRow,
+                presentationScreensaverRow
+            )
         )
     )
 )

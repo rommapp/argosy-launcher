@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screensaver_settings_title">स्क्रीनसेवर</string>
+    <string name="screensaver_settings_subtitle">आपके न होने पर आपके गेम की तस्वीरें</string>
+    <string name="screensaver_settings_header">स्क्रीनसेवर</string>
+    <string name="screensaver_settings_crumb">स्क्रीनसेवर</string>
+    <string name="screensaver_start_after">इतनी देर बाद शुरू करें</string>
+    <string name="screensaver_start_off">बंद</string>
+    <string name="screensaver_sleep_after">इतनी देर बाद स्लीप</string>
+    <string name="screensaver_sleep_never">कभी नहीं</string>
+    <string name="screensaver_start_now">अभी शुरू करें</string>
+    <string name="screensaver_header_look">रूप</string>
+    <string name="screensaver_style">शैली</string>
+    <string name="screensaver_style_fan_art">फ़ैन आर्ट</string>
+    <string name="screensaver_style_box_art">कवर की दीवार</string>
+    <string name="screensaver_pace">गेम बदलने का समय</string>
+    <string name="screensaver_show_title">शीर्षक दिखाएँ</string>
+    <string name="screensaver_show_clock">घड़ी दिखाएँ</string>
+    <string name="screensaver_header_games">गेम</string>
+    <string name="screensaver_games">गेम</string>
+    <string name="screensaver_games_all">सभी</string>
+    <string name="screensaver_games_downloaded">डाउनलोड किए गए</string>
+    <string name="screensaver_games_favorites">पसंदीदा</string>
+    <string name="screensaver_games_recent">हाल ही में खेले गए</string>
+    <string name="screensaver_platforms">प्लेटफ़ॉर्म</string>
+    <string name="screensaver_platforms_all">सभी</string>
+    <string name="screensaver_collection">संग्रह</string>
+    <string name="screensaver_collection_none">कोई भी</string>
+    <string name="screensaver_preview_empty">कोई गेम मेल नहीं खाता</string>
+    <plurals name="screensaver_minutes">
+        <item quantity="one">%1$d मिनट</item>
+        <item quantity="other">%1$d मिनट</item>
+    </plurals>
+    <plurals name="screensaver_seconds">
+        <item quantity="one">%1$d सेकंड</item>
+        <item quantity="other">%1$d सेकंड</item>
+    </plurals>
+    <plurals name="screensaver_platforms_chosen">
+        <item quantity="one">%1$d प्लेटफ़ॉर्म</item>
+        <item quantity="other">%1$d प्लेटफ़ॉर्म</item>
+    </plurals>
+    <plurals name="screensaver_matches">
+        <item quantity="one">%1$d गेम मेल खाता है</item>
+        <item quantity="other">%1$d गेम मेल खाते हैं</item>
+    </plurals>
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screensaver_settings_title">屏幕保护</string>
+    <string name="screensaver_settings_subtitle">离开时展示你的游戏美术图</string>
+    <string name="screensaver_settings_header">屏幕保护</string>
+    <string name="screensaver_settings_crumb">屏幕保护</string>
+    <string name="screensaver_start_after">启动等待时间</string>
+    <string name="screensaver_start_off">关闭</string>
+    <string name="screensaver_sleep_after">休眠等待时间</string>
+    <string name="screensaver_sleep_never">从不</string>
+    <string name="screensaver_start_now">立即启动</string>
+    <string name="screensaver_header_look">外观</string>
+    <string name="screensaver_style">样式</string>
+    <string name="screensaver_style_fan_art">背景图</string>
+    <string name="screensaver_style_box_art">封面墙</string>
+    <string name="screensaver_pace">切换游戏间隔</string>
+    <string name="screensaver_show_title">显示标题</string>
+    <string name="screensaver_show_clock">显示时钟</string>
+    <string name="screensaver_header_games">游戏</string>
+    <string name="screensaver_games">游戏</string>
+    <string name="screensaver_games_all">全部</string>
+    <string name="screensaver_games_downloaded">已下载</string>
+    <string name="screensaver_games_favorites">收藏</string>
+    <string name="screensaver_games_recent">最近玩过</string>
+    <string name="screensaver_platforms">平台</string>
+    <string name="screensaver_platforms_all">全部</string>
+    <string name="screensaver_collection">合集</string>
+    <string name="screensaver_collection_none">不限</string>
+    <string name="screensaver_preview_empty">没有符合条件的游戏</string>
+    <plurals name="screensaver_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <plurals name="screensaver_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+    <plurals name="screensaver_platforms_chosen">
+        <item quantity="other">%1$d 个平台</item>
+    </plurals>
+    <plurals name="screensaver_matches">
+        <item quantity="other">%1$d 款游戏符合条件</item>
+    </plurals>
+</resources>

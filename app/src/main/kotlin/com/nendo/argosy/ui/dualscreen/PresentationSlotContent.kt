@@ -115,11 +115,13 @@ fun PresentationSlotContent(
             enabled = dimmerPrefs.enabled && !gameActive && mediaPlayback == null && !wizardActive,
             timeoutMs = dimmerPrefs.timeoutMinutes * 60_000L,
             dimLevel = dimmerPrefs.level / 100f,
-            lastActivityAtMs = lastActivity,
+            lastActivityAtMs = maxOf(lastActivity, com.nendo.argosy.ui.screensaver.ScreensaverStage.startedAtMs.collectAsState().value),
             onWake = { manager?.notifyUserActivity("presentationDimmerTap") }
         ) {
-            PresentationRunningGames(slot) {
-                PresentationSlotBody(slot, showsNotifications)
+            if (slot is PresentationSlot.Screensaver) {
+                com.nendo.argosy.ui.screensaver.ScreensaverOnPresentation(slot.scene)
+            } else {
+                PresentationRunningGames(slot) { PresentationSlotBody(slot, showsNotifications) }
             }
         }
     }
@@ -246,7 +248,7 @@ private fun PresentationSlotScene(
             )
         }
         when (slot) {
-            PresentationSlot.Fallback -> Unit
+            PresentationSlot.Fallback, is PresentationSlot.Screensaver -> Unit
             is PresentationSlot.HomeLayoutPreview -> Box(
                 modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg),
                 contentAlignment = Alignment.Center

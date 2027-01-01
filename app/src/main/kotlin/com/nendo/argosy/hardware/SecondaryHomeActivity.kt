@@ -527,8 +527,9 @@ class SecondaryHomeActivity :
             val manager = DualScreenManagerHolder.instance ?: return@launch
             kotlinx.coroutines.flow.combine(
                 manager.userActive,
-                manager.mediaPlayback
-            ) { active, playback -> active || playback != null }
+                manager.mediaPlayback,
+                com.nendo.argosy.ui.screensaver.ScreensaverStage.holdsScreen
+            ) { active, playback, screensaver -> active || playback != null || screensaver }
                 .collect { keepOn ->
                     if (keepOn) {
                         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

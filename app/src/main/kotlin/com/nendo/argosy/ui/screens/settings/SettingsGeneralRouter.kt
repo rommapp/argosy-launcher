@@ -218,6 +218,10 @@ internal fun routeNavigateToBoxArt(vm: SettingsViewModel) {
     vm.loadPreviewGames()
 }
 
+internal fun routeNavigateToScreensaver(vm: SettingsViewModel) {
+    routePushSection(vm, SettingsSection.SCREENSAVER)
+}
+
 internal fun routeNavigateToBackdropPatterns(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.BACKDROP_PATTERNS)
 }

@@ -10,6 +10,7 @@ import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.routeNavigateToBoxArt
 import com.nendo.argosy.ui.screens.settings.routeNavigateToHomeScreen
 import com.nendo.argosy.ui.screens.settings.routeNavigateToLibraryView
+import com.nendo.argosy.ui.screens.settings.routeNavigateToScreensaver
 import com.nendo.argosy.ui.screens.settings.routePopSection
 import io.mockk.every
 import io.mockk.verify
@@ -33,7 +34,8 @@ class PresentationPagesSectionListTest {
     private val pages = listOf(
         Page("homeScreen", SettingsSection.HOME_SCREEN, { it.navigateToHomeScreen() }, ::routeNavigateToHomeScreen),
         Page("libraryView", SettingsSection.LIBRARY_VIEW, { it.navigateToLibraryView() }, ::routeNavigateToLibraryView),
-        Page("boxArt", SettingsSection.BOX_ART, { it.navigateToBoxArt() }, ::routeNavigateToBoxArt)
+        Page("boxArt", SettingsSection.BOX_ART, { it.navigateToBoxArt() }, ::routeNavigateToBoxArt),
+        Page("screensaver", SettingsSection.SCREENSAVER, { it.navigateToScreensaver() }, ::routeNavigateToScreensaver)
     )
 
     private fun row(key: String, parent: SettingsSection? = null) = SectionListHarness(
@@ -45,7 +47,7 @@ class PresentationPagesSectionListTest {
     )
 
     @Test
-    fun `the page is three links without a heading on every device`() {
+    fun `the page is four links without a heading on every device`() {
         val dualScreen = SettingsUiState(display = DisplayState(dualScreenEnabled = true, hasSecondaryDisplay = true))
 
         listOf(SettingsUiState(), dualScreen).forEach { state ->
@@ -60,7 +62,10 @@ class PresentationPagesSectionListTest {
             display = DisplayState(homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.RETRO))
         )
 
-        assertEquals(pages.map { it.key } + "backdropPatterns", presentationPagesSettings.focusableKeys(classic))
+        assertEquals(
+            listOf("homeScreen", "libraryView", "boxArt", "backdropPatterns", "screensaver"),
+            presentationPagesSettings.focusableKeys(classic)
+        )
     }
 
     @Test

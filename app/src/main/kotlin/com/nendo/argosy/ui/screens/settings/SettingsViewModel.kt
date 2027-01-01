@@ -151,6 +151,7 @@ class SettingsViewModel @Inject constructor(
     val displayDelegate: DisplaySettingsDelegate,
     val homeSections: com.nendo.argosy.ui.home.sections.HomeSectionsEditor,
     val patternBrowser: com.nendo.argosy.ui.screens.pattern.PatternBrowser,
+    val screensaverDelegate: com.nendo.argosy.ui.screens.settings.delegates.ScreensaverSettingsDelegate,
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
     val argosyKeyboardDelegate: com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate,
@@ -355,6 +356,7 @@ class SettingsViewModel @Inject constructor(
         aboutTools.bind(viewModelScope)
         virtualControllers.bind(viewModelScope)
         patternBrowser.start(viewModelScope)
+        screensaverDelegate.start(viewModelScope)
         routeObserveDelegateStates(this)
         routeObserveDelegateEvents(this)
         routeObserveModalResetSignal(this)
@@ -1210,6 +1212,12 @@ class SettingsViewModel @Inject constructor(
     fun navigateToBoxArt() = routeNavigateToBoxArt(this)
 
     fun navigateToBackdropPatterns() = routeNavigateToBackdropPatterns(this)
+
+    fun navigateToScreensaver() = routeNavigateToScreensaver(this)
+
+    fun changeScreensaver(
+        change: com.nendo.argosy.domain.model.ScreensaverSettings.() -> com.nendo.argosy.domain.model.ScreensaverSettings
+    ) = screensaverDelegate.change(viewModelScope, change)
 
     fun deletePattern() = patternBrowser.delete(viewModelScope)
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)

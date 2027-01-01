@@ -101,6 +101,7 @@ class SettingsInputHandler(
         for ((section, list) in listOf(
             SettingsSection.PRESENTATION_PAGES to presentationPagesSettings,
             SettingsSection.HOME_SCREEN to homeScreenSettings,
+            SettingsSection.SCREENSAVER to com.nendo.argosy.ui.screens.settings.sections.screensaverSettings,
             SettingsSection.AUDIO to audioSettings,
             SettingsSection.CONTROLLER_GRIP to controllerGripSettings,
             SettingsSection.PRESENTATION to presentationSettings,

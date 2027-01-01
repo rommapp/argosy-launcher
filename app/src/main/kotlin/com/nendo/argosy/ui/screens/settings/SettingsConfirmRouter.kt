@@ -195,6 +195,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.LIBRARY_VIEW -> librarySettings.confirm(vm, state)
         SettingsSection.BOX_ART -> boxArtSettings.confirm(vm, state)
         SettingsSection.BACKDROP_PATTERNS -> InputResult.HANDLED
+        SettingsSection.SCREENSAVER -> com.nendo.argosy.ui.screens.settings.sections.screensaverSettings.confirm(vm, state)
         SettingsSection.DISPLAYS -> displaysSettings.confirm(vm, state)
         SettingsSection.AMBIENT_LED -> ambientLedSettings.confirm(vm, state)
         SettingsSection.SCREENS -> {
@@ -978,6 +979,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.LIBRARY_VIEW -> librarySettings.layout.maxFocusIndex(state)
     SettingsSection.BOX_ART -> boxArtSettings.layout.maxFocusIndex(state)
     SettingsSection.BACKDROP_PATTERNS -> 0
+    SettingsSection.SCREENSAVER -> com.nendo.argosy.ui.screens.settings.sections.screensaverSettings.layout.maxFocusIndex(state)
     SettingsSection.DISPLAYS -> displaysSettings.layout.maxFocusIndex(state)
     SettingsSection.AMBIENT_LED -> ambientLedSettings.layout.maxFocusIndex(state)
     SettingsSection.SCREENS -> screensMaxFocusIndex(state.display.screens)

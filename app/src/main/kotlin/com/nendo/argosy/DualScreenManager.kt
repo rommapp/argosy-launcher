@@ -2312,6 +2312,8 @@ class DualScreenManager(
         sessionStateStore.setForeignAppOnSecondary(true)
     }
 
+    fun isForeignAppOnSecondary(): Boolean = sessionStateStore.isForeignAppOnSecondary()
+
     private fun clearForeignAppOnSecondary(reason: String) {
         if (!sessionStateStore.isForeignAppOnSecondary()) return
         Log.i(TAG, "Foreign-app flag cleared: $reason")

@@ -338,6 +338,22 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
     SettingsSection.HOME_SECTIONS -> SettingsSearchSource.NotSearchable(SettingsSection.HOME_SECTIONS)
     SettingsSection.BACKDROP_PATTERNS -> SettingsSearchSource.NotSearchable(SettingsSection.BACKDROP_PATTERNS)
+    SettingsSection.SCREENSAVER -> SettingsSearchSource.Rows(
+        section = SettingsSection.SCREENSAVER,
+        path = listOf(R.string.settings_search_crumb_presentation, R.string.screensaver_settings_crumb),
+        layout = com.nendo.argosy.ui.screens.settings.sections.screensaverSettings.layout,
+        stateOf = { it },
+        keyOf = { it.key },
+        open = { vm ->
+            vm.navigateToSection(SettingsSection.PRESENTATION_PAGES)
+            vm.setFocusIndex(
+                presentationPagesSettings.layout.focusIndexOf(
+                    com.nendo.argosy.ui.screens.settings.sections.presentationScreensaverRow, vm.uiState.value
+                )
+            )
+            vm.navigateToScreensaver()
+        }
+    )
     SettingsSection.PRESENTATION -> SettingsSearchSource.Rows(
         section = SettingsSection.PRESENTATION,
         path = listOf(R.string.settings_search_crumb_displays, R.string.settings_search_crumb_presentation_screen),

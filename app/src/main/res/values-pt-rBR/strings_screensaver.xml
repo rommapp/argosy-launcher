@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screensaver_settings_title">Protetor de tela</string>
+    <string name="screensaver_settings_subtitle">Arte dos seus jogos enquanto você está fora</string>
+    <string name="screensaver_settings_header">Protetor de tela</string>
+    <string name="screensaver_settings_crumb">Protetor de tela</string>
+    <string name="screensaver_start_after">Iniciar após</string>
+    <string name="screensaver_start_off">Desativado</string>
+    <string name="screensaver_sleep_after">Suspender após</string>
+    <string name="screensaver_sleep_never">Nunca</string>
+    <string name="screensaver_start_now">Iniciar agora</string>
+    <string name="screensaver_header_look">Aparência</string>
+    <string name="screensaver_style">Estilo</string>
+    <string name="screensaver_style_fan_art">Fan art</string>
+    <string name="screensaver_style_box_art">Mural de capas</string>
+    <string name="screensaver_pace">Trocar de jogo a cada</string>
+    <string name="screensaver_show_title">Mostrar título</string>
+    <string name="screensaver_show_clock">Mostrar relógio</string>
+    <string name="screensaver_header_games">Jogos</string>
+    <string name="screensaver_games">Jogos</string>
+    <string name="screensaver_games_all">Todos</string>
+    <string name="screensaver_games_downloaded">Baixados</string>
+    <string name="screensaver_games_favorites">Favoritos</string>
+    <string name="screensaver_games_recent">Jogados recentemente</string>
+    <string name="screensaver_platforms">Plataformas</string>
+    <string name="screensaver_platforms_all">Todas</string>
+    <string name="screensaver_collection">Coleção</string>
+    <string name="screensaver_collection_none">Qualquer</string>
+    <string name="screensaver_preview_empty">Nenhum jogo corresponde</string>
+    <plurals name="screensaver_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d de minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="screensaver_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d de segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <plurals name="screensaver_platforms_chosen">
+        <item quantity="one">%1$d plataforma</item>
+        <item quantity="many">%1$d de plataformas</item>
+        <item quantity="other">%1$d plataformas</item>
+    </plurals>
+    <plurals name="screensaver_matches">
+        <item quantity="one">%1$d jogo corresponde</item>
+        <item quantity="many">%1$d de jogos correspondem</item>
+        <item quantity="other">%1$d jogos correspondem</item>
+    </plurals>
+</resources>

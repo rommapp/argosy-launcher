@@ -129,6 +129,13 @@ class InputDispatcher(
         processPendingEvent()
     }
 
+    /**
+     * Clears the intercept slot when [handler] still holds it.
+     */
+    fun releaseInterceptHandler(handler: InputHandler) {
+        if (interceptHandler === handler) setInterceptHandler(null)
+    }
+
     /** Top-priority slot for app-level modals (save-conflict resolution) that must capture input
      * over any screen or drawer. Unlike modalStack, it is never cleared by screen subscriptions. */
     fun setCriticalHandler(handler: InputHandler?) {

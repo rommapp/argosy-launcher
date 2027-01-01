@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Row in Presentation settings, and the page it opens. The screensaver shows the art of the
+         player's own games when nobody has touched the device for a while. -->
+    <string name="screensaver_settings_title">Screensaver</string>
+    <string name="screensaver_settings_subtitle">Art from your games while you\'re away</string>
+    <string name="screensaver_settings_header">Screensaver</string>
+    <string name="screensaver_settings_crumb">Screensaver</string>
+
+    <!-- How long without input until it starts. -->
+    <string name="screensaver_start_after">Start After</string>
+    <string name="screensaver_start_off">Off</string>
+    <!-- How long it runs until the device may turn its screen off. -->
+    <string name="screensaver_sleep_after">Sleep After</string>
+    <string name="screensaver_sleep_never">Never</string>
+    <!-- Button that shows the screensaver at once. Verb. -->
+    <string name="screensaver_start_now">Start Now</string>
+
+    <string name="screensaver_header_look">Look</string>
+    <string name="screensaver_style">Style</string>
+    <!-- One game\'s wide artwork fills the screen. -->
+    <string name="screensaver_style_fan_art">Fan Art</string>
+    <!-- Many covers side by side, moving slowly. -->
+    <string name="screensaver_style_box_art">Box Art Wall</string>
+    <!-- How long each game stays. Its value is a time such as "15 seconds". -->
+    <string name="screensaver_pace">Change Game Every</string>
+    <string name="screensaver_show_title">Show Title</string>
+    <string name="screensaver_show_clock">Show Clock</string>
+
+    <string name="screensaver_header_games">Games</string>
+    <!-- Which games it picks from. -->
+    <string name="screensaver_games">Games</string>
+    <string name="screensaver_games_all">All</string>
+    <string name="screensaver_games_downloaded">Downloaded</string>
+    <string name="screensaver_games_favorites">Favorites</string>
+    <string name="screensaver_games_recent">Recently Played</string>
+    <string name="screensaver_platforms">Platforms</string>
+    <string name="screensaver_platforms_all">All</string>
+    <string name="screensaver_collection">Collection</string>
+    <!-- No collection is chosen, so games of every collection and of none are shown. -->
+    <string name="screensaver_collection_none">Any</string>
+
+    <!-- In the preview when the choices on the page leave no game. -->
+    <string name="screensaver_preview_empty">No games match</string>
+
+    <plurals name="screensaver_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="screensaver_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="screensaver_platforms_chosen">
+        <item quantity="one">%1$d platform</item>
+        <item quantity="other">%1$d platforms</item>
+    </plurals>
+    <!-- How many games the choices on the page leave. -->
+    <plurals name="screensaver_matches">
+        <item quantity="one">%1$d game matches</item>
+        <item quantity="other">%1$d games match</item>
+    </plurals>
+</resources>

@@ -1909,6 +1909,27 @@ object ComponentDefaults {
         const val canvasBorderDp = 2
     }
 
+    object Screensaver {
+        const val enterMs = 800
+        const val leaveMs = 450
+        const val blurDp = 28
+        const val pictureFadeMs = 1400
+        const val textOutMs = 450
+        const val textInMs = 700
+        const val edgeVerticalDp = 30
+        const val driftMs = 24000
+        const val driftScaleFrom = 1.05f
+        const val driftScaleTo = 1.13f
+        const val driftTravelRatio = 0.03f
+        const val wallColumnWidthDp = 122
+        const val wallGapDp = 14
+        const val wallLoopMs = 90000
+        const val wallTiltDegrees = -7
+        const val wallScale = 1.25f
+        const val wallCoverAspect = 0.72f
+        const val previewHeightDp = 190
+    }
+
     object PatternEditor {
         const val toolPaneWidthDp = 212
         const val toolRowHeightDp = 32

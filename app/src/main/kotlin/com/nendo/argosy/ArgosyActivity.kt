@@ -884,8 +884,9 @@ class ArgosyActivity : ComponentActivity() {
         activityScope.launch {
             kotlinx.coroutines.flow.combine(
                 dualScreenManager.userActive,
-                dualScreenManager.mediaPlayback
-            ) { active, playback -> active || playback != null }
+                dualScreenManager.mediaPlayback,
+                com.nendo.argosy.ui.screensaver.ScreensaverStage.holdsScreen
+            ) { active, playback, screensaver -> active || playback != null || screensaver }
                 .collect { keepOn ->
                     if (keepOn) {
                         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

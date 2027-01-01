@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screensaver_settings_title">Заставка</string>
+    <string name="screensaver_settings_subtitle">Картинки из ваших игр, пока вас нет</string>
+    <string name="screensaver_settings_header">Заставка</string>
+    <string name="screensaver_settings_crumb">Заставка</string>
+    <string name="screensaver_start_after">Запускать через</string>
+    <string name="screensaver_start_off">Выкл.</string>
+    <string name="screensaver_sleep_after">Спящий режим через</string>
+    <string name="screensaver_sleep_never">Никогда</string>
+    <string name="screensaver_start_now">Запустить сейчас</string>
+    <string name="screensaver_header_look">Внешний вид</string>
+    <string name="screensaver_style">Стиль</string>
+    <string name="screensaver_style_fan_art">Фан-арт</string>
+    <string name="screensaver_style_box_art">Стена обложек</string>
+    <string name="screensaver_pace">Менять игру каждые</string>
+    <string name="screensaver_show_title">Показывать название</string>
+    <string name="screensaver_show_clock">Показывать часы</string>
+    <string name="screensaver_header_games">Игры</string>
+    <string name="screensaver_games">Игры</string>
+    <string name="screensaver_games_all">Все</string>
+    <string name="screensaver_games_downloaded">Загруженные</string>
+    <string name="screensaver_games_favorites">Избранные</string>
+    <string name="screensaver_games_recent">Недавние</string>
+    <string name="screensaver_platforms">Платформы</string>
+    <string name="screensaver_platforms_all">Все</string>
+    <string name="screensaver_collection">Коллекция</string>
+    <string name="screensaver_collection_none">Любая</string>
+    <string name="screensaver_preview_empty">Нет подходящих игр</string>
+    <plurals name="screensaver_minutes">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="screensaver_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунды</item>
+    </plurals>
+    <plurals name="screensaver_platforms_chosen">
+        <item quantity="one">%1$d платформа</item>
+        <item quantity="few">%1$d платформы</item>
+        <item quantity="many">%1$d платформ</item>
+        <item quantity="other">%1$d платформы</item>
+    </plurals>
+    <plurals name="screensaver_matches">
+        <item quantity="one">Подходит %1$d игра</item>
+        <item quantity="few">Подходят %1$d игры</item>
+        <item quantity="many">Подходят %1$d игр</item>
+        <item quantity="other">Подходят %1$d игры</item>
+    </plurals>
+</resources>

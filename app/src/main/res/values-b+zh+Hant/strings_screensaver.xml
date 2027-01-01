@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screensaver_settings_title">螢幕保護程式</string>
+    <string name="screensaver_settings_subtitle">您離開時展示您的遊戲美術圖</string>
+    <string name="screensaver_settings_header">螢幕保護程式</string>
+    <string name="screensaver_settings_crumb">螢幕保護程式</string>
+    <string name="screensaver_start_after">啟動等待時間</string>
+    <string name="screensaver_start_off">關閉</string>
+    <string name="screensaver_sleep_after">休眠等待時間</string>
+    <string name="screensaver_sleep_never">永不</string>
+    <string name="screensaver_start_now">立即啟動</string>
+    <string name="screensaver_header_look">外觀</string>
+    <string name="screensaver_style">樣式</string>
+    <string name="screensaver_style_fan_art">背景圖</string>
+    <string name="screensaver_style_box_art">封面牆</string>
+    <string name="screensaver_pace">切換遊戲間隔</string>
+    <string name="screensaver_show_title">顯示標題</string>
+    <string name="screensaver_show_clock">顯示時鐘</string>
+    <string name="screensaver_header_games">遊戲</string>
+    <string name="screensaver_games">遊戲</string>
+    <string name="screensaver_games_all">全部</string>
+    <string name="screensaver_games_downloaded">已下載</string>
+    <string name="screensaver_games_favorites">收藏</string>
+    <string name="screensaver_games_recent">最近玩過</string>
+    <string name="screensaver_platforms">平台</string>
+    <string name="screensaver_platforms_all">全部</string>
+    <string name="screensaver_collection">收藏集</string>
+    <string name="screensaver_collection_none">不限</string>
+    <string name="screensaver_preview_empty">沒有符合條件的遊戲</string>
+    <plurals name="screensaver_minutes">
+        <item quantity="other">%1$d 分鐘</item>
+    </plurals>
+    <plurals name="screensaver_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+    <plurals name="screensaver_platforms_chosen">
+        <item quantity="other">%1$d 個平台</item>
+    </plurals>
+    <plurals name="screensaver_matches">
+        <item quantity="other">%1$d 款遊戲符合條件</item>
+    </plurals>
+</resources>

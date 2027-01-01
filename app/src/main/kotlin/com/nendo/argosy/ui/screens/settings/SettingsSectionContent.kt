@@ -102,6 +102,7 @@ internal fun SettingsSectionContent(
         SettingsSection.INTERFACE -> InterfaceSection(uiState, viewModel)
         SettingsSection.BOX_ART -> BoxArtSection(uiState, viewModel)
         SettingsSection.BACKDROP_PATTERNS -> BackdropPatternsSection(viewModel, hasFocus = !uiState.railFocused)
+        SettingsSection.SCREENSAVER -> com.nendo.argosy.ui.screens.settings.sections.ScreensaverSection(uiState, viewModel)
         SettingsSection.CONTROLLER_GRIP -> ControllerGripSection(uiState, viewModel)
         SettingsSection.GAME_BUTTONS -> GameButtonsSection(uiState, viewModel)
         SettingsSection.CONTROLS -> ControlsGuideSection(uiState, viewModel)

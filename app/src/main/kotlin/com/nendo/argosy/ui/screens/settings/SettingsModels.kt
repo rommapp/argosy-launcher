@@ -135,6 +135,7 @@ enum class SettingsSection {
     INTERFACE,
     BOX_ART,
     BACKDROP_PATTERNS,
+    SCREENSAVER,
     CONTROLLER_GRIP,
     GAME_BUTTONS,
     CONTROLS,
@@ -2431,6 +2432,8 @@ data class SettingsUiState(
     val argosyKeyboard: ArgosyKeyboardSettingsState = ArgosyKeyboardSettingsState(),
     val dsScreenLayout: DsScreenLayoutSettingsState = DsScreenLayoutSettingsState(),
     val performanceProfiles: PerformanceProfilesState = PerformanceProfilesState(),
+    val screensaver: com.nendo.argosy.ui.screens.settings.delegates.ScreensaverPageState =
+        com.nendo.argosy.ui.screens.settings.delegates.ScreensaverPageState(),
     val sounds: SoundState = SoundState(),
     val ambientAudio: AmbientAudioState = AmbientAudioState(),
     val emulators: EmulatorState = EmulatorState(),

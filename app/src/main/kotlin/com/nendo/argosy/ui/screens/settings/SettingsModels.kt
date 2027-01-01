@@ -134,6 +134,7 @@ enum class SettingsSection {
     PRESENTATION_PAGES,
     INTERFACE,
     BOX_ART,
+    BACKDROP_PATTERNS,
     CONTROLLER_GRIP,
     GAME_BUTTONS,
     CONTROLS,

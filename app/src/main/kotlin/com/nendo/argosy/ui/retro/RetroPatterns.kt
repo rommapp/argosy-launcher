@@ -64,7 +64,7 @@ private const val COVER_SATURATION = 0.55f
  * [cover] and keep their brightness, and stay the console's while the cover has none yet.
  */
 fun RetroSkin.drawnWith(pattern: RetroPattern, cover: Color?): RetroSkin {
-    val drawn = copy(drawing = pattern.drawing)
+    val drawn = copy(drawn = pattern.grid)
     if (pattern.colors != PatternColors.COVER || cover == null) return drawn
     val hue = hueOf(cover)
     val saturation = if (isGrey(cover)) 0f else COVER_SATURATION
@@ -85,7 +85,7 @@ fun rememberPageSkin(platformSlug: String?, game: PatternGame?): RetroSkin {
 }
 
 @Composable
-private fun rememberCoverColor(gameId: Long?): Color? {
+internal fun rememberCoverColor(gameId: Long?): Color? {
     val source = LocalCoverGlowSource.current
     val colors = remember(source, gameId) {
         if (source == null || gameId == null) flowOf(null) else source.coverColor(gameId).distinctUntilChanged()

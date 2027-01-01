@@ -24,6 +24,31 @@ data class PatternDrawing(val bits: String) {
 
     fun inverted(): PatternDrawing = of { x, y -> !this[x, y] }
 
+    fun mirrored(): PatternDrawing = of { x, y -> this[SIDE - 1 - x, y] }
+
+    fun painted(points: Collection<Pair<Int, Int>>, isShape: Boolean): PatternDrawing {
+        val spots = points.toSet()
+        return of { x, y -> if (x to y in spots) isShape else this[x, y] }
+    }
+
+    /**
+     * The drawing with the patch of one color around [x] and [y] painted over. A patch goes on past an
+     * edge where the drawing repeats.
+     */
+    fun filled(x: Int, y: Int, isShape: Boolean): PatternDrawing {
+        if (this[x, y] == isShape) return this
+        val patch = HashSet<Pair<Int, Int>>()
+        val open = ArrayDeque(listOf(x to y))
+        while (open.isNotEmpty()) {
+            val (left, top) = open.removeLast()
+            val spot = left.mod(SIDE) to top.mod(SIDE)
+            if (this[spot.first, spot.second] == isShape || !patch.add(spot)) continue
+            open += listOf(left + 1 to top, left - 1 to top, left to top + 1, left to top - 1)
+                .map { it.first.mod(SIDE) to it.second.mod(SIDE) }
+        }
+        return painted(patch, isShape)
+    }
+
     companion object {
         const val SIDE = 32
 
@@ -39,6 +64,40 @@ data class PatternDrawing(val bits: String) {
         fun parse(bits: String?): PatternDrawing? =
             bits?.lowercase()?.takeIf { it.length == SIDE * ROW_DIGITS && it.all { digit -> digit in "0123456789abcdef" } }
                 ?.let(::PatternDrawing)
+    }
+}
+
+/**
+ * [drawing] repeated every [spacing] pixels, so copies closer than its own side overlap. Every other
+ * row is shifted by [offset] percent of the spacing.
+ */
+data class PatternGrid(val drawing: PatternDrawing, val spacing: Int = PatternDrawing.SIDE, val offset: Int = 0) {
+    /**
+     * How many pixels the whole grid repeats after, both across and down.
+     */
+    val period: Int get() = 2 * spacing
+
+    /**
+     * Which of the two alternating copies has its shape at [x] and [y], 0 or 1, or null behind them.
+     */
+    fun copyAt(x: Int, y: Int): Int? {
+        for (row in y.floorDiv(spacing) downTo (y - PatternDrawing.SIDE).floorDiv(spacing)) {
+            val down = y - row * spacing
+            if (down >= PatternDrawing.SIDE) break
+            val across = x - if (row.mod(2) == 1) spacing * offset / PERCENT else 0
+            for (column in across.floorDiv(spacing) downTo (across - PatternDrawing.SIDE).floorDiv(spacing)) {
+                val right = across - column * spacing
+                if (right >= PatternDrawing.SIDE) break
+                if (drawing[right, down]) return (row + column).mod(2)
+            }
+        }
+        return null
+    }
+
+    companion object {
+        val SPACINGS: List<Int> = (12..64 step 4).toList()
+        val OFFSETS: List<Int> = listOf(0, 25, 50, 75)
+        private const val PERCENT = 100
     }
 }
 
@@ -61,7 +120,7 @@ data class PatternUse(val kind: PatternUseKind, val key: String, val label: Stri
 
 data class RetroPattern(
     val id: String,
-    val drawing: PatternDrawing,
+    val grid: PatternGrid,
     val colors: PatternColors = PatternColors.CONSOLE,
     val uses: List<PatternUse> = emptyList()
 )
@@ -83,7 +142,9 @@ fun retroPatternsToJson(patterns: List<RetroPattern>): String = JSONArray().appl
         put(
             JSONObject()
                 .put(KEY_ID, pattern.id)
-                .put(KEY_DRAWING, pattern.drawing.bits)
+                .put(KEY_DRAWING, pattern.grid.drawing.bits)
+                .put(KEY_SPACING, pattern.grid.spacing)
+                .put(KEY_OFFSET, pattern.grid.offset)
                 .put(KEY_COLORS, pattern.colors.name)
                 .put(KEY_USES, JSONArray(pattern.uses.map { it.toJson() }))
         )
@@ -95,7 +156,11 @@ fun retroPatternsFromJson(json: String?): List<RetroPattern> {
     return stored.objects().mapNotNull { pattern ->
         RetroPattern(
             id = pattern.optString(KEY_ID).ifEmpty { return@mapNotNull null },
-            drawing = PatternDrawing.parse(pattern.optString(KEY_DRAWING)) ?: return@mapNotNull null,
+            grid = PatternGrid(
+                drawing = PatternDrawing.parse(pattern.optString(KEY_DRAWING)) ?: return@mapNotNull null,
+                spacing = pattern.optInt(KEY_SPACING).takeIf { it in PatternGrid.SPACINGS } ?: PatternDrawing.SIDE,
+                offset = pattern.optInt(KEY_OFFSET).takeIf { it in PatternGrid.OFFSETS } ?: 0
+            ),
             colors = enumOrDefault(pattern.optString(KEY_COLORS), PatternColors.CONSOLE),
             uses = pattern.optJSONArray(KEY_USES)?.objects().orEmpty().mapNotNull(::patternUseOf)
         )
@@ -115,6 +180,8 @@ private fun patternUseOf(json: JSONObject): PatternUse? {
 
 private const val KEY_ID = "id"
 private const val KEY_DRAWING = "drawing"
+private const val KEY_SPACING = "spacing"
+private const val KEY_OFFSET = "offset"
 private const val KEY_COLORS = "colors"
 private const val KEY_USES = "uses"
 private const val KEY_KIND = "kind"

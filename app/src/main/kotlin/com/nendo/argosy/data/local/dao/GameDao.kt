@@ -11,6 +11,7 @@ import com.nendo.argosy.data.local.entity.GameCategoryInfo
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameGroupMemberRow
 import com.nendo.argosy.data.local.entity.GameListItem
+import com.nendo.argosy.data.local.entity.GameNames
 import com.nendo.argosy.data.local.entity.GameSiblingRow
 import com.nendo.argosy.data.local.entity.LocalFileRow
 import com.nendo.argosy.data.local.entity.MissingLocalGame
@@ -1496,6 +1497,14 @@ interface GameDao : VersionRecordMoves {
         ORDER BY developer COLLATE NOCASE ASC
     """)
     suspend fun getDistinctDevelopers(ownerUserId: Long?): List<String>
+
+    @Query("""
+        SELECT id, title, franchises, platformSlug FROM games
+        WHERE $LISTED_SQL
+        AND isGroupVisible = 1
+        ORDER BY sortTitle ASC
+    """)
+    suspend fun getNames(ownerUserId: Long?): List<GameNames>
 
     @Query("""
         SELECT DISTINCT franchises FROM games

@@ -32,6 +32,7 @@ import com.nendo.argosy.ui.screens.media.MediaLibraryScreen
 import com.nendo.argosy.ui.screens.music.MUSIC_SETTINGS_SECTION
 import com.nendo.argosy.ui.screens.music.MusicScreen
 import com.nendo.argosy.ui.screens.doodle.DoodleScreen
+import com.nendo.argosy.ui.screens.pattern.PatternEditorScreen
 import com.nendo.argosy.ui.screens.musicstats.MusicStatsScreen
 import com.nendo.argosy.ui.screens.nowplaying.NowPlayingScreen
 import com.nendo.argosy.ui.screens.savetimeline.SaveTimelineScreen
@@ -538,6 +539,19 @@ fun NavGraph(
                 avatarMode = true,
                 inputRoute = Screen.AvatarDoodle.route
             )
+        }
+
+        composable(
+            route = Screen.PatternEditor.ROUTE_WITH_ARGS,
+            arguments = Screen.PatternEditor.ARGS.map { name ->
+                navArgument(name) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            }
+        ) {
+            PatternEditorScreen(onClose = { navController.popBackStack() })
         }
 
         composable(Screen.PostEditor.route) { backStackEntry ->

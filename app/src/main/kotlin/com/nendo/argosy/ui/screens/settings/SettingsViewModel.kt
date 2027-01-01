@@ -150,6 +150,7 @@ class SettingsViewModel @Inject constructor(
     internal val savePathAuthority: com.nendo.argosy.data.emulator.savepath.SavePathAuthority,
     val displayDelegate: DisplaySettingsDelegate,
     val homeSections: com.nendo.argosy.ui.home.sections.HomeSectionsEditor,
+    val patternBrowser: com.nendo.argosy.ui.screens.pattern.PatternBrowser,
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
     val argosyKeyboardDelegate: com.nendo.argosy.ui.screens.settings.delegates.ArgosyKeyboardSettingsDelegate,
@@ -353,6 +354,7 @@ class SettingsViewModel @Inject constructor(
     init {
         aboutTools.bind(viewModelScope)
         virtualControllers.bind(viewModelScope)
+        patternBrowser.start(viewModelScope)
         routeObserveDelegateStates(this)
         routeObserveDelegateEvents(this)
         routeObserveModalResetSignal(this)
@@ -1206,6 +1208,10 @@ class SettingsViewModel @Inject constructor(
     fun setCustomBackgroundPath(path: String?) = displayDelegate.setCustomBackgroundPath(viewModelScope, path)
 
     fun navigateToBoxArt() = routeNavigateToBoxArt(this)
+
+    fun navigateToBackdropPatterns() = routeNavigateToBackdropPatterns(this)
+
+    fun deletePattern() = patternBrowser.delete(viewModelScope)
     fun navigateToControllerGrip() = routeNavigateToControllerGrip(this)
     fun navigateToGameButtons() = routeNavigateToGameButtons(this)
     fun navigateToControls() = routeNavigateToControls(this)

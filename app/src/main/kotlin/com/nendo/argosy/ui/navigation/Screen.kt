@@ -103,6 +103,28 @@ sealed class Screen(val route: String) {
     }
     data object Doodle : Screen("doodle")
     data object AvatarDoodle : Screen("doodle/avatar")
+    data object PatternEditor : Screen("pattern_editor") {
+        const val ROUTE_WITH_ARGS = "pattern_editor?patternId={patternId}&copy={copy}&gameId={gameId}&platform={platform}"
+        val ARGS = listOf("patternId", "copy", "gameId", "platform")
+
+        /**
+         * The editor on [patternId], on a [copy] of it, or on a new pattern for a game or a platform.
+         */
+        fun createRoute(
+            patternId: String? = null,
+            copy: Boolean = false,
+            gameId: Long? = null,
+            platform: String? = null
+        ): String {
+            val params = listOfNotNull(
+                patternId?.let { "patternId=$it" },
+                "copy=true".takeIf { copy },
+                gameId?.let { "gameId=$it" },
+                platform?.let { "platform=$it" }
+            )
+            return if (params.isEmpty()) route else "$route?${params.joinToString("&")}"
+        }
+    }
     data object PostEditor : Screen("post_editor")
     data object QuayPass : Screen("quaypass")
     data object NowPlaying : Screen("now_playing")

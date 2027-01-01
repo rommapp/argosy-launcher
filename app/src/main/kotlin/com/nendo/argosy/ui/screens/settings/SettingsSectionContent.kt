@@ -6,6 +6,7 @@ import com.nendo.argosy.ui.screens.settings.sections.AccountsSection
 import com.nendo.argosy.ui.screens.settings.sections.AmbientLedSection
 import com.nendo.argosy.ui.screens.settings.sections.AudioSection
 import com.nendo.argosy.ui.screens.settings.sections.BiosSection
+import com.nendo.argosy.ui.screens.settings.sections.BackdropPatternsSection
 import com.nendo.argosy.ui.screens.settings.sections.BoxArtSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinEmulatorSection
@@ -100,6 +101,7 @@ internal fun SettingsSectionContent(
         SettingsSection.PRESENTATION_PAGES -> PresentationPagesSection(uiState, viewModel)
         SettingsSection.INTERFACE -> InterfaceSection(uiState, viewModel)
         SettingsSection.BOX_ART -> BoxArtSection(uiState, viewModel)
+        SettingsSection.BACKDROP_PATTERNS -> BackdropPatternsSection(viewModel, hasFocus = !uiState.railFocused)
         SettingsSection.CONTROLLER_GRIP -> ControllerGripSection(uiState, viewModel)
         SettingsSection.GAME_BUTTONS -> GameButtonsSection(uiState, viewModel)
         SettingsSection.CONTROLS -> ControlsGuideSection(uiState, viewModel)

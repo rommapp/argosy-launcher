@@ -194,6 +194,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.PRESENTATION -> presentationSettings.confirm(vm, state)
         SettingsSection.LIBRARY_VIEW -> librarySettings.confirm(vm, state)
         SettingsSection.BOX_ART -> boxArtSettings.confirm(vm, state)
+        SettingsSection.BACKDROP_PATTERNS -> InputResult.HANDLED
         SettingsSection.DISPLAYS -> displaysSettings.confirm(vm, state)
         SettingsSection.AMBIENT_LED -> ambientLedSettings.confirm(vm, state)
         SettingsSection.SCREENS -> {
@@ -976,6 +977,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.PRESENTATION -> presentationSettings.layout.maxFocusIndex(state)
     SettingsSection.LIBRARY_VIEW -> librarySettings.layout.maxFocusIndex(state)
     SettingsSection.BOX_ART -> boxArtSettings.layout.maxFocusIndex(state)
+    SettingsSection.BACKDROP_PATTERNS -> 0
     SettingsSection.DISPLAYS -> displaysSettings.layout.maxFocusIndex(state)
     SettingsSection.AMBIENT_LED -> ambientLedSettings.layout.maxFocusIndex(state)
     SettingsSection.SCREENS -> screensMaxFocusIndex(state.display.screens)

@@ -337,6 +337,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         }
     )
     SettingsSection.HOME_SECTIONS -> SettingsSearchSource.NotSearchable(SettingsSection.HOME_SECTIONS)
+    SettingsSection.BACKDROP_PATTERNS -> SettingsSearchSource.NotSearchable(SettingsSection.BACKDROP_PATTERNS)
     SettingsSection.PRESENTATION -> SettingsSearchSource.Rows(
         section = SettingsSection.PRESENTATION,
         path = listOf(R.string.settings_search_crumb_displays, R.string.settings_search_crumb_presentation_screen),

@@ -1,5 +1,7 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
+import com.nendo.argosy.domain.model.HomeLayoutKind
+import com.nendo.argosy.domain.model.HomeLayoutSettings
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.DisplayState
 import com.nendo.argosy.ui.screens.settings.SettingsSection
@@ -50,6 +52,15 @@ class PresentationPagesSectionListTest {
             assertEquals(pages.map { it.key }, presentationPagesSettings.visibleKeys(state))
             assertEquals(pages.map { it.key }, presentationPagesSettings.focusableKeys(state))
         }
+    }
+
+    @Test
+    fun `the patterns come after the box art in the 16-bit look alone`() {
+        val classic = SettingsUiState(
+            display = DisplayState(homeLayout = HomeLayoutSettings(selected = HomeLayoutKind.RETRO))
+        )
+
+        assertEquals(pages.map { it.key } + "backdropPatterns", presentationPagesSettings.focusableKeys(classic))
     }
 
     @Test

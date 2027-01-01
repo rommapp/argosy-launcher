@@ -1909,6 +1909,21 @@ object ComponentDefaults {
         const val canvasBorderDp = 2
     }
 
+    object PatternEditor {
+        const val toolPaneWidthDp = 212
+        const val toolRowHeightDp = 32
+        const val swatchHeightDp = 32
+        const val flatStampBoxHeightDp = 96
+        const val optionPaneWidthDp = 300
+        const val squarePaneWidthDp = 260
+        const val wideFromDp = 760
+        const val sampleMinHeightDp = 120
+        const val sampleMaxHeightDp = 240
+        const val uprightSampleHeightDp = 180
+        const val listTileMinWidthDp = 220
+        const val listTileHeightDp = 132
+    }
+
     object Setup {
         const val railSegmentHeightDp = 4
         const val railSegmentGapDp = 4

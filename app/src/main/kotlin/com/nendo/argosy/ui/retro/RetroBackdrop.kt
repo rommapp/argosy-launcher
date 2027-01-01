@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.nendo.argosy.domain.model.PatternGrid
 import com.nendo.argosy.domain.model.RetroBackdropKind
 import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.backdrop.BackdropRole
@@ -80,7 +82,7 @@ private fun RetroSkin.towards(other: RetroSkin, share: Float): RetroSkin = if (s
     patternHigh = lerp(patternHigh, other.patternHigh, share),
     motif = other.motif,
     stripe = other.stripe,
-    drawing = other.drawing
+    drawn = other.drawn
 )
 
 /**
@@ -97,35 +99,38 @@ fun RetroBackdrop(skin: RetroSkin, gameId: Long?) = when (PixelLook.config.backd
 }
 
 @Composable
-private fun DriftingPattern(skin: RetroSkin, modifier: Modifier = Modifier) {
+internal fun DriftingPattern(skin: RetroSkin, modifier: Modifier = Modifier) {
     val tile = rememberPatternTile(skin)
-    val drift by rememberInfiniteTransition(label = "retro-drift").loopingFloat(
-        initialValue = 0f,
-        targetValue = TILE.toFloat(),
-        animationSpec = infiniteRepeatable(tween(TILE * MS_PER_PIXEL, easing = LinearEasing)),
-        label = "retro-drift"
-    )
-    val shift by remember { derivedStateOf { drift.toInt() % TILE } }
-    BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
-        val width = maxWidth + TILE.dp
-        val height = maxHeight + TILE.dp
-        Canvas(
-            Modifier
-                .wrapContentSize(Alignment.TopStart, unbounded = true)
-                .size(width, height)
-                .graphicsLayer {
-                    translationX = -shift * density
-                    translationY = (shift - TILE) * density
+    key(tile.width) {
+        val side = tile.width
+        val drift by rememberInfiniteTransition(label = "retro-drift").loopingFloat(
+            initialValue = 0f,
+            targetValue = side.toFloat(),
+            animationSpec = infiniteRepeatable(tween(side * MS_PER_PIXEL, easing = LinearEasing)),
+            label = "retro-drift"
+        )
+        val shift by remember { derivedStateOf { drift.toInt() % side } }
+        BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
+            val width = maxWidth + side.dp
+            val height = maxHeight + side.dp
+            Canvas(
+                Modifier
+                    .wrapContentSize(Alignment.TopStart, unbounded = true)
+                    .size(width, height)
+                    .graphicsLayer {
+                        translationX = -shift * density
+                        translationY = (shift - side) * density
+                    }
+            ) {
+                val step = density.roundToInt()
+                for (y in 0 until pixelHeight step side) for (x in 0 until pixelWidth step side) {
+                    drawImage(
+                        image = tile,
+                        dstOffset = IntOffset(x * step, y * step),
+                        dstSize = IntSize(side * step, side * step),
+                        filterQuality = FilterQuality.None
+                    )
                 }
-        ) {
-            val step = density.roundToInt()
-            for (y in 0 until pixelHeight step TILE) for (x in 0 until pixelWidth step TILE) {
-                drawImage(
-                    image = tile,
-                    dstOffset = IntOffset(x * step, y * step),
-                    dstSize = IntSize(TILE * step, TILE * step),
-                    filterQuality = FilterQuality.None
-                )
             }
         }
     }
@@ -133,7 +138,21 @@ private fun DriftingPattern(skin: RetroSkin, modifier: Modifier = Modifier) {
 
 @Composable
 internal fun rememberPatternTile(skin: RetroSkin): ImageBitmap =
-    remember(skin.motif, skin.drawing, skin.ground, skin.pattern, skin.patternHigh) { patternTile(skin) }
+    remember(skin.motif, skin.drawn, skin.ground, skin.pattern, skin.patternHigh) {
+        skin.drawn?.let { drawnTile(skin, it) } ?: patternTile(skin)
+    }
+
+private fun drawnTile(skin: RetroSkin, grid: PatternGrid): ImageBitmap {
+    val side = grid.period * ((TILE + grid.period - 1) / grid.period)
+    val pixels = IntArray(side * side) { index ->
+        when (grid.copyAt(index % side, index / side)) {
+            null -> skin.ground
+            0 -> skin.patternHigh
+            else -> skin.pattern
+        }.toArgb()
+    }
+    return Bitmap.createBitmap(pixels, side, side, Bitmap.Config.ARGB_8888).asImageBitmap()
+}
 
 internal fun ImageBitmap.scaledTo(step: Int): ImageBitmap =
     Bitmap.createScaledBitmap(asAndroidBitmap(), width * step, height * step, false).asImageBitmap()
@@ -151,10 +170,10 @@ private fun patternTile(skin: RetroSkin): ImageBitmap {
 private fun patternAt(skin: RetroSkin, x: Int, y: Int, odd: Boolean): Color {
     val acrossCell = x % CELL
     val downCell = y % CELL
-    if (skin.drawing == null && skin.motif == RetroMotif.CUBES) return cubeAt(skin, acrossCell, downCell)
+    if (skin.motif == RetroMotif.CUBES) return cubeAt(skin, acrossCell, downCell)
     val across = abs(acrossCell - MIDDLE)
     val down = abs(downCell - MIDDLE)
-    val drawn = skin.drawing?.get(acrossCell, downCell) ?: when (skin.motif) {
+    val drawn = when (skin.motif) {
         RetroMotif.RINGS -> hypot(across, down).let { it > 9 && it < 13 }
         RetroMotif.DOTS -> hypot(across, down) < if (odd) 8 else 4
         RetroMotif.PLUS -> if (odd) (across < 3 || down < 3) && maxOf(across, down) < 10 else across + down < 5

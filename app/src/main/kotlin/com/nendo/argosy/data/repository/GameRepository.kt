@@ -36,6 +36,7 @@ import com.nendo.argosy.data.local.dao.statsForGamesChunked
 import com.nendo.argosy.data.local.entity.GameEntity
 import com.nendo.argosy.data.local.entity.GameFileEntity
 import com.nendo.argosy.data.local.entity.GameListItem
+import com.nendo.argosy.data.local.entity.GameNames
 import com.nendo.argosy.data.local.entity.GameScreenshotEntity
 import com.nendo.argosy.data.local.entity.PlatformEntity
 import com.nendo.argosy.data.platform.PlatformFolderResolver
@@ -1118,6 +1119,8 @@ class GameRepository @Inject constructor(
         gameDao.getDistinctGenres(hiddenOwnerId(), oneEntryPerGroup)
 
     suspend fun getDistinctDevelopers(): List<String> = gameDao.getDistinctDevelopers(hiddenOwnerId())
+
+    suspend fun getNames(): List<GameNames> = gameDao.getNames(hiddenOwnerId())
 
     suspend fun getDistinctRegions(): List<String> =
         gameDao.getDistinctRegions(hiddenOwnerId())

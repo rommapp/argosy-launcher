@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.retro
 import androidx.compose.ui.graphics.Color
 import com.nendo.argosy.domain.model.PatternColors
 import com.nendo.argosy.domain.model.PatternDrawing
+import com.nendo.argosy.domain.model.PatternGrid
 import com.nendo.argosy.domain.model.PatternUse
 import com.nendo.argosy.domain.model.PatternUseKind
 import com.nendo.argosy.domain.model.RetroPattern
@@ -21,7 +22,30 @@ class RetroPatternsTest {
     private val ocarina = PatternGame(7, "The Legend of Zelda: Ocarina of Time", "The Legend of Zelda, Zelda", "n64")
 
     private fun pattern(id: String, kind: PatternUseKind, key: String) =
-        RetroPattern(id, corner, uses = listOf(PatternUse(kind, key)))
+        RetroPattern(id, PatternGrid(corner), uses = listOf(PatternUse(kind, key)))
+
+    @Test
+    fun `copies repeat at the spacing, overlap when it is tight, and shift on every other row`() {
+        val dot = PatternDrawing.of { x, y -> x == 0 && y == 0 || x == 20 && y == 0 }
+        val tight = PatternGrid(dot, spacing = 16, offset = 50)
+
+        assertEquals(listOf(0, 1, 0), listOf(tight.copyAt(0, 0), tight.copyAt(16, 0), tight.copyAt(32, 0)))
+        assertNull(tight.copyAt(1, 0))
+        assertEquals(1, tight.copyAt(8, 16))
+        assertEquals(tight.copyAt(0, 0), tight.copyAt(20, 0))
+        for (y in 0..63) for (x in 0..63) {
+            assertEquals(tight.copyAt(x, y), tight.copyAt(x + tight.period, y + tight.period))
+        }
+    }
+
+    @Test
+    fun `at its own size with no offset a pattern tiles as it was drawn`() {
+        val grid = PatternGrid(PatternDrawing.of { x, y -> (x + y) % 5 == 0 })
+
+        for (y in 0..63) for (x in 0..63) assertEquals(grid.drawing[x % 32, y % 32], grid.copyAt(x, y) != null)
+        assertEquals(0, grid.copyAt(5, 0))
+        assertEquals(1, grid.copyAt(37, 0))
+    }
 
     @Test
     fun `a drawing keeps its pixels, and moving it wraps around the edges`() {
@@ -36,7 +60,7 @@ class RetroPatternsTest {
     @Test
     fun `patterns come back from storage as they were`() {
         val stored = listOf(
-            RetroPattern("a", corner.inverted(), PatternColors.COVER, listOf(PatternUse(PatternUseKind.GAME, "7", "Ocarina of Time"))),
+            RetroPattern("a", PatternGrid(corner.inverted(), spacing = 20, offset = 75), PatternColors.COVER, listOf(PatternUse(PatternUseKind.GAME, "7", "Ocarina of Time"))),
             pattern("b", PatternUseKind.NAME, "zelda")
         )
 
@@ -76,7 +100,7 @@ class RetroPatternsTest {
     @Test
     fun `giving a pattern something another one had takes it from that one`() {
         val first = pattern("first", PatternUseKind.SERIES, "Metroid")
-        val second = RetroPattern("second", corner)
+        val second = RetroPattern("second", PatternGrid(corner))
 
         val changed = listOf(first, second).with(second.copy(uses = listOf(PatternUse(PatternUseKind.SERIES, "METROID"))))
 

@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Texture
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
@@ -13,6 +14,7 @@ import com.nendo.argosy.ui.screens.settings.components.SettingsSectionPane
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
+import com.nendo.argosy.ui.screens.settings.menu.isInPixels
 
 internal val presentationHomeScreenRow = SettingsRow.Link(
     key = "homeScreen",
@@ -41,12 +43,22 @@ internal val presentationBoxArtRow = SettingsRow.Link(
     keywordsRes = R.string.settings_search_keywords_presentation
 )
 
+internal val presentationPatternsRow = SettingsRow.Link(
+    key = "backdropPatterns",
+    labelRes = R.string.pattern_settings_title,
+    icon = Icons.Outlined.Texture,
+    open = { it.navigateToBackdropPatterns() },
+    subtitle = { stringResource(R.string.pattern_settings_subtitle) },
+    visibleWhen = { it.isInPixels },
+    keywordsRes = R.string.settings_search_keywords_presentation
+)
+
 internal val presentationPagesSettings = SettingsSectionList(
     groups = listOf(
         SettingsGroup(
             key = "presentationPages",
             titleRes = null,
-            items = listOf(presentationHomeScreenRow, presentationLibraryRow, presentationBoxArtRow)
+            items = listOf(presentationHomeScreenRow, presentationLibraryRow, presentationBoxArtRow, presentationPatternsRow)
         )
     )
 )

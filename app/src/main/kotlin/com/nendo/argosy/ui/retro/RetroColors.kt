@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.nendo.argosy.data.platform.PlatformDefinitions
-import com.nendo.argosy.domain.model.PatternDrawing
+import com.nendo.argosy.domain.model.PatternGrid
 import com.nendo.argosy.domain.model.RetroConfig
 import com.nendo.argosy.domain.model.RetroShell
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -211,7 +211,7 @@ enum class RetroMotif { RINGS, BARS, TRIANGLES, CUBES, PLUS, DOTS }
 
 /**
  * The console around the screen, and the pattern behind everything on it. A [stripe] runs along the
- * edge of its bars, and a [drawing] takes the place of its [motif].
+ * edge of its bars, and what the player has [drawn] takes the place of its [motif].
  */
 data class RetroSkin(
     val bright: Color,
@@ -223,7 +223,7 @@ data class RetroSkin(
     val patternHigh: Color,
     val motif: RetroMotif,
     val stripe: Color? = null,
-    val drawing: PatternDrawing? = null
+    val drawn: PatternGrid? = null
 )
 
 private val superSkin = with(ColorTokens.Domain.RetroSkinSuper) {

@@ -43,7 +43,7 @@ class InterfaceSplitTest {
     fun `each old row is on the page it belongs to`() {
         val old = rowsBeforeTheSplit.toSet()
 
-        assertEquals(presentation, rowsOf(presentationPagesSettings.layout.allItems))
+        assertEquals(presentation, rowsOf(presentationPagesSettings.layout.allItems).filter { it in old })
         assertEquals(interfacePage, rowsOf(interfaceSettings.layout.allItems))
         assertEquals(displays, rowsOf(displaysSettings.layout.allItems).filter { it in old })
         assertEquals(rowsBeforeTheSplit.sorted(), (presentation + displays + interfacePage).sorted())

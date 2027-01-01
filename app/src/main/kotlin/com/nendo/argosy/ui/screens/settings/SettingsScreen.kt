@@ -206,6 +206,7 @@ fun SettingsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val networkState by viewModel.networkConnections.state.collectAsState()
     val homeSectionsState by viewModel.homeSections.state.collectAsState()
+    val patternState by viewModel.patternBrowser.state.collectAsState()
     val context = LocalContext.current
 
     LaunchedEffect(initialSection, initialAction, initialPlatformId) {
@@ -626,6 +627,10 @@ fun SettingsScreen(
     }
 
     LaunchedEffect(Unit) {
+        viewModel.patternBrowser.routes.collect { onNavigate(it) }
+    }
+
+    LaunchedEffect(Unit) {
         viewModel.builtinNavigationEvent.collect { target ->
             when (target) {
                 BuiltinNavigationTarget.VIDEO_SETTINGS -> viewModel.navigateToSection(SettingsSection.BUILTIN_VIDEO)
@@ -701,6 +706,7 @@ fun SettingsScreen(
                 networkForgetFocused = uiState.currentSection == SettingsSection.NETWORK_BLUETOOTH &&
                     quickConnectionsFocusedRow(networkState)
                         ?.let { quickConnectionsCanForget(networkState, it) } == true,
+                patternFocused = uiState.currentSection == SettingsSection.BACKDROP_PATTERNS && patternState.focused != null,
                 onHintClick = { button ->
                     when (button) {
                         InputButton.A -> { inputHandler.onConfirm() }
@@ -1745,6 +1751,7 @@ private fun SettingsFooter(
     homeSections: HomeSectionsEditorState,
     customFrameFocused: Boolean = false,
     networkForgetFocused: Boolean = false,
+    patternFocused: Boolean = false,
     onHintClick: ((InputButton) -> Unit)? = null
 ) {
     if (uiState.emulators.showSavePathModal || uiState.emulators.showEmulatorPicker ||
@@ -1817,6 +1824,8 @@ private fun SettingsFooter(
     val resetSystemComboHint = stringResource(R.string.settings_shell_footer_reset_system_combo)
     val launchTargetsResetHint = stringResource(R.string.settings_shell_footer_launch_targets_reset)
     val networkForgetHint = stringResource(R.string.settings_shell_footer_network_forget)
+    val patternDuplicateHint = stringResource(R.string.pattern_list_hint_duplicate)
+    val patternDeleteHint = stringResource(R.string.pattern_list_hint_delete)
     val performanceProfileOptionsHint = stringResource(R.string.settings_shell_footer_performance_profile_options)
     val launchTargetRows = remember(uiState.launchTargets) { launchTargetsLayout(uiState.launchTargets) }
     val inPerformanceProfiles = uiState.currentSection == SettingsSection.PERFORMANCE_PROFILES
@@ -1845,6 +1854,10 @@ private fun SettingsFooter(
         }
         if (networkForgetFocused) {
             add(InputButton.X to networkForgetHint)
+        }
+        if (patternFocused) {
+            add(InputButton.X to patternDuplicateHint)
+            add(InputButton.Y to patternDeleteHint)
         }
         if (uiState.currentSection == SettingsSection.SHORTCUTS) {
             val shortcut = focusedShortcut(uiState)

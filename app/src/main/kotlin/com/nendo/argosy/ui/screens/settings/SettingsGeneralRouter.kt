@@ -218,6 +218,10 @@ internal fun routeNavigateToBoxArt(vm: SettingsViewModel) {
     vm.loadPreviewGames()
 }
 
+internal fun routeNavigateToBackdropPatterns(vm: SettingsViewModel) {
+    routePushSection(vm, SettingsSection.BACKDROP_PATTERNS)
+}
+
 internal fun routeNavigateToControllerGrip(vm: SettingsViewModel) {
     routePushSection(vm, SettingsSection.CONTROLLER_GRIP)
 }

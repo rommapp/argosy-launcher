@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Row in Presentation settings, and the page it opens. A backdrop pattern is a small drawing that
+         repeats behind Home and the Library in the Classic look. -->
+    <string name="pattern_settings_title">Backdrop Patterns</string>
+    <string name="pattern_settings_subtitle">Draw your own for a game, series or platform</string>
+    <string name="pattern_settings_header">Backdrop Patterns</string>
+
+    <!-- Tile that starts a new drawing. -->
+    <string name="pattern_list_new">New Pattern</string>
+    <!-- Under a drawing that is behind no game yet. -->
+    <string name="pattern_list_unused">Not used yet</string>
+    <!-- What a drawing is for, beside the name of the game, series or platform. Nouns. "Name" means every
+         game with that word in its title. -->
+    <string name="pattern_list_kind_game">Game</string>
+    <string name="pattern_list_kind_name">Name</string>
+    <string name="pattern_list_kind_series">Series</string>
+    <string name="pattern_list_kind_platform">Platform</string>
+    <!-- Button hints on a drawing in the list. Verbs. -->
+    <string name="pattern_list_hint_duplicate">Duplicate</string>
+    <string name="pattern_list_hint_delete">Delete</string>
+
+    <string name="pattern_delete_title">Delete Pattern?</string>
+    <string name="pattern_delete_message">Its games go back to the console\'s own pattern.</string>
+    <string name="pattern_delete_confirm">Delete</string>
+
+    <!-- Drawing tools. Pen draws freely, Line draws a straight line, Fill paints an area, and Move slides
+         the whole drawing. -->
+    <string name="pattern_tool_pen">Pen</string>
+    <string name="pattern_tool_line">Line</string>
+    <string name="pattern_tool_fill">Fill</string>
+    <string name="pattern_tool_move">Move</string>
+    <!-- Headers over the drawing tools, the two colors and the ready-made shapes, which the player presses
+         onto the drawing like rubber stamps. Nouns. -->
+    <string name="pattern_header_tool">Tool</string>
+    <string name="pattern_header_color">Color</string>
+    <string name="pattern_header_stamps">Stamps</string>
+    <!-- How many pixels wide and high each square of a stamp is. -->
+    <string name="pattern_stamp_small" translatable="false">1x1</string>
+    <string name="pattern_stamp_large" translatable="false">2x2</string>
+    <!-- Read aloud for the two colors to draw with: white for the shape and black for what is behind it.
+         "Back" is short for background. -->
+    <string name="pattern_color_shape">Shape</string>
+    <string name="pattern_color_back">Back</string>
+    <!-- Mirrors the drawing, left to right. Verb. -->
+    <string name="pattern_action_flip">Flip</string>
+    <!-- Buttons that change the whole drawing. Invert swaps the two colors. Verbs. -->
+    <string name="pattern_action_invert">Invert</string>
+    <string name="pattern_action_clear">Clear</string>
+    <string name="pattern_action_undo">Undo</string>
+    <string name="pattern_action_redo">Redo</string>
+
+    <!-- Beside pictures of buttons, what each one changes. Jump goes between the canvas, the tools and the
+         options. -->
+    <string name="pattern_hint_tool">Tool</string>
+    <string name="pattern_hint_color">Color</string>
+    <string name="pattern_hint_undo">Undo</string>
+    <string name="pattern_hint_redo">Redo</string>
+    <string name="pattern_hint_jump">Jump</string>
+
+    <!-- In the sample while no game is picked. -->
+    <string name="pattern_sample_none">No game</string>
+    <!-- Under the game in the sample: its platform, and its place among the games the drawing is for. -->
+    <string name="pattern_sample_place">%1$s &#183; %2$d of %3$d</string>
+
+    <!-- What the drawing is for. Nouns. "Name" means every game with a word in its title. -->
+    <string name="pattern_for_game">Game</string>
+    <string name="pattern_for_series">Series</string>
+    <string name="pattern_for_name">Name</string>
+    <string name="pattern_for_platform">Platform</string>
+    <string name="pattern_pick_none">Choose</string>
+    <!-- How far apart the copies of the drawing are, in pixels. -->
+    <string name="pattern_value_spacing">Spacing</string>
+    <!-- How far every other row of copies is shifted to the side, in percent of the spacing. -->
+    <string name="pattern_value_offset">Row Offset</string>
+    <string name="pattern_offset_value">%1$d%%</string>
+    <!-- Where the colors come from: the game's console, or its cover. Nouns. -->
+    <string name="pattern_colors_console">Console</string>
+    <string name="pattern_colors_cover">Cover</string>
+    <!-- Whether the sample shows dark or light mode. -->
+    <string name="pattern_mode_dark">Dark</string>
+    <string name="pattern_mode_light">Light</string>
+    <string name="pattern_action_discard">Discard</string>
+    <string name="pattern_action_done">Done</string>
+
+    <string name="pattern_picker_game_title">Choose Game</string>
+    <string name="pattern_picker_series_title">Choose Series</string>
+    <string name="pattern_picker_name_title">Games Named</string>
+    <string name="pattern_picker_platform_title">Choose Platform</string>
+    <string name="pattern_picker_search">Search</string>
+    <string name="pattern_picker_empty">Nothing found</string>
+    <!-- Row that puts the drawing behind every game with the typed word in its title. -->
+    <string name="pattern_picker_name_use">Every game with \"%1$s\"</string>
+    <plurals name="pattern_picker_games">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+
+    <string name="pattern_discard_title">Discard Changes?</string>
+    <string name="pattern_discard_message">What you drew here won\'t be saved.</string>
+    <string name="pattern_discard_confirm">Discard</string>
+    <string name="pattern_discard_keep">Keep Drawing</string>
+</resources>

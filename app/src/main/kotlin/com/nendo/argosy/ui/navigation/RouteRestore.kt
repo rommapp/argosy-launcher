@@ -7,6 +7,7 @@ object RouteRestore {
     private val unrestorable = setOf(
         Screen.Doodle.route,
         Screen.AvatarDoodle.route,
+        Screen.PatternEditor.ROUTE_WITH_ARGS,
         Screen.PostEditor.route
     )
 

@@ -229,6 +229,12 @@ data class GameEntity(
 }
 
 /**
+ * What a game is called and the series and platform it belongs to. [franchises] has commas between
+ * the series.
+ */
+data class GameNames(val id: Long, val title: String, val franchises: String?, val platformSlug: String)
+
+/**
  * [isHidden] is not a column on `games`. Every projection computes it as the existence of a
  * `user_roms_hidden` row for the owner the query was run for, so it means "hidden for that
  * account" and nothing more. [hasOtherVersion] is computed too, true while the main file is not on

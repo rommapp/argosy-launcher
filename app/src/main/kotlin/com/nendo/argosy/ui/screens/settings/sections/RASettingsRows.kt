@@ -13,11 +13,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Sync
 import com.nendo.argosy.ui.primitives.Icon
 import androidx.compose.material3.Text
@@ -104,7 +104,7 @@ internal val raSettings = SettingsSectionList(
                 SettingsRow.Action(
                     key = "raLogin",
                     labelRes = R.string.settings_ra_login_row_title,
-                    icon = Icons.AutoMirrored.Filled.Login,
+                    icon = Icons.Default.LockOpen,
                     perform = ::routeShowRALoginForm,
                     visibleWhen = { !it.retroAchievements.isLoggedIn }
                 )

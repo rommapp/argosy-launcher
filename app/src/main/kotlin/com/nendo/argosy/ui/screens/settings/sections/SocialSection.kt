@@ -19,8 +19,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -158,7 +158,7 @@ private fun NotLinkedContent(
 
         ActionButton(
             label = stringResource(R.string.settings_social_not_linked_action),
-            icon = Icons.AutoMirrored.Filled.Login,
+            icon = Icons.Default.LockOpen,
             onClick = onStartAuth,
             focused = isFocused,
             primary = true

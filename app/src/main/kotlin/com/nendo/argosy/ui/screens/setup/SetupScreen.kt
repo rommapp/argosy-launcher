@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
@@ -284,7 +284,7 @@ private val SetupActionId.icon: ImageVector
         SetupActionId.IMPORT_CERTIFICATE, SetupActionId.IMPORT_CLIENT_CERTIFICATE -> Icons.Default.FileOpen
         SetupActionId.USE_PAIRING_CODE -> Icons.Default.Key
         SetupActionId.EDIT_ADDRESS -> Icons.Default.Edit
-        SetupActionId.APPROVE_ON_DEVICE -> Icons.AutoMirrored.Filled.Login
+        SetupActionId.APPROVE_ON_DEVICE -> Icons.Default.LockOpen
         SetupActionId.DIFFERENT_SERVER -> Icons.Default.SwapHoriz
         SetupActionId.NOT_NOW, SetupActionId.DECLINE_HOME, SetupActionId.DECLINE_USAGE -> Icons.Default.Close
         SetupActionId.CHECK_AGAIN -> Icons.Default.Refresh

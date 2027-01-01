@@ -4,9 +4,10 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Login
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -272,11 +273,11 @@ private fun accountStatus(jellyfin: JellyfinState): ActionStatus = when {
     )
     jellyfin.quickConnectRequested -> ActionStatus(
         titleRes = R.string.settings_jellyfin_account_cancel,
-        icon = Icons.Default.Login
+        icon = Icons.Default.Close
     )
     else -> ActionStatus(
         titleRes = R.string.settings_jellyfin_account_sign_in,
-        icon = Icons.Default.Login
+        icon = Icons.Default.LockOpen
     )
 }
 

@@ -3,7 +3,7 @@ package com.nendo.argosy.ui.screens.settings.sections
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Login
+import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -62,7 +62,7 @@ private fun accountRow(): SettingsRow = SettingsRow.StatusAction(
         } else {
             ActionStatus(
                 titleRes = R.string.settings_navidrome_account_sign_in,
-                icon = Icons.Default.Login
+                icon = Icons.Default.LockOpen
             )
         }
     },

@@ -41,7 +41,6 @@ import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.LocalSettingsTouchFocus
-import com.nendo.argosy.ui.screens.settings.components.SettingsRowsSkeleton
 import com.nendo.argosy.ui.screens.settings.components.SettingsTouchFocus
 import com.nendo.argosy.ui.screens.settings.railAhead
 import com.nendo.argosy.ui.screens.settings.settingsSectionTitle
@@ -179,13 +178,12 @@ internal fun SettingsFrame(
                                 .fillMaxHeight()
                                 .pixelPane()
                         ) {
-                            if (uiState.railAhead) {
-                                SettingsRowsSkeleton(Modifier.padding(Dimens.spacingMd))
-                            } else {
-                                if (layout.crumbVisible || contextSwitcherVisible(uiState)) {
-                                    ColumnHeader(uiState, viewModel, crumbVisible = layout.crumbVisible, onBack = onBack)
-                                }
-                                SectionSlot(uiState, viewModel, Modifier.weight(1f)) { content(rowState) }
+                            val headed = layout.crumbVisible || contextSwitcherVisible(uiState)
+                            if (headed && !uiState.railAhead) {
+                                ColumnHeader(uiState, viewModel, crumbVisible = layout.crumbVisible, onBack = onBack)
+                            }
+                            SectionSlot(uiState, viewModel, Modifier.weight(1f)) {
+                                if (!uiState.railAhead) content(rowState)
                             }
                         }
                     }
@@ -207,8 +205,9 @@ private fun SectionSlot(
 ) {
     Box(
         modifier = modifier
+            .fillMaxSize()
             .depthEntryMotion(
-                key = uiState.currentSection,
+                key = uiState.currentSection to uiState.railAhead,
                 depth = uiState.backStack.size,
                 reduced = reducedMotion()
             )

@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation.NavBackStackEntry
 import com.nendo.argosy.ui.theme.Motion
 import com.nendo.argosy.ui.theme.PixelLook
-import kotlin.math.sign
 
 private const val DEPTH_OFFSET_DIVISOR = 4
 private const val ORIGIN_SCALE = 0.85f
@@ -90,26 +89,50 @@ fun Modifier.navTransitionOrigin(key: Any, focused: Boolean): Modifier {
 }
 
 /**
- * Slides content in from the end edge when [depth] grows past the depth it was last shown at, and
- * from the start edge when it shrinks, each time [key] changes. Content is drawn from the first
- * frame; only its offset animates.
+ * Brings content in each time [key] changes. It slides in from the end edge when [depth] grows past
+ * the depth it was last shown at, and from the start edge when it shrinks. At the same depth, and at
+ * every depth in the 16-bit look, it fades in where it stands.
  */
 @Composable
 fun Modifier.depthEntryMotion(key: Any, depth: Int, reduced: Boolean): Modifier {
-    val tracker = remember { DepthTracker(depth) }
-    val direction = remember(key) { if (reduced) 0 else (depth - tracker.depth).sign }
-    val progress = remember(key) { Animatable(if (direction == 0) 1f else 0f) }
-    SideEffect { tracker.depth = depth }
+    val tracker = remember { DepthTracker(key, depth) }
+    val motion = remember(key) { entryMotion(tracker, key, depth, reduced, PixelLook.isOn) }
+    val progress = remember(key) { Animatable(if (motion == EntryMotion.None) 1f else 0f) }
+    SideEffect {
+        tracker.key = key
+        tracker.depth = depth
+    }
     LaunchedEffect(progress) {
-        progress.animateTo(1f, tween(Motion.durationPage, easing = Motion.argosyEase))
+        val spec = if (motion == EntryMotion.Fade) {
+            tween<Float>(Motion.durationContent)
+        } else {
+            tween(Motion.durationPage, easing = Motion.argosyEase)
+        }
+        progress.animateTo(1f, spec)
     }
     val edge = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     return graphicsLayer {
-        translationX = direction * edge * size.width * (1f - progress.value) / DEPTH_OFFSET_DIVISOR
+        if (motion == EntryMotion.Fade) alpha = progress.value
+        translationX = motion.direction * edge * size.width * (1f - progress.value) / DEPTH_OFFSET_DIVISOR
     }
 }
 
-private class DepthTracker(var depth: Int)
+internal class DepthTracker(var key: Any, var depth: Int)
+
+internal enum class EntryMotion(val direction: Int) { None(0), Fade(0), FromEnd(1), FromStart(-1) }
+
+internal fun entryMotion(
+    last: DepthTracker,
+    key: Any,
+    depth: Int,
+    reduced: Boolean,
+    pixelLook: Boolean
+): EntryMotion = when {
+    reduced || key == last.key -> EntryMotion.None
+    pixelLook || depth == last.depth -> EntryMotion.Fade
+    depth > last.depth -> EntryMotion.FromEnd
+    else -> EntryMotion.FromStart
+}
 
 private val siblingFadeIn: EnterTransition = fadeIn(tween(Motion.durationMicro))
 private val siblingFadeOut: ExitTransition = fadeOut(tween(Motion.durationMicro))

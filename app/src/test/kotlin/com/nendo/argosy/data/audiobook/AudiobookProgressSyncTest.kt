@@ -261,8 +261,8 @@ class AudiobookProgressSyncTest {
     fun `offline listening is sent once and a refused session stays`() = runBlocking {
         storeBook("b1")
         val started = Instant.ofEpochMilli(5000)
-        bench.repository.recordOfflineListening(serverId, "b1", AudiobookListening("s1", 10.0, 30.0, 20.0, started))
-        bench.repository.recordOfflineListening(serverId, "b1", AudiobookListening("s2", 30.0, 35.0, 5.0, started))
+        bench.repository.recordListening(serverId, "b1", AudiobookListening("s1", 10.0, 30.0, 20.0, started))
+        bench.repository.recordListening(serverId, "b1", AudiobookListening("s2", 30.0, 35.0, 5.0, started))
         sessionResults = """{"results":[{"id":"s1","success":true},{"id":"s2","success":false}]}"""
 
         bench.repository.sendPending()

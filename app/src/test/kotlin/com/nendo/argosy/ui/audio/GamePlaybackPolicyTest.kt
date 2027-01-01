@@ -29,7 +29,8 @@ class GamePlaybackPolicyTest {
         canDrawOverlays = overlays,
         externalQuickPanelEnabled = quickPanel,
         accessibilityServiceEnabled = accessibility,
-        musicVolumePercent = percent
+        musicVolumePercent = percent,
+        bookVolumePercent = 100
     )
 
     private val everyArrangement: List<Arrangement> =

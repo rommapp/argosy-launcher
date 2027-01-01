@@ -58,10 +58,19 @@ class AudiobookshelfSession @Inject constructor(
         val tokens = account.tokens ?: return signedOut()
         val answer = block(account.server.address, tokens.access)
         if (!answer.exceptionOrNull().isUnauthorized()) return answer
-        val renewed = renewals[serverId].withLock {
-            withContext(NonCancellable) { renewedToken(serverId, tokens.access) }
-        }
+        val renewed = renew(serverId, tokens.access)
         return block(account.server.address, renewed.getOrElse { return Result.failure(it) })
+    }
+
+    suspend fun accessToken(serverId: String): String? = servers.account(serverId)?.tokens?.access
+
+    /**
+     * A token to use after the server refused [refused], or null when there is none.
+     */
+    suspend fun renewedAccessToken(serverId: String, refused: String): String? = renew(serverId, refused).getOrNull()
+
+    private suspend fun renew(serverId: String, refused: String): Result<String> = renewals[serverId].withLock {
+        withContext(NonCancellable) { renewedToken(serverId, refused) }
     }
 
     private suspend fun renewedToken(serverId: String, refused: String): Result<String> {

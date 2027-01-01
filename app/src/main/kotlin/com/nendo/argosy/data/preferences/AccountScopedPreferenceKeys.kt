@@ -160,7 +160,8 @@ object AccountScopedPreferenceKeys {
         "ambient_audio_shuffle",
         "ambient_audio_repeat",
         "ambient_audio_play_in_background",
-        "ambient_audio_game_volume"
+        "ambient_audio_game_volume",
+        "audiobook_game_volume"
     )
 
     private val RECAPS = setOf(

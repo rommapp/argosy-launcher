@@ -97,6 +97,13 @@ class AmbientAudioManager @Inject constructor(
     }
 
     private val gate = AmbientPlaybackGate()
+    /**
+     * Runs when the player starts music, before it sounds. The launcher starting its own doesn't count.
+     */
+    var onMusicStarted: (() -> Unit)? = null
+
+    var onVideoStarted: (() -> Unit)? = null
+
     private val queue = PlaybackQueue()
 
     private var slot: PlayerSlot? = null
@@ -430,6 +437,7 @@ class AmbientAudioManager @Inject constructor(
     }
 
     private inline fun startQueue(sourceId: String, sourceLabel: String?, load: () -> Unit) {
+        onMusicStarted?.invoke()
         generation++
         refreshJob?.cancel()
         activeSourceId = sourceId
@@ -452,6 +460,7 @@ class AmbientAudioManager @Inject constructor(
     }
 
     fun play() {
+        onMusicStarted?.invoke()
         gate.userPaused = false
         gate.suspended = false
         heldForLaunchAtMs = null
@@ -960,6 +969,7 @@ class AmbientAudioManager @Inject constructor(
         scope.launch(Dispatchers.Main.immediate) {
             if (videoSilenceHeld) return@launch
             videoSilenceHeld = true
+            onVideoStarted?.invoke()
             holdSilence()
         }
     }

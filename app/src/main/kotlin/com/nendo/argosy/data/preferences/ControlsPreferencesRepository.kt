@@ -40,6 +40,7 @@ data class ControlsPreferences(
     val ambientAudioRepeat: MusicRepeatMode = MusicRepeatMode.ALL,
     val ambientAudioPlayInBackground: Boolean = false,
     val ambientAudioGameVolume: Int = DEFAULT_AMBIENT_AUDIO_GAME_VOLUME,
+    val audiobookGameVolume: Int = 100,
     val gameDetailThemeEnabled: Boolean = false,
     val selectLCombo: String = "quick_menu",
     val selectRCombo: String = "quick_settings",
@@ -101,6 +102,7 @@ class ControlsPreferencesRepository @Inject constructor(
         val AMBIENT_AUDIO_REPEAT = stringPreferencesKey("ambient_audio_repeat")
         val AMBIENT_AUDIO_PLAY_IN_BACKGROUND = booleanPreferencesKey("ambient_audio_play_in_background")
         val AMBIENT_AUDIO_GAME_VOLUME = intPreferencesKey("ambient_audio_game_volume")
+        val AUDIOBOOK_GAME_VOLUME = intPreferencesKey("audiobook_game_volume")
         val GAME_DETAIL_THEME = booleanPreferencesKey("game_detail_theme")
         val SELECT_L_COMBO = stringPreferencesKey("select_l_combo")
         val SELECT_R_COMBO = stringPreferencesKey("select_r_combo")
@@ -148,6 +150,7 @@ class ControlsPreferencesRepository @Inject constructor(
             ambientAudioPlayInBackground = prefs[Keys.AMBIENT_AUDIO_PLAY_IN_BACKGROUND] ?: false,
             ambientAudioGameVolume = prefs[Keys.AMBIENT_AUDIO_GAME_VOLUME]
                 ?: ControlsPreferences.DEFAULT_AMBIENT_AUDIO_GAME_VOLUME,
+            audiobookGameVolume = prefs[Keys.AUDIOBOOK_GAME_VOLUME] ?: 100,
             gameDetailThemeEnabled = prefs[Keys.GAME_DETAIL_THEME] ?: false,
             selectLCombo = prefs[Keys.SELECT_L_COMBO] ?: "quick_menu",
             selectRCombo = prefs[Keys.SELECT_R_COMBO] ?: "quick_settings",
@@ -381,6 +384,10 @@ class ControlsPreferencesRepository @Inject constructor(
 
     suspend fun setAmbientAudioGameVolume(volume: Int) {
         dataStore.edit { it[Keys.AMBIENT_AUDIO_GAME_VOLUME] = volume.coerceIn(0, 100) }
+    }
+
+    suspend fun setAudiobookGameVolume(volume: Int) {
+        dataStore.edit { it[Keys.AUDIOBOOK_GAME_VOLUME] = volume.coerceIn(0, 100) }
     }
 
     suspend fun setGameDetailThemeEnabled(enabled: Boolean) {

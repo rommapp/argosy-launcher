@@ -59,6 +59,9 @@ class AudiobookshelfApiClient @Inject constructor(
             .build()
     }
 
+    internal fun newClient(configure: OkHttpClient.Builder.() -> Unit): OkHttpClient =
+        httpClient.newBuilder().apply(configure).build()
+
     internal fun browserSignInClient(cookies: CookieJar): OkHttpClient =
         httpClient.newBuilder().followRedirects(false).cookieJar(cookies).build()
 
@@ -141,6 +144,11 @@ class AudiobookshelfApiClient @Inject constructor(
     fun coverUrl(serverUrl: String, itemId: String, version: Long?): String? = runCatching {
         endpoint(serverUrl, "api/items").addPathSegment(itemId).addPathSegment("cover")
             .apply { if (version != null) addQueryParameter("ts", version.toString()) }
+            .build().toString()
+    }.getOrNull()
+
+    fun fileUrl(serverUrl: String, itemId: String, ino: String): String? = runCatching {
+        endpoint(serverUrl, "api/items").addPathSegment(itemId).addPathSegment("file").addPathSegment(ino)
             .build().toString()
     }.getOrNull()
 

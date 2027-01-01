@@ -71,6 +71,9 @@ class AudiobookRepository @Inject constructor(
     fun coverUrl(server: AudiobookServer, book: AudiobookEntity): String? =
         api.coverUrl(server.address, book.itemId, book.updatedAt?.toEpochMilli())
 
+    suspend fun coverUrl(book: AudiobookEntity): String? =
+        servers.first().firstOrNull { it.id == book.serverId }?.let { coverUrl(it, book) }
+
     /**
      * Exchanges progress with a server and then syncs its libraries, the books in progress first.
      */
@@ -98,9 +101,15 @@ class AudiobookRepository @Inject constructor(
         }
 
     /**
-     * Stores listening the server couldn't follow, for its listening stats. [sendPending] sends it.
+     * Stores where a book is without sending it. [sendPending] sends it.
      */
-    suspend fun recordOfflineListening(serverId: String, itemId: String, listening: AudiobookListening) =
+    suspend fun recordPosition(serverId: String, itemId: String, position: AudiobookPosition) =
+        withContext(Dispatchers.IO) { progressDao.recordPosition(serverId, itemId, position, now()) }
+
+    /**
+     * Stores listening for the server's listening stats. [sendPending] sends it.
+     */
+    suspend fun recordListening(serverId: String, itemId: String, listening: AudiobookListening) =
         withContext(Dispatchers.IO) {
             val book = bookDao.getBook(serverId, itemId) ?: return@withContext
             progressDao.upsertSession(
@@ -134,6 +143,9 @@ class AudiobookRepository @Inject constructor(
     suspend fun sendPending() = withContext(Dispatchers.IO) {
         serverStore.accounts.first().filter { it.isSignedIn }.forEach { progressSync.sendPending(it.server.id) }
     }
+
+    suspend fun sendPending(serverId: String): Result<Unit> =
+        withContext(Dispatchers.IO) { progressSync.sendPending(serverId) }
 
     private fun AudiobookshelfServerAccount.toServer(): AudiobookServer? {
         val username = server.username ?: return null

@@ -145,7 +145,8 @@ object SettingsBackupKeys {
         SettingsBackupKey("ambient_audio_shuffle", SettingsBackupType.BOOLEAN),
         SettingsBackupKey("ambient_audio_repeat", SettingsBackupType.STRING),
         SettingsBackupKey("ambient_audio_play_in_background", SettingsBackupType.BOOLEAN),
-        SettingsBackupKey("ambient_audio_game_volume", SettingsBackupType.INT)
+        SettingsBackupKey("ambient_audio_game_volume", SettingsBackupType.INT),
+        SettingsBackupKey("audiobook_game_volume", SettingsBackupType.INT)
     )
 
     private val NAVIGATION = listOf(

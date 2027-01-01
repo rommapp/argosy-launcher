@@ -10,7 +10,8 @@ data class GameSessionAudio(
     val canDrawOverlays: Boolean,
     val externalQuickPanelEnabled: Boolean,
     val accessibilityServiceEnabled: Boolean,
-    val musicVolumePercent: Int
+    val musicVolumePercent: Int,
+    val bookVolumePercent: Int
 )
 
 object GamePlaybackPolicy {

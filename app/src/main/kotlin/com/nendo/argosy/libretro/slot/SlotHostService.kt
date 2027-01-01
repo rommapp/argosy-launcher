@@ -56,6 +56,7 @@ class SlotHostService : Service() {
     @Inject lateinit var tuning: PerformanceProfileSession
     @Inject lateinit var padSessions: VpadSessionPublisher
     @Inject lateinit var socialRelay: SlotSocialRelay
+    @Inject lateinit var bookRelay: SlotBookRelay
 
     private val documentRemote by lazy { RomMDocumentRemote(gameRepository, romMRepository) }
 
@@ -66,6 +67,7 @@ class SlotHostService : Service() {
     override fun onCreate() {
         super.onCreate()
         socialRelay.start(scope, socialSlots())
+        bookRelay.start(scope, bookSlots())
         scope.launch { tracker.playClockStart.collect { pushSessionState() } }
         scope.launch {
             combine(tuning.panel, tuning.saveTargets) { panel, targets -> tuningBundle(panel, targets) }
@@ -169,6 +171,7 @@ class SlotHostService : Service() {
                 registry.remove(slotIndex)
                 padSessions.onSlotGone(slotIndex)
                 socialRelay.onSlotGone(slotIndex)
+                bookRelay.onSlotGone(slotIndex)
                 ended?.let { retireProcess(it) }
             }
             SlotProtocol.SHOW_RESUME -> showResume(slotIndex, data.getInt(SlotProtocol.KEY_DISPLAY_ID))
@@ -182,6 +185,10 @@ class SlotHostService : Service() {
             SlotProtocol.PAD_SESSION -> PadSessionWire.fromBundle(data)?.let { padSessions.onSlotReport(slotIndex, it) }
             SlotProtocol.TUNING_CALL -> scope.launch {
                 reply(slotIndex, data, bundleOf(SlotProtocol.KEY_OK to runTuningCall(tuning, data)))
+            }
+            SlotProtocol.BOOK_CALL -> data.getString(SlotProtocol.KEY_TEXT)?.let(bookRelay::onCall)
+            SlotProtocol.BOOK_REFRESH -> scope.launch {
+                reply(slotIndex, data, bundleOf(SlotProtocol.KEY_OK to bookRelay.refresh()))
             }
             SlotProtocol.SOCIAL_SEND -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialRelay.onSend(slotIndex, it) }
             SlotProtocol.SOCIAL_FRIENDS_WANTED -> socialRelay.onFriendsWanted(slotIndex)
@@ -214,6 +221,7 @@ class SlotHostService : Service() {
         pushSessionState()
         send(slotIndex, SlotProtocol.TUNING_STATE, Bundle(tuningState))
         socialRelay.onRegistered(slotIndex)
+        bookRelay.onRegistered(slotIndex)
         Logger.debug(TAG, "slot $slotIndex holds game ${slot.gameId} in pid ${slot.pid}")
     }
 
@@ -224,6 +232,7 @@ class SlotHostService : Service() {
                 registry.remove(slot.slotIndex)
                 padSessions.onSlotGone(slot.slotIndex)
                 socialRelay.onSlotGone(slot.slotIndex)
+                bookRelay.onSlotGone(slot.slotIndex)
                 ResumedGameRouter.release(resumedOwner(slot.slotIndex))
                 registry.reportDied(slot)
             }
@@ -244,6 +253,13 @@ class SlotHostService : Service() {
 
         override fun onFriends(slotIndex: Int, friends: String) =
             send(slotIndex, SlotProtocol.SOCIAL_FRIENDS, bundleOf(SlotProtocol.KEY_TEXT to friends))
+    }
+
+    private fun bookSlots() = object : SlotBookRelay.Slots {
+        override fun live(): Set<Int> = registry.slots.value.keys
+
+        override fun onBook(slotIndex: Int, book: String?) =
+            send(slotIndex, SlotProtocol.BOOK_STATE, bundleOf(SlotProtocol.KEY_TEXT to book))
     }
 
     private fun showResume(slotIndex: Int, displayId: Int) {

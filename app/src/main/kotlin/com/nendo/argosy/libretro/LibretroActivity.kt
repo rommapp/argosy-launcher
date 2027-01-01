@@ -311,6 +311,10 @@ open class LibretroActivity : ComponentActivity() {
         (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
             ?.let { com.nendo.argosy.libretro.slot.SlotTuningControls(it) }
     }
+    private val slotBookControls by lazy {
+        (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
+            ?.let { com.nendo.argosy.libretro.slot.SlotBookControls(it, lifecycleScope) }
+    }
     private var readerKind by mutableStateOf<com.nendo.argosy.libretro.ui.InGameDocumentKind?>(null)
 
     private var gameReady = false
@@ -4159,7 +4163,8 @@ open class LibretroActivity : ComponentActivity() {
             gameDisplayId(),
             resultOwner = this,
             tuningControls = slotTuningControls,
-            overlayLive = overlayLiveSource
+            overlayLive = overlayLiveSource,
+            bookControls = slotBookControls
         )
         if (!shown) {
             showMenu()

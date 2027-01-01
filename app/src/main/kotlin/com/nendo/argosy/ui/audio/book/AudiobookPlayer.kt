@@ -24,7 +24,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.roundToInt
 
 private const val TAG = "AudiobookPlayer"
 private const val TICK_MS = 1_000L
@@ -44,7 +43,7 @@ class AudiobookPlayer(
     private val music: AmbientAudioManager,
     private val scope: CoroutineScope,
     clock: () -> Long
-) {
+) : BookControls {
     @Inject
     constructor(
         repository: AudiobookRepository,
@@ -59,7 +58,7 @@ class AudiobookPlayer(
     )
 
     private val _state = MutableStateFlow<BookPlaybackState?>(null)
-    val state: StateFlow<BookPlaybackState?> = _state.asStateFlow()
+    override val state: StateFlow<BookPlaybackState?> = _state.asStateFlow()
 
     private val _jumps = MutableStateFlow(0)
 
@@ -80,18 +79,12 @@ class AudiobookPlayer(
         music.onVideoStarted = ::pause
     }
 
-    /**
-     * Seconds from the start of the book in the player, or null without one.
-     */
-    fun position(): Double? {
+    override fun position(): Double? {
         val current = output ?: return null
         return timeline?.secondsAt(current.position)
     }
 
-    /**
-     * Opens a book where it was left on any device, or at [fromSeconds], and plays it.
-     */
-    fun start(serverId: String, itemId: String, fromSeconds: Double? = null) {
+    override fun start(serverId: String, itemId: String, fromSeconds: Double?) {
         val open = _state.value
         if (open != null && open.serverId == serverId && open.itemId == itemId && output != null) {
             fromSeconds?.let(::seekTo)
@@ -117,11 +110,11 @@ class AudiobookPlayer(
         output?.pause()
     }
 
-    fun togglePlay() {
+    override fun togglePlay() {
         if (_state.value?.isPlaying == true) pause() else play()
     }
 
-    fun skip(seconds: Double) {
+    override fun skip(seconds: Double) {
         position()?.let { seekTo(it + seconds) }
     }
 
@@ -133,28 +126,28 @@ class AudiobookPlayer(
         if (_state.value?.isPlaying != true) store(ends = false, sends = true)
     }
 
-    fun playChapter(index: Int) {
+    override fun playChapter(index: Int) {
         val chapter = timeline?.chapters?.getOrNull(index) ?: return
         seekTo(chapter.startSeconds)
         play()
     }
 
-    fun setSpeed(speed: Float) {
+    override fun setSpeed(speed: Float) {
         val open = _state.value ?: return
-        val chosen = ((speed / BOOK_SPEED_STEP).roundToInt() * BOOK_SPEED_STEP).coerceIn(MIN_BOOK_SPEED, MAX_BOOK_SPEED)
+        val chosen = nearestBookSpeed(speed)
         output?.setSpeed(chosen)
         _state.update { it?.copy(speed = chosen) }
         scope.launch { repository.setSpeed(open.serverId, open.itemId, chosen.takeIf { it != 1f }) }
     }
 
-    fun setSleepTimer(timer: SleepTimer?) {
+    override fun setSleepTimer(timer: SleepTimer?) {
         _state.update { it?.copy(sleepTimer = timer) }
     }
 
-    /**
-     * Keeps the position, lets go of the book and gives the sound back to music.
-     */
-    fun close() {
+    override suspend fun refreshInProgress(): Boolean =
+        repository.servers.first().map { repository.refreshContinueListening(it.id) }.all { it.isSuccess }
+
+    override fun close() {
         opening?.cancel()
         opening = null
         if (_state.value == null) return
@@ -174,10 +167,7 @@ class AudiobookPlayer(
         output?.setVolume(volume())
     }
 
-    /**
-     * Changes how loud the book is in the game running now.
-     */
-    fun setGameVolume(percent: Int) {
+    override fun setGameVolume(percent: Int) {
         gameSession = gameSession?.copy(bookVolumePercent = percent)
         output?.setVolume(volume())
     }

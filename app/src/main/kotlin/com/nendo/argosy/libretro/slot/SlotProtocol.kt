@@ -24,6 +24,8 @@ internal object SlotProtocol {
     const val SOCIAL_FRIENDS_WANTED = 19
     const val SPECTATING = 20
     const val MILESTONE_NOTICE_ENDED = 21
+    const val BOOK_CALL = 22
+    const val BOOK_REFRESH = 23
 
     const val SESSION_STATE = 101
     const val SAVE_WRITTEN_PUSH = 102
@@ -37,6 +39,7 @@ internal object SlotProtocol {
     const val SOCIAL_MESSAGE = 110
     const val SOCIAL_FRIENDS = 111
     const val OPEN_OVERLAY = 112
+    const val BOOK_STATE = 113
 
     const val TUNING_PICK = "pick"
     const val TUNING_SET_LIMITS = "setLimits"

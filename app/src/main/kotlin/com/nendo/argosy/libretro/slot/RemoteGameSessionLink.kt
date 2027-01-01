@@ -65,6 +65,9 @@ class RemoteGameSessionLink(
     private val _tuningTargets = MutableStateFlow<SaveTargets?>(null)
     internal val tuningTargets: StateFlow<SaveTargets?> = _tuningTargets.asStateFlow()
 
+    private val _book = MutableStateFlow<BookSnapshot?>(null)
+    internal val book: StateFlow<BookSnapshot?> = _book.asStateFlow()
+
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder) {
             host = Messenger(service)
@@ -75,6 +78,7 @@ class RemoteGameSessionLink(
             host = null
             Logger.warn(TAG, "slot $slotIndex lost Argosy's session host")
             socialClient?.onConnection(connected = false)
+            _book.value = null
             finishResumeOverlay(shown = true)
         }
     }
@@ -264,6 +268,7 @@ class RemoteGameSessionLink(
                 GameOverlay.entries.find { it.name == data.getString(SlotProtocol.KEY_NAME) }?.let(calls.onOverlay)
             SlotProtocol.RESUME_CLOSED -> finishResumeOverlay(data.getBoolean(SlotProtocol.KEY_SHOWN))
             SlotProtocol.TUNING_STATE -> receiveTuningState(data)
+            SlotProtocol.BOOK_STATE -> receiveBook(data.getString(SlotProtocol.KEY_TEXT))
             SlotProtocol.SOCIAL_CONNECTION -> socialClient?.onConnection(data.getBoolean(SlotProtocol.KEY_CONNECTED))
             SlotProtocol.SOCIAL_MESSAGE -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialClient?.onMessage(it) }
             SlotProtocol.SOCIAL_FRIENDS -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialClient?.onFriends(it) }
@@ -277,6 +282,11 @@ class RemoteGameSessionLink(
             _tuningPanel.value = data.getString(SlotProtocol.KEY_TUNING_PANEL)?.let(TuningWire::panel)
             _tuningTargets.value = data.getString(SlotProtocol.KEY_TUNING_TARGETS)?.let(TuningWire::targets)
         }.onFailure { Logger.warn(TAG, "slot $slotIndex could not read tuning state", it) }
+    }
+
+    private fun receiveBook(text: String?) {
+        runCatching { _book.value = text?.let { BookWire.toSnapshot(it, last = _book.value) } }
+            .onFailure { Logger.warn(TAG, "slot $slotIndex could not read the book", it) }
     }
 
     private companion object {

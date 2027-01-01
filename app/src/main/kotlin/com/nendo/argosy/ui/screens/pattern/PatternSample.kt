@@ -37,6 +37,7 @@ private const val CARD_SIDES = 16
 private const val CARD_CORNER = 4
 private const val FACE_CORNER = 3
 private const val ROOM_FOR_LARGE = 128
+private const val ROOM_FOR_HOME = 200
 
 @Composable
 internal fun rememberPatternSkin(pattern: RetroPattern, platformSlug: String?, gameId: Long?, isDark: Boolean): RetroSkin {
@@ -47,13 +48,42 @@ internal fun rememberPatternSkin(pattern: RetroPattern, platformSlug: String?, g
     }
 }
 
+/**
+ * A pattern as it looks behind one game, in dark or light mode.
+ */
+data class PatternDemo(
+    val pattern: RetroPattern,
+    val platformSlug: String?,
+    val gameId: Long?,
+    val coverPath: String?,
+    val isDark: Boolean
+)
+
+@Composable
+fun PatternDemoPicture(demo: PatternDemo, modifier: Modifier = Modifier) {
+    PatternSample(rememberPatternSkin(demo.pattern, demo.platformSlug, demo.gameId, demo.isDark), demo.coverPath, modifier)
+}
+
+@Composable
+internal fun rememberPatternDemo(state: PatternEditorState): PatternDemo {
+    val isDark = isSampleDark(state)
+    val sample = state.sample
+    return remember(state.grid, state.colors, sample, state.sampleCover, isDark) {
+        PatternDemo(RetroPattern("", state.grid, state.colors), sample?.platformSlug, sample?.id, state.sampleCover, isDark)
+    }
+}
+
 @Composable
 internal fun PatternSample(skin: RetroSkin, coverPath: String?, modifier: Modifier = Modifier) {
     val store = rememberPixelCoverStore()
     val accent = rememberRetroAccent()
     OnFrameGrid {
         BoxWithConstraints(modifier.clipToBounds().background(skin.ground)) {
-            val size = if (maxHeight.value >= ROOM_FOR_LARGE) PixelCoverSize.RESTING else PixelCoverSize.TILE_MEDIUM
+            val size = when {
+                maxHeight.value >= ROOM_FOR_HOME -> PixelCoverSize.FOCUSED
+                maxHeight.value >= ROOM_FOR_LARGE -> PixelCoverSize.RESTING
+                else -> PixelCoverSize.TILE_MEDIUM
+            }
             LaunchedEffect(store, coverPath, size) { coverPath?.let { store.prepare(it, size) } }
             DriftingPattern(skin)
             val cover = store.cover(coverPath, size) ?: return@BoxWithConstraints

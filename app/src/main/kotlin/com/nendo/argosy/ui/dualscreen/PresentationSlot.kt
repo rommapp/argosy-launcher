@@ -106,6 +106,11 @@ sealed interface PresentationSlot {
 
     data class Screensaver(val scene: com.nendo.argosy.ui.screensaver.ScreensaverScene) : PresentationSlot
 
+    /**
+     * The backdrop being drawn in the pattern editor, full size behind the game it is tried on.
+     */
+    data class PatternDemo(val demo: com.nendo.argosy.ui.screens.pattern.PatternDemo) : PresentationSlot
+
     data class SaveGame(
         val title: String,
         val subtitle: String,

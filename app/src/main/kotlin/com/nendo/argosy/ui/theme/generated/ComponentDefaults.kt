@@ -1941,6 +1941,7 @@ object ComponentDefaults {
         const val optionPaneWidthDp = 300
         const val squarePaneWidthDp = 260
         const val wideFromDp = 760
+        const val wideFromAspect = 1.25f
         const val sampleMinHeightDp = 120
         const val sampleMaxHeightDp = 240
         const val uprightSampleHeightDp = 180

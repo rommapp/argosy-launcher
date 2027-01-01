@@ -253,6 +253,8 @@ private fun PresentationSlotScene(
         }
         when (slot) {
             PresentationSlot.Fallback, is PresentationSlot.Screensaver -> Unit
+            is PresentationSlot.PatternDemo ->
+                com.nendo.argosy.ui.screens.pattern.PatternDemoPicture(slot.demo, Modifier.fillMaxSize())
             is PresentationSlot.HomeLayoutPreview -> Box(
                 modifier = Modifier.fillMaxSize().padding(Dimens.spacingLg),
                 contentAlignment = Alignment.Center

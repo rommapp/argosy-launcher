@@ -31,7 +31,8 @@ class DownloadRetryPolicy(private val random: () -> Double = { kotlin.random.Ran
         return maxOf(jittered, floor.coerceAtMost(MAX_RETRY_AFTER_MS))
     }
 
-    private companion object {
-        const val MAX_RETRY_AFTER_MS = 15 * 60_000L
+    companion object {
+        const val MAX_CONSECUTIVE_RETRIES = 30
+        private const val MAX_RETRY_AFTER_MS = 15 * 60_000L
     }
 }

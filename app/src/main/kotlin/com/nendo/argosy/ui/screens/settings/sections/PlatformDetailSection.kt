@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
+import com.nendo.argosy.data.download.DownloadFormats
 import com.nendo.argosy.data.emulator.BiosFolderSource
 import com.nendo.argosy.data.emulator.EmulatorRegistry
 import com.nendo.argosy.data.emulator.PackageDataAccess
@@ -346,7 +347,7 @@ internal data class PlatformDetailVisibility(
             showDecompressNsw = com.nendo.argosy.data.download.ZipExtractor
                 .isNswPlatform(config.platform.slug),
             showDownloadFormat = detail.serverConvertsDownloads &&
-                downloadFormatChoices(config.platform.slug).size > 1,
+                DownloadFormats.choicesFor(config.platform.slug).size > 1,
             showEmulatorOptions = config.effectiveEmulatorPackage != null &&
                 !config.effectiveEmulatorIsRetroArch &&
                 config.effectiveEmulatorId
@@ -1013,7 +1014,7 @@ fun PlatformDetailSection(
                     onToggle = { viewModel.togglePlatformCombineContent(config.platform.id, it) }
                 )
                 is PlatformDetailItem.DownloadFormat -> {
-                    val choices = remember(config.platform.slug) { downloadFormatChoices(config.platform.slug) }
+                    val choices = remember(config.platform.slug) { DownloadFormats.choicesFor(config.platform.slug) }
                     CyclePreference(
                         title = stringResource(item.labelRes),
                         value = downloadFormatLabel(storageConfig?.downloadFormat),
@@ -1395,12 +1396,9 @@ private fun retroArchPathSubtitle(
 }
 
 
-internal fun downloadFormatChoices(platformSlug: String): List<String?> =
-    listOf(null) + com.nendo.argosy.data.download.DownloadFormats.forPlatform(platformSlug)
-
 @Composable
 private fun downloadFormatLabel(format: String?): String =
-    format?.let(com.nendo.argosy.data.download.DownloadFormats::label)
+    format?.let(DownloadFormats::label)
         ?: stringResource(R.string.settings_platform_download_as_original)
 
 @Composable

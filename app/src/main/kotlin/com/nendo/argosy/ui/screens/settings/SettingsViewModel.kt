@@ -75,7 +75,7 @@ import com.nendo.argosy.ui.screens.settings.delegates.StorageSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.delegates.SyncSettingsDelegate
 import com.nendo.argosy.ui.screens.settings.sections.EmulatorsItem
 import com.nendo.argosy.ui.screens.settings.sections.createEmulatorsLayoutInfo
-import com.nendo.argosy.ui.screens.settings.sections.downloadFormatChoices
+import com.nendo.argosy.data.download.DownloadFormats
 import com.nendo.argosy.ui.screens.settings.sections.emulatorsItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.platformDetailFocusIndexOf
 import com.nendo.argosy.ui.components.TextEntryRow
@@ -565,7 +565,7 @@ class SettingsViewModel @Inject constructor(
                     globalDownloadDefaults = globalDefaults
                 )
             ) }
-            if (downloadFormatChoices(platformSlug).size > 1) {
+            if (DownloadFormats.choicesFor(platformSlug).size > 1) {
                 val converts = romMRepository.convertsDownloads()
                 _uiState.update { it.copy(platformDetail = it.platformDetail.copy(serverConvertsDownloads = converts)) }
             }
@@ -1845,7 +1845,7 @@ class SettingsViewModel @Inject constructor(
      */
     fun cyclePlatformDownloadFormat(platformId: Long, direction: Int) {
         val storage = _uiState.value.storage.platformConfigs.firstOrNull { it.platformId == platformId } ?: return
-        val choices = downloadFormatChoices(storage.platformSlug)
+        val choices = DownloadFormats.choicesFor(storage.platformSlug)
         val next = (choices.indexOf(storage.downloadFormat) + direction).coerceIn(choices.indices)
         setPlatformDownloadFormat(platformId, choices[next])
     }

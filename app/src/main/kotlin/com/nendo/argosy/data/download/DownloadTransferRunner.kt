@@ -1,6 +1,7 @@
 package com.nendo.argosy.data.download
 
 import com.nendo.argosy.data.download.transfer.DownloadRetryPolicy
+import com.nendo.argosy.data.download.transfer.DownloadRetryPolicy.Companion.MAX_CONSECUTIVE_RETRIES
 import com.nendo.argosy.data.download.transfer.PartFiles
 import com.nendo.argosy.data.download.transfer.ResumableTransfer
 import com.nendo.argosy.data.download.transfer.TransferCheckpoint
@@ -181,6 +182,5 @@ internal class DownloadTransferRunner(
 
     private companion object {
         const val MEANINGFUL_PROGRESS_BYTES = 1024 * 1024L
-        const val MAX_CONSECUTIVE_RETRIES = 30
     }
 }

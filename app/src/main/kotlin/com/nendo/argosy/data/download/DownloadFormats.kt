@@ -32,6 +32,11 @@ object DownloadFormats {
         byPlatform[PlatformDefinitions.getCanonicalSlug(platformSlug)].orEmpty()
 
     /**
+     * What a platform can be set to, null for the file as RomM stores it.
+     */
+    fun choicesFor(platformSlug: String): List<String?> = listOf(null) + forPlatform(platformSlug)
+
+    /**
      * The format to ask RomM for, or null for the file as it is stored. [chosen] was picked for this
      * download, [platformFormat] is what the platform is set to and [offered] what RomM can make.
      */

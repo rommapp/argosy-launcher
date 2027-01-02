@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.notification.pixel
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.core.notification.MilestoneNotice
-import com.nendo.argosy.data.preferences.MilestoneNoticeMode
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.social.milestones.ReachedMilestone
 import com.nendo.argosy.ui.components.milestones.DRAWING_GRID
@@ -29,16 +27,12 @@ import com.nendo.argosy.ui.notification.BarSpan
 import com.nendo.argosy.ui.notification.NoBar
 import com.nendo.argosy.ui.notification.NoticeBandText
 import com.nendo.argosy.ui.notification.NoticeHoldFrame
-import com.nendo.argosy.ui.notification.milestones.BandForm
-import com.nendo.argosy.ui.notification.milestones.DealtRow
 import com.nendo.argosy.ui.notification.milestones.MilestoneLine
 import com.nendo.argosy.ui.notification.milestones.MilestoneTimeline
-import com.nendo.argosy.ui.notification.milestones.NamedPile
 import com.nendo.argosy.ui.notification.milestones.RING_GRID
-import com.nendo.argosy.ui.notification.milestones.isNarrowForMilestones
 import com.nendo.argosy.ui.notification.milestones.rememberBandLayout
-import com.nendo.argosy.ui.notification.milestones.rememberMilestoneClock
-import com.nendo.argosy.ui.notification.milestones.timeline
+import com.nendo.argosy.ui.notification.milestones.rememberMilestoneRun
+import com.nendo.argosy.ui.notification.milestones.rememberMotion
 import com.nendo.argosy.ui.retro.drawnInPixels
 import com.nendo.argosy.ui.theme.reducedMotion
 import com.nendo.argosy.ui.util.clickableNoFocus
@@ -56,34 +50,28 @@ internal fun PixelMilestoneBand(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
 ) {
-    val isNarrow = isNarrowForMilestones()
-    val timeline = remember(notice, inGame, isNarrow) { notice.timeline(inGame, isNarrow) }
-    val clock = rememberMilestoneClock(notice.id, timeline.totalMs, frame)
-    val visibleState = remember(notice.id) { MutableTransitionState(false) }
-    visibleState.targetState = frame.visible
+    val run = rememberMilestoneRun(notice, frame, inGame)
     val isStill = reducedMotion()
     val place = noticePlaceOf(corner)
-    val isPile = notice.mode == MilestoneNoticeMode.COMPACT && !notice.isIntroduction
 
     AnimatedVisibility(
-        visibleState = visibleState,
+        visibleState = run.visibleState,
         modifier = modifier,
         enter = pixelNoticeEnter(place, isStill),
         exit = pixelNoticeExit(place, isStill)
     ) {
-        val layout = rememberBandLayout(notice, timeline, BandForm(isPile, inGame, isNarrow))
-        val motion = remember(layout, isStill) {
-            if (isPile) NamedPile(timeline, isStill) else DealtRow(timeline, layout.fit.behind, layout.pitch, isStill)
-        }
+        val layout = rememberBandLayout(notice, run.timeline, run.form)
+        val motion = run.rememberMotion(layout, isStill)
+        val mostMedals = if (run.form.isPile) 1 else MOST_MEDALS
         PixelNotice(
             place = place,
             tone = rememberMilestoneColors().accent,
-            bar = if (isStill) NoBar else ({ BarSpan(0f, motion.barLeft(clock.value)) }),
+            bar = if (isStill) NoBar else ({ BarSpan(0f, motion.barLeft(run.clock.value)) }),
             modifier = if (onClick != null) Modifier.clickableNoFocus(onClick = onClick) else Modifier,
             art = { colors, size ->
-                PixelMedals(notice.items, timeline, clock, if (isPile) 1 else MOST_MEDALS, MedalLook(colors, size, notice.isIntroduction))
+                PixelMedals(notice.items, run.timeline, run.clock, mostMedals, MedalLook(colors, size, notice.isIntroduction))
             },
-            words = { colors -> MilestoneLines(layout.lines, clock, colors) }
+            words = { colors -> MilestoneLines(layout.lines, run.clock, colors) }
         )
     }
 }

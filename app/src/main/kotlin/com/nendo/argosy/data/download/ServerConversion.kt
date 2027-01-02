@@ -6,8 +6,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import java.io.IOException
 
-private const val MOST_FAILED_TRIES = 30
-
 internal class ServerConversion(
     private val connectivity: DownloadConnectivity,
     private val retryPolicy: DownloadRetryPolicy = DownloadRetryPolicy(),
@@ -34,7 +32,7 @@ internal class ServerConversion(
                     delay(retryPolicy.delayMillis(0, copy.retryAfter))
                 }
                 is ConvertedCopy.Unreachable -> {
-                    if (failedTries >= MOST_FAILED_TRIES) throw IOException(copy.message)
+                    if (failedTries >= DownloadRetryPolicy.MAX_CONSECUTIVE_RETRIES) throw IOException(copy.message)
                     onState(DownloadState.RETRYING)
                     delay(retryPolicy.delayMillis(failedTries))
                     failedTries++

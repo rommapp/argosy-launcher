@@ -1,7 +1,6 @@
 package com.nendo.argosy.ui.notification.milestones
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -30,7 +29,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.nendo.argosy.core.notification.MilestoneNotice
-import com.nendo.argosy.data.preferences.MilestoneNoticeMode
 import com.nendo.argosy.data.preferences.NoticeCorner
 import com.nendo.argosy.data.social.milestones.ReachedMilestone
 import com.nendo.argosy.ui.components.milestones.DRAWING_GRID
@@ -78,27 +76,22 @@ internal fun MilestoneBand(
         PixelMilestoneBand(notice, frame, corner, inGame, modifier, onClick)
         return
     }
-    val isNarrow = isNarrowForMilestones()
-    val timeline = remember(notice, inGame, isNarrow) { notice.timeline(inGame, isNarrow) }
-    val clock = rememberMilestoneClock(notice.id, timeline.totalMs, frame)
-    val visibleState = remember(notice.id) { MutableTransitionState(false) }
-    visibleState.targetState = frame.visible
+    val run = rememberMilestoneRun(notice, frame, inGame)
+    val timeline = run.timeline
+    val clock = run.clock
     val isStill = reducedMotion()
     val edgeSign = corner.edgeSign(LocalLayoutDirection.current)
     val density = LocalDensity.current
     val shape = NoticeBandShape(corner)
 
     AnimatedVisibility(
-        visibleState = visibleState,
+        visibleState = run.visibleState,
         modifier = modifier,
         enter = bandEnter(isStill, edgeSign, density),
         exit = bandExit(isStill, edgeSign, density)
     ) {
-        val isPile = notice.mode == MilestoneNoticeMode.COMPACT && !notice.isIntroduction
-        val layout = rememberBandLayout(notice, timeline, BandForm(isPile, inGame, isNarrow))
-        val motion = remember(layout, isStill) {
-            if (isPile) NamedPile(timeline, isStill) else DealtRow(timeline, layout.fit.behind, layout.pitch, isStill)
-        }
+        val layout = rememberBandLayout(notice, timeline, run.form)
+        val motion = run.rememberMotion(layout, isStill)
         Row(
             modifier = Modifier
                 .height(Band.imageSizeDp.dp + Band.pillPaddingDp.dp * 2)

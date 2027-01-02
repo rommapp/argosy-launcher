@@ -3,8 +3,9 @@ package com.nendo.argosy.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -36,6 +37,7 @@ import com.nendo.argosy.ui.theme.generated.ComponentDefaults
  * input; the caller pairs it with a modal input handler. [contentPadding] insets the modal from
  * the screen edges.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Modal(
     title: String? = null,
@@ -87,10 +89,10 @@ fun Modal(
             }
             if (actions != null || buttonHints.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(ComponentDefaults.Overlay.modalActionsGapDp.dp))
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
                 ) {
                     buttonHints.forEach { (button, label) ->
                         ActionButton(

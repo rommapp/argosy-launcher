@@ -8,15 +8,23 @@ import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientMusicSwitch
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
 import com.nendo.argosy.ui.audio.PlaybackPosition
+import com.nendo.argosy.ui.audio.book.BookPlaybackState
 import com.nendo.argosy.ui.components.nowplaying.currentTrackAnalysis
 import com.nendo.argosy.ui.components.nowplaying.isAudible
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import javax.inject.Inject
 
 interface ResumePlayerTransport {
+    /**
+     * The audiobook that [playback] is about, or null for music.
+     */
+    val book: StateFlow<BookPlaybackState?>
+    val hasSquareBookCovers: Flow<Boolean>
     val playback: StateFlow<AmbientPlaybackState>
     val analysis: Flow<TrackAnalysis?>
     val stage: Flow<ResumeStagePreferences>
@@ -34,6 +42,10 @@ class AmbientResumePlayerTransport @Inject constructor(
     nowPlayingPreferences: NowPlayingPreferencesRepository,
     analysisStore: TrackAnalysisStore
 ) : ResumePlayerTransport {
+    override val book: StateFlow<BookPlaybackState?> = MutableStateFlow(null)
+
+    override val hasSquareBookCovers: Flow<Boolean> = flowOf(false)
+
     override val playback: StateFlow<AmbientPlaybackState> = ambientAudioManager.playback
 
     override val analysis: Flow<TrackAnalysis?> = ambientAudioManager.playback.currentTrackAnalysis(analysisStore)

@@ -38,4 +38,11 @@
     <string name="running_player_hint_queue">File d\'attente</string>
     <string name="running_player_queue_header">Ordre des pistes · %1$d sur %2$d</string>
     <string name="running_player_queue_playing">En cours de lecture</string>
+    <string name="running_player_show_chapters">Afficher les chapitres</string>
+    <string name="running_player_hint_chapters">Chapitres</string>
+    <string name="running_player_chapters_header">Chapitres · %1$d sur %2$d</string>
+    <string name="running_player_book_back">Reculer de 30 secondes</string>
+    <string name="running_player_book_forward">Avancer de 30 secondes</string>
+    <string name="running_player_book_play">Lire</string>
+    <string name="running_player_book_pause">Mettre en pause</string>
 </resources>

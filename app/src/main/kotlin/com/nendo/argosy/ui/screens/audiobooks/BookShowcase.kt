@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.audio.book.BookChapter
+import com.nendo.argosy.ui.audio.book.BookPlaybackState
 import com.nendo.argosy.ui.common.BlurredBackdrop
 import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.components.musicplayer.book.bookTimeLeft
@@ -41,7 +42,9 @@ import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
+internal const val SHOWCASE_STEP_SECONDS = 5.0
 private const val MOST_TITLES = 6
+private const val MS_PER_SECOND = 1000.0
 private val Tokens = ComponentDefaults.Audiobooks
 
 /**
@@ -58,6 +61,31 @@ data class BookShowcaseState(val tile: BookTile, val square: Boolean, val chapte
 
 fun BooksUiState.showcaseSlot(): PresentationSlot.BookShowcase? =
     focusedTile?.let { PresentationSlot.BookShowcase(BookShowcaseState(it, hasSquareCovers)) }
+
+/**
+ * The book in the player, [positionMs] into its chapter.
+ */
+fun playingBookShowcase(book: BookPlaybackState, positionMs: Long, square: Boolean): BookShowcaseState {
+    val seconds = (book.chapter?.startSeconds ?: 0.0) + positionMs / MS_PER_SECOND
+    val shown = BookUi(
+        key = BookKey(book.serverId, book.itemId),
+        title = book.title,
+        sortTitle = book.title,
+        author = book.author,
+        authorSort = null,
+        narrator = null,
+        seriesName = null,
+        seriesSequence = null,
+        description = null,
+        genres = emptyList(),
+        year = null,
+        durationSeconds = book.durationSeconds,
+        addedAtMillis = 0L,
+        coverUrl = book.coverUrl,
+        positionSeconds = (seconds / SHOWCASE_STEP_SECONDS).toInt() * SHOWCASE_STEP_SECONDS
+    )
+    return BookShowcaseState(BookTile.Book(shown), square, book.chapter)
+}
 
 @Composable
 fun BookShowcase(state: BookShowcaseState, bottomInset: Dp) {

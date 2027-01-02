@@ -38,4 +38,11 @@
     <string name="running_player_hint_queue">कतार</string>
     <string name="running_player_queue_header">ट्रैक क्रम · %2$d में से %1$d</string>
     <string name="running_player_queue_playing">अभी चल रहा है</string>
+    <string name="running_player_show_chapters">अध्याय दिखाएं</string>
+    <string name="running_player_hint_chapters">अध्याय</string>
+    <string name="running_player_chapters_header">अध्याय · %2$d में से %1$d</string>
+    <string name="running_player_book_back">30 सेकंड पीछे</string>
+    <string name="running_player_book_forward">30 सेकंड आगे</string>
+    <string name="running_player_book_play">चलाएं</string>
+    <string name="running_player_book_pause">रोकें</string>
 </resources>

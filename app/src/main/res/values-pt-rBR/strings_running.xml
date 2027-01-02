@@ -69,4 +69,11 @@
     <string name="running_player_hint_queue">Fila</string>
     <string name="running_player_queue_header">Ordem das faixas · %1$d de %2$d</string>
     <string name="running_player_queue_playing">Tocando agora</string>
+    <string name="running_player_show_chapters">Mostrar os capítulos</string>
+    <string name="running_player_hint_chapters">Capítulos</string>
+    <string name="running_player_chapters_header">Capítulos · %1$d de %2$d</string>
+    <string name="running_player_book_back">Voltar 30 segundos</string>
+    <string name="running_player_book_forward">Avançar 30 segundos</string>
+    <string name="running_player_book_play">Reproduzir</string>
+    <string name="running_player_book_pause">Pausar</string>
 </resources>

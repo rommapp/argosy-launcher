@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.IntOffset
 import com.nendo.argosy.R
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.frostedSurface
+import com.nendo.argosy.ui.components.musicplayer.book.chapterTitle
 import com.nendo.argosy.ui.components.nowplaying.QueueTrackRow
 import com.nendo.argosy.ui.input.ModalInputEffect
 import com.nendo.argosy.ui.primitives.GroupHeader
@@ -129,7 +130,7 @@ private fun RunningOrderPanel(
     ) {
         GroupHeader(
             title = stringResource(
-                R.string.running_player_queue_header,
+                if (state.book != null) R.string.running_player_chapters_header else R.string.running_player_queue_header,
                 state.playback.index + 1,
                 state.playback.count
             ),
@@ -145,9 +146,10 @@ private fun RunningOrderPanel(
                 .scrollEdgeFade(listState, length = Dimens.spacingLg)
         ) {
             itemsIndexed(tracks, key = { position, track -> "$position:${track.id}" }) { position, track ->
+                val chapter = state.book?.chapters?.getOrNull(position)
                 QueueTrackRow(
                     number = position + 1,
-                    track = track,
+                    track = if (chapter == null) track else track.copy(title = chapterTitle(chapter)),
                     isCurrent = position == state.playback.index,
                     isFocused = position == state.listFocus,
                     currentDescription = stringResource(R.string.running_player_queue_playing),

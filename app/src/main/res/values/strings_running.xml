@@ -113,4 +113,15 @@
     <string name="running_player_queue_header">Running order · %1$d of %2$d</string>
     <!-- Accessibility label of the icon marking the track playing now in the music queue panel. -->
     <string name="running_player_queue_playing">Playing now</string>
+    <!-- Accessibility label of the button that opens the chapters of the audiobook playing now. -->
+    <string name="running_player_show_chapters">Show chapters</string>
+    <!-- Button hint that opens the chapters of the audiobook playing now. Plural noun. -->
+    <string name="running_player_hint_chapters">Chapters</string>
+    <!-- Header of an audiobook\'s chapter list. %1$d is the chapter playing now, %2$d how many there are. -->
+    <string name="running_player_chapters_header">Chapters · %1$d of %2$d</string>
+    <!-- Accessibility labels of the audiobook buttons on the Resume page. Verbs. -->
+    <string name="running_player_book_back">Back 30 seconds</string>
+    <string name="running_player_book_forward">Forward 30 seconds</string>
+    <string name="running_player_book_play">Play</string>
+    <string name="running_player_book_pause">Pause</string>
 </resources>

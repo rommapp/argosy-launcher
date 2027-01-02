@@ -361,7 +361,10 @@ fun RunningAppsContent(
 @Composable
 private fun runningFooterHints(hasApps: Boolean, player: ResumePlayerUiState): List<Pair<InputButton, String>> =
     buildList {
-        if (player.cardFocused) add(InputButton.X to stringResource(R.string.running_player_hint_queue))
+        if (player.cardFocused) {
+            val list = if (player.book != null) R.string.running_player_hint_chapters else R.string.running_player_hint_queue
+            add(InputButton.X to stringResource(list))
+        }
         if (hasApps && !player.holdsFocus) add(InputButton.Y to stringResource(R.string.running_hint_close))
     }
 

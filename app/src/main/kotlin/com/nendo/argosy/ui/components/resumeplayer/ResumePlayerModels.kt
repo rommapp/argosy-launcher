@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.components.resumeplayer
 import com.nendo.argosy.data.music.analysis.TrackAnalysis
 import com.nendo.argosy.data.preferences.NowPlayingPreferences
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
+import com.nendo.argosy.ui.audio.book.BookPlaybackState
 import com.nendo.argosy.ui.components.musicplayer.MusicTransportButton
 import com.nendo.argosy.ui.components.musicplayer.TrackListCursor
 import com.nendo.argosy.ui.components.nowplaying.hasQueue
@@ -27,8 +28,14 @@ data class ResumeStagePreferences(
     val playInBackground: Boolean = false
 )
 
+/**
+ * The Resume page's player. [book] is set while an audiobook plays, with its chapters as the running
+ * order of [playback].
+ */
 data class ResumePlayerUiState(
     val playback: AmbientPlaybackState = AmbientPlaybackState(),
+    val book: BookPlaybackState? = null,
+    val hasSquareBookCovers: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val analysis: TrackAnalysis? = null,

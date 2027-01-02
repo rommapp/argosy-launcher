@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.screens.audiobooks.SHOWCASE_STEP_SECONDS
 import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.retro.LocalRetroBarOver
 import com.nendo.argosy.ui.retro.rememberRetroPageInput
@@ -53,7 +54,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 private const val BOOK_SLOT_OWNER = "audiobook"
-private const val SHOWCASE_STEP_SECONDS = 5.0
 
 @Composable
 fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewModel = hiltViewModel()) {

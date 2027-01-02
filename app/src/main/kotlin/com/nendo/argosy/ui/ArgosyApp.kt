@@ -535,8 +535,9 @@ fun ArgosyApp(
             navigateFromDrawer(route)
         }
     }
-    val openNowPlaying: () -> Unit = remember(closeDrawer, openQuickRoute) {
-        { closeDrawer(); openQuickRoute(Screen.NowPlaying.route) }
+    val nowPlayingRoute = com.nendo.argosy.ui.components.nowplaying.rememberNowPlayingRoute()
+    val openNowPlaying: () -> Unit = remember(closeDrawer, openQuickRoute, nowPlayingRoute) {
+        { closeDrawer(); openQuickRoute(nowPlayingRoute()) }
     }
     com.nendo.argosy.ui.components.nowplaying.NowPlayingPillOpenRequests(onOpen = openNowPlaying)
 
@@ -1115,6 +1116,7 @@ fun ArgosyApp(
     LaunchedEffect(hasCapturingOverlay) {
         if (hasCapturingOverlay) viewModel.hideNavBar()
     }
+    val isOnNowPlaying = com.nendo.argosy.ui.components.nowplaying.showsNowPlaying(currentRoute)
     CompositionLocalProvider(
         LocalInputDispatcher provides inputDispatcher,
         com.nendo.argosy.ui.input.LocalHintTapDispatch provides
@@ -1142,7 +1144,7 @@ fun ArgosyApp(
         com.nendo.argosy.ui.common.LocalRunningBreath provides runningBreath,
         com.nendo.argosy.ui.common.LocalOpenRunningGames provides openRunningGames,
         com.nendo.argosy.ui.components.LocalOpenNowPlaying provides
-            openNowPlaying.takeIf { currentRoute != Screen.ROUTE_NOW_PLAYING }
+            openNowPlaying.takeUnless { isOnNowPlaying }
     ) {
         if (uiState.isLoading) {
             AppSplashScreen(statusRes = uiState.startupStatusRes)

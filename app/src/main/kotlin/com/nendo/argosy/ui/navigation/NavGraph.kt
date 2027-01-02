@@ -284,10 +284,11 @@ fun NavGraph(
         }
 
         composable(route = Screen.Running.route) {
+            val nowPlayingRoute = com.nendo.argosy.ui.components.nowplaying.rememberNowPlayingRoute()
             RunningAppsScreen(
                 onBack = navigateToDefault,
                 onOpenGame = { gameId -> navController.navigate(Screen.GameDetail.createRoute(gameId)) },
-                onOpenNowPlaying = { navController.navigate(Screen.NowPlaying.route) }
+                onOpenNowPlaying = { navController.navigate(nowPlayingRoute()) }
             )
         }
 

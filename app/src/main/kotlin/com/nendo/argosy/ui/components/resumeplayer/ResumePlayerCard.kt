@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.Forward30
+import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +33,7 @@ import com.nendo.argosy.data.preferences.NowPlayingStyle
 import com.nendo.argosy.ui.components.frostedSurface
 import com.nendo.argosy.ui.components.nowplaying.DiscArt
 import com.nendo.argosy.ui.components.nowplaying.PinchedWaveProgress
+import com.nendo.argosy.ui.components.nowplaying.PlayPauseButton
 import com.nendo.argosy.ui.components.nowplaying.PlaybackTransportRow
 import com.nendo.argosy.ui.components.nowplaying.TransportIconButton
 import com.nendo.argosy.ui.components.nowplaying.displayArt
@@ -39,6 +43,7 @@ import com.nendo.argosy.ui.components.nowplaying.isAudible
 import com.nendo.argosy.ui.components.nowplaying.progressFraction
 import com.nendo.argosy.ui.dualscreen.PresentOnCompanionLive
 import com.nendo.argosy.ui.dualscreen.PresentationSlot
+import com.nendo.argosy.ui.screens.audiobooks.playingBookShowcase
 import com.nendo.argosy.ui.screens.nowplaying.NowPlayingStageHint
 import com.nendo.argosy.ui.screens.nowplaying.NowPlayingStageState
 import com.nendo.argosy.ui.dualscreen.SlotOwner
@@ -93,8 +98,10 @@ fun ResumePlayerCard(
         CardTransport(controller = controller, state = state, playing = playing)
         Spacer(modifier = Modifier.width(Dimens.spacingSm))
         TransportIconButton(
-            icon = Icons.AutoMirrored.Filled.QueueMusic,
-            description = stringResource(R.string.running_player_show_queue),
+            icon = if (state.book != null) Icons.AutoMirrored.Filled.FormatListBulleted else Icons.AutoMirrored.Filled.QueueMusic,
+            description = stringResource(
+                if (state.book != null) R.string.running_player_show_chapters else R.string.running_player_show_queue
+            ),
             size = ComponentDefaults.MusicPlayer.transportButtonDp.dp,
             isFocused = state.cardFocused && state.button == ResumePlayerButton.QUEUE,
             showDot = state.panelOpen,
@@ -147,6 +154,10 @@ private fun CardTransport(controller: ResumePlayerController, state: ResumePlaye
     val buttonSize = ComponentDefaults.MusicPlayer.transportButtonDp.dp
     val playSize = ComponentDefaults.MusicPlayer.playButtonDp.dp
     val gap = Dimens.spacingSm
+    if (state.book != null) {
+        BookTransport(controller, state.button.takeIf { state.cardFocused }, playing)
+        return
+    }
     PlaybackTransportRow(
         isAudible = playing,
         shuffle = state.playback.shuffle,
@@ -165,8 +176,42 @@ private fun CardTransport(controller: ResumePlayerController, state: ResumePlaye
 }
 
 @Composable
+private fun BookTransport(controller: ResumePlayerController, focused: ResumePlayerButton?, playing: Boolean) {
+    val size = ComponentDefaults.MusicPlayer.transportButtonDp.dp
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm), verticalAlignment = Alignment.CenterVertically) {
+        TransportIconButton(
+            icon = Icons.Default.Replay30,
+            description = stringResource(R.string.running_player_book_back),
+            size = size,
+            isFocused = focused == ResumePlayerButton.PREVIOUS,
+            onClick = { controller.tapButton(ResumePlayerButton.PREVIOUS) }
+        )
+        PlayPauseButton(
+            isPlaying = playing,
+            playDescription = stringResource(R.string.running_player_book_play),
+            pauseDescription = stringResource(R.string.running_player_book_pause),
+            size = ComponentDefaults.MusicPlayer.playButtonDp.dp,
+            isFocused = focused == ResumePlayerButton.PLAY_PAUSE,
+            onClick = { controller.tapButton(ResumePlayerButton.PLAY_PAUSE) }
+        )
+        TransportIconButton(
+            icon = Icons.Default.Forward30,
+            description = stringResource(R.string.running_player_book_forward),
+            size = size,
+            isFocused = focused == ResumePlayerButton.NEXT,
+            onClick = { controller.tapButton(ResumePlayerButton.NEXT) }
+        )
+    }
+}
+
+@Composable
 private fun PresentNowPlaying(controller: ResumePlayerController, state: ResumePlayerUiState) {
     val owner = remember(controller) { SlotOwner.of(SLOT_OWNER_NAME, controller) }
+    if (state.book != null) {
+        val showcase = playingBookShowcase(state.book, state.positionMs, state.hasSquareBookCovers)
+        PresentOnCompanionLive(owner, PresentationSlot.BookShowcase(showcase))
+        return
+    }
     val slot = PresentationSlot.NowPlayingStage(
         NowPlayingStageState(
             playback = state.playback,

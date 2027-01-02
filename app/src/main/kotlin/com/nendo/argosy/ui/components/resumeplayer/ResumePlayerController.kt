@@ -42,6 +42,8 @@ class ResumePlayerController(
 
     init {
         scope.launch { transport.playback.collect(::onPlayback) }
+        scope.launch { transport.book.collect { book -> _uiState.update { it.copy(book = book) } } }
+        scope.launch { transport.hasSquareBookCovers.collect { square -> _uiState.update { it.copy(hasSquareBookCovers = square) } } }
         scope.launch { transport.analysis.collect { analysis -> _uiState.update { it.copy(analysis = analysis) } } }
         scope.launch { transport.stage.collect { stage -> _uiState.update { it.copy(stage = stage) } } }
     }
@@ -366,7 +368,7 @@ class ResumePlayerController(
     }
 
     class Factory @Inject constructor(
-        private val transport: AmbientResumePlayerTransport,
+        private val transport: BookOrMusicTransport,
         private val pillPolicy: NowPlayingPillPolicy
     ) {
         fun create(scope: CoroutineScope): ResumePlayerController = ResumePlayerController(scope, transport, pillPolicy)

@@ -6,6 +6,7 @@ import com.nendo.argosy.domain.model.MusicTrackSource
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
 import com.nendo.argosy.ui.audio.NowPlayingPillPolicy
 import com.nendo.argosy.ui.audio.PlaybackPosition
+import com.nendo.argosy.ui.audio.book.BookPlaybackState
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import io.mockk.mockk
 import io.mockk.verify
@@ -28,6 +29,8 @@ import org.junit.Test
 class ResumePlayerControllerTest {
 
     private class FakeTransport(initial: AmbientPlaybackState) : ResumePlayerTransport {
+        override val book = MutableStateFlow<BookPlaybackState?>(null)
+        override val hasSquareBookCovers: Flow<Boolean> = flowOf(false)
         override val playback = MutableStateFlow(initial)
         override val analysis: Flow<TrackAnalysis?> = flowOf(null)
         override val stage: Flow<ResumeStagePreferences> = flowOf(ResumeStagePreferences())

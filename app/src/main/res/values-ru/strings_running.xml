@@ -38,4 +38,11 @@
     <string name="running_player_hint_queue">Очередь</string>
     <string name="running_player_queue_header">Порядок треков · %1$d из %2$d</string>
     <string name="running_player_queue_playing">Играет сейчас</string>
+    <string name="running_player_show_chapters">Показать главы</string>
+    <string name="running_player_hint_chapters">Главы</string>
+    <string name="running_player_chapters_header">Главы · %1$d из %2$d</string>
+    <string name="running_player_book_back">Назад на 30 секунд</string>
+    <string name="running_player_book_forward">Вперёд на 30 секунд</string>
+    <string name="running_player_book_play">Воспроизвести</string>
+    <string name="running_player_book_pause">Пауза</string>
 </resources>

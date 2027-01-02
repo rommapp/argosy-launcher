@@ -38,4 +38,11 @@
     <string name="running_player_hint_queue">Warteschlange</string>
     <string name="running_player_queue_header">Titelfolge · %1$d von %2$d</string>
     <string name="running_player_queue_playing">Läuft gerade</string>
+    <string name="running_player_show_chapters">Kapitel anzeigen</string>
+    <string name="running_player_hint_chapters">Kapitel</string>
+    <string name="running_player_chapters_header">Kapitel · %1$d von %2$d</string>
+    <string name="running_player_book_back">30 Sekunden zurück</string>
+    <string name="running_player_book_forward">30 Sekunden vor</string>
+    <string name="running_player_book_play">Abspielen</string>
+    <string name="running_player_book_pause">Pause</string>
 </resources>

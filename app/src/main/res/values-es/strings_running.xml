@@ -38,4 +38,11 @@
     <string name="running_player_hint_queue">Cola</string>
     <string name="running_player_queue_header">Orden de pistas · %1$d de %2$d</string>
     <string name="running_player_queue_playing">Sonando ahora</string>
+    <string name="running_player_show_chapters">Mostrar los capítulos</string>
+    <string name="running_player_hint_chapters">Capítulos</string>
+    <string name="running_player_chapters_header">Capítulos · %1$d de %2$d</string>
+    <string name="running_player_book_back">Retroceder 30 segundos</string>
+    <string name="running_player_book_forward">Avanzar 30 segundos</string>
+    <string name="running_player_book_play">Reproducir</string>
+    <string name="running_player_book_pause">Pausar</string>
 </resources>

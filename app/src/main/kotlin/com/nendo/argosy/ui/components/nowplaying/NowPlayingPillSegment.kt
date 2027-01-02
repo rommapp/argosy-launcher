@@ -55,6 +55,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientPlaybackState
 import com.nendo.argosy.ui.audio.NowPlayingPillPolicy
+import com.nendo.argosy.ui.audio.book.AudiobookPlayer
+import com.nendo.argosy.ui.audio.book.BookPlaybackState
+import com.nendo.argosy.ui.audio.book.asPlayback
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
@@ -88,7 +91,17 @@ fun nowPlayingPill(playback: AmbientPlaybackState, suppressed: Boolean): NowPlay
 interface NowPlayingPillEntryPoint {
     fun ambientAudioManager(): AmbientAudioManager
     fun nowPlayingPillPolicy(): NowPlayingPillPolicy
+    fun audiobookPlayer(): AudiobookPlayer
 }
+
+/**
+ * The screen that plays what is open: the page of [book], or Now Playing without one.
+ */
+fun nowPlayingRoute(book: BookPlaybackState?): String =
+    book?.let { Screen.Audiobook.createRoute(it.serverId, it.itemId) } ?: Screen.NowPlaying.route
+
+internal fun isNowPlayingScreen(route: String?, isBookOpen: Boolean): Boolean =
+    if (isBookOpen) route?.startsWith("${Screen.ROUTE_AUDIOBOOK}/") == true else route == Screen.ROUTE_NOW_PLAYING
 
 private fun pillEntryPoint(context: Context): NowPlayingPillEntryPoint =
     EntryPointAccessors.fromApplication(context.applicationContext, NowPlayingPillEntryPoint::class.java)
@@ -97,6 +110,24 @@ private fun pillEntryPoint(context: Context): NowPlayingPillEntryPoint =
 private fun rememberPillEntryPoint(): NowPlayingPillEntryPoint {
     val context = LocalContext.current
     return remember { pillEntryPoint(context) }
+}
+
+/**
+ * Gives the route of [nowPlayingRoute] at the moment it is called.
+ */
+@Composable
+fun rememberNowPlayingRoute(): () -> String {
+    val player = rememberPillEntryPoint().audiobookPlayer()
+    return remember(player) { { nowPlayingRoute(player.state.value) } }
+}
+
+/**
+ * Whether the screen at [route] is the one the pill would open.
+ */
+@Composable
+fun showsNowPlaying(route: String?): Boolean {
+    val book by rememberPillEntryPoint().audiobookPlayer().state.collectAsState()
+    return isNowPlayingScreen(route, book != null)
 }
 
 /**
@@ -121,7 +152,8 @@ fun rememberPresentationNowPlayingOpener(primaryRoute: StateFlow<String?>?, inGa
     val policy = rememberPillEntryPoint().nowPlayingPillPolicy()
     val route = primaryRoute?.collectAsState()?.value
     val open: () -> Unit = remember(policy) { { policy.requestOpen() } }
-    return open.takeIf { !inGame && route != Screen.ROUTE_NOW_PLAYING }
+    val isShown = showsNowPlaying(route)
+    return open.takeIf { !inGame && !isShown }
 }
 
 @Composable
@@ -134,7 +166,9 @@ fun NowPlayingPillSegment(
     glyphSize: Dp = Dimens.iconSm
 ) {
     val entry = rememberPillEntryPoint()
-    val playback by entry.ambientAudioManager().playback.collectAsState()
+    val music by entry.ambientAudioManager().playback.collectAsState()
+    val book by entry.audiobookPlayer().state.collectAsState()
+    val playback = remember(book, music) { book?.asPlayback() ?: music }
     val suppressed by entry.nowPlayingPillPolicy().suppressed.collectAsState()
     val pill = nowPlayingPill(playback, suppressed) ?: return
     val label = pill.artist?.let { stringResource(R.string.ui_status_bar_now_playing_label, pill.title, it) }

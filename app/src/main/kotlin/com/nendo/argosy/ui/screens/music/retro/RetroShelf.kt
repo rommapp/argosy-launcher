@@ -102,7 +102,7 @@ internal fun RetroShelf(
                 onHold = { x, y -> stepsTo(x, y)?.let(actions.onHold) },
                 onTap = { x, y -> stepsTo(x, y)?.let(actions.onTap) }
             )
-            .shelfSwipes(actions)
+            .shelfSwipes(actions.onSwipe, actions.onFlip)
     ) {
         plank(layout)
         nearby.map { it to position.offsetOf(it) }.sortedByDescending { abs(it.second) }.forEach { (index, offset) ->
@@ -133,8 +133,9 @@ private fun PrepareSleeves(art: RetroSleeveArt, focused: RetroSleeves, nearby: L
 }
 
 @Composable
-private fun Modifier.shelfSwipes(actions: RetroShelfActions): Modifier {
-    val current by rememberUpdatedState(actions)
+internal fun Modifier.shelfSwipes(onSwipe: (delta: Int) -> Unit, onFlip: (delta: Int) -> Unit = {}): Modifier {
+    val currentOnSwipe by rememberUpdatedState(onSwipe)
+    val currentOnFlip by rememberUpdatedState(onFlip)
     return pointerInput(Unit) {
         var across = 0f
         var down = 0f
@@ -149,11 +150,11 @@ private fun Modifier.shelfSwipes(actions: RetroShelfActions): Modifier {
             down += amount.y
             val pitch = SWIPE * density
             if (abs(across) >= pitch / 2 && abs(across) > abs(down)) {
-                current.onSwipe(if (across < 0) 1 else -1)
+                currentOnSwipe(if (across < 0) 1 else -1)
                 across -= sign(across) * pitch
                 down = 0f
             } else if (abs(down) >= FLIP_SWIPE * density && abs(down) > abs(across)) {
-                current.onFlip(if (down < 0) 1 else -1)
+                currentOnFlip(if (down < 0) 1 else -1)
                 across = 0f
                 down = 0f
             }
@@ -161,7 +162,7 @@ private fun Modifier.shelfSwipes(actions: RetroShelfActions): Modifier {
     }
 }
 
-private fun DrawScope.plank(layout: RetroShelfLayout) {
+internal fun DrawScope.plank(layout: RetroShelfLayout) {
     val y = layout.plankTop
     pixelRect(0, y, pixelWidth, 8, plankFace)
     pixelRect(0, y, pixelWidth, 1, RetroColors.shipHull)

@@ -11,14 +11,21 @@ private const val SECONDS_PER_MINUTE = 60
 private val BETWEEN_AUTHORS = Regex(", (?!(?:Jr|Sr|II|III|IV|PhD|MD)\\b)")
 
 /**
- * A way to look through the books. [LISTENING] is the landing page.
+ * A way to look through the books. [LISTENING] is the landing page. It has the whole library under
+ * the books in progress, except on the Classic bookcase, which keeps the library on a shelf of its
+ * own, [BOOKS]. [tabRes] is the name that shelf goes by.
  */
-enum class BooksView(@StringRes val labelRes: Int) {
-    LISTENING(R.string.books_view_audiobooks),
-    SERIES(R.string.books_view_series),
-    AUTHORS(R.string.books_view_authors);
+enum class BooksView(@StringRes val labelRes: Int, @StringRes val tabRes: Int) {
+    LISTENING(R.string.books_view_audiobooks, R.string.books_tab_listening),
+    BOOKS(R.string.books_view_audiobooks, R.string.books_tab_books),
+    SERIES(R.string.books_view_series, R.string.books_tab_series),
+    AUTHORS(R.string.books_view_authors, R.string.books_tab_authors);
 
-    val isGrouped: Boolean get() = this != LISTENING
+    val isGrouped: Boolean get() = this == SERIES || this == AUTHORS
+
+    companion object {
+        fun shown(onBookcase: Boolean): List<BooksView> = entries.filter { onBookcase || it != BOOKS }
+    }
 }
 
 /**
@@ -49,7 +56,8 @@ internal fun bookListingOf(shelves: BookShelves, choice: BookChoice): BookListin
     val isFilteredOut = admitted.isEmpty() && shelves.books.isNotEmpty()
     if (!choice.view.isGrouped) {
         val (books, sections) = sortedBooks(admitted, choice.filters)
-        return BookListing(choice, shelves.listening, books.map(BookTile::Book), sections, isFilteredOut)
+        val listening = if (choice.view == BooksView.LISTENING) shelves.listening else emptyList()
+        return BookListing(choice, listening, books.map(BookTile::Book), sections, isFilteredOut)
     }
     val groups = if (choice.view == BooksView.SERIES) seriesOf(admitted) else authorsOf(admitted)
     val tiles = if (choice.groupName == null) {

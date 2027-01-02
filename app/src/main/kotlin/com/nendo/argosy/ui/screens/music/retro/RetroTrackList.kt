@@ -196,7 +196,7 @@ private fun DrawScope.moveMark(mark: PixelMark, x: Int, y: Int, canMove: Boolean
 }
 
 @Composable
-private fun Modifier.dragsRows(pitch: Int, onRows: (delta: Int) -> Unit): Modifier {
+internal fun Modifier.dragsRows(pitch: Int, onRows: (delta: Int) -> Unit): Modifier {
     val currentPitch by rememberUpdatedState(pitch)
     val currentOnRows by rememberUpdatedState(onRows)
     return pointerInput(Unit) {

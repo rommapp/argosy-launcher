@@ -26,7 +26,7 @@ class RetroHomeInput(
     pages: () -> AppPages
 ) : InputHandler by home {
 
-    private val controls = RetroBarControls(bar, Screen.Home.route, pages)
+    private val controls = RetroBarControls(bar, Screen.Home.route, pages = pages)
 
     private val state: HomeUiState get() = actions.uiState.value
 

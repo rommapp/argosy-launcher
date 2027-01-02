@@ -180,9 +180,9 @@ fun bookDescription(description: String?): String = remember(description) {
 fun BooksSwitcher(state: BooksUiState, onChoose: (BooksView) -> Unit, onDismiss: () -> Unit) {
     EnumPickerModal(
         title = stringResource(R.string.books_switcher_title),
-        options = BooksView.entries.map { stringResource(it.labelRes) },
-        selectedIndex = state.choice.view.ordinal,
-        onSelect = { onChoose(BooksView.entries[it]) },
+        options = state.views.map { stringResource(it.labelRes) },
+        selectedIndex = state.views.indexOf(state.choice.view),
+        onSelect = { onChoose(state.views[it]) },
         onDismiss = onDismiss,
         visible = state.isSwitcherOpen
     )

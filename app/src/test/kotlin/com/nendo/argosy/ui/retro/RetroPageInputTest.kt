@@ -107,6 +107,18 @@ class RetroPageInputTest {
     }
 
     @Test
+    fun `a page inside another can go back to it from its icon`() {
+        var left = 0
+        val inside = RetroPageInput(page, RetroBarControls(bar, Screen.Library.route, { left++ }) { pages }) { canLeave }
+        bar.focus(1)
+
+        inside.onConfirm()
+
+        assertEquals(1, left)
+        assertEquals(null, bar.slot.value)
+    }
+
+    @Test
     fun `the page's buttons rest while the bar has focus`() {
         bar.focus(0)
 

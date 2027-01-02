@@ -5,6 +5,11 @@
     <string name="books_view_audiobooks">ऑडियोबुक</string>
     <string name="books_view_series">सीरीज़</string>
     <string name="books_view_authors">लेखक</string>
+    <string name="books_tab_listening">जारी</string>
+    <string name="books_tab_books">किताबें</string>
+    <string name="books_tab_series">सीरीज़</string>
+    <string name="books_tab_authors">लेखक</string>
+    <string name="books_listening_empty">शुरू की गई किताबें यहां दिखेंगी</string>
     <string name="books_header_filter">फ़िल्टर</string>
     <string name="books_header_filter_active">फ़िल्टर (%1$d)</string>
     <string name="books_header_search">खोजें</string>

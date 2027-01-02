@@ -43,8 +43,14 @@ fun AppPages.indexOf(route: String): Int =
 
 /**
  * Moves along the top bar over the page at [route]. The clock is the slot after the last page.
+ * [onCurrent] runs when the player picks the page they are on.
  */
-class RetroBarControls(val focus: RetroBarFocus, private val route: String, private val pages: () -> AppPages) {
+class RetroBarControls(
+    val focus: RetroBarFocus,
+    private val route: String,
+    private val onCurrent: () -> Unit = {},
+    private val pages: () -> AppPages
+) {
     val slot: Int? get() = focus.slot.value
 
     fun enter(): InputResult {
@@ -68,7 +74,7 @@ class RetroBarControls(val focus: RetroBarFocus, private val route: String, priv
         focus.release()
         val here = pages()
         when (slot) {
-            here.indexOf(route) -> Unit
+            here.indexOf(route) -> onCurrent()
             in here.items.indices -> here.open(here.items[slot].route)
             else -> here.openQuickPanel()
         }
@@ -158,12 +164,15 @@ fun rememberRetroPageInput(
     page: InputHandler,
     route: String,
     isAtTop: () -> Boolean = { false },
+    onCurrent: () -> Unit = {},
     canLeave: () -> Boolean
 ): RetroPageInput {
     val pages by rememberUpdatedState(LocalAppPages.current)
+    val currentOnCurrent by rememberUpdatedState(onCurrent)
     val currentIsAtTop by rememberUpdatedState(isAtTop)
     val currentCanLeave by rememberUpdatedState(canLeave)
     return remember(page, route) {
-        RetroPageInput(page, RetroBarControls(RetroBarFocus(), route) { pages }, { currentIsAtTop() }) { currentCanLeave() }
+        val bar = RetroBarControls(RetroBarFocus(), route, onCurrent = { currentOnCurrent() }) { pages }
+        RetroPageInput(page, bar, { currentIsAtTop() }) { currentCanLeave() }
     }
 }

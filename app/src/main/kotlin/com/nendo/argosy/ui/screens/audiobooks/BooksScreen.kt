@@ -12,7 +12,9 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.FilterAltOff
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -36,6 +38,8 @@ import com.nendo.argosy.ui.gamesview.gamesViewSetTitleRoom
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.retro.LocalRetroBarOver
+import com.nendo.argosy.ui.retro.rememberRetroPageInput
 import com.nendo.argosy.ui.screens.audiobooks.components.BookFilterDrawer
 import com.nendo.argosy.ui.screens.audiobooks.components.BookGrid
 import com.nendo.argosy.ui.screens.audiobooks.components.BookGridActions
@@ -43,9 +47,11 @@ import com.nendo.argosy.ui.screens.audiobooks.components.BookGridUi
 import com.nendo.argosy.ui.screens.audiobooks.components.BooksHeader
 import com.nendo.argosy.ui.screens.audiobooks.components.BooksSearchHeader
 import com.nendo.argosy.ui.screens.audiobooks.components.BooksSwitcher
+import com.nendo.argosy.ui.screens.audiobooks.retro.RetroBooksPage
 import com.nendo.argosy.ui.screens.media.components.MediaLibrarySkeleton
 import com.nendo.argosy.ui.screens.media.components.MediaMessageState
 import com.nendo.argosy.ui.theme.Dimens
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 
 private const val BOOKS_SLOT_OWNER = "audiobooks"
@@ -62,7 +68,12 @@ fun BooksScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(viewModel, onBack, onOpenBook) { BooksInputHandler(viewModel, onBack, onOpenBook) }
+    val pageInput = remember(viewModel, onBack, onOpenBook) { BooksInputHandler(viewModel, onBack, onOpenBook) }
+    val inputHandler = rememberRetroPageInput(pageInput, Screen.Audiobooks.route) {
+        viewModel.uiState.value.search == null && !viewModel.filter.state.value.isOpen
+    }
+    val isClassic = PixelLook.isOn
+    LaunchedEffect(isClassic) { viewModel.setBookcase(isClassic) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, inputHandler) {
         val observer = LifecycleEventObserver { _, event ->
@@ -81,6 +92,20 @@ fun BooksScreen(
         uiState.showcaseSlot()?.let { PresentOnCompanionLive(owner = owner, slot = it) }
     }
 
+    if (isClassic && uiState.search == null) {
+        CompositionLocalProvider(LocalRetroBarOver provides inputHandler.barOver()) {
+            RetroBooksPage(uiState, viewModel, pageInput)
+        }
+    } else {
+        ModernBooksPage(uiState, viewModel, pageInput)
+    }
+
+    BooksSwitcher(uiState, onChoose = viewModel::chooseView, onDismiss = viewModel::closeSwitcher)
+    BookFilterDrawer(viewModel.filter)
+}
+
+@Composable
+private fun ModernBooksPage(uiState: BooksUiState, viewModel: BooksViewModel, inputHandler: BooksInputHandler) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val pageWidth = maxWidth
         uiState.focusedTile?.coverUrl?.let { BlurredBackdrop(model = it) }
@@ -96,9 +121,6 @@ fun BooksScreen(
             ?: BooksHeader(uiState, pageWidth, onPress = viewModel::pressHeaderButton)
         BooksHints(uiState, viewModel)
     }
-
-    BooksSwitcher(uiState, onChoose = viewModel::chooseView, onDismiss = viewModel::closeSwitcher)
-    BookFilterDrawer(viewModel.filter)
 }
 
 private val BookTile.coverUrl: String?

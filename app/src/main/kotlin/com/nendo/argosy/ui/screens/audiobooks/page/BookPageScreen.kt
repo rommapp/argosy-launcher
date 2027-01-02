@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,12 +37,16 @@ import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.retro.LocalRetroBarOver
+import com.nendo.argosy.ui.retro.rememberRetroPageInput
 import com.nendo.argosy.ui.screens.audiobooks.BookKey
 import com.nendo.argosy.ui.screens.audiobooks.BookShowcaseState
 import com.nendo.argosy.ui.screens.audiobooks.BookTile
 import com.nendo.argosy.ui.screens.audiobooks.BookUi
+import com.nendo.argosy.ui.screens.audiobooks.retro.RetroBookPage
 import com.nendo.argosy.ui.screens.media.components.MediaDetailSkeleton
 import com.nendo.argosy.ui.screens.media.components.MediaErrorState
+import com.nendo.argosy.ui.theme.PixelLook
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -53,7 +58,10 @@ private const val SHOWCASE_STEP_SECONDS = 5.0
 fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsState()
     val inputDispatcher = LocalInputDispatcher.current
-    val inputHandler = remember(viewModel, onBack) { BookPageInputHandler(viewModel, onBack) }
+    val pageInput = remember(viewModel, onBack) { BookPageInputHandler(viewModel, onBack) }
+    val inputHandler = rememberRetroPageInput(pageInput, Screen.Audiobooks.route, onCurrent = onBack) {
+        viewModel.uiState.value.picker == null
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(book) { viewModel.load(book) }
     DisposableEffect(lifecycleOwner, inputHandler) {
@@ -75,6 +83,17 @@ fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewMod
 
     val shown = uiState.book
     if (shown != null && presentationTakesSlotsState()) BookOnPresentation(uiState, shown, viewModel)
+    if (PixelLook.isOn) {
+        CompositionLocalProvider(LocalRetroBarOver provides inputHandler.barOver()) { RetroBookPage(uiState, viewModel) }
+    } else {
+        ModernBookPage(uiState, viewModel, onBack)
+    }
+    BookPagePickers(uiState, viewModel)
+}
+
+@Composable
+private fun ModernBookPage(uiState: BookPageUi, viewModel: BookPageViewModel, onBack: () -> Unit) {
+    val shown = uiState.book
     Box(modifier = Modifier.fillMaxSize()) {
         BlurredBackdrop(model = shown?.coverUrl)
         when {
@@ -103,7 +122,6 @@ fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewMod
             )
         }
     }
-    BookPagePickers(uiState, viewModel)
 }
 
 @Composable

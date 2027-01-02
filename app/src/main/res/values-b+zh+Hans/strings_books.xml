@@ -5,6 +5,11 @@
     <string name="books_view_audiobooks">有声书</string>
     <string name="books_view_series">系列</string>
     <string name="books_view_authors">作者</string>
+    <string name="books_tab_listening">在听</string>
+    <string name="books_tab_books">图书</string>
+    <string name="books_tab_series">系列</string>
+    <string name="books_tab_authors">作者</string>
+    <string name="books_listening_empty">开始收听的书会显示在这里</string>
     <string name="books_header_filter">筛选</string>
     <string name="books_header_filter_active">筛选 (%1$d)</string>
     <string name="books_header_search">搜索</string>

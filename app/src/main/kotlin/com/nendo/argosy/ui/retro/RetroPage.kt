@@ -96,7 +96,13 @@ private fun barButtons(): List<Pair<InputButton, String>> = listOf(
     InputButton.B to stringResource(R.string.retro_home_action_back)
 )
 
-private val retroPages = setOf(Screen.Home.route, Screen.Library.route, Screen.Music.route).map(NavRing::token)
+private val retroPages = setOf(
+    Screen.Home.route,
+    Screen.Library.route,
+    Screen.Music.route,
+    Screen.Audiobooks.route,
+    Screen.Audiobook.route
+).map(NavRing::token)
 
 /**
  * Whether the page at [route] draws the console's bars itself, as it does while the 16-bit look is on.

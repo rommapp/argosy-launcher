@@ -141,7 +141,7 @@ private fun BookOverview(state: BookPageUi, book: BookUi, viewModel: BookPageVie
             bookCredits(book)?.let { credits ->
                 Text(text = credits, style = type.body, color = theme.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            BookControls(state, book, viewModel)
+            BookControls(state, viewModel)
             BookProgress(state, book, viewModel)
             if (!state.isPlayer) BookDescription(book.description)
         }
@@ -163,7 +163,7 @@ private fun bookCredits(book: BookUi): String? = when {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BookControls(state: BookPageUi, book: BookUi, viewModel: BookPageViewModel) {
+private fun BookControls(state: BookPageUi, viewModel: BookPageViewModel) {
     val tokens = ComponentDefaults.GameDetail
     FlowRow(
         modifier = Modifier.padding(top = tokens.buttonRowTopDp.dp),
@@ -174,7 +174,6 @@ private fun BookControls(state: BookPageUi, book: BookUi, viewModel: BookPageVie
             BookControlButton(
                 control = control,
                 state = state,
-                book = book,
                 isFocused = state.zone == BookPageZone.CONTROLS && state.control == control,
                 onClick = { viewModel.press(control) }
             )
@@ -182,11 +181,18 @@ private fun BookControls(state: BookPageUi, book: BookUi, viewModel: BookPageVie
     }
 }
 
+internal val BookPageUi.playLabelRes: Int
+    get() = when {
+        playback?.isPlaying == true -> R.string.book_page_pause
+        playback == null && book?.isStarted == true -> R.string.book_page_resume
+        playback == null && book?.isFinished == true -> R.string.book_page_play_again
+        else -> R.string.book_page_play
+    }
+
 @Composable
 private fun BookControlButton(
     control: BookControl,
     state: BookPageUi,
-    book: BookUi,
     isFocused: Boolean,
     onClick: () -> Unit
 ) {
@@ -207,14 +213,7 @@ private fun BookControlButton(
             onArt = true
         )
         BookControl.PLAY_PAUSE -> ActionButton(
-            label = stringResource(
-                when {
-                    playback?.isPlaying == true -> R.string.book_page_pause
-                    playback == null && book.isStarted -> R.string.book_page_resume
-                    playback == null && book.isFinished -> R.string.book_page_play_again
-                    else -> R.string.book_page_play
-                }
-            ),
+            label = stringResource(state.playLabelRes),
             onClick = onClick,
             focused = isFocused,
             primary = true,

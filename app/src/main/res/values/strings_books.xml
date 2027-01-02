@@ -10,6 +10,16 @@
     <string name="books_view_series">Series</string>
     <!-- View of the Audiobooks page with the people who wrote the books. Plural noun. -->
     <string name="books_view_authors">Authors</string>
+    <!-- Shelf in the Classic style with the audiobooks the player has started. Short. -->
+    <string name="books_tab_listening">Listening</string>
+    <!-- Shelf in the Classic style with every audiobook. Plural noun, short. -->
+    <string name="books_tab_books">Books</string>
+    <!-- Shelf in the Classic style with book series. Plural noun, short. -->
+    <string name="books_tab_series">Series</string>
+    <!-- Shelf in the Classic style with the people who wrote the books. Plural noun, short. -->
+    <string name="books_tab_authors">Authors</string>
+    <!-- Shown on the shelf of started audiobooks while it has none. -->
+    <string name="books_listening_empty">Books you start show up here</string>
     <!-- Screen reader text of the button that opens the filters. Verb. -->
     <string name="books_header_filter">Filter</string>
     <!-- Screen reader text of the filter button. %1$d is how many filters are on. -->

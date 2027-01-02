@@ -6,22 +6,31 @@ import com.nendo.argosy.data.audiobook.AudiobookRepository
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.ui.audio.book.AudiobookPlayer
+import com.nendo.argosy.ui.audio.book.BookChapter
+import com.nendo.argosy.ui.audio.book.BookTimeline
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.screens.home.games.toGamesViewSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private const val FACES_FORWARD_FOR_MS = 350L
 
 @HiltViewModel
 class BooksViewModel @Inject constructor(
@@ -37,6 +46,27 @@ class BooksViewModel @Inject constructor(
     val filter = BookFilterDelegate()
 
     val quickNavigationEnabled: StateFlow<Boolean> get() = quickNavigation.enabled
+
+    /**
+     * The chapters of the book facing forward on the bookcase, once it has faced forward for a moment.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val shelfChapters: Flow<List<BookChapter>> = _uiState
+        .map { state -> (state.focusedTile as? BookTile.Book)?.book?.key.takeIf { state.isBookcase } }
+        .distinctUntilChanged()
+        .transformLatest { key ->
+            emit(emptyList())
+            if (key == null) return@transformLatest
+            delay(FACES_FORWARD_FOR_MS)
+            if (repository.observeBook(key.serverId, key.itemId).first()?.files.isNullOrEmpty()) {
+                repository.refreshBook(key.serverId, key.itemId)
+            }
+            emitAll(
+                repository.observeBook(key.serverId, key.itemId)
+                    .map { found -> found?.let { BookTimeline(it.files, it.chapters).chapters }.orEmpty() }
+                    .distinctUntilChanged()
+            )
+        }
 
     private val shelves = MutableStateFlow<BookShelves?>(null)
     private var syncing: Job? = null
@@ -122,7 +152,9 @@ class BooksViewModel @Inject constructor(
     }
 
     fun pressHeaderButton(button: BooksHeaderButton) = when (button) {
-        BooksHeaderButton.SWITCHER -> _uiState.update { it.copy(isSwitcherOpen = true) }
+        BooksHeaderButton.SWITCHER -> _uiState.update { state ->
+            if (state.isBookcase) state.enteredContent() ?: state else state.copy(isSwitcherOpen = true)
+        }
         BooksHeaderButton.FILTER -> openFilter()
         BooksHeaderButton.SEARCH -> _uiState.update { it.copy(search = BookSearchUi()) }
     }
@@ -139,8 +171,27 @@ class BooksViewModel @Inject constructor(
     }
 
     fun cycleView(delta: Int) {
-        val views = BooksView.entries
-        chooseView(views[(_uiState.value.choice.view.ordinal + delta).mod(views.size)])
+        val state = _uiState.value
+        chooseView(state.views[(state.views.indexOf(state.choice.view) + delta).mod(state.views.size)])
+    }
+
+    /**
+     * Switches between the Classic bookcase and the Modern page, which has no shelf for every book.
+     */
+    fun setBookcase(isBookcase: Boolean) {
+        if (_uiState.value.isBookcase == isBookcase) return
+        _uiState.update { it.copy(isBookcase = isBookcase) }
+        if (!isBookcase && _uiState.value.choice.view == BooksView.BOOKS) chooseView(BooksView.LISTENING)
+    }
+
+    fun stepOnShelf(delta: Int): Boolean {
+        var hasMoved = false
+        _uiState.update { state ->
+            val next = state.steppedOnShelf(delta)
+            hasMoved = next != null
+            next ?: state
+        }
+        return hasMoved
     }
 
     fun openGroup(group: BookGroupUi) = _uiState.update {

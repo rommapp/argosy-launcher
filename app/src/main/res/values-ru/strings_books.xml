@@ -5,6 +5,11 @@
     <string name="books_view_audiobooks">Аудиокниги</string>
     <string name="books_view_series">Серии</string>
     <string name="books_view_authors">Авторы</string>
+    <string name="books_tab_listening">Начатые</string>
+    <string name="books_tab_books">Книги</string>
+    <string name="books_tab_series">Серии</string>
+    <string name="books_tab_authors">Авторы</string>
+    <string name="books_listening_empty">Начатые книги появятся здесь</string>
     <string name="books_header_filter">Фильтр</string>
     <string name="books_header_filter_active">Фильтр (%1$d)</string>
     <string name="books_header_search">Поиск</string>

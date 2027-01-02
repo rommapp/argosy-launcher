@@ -49,9 +49,10 @@ data class BookSearchUi(
 /**
  * The Audiobooks page. [listing] answers the last choice made, and [choice] can be ahead of it for a
  * moment. [returnTo] is the tile to focus once [choice] is answered. [search] is null while the
- * library shows.
+ * library shows. [isBookcase] is true in the Classic style, where one shelf shows at a time.
  */
 data class BooksUiState(
+    val isBookcase: Boolean = false,
     val choice: BookChoice = BookChoice(),
     val listing: BookListing = BookListing(),
     val returnTo: String? = null,
@@ -75,6 +76,15 @@ data class BooksUiState(
 
     val isLandingPage: Boolean get() = listing.choice.view == BooksView.LISTENING
 
+    val views: List<BooksView> get() = BooksView.shown(isBookcase)
+
+    /**
+     * What stands on the shelf in view on the bookcase, and [shelfIndex] the one facing forward.
+     */
+    val shelf: List<BookTile> get() = if (isLandingPage) listening.map(BookTile::Book) else tiles
+
+    val shelfIndex: Int get() = if (isLandingPage) listeningIndex else tileIndex
+
     val showsJumpList: Boolean get() = listing.sections.size >= GAMES_VIEW_MIN_JUMP_LABELS
 
     val sectionIndex: Int get() = listing.sections.indexOfLast { it.index <= tileIndex }.coerceAtLeast(0)
@@ -87,6 +97,7 @@ data class BooksUiState(
     val focusedTile: BookTile?
         get() = when {
             search != null -> search.focusedBook?.let(BookTile::Book)
+            isBookcase -> shelf.getOrNull(shelfIndex)
             zone == BooksZone.LIBRARY || zone == BooksZone.JUMP_LIST -> tiles.getOrNull(tileIndex)
             else -> listening.getOrNull(listeningIndex)?.let(BookTile::Book) ?: tiles.getOrNull(tileIndex)
         }
@@ -137,6 +148,7 @@ data class BooksUiState(
      */
     fun moved(direction: GamesViewDirection): BooksUiState? {
         if (search != null) return search.moved(direction, columns)?.let { copy(search = it) }
+        if (isBookcase) return movedOnBookcase(direction)
         return when (zone) {
             BooksZone.HEADER -> movedInHeader(direction)
             BooksZone.LISTENING -> movedInListening(direction)
@@ -147,6 +159,35 @@ data class BooksUiState(
                 GamesViewDirection.LEFT -> null
             }
             BooksZone.LIBRARY -> movedInLibrary(direction)
+        }
+    }
+
+    private fun movedOnBookcase(direction: GamesViewDirection): BooksUiState? {
+        val delta = when (direction) {
+            GamesViewDirection.LEFT -> -1
+            GamesViewDirection.RIGHT -> 1
+            GamesViewDirection.UP -> return if (zone == BooksZone.HEADER) null else atHeader()
+            GamesViewDirection.DOWN -> return if (zone == BooksZone.HEADER) enteredContent() else null
+        }
+        if (zone != BooksZone.HEADER) return steppedOnShelf(delta)
+        val nextTab = views.getOrNull(views.indexOf(choice.view) + delta)
+        return when {
+            headerButton != BooksHeaderButton.SWITCHER || nextTab == null && delta > 0 -> movedInHeader(direction)
+            nextTab != null -> copy(choice = BookChoice(nextTab), returnTo = null)
+            else -> null
+        }
+    }
+
+    /**
+     * The state with the book [delta] places along the shelf facing forward, or null past its ends.
+     */
+    fun steppedOnShelf(delta: Int): BooksUiState? {
+        val target = shelfIndex + delta
+        if (target !in shelf.indices) return null
+        return if (isLandingPage) {
+            copy(listeningIndex = target, zone = BooksZone.LISTENING)
+        } else {
+            copy(tileIndex = target, zone = BooksZone.LIBRARY)
         }
     }
 
@@ -180,6 +221,7 @@ data class BooksUiState(
     private fun atHeader() = copy(zone = BooksZone.HEADER, headerButton = BooksHeaderButton.SWITCHER)
 
     fun enteredContent(): BooksUiState? = when {
+        isBookcase && shelf.isEmpty() -> null
         listening.isNotEmpty() -> copy(zone = BooksZone.LISTENING)
         tiles.isNotEmpty() -> copy(zone = BooksZone.LIBRARY)
         else -> null

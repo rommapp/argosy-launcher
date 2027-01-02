@@ -5,6 +5,11 @@
     <string name="books_view_audiobooks">Audiolivros</string>
     <string name="books_view_series">Séries</string>
     <string name="books_view_authors">Autores</string>
+    <string name="books_tab_listening">Ouvindo</string>
+    <string name="books_tab_books">Livros</string>
+    <string name="books_tab_series">Séries</string>
+    <string name="books_tab_authors">Autores</string>
+    <string name="books_listening_empty">Os livros que você começar aparecem aqui</string>
     <string name="books_header_filter">Filtrar</string>
     <string name="books_header_filter_active">Filtrar (%1$d)</string>
     <string name="books_header_search">Buscar</string>

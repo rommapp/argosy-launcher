@@ -42,6 +42,13 @@ enum class PixelCoverSize(val width: Int, val height: Int, val colors: Int, val 
     SLEEVE_MEDIUM(80, 80, 32, cropped = true),
     SLEEVE_LARGE(120, 120, 48, cropped = true),
     SLEEVE_HUGE(184, 184, 48, cropped = true),
+    BOOK_TINY(54, 81, 32, cropped = true),
+    BOOK_SMALL(64, 96, 32, cropped = true),
+    BOOK(72, 108, 48, cropped = true),
+    BOOK_MEDIUM(96, 144, 48, cropped = true),
+    BOOK_LARGE(85, 128, 48, cropped = true),
+    BOOK_TALL(112, 168, 48, cropped = true),
+    BOOK_HUGE(131, 196, 48, cropped = true),
     SCENE(320, 144, 48, cropped = true)
 }
 

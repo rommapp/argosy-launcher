@@ -19,23 +19,37 @@ class WifiSignInActivity : WebPageActivity() {
     lateinit var radioController: RadioController
 
     private val portal get() = radioController.portal
-    private val held = mutableListOf<AutoCloseable>()
+    private var network: Network? = null
+    private var route: AutoCloseable? = null
+    private var watch: AutoCloseable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val network = portal.waiting()
-        if (network == null) {
+        val waitingNetwork = portal.waiting()
+        if (waitingNetwork == null) {
             finish()
             return
         }
-        held += portal.route(network)
-        held += portal.watch { waiting -> if (waiting != network) runOnUiThread { finish() } }
-        openPage(portal.loginPageUrl, SignInPageClient(network))
+        network = waitingNetwork
+        route = portal.route(waitingNetwork)
+        watch = portal.watch { waiting -> if (waiting != waitingNetwork) runOnUiThread { finish() } }
+        openPage(portal.loginPageUrl, SignInPageClient(waitingNetwork))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (route == null) route = network?.let(portal::route)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        route?.close()
+        route = null
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        held.forEach { it.close() }
+        watch?.close()
     }
 
     private inner class SignInPageClient(private val network: Network) : WebViewClient() {

@@ -539,6 +539,14 @@ object ComponentDefaults {
         const val shelfHeaderHeightDp = 26
     }
 
+    object Audiobooks {
+        const val tallCoverRatio = 0.6667f
+        const val listeningCardWidthDp = 300
+        const val listeningCoverHeightDp = 108
+        const val stackStepDp = 6
+        const val stackScale = 0.94f
+    }
+
     object PageTabs {
         const val topDp = 16
         const val heightDp = 38

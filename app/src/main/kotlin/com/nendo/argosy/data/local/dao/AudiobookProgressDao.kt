@@ -80,6 +80,24 @@ interface AudiobookProgressDao {
         )
     }
 
+    /**
+     * Takes a book out of Continue Listening, pending until the server knows. Listening to it again
+     * brings it back.
+     */
+    @Transaction
+    suspend fun hide(serverId: String, itemId: String, now: Instant) {
+        val stored = get(serverId, itemId) ?: return
+        upsert(
+            listOf(
+                stored.copy(
+                    isHidden = true,
+                    lastUpdate = maxOf(now, stored.lastUpdate.plusMillis(1)),
+                    isPending = true
+                )
+            )
+        )
+    }
+
     @Transaction
     suspend fun setSpeed(serverId: String, itemId: String, speed: Float?) {
         val stored = get(serverId, itemId) ?: AudiobookProgressEntity(serverId, itemId)

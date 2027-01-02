@@ -346,11 +346,11 @@ private fun ChapterRow(chapter: BookChapter, isCurrent: Boolean, isFocused: Bool
 }
 
 @Composable
-private fun chapterTitle(chapter: BookChapter): String =
+internal fun chapterTitle(chapter: BookChapter): String =
     chapter.title ?: stringResource(R.string.quick_book_chapter_number, chapter.index + 1)
 
 @Composable
-private fun sleepLabel(timer: SleepTimer?): String = when (timer) {
+internal fun sleepLabel(timer: SleepTimer?): String = when (timer) {
     null -> stringResource(R.string.quick_book_sleep_off)
     SleepTimer.EndOfChapter -> stringResource(R.string.quick_book_sleep_chapter)
     is SleepTimer.Countdown -> stringResource(

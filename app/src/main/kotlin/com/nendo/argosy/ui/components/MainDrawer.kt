@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.nendo.argosy.ui.theme.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.CollectionsBookmark
@@ -410,6 +412,7 @@ internal fun getIconForRoute(route: String, filled: Boolean = true): ImageVector
         if (filled) Icons.Filled.CollectionsBookmark else Icons.Outlined.CollectionsBookmark
     Screen.MediaLibrary.route -> if (filled) Icons.Filled.Movie else Icons.Outlined.Movie
     Screen.Music.route -> if (filled) Icons.Filled.LibraryMusic else Icons.Outlined.LibraryMusic
+    Screen.Audiobooks.route -> if (filled) Icons.AutoMirrored.Filled.MenuBook else Icons.AutoMirrored.Outlined.MenuBook
     Screen.Downloads.route -> if (filled) Icons.Filled.Download else Icons.Outlined.Download
     Screen.SyncMonitor.route -> Icons.Filled.Sync
     Screen.SaveSync.route -> if (filled) Icons.Filled.CloudSync else Icons.Outlined.CloudSync

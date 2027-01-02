@@ -44,6 +44,12 @@ class NavAvailabilityTest {
     }
 
     @Test
+    fun `audiobooks follow whether a server is signed in`() {
+        assertFalse(NavAvailability(hasAudiobooks = false).allows(Screen.Audiobooks.route))
+        assertTrue(NavAvailability(hasAudiobooks = true).allows(Screen.Audiobooks.route))
+    }
+
+    @Test
     fun `social and check-in follow the social connection`() {
         listOf(Screen.Social.route, Screen.QuayPass.route).forEach { route ->
             assertFalse(route, NavAvailability(socialConnected = false).allows(route))
@@ -65,7 +71,8 @@ class NavAvailabilityTest {
             socialConnected = true,
             mediaSignedIn = true,
             hasMusicSources = true,
-            serverState = ServerState.NOT_CONFIGURED
+            serverState = ServerState.NOT_CONFIGURED,
+            hasAudiobooks = true
         )
 
         assertEquals(syncRoutes.map { NavRing.token(it) }.toSet(), NavRing.hiddenTokens(availability))
@@ -99,7 +106,8 @@ class NavAvailabilityTest {
             mediaSignedIn = true,
             hasMusicSources = true,
             serverState = ServerState.ONLINE,
-            hiddenPages = setOf(NavRing.token(Screen.Music.route))
+            hiddenPages = setOf(NavRing.token(Screen.Music.route)),
+            hasAudiobooks = true
         )
 
         assertEquals(NavRing.PAGES.filterNot { it.route == Screen.Music.route }, availability.pages())
@@ -112,7 +120,8 @@ class NavAvailabilityTest {
             mediaSignedIn = true,
             hasMusicSources = true,
             serverState = ServerState.ONLINE,
-            hiddenPages = setOf(NavRing.token(Screen.Downloads.route))
+            hiddenPages = setOf(NavRing.token(Screen.Downloads.route)),
+            hasAudiobooks = true
         )
 
         assertEquals(setOf(NavRing.token(Screen.Downloads.route)), NavRing.hiddenTokens(availability))

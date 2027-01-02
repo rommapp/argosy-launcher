@@ -53,6 +53,7 @@ class SharedBackdropTest {
         listOf(
             Screen.GameDetail.ROUTE_WITH_ARGS,
             Screen.MediaDetail.route,
+            Screen.Audiobook.route,
             Screen.SaveTimeline.route,
             Screen.BuildingLibrary.route
         ).forEach { assertFalse(it, drawsSharedBackdrop(it)) }

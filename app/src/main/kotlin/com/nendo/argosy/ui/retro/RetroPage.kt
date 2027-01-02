@@ -124,6 +124,7 @@ fun pageSprite(route: String): PixelSprite = when (NavRing.token(route)) {
     NavRing.token(Screen.Library.route) -> PixelSprite.BOOKS
     NavRing.token(Screen.MediaLibrary.route) -> PixelSprite.TV
     NavRing.token(Screen.Music.route) -> PixelSprite.NOTE
+    NavRing.token(Screen.Audiobooks.route) -> PixelSprite.OPEN_BOOK
     NavRing.token(Screen.Downloads.route) -> PixelSprite.TRAY
     NavRing.token(Screen.SyncMonitor.route) -> PixelSprite.CYCLE
     NavRing.token(Screen.SaveSync.route) -> PixelSprite.FLOPPY

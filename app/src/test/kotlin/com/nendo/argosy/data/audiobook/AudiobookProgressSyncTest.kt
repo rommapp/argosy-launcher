@@ -258,6 +258,23 @@ class AudiobookProgressSyncTest {
     }
 
     @Test
+    fun `a book taken out of continue listening keeps its place, tells the server and comes back when played`() = runBlocking {
+        storeBook("b1")
+        deviceHas("b1", 40.0, at = 1000, isPending = false)
+        serverHas("b1", 40.0, at = 1000)
+
+        bench.repository.removeFromContinueListening(serverId, "b1").getOrThrow()
+
+        assertTrue(bench.repository.continueListening.first().isEmpty())
+        assertEquals(40.0, row("b1").currentTimeSeconds, 0.0)
+        assertFalse(row("b1").isPending)
+        assertTrue(sent.last().body.getBoolean("hideFromContinueListening"))
+
+        bench.repository.recordPosition(serverId, "b1", AudiobookPosition(50.0, 100.0))
+        assertEquals(1, bench.repository.continueListening.first().size)
+    }
+
+    @Test
     fun `offline listening is sent once and a refused session stays`() = runBlocking {
         storeBook("b1")
         val started = Instant.ofEpochMilli(5000)

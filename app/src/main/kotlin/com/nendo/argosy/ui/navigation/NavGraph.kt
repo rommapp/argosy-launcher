@@ -427,6 +427,8 @@ fun NavGraph(
             )
         } }
 
+        audiobookPages(navController, navigateToDefault)
+
         composable(Screen.MusicStats.route) { OwnFrostedBackdrop {
             MusicStatsScreen(
                 onBack = { if (!navController.popBackStack()) navigateToDefault() },

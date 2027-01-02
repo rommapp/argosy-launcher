@@ -165,6 +165,14 @@ class AudiobookPlayer(
     }
 
     /**
+     * Marks the open book as finished and closes it.
+     */
+    fun finish() {
+        store(ends = true, sends = true, isFinished = true)
+        close()
+    }
+
+    /**
      * Applies the running game, or null once it has ended. A book pauses in a game music may not
      * play through.
      */

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Main menu entry for the page that lists audiobooks. Plural noun. -->
+    <string name="ui_drawer_nav_audiobooks">Audiobooks</string>
+    <!-- Title of the list that switches between all audiobooks, series and authors. Plural noun. -->
+    <string name="books_switcher_title">Audiobooks</string>
+    <!-- View of the Audiobooks page with every book. Plural noun. -->
+    <string name="books_view_audiobooks">Audiobooks</string>
+    <!-- View of the Audiobooks page with book series. Plural noun. -->
+    <string name="books_view_series">Series</string>
+    <!-- View of the Audiobooks page with the people who wrote the books. Plural noun. -->
+    <string name="books_view_authors">Authors</string>
+    <!-- Screen reader text of the button that opens the filters. Verb. -->
+    <string name="books_header_filter">Filter</string>
+    <!-- Screen reader text of the filter button. %1$d is how many filters are on. -->
+    <string name="books_header_filter_active">Filter (%1$d)</string>
+    <!-- Screen reader text of the button that opens the search. Verb. -->
+    <string name="books_header_search">Search</string>
+    <!-- Heading over the audiobooks the player has started and not finished. -->
+    <string name="books_listening_heading">Continue Listening</string>
+    <!-- Heading over every audiobook on the server. Noun. -->
+    <string name="books_library_heading">Library</string>
+    <!-- How many audiobooks are listed. -->
+    <plurals name="books_count">
+        <item quantity="one">%d book</item>
+        <item quantity="other">%d books</item>
+    </plurals>
+    <!-- Length of an audiobook. %1$d is hours, %2$d is minutes. -->
+    <string name="books_length_hours">%1$dh %2$dm</string>
+    <!-- Length of an audiobook shorter than an hour. %1$d is minutes. -->
+    <string name="books_length_minutes">%1$dm</string>
+    <!-- Shown for an audiobook that was heard to its end. Adjective. -->
+    <string name="books_state_finished">Finished</string>
+    <!-- Screen reader text of the mark on the cover of an audiobook that was heard to its end. Adjective. -->
+    <string name="books_cover_finished">Finished</string>
+    <!-- Filter group that sets the order of the audiobooks. Verb. -->
+    <string name="books_filter_category_sort">Sort</string>
+    <!-- Filter group that sets which audiobooks are listed. Verb. -->
+    <string name="books_filter_category_show">Show</string>
+    <string name="books_filter_category_genre">Genre</string>
+    <!-- Orders the audiobooks by name. Noun. -->
+    <string name="books_filter_sort_title">Title</string>
+    <!-- Orders the audiobooks by who wrote them. Noun. -->
+    <string name="books_filter_sort_author">Author</string>
+    <!-- Orders the audiobooks by how long they play. Noun. -->
+    <string name="books_filter_sort_length">Length</string>
+    <!-- Orders the audiobooks by the year the book came out. -->
+    <string name="books_filter_sort_year">Release Year</string>
+    <!-- Orders the audiobooks by when the server got them. -->
+    <string name="books_filter_sort_added">Recently Added</string>
+    <!-- Lists every audiobook. -->
+    <string name="books_filter_show_all">All</string>
+    <!-- Lists audiobooks that haven't been listened to. -->
+    <string name="books_filter_show_not_started">Not Started</string>
+    <!-- Lists audiobooks that were started and not finished. -->
+    <string name="books_filter_show_started">Started</string>
+    <!-- Lists audiobooks that were heard to their end. -->
+    <string name="books_filter_show_finished">Finished</string>
+    <string name="books_filtered_out">No books match these filters</string>
+    <string name="books_empty_title">No audiobooks</string>
+    <string name="books_empty_message">Books added to the server show up here</string>
+    <string name="books_failed_title">Couldn\'t load the audiobooks</string>
+    <string name="books_failed_message">Check that the server is on and try again</string>
+    <string name="books_signed_out_title">Not signed in</string>
+    <!-- Audiobookshelf is a product name and stays as it is. -->
+    <string name="books_signed_out_message">Sign in to Audiobookshelf in Settings</string>
+    <!-- Hint inside the empty search field. -->
+    <string name="books_search_placeholder">Title, author or narrator</string>
+    <!-- Screen reader text of the arrow that leaves the search. Verb. -->
+    <string name="books_search_back">Back</string>
+    <string name="books_search_none">No books found</string>
+    <!-- Button hint: opens the filters. Verb. -->
+    <string name="books_hint_filter">Filter</string>
+    <!-- Button hint: opens the audiobook\'s page without playing it. Noun. -->
+    <string name="books_hint_details">Details</string>
+    <!-- Button hint: opens a series or an author. Verb. -->
+    <string name="books_hint_open">Open</string>
+    <!-- Section of an audiobook\'s page with its description and buttons. Noun. -->
+    <string name="book_page_rail_overview">Overview</string>
+    <!-- Section of an audiobook\'s page with its chapters. Plural noun. -->
+    <string name="book_page_rail_chapters">Chapters</string>
+    <!-- Screen reader text of the arrow that leaves an audiobook\'s page. Verb. -->
+    <string name="book_page_back">Back</string>
+    <string name="book_page_failed">Couldn\'t open this book</string>
+    <!-- A book in a series. %1$s is the series, %2$s the book\'s number in it. -->
+    <string name="book_page_series_number">%1$s, book %2$s</string>
+    <!-- %1$s is the author, %2$s the person who reads the book aloud. -->
+    <string name="book_page_author_narrator">%1$s, read by %2$s</string>
+    <!-- %1$s is the person who reads the book aloud. -->
+    <string name="book_page_narrator">Read by %1$s</string>
+    <!-- Button that plays the audiobook from its start. Verb. -->
+    <string name="book_page_play">Play</string>
+    <!-- Button that plays the audiobook from where it was left. Verb. -->
+    <string name="book_page_resume">Resume</string>
+    <!-- Button that plays a finished audiobook from its start. Verb. -->
+    <string name="book_page_play_again">Play Again</string>
+    <!-- Button that pauses the audiobook. Verb. -->
+    <string name="book_page_pause">Pause</string>
+    <!-- Button that sets a timer that pauses the audiobook, for falling asleep to. Short. -->
+    <string name="book_page_sleep">Sleep</string>
+    <!-- Button that opens a menu for the audiobook. Plural noun. -->
+    <string name="book_page_options">Options</string>
+    <!-- Title of the list of reading speeds. Noun. -->
+    <string name="book_page_speed_title">Speed</string>
+    <!-- Title of the list of times after which the audiobook pauses. Noun. -->
+    <string name="book_page_sleep_title">Sleep Timer</string>
+    <!-- Which chapter is on. %1$d is its number, %2$d how many there are. -->
+    <string name="book_page_chapter_position">%1$d of %2$d</string>
+    <plurals name="book_page_chapter_count">
+        <item quantity="one">%d chapter</item>
+        <item quantity="other">%d chapters</item>
+    </plurals>
+    <!-- Shown on the page of an audiobook that was heard to its end. Adjective. -->
+    <string name="book_page_finished">Finished</string>
+    <!-- Menu row that plays the audiobook from its first chapter. Verb. -->
+    <string name="book_page_option_start_over">Start Over</string>
+    <!-- Menu row. Verb. -->
+    <string name="book_page_option_finished">Mark as Finished</string>
+    <!-- Menu row. Verb. -->
+    <string name="book_page_option_not_finished">Mark as Not Finished</string>
+    <!-- Menu row that takes the audiobook out of the Continue Listening list. Verb. -->
+    <string name="book_page_option_remove">Remove from Continue Listening</string>
+    <!-- Button hint: goes to the audiobook\'s chapters. Plural noun. -->
+    <string name="book_page_hint_chapters">Chapters</string>
+    <!-- Button hint: goes back from the chapters to the play buttons. Plural noun. -->
+    <string name="book_page_hint_buttons">Buttons</string>
+</resources>

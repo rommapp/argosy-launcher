@@ -11,6 +11,7 @@ private val DRAWS_ITS_OWN_BACKDROP: Set<String> = setOf(
 private val COVERED_BY_ITS_CONTENT: Set<String> = setOf(
     Screen.GameDetail.ROUTE_WITH_ARGS,
     Screen.MediaDetail.route,
+    Screen.Audiobook.route,
     Screen.SaveTimeline.route,
     Screen.BuildingLibrary.route
 )

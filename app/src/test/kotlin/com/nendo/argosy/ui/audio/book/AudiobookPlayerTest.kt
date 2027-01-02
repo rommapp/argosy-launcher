@@ -189,6 +189,21 @@ class AudiobookPlayerTest {
     }
 
     @Test
+    fun `marking the open book finished closes it and nothing takes the mark back`() = runTest {
+        val player = player()
+        player.start("s", "b")
+        advanceTimeBy(2_000)
+        output.position = FilePosition(0, 30_000)
+
+        player.finish()
+
+        assertNull(player.state.value)
+        assertTrue(output.released)
+        assertTrue(positions.last().isFinished)
+        verify(exactly = 1) { music.releaseSilence() }
+    }
+
+    @Test
     fun `a book plays on in a game music plays through, at its own volume`() = runTest {
         val player = player()
         player.start("s", "b")

@@ -108,6 +108,12 @@ class AudiobookRepository @Inject constructor(
             progressSync.send(serverId, itemId)
         }
 
+    suspend fun removeFromContinueListening(serverId: String, itemId: String): Result<Unit> =
+        withContext(Dispatchers.IO) {
+            progressDao.hide(serverId, itemId, now())
+            progressSync.send(serverId, itemId)
+        }
+
     /**
      * Stores where a book is without sending it. [sendPending] sends it.
      */

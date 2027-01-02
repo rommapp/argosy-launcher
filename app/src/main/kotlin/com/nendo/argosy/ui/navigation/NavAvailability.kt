@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.navigation
 
+import com.nendo.argosy.data.audiobook.AudiobookRepository
 import com.nendo.argosy.data.music.library.MusicLibrary
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
 import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
@@ -30,7 +31,8 @@ data class NavAvailability(
     val mediaSignedIn: Boolean = false,
     val hasMusicSources: Boolean = false,
     val serverState: ServerState = ServerState.NOT_CONFIGURED,
-    val hiddenPages: Set<String> = emptySet()
+    val hiddenPages: Set<String> = emptySet(),
+    val hasAudiobooks: Boolean = false
 ) {
     fun allows(route: String): Boolean {
         val pageToken = NavRing.token(route)
@@ -39,6 +41,7 @@ data class NavAvailability(
             NavRing.token(Screen.Social.route), NavRing.token(Screen.QuayPass.route) -> socialConnected
             NavRing.token(Screen.MediaLibrary.route) -> mediaSignedIn
             NavRing.token(Screen.Music.route) -> hasMusicSources
+            NavRing.token(Screen.Audiobooks.route) -> hasAudiobooks
             NavRing.token(Screen.SyncMonitor.route), NavRing.token(Screen.SaveSync.route) -> serverState.isConfigured
             else -> true
         }
@@ -53,7 +56,8 @@ class NavAvailabilitySource @Inject constructor(
     jellyfinPreferencesRepository: JellyfinPreferencesRepository,
     musicLibrary: MusicLibrary,
     romMRepository: RomMRepository,
-    controlsPreferencesRepository: ControlsPreferencesRepository
+    controlsPreferencesRepository: ControlsPreferencesRepository,
+    audiobookRepository: AudiobookRepository
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -66,6 +70,7 @@ class NavAvailabilitySource @Inject constructor(
     ) { social, media, music, server, hidden ->
         NavAvailability(social, media, music, server, hidden)
     }
+        .combine(audiobookRepository.servers) { pages, servers -> pages.copy(hasAudiobooks = servers.isNotEmpty()) }
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, NavAvailability())
 }

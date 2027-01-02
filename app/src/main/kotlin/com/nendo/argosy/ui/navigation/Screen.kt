@@ -75,6 +75,13 @@ sealed class Screen(val route: String) {
     }
     data object Music : Screen("music")
     data object MusicStats : Screen("music_stats")
+    data object Audiobooks : Screen("audiobooks")
+    data object Audiobook : Screen("audiobook/{serverId}/{itemId}") {
+        const val ARG_SERVER_ID = "serverId"
+        const val ARG_ITEM_ID = "itemId"
+        fun createRoute(serverId: String, itemId: String): String =
+            "$ROUTE_AUDIOBOOK/${android.net.Uri.encode(serverId)}/${android.net.Uri.encode(itemId)}"
+    }
     /**
      * The search screen. [route] stays the bare path so routes compare by it; [ROUTE_WITH_ARGS] is
      * what the graph declares, with an optional query to open on.
@@ -148,6 +155,7 @@ sealed class Screen(val route: String) {
         const val ROUTE_MEDIA_DETAIL = "media_item"
         const val ROUTE_MUSIC = "music"
         const val ROUTE_MUSIC_STATS = "music_stats"
+        const val ROUTE_AUDIOBOOK = "audiobook"
         const val ROUTE_SEARCH = "search"
         const val ROUTE_SOCIAL = "social"
         const val ROUTE_SOCIAL_EVENT_DETAIL = "social/event"

@@ -87,6 +87,7 @@ class RouteRestoreTest {
             RouteRestore.restoreStack("virtual/genre/rpg")
         )
         assertEquals(listOf("game/42", "save_timeline/42"), RouteRestore.restoreStack("save_timeline/42"))
+        assertEquals(listOf("audiobooks", "audiobook/s/b"), RouteRestore.restoreStack("audiobook/s/b"))
         assertEquals(listOf("media_library", "media_item/abc"), RouteRestore.restoreStack("media_item/abc"))
         assertEquals(listOf("social", "social/profile/u1"), RouteRestore.restoreStack("social/profile/u1"))
         assertEquals(listOf("social"), RouteRestore.restoreStack("social"))

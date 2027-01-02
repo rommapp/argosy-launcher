@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.nendo.argosy.core.notification.NotificationHost
 import com.nendo.argosy.ui.ScreenDimmerPreferences
+import com.nendo.argosy.ui.screens.audiobooks.BookShowcase
 import com.nendo.argosy.ui.screens.music.MusicShowcase
 import com.nendo.argosy.ui.screens.social.milestones.MilestoneOnPresentation
 import com.nendo.argosy.ui.toScreenDimmerPreferences
@@ -310,6 +311,7 @@ private fun PresentationSlotScene(
             is PresentationSlot.NowPlayingStage ->
                 com.nendo.argosy.ui.screens.nowplaying.NowPlayingStage(state = slot.state)
             is PresentationSlot.MusicShowcase -> MusicShowcase(state = slot.state, bottomInset = bottomInset)
+            is PresentationSlot.BookShowcase -> BookShowcase(state = slot.state, bottomInset = bottomInset)
             is PresentationSlot.MilestoneInFocus -> MilestoneOnPresentation(slot.details, bottomInset)
             is PresentationSlot.NavigationMenu -> com.nendo.argosy.ui.components.MainDrawerPresentation(
                 slot = slot,

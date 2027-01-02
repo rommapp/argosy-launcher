@@ -98,6 +98,15 @@ class BooksUiStateTest {
     }
 
     @Test
+    fun `the other screen describes the book in focus, and nothing when there is none`() {
+        val onF = state().press(RIGHT)
+
+        assertEquals(BookTile.Book(heard[1]), onF.showcaseSlot()?.state?.tile)
+        assertNull(BooksUiState().showcaseSlot())
+        assertNull(onF.copy(search = BookSearchUi()).showcaseSlot())
+    }
+
+    @Test
     fun `search moves between the field and its results`() {
         val searching = state().copy(search = BookSearchUi(draft = "a").withResults(library.take(5)))
 

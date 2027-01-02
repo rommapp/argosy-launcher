@@ -29,15 +29,25 @@ import com.nendo.argosy.ui.components.musicplayer.book.place
 import com.nendo.argosy.ui.components.musicplayer.book.sleepLabel
 import com.nendo.argosy.ui.detail.DetailFrame
 import com.nendo.argosy.ui.detail.DetailRailEntry
+import com.nendo.argosy.ui.dualscreen.PresentOnCompanionLive
+import com.nendo.argosy.ui.dualscreen.PresentationSlot
+import com.nendo.argosy.ui.dualscreen.SlotOwner
+import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
 import com.nendo.argosy.ui.screens.audiobooks.BookKey
+import com.nendo.argosy.ui.screens.audiobooks.BookShowcaseState
+import com.nendo.argosy.ui.screens.audiobooks.BookTile
+import com.nendo.argosy.ui.screens.audiobooks.BookUi
 import com.nendo.argosy.ui.screens.media.components.MediaDetailSkeleton
 import com.nendo.argosy.ui.screens.media.components.MediaErrorState
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+
+private const val BOOK_SLOT_OWNER = "audiobook"
+private const val SHOWCASE_STEP_SECONDS = 5.0
 
 @Composable
 fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewModel = hiltViewModel()) {
@@ -64,6 +74,7 @@ fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewMod
     }
 
     val shown = uiState.book
+    if (shown != null && presentationTakesSlotsState()) BookOnPresentation(uiState, shown, viewModel)
     Box(modifier = Modifier.fillMaxSize()) {
         BlurredBackdrop(model = shown?.coverUrl)
         when {
@@ -93,6 +104,16 @@ fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewMod
         }
     }
     BookPagePickers(uiState, viewModel)
+}
+
+@Composable
+private fun BookOnPresentation(state: BookPageUi, book: BookUi, viewModel: BookPageViewModel) {
+    val position by viewModel.position.collectAsState()
+    val owner = remember(viewModel) { SlotOwner.of(BOOK_SLOT_OWNER, viewModel) }
+    val seconds = (position / SHOWCASE_STEP_SECONDS).toInt() * SHOWCASE_STEP_SECONDS
+    val current = if (state.isPlayer) book.copy(positionSeconds = seconds, isFinished = false) else book
+    val showcase = BookShowcaseState(BookTile.Book(current), state.hasSquareCovers, state.currentChapter)
+    PresentOnCompanionLive(owner = owner, slot = PresentationSlot.BookShowcase(showcase))
 }
 
 @Composable

@@ -545,6 +545,8 @@ object ComponentDefaults {
         const val listeningCoverHeightDp = 108
         const val stackStepDp = 6
         const val stackScale = 0.94f
+        const val showcaseCoverHeightRatio = 0.86f
+        const val showcaseCoverWidthRatio = 0.34f
     }
 
     object PageTabs {

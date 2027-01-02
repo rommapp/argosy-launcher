@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.audiobooks.components
 
+import android.text.Html
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -162,6 +163,14 @@ fun bookLength(seconds: Double): String {
     } else {
         stringResource(R.string.books_length_hours, minutes / SECONDS_PER_MINUTE, minutes % SECONDS_PER_MINUTE)
     }
+}
+
+/**
+ * A book's [description] without the markup servers keep in it.
+ */
+@Composable
+fun bookDescription(description: String?): String = remember(description) {
+    description?.let { Html.fromHtml(it, Html.FROM_HTML_MODE_COMPACT).toString().trim() }.orEmpty()
 }
 
 /**

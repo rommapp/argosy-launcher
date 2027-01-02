@@ -1,6 +1,5 @@
 package com.nendo.argosy.ui.screens.audiobooks.page
 
-import android.text.Html
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -60,7 +58,9 @@ import com.nendo.argosy.ui.primitives.Icon
 import com.nendo.argosy.ui.primitives.IconActionButton
 import com.nendo.argosy.ui.primitives.argosyFocusIndicators
 import com.nendo.argosy.ui.screens.audiobooks.BookUi
+import com.nendo.argosy.ui.screens.audiobooks.bookSeries
 import com.nendo.argosy.ui.screens.audiobooks.components.bookCoverRatio
+import com.nendo.argosy.ui.screens.audiobooks.components.bookDescription
 import com.nendo.argosy.ui.screens.audiobooks.components.bookLength
 import com.nendo.argosy.ui.screens.media.layout.mediaPosterWidth
 import com.nendo.argosy.ui.theme.Dimens
@@ -150,10 +150,7 @@ private fun BookOverview(state: BookPageUi, book: BookUi, viewModel: BookPageVie
 
 @Composable
 private fun bookFacts(book: BookUi): String {
-    val series = book.seriesName?.let { name ->
-        book.seriesSequence?.let { stringResource(R.string.book_page_series_number, name, it) } ?: name
-    }
-    return listOfNotNull(series, book.year?.toString(), bookLength(book.durationSeconds))
+    return listOfNotNull(bookSeries(book),book.year?.toString(), bookLength(book.durationSeconds))
         .joinToString(stringResource(R.string.gamesview_fact_separator))
 }
 
@@ -290,9 +287,7 @@ private fun BookProgress(state: BookPageUi, book: BookUi, viewModel: BookPageVie
 
 @Composable
 private fun BookDescription(description: String?) {
-    val text = remember(description) {
-        description?.let { Html.fromHtml(it, Html.FROM_HTML_MODE_COMPACT).toString().trim() }.orEmpty()
-    }
+    val text = bookDescription(description)
     if (text.isEmpty()) return
     Text(
         text = text,

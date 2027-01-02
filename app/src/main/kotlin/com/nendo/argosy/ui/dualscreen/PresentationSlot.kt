@@ -99,6 +99,10 @@ sealed interface PresentationSlot {
         val state: com.nendo.argosy.ui.screens.music.MusicShowcaseState
     ) : PresentationSlot
 
+    data class BookShowcase(
+        val state: com.nendo.argosy.ui.screens.audiobooks.BookShowcaseState
+    ) : PresentationSlot
+
     data class InGame(
         val state: com.nendo.argosy.hardware.CompanionInGameState,
         val achievements: List<com.nendo.argosy.core.game.AchievementUi>

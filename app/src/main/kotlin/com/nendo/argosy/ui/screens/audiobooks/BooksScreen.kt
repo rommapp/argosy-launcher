@@ -27,6 +27,9 @@ import com.nendo.argosy.R
 import com.nendo.argosy.ui.common.BlurredBackdrop
 import com.nendo.argosy.ui.components.FooterHints
 import com.nendo.argosy.ui.components.InputButton
+import com.nendo.argosy.ui.dualscreen.PresentOnCompanionLive
+import com.nendo.argosy.ui.dualscreen.SlotOwner
+import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.gamesview.GamesViewJumpList
 import com.nendo.argosy.ui.gamesview.gamesViewJumpListWidth
 import com.nendo.argosy.ui.gamesview.gamesViewSetTitleRoom
@@ -44,6 +47,8 @@ import com.nendo.argosy.ui.screens.media.components.MediaLibrarySkeleton
 import com.nendo.argosy.ui.screens.media.components.MediaMessageState
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.generated.ComponentDefaults
+
+private const val BOOKS_SLOT_OWNER = "audiobooks"
 
 /**
  * The audiobooks of every server signed in to: Continue Listening over the whole library, or the
@@ -69,6 +74,11 @@ fun BooksScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         inputDispatcher.subscribeView(inputHandler, forRoute = Screen.Audiobooks.route)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    if (presentationTakesSlotsState()) {
+        val owner = remember(viewModel) { SlotOwner.of(BOOKS_SLOT_OWNER, viewModel) }
+        uiState.showcaseSlot()?.let { PresentOnCompanionLive(owner = owner, slot = it) }
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {

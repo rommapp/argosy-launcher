@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -152,8 +153,8 @@ class MilestoneRepository internal constructor(
             }
         }
         if (userId == null) return
-        val known = _own.value ?: preferences.storedList(userId)
-        _own.value = known?.copy(isLive = false)
+        val stored = if (_own.value == null) preferences.storedList(userId) else null
+        _own.update { (it ?: stored)?.copy(isLive = false) }
         if (isConnected) {
             sendSeenAgain()
             if (refreshOwn() != null) sendPins()
@@ -247,6 +248,7 @@ class MilestoneRepository internal constructor(
     }
 
     private suspend fun sendPins() = sendingPins.withLock {
+        if (_own.value?.isLive != true) return
         val change = unsent.value.pins ?: return
         val answer = ask(MilestoneWire.SET_PINS, MilestoneWire.pinsPayload(change.keys), MilestoneWire.PINS_SET)
         if (answer == Answer.ConnectionLost) return
@@ -265,12 +267,15 @@ class MilestoneRepository internal constructor(
 
     private suspend fun changeOwn(change: (MilestoneList) -> MilestoneList) {
         val userId = signedInUserId.first() ?: return
-        val current = _own.value ?: return
-        keepOwn(userId, current.copy(list = change(current.list)))
+        _own.updateAndGet { own -> own?.copy(list = change(own.list)) }?.let { store(userId, it) }
     }
 
     private suspend fun keepOwn(userId: String, own: OwnMilestones) {
         _own.value = own
+        store(userId, own)
+    }
+
+    private suspend fun store(userId: String, own: OwnMilestones) {
         withContext(NonCancellable) { preferences.storeList(userId, own.list, own.updatedAtMillis) }
     }
 

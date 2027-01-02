@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import org.junit.After
@@ -50,6 +52,7 @@ class MilestoneRepositoryTest {
         mockk<Application>(relaxed = true),
         mockk<ClientFingerprint> { every { apkSigningCertHash } returns "" }
     )
+    private val writing = Mutex()
     private lateinit var store: DataStore<Preferences>
     private lateinit var preferences: MilestonePreferencesRepository
     private lateinit var repository: MilestoneRepository
@@ -75,7 +78,11 @@ class MilestoneRepositoryTest {
             sent += message
             answer(message.getString("type"), message.optJSONObject("payload") ?: JSONObject())?.let(service::onCarried)
         }
-        store = PreferenceDataStoreFactory.create(scope = scope) { File(folder.root, "milestones.preferences_pb") }
+        val disk = PreferenceDataStoreFactory.create(scope = scope) { File(folder.root, "milestones.preferences_pb") }
+        store = object : DataStore<Preferences> by disk {
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                writing.withLock { disk.updateData(transform) }
+        }
         preferences = MilestonePreferencesRepository(store)
         repository = newRepository()
         repository.start()
@@ -265,6 +272,27 @@ class MilestoneRepositoryTest {
         assertPinsFromElsewhereStay()
         assertFalse(refused.isCompleted)
         refused.cancel()
+    }
+
+    @Test
+    fun `a change still being stored when the connection comes back waits for the server's own pins`() = runBlocking {
+        connected()
+        withTimeout(WAIT_MS) { while (preferences.storedList("me") == null) delay(5) }
+        writing.lock()
+        repository.changePins(emptyList())
+        service.onCarrierConnected(false)
+        ownWhere { it?.isLive == false }
+        sent.clear()
+        answer = { _, _ -> null }
+        service.onCarrierConnected(true)
+        awaitSent("get_milestones", 1)
+
+        writing.unlock()
+        delay(100)
+        service.onCarried(list(count = "1", pinned = """["weeks"]"""))
+
+        ownWhere { it?.isLive == true }
+        assertPinsFromElsewhereStay()
     }
 
     @Test

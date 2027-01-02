@@ -4,6 +4,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -271,13 +272,7 @@ fun GameCard(
                 contentAlignment = Alignment.Center
             ) {
                 art()
-                if (downloadIndicator.hasMark) {
-                    DownloadStateBadge(
-                        state = downloadIndicator.shownState(),
-                        progress = downloadIndicator.progress,
-                        badgeSize = Dimens.iconLg
-                    )
-                }
+                CardDownloadBadge(downloadIndicator)
             }
         }
 
@@ -318,7 +313,8 @@ fun GameCard(
                 )
                 BoxArtRoute.TEXT -> StubCover(
                     gameTitle = game.title,
-                    useSolidStub = boxArtStyle.borderStyle == BoxArtBorderStyle.SOLID
+                    useSolidStub = boxArtStyle.borderStyle == BoxArtBorderStyle.SOLID,
+                    downloadIndicator = downloadIndicator
                 )
             }
         }
@@ -480,7 +476,17 @@ private fun CoverContent(
 }
 
 @Composable
-private fun StubCover(gameTitle: String, useSolidStub: Boolean) {
+private fun CardDownloadBadge(indicator: GameDownloadIndicator) {
+    if (!indicator.hasMark) return
+    DownloadStateBadge(
+        state = indicator.shownState(),
+        progress = indicator.progress,
+        badgeSize = Dimens.iconLg
+    )
+}
+
+@Composable
+private fun StubCover(gameTitle: String, useSolidStub: Boolean, downloadIndicator: GameDownloadIndicator) {
     val stubBackground = if (useSolidStub) {
         MaterialTheme.colorScheme.primaryContainer
     } else {
@@ -492,12 +498,14 @@ private fun StubCover(gameTitle: String, useSolidStub: Boolean) {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(stubBackground),
-        contentAlignment = Alignment.Center
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
+        CardDownloadBadge(downloadIndicator)
         Text(
             text = gameTitle,
             style = MaterialTheme.typography.bodyMedium,

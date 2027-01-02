@@ -639,13 +639,20 @@ internal fun routeAdjustAmbientAudioVolume(vm: SettingsViewModel, delta: Int) {
 }
 
 internal fun routeAdjustAmbientAudioGameVolume(vm: SettingsViewModel, delta: Int) {
-    val levels = VolumeLevels.GAME_MUSIC
-    val currentIndex = levelIndexIn(vm.uiState.value.ambientAudio.gameVolume, levels)
-    val newIndex = (currentIndex + delta).coerceIn(0, levels.lastIndex)
-    if (newIndex == currentIndex && delta != 0) {
-        vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
-    }
+    feelGameVolumeLimit(vm, vm.uiState.value.ambientAudio.gameVolume, delta)
     vm.ambientAudioDelegate.adjustGameVolume(vm.viewModelScope, delta)
+}
+
+internal fun routeAdjustBookGameVolume(vm: SettingsViewModel, delta: Int) {
+    feelGameVolumeLimit(vm, vm.uiState.value.ambientAudio.bookGameVolume, delta)
+    vm.ambientAudioDelegate.adjustBookGameVolume(vm.viewModelScope, delta)
+}
+
+private fun feelGameVolumeLimit(vm: SettingsViewModel, volume: Int, delta: Int) {
+    val levels = VolumeLevels.GAME_MUSIC
+    val currentIndex = levelIndexIn(volume, levels)
+    val newIndex = (currentIndex + delta).coerceIn(0, levels.lastIndex)
+    if (newIndex == currentIndex && delta != 0) vm.hapticManager.vibrate(HapticPattern.BOUNDARY_HIT)
 }
 
 // --- Sync modal methods ---

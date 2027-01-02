@@ -26,6 +26,7 @@ import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
 import com.nendo.argosy.ui.screens.settings.routeAdjustAmbientAudioGameVolume
 import com.nendo.argosy.ui.screens.settings.routeAdjustAmbientAudioVolume
+import com.nendo.argosy.ui.screens.settings.routeAdjustBookGameVolume
 import com.nendo.argosy.ui.screens.settings.routeAdjustSoundVolume
 import com.nendo.argosy.ui.screens.settings.routePushSection
 
@@ -139,6 +140,16 @@ private fun playbackGroup() = SettingsGroup(
             change = ::routeAdjustAmbientAudioGameVolume,
             suffix = "%",
             visibleWhen = { it.ambientAudio.enabled }
+        ),
+        SettingsRow.Slider(
+            key = "gameBookVolume",
+            labelRes = R.string.settings_book_game_volume_title,
+            value = { it.ambientAudio.bookGameVolume },
+            range = VolumeLevels.GAME_MUSIC.first()..VolumeLevels.GAME_MUSIC.last(),
+            stepSize = 1,
+            change = ::routeAdjustBookGameVolume,
+            suffix = "%",
+            visibleWhen = { it.audiobookshelf.isSignedIn }
         ),
         SettingsRow.Toggle(
             key = "bgmShuffle",

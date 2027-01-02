@@ -1918,6 +1918,8 @@
     <!-- Value of that row. %1$d is the step it is on, %2$d is how many steps there are. -->
     <string name="settings_music_volume_step" translatable="false">%1$d / %2$d</string>
     <string name="settings_music_game_volume_title">Music Volume During Games</string>
+    <!-- Row title. Noun phrase: how loud an audiobook is while a game runs. -->
+    <string name="settings_book_game_volume_title">Book Volume During Games</string>
 
     <!-- Row opening the list of tracks. Noun phrase. -->
     <string name="settings_music_playlist_title">Music Playlist</string>

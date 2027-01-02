@@ -982,6 +982,7 @@
     <string name="settings_music_toggle_title">Musique de fond</string>
     <string name="settings_music_volume_title">Volume de la musique</string>
     <string name="settings_music_game_volume_title">Volume de la musique en jeu</string>
+    <string name="settings_book_game_volume_title">Volume du livre en jeu</string>
 
     <string name="settings_music_playlist_title">Playlist musicale</string>
     <string name="settings_music_playlist_empty">Aucun morceau</string>

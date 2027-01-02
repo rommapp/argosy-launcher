@@ -948,6 +948,7 @@
     <string name="settings_music_toggle_title">背景音乐</string>
     <string name="settings_music_volume_title">音乐音量</string>
     <string name="settings_music_game_volume_title">游戏中的音乐音量</string>
+    <string name="settings_book_game_volume_title">游戏中的有声书音量</string>
 
     <string name="settings_music_playlist_title">音乐播放列表</string>
     <string name="settings_music_playlist_empty">没有曲目</string>

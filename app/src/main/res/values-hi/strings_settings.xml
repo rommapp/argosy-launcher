@@ -964,6 +964,7 @@
     <string name="settings_music_toggle_title">बैकग्राउंड संगीत</string>
     <string name="settings_music_volume_title">संगीत वॉल्यूम</string>
     <string name="settings_music_game_volume_title">गेम में संगीत वॉल्यूम</string>
+    <string name="settings_book_game_volume_title">गेम में किताब का वॉल्यूम</string>
 
     <string name="settings_music_playlist_title">संगीत प्लेलिस्ट</string>
     <string name="settings_music_playlist_empty">कोई ट्रैक नहीं</string>

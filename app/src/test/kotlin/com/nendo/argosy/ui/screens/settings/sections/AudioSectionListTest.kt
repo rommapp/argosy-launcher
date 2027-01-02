@@ -7,6 +7,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.screens.settings.AmbientAudioState
+import com.nendo.argosy.ui.screens.settings.AudiobookshelfState
 import com.nendo.argosy.ui.screens.settings.ServerState
 import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
@@ -77,6 +78,25 @@ class AudioSectionListTest {
     }
 
     @Test
+    fun `the book volume shows while signed in, with music on or off, and steps on its own`() {
+        val signedIn = ui().copy(audiobookshelf = AudiobookshelfState(isSignedIn = true))
+        val musicOff = ui(music = music.copy(enabled = false))
+            .copy(audiobookshelf = AudiobookshelfState(isSignedIn = true))
+
+        assertEquals(
+            listOf("gameMusicVolume", "gameBookVolume", "bgmShuffle"),
+            audioSettings.visibleKeys(signedIn).dropWhile { it != "gameMusicVolume" }.take(3)
+        )
+        assertEquals(
+            listOf("playbackSpacer", "playbackHeader", "gameBookVolume"),
+            audioSettings.visibleKeys(musicOff).takeLast(3)
+        )
+        row("gameBookVolume", signedIn).adjusts(-1, InputResult.HANDLED) {
+            verify(exactly = 1) { this@adjusts.music.adjustBookGameVolume(scope, -1) }
+        }
+    }
+
+    @Test
     fun `a server without music hides its browse and game theme rows`() {
         assertEquals(
             listOf(
@@ -93,7 +113,7 @@ class AudioSectionListTest {
             SoundType.entries.filterNot { it == SoundType.SILENT }.map { "soundType_${it.name}" }
         val oldMusic = listOf(
             "bgmToggle", "bgmVolume", "gameMusicVolume", "bgmPlaylist", "browseServerMusic", "browseLocalMusic",
-            "bgmShuffle", "gameDetailTheme", "musicLocation"
+            "bgmShuffle", "gameDetailTheme", "musicLocation", "gameBookVolume"
         )
         val rows = (audioSettings.layout.allItems + customizeSoundsSettings.layout.allItems)
             .filterIsInstance<SettingsRow>()

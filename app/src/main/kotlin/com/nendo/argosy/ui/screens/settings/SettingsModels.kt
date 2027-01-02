@@ -796,6 +796,7 @@ data class AmbientAudioState(
     val enabled: Boolean = false,
     val volume: Int = 50,
     val gameVolume: Int = ControlsPreferences.DEFAULT_AMBIENT_AUDIO_GAME_VOLUME,
+    val bookGameVolume: Int = 100,
     val shuffle: Boolean = false,
     val gameDetailThemeEnabled: Boolean = false,
     val currentTrackName: String? = null,

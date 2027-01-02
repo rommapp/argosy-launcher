@@ -93,6 +93,12 @@ class AmbientAudioSettingsDelegate @Inject constructor(
         scope.launch { controlsPreferences.setAmbientAudioGameVolume(next) }
     }
 
+    fun adjustBookGameVolume(scope: CoroutineScope, delta: Int) {
+        val next = adjustInList(_state.value.bookGameVolume, VolumeLevels.GAME_MUSIC, delta) ?: return
+        _state.update { it.copy(bookGameVolume = next) }
+        scope.launch { controlsPreferences.setAudiobookGameVolume(next) }
+    }
+
     fun setShuffle(scope: CoroutineScope, shuffle: Boolean) {
         scope.launch {
             ambientMusicSwitch.setShuffle(shuffle)

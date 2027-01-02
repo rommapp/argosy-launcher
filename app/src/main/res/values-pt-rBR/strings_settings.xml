@@ -1640,6 +1640,7 @@
     <!-- Row title. Noun phrase: how loud that music is. -->
     <string name="settings_music_volume_title">Volume da Música</string>
     <string name="settings_music_game_volume_title">Volume da música nos jogos</string>
+    <string name="settings_book_game_volume_title">Volume do livro nos jogos</string>
 
     <!-- Row opening the list of tracks. Noun phrase. -->
     <string name="settings_music_playlist_title">Playlist de músicas</string>

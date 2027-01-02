@@ -910,6 +910,7 @@
     <string name="settings_music_toggle_title">背景音樂</string>
     <string name="settings_music_volume_title">音樂音量</string>
     <string name="settings_music_game_volume_title">遊戲中的音樂音量</string>
+    <string name="settings_book_game_volume_title">遊戲中的有聲書音量</string>
 
     <string name="settings_music_playlist_title">音樂播放清單</string>
     <string name="settings_music_playlist_empty">沒有曲目</string>

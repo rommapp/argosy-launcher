@@ -953,6 +953,7 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
             enabled = prefs.controls.ambientAudioEnabled,
             volume = prefs.controls.ambientAudioVolume,
             gameVolume = prefs.controls.ambientAudioGameVolume,
+            bookGameVolume = prefs.controls.audiobookGameVolume,
             shuffle = prefs.controls.ambientAudioShuffle,
             gameDetailThemeEnabled = prefs.controls.gameDetailThemeEnabled,
             currentTrackName = vm.ambientAudioDelegate.state.value.currentTrackName,

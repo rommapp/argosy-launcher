@@ -974,6 +974,7 @@
     <string name="settings_music_toggle_title">Hintergrundmusik</string>
     <string name="settings_music_volume_title">Musiklautstärke</string>
     <string name="settings_music_game_volume_title">Musiklautstärke in Spielen</string>
+    <string name="settings_book_game_volume_title">Buchlautstärke in Spielen</string>
 
     <string name="settings_music_playlist_title">Musik-Playlist</string>
     <string name="settings_music_playlist_empty">Keine Titel</string>

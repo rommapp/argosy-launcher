@@ -59,6 +59,18 @@ interface AudiobookProgressDao {
     @Query("DELETE FROM audiobook_sessions WHERE id = :id AND updatedAt = :sentUpdate")
     suspend fun deleteSession(id: String, sentUpdate: Instant)
 
+    @Query("DELETE FROM audiobook_sessions WHERE serverId = :serverId")
+    suspend fun deleteSessions(serverId: String)
+
+    @Query("DELETE FROM audiobook_progress WHERE serverId = :serverId")
+    suspend fun deleteProgress(serverId: String)
+
+    @Transaction
+    suspend fun deleteServer(serverId: String) {
+        deleteSessions(serverId)
+        deleteProgress(serverId)
+    }
+
     /**
      * Records where a book was left, pending until the server has it. The row always ends up newer
      * than it was, on a device whose clock is behind too.

@@ -25,6 +25,9 @@
     <string name="books_filter_category_sort">排序</string>
     <string name="books_filter_category_show">顯示</string>
     <string name="books_filter_category_genre">類型</string>
+    <string name="books_filter_category_server">伺服器</string>
+    <string name="books_sign_in_again_title">有聲書伺服器已登出</string>
+    <string name="books_sign_in_again_message">請在設定中重新登入 %1$s</string>
     <string name="books_filter_sort_title">書名</string>
     <string name="books_filter_sort_author">作者</string>
     <string name="books_filter_sort_length">長度</string>

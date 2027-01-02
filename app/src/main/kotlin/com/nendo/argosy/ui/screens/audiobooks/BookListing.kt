@@ -56,7 +56,7 @@ internal fun bookListingOf(shelves: BookShelves, choice: BookChoice): BookListin
     val isFilteredOut = admitted.isEmpty() && shelves.books.isNotEmpty()
     if (!choice.view.isGrouped) {
         val (books, sections) = sortedBooks(admitted, choice.filters)
-        val listening = if (choice.view == BooksView.LISTENING) shelves.listening else emptyList()
+        val listening = shelves.listening.filter { choice.view == BooksView.LISTENING && choice.filters.admitsServerOf(it) }
         return BookListing(choice, listening, books.map(BookTile::Book), sections, isFilteredOut)
     }
     val groups = if (choice.view == BooksView.SERIES) seriesOf(admitted) else authorsOf(admitted)

@@ -186,6 +186,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
         reachable = { !audiobookshelfFormOpen(it) },
         open = { it.navigateToSection(SettingsSection.AUDIOBOOKSHELF) }
     )
+    SettingsSection.AUDIOBOOKSHELF_SERVER -> SettingsSearchSource.NotSearchable(SettingsSection.AUDIOBOOKSHELF_SERVER)
     SettingsSection.NETWORK_BLUETOOTH -> SettingsSearchSource.NotSearchable(SettingsSection.NETWORK_BLUETOOTH)
     SettingsSection.RETRO_ACHIEVEMENTS -> SettingsSearchSource.Rows(
         section = SettingsSection.RETRO_ACHIEVEMENTS,

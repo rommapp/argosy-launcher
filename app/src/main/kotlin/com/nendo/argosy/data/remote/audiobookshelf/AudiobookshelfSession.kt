@@ -3,7 +3,6 @@ package com.nendo.argosy.data.remote.audiobookshelf
 import com.nendo.argosy.util.KeyedMutex
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -29,10 +28,9 @@ class AudiobookshelfSession @Inject constructor(
     private val renewals = KeyedMutex()
 
     /**
-     * How many items the current server has, over all its libraries.
+     * How many items a server has, over all its libraries.
      */
-    suspend fun itemCount(): Result<Int> {
-        val serverId = servers.current.first()?.server?.id ?: return signedOut()
+    suspend fun itemCount(serverId: String): Result<Int> {
         val libraries = call(serverId, api::libraries).getOrElse { return Result.failure(it) }
         val counts = libraries.mapNotNull { it.id }.map { id ->
             call(serverId) { address, token -> api.itemCount(address, token, id) }
@@ -42,11 +40,18 @@ class AudiobookshelfSession @Inject constructor(
     }
 
     /**
-     * Ends the current server's sign-in on the server when it can be reached, and on this device either way.
+     * Ends a sign-in on the server when it can be reached, and on this device either way.
      */
-    suspend fun signOut() {
-        val account = servers.current.first() ?: return
-        servers.signOut(account.server.id)
+    suspend fun signOut(serverId: String) {
+        val account = servers.account(serverId) ?: return
+        servers.signOut(serverId)
+        endOnServer(account)
+    }
+
+    /**
+     * Tells the server that [account] is signed out. Nothing changes on this device.
+     */
+    suspend fun endOnServer(account: AudiobookshelfServerAccount) {
         account.tokens?.refresh?.let { api.logout(account.server.address, it) }
     }
 

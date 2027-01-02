@@ -62,12 +62,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import androidx.compose.ui.text.input.KeyboardType
-import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.rememberStorageAccessRequest
 import com.nendo.argosy.ui.components.permissions.rememberPermissionGrantLauncher
 import com.nendo.argosy.ui.common.androidNameRes
 import com.nendo.argosy.ui.components.CustomTileMenuModal
 import com.nendo.argosy.ui.components.FooterHints
+import com.nendo.argosy.ui.screens.settings.components.AudiobookshelfDialogs
 import com.nendo.argosy.ui.screens.settings.components.ControllerOrderModal
 import com.nendo.argosy.ui.components.NavBarClearanceSpacer
 import com.nendo.argosy.ui.components.InputButton
@@ -883,40 +883,7 @@ fun SettingsScreen(
         onDismiss = { viewModel.cancelNavidromeSignOut() }
     )
 
-    ArgosyConfirmModalHost(
-        visible = uiState.audiobookshelf.showSignOutConfirm,
-        title = stringResource(R.string.settings_audiobookshelf_signout_title),
-        message = stringResource(R.string.settings_audiobookshelf_signout_message),
-        confirmLabel = stringResource(R.string.settings_audiobookshelf_signout_confirm),
-        destructive = true,
-        onConfirm = { viewModel.audiobookshelfDelegate.confirmSignOut(viewModel.viewModelScope) },
-        onDismiss = { viewModel.audiobookshelfDelegate.cancelSignOut() }
-    )
-
-    ArgosyConfirmModalHost(
-        visible = uiState.audiobookshelf.locationChange != null,
-        title = stringResource(R.string.settings_audiobookshelf_move_title),
-        message = groupedPluralResource(
-            R.plurals.settings_audiobookshelf_move_message,
-            uiState.audiobookshelf.downloads.size,
-            uiState.audiobookshelf.downloads.size
-        ),
-        confirmLabel = stringResource(R.string.settings_audiobookshelf_move_confirm),
-        onConfirm = { viewModel.audiobookshelfDelegate.applyLocation(viewModel.viewModelScope, movesBooks = true) },
-        onDismiss = { viewModel.audiobookshelfDelegate.cancelLocationChange() },
-        neutralLabel = stringResource(R.string.settings_audiobookshelf_move_leave),
-        onNeutral = { viewModel.audiobookshelfDelegate.applyLocation(viewModel.viewModelScope, movesBooks = false) }
-    )
-
-    ArgosyConfirmModalHost(
-        visible = uiState.audiobookshelf.removing != null,
-        title = stringResource(R.string.settings_storage_audiobooks_remove_title),
-        message = uiState.audiobookshelf.removing?.title.orEmpty(),
-        confirmLabel = stringResource(R.string.settings_storage_audiobooks_remove_confirm),
-        destructive = true,
-        onConfirm = { viewModel.audiobookshelfDelegate.confirmRemoval() },
-        onDismiss = { viewModel.audiobookshelfDelegate.cancelRemoval() }
-    )
+    AudiobookshelfDialogs(uiState.audiobookshelf, viewModel)
 
     ArgosyConfirmModalHost(
         visible = uiState.showImportSettingsConfirm,

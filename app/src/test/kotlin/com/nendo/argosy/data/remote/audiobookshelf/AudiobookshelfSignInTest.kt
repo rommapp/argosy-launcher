@@ -2,7 +2,6 @@ package com.nendo.argosy.data.remote.audiobookshelf
 
 import com.nendo.argosy.data.audiobook.AudiobookBench
 import com.nendo.argosy.data.preferences.AudiobookshelfTokens
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.mockwebserver.MockResponse
@@ -137,14 +136,14 @@ class AudiobookshelfSignInTest {
 
     @Test
     fun `an expired token is renewed once and the call repeated`() = runBlocking {
-        bench.signIn(address)
+        val id = bench.signIn(address)
         server.enqueue(json("Unauthorized", code = 401))
         server.enqueue(tokens("a2", "r2"))
         server.enqueue(json("""{"libraries":[{"id":"lib"}]}"""))
         server.enqueue(json("""{"results":[],"total":42}"""))
 
-        assertEquals(42, session.itemCount().getOrThrow())
-        assertEquals(AudiobookshelfTokens("a2", "r2"), bench.servers.current.first()?.tokens)
+        assertEquals(42, session.itemCount(id).getOrThrow())
+        assertEquals(AudiobookshelfTokens("a2", "r2"), bench.servers.account(id)?.tokens)
         server.takeRequest()
         assertEquals("r1", server.takeRequest().getHeader("x-refresh-token"))
         assertEquals("Bearer a2", server.takeRequest().getHeader("Authorization"))
@@ -152,16 +151,16 @@ class AudiobookshelfSignInTest {
 
     @Test
     fun `a refused renewal signs out and a broken server does not`() = runBlocking {
-        bench.signIn(address)
+        val id = bench.signIn(address)
         server.enqueue(json("Unauthorized", code = 401))
         server.enqueue(json("", code = 502))
-        assertTrue(session.itemCount().isFailure)
-        assertTrue(bench.servers.current.first()!!.isSignedIn)
+        assertTrue(session.itemCount(id).isFailure)
+        assertTrue(bench.servers.account(id)!!.isSignedIn)
 
         server.enqueue(json("Unauthorized", code = 401))
         server.enqueue(json("""{"error":"Invalid refresh token"}""", code = 401))
-        assertTrue(session.itemCount().exceptionOrNull() is AudiobookshelfSignedOutException)
-        val account = bench.servers.current.first()!!
+        assertTrue(session.itemCount(id).exceptionOrNull() is AudiobookshelfSignedOutException)
+        val account = bench.servers.account(id)!!
         assertFalse(account.isSignedIn)
         assertTrue(account.server.needsSignIn)
         assertEquals(address, account.server.address)

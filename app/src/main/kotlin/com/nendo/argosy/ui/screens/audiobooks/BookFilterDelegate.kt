@@ -18,6 +18,8 @@ class BookFilterDelegate {
 
     fun setGenres(genres: List<String>) = _state.update { it.copy(panel = it.panel.copy(genres = genres)) }
 
+    fun setServers(servers: List<BookServerUi>) = change { it.withServers(servers) }
+
     fun open() = _state.update {
         it.copy(panel = it.panel.withCategory(BookFilterCategory.SORT).withFocus(inOptions = false), isOpen = true)
     }

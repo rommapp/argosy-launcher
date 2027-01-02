@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.data.download.AudiobookDownload
+import com.nendo.argosy.ui.common.serverName
 
 enum class AudiobookshelfFormKind { ADDRESS, PASSWORD }
 
@@ -28,25 +29,56 @@ enum class AudiobookshelfConnection { UNKNOWN, CHECKING, CONNECTED, FAILED }
  */
 data class AudiobookLocationChange(val path: String?)
 
+data class AudiobookServerUi(
+    val id: String,
+    val address: String,
+    val userName: String?,
+    val isSignedIn: Boolean,
+    val needsSignIn: Boolean = false
+) {
+    val name: String get() = serverName(address)
+
+    override fun toString(): String = "AudiobookServerUi(isSignedIn=$isSignedIn, needsSignIn=$needsSignIn)"
+}
+
 /**
- * The Audiobookshelf page. [location] is the folder the player chose for downloads, and null for
- * internal storage.
+ * What the server with [serverId] last answered, for its own page.
  */
-data class AudiobookshelfState(
-    val serverUrl: String = "",
-    val userName: String = "",
-    val isSignedIn: Boolean = false,
-    val form: AudiobookshelfForm? = null,
+data class AudiobookServerPage(
+    val serverId: String,
     val connection: AudiobookshelfConnection = AudiobookshelfConnection.UNKNOWN,
-    val serverVersion: String? = null,
+    val version: String? = null,
     val itemCount: Int? = null,
     val allowsPassword: Boolean = false,
     val allowsBrowser: Boolean = false,
     val browserLoginLabel: String? = null,
     val isBrowserSignInRunning: Boolean = false,
+    @StringRes val errorRes: Int? = null
+)
+
+enum class AudiobookServerExit { SIGN_OUT, REMOVE }
+
+/**
+ * Signing out of a server or removing it, waiting for the player to confirm. [unsentBooks] have
+ * progress the server hasn't got.
+ */
+data class AudiobookServerLeaving(
+    val serverId: String,
+    val exit: AudiobookServerExit,
+    val downloads: Int,
+    val unsentBooks: Int
+)
+
+/**
+ * The Audiobookshelf pages. [page] belongs to the server opened last, and [location] is the folder
+ * the player chose for downloads, null for internal storage.
+ */
+data class AudiobookshelfState(
+    val servers: List<AudiobookServerUi> = emptyList(),
+    val page: AudiobookServerPage? = null,
+    val form: AudiobookshelfForm? = null,
     val opensLoginPage: Boolean = false,
-    @StringRes val errorRes: Int? = null,
-    val showSignOutConfirm: Boolean = false,
+    val leaving: AudiobookServerLeaving? = null,
     val downloads: List<AudiobookDownload> = emptyList(),
     val removing: AudiobookDownload? = null,
     val location: String? = null,
@@ -54,8 +86,9 @@ data class AudiobookshelfState(
     val locationChange: AudiobookLocationChange? = null,
     val isMovingBooks: Boolean = false
 ) {
-    val hasServer: Boolean get() = serverUrl.isNotBlank()
+    val server: AudiobookServerUi? get() = servers.firstOrNull { it.id == page?.serverId }
 
-    override fun toString(): String =
-        "AudiobookshelfState(isSignedIn=$isSignedIn, connection=$connection, form=$form)"
+    val isSignedIn: Boolean get() = servers.any { it.isSignedIn }
+
+    override fun toString(): String = "AudiobookshelfState(servers=$servers, form=$form)"
 }

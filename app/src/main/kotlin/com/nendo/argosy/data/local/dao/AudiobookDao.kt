@@ -95,6 +95,23 @@ interface AudiobookDao {
     @Query("DELETE FROM audiobook_chapters WHERE serverId = :serverId AND itemId IN (:itemIds)")
     suspend fun deleteChapters(serverId: String, itemIds: List<String>)
 
+    @Query("DELETE FROM audiobooks WHERE serverId = :serverId")
+    suspend fun deleteAllBooks(serverId: String)
+
+    @Query("DELETE FROM audiobook_files WHERE serverId = :serverId")
+    suspend fun deleteAllFiles(serverId: String)
+
+    @Query("DELETE FROM audiobook_chapters WHERE serverId = :serverId")
+    suspend fun deleteAllChapters(serverId: String)
+
+    @Transaction
+    suspend fun deleteServer(serverId: String) {
+        deleteAllBooks(serverId)
+        deleteAllFiles(serverId)
+        deleteAllChapters(serverId)
+        deleteLibraries(serverId)
+    }
+
     /**
      * Stores a page of a server's list. A book unchanged on the server keeps its row, which can hold
      * more than the list tells.

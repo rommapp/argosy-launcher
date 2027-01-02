@@ -48,7 +48,7 @@ class FakeAudiobookServerDao : AudiobookServerDao {
     val rows = MutableStateFlow(emptyList<AudiobookServerEntity>())
 
     override fun observeAll(): Flow<List<AudiobookServerEntity>> =
-        rows.map { all -> all.sortedByDescending { it.addedAt } }
+        rows.map { all -> all.sortedBy { it.addedAt } }
 
     override suspend fun getAll(): List<AudiobookServerEntity> = observeAll().first()
 
@@ -172,6 +172,15 @@ class FakeAudiobookDao : AudiobookDao {
 
     override suspend fun deleteChapters(serverId: String, itemIds: List<String>) =
         chapters.update { all -> all.filterNot { it.serverId == serverId && it.itemId in itemIds } }
+
+    override suspend fun deleteAllBooks(serverId: String) =
+        books.update { all -> all.filterNot { it.serverId == serverId } }
+
+    override suspend fun deleteAllFiles(serverId: String) =
+        files.update { all -> all.filterNot { it.serverId == serverId } }
+
+    override suspend fun deleteAllChapters(serverId: String) =
+        chapters.update { all -> all.filterNot { it.serverId == serverId } }
 }
 
 class FakeAudiobookDownloadDao(private val books: FakeAudiobookDao) : AudiobookDownloadDao {
@@ -261,6 +270,12 @@ class FakeAudiobookProgressDao(private val books: FakeAudiobookDao) : AudiobookP
 
     override suspend fun deleteSession(id: String, sentUpdate: Instant) =
         sessions.update { all -> all.filterNot { it.id == id && it.updatedAt == sentUpdate } }
+
+    override suspend fun deleteSessions(serverId: String) =
+        sessions.update { all -> all.filterNot { it.serverId == serverId } }
+
+    override suspend fun deleteProgress(serverId: String) =
+        rows.update { all -> all.filterNot { it.serverId == serverId } }
 }
 
 /**
@@ -293,11 +308,12 @@ class AudiobookBench(
     /**
      * Signs in and returns the server's id.
      */
-    suspend fun signIn(address: String, access: String = "a1", refresh: String? = "r1"): String {
-        servers.setCurrentAddress(address)
-        servers.signIn(AudiobookshelfAccount("reader", access, refresh))
-        return servers.current.first()!!.server.id
-    }
+    suspend fun signIn(
+        address: String,
+        access: String = "a1",
+        refresh: String? = "r1",
+        username: String = "reader"
+    ): String = servers.signIn(servers.add(address), AudiobookshelfAccount(username, access, refresh))!!
 
     /**
      * Adds a server beside the ones signed in to.

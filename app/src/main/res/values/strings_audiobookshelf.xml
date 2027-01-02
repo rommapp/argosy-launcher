@@ -9,10 +9,43 @@
 
     <!-- Heading over the server address and sign-in rows. Noun. Rendered in caps in English. -->
     <string name="settings_audiobookshelf_section_server">SERVER</string>
-    <!-- Row naming the audiobook server's address. Noun phrase. -->
+    <!-- Name of a server's row in search results. Noun phrase. -->
     <string name="settings_audiobookshelf_server_title">Audiobook Server</string>
-    <!-- Second line of that row when no address has been entered. -->
-    <string name="settings_audiobookshelf_server_unconfigured">Not configured</string>
+    <!-- Heading over the list of audiobook servers. Plural noun. Rendered in caps in English. -->
+    <string name="settings_audiobookshelf_section_servers">SERVERS</string>
+    <!-- Row that opens the form for another server's address. Verb phrase. -->
+    <string name="settings_audiobookshelf_add_server">Add Server</string>
+    <!-- Second line of a server in the list. %1$s is the user name. -->
+    <string name="settings_audiobookshelf_server_signed_in">Signed in as %1$s</string>
+    <!-- Second line of a server in the list that nobody is signed in to. -->
+    <string name="settings_audiobookshelf_server_signed_out">Not signed in</string>
+    <!-- Second line of a server in the list that ended the sign-in. Verb phrase. -->
+    <string name="settings_audiobookshelf_server_needs_sign_in">Sign in again</string>
+
+    <!-- Row that takes a server off this device. Verb phrase. -->
+    <string name="settings_audiobookshelf_remove_row">Remove Server</string>
+    <!-- Title of the question after choosing that row. -->
+    <string name="settings_audiobookshelf_remove_title">Remove This Server?</string>
+    <!-- Body of that question. The next texts can follow it. -->
+    <string name="settings_audiobookshelf_remove_message">Its books leave the Audiobooks page. Nothing changes on the server.</string>
+    <plurals name="settings_audiobookshelf_remove_downloads">
+        <item quantity="one">%d downloaded book is deleted from this device.</item>
+        <item quantity="other">%d downloaded books are deleted from this device.</item>
+    </plurals>
+    <!-- Warning in that question: listening done offline that can\'t be sent any more. -->
+    <plurals name="settings_audiobookshelf_remove_unsent">
+        <item quantity="one">Your progress in %d book hasn\'t reached the server and will be lost.</item>
+        <item quantity="other">Your progress in %d books hasn\'t reached the server and will be lost.</item>
+    </plurals>
+    <!-- Part of the sign-out question: listening done offline that waits for the next sign-in. -->
+    <plurals name="settings_audiobookshelf_signout_unsent">
+        <item quantity="one">Your progress in %d book hasn\'t reached the server. It\'s sent when you sign in again.</item>
+        <item quantity="other">Your progress in %d books hasn\'t reached the server. It\'s sent when you sign in again.</item>
+    </plurals>
+    <!-- Confirm button of the question about removing a server. Verb. -->
+    <string name="settings_audiobookshelf_remove_confirm">Remove</string>
+    <!-- Error when a memory card or drive with the server\'s downloaded books isn\'t connected. -->
+    <string name="settings_audiobookshelf_remove_error">Connect the storage this server\'s books are on to remove it</string>
 
     <!-- Row that opens the server's login page, for example Authentik. Verb phrase. -->
     <string name="settings_audiobookshelf_browser_title">Sign In on the Login Page</string>

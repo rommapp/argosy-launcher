@@ -28,6 +28,9 @@
     <string name="books_filter_category_sort">Сортировка</string>
     <string name="books_filter_category_show">Показывать</string>
     <string name="books_filter_category_genre">Жанр</string>
+    <string name="books_filter_category_server">Сервер</string>
+    <string name="books_sign_in_again_title">Сервер аудиокниг завершил ваш вход</string>
+    <string name="books_sign_in_again_message">Войдите на %1$s снова в настройках</string>
     <string name="books_filter_sort_title">Название</string>
     <string name="books_filter_sort_author">Автор</string>
     <string name="books_filter_sort_length">Длительность</string>

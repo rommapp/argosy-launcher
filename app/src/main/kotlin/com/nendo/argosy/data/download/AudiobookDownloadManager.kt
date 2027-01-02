@@ -190,6 +190,26 @@ class AudiobookDownloadManager internal constructor(
     }
 
     /**
+     * Takes every book of a server off this device. False, with nothing removed, when one of them is
+     * on storage that isn't connected.
+     */
+    suspend fun removeAll(serverId: String): Boolean {
+        val isRemoved = turns.withLock {
+            val owned = queue.getAll().filter { it.serverId == serverId }
+            val isReachable = owned.all { host.isConnected(folder.of(it)) }
+            if (isReachable) {
+                owned.forEach { book ->
+                    stop(book.ref)
+                    forget(book)
+                }
+            }
+            isReachable
+        }
+        goOn()
+        return isRemoved
+    }
+
+    /**
      * Moves every book to the folder new ones go in now. A book that doesn't fit, or whose storage
      * isn't connected, stays where it is.
      */
@@ -281,8 +301,8 @@ class AudiobookDownloadManager internal constructor(
 
     private suspend fun finish(ref: AudiobookRef, failure: DownloadFailureReason?) {
         if (failure == null) {
-            queue.setState(ref.serverId, ref.itemId, AudiobookDownloadState.DONE)
             fresh.update { it + ref }
+            queue.setState(ref.serverId, ref.itemId, AudiobookDownloadState.DONE)
         } else {
             Logger.warn(TAG, "A book did not download: ${failure.javaClass.simpleName}")
             queue.setState(ref.serverId, ref.itemId, AudiobookDownloadState.FAILED, DownloadFailureReasonCodec.encode(failure))
@@ -397,7 +417,7 @@ class AudiobookDownloadManager internal constructor(
     }
 
     private fun AudiobookDownloadRow.shown(live: Running?, fresh: Set<AudiobookRef>): AudiobookDownload {
-        val now = live?.takeIf { it.ref == download.ref }
+        val now = live?.takeIf { it.ref == download.ref && download.state != AudiobookDownloadState.DONE }
         val state = when (download.state) {
             AudiobookDownloadState.QUEUED -> now?.state ?: DownloadState.QUEUED
             AudiobookDownloadState.PAUSED -> DownloadState.PAUSED

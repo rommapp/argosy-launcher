@@ -173,6 +173,22 @@ class AudiobookRepository @Inject constructor(
     suspend fun sendPending(serverId: String): Result<Unit> =
         withContext(Dispatchers.IO) { progressSync.sendPending(serverId) }
 
+    /**
+     * How many books were listened to with the server not told yet.
+     */
+    suspend fun unsentBooks(serverId: String): Int = withContext(Dispatchers.IO) {
+        val places = progressDao.getPending(serverId).map { it.itemId }
+        (places + progressDao.getSessions(serverId).map { it.itemId }).distinct().size
+    }
+
+    /**
+     * Deletes everything stored here about a server's books and the places in them.
+     */
+    suspend fun forgetServer(serverId: String) = withContext(Dispatchers.IO) {
+        bookDao.deleteServer(serverId)
+        progressDao.deleteServer(serverId)
+    }
+
     private fun AudiobookshelfServerAccount.toServer(): AudiobookServer? {
         val username = server.username ?: return null
         if (!isSignedIn && !server.needsSignIn) return null

@@ -68,6 +68,7 @@ private fun tileText(tile: BookTile): List<String> = when (tile) {
         tile.book.title,
         tile.book.author,
         tile.book.narrator?.let { stringResource(R.string.book_page_narrator, it) },
+        tile.book.serverName,
         bookState(tile.book)
     )
     is BookTile.Group -> listOf(

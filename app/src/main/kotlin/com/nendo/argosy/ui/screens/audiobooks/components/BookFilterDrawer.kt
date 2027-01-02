@@ -27,7 +27,7 @@ fun BookFilterDrawer(filter: BookFilterDelegate) {
     val panel = state.panel
     val context = LocalContext.current
     val separator = context.getString(R.string.gamesview_fact_separator)
-    val categories = remember(panel.genres) { panel.categories }
+    val categories = remember(panel.genres, panel.servers) { panel.categories }
     val categoryRows = remember(categories, panel.filters, context) {
         categories.map { FilterDrawerCategory(context.getString(it.labelRes), bookFilterValue(context, panel.filters, it)) }
     }
@@ -53,7 +53,9 @@ fun BookFilterDrawer(filter: BookFilterDelegate) {
         )
     ) { modifier ->
         FilterOptionList(
-            options = remember(panel.category, panel.filters, panel.genres, context) { bookFilterOptions(context, panel) },
+            options = remember(panel.category, panel.filters, panel.genres, panel.servers, context) {
+                bookFilterOptions(context, panel)
+            },
             focusedIndex = if (panel.inOptions) panel.optionIndex else -1,
             onSelect = filter::selectOption,
             modifier = modifier
@@ -70,12 +72,15 @@ private fun bookFilterValue(context: Context, filters: BookFilters, category: Bo
     when (category) {
         BookFilterCategory.SORT -> context.getString(filters.sort.labelRes)
         BookFilterCategory.SHOW -> context.getString(filters.show.labelRes)
-        BookFilterCategory.GENRE -> when (filters.genres.size) {
-            0 -> context.getString(R.string.library_filter_value_any)
-            1 -> filters.genres.first()
-            else -> context.getString(R.string.library_filter_value_more, filters.genres.first(), filters.genres.size - 1)
-        }
+        BookFilterCategory.GENRE -> pickedValue(context, filters.genres.toList())
+        BookFilterCategory.SERVER -> pickedValue(context, filters.servers.map { it.name })
     }
+
+private fun pickedValue(context: Context, picked: List<String>): String = when (picked.size) {
+    0 -> context.getString(R.string.library_filter_value_any)
+    1 -> picked.first()
+    else -> context.getString(R.string.library_filter_value_more, picked.first(), picked.size - 1)
+}
 
 private fun bookFilterOptions(context: Context, panel: BookFilterPanel): List<FilterDrawerOption> = when (panel.category) {
     BookFilterCategory.SORT -> BookSort.entries.mapIndexed { index, sort ->
@@ -87,4 +92,6 @@ private fun bookFilterOptions(context: Context, panel: BookFilterPanel): List<Fi
         FilterDrawerOption(context.getString(show.labelRes), panel.isSelected(index))
     }
     BookFilterCategory.GENRE -> panel.genres.mapIndexed { index, genre -> FilterDrawerOption(genre, panel.isSelected(index)) }
+    BookFilterCategory.SERVER ->
+        panel.servers.mapIndexed { index, server -> FilterDrawerOption(server.name, panel.isSelected(index)) }
 }

@@ -48,6 +48,12 @@
     <!-- Filter group that sets which audiobooks are listed. Verb. -->
     <string name="books_filter_category_show">Show</string>
     <string name="books_filter_category_genre">Genre</string>
+    <!-- Filter group that picks the servers whose audiobooks are listed. Noun. -->
+    <string name="books_filter_category_server">Server</string>
+    <!-- Notice title when an audiobook server ended the sign-in. -->
+    <string name="books_sign_in_again_title">Signed out by your audiobook server</string>
+    <!-- Notice text. %1$s is the server\'s address. Settings is the app\'s settings page. -->
+    <string name="books_sign_in_again_message">Sign in to %1$s again in Settings</string>
     <!-- Orders the audiobooks by name. Noun. -->
     <string name="books_filter_sort_title">Title</string>
     <!-- Orders the audiobooks by who wrote them. Noun. -->

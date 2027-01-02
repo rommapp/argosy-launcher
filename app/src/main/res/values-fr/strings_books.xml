@@ -27,6 +27,9 @@
     <string name="books_filter_category_sort">Trier</string>
     <string name="books_filter_category_show">Afficher</string>
     <string name="books_filter_category_genre">Genre</string>
+    <string name="books_filter_category_server">Serveur</string>
+    <string name="books_sign_in_again_title">Déconnecté par votre serveur de livres audio</string>
+    <string name="books_sign_in_again_message">Reconnectez-vous à %1$s dans les paramètres</string>
     <string name="books_filter_sort_title">Titre</string>
     <string name="books_filter_sort_author">Auteur</string>
     <string name="books_filter_sort_length">Durée</string>

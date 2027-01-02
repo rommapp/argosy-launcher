@@ -6,8 +6,10 @@ import com.nendo.argosy.core.notification.NotificationManager
 import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.data.audiobook.AudiobookFolder
+import com.nendo.argosy.data.audiobook.AudiobookRepository
 import com.nendo.argosy.data.download.AudiobookDownload
 import com.nendo.argosy.data.download.AudiobookDownloadManager
+import com.nendo.argosy.data.download.AudiobookServerRemoval
 import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
@@ -15,12 +17,16 @@ import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfBrowserSignIn
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfHttpException
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfLoginPageException
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfReturnAddressException
-import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServer
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSignedOutException
 import com.nendo.argosy.data.remote.audiobookshelf.NotAudiobookshelfException
 import com.nendo.argosy.ui.screens.settings.AudiobookLocationChange
+import com.nendo.argosy.ui.screens.settings.AudiobookServerExit
+import com.nendo.argosy.ui.screens.settings.AudiobookServerLeaving
+import com.nendo.argosy.ui.screens.settings.AudiobookServerPage
+import com.nendo.argosy.ui.screens.settings.AudiobookServerUi
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfConnection
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfForm
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfFormKind
@@ -43,14 +49,16 @@ private const val HTTP_SERVER_ERROR = 500
 private const val BOOKS_FOLDER = "Audiobooks"
 
 /**
- * Owns the Audiobookshelf settings page. An address is stored once Audiobookshelf answers on it, and
- * an account once the server has accepted it.
+ * Owns the Audiobookshelf settings pages. A server is stored once Audiobookshelf answers at its
+ * address, and an account once the server has accepted it.
  */
 class AudiobookshelfSettingsDelegate @Inject constructor(
     private val servers: AudiobookshelfServerStore,
     private val api: AudiobookshelfApiClient,
     private val session: AudiobookshelfSession,
     private val browserSignIn: AudiobookshelfBrowserSignIn,
+    private val repository: AudiobookRepository,
+    private val removal: AudiobookServerRemoval,
     private val downloads: AudiobookDownloadManager,
     private val folder: AudiobookFolder,
     private val storagePreferences: StoragePreferencesRepository,
@@ -60,11 +68,12 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
 
     val state: Flow<AudiobookshelfState> = combine(
         _state,
+        servers.accounts.map { all -> all.map { it.toUi() } }.distinctUntilChanged(),
         downloads.downloads,
         downloads.isMoving,
         storagePreferences.preferences.map { it.audiobookStoragePath }.distinctUntilChanged()
-    ) { state, books, isMoving, location ->
-        state.copy(downloads = books, isMovingBooks = isMoving, location = location)
+    ) { state, servers, books, isMoving, location ->
+        state.copy(servers = servers, downloads = books, isMovingBooks = isMoving, location = location)
     }
 
     fun openLocationPicker() = _state.update { it.copy(picksLocation = true) }
@@ -113,29 +122,25 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
         cancelRemoval()
     }
 
-    suspend fun hydrate() {
-        val account = servers.current.first()
-        val isSignedIn = account?.isSignedIn == true
-        _state.update {
-            it.copy(
-                serverUrl = account?.server?.address.orEmpty(),
-                isSignedIn = isSignedIn,
-                userName = account?.server?.username.takeIf { isSignedIn }.orEmpty()
-            )
-        }
+    /**
+     * Shows the page of a server and asks the server how it is.
+     */
+    fun openServer(scope: CoroutineScope, serverId: String) {
+        _state.update { it.copy(page = AudiobookServerPage(serverId)) }
+        checkConnection(scope)
     }
 
-    fun openAddressForm() {
-        _state.update { it.copy(form = AudiobookshelfForm(AudiobookshelfFormKind.ADDRESS, address = it.serverUrl)) }
+    fun checkConnection(scope: CoroutineScope) {
+        val page = _state.value.page ?: return
+        if (page.connection == AudiobookshelfConnection.CHECKING) return
+        scope.launch { refreshConnection(page.serverId) }
     }
 
-    fun openPasswordForm() {
-        _state.update { it.copy(form = AudiobookshelfForm(AudiobookshelfFormKind.PASSWORD)) }
-    }
+    fun openAddressForm() = _state.update { it.copy(form = AudiobookshelfForm(AudiobookshelfFormKind.ADDRESS)) }
 
-    fun closeForm() {
-        _state.update { it.copy(form = null) }
-    }
+    fun openPasswordForm() = _state.update { it.copy(form = AudiobookshelfForm(AudiobookshelfFormKind.PASSWORD)) }
+
+    fun closeForm() = _state.update { it.copy(form = null) }
 
     fun openField(field: Int?) = updateForm { it.copy(openField = field) }
 
@@ -145,59 +150,84 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
 
     fun setPassword(password: String) = updateForm { it.copy(password = password, errorRes = null) }
 
-    fun submitForm(scope: CoroutineScope, onClosed: () -> Unit) {
+    /**
+     * Sends the open form. [onAdded] gets the id of a server whose address was accepted, and
+     * [onSignedIn] runs once a password was.
+     */
+    fun submitForm(scope: CoroutineScope, onAdded: (serverId: String) -> Unit, onSignedIn: () -> Unit) {
         val form = _state.value.form ?: return
         if (form.isBusy) return
         when (form.kind) {
-            AudiobookshelfFormKind.ADDRESS -> saveAddress(scope, form.address.trim(), onClosed)
-            AudiobookshelfFormKind.PASSWORD -> signIn(scope, form.username.trim(), form.password, onClosed)
+            AudiobookshelfFormKind.ADDRESS -> addServer(scope, form.address.trim(), onAdded)
+            AudiobookshelfFormKind.PASSWORD -> signIn(scope, form.username.trim(), form.password, onSignedIn)
         }
     }
 
     fun startBrowserSignIn(scope: CoroutineScope) {
-        val server = _state.value.serverUrl
-        if (server.isBlank() || _state.value.isBrowserSignInRunning) return
-        _state.update { it.copy(isBrowserSignInRunning = true, errorRes = null) }
+        val page = _state.value.page ?: return
+        if (page.isBrowserSignInRunning) return
+        val serverId = page.serverId
+        updatePage(serverId) { it.copy(isBrowserSignInRunning = true, errorRes = null) }
         scope.launch {
-            val account = browserSignIn.begin(server).fold(
-                onSuccess = {
-                    _state.update { it.copy(opensLoginPage = true) }
-                    browserSignIn.finish()
-                },
-                onFailure = { Result.failure(it) }
-            )
-            _state.update { it.copy(isBrowserSignInRunning = false, opensLoginPage = false) }
-            account
-                .onSuccess { if (it != null) storeAccount(it) }
-                .onFailure { error -> _state.update { it.copy(errorRes = messageFor(error)) } }
+            val answer = browserAccount(serverId)
+            updatePage(serverId) { it.copy(isBrowserSignInRunning = false) }
+            _state.update { it.copy(opensLoginPage = false) }
+            answer
+                .onSuccess { if (it != null) storeAccount(serverId, it) }
+                .onFailure { error -> updatePage(serverId) { it.copy(errorRes = messageFor(error)) } }
         }
     }
 
-    fun loginPageOpened() {
-        _state.update { it.copy(opensLoginPage = false) }
-    }
+    fun loginPageOpened() = _state.update { it.copy(opensLoginPage = false) }
 
-    fun checkConnection(scope: CoroutineScope) {
-        if (_state.value.connection == AudiobookshelfConnection.CHECKING) return
-        scope.launch { refreshConnection() }
-    }
-
-    fun requestSignOut() {
-        _state.update { it.copy(showSignOutConfirm = true) }
-    }
-
-    fun cancelSignOut() {
-        _state.update { it.copy(showSignOutConfirm = false) }
-    }
-
-    fun confirmSignOut(scope: CoroutineScope) {
-        _state.update {
-            it.copy(showSignOutConfirm = false, isSignedIn = false, userName = "", itemCount = null, errorRes = null)
+    /**
+     * Asks whether to sign out of the open server or remove it, and tries to send what it is owed
+     * in the meantime.
+     */
+    fun requestExit(scope: CoroutineScope, exit: AudiobookServerExit) {
+        val serverId = _state.value.page?.serverId ?: return
+        scope.launch {
+            val stored = downloads.downloads.value.count { it.ref.serverId == serverId }
+            val unsent = repository.unsentBooks(serverId)
+            _state.update { it.copy(leaving = AudiobookServerLeaving(serverId, exit, stored, unsent)) }
+            if (unsent == 0) return@launch
+            repository.sendPending(serverId)
+            val left = repository.unsentBooks(serverId)
+            _state.update { state ->
+                state.copy(leaving = state.leaving?.let { if (it.serverId == serverId) it.copy(unsentBooks = left) else it })
+            }
         }
-        scope.launch { session.signOut() }
     }
 
-    private fun saveAddress(scope: CoroutineScope, typed: String, onClosed: () -> Unit) {
+    fun cancelExit() = _state.update { it.copy(leaving = null) }
+
+    fun confirmExit(scope: CoroutineScope, onRemoved: () -> Unit) {
+        val leaving = _state.value.leaving ?: return
+        cancelExit()
+        scope.launch {
+            when (leaving.exit) {
+                AudiobookServerExit.SIGN_OUT -> {
+                    session.signOut(leaving.serverId)
+                    refreshConnection(leaving.serverId)
+                }
+                AudiobookServerExit.REMOVE ->
+                    if (removal.remove(leaving.serverId)) {
+                        onRemoved()
+                    } else {
+                        notifications.showError(NotificationText.Res(R.string.settings_audiobookshelf_remove_error))
+                    }
+            }
+        }
+    }
+
+    private suspend fun browserAccount(serverId: String): Result<AudiobookshelfAccount?> {
+        val address = servers.account(serverId)?.server?.address ?: return Result.success(null)
+        browserSignIn.begin(address).onFailure { return Result.failure(it) }
+        _state.update { it.copy(opensLoginPage = true) }
+        return browserSignIn.finish()
+    }
+
+    private fun addServer(scope: CoroutineScope, typed: String, onAdded: (String) -> Unit) {
         if (typed.isBlank()) {
             updateForm { it.copy(errorRes = R.string.settings_audiobookshelf_address_error_empty) }
             return
@@ -207,85 +237,81 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
             val address = ServerAddress.resolve(typed) { api.status(it).isSuccess }
             api.status(address)
                 .onSuccess { server ->
-                    servers.setCurrentAddress(server.address)
-                    hydrate()
-                    showServer(server)
+                    val serverId = servers.add(server.address)
+                    if (_state.value.form?.kind != AudiobookshelfFormKind.ADDRESS) return@onSuccess
                     closeForm()
-                    onClosed()
-                    refreshConnection()
+                    onAdded(serverId)
                 }
                 .onFailure { error -> updateForm { it.copy(isBusy = false, errorRes = messageFor(error)) } }
         }
     }
 
-    private fun signIn(scope: CoroutineScope, username: String, password: String, onClosed: () -> Unit) {
+    private fun signIn(scope: CoroutineScope, username: String, password: String, onSignedIn: () -> Unit) {
         if (username.isBlank() || password.isBlank()) {
             updateForm { it.copy(errorRes = R.string.settings_audiobookshelf_password_error_empty) }
             return
         }
+        val serverId = _state.value.page?.serverId ?: return
         updateForm { it.copy(isBusy = true, errorRes = null) }
         scope.launch {
-            api.login(_state.value.serverUrl, username, password)
+            val address = servers.account(serverId)?.server?.address ?: return@launch closeForm()
+            api.login(address, username, password)
                 .onSuccess { account ->
                     closeForm()
-                    onClosed()
-                    storeAccount(account)
+                    onSignedIn()
+                    storeAccount(serverId, account)
                 }
                 .onFailure { error -> updateForm { it.copy(isBusy = false, errorRes = messageFor(error)) } }
         }
     }
 
-    private suspend fun storeAccount(account: AudiobookshelfAccount) {
-        servers.signIn(account)
-        hydrate()
-        refreshConnection()
+    private suspend fun storeAccount(serverId: String, account: AudiobookshelfAccount) {
+        val accountId = servers.signIn(serverId, account) ?: return
+        updatePage(serverId) { it.copy(serverId = accountId) }
+        refreshConnection(accountId)
     }
 
-    private suspend fun refreshConnection() {
-        hydrate()
-        val server = _state.value.serverUrl
-        if (server.isBlank()) return
-        _state.update { it.copy(connection = AudiobookshelfConnection.CHECKING, errorRes = null) }
-        val status = api.status(server).getOrElse { error ->
-            showFailure(error)
-            return
-        }
-        showServer(status)
-        servers.setVersion(server, status.version)
-        if (!_state.value.isSignedIn) {
-            _state.update { it.copy(connection = AudiobookshelfConnection.CONNECTED) }
-            return
-        }
-        session.itemCount()
-            .onSuccess { count ->
-                _state.update { it.copy(connection = AudiobookshelfConnection.CONNECTED, itemCount = count) }
-            }
-            .onFailure { error ->
-                hydrate()
-                showFailure(error)
-            }
-    }
-
-    private fun showServer(server: AudiobookshelfServer) {
-        _state.update {
+    private suspend fun refreshConnection(serverId: String) {
+        val address = servers.account(serverId)?.server?.address ?: return
+        updatePage(serverId) { it.copy(connection = AudiobookshelfConnection.CHECKING, errorRes = null) }
+        val status = api.status(address).getOrElse { error -> return showFailure(serverId, error) }
+        servers.setVersion(address, status.version)
+        updatePage(serverId) {
             it.copy(
-                serverVersion = server.version,
-                allowsPassword = server.allowsPassword,
-                allowsBrowser = server.allowsBrowser,
-                browserLoginLabel = server.browserLoginLabel
+                version = status.version,
+                allowsPassword = status.allowsPassword,
+                allowsBrowser = status.allowsBrowser,
+                browserLoginLabel = status.browserLoginLabel
             )
         }
-    }
-
-    private fun showFailure(error: Throwable) {
-        _state.update {
-            it.copy(connection = AudiobookshelfConnection.FAILED, itemCount = null, errorRes = messageFor(error))
+        val isSignedIn = servers.account(serverId)?.isSignedIn == true
+        val count = if (isSignedIn) {
+            session.itemCount(serverId).getOrElse { error -> return showFailure(serverId, error) }
+        } else {
+            null
         }
+        updatePage(serverId) { it.copy(connection = AudiobookshelfConnection.CONNECTED, itemCount = count) }
     }
 
-    private fun updateForm(change: (AudiobookshelfForm) -> AudiobookshelfForm) {
-        _state.update { it.copy(form = it.form?.let(change)) }
+    private fun showFailure(serverId: String, error: Throwable) = updatePage(serverId) {
+        it.copy(connection = AudiobookshelfConnection.FAILED, itemCount = null, errorRes = messageFor(error))
     }
+
+    private fun updatePage(serverId: String, change: (AudiobookServerPage) -> AudiobookServerPage) =
+        _state.update { state ->
+            state.copy(page = state.page?.let { if (it.serverId == serverId) change(it) else it })
+        }
+
+    private fun updateForm(change: (AudiobookshelfForm) -> AudiobookshelfForm) =
+        _state.update { it.copy(form = it.form?.let(change)) }
+
+    private fun AudiobookshelfServerAccount.toUi() = AudiobookServerUi(
+        id = server.id,
+        address = server.address,
+        userName = server.username,
+        isSignedIn = isSignedIn,
+        needsSignIn = server.needsSignIn
+    )
 
     @StringRes
     private fun messageFor(error: Throwable): Int = when (error) {

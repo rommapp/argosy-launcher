@@ -2,7 +2,31 @@
 <resources>
     <string name="settings_audiobookshelf_section_server">SERVEUR</string>
     <string name="settings_audiobookshelf_server_title">Serveur de livres audio</string>
-    <string name="settings_audiobookshelf_server_unconfigured">Non configuré</string>
+    <string name="settings_audiobookshelf_section_servers">SERVEURS</string>
+    <string name="settings_audiobookshelf_add_server">Ajouter un serveur</string>
+    <string name="settings_audiobookshelf_server_signed_in">Connecté en tant que %1$s</string>
+    <string name="settings_audiobookshelf_server_signed_out">Non connecté</string>
+    <string name="settings_audiobookshelf_server_needs_sign_in">Reconnectez-vous</string>
+    <string name="settings_audiobookshelf_remove_row">Retirer le serveur</string>
+    <string name="settings_audiobookshelf_remove_title">Retirer ce serveur ?</string>
+    <string name="settings_audiobookshelf_remove_message">Ses livres disparaissent de la page Livres audio. Rien ne change sur le serveur.</string>
+    <plurals name="settings_audiobookshelf_remove_downloads">
+        <item quantity="one">%d livre téléchargé est supprimé de cet appareil.</item>
+        <item quantity="many">%d livres téléchargés sont supprimés de cet appareil.</item>
+        <item quantity="other">%d livres téléchargés sont supprimés de cet appareil.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_remove_unsent">
+        <item quantity="one">Votre progression dans %d livre n\'a pas été envoyée au serveur et sera perdue.</item>
+        <item quantity="many">Votre progression dans %d livres n\'a pas été envoyée au serveur et sera perdue.</item>
+        <item quantity="other">Votre progression dans %d livres n\'a pas été envoyée au serveur et sera perdue.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_signout_unsent">
+        <item quantity="one">Votre progression dans %d livre n\'a pas été envoyée au serveur. Elle le sera à votre prochaine connexion.</item>
+        <item quantity="many">Votre progression dans %d livres n\'a pas été envoyée au serveur. Elle le sera à votre prochaine connexion.</item>
+        <item quantity="other">Votre progression dans %d livres n\'a pas été envoyée au serveur. Elle le sera à votre prochaine connexion.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_remove_confirm">Retirer</string>
+    <string name="settings_audiobookshelf_remove_error">Connectez le stockage où se trouvent les livres de ce serveur pour le retirer</string>
     <string name="settings_audiobookshelf_browser_title">Se connecter sur la page de connexion</string>
     <string name="settings_audiobookshelf_browser_subtitle">Ouvre la page de connexion de votre serveur</string>
     <string name="settings_audiobookshelf_password_title">Se connecter avec un mot de passe</string>

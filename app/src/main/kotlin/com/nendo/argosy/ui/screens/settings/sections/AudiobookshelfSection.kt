@@ -1,24 +1,18 @@
 package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.PhoneAndroid
-import androidx.compose.material.icons.filled.Sync
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
-import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.components.NavigationPreference
 import com.nendo.argosy.ui.input.InputResult
-import com.nendo.argosy.ui.screens.settings.AudiobookshelfConnection
-import com.nendo.argosy.ui.screens.settings.AudiobookshelfState
+import com.nendo.argosy.ui.screens.settings.AudiobookServerUi
+import com.nendo.argosy.ui.screens.settings.SettingsSection
 import com.nendo.argosy.ui.screens.settings.SettingsUiState
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
 import com.nendo.argosy.ui.screens.settings.components.AudiobookshelfFormPane
@@ -27,34 +21,17 @@ import com.nendo.argosy.ui.screens.settings.menu.ActionStatus
 import com.nendo.argosy.ui.screens.settings.menu.SettingsGroup
 import com.nendo.argosy.ui.screens.settings.menu.SettingsRow
 import com.nendo.argosy.ui.screens.settings.menu.SettingsSectionList
-import com.nendo.argosy.ui.screens.webpage.AudiobookshelfLoginActivity
+import com.nendo.argosy.ui.screens.settings.routePushSection
+
+private const val MAX_SERVERS = 12
 
 internal val audiobookshelfSettings = SettingsSectionList(
     compactHeadings = true,
     groups = listOf(
         SettingsGroup(
-            key = "audiobookshelfServer",
-            titleRes = R.string.settings_audiobookshelf_section_server,
-            items = listOf(
-                SettingsRow.Link(
-                    key = "audiobookshelfServer",
-                    labelRes = R.string.settings_audiobookshelf_server_title,
-                    icon = Icons.Default.Dns,
-                    open = {
-                        it.audiobookshelfDelegate.openAddressForm()
-                        it.setFocusIndex(0)
-                    },
-                    subtitle = {
-                        it.audiobookshelf.serverUrl.ifBlank {
-                            stringResource(R.string.settings_audiobookshelf_server_unconfigured)
-                        }
-                    }
-                ),
-                browserRow(),
-                passwordRow(),
-                connectionRow(),
-                signOutRow()
-            )
+            key = "audiobookshelfServers",
+            titleRes = R.string.settings_audiobookshelf_section_servers,
+            items = List(MAX_SERVERS, ::serverRow) + addServerRow()
         ),
         SettingsGroup(
             key = "audiobookshelfDownloads",
@@ -64,8 +41,56 @@ internal val audiobookshelfSettings = SettingsSectionList(
     )
 )
 
+private fun serverRow(slot: Int): SettingsRow = SettingsRow.Custom(
+    key = "audiobookshelfServer$slot",
+    labelRes = R.string.settings_audiobookshelf_server_title,
+    onConfirm = { vm, state ->
+        state.audiobookshelf.servers.getOrNull(slot)?.let { openAudiobookServer(vm, it.id) }
+        InputResult.HANDLED
+    },
+    onAdjust = { _, _, _ -> InputResult.UNHANDLED },
+    visibleWhen = { slot in it.audiobookshelf.servers.indices },
+    content = { state, vm, isFocused, focusIndex ->
+        state.audiobookshelf.servers.getOrNull(slot)?.let { server ->
+            NavigationPreference(
+                icon = Icons.Default.Dns,
+                title = server.name,
+                subtitle = serverAccount(server),
+                isFocused = isFocused,
+                onClick = {
+                    vm.setFocusIndex(focusIndex)
+                    openAudiobookServer(vm, server.id)
+                }
+            )
+        }
+    }
+)
+
+@Composable
+private fun serverAccount(server: AudiobookServerUi): String = when {
+    server.isSignedIn -> stringResource(R.string.settings_audiobookshelf_server_signed_in, server.userName.orEmpty())
+    server.needsSignIn -> stringResource(R.string.settings_audiobookshelf_server_needs_sign_in)
+    else -> stringResource(R.string.settings_audiobookshelf_server_signed_out)
+}
+
+private fun addServerRow(): SettingsRow = SettingsRow.StatusAction(
+    key = "audiobookshelfAddServer",
+    labelRes = R.string.settings_audiobookshelf_add_server,
+    status = { ActionStatus(icon = Icons.Default.Add) },
+    perform = { vm, _ ->
+        vm.audiobookshelfDelegate.openAddressForm()
+        vm.setFocusIndex(0)
+    },
+    visibleWhen = { it.audiobookshelf.servers.size < MAX_SERVERS }
+)
+
+internal fun openAudiobookServer(viewModel: SettingsViewModel, serverId: String) {
+    viewModel.audiobookshelfDelegate.openServer(viewModel.viewModelScope, serverId)
+    routePushSection(viewModel, SettingsSection.AUDIOBOOKSHELF_SERVER)
+}
+
 private fun hasDownloadSettings(state: SettingsUiState): Boolean =
-    state.audiobookshelf.hasServer || state.audiobookshelf.downloads.isNotEmpty()
+    state.audiobookshelf.servers.isNotEmpty() || state.audiobookshelf.downloads.isNotEmpty()
 
 private fun locationRow(): SettingsRow = SettingsRow.StatusAction(
     key = "audiobookshelfLocation",
@@ -93,94 +118,10 @@ private fun internalStorageRow(): SettingsRow = SettingsRow.StatusAction(
     visibleWhen = { hasDownloadSettings(it) && it.audiobookshelf.location != null }
 )
 
-private fun browserRow(): SettingsRow = SettingsRow.StatusAction(
-    key = "audiobookshelfBrowser",
-    labelRes = R.string.settings_audiobookshelf_browser_title,
-    status = { state ->
-        ActionStatus(
-            icon = Icons.Default.LockOpen,
-            isEnabled = !state.audiobookshelf.isBrowserSignInRunning
-        )
-    },
-    perform = { vm, _ -> vm.audiobookshelfDelegate.startBrowserSignIn(vm.viewModelScope) },
-    subtitle = {
-        it.audiobookshelf.browserLoginLabel ?: stringResource(R.string.settings_audiobookshelf_browser_subtitle)
-    },
-    visibleWhen = { it.audiobookshelf.hasServer && !it.audiobookshelf.isSignedIn && it.audiobookshelf.allowsBrowser }
-)
-
-private fun passwordRow(): SettingsRow = SettingsRow.StatusAction(
-    key = "audiobookshelfPassword",
-    labelRes = R.string.settings_audiobookshelf_password_title,
-    status = { ActionStatus(icon = Icons.Default.Password) },
-    perform = { vm, _ ->
-        vm.audiobookshelfDelegate.openPasswordForm()
-        vm.setFocusIndex(0)
-    },
-    visibleWhen = { it.audiobookshelf.hasServer && !it.audiobookshelf.isSignedIn && it.audiobookshelf.allowsPassword }
-)
-
-private fun signOutRow(): SettingsRow = SettingsRow.StatusAction(
-    key = "audiobookshelfSignOut",
-    labelRes = R.string.settings_audiobookshelf_signout_row,
-    status = {
-        ActionStatus(
-            icon = Icons.AutoMirrored.Filled.Logout,
-            isDangerous = true,
-            confirmResult = InputResult.handled(SoundType.OPEN_MODAL)
-        )
-    },
-    perform = { vm, _ -> vm.audiobookshelfDelegate.requestSignOut() },
-    subtitle = { stringResource(R.string.settings_audiobookshelf_signed_in_as, it.audiobookshelf.userName) },
-    visibleWhen = { it.audiobookshelf.isSignedIn }
-)
-
-private fun connectionRow(): SettingsRow = SettingsRow.StatusAction(
-    key = "audiobookshelfConnection",
-    labelRes = R.string.settings_audiobookshelf_connection_title,
-    status = { state ->
-        val connection = state.audiobookshelf.connection
-        ActionStatus(
-            icon = Icons.Default.Sync,
-            isEnabled = connection != AudiobookshelfConnection.CHECKING,
-            isBusy = connection == AudiobookshelfConnection.CHECKING,
-            hasFailed = state.audiobookshelf.errorRes != null
-        )
-    },
-    perform = { vm, _ -> vm.audiobookshelfDelegate.checkConnection(vm.viewModelScope) },
-    subtitle = { connectionSubtitle(it.audiobookshelf) },
-    visibleWhen = { it.audiobookshelf.hasServer }
-)
-
-@Composable
-private fun connectionSubtitle(state: AudiobookshelfState): String {
-    if (state.errorRes != null) return stringResource(state.errorRes)
-    return when (state.connection) {
-        AudiobookshelfConnection.CHECKING -> stringResource(R.string.settings_audiobookshelf_connection_checking)
-        AudiobookshelfConnection.CONNECTED -> {
-            val version = state.serverVersion.orEmpty()
-            val count = state.itemCount
-            if (count == null) {
-                stringResource(R.string.settings_audiobookshelf_connection_connected, version)
-            } else {
-                pluralStringResource(R.plurals.settings_audiobookshelf_connection_titles, count, version, count)
-            }
-        }
-        AudiobookshelfConnection.FAILED,
-        AudiobookshelfConnection.UNKNOWN -> stringResource(R.string.settings_audiobookshelf_connection_unknown)
-    }
-}
-
 internal fun audiobookshelfFormOpen(state: SettingsUiState): Boolean = state.audiobookshelf.form != null
 
 @Composable
 fun AudiobookshelfSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
-    val context = LocalContext.current
-    LaunchedEffect(uiState.audiobookshelf.opensLoginPage) {
-        if (!uiState.audiobookshelf.opensLoginPage) return@LaunchedEffect
-        viewModel.audiobookshelfDelegate.loginPageOpened()
-        AudiobookshelfLoginActivity.start(context)
-    }
     val form = uiState.audiobookshelf.form
     if (form == null) {
         SettingsSectionPane(audiobookshelfSettings, uiState, viewModel)

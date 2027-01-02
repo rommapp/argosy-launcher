@@ -27,6 +27,9 @@
     <string name="books_filter_category_sort">Ordenar</string>
     <string name="books_filter_category_show">Mostrar</string>
     <string name="books_filter_category_genre">Género</string>
+    <string name="books_filter_category_server">Servidor</string>
+    <string name="books_sign_in_again_title">Tu servidor de audiolibros cerró la sesión</string>
+    <string name="books_sign_in_again_message">Vuelve a iniciar sesión en %1$s desde Ajustes</string>
     <string name="books_filter_sort_title">Título</string>
     <string name="books_filter_sort_author">Autor</string>
     <string name="books_filter_sort_length">Duración</string>

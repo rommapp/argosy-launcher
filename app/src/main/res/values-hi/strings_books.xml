@@ -26,6 +26,9 @@
     <string name="books_filter_category_sort">सॉर्ट</string>
     <string name="books_filter_category_show">दिखाएं</string>
     <string name="books_filter_category_genre">जॉनर</string>
+    <string name="books_filter_category_server">सर्वर</string>
+    <string name="books_sign_in_again_title">ऑडियोबुक सर्वर ने साइन आउट कर दिया</string>
+    <string name="books_sign_in_again_message">सेटिंग्स में %1$s पर फिर से साइन इन करें</string>
     <string name="books_filter_sort_title">शीर्षक</string>
     <string name="books_filter_sort_author">लेखक</string>
     <string name="books_filter_sort_length">अवधि</string>

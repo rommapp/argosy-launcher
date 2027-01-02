@@ -26,6 +26,9 @@
     <string name="books_filter_category_sort">Sortieren</string>
     <string name="books_filter_category_show">Anzeigen</string>
     <string name="books_filter_category_genre">Genre</string>
+    <string name="books_filter_category_server">Server</string>
+    <string name="books_sign_in_again_title">Vom Hörbuchserver abgemeldet</string>
+    <string name="books_sign_in_again_message">Melde dich in den Einstellungen wieder bei %1$s an</string>
     <string name="books_filter_sort_title">Titel</string>
     <string name="books_filter_sort_author">Autor</string>
     <string name="books_filter_sort_length">Länge</string>

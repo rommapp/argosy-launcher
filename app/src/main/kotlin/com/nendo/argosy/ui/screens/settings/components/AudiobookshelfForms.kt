@@ -29,6 +29,7 @@ import com.nendo.argosy.ui.primitives.ArgosyTextField
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfForm
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfFormKind
 import com.nendo.argosy.ui.screens.settings.SettingsViewModel
+import com.nendo.argosy.ui.screens.settings.sections.openAudiobookServer
 import com.nendo.argosy.ui.theme.Dimens
 import com.nendo.argosy.ui.theme.LocalArgosyTheme
 import com.nendo.argosy.ui.theme.LocalArgosyType
@@ -64,12 +65,21 @@ internal fun confirmAudiobookshelfForm(
 }
 
 private fun submit(viewModel: SettingsViewModel) {
-    viewModel.audiobookshelfDelegate.submitForm(viewModel.viewModelScope) { viewModel.setFocusIndex(0) }
+    viewModel.audiobookshelfDelegate.submitForm(
+        scope = viewModel.viewModelScope,
+        onAdded = { serverId ->
+            val servers = viewModel.uiState.value.audiobookshelf.servers
+            viewModel.setFocusIndex(servers.indexOfFirst { it.id == serverId }.takeIf { it >= 0 } ?: servers.size)
+            openAudiobookServer(viewModel, serverId)
+        },
+        onSignedIn = { viewModel.setFocusIndex(0) }
+    )
 }
 
 internal fun closeAudiobookshelfForm(viewModel: SettingsViewModel) {
+    val state = viewModel.uiState.value.audiobookshelf
     viewModel.audiobookshelfDelegate.closeForm()
-    viewModel.setFocusIndex(0)
+    viewModel.setFocusIndex(if (state.form?.kind == AudiobookshelfFormKind.ADDRESS) state.servers.size else 0)
 }
 
 @Composable

@@ -2,7 +2,31 @@
 <resources>
     <string name="settings_audiobookshelf_section_server">SERVIDOR</string>
     <string name="settings_audiobookshelf_server_title">Servidor de audiolibros</string>
-    <string name="settings_audiobookshelf_server_unconfigured">No configurado</string>
+    <string name="settings_audiobookshelf_section_servers">SERVIDORES</string>
+    <string name="settings_audiobookshelf_add_server">Añadir servidor</string>
+    <string name="settings_audiobookshelf_server_signed_in">Sesión iniciada como %1$s</string>
+    <string name="settings_audiobookshelf_server_signed_out">Sesión no iniciada</string>
+    <string name="settings_audiobookshelf_server_needs_sign_in">Vuelve a iniciar sesión</string>
+    <string name="settings_audiobookshelf_remove_row">Quitar servidor</string>
+    <string name="settings_audiobookshelf_remove_title">¿Quitar este servidor?</string>
+    <string name="settings_audiobookshelf_remove_message">Sus libros desaparecen de la página Audiolibros. En el servidor no cambia nada.</string>
+    <plurals name="settings_audiobookshelf_remove_downloads">
+        <item quantity="one">Se elimina %d libro descargado de este dispositivo.</item>
+        <item quantity="many">Se eliminan %d libros descargados de este dispositivo.</item>
+        <item quantity="other">Se eliminan %d libros descargados de este dispositivo.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_remove_unsent">
+        <item quantity="one">Tu progreso en %d libro no ha llegado al servidor y se perderá.</item>
+        <item quantity="many">Tu progreso en %d libros no ha llegado al servidor y se perderá.</item>
+        <item quantity="other">Tu progreso en %d libros no ha llegado al servidor y se perderá.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_signout_unsent">
+        <item quantity="one">Tu progreso en %d libro no ha llegado al servidor. Se enviará cuando vuelvas a iniciar sesión.</item>
+        <item quantity="many">Tu progreso en %d libros no ha llegado al servidor. Se enviará cuando vuelvas a iniciar sesión.</item>
+        <item quantity="other">Tu progreso en %d libros no ha llegado al servidor. Se enviará cuando vuelvas a iniciar sesión.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_remove_confirm">Quitar</string>
+    <string name="settings_audiobookshelf_remove_error">Conecta el almacenamiento donde están los libros de este servidor para quitarlo</string>
     <string name="settings_audiobookshelf_browser_title">Iniciar sesión en la página de acceso</string>
     <string name="settings_audiobookshelf_browser_subtitle">Abre la página de acceso de tu servidor</string>
     <string name="settings_audiobookshelf_password_title">Iniciar sesión con contraseña</string>

@@ -2,7 +2,34 @@
 <resources>
     <string name="settings_audiobookshelf_section_server">СЕРВЕР</string>
     <string name="settings_audiobookshelf_server_title">Сервер аудиокниг</string>
-    <string name="settings_audiobookshelf_server_unconfigured">Не настроен</string>
+    <string name="settings_audiobookshelf_section_servers">СЕРВЕРЫ</string>
+    <string name="settings_audiobookshelf_add_server">Добавить сервер</string>
+    <string name="settings_audiobookshelf_server_signed_in">Вход выполнен: %1$s</string>
+    <string name="settings_audiobookshelf_server_signed_out">Вход не выполнен</string>
+    <string name="settings_audiobookshelf_server_needs_sign_in">Войдите снова</string>
+    <string name="settings_audiobookshelf_remove_row">Убрать сервер</string>
+    <string name="settings_audiobookshelf_remove_title">Убрать этот сервер?</string>
+    <string name="settings_audiobookshelf_remove_message">Его книги исчезнут со страницы «Аудиокниги». На сервере ничего не изменится.</string>
+    <plurals name="settings_audiobookshelf_remove_downloads">
+        <item quantity="one">С этого устройства удалится %d скачанная книга.</item>
+        <item quantity="few">С этого устройства удалятся %d скачанные книги.</item>
+        <item quantity="many">С этого устройства удалятся %d скачанных книг.</item>
+        <item quantity="other">С этого устройства удалятся %d скачанной книги.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_remove_unsent">
+        <item quantity="one">Ваш прогресс в %d книге не дошёл до сервера и будет потерян.</item>
+        <item quantity="few">Ваш прогресс в %d книгах не дошёл до сервера и будет потерян.</item>
+        <item quantity="many">Ваш прогресс в %d книгах не дошёл до сервера и будет потерян.</item>
+        <item quantity="other">Ваш прогресс в %d книги не дошёл до сервера и будет потерян.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_signout_unsent">
+        <item quantity="one">Ваш прогресс в %d книге не дошёл до сервера. Он отправится, когда вы снова войдёте.</item>
+        <item quantity="few">Ваш прогресс в %d книгах не дошёл до сервера. Он отправится, когда вы снова войдёте.</item>
+        <item quantity="many">Ваш прогресс в %d книгах не дошёл до сервера. Он отправится, когда вы снова войдёте.</item>
+        <item quantity="other">Ваш прогресс в %d книги не дошёл до сервера. Он отправится, когда вы снова войдёте.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_remove_confirm">Убрать</string>
+    <string name="settings_audiobookshelf_remove_error">Чтобы убрать сервер, подключите накопитель, на котором лежат его книги</string>
     <string name="settings_audiobookshelf_browser_title">Войти на странице входа</string>
     <string name="settings_audiobookshelf_browser_subtitle">Открывает страницу входа вашего сервера</string>
     <string name="settings_audiobookshelf_password_title">Войти с паролем</string>

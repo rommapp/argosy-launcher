@@ -2,7 +2,28 @@
 <resources>
     <string name="settings_audiobookshelf_section_server">सर्वर</string>
     <string name="settings_audiobookshelf_server_title">ऑडियोबुक सर्वर</string>
-    <string name="settings_audiobookshelf_server_unconfigured">सेट नहीं है</string>
+    <string name="settings_audiobookshelf_section_servers">सर्वर</string>
+    <string name="settings_audiobookshelf_add_server">सर्वर जोड़ें</string>
+    <string name="settings_audiobookshelf_server_signed_in">%1$s के रूप में साइन इन है</string>
+    <string name="settings_audiobookshelf_server_signed_out">साइन इन नहीं है</string>
+    <string name="settings_audiobookshelf_server_needs_sign_in">फिर से साइन इन करें</string>
+    <string name="settings_audiobookshelf_remove_row">सर्वर हटाएं</string>
+    <string name="settings_audiobookshelf_remove_title">यह सर्वर हटाएं?</string>
+    <string name="settings_audiobookshelf_remove_message">इसकी किताबें ऑडियोबुक पेज से हट जाएंगी। सर्वर पर कुछ नहीं बदलेगा।</string>
+    <plurals name="settings_audiobookshelf_remove_downloads">
+        <item quantity="one">डाउनलोड की गई %d किताब इस डिवाइस से मिटा दी जाएगी।</item>
+        <item quantity="other">डाउनलोड की गई %d किताबें इस डिवाइस से मिटा दी जाएंगी।</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_remove_unsent">
+        <item quantity="one">%d किताब में आपकी प्रगति सर्वर तक नहीं पहुंची है और खो जाएगी।</item>
+        <item quantity="other">%d किताबों में आपकी प्रगति सर्वर तक नहीं पहुंची है और खो जाएगी।</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_signout_unsent">
+        <item quantity="one">%d किताब में आपकी प्रगति सर्वर तक नहीं पहुंची है। फिर से साइन इन करने पर वह भेजी जाएगी।</item>
+        <item quantity="other">%d किताबों में आपकी प्रगति सर्वर तक नहीं पहुंची है। फिर से साइन इन करने पर वह भेजी जाएगी।</item>
+    </plurals>
+    <string name="settings_audiobookshelf_remove_confirm">हटाएं</string>
+    <string name="settings_audiobookshelf_remove_error">इस सर्वर को हटाने के लिए वह स्टोरेज कनेक्ट करें जिस पर इसकी किताबें हैं</string>
     <string name="settings_audiobookshelf_browser_title">लॉगिन पेज पर साइन इन करें</string>
     <string name="settings_audiobookshelf_browser_subtitle">आपके सर्वर का लॉगिन पेज खोलता है</string>
     <string name="settings_audiobookshelf_password_title">पासवर्ड से साइन इन करें</string>

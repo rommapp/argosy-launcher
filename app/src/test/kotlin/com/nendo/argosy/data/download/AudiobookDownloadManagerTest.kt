@@ -5,6 +5,8 @@ import com.nendo.argosy.data.audiobook.AudiobookFileAccess
 import com.nendo.argosy.data.audiobook.AudiobookFolder
 import com.nendo.argosy.data.audiobook.FakeAudiobookDownloadDao
 import com.nendo.argosy.data.model.AudiobookDownloadState
+import com.nendo.argosy.data.model.AudiobookListening
+import com.nendo.argosy.data.model.AudiobookPosition
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +32,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.Instant
 import java.util.Collections
 import java.util.concurrent.TimeUnit
 
@@ -284,6 +287,49 @@ class AudiobookDownloadManagerTest {
         assertTrue(away.renameTo(home()))
         assertWhole()
     }
+
+    private suspend fun listenOn(serverId: String) {
+        val place = AudiobookPosition(60.0, 600.0)
+        bench.repository.recordPosition(serverId, "b1", place)
+        val heard = AudiobookListening("heard-$serverId", 0.0, 60.0, 60.0, Instant.EPOCH)
+        bench.repository.recordListening(serverId, "b1", heard)
+    }
+
+    @Test
+    fun `a removed server takes its books and progress along and leaves the other server alone`() = runBlocking {
+        val other = bench.signIn(server.url("/other").toString(), access = "b1")
+        manager.download(book)
+        awaitState(DownloadState.COMPLETED)
+        listenOn(book.serverId)
+        listenOn(other)
+        assertEquals(1, bench.repository.unsentBooks(book.serverId))
+
+        assertTrue(removal().remove(book.serverId))
+
+        assertFalse(home().exists())
+        assertNull(bench.servers.account(book.serverId))
+        assertTrue(stored().isEmpty())
+        assertTrue(bench.bookDao.books.value.none { it.serverId == book.serverId })
+        assertTrue(bench.bookDao.chapters.value.none { it.serverId == book.serverId })
+        assertEquals(0, bench.repository.unsentBooks(book.serverId))
+        assertEquals(1, bench.repository.unsentBooks(other))
+        assertTrue(bench.servers.account(other)!!.isSignedIn)
+    }
+
+    @Test
+    fun `a server with a book on a card that isn't connected stays whole`() = runBlocking {
+        manager.download(book)
+        awaitState(DownloadState.COMPLETED)
+        host.connected = false
+
+        assertFalse(removal().remove(book.serverId))
+
+        assertWhole()
+        assertTrue(bench.servers.account(book.serverId)!!.isSignedIn)
+        assertEquals(1, bench.bookDao.downloads.value.size)
+    }
+
+    private fun removal() = AudiobookServerRemoval(bench.servers, bench.session, manager, bench.repository)
 
     @Test
     fun `books move to the chosen folder and leave the player's own files alone`() = runBlocking {

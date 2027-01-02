@@ -18,6 +18,8 @@ internal fun settingsSectionTitle(
     SettingsSection.JELLYFIN -> stringResource(R.string.settings_shell_header_jellyfin)
     SettingsSection.NAVIDROME -> stringResource(R.string.settings_navidrome_header)
     SettingsSection.AUDIOBOOKSHELF -> stringResource(R.string.settings_audiobookshelf_header)
+    SettingsSection.AUDIOBOOKSHELF_SERVER ->
+        uiState.audiobookshelf.server?.name ?: stringResource(R.string.settings_audiobookshelf_header)
     SettingsSection.NETWORK_BLUETOOTH -> stringResource(R.string.settings_shell_header_network)
     SettingsSection.RETRO_ACHIEVEMENTS -> stringResource(R.string.settings_shell_header_retroachievements)
     SettingsSection.METADATA_PROVIDERS -> stringResource(R.string.settings_shell_header_metadata)

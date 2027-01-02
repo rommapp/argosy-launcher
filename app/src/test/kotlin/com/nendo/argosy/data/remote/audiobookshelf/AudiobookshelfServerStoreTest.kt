@@ -63,10 +63,10 @@ class AudiobookshelfServerStoreTest {
         val vault = SecretVault(FakeSecretCipher())
         val bench = AudiobookBench(SecretPreferencesStore(disk, vault))
 
-        bench.signIn("https://books.example")
+        val id = bench.signIn("https://books.example")
 
         assertTrue(vault.isSealed(disk.state.value[serverTokens]!!))
-        assertEquals(AudiobookshelfTokens("a1", "r1"), bench.servers.current.first()!!.tokens)
+        assertEquals(AudiobookshelfTokens("a1", "r1"), bench.servers.account(id)!!.tokens)
     }
 
     @Test
@@ -74,32 +74,77 @@ class AudiobookshelfServerStoreTest {
         val bench = AudiobookBench()
         val id = bench.signIn("https://books.example")
         bench.servers.signOut(id)
-        assertFalse(bench.servers.current.first()!!.isSignedIn)
+        assertFalse(bench.servers.account(id)!!.isSignedIn)
 
         assertEquals(id, bench.signIn("https://books.example", access = "a2"))
         assertEquals(1, bench.serverDao.rows.value.size)
     }
 
     @Test
-    fun `another account on the same server gets a row of its own`() = runBlocking {
+    fun `adding a server again and signing in to the account there changes its login only`() = runBlocking {
         val bench = AudiobookBench()
         val id = bench.signIn("https://books.example")
-        bench.servers.signIn(AudiobookshelfAccount("other", "b1", null))
 
-        val other = bench.servers.current.first()!!
-        assertNotEquals(id, other.server.id)
-        assertEquals("other", other.server.username)
+        assertEquals(id, bench.signIn("https://books.example", access = "a2"))
+
+        assertEquals(1, bench.serverDao.rows.value.size)
+        assertEquals("a2", bench.servers.account(id)!!.tokens!!.access)
+    }
+
+    @Test
+    fun `two accounts on one server are signed in side by side`() = runBlocking {
+        val bench = AudiobookBench()
+        val id = bench.signIn("https://books.example")
+        val other = bench.signIn("https://books.example", access = "b1", username = "other")
+
+        assertNotEquals(id, other)
+        assertEquals("a1", bench.servers.account(id)!!.tokens!!.access)
+        assertEquals("b1", bench.servers.account(other)!!.tokens!!.access)
+        assertEquals(listOf("reader", "other"), bench.servers.accounts.first().map { it.server.username })
+    }
+
+    @Test
+    fun `somebody else signing in where an account signed out leaves that account's row`() = runBlocking {
+        val bench = AudiobookBench()
+        val id = bench.signIn("https://books.example")
+        bench.servers.signOut(id)
+        val other = bench.servers.signIn(id, AudiobookshelfAccount("other", "b1", null))!!
+
+        assertNotEquals(id, other)
+        assertEquals("reader", bench.servers.account(id)!!.server.username)
         assertNull(bench.servers.account(id)!!.tokens)
     }
 
     @Test
-    fun `another address signs out of the one before it`() = runBlocking {
+    fun `another server leaves the one before it signed in`() = runBlocking {
         val bench = AudiobookBench()
         val id = bench.signIn("https://books.example")
-        bench.servers.setCurrentAddress("https://other.example")
+        bench.signIn("https://other.example", access = "b1")
 
-        assertEquals("https://other.example", bench.servers.current.first()!!.server.address)
-        assertFalse(bench.servers.account(id)!!.isSignedIn)
+        assertTrue(bench.servers.account(id)!!.isSignedIn)
+        assertEquals(
+            listOf("https://books.example", "https://other.example"),
+            bench.repository.servers.first().map { it.address }
+        )
+    }
+
+    @Test
+    fun `a server is out of the audiobooks until somebody signs in to it`() = runBlocking {
+        val bench = AudiobookBench()
+        val id = bench.servers.add("https://books.example")
+
+        assertEquals(id, bench.servers.add("https://books.example"))
+        assertTrue(bench.repository.servers.first().isEmpty())
+    }
+
+    @Test
+    fun `a sign-in to a server removed meanwhile is dropped`() = runBlocking {
+        val bench = AudiobookBench()
+        val id = bench.servers.add("https://books.example")
+        bench.servers.remove(id)
+
+        assertNull(bench.servers.signIn(id, AudiobookshelfAccount("reader", "a1", "r1")))
+        assertTrue(bench.servers.accounts.first().isEmpty())
     }
 
     @Test

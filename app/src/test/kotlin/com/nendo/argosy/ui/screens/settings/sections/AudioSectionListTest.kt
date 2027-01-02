@@ -7,6 +7,7 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.SoundFeedbackManager
 import com.nendo.argosy.ui.primitives.ValueRowKind
 import com.nendo.argosy.ui.screens.settings.AmbientAudioState
+import com.nendo.argosy.ui.screens.settings.AudiobookServerUi
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfState
 import com.nendo.argosy.ui.screens.settings.ServerState
 import com.nendo.argosy.ui.screens.settings.SettingsSection
@@ -79,9 +80,10 @@ class AudioSectionListTest {
 
     @Test
     fun `the book volume shows while signed in, with music on or off, and steps on its own`() {
-        val signedIn = ui().copy(audiobookshelf = AudiobookshelfState(isSignedIn = true))
-        val musicOff = ui(music = music.copy(enabled = false))
-            .copy(audiobookshelf = AudiobookshelfState(isSignedIn = true))
+        val server = AudiobookServerUi("s", "https://books.example", "reader", isSignedIn = true)
+        val books = AudiobookshelfState(servers = listOf(server.copy(id = "out", isSignedIn = false), server))
+        val signedIn = ui().copy(audiobookshelf = books)
+        val musicOff = ui(music = music.copy(enabled = false)).copy(audiobookshelf = books)
 
         assertEquals(
             listOf("gameMusicVolume", "gameBookVolume", "bgmShuffle"),

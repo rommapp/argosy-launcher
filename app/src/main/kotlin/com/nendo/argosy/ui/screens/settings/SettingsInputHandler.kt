@@ -27,6 +27,7 @@ import com.nendo.argosy.ui.screens.settings.sections.jellyfinFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.jellyfinSettings
 import com.nendo.argosy.ui.screens.settings.sections.librarySettings
 import com.nendo.argosy.ui.screens.settings.sections.metadataProvidersSettings
+import com.nendo.argosy.ui.screens.settings.sections.audiobookServerSettings
 import com.nendo.argosy.ui.screens.settings.sections.audiobookshelfFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.audiobookshelfSettings
 import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
@@ -125,6 +126,7 @@ class SettingsInputHandler(
             Triple(SettingsSection.JELLYFIN, jellyfinSettings, ::jellyfinFormOpen),
             Triple(SettingsSection.NAVIDROME, navidromeSettings, ::navidromeFormOpen),
             Triple(SettingsSection.AUDIOBOOKSHELF, audiobookshelfSettings, ::audiobookshelfFormOpen),
+            Triple(SettingsSection.AUDIOBOOKSHELF_SERVER, audiobookServerSettings, ::audiobookshelfFormOpen),
             Triple(SettingsSection.RETRO_ACHIEVEMENTS, raSettings, ::raFormOpen)
         )) {
             put(section, SectionListInput(viewModel, list, InputResult.HANDLED, formOpen = formOpen))

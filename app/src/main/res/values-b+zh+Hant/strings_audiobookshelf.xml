@@ -2,7 +2,25 @@
 <resources>
     <string name="settings_audiobookshelf_section_server">伺服器</string>
     <string name="settings_audiobookshelf_server_title">有聲書伺服器</string>
-    <string name="settings_audiobookshelf_server_unconfigured">尚未設定</string>
+    <string name="settings_audiobookshelf_section_servers">伺服器</string>
+    <string name="settings_audiobookshelf_add_server">新增伺服器</string>
+    <string name="settings_audiobookshelf_server_signed_in">已登入為 %1$s</string>
+    <string name="settings_audiobookshelf_server_signed_out">尚未登入</string>
+    <string name="settings_audiobookshelf_server_needs_sign_in">請重新登入</string>
+    <string name="settings_audiobookshelf_remove_row">移除伺服器</string>
+    <string name="settings_audiobookshelf_remove_title">要移除此伺服器嗎？</string>
+    <string name="settings_audiobookshelf_remove_message">它的書籍會從「有聲書」頁面消失，伺服器上的內容不會變更。</string>
+    <plurals name="settings_audiobookshelf_remove_downloads">
+        <item quantity="other">將從此裝置刪除%d本已下載的書。</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_remove_unsent">
+        <item quantity="other">有%d本書的進度尚未傳送到伺服器，將會遺失。</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_signout_unsent">
+        <item quantity="other">有%d本書的進度尚未傳送到伺服器，重新登入後會傳送。</item>
+    </plurals>
+    <string name="settings_audiobookshelf_remove_confirm">移除</string>
+    <string name="settings_audiobookshelf_remove_error">請連接此伺服器書籍所在的儲存裝置後再移除</string>
     <string name="settings_audiobookshelf_browser_title">在登入頁面登入</string>
     <string name="settings_audiobookshelf_browser_subtitle">開啟你的伺服器的登入頁面</string>
     <string name="settings_audiobookshelf_password_title">使用密碼登入</string>

@@ -2,7 +2,28 @@
 <resources>
     <string name="settings_audiobookshelf_section_server">SERVER</string>
     <string name="settings_audiobookshelf_server_title">Hörbuchserver</string>
-    <string name="settings_audiobookshelf_server_unconfigured">Nicht eingerichtet</string>
+    <string name="settings_audiobookshelf_section_servers">SERVER</string>
+    <string name="settings_audiobookshelf_add_server">Server hinzufügen</string>
+    <string name="settings_audiobookshelf_server_signed_in">Angemeldet als %1$s</string>
+    <string name="settings_audiobookshelf_server_signed_out">Nicht angemeldet</string>
+    <string name="settings_audiobookshelf_server_needs_sign_in">Erneut anmelden</string>
+    <string name="settings_audiobookshelf_remove_row">Server entfernen</string>
+    <string name="settings_audiobookshelf_remove_title">Diesen Server entfernen?</string>
+    <string name="settings_audiobookshelf_remove_message">Seine Bücher verschwinden von der Seite „Hörbücher“. Auf dem Server ändert sich nichts.</string>
+    <plurals name="settings_audiobookshelf_remove_downloads">
+        <item quantity="one">%d heruntergeladenes Buch wird von diesem Gerät gelöscht.</item>
+        <item quantity="other">%d heruntergeladene Bücher werden von diesem Gerät gelöscht.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_remove_unsent">
+        <item quantity="one">Dein Fortschritt in %d Buch ist noch nicht beim Server und geht verloren.</item>
+        <item quantity="other">Dein Fortschritt in %d Büchern ist noch nicht beim Server und geht verloren.</item>
+    </plurals>
+    <plurals name="settings_audiobookshelf_signout_unsent">
+        <item quantity="one">Dein Fortschritt in %d Buch ist noch nicht beim Server. Er wird gesendet, wenn du dich wieder anmeldest.</item>
+        <item quantity="other">Dein Fortschritt in %d Büchern ist noch nicht beim Server. Er wird gesendet, wenn du dich wieder anmeldest.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_remove_confirm">Entfernen</string>
+    <string name="settings_audiobookshelf_remove_error">Zum Entfernen muss der Speicher mit den Büchern dieses Servers verbunden sein</string>
     <string name="settings_audiobookshelf_browser_title">Auf der Anmeldeseite anmelden</string>
     <string name="settings_audiobookshelf_browser_subtitle">Öffnet die Anmeldeseite deines Servers</string>
     <string name="settings_audiobookshelf_password_title">Mit Passwort anmelden</string>

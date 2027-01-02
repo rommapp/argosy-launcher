@@ -114,6 +114,7 @@ import com.nendo.argosy.ui.screens.settings.components.NAVIDROME_LOGIN_SUBMIT_IN
 import com.nendo.argosy.ui.screens.settings.components.audiobookshelfFormMaxFocusIndex
 import com.nendo.argosy.ui.screens.settings.components.closeAudiobookshelfForm
 import com.nendo.argosy.ui.screens.settings.components.confirmAudiobookshelfForm
+import com.nendo.argosy.ui.screens.settings.sections.audiobookServerSettings
 import com.nendo.argosy.ui.screens.settings.sections.audiobookshelfSettings
 import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
@@ -165,6 +166,9 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.AUDIOBOOKSHELF -> state.audiobookshelf.form
             ?.let { confirmAudiobookshelfForm(vm, it, state.focusedIndex) }
             ?: audiobookshelfSettings.confirm(vm, state)
+        SettingsSection.AUDIOBOOKSHELF_SERVER -> state.audiobookshelf.form
+            ?.let { confirmAudiobookshelfForm(vm, it, state.focusedIndex) }
+            ?: audiobookServerSettings.confirm(vm, state)
         SettingsSection.NETWORK_BLUETOOTH -> InputResult.HANDLED
         SettingsSection.RETRO_ACHIEVEMENTS -> if (raFormOpen(state)) {
             when (state.focusedIndex) {
@@ -967,6 +971,8 @@ internal fun routeMaxFocusIndexOf(
     }
     SettingsSection.AUDIOBOOKSHELF -> state.audiobookshelf.form?.let(::audiobookshelfFormMaxFocusIndex)
         ?: audiobookshelfSettings.layout.maxFocusIndex(state)
+    SettingsSection.AUDIOBOOKSHELF_SERVER -> state.audiobookshelf.form?.let(::audiobookshelfFormMaxFocusIndex)
+        ?: audiobookServerSettings.layout.maxFocusIndex(state)
     SettingsSection.NETWORK_BLUETOOTH -> 0
     SettingsSection.RETRO_ACHIEVEMENTS -> if (raFormOpen(state)) 3 else raSettings.layout.maxFocusIndex(state)
     SettingsSection.METADATA_PROVIDERS -> metadataProvidersSettings.layout.maxFocusIndex(state)

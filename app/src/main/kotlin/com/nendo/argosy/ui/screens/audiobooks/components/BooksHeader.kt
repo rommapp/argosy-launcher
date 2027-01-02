@@ -136,7 +136,7 @@ private fun pageFacts(state: BooksUiState): String {
 @Composable
 private fun tileFacts(tile: BookTile): String {
     val facts = when (tile) {
-        is BookTile.Book -> listOfNotNull(tile.book.author, bookState(tile.book))
+        is BookTile.Book -> listOfNotNull(tile.book.author, bookState(tile.book), tile.book.serverName)
         is BookTile.Group -> listOf(
             groupedPluralResource(R.plurals.books_count, tile.group.books.size, tile.group.books.size),
             bookLength(tile.group.durationSeconds)

@@ -37,6 +37,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private val AUDIOBOOK_SECTIONS = setOf(
+    SettingsSection.AUDIOBOOKSHELF,
+    SettingsSection.AUDIOBOOKSHELF_SERVER,
+    SettingsSection.STORAGE_AUDIOBOOKS
+)
+
 internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
     vm.displayDelegate.state.onEach { display ->
         vm._uiState.update { current ->
@@ -264,7 +270,7 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
     vm.audiobookshelfDelegate.state.onEach { audiobookshelf ->
         vm._uiState.update { state ->
             val updated = state.copy(audiobookshelf = audiobookshelf)
-            if (state.currentSection in setOf(SettingsSection.AUDIOBOOKSHELF, SettingsSection.STORAGE_AUDIOBOOKS)) {
+            if (state.currentSection in AUDIOBOOK_SECTIONS) {
                 updated.copy(focusedIndex = state.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
             } else {
                 updated
@@ -1052,7 +1058,6 @@ internal fun routeLoadSettings(vm: SettingsViewModel): kotlinx.coroutines.Job =
         ))
         vm.jellyfinDelegate.refreshMediaDirPath(vm.viewModelScope)
         vm.navidromeDelegate.hydrate()
-        vm.audiobookshelfDelegate.hydrate()
 
         vm.storageDelegate.updateState(StorageState(
             romStoragePath = prefs.storage.romStoragePath ?: "",

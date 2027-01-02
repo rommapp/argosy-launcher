@@ -8,7 +8,8 @@ import java.io.File
 data class BookKey(val serverId: String, val itemId: String)
 
 /**
- * An audiobook as the Audiobooks page lists it. [positionSeconds] is where it was left.
+ * An audiobook as the Audiobooks page lists it. [positionSeconds] is where it was left, and
+ * [serverName] is set for a book that another server has too.
  */
 data class BookUi(
     val key: BookKey,
@@ -27,7 +28,8 @@ data class BookUi(
     val coverUrl: String?,
     val positionSeconds: Double = 0.0,
     val isFinished: Boolean = false,
-    val isOnDevice: Boolean = false
+    val isOnDevice: Boolean = false,
+    val serverName: String? = null
 ) {
     val isStarted: Boolean get() = !isFinished && positionSeconds > 0
 
@@ -69,18 +71,29 @@ internal fun bookShelvesOf(
     library: List<AudiobookEntity>,
     progress: List<AudiobookProgressEntity>,
     onDevice: Map<BookKey, File> = emptyMap(),
+    servers: List<BookServerUi> = emptyList(),
     coverUrl: (AudiobookEntity, bookFolder: File?) -> String?
 ): BookShelves {
     val byKey = progress.associateBy { BookKey(it.serverId, it.itemId) }
+    val names = servers.associate { it.id to it.name }
+    val onSeveral = if (names.isEmpty()) emptySet() else library.onSeveralServers()
     val books = library.map { book ->
         val key = BookKey(book.serverId, book.itemId)
         val bookFolder = onDevice[key]
-        book.toBookUi(byKey[key], coverUrl(book, bookFolder)).copy(isOnDevice = bookFolder != null)
+        book.toBookUi(byKey[key], coverUrl(book, bookFolder)).copy(
+            isOnDevice = bookFolder != null,
+            serverName = names[book.serverId].takeIf { book.work in onSeveral }
+        )
     }
     val listening = books.filter { it.isStarted && byKey[it.key]?.isHidden != true }
         .sortedByDescending { byKey[it.key]?.lastUpdate }
     return BookShelves(books, listening)
 }
+
+private val AudiobookEntity.work: Pair<String, String?> get() = title.lowercase() to author?.lowercase()
+
+private fun List<AudiobookEntity>.onSeveralServers(): Set<Pair<String, String?>> =
+    groupBy({ it.work }, { it.serverId }).filterValues { it.toSet().size > 1 }.keys
 
 internal fun AudiobookEntity.toBookUi(progress: AudiobookProgressEntity?, coverUrl: String?) = BookUi(
     key = BookKey(serverId, itemId),

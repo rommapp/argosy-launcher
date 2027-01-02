@@ -2,19 +2,27 @@ package com.nendo.argosy.ui.screens.audiobooks
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NotificationDuration
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
 import com.nendo.argosy.data.audiobook.AudiobookRepository
 import com.nendo.argosy.data.download.AudiobookDownloadManager
+import com.nendo.argosy.data.model.AudiobookServer
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.ui.audio.book.AudiobookPlayer
 import com.nendo.argosy.ui.audio.book.BookChapter
 import com.nendo.argosy.ui.audio.book.BookTimeline
+import com.nendo.argosy.ui.common.serverName
 import com.nendo.argosy.ui.gamesview.GamesViewDirection
 import com.nendo.argosy.ui.screens.home.games.toGamesViewSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +47,7 @@ class BooksViewModel @Inject constructor(
     private val player: AudiobookPlayer,
     private val downloads: AudiobookDownloadManager,
     private val quickNavigation: QuickNavigationSource,
+    private val notifications: NotificationManager,
     displayPreferences: DisplayPreferencesRepository
 ) : ViewModel() {
 
@@ -72,6 +81,7 @@ class BooksViewModel @Inject constructor(
 
     private val shelves = MutableStateFlow<BookShelves?>(null)
     private var syncing: Job? = null
+    private val askedToSignIn = mutableSetOf<String>()
 
     init {
         viewModelScope.launch {
@@ -80,7 +90,7 @@ class BooksViewModel @Inject constructor(
                 .distinctUntilChanged()
             combine(repository.library, repository.progress, repository.servers, onDevice) { library, progress, servers, stored ->
                 val byId = servers.associateBy { it.id }
-                bookShelvesOf(library, progress, stored) { book, bookFolder ->
+                bookShelvesOf(library, progress, stored, bookServersOf(servers)) { book, bookFolder ->
                     byId[book.serverId]?.let { repository.coverUrl(it, book, bookFolder) }
                 }
             }.distinctUntilChanged().flowOn(Dispatchers.Default).collect { loaded ->
@@ -98,7 +108,10 @@ class BooksViewModel @Inject constructor(
                 .collect { listing -> if (listing != null) _uiState.update { it.withListing(listing) } }
         }
         viewModelScope.launch {
-            repository.servers.collect { servers -> _uiState.update { it.copy(isSignedIn = servers.isNotEmpty()) } }
+            repository.servers.collect { servers ->
+                filter.setServers(bookServersOf(servers))
+                _uiState.update { it.copy(isSignedIn = servers.isNotEmpty()) }
+            }
         }
         viewModelScope.launch {
             repository.hasSquareCovers.collect { square -> _uiState.update { it.copy(hasSquareCovers = square) } }
@@ -118,9 +131,21 @@ class BooksViewModel @Inject constructor(
         if (syncing?.isActive == true) return
         syncing = viewModelScope.launch {
             _uiState.update { it.copy(isSyncing = true, hasSyncFailed = false) }
-            val answers = repository.servers.first().filterNot { it.needsSignIn }.map { repository.sync(it.id) }
+            val answers = repository.servers.first().filterNot { it.needsSignIn }
+                .map { async { repository.sync(it.id) } }
+                .awaitAll()
             _uiState.update { it.copy(isSyncing = false, hasSyncFailed = answers.any { answer -> answer.isFailure }) }
+            repository.servers.first().filter { it.needsSignIn }.forEach(::askToSignIn)
         }
+    }
+
+    private fun askToSignIn(server: AudiobookServer) {
+        if (!askedToSignIn.add(server.id)) return
+        notifications.show(
+            title = NotificationText.Res(R.string.books_sign_in_again_title),
+            subtitle = NotificationText.Res(R.string.books_sign_in_again_message, listOf(serverName(server.address))),
+            duration = NotificationDuration.LONG
+        )
     }
 
     fun setColumns(columns: Int) {

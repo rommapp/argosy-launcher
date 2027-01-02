@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface AudiobookServerDao {
 
-    @Query("SELECT * FROM audiobook_servers ORDER BY addedAt DESC")
+    @Query("SELECT * FROM audiobook_servers ORDER BY addedAt")
     fun observeAll(): Flow<List<AudiobookServerEntity>>
 
-    @Query("SELECT * FROM audiobook_servers ORDER BY addedAt DESC")
+    @Query("SELECT * FROM audiobook_servers ORDER BY addedAt")
     suspend fun getAll(): List<AudiobookServerEntity>
 
     @Query("SELECT * FROM audiobook_servers WHERE id = :serverId")

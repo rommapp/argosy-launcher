@@ -45,6 +45,12 @@
         <item quantity="other">Audiobookshelf %1$s, %2$d книги</item>
     </plurals>
     <string name="settings_audiobookshelf_connection_unknown">Выберите, чтобы проверить подключение</string>
+    <string name="settings_audiobookshelf_connection_through">%1$s, через %2$s</string>
+    <string name="settings_audiobookshelf_second_title">Второй адрес</string>
+    <string name="settings_audiobookshelf_second_none">Чтобы сервер был доступен и дома, и вне дома</string>
+    <string name="settings_audiobookshelf_second_label">Второй адрес (необязательно)</string>
+    <string name="settings_audiobookshelf_second_hint">Другой путь к этому серверу, например его адрес в домашней сети Wi-Fi. Argosy использует тот, что отвечает.</string>
+    <string name="settings_audiobookshelf_second_error_elsewhere">Этот адрес ведёт на другой сервер</string>
     <string name="settings_audiobookshelf_address_label">Адрес сервера</string>
     <string name="settings_audiobookshelf_address_save">Сохранить</string>
     <string name="settings_audiobookshelf_address_saving">Проверка сервера...</string>

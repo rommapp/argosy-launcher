@@ -62,6 +62,9 @@ interface AudiobookDao {
     @Query("SELECT itemId FROM audiobooks WHERE serverId = :serverId AND libraryId = :libraryId")
     suspend fun getItemIds(serverId: String, libraryId: String): List<String>
 
+    @Query("SELECT itemId FROM audiobooks WHERE serverId = :serverId ORDER BY updatedAt DESC, itemId LIMIT :limit")
+    suspend fun getLatestItemIds(serverId: String, limit: Int): List<String>
+
     @Query("SELECT DISTINCT libraryId FROM audiobooks WHERE serverId = :serverId")
     suspend fun getLibraryIds(serverId: String): List<String>
 

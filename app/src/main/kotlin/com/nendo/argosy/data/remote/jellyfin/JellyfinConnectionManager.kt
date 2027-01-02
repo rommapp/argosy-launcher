@@ -10,7 +10,9 @@ import android.provider.Settings
 import com.nendo.argosy.data.preferences.JellyfinPreferences
 import com.nendo.argosy.data.preferences.JellyfinPreferencesRepository
 import com.nendo.argosy.data.remote.ssl.isClientCertificateRejection
+import com.nendo.argosy.util.AddressPick
 import com.nendo.argosy.util.Logger
+import com.nendo.argosy.util.ServerAddresses
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -107,7 +109,7 @@ class JellyfinConnectionManager @Inject constructor(
 ) {
     private var api: JellyfinApi? = null
     @Volatile private var baseUrl: String = ""
-    @Volatile var addresses: JellyfinAddresses? = null
+    @Volatile var addresses: ServerAddresses? = null
         private set
     private var userId: String? = null
     private var deviceId: String? = null
@@ -155,17 +157,17 @@ class JellyfinConnectionManager @Inject constructor(
         registerNetworkCallback()
         if (!force && isRecentConnect(baseUrl, prefs.accessToken)) return
         val pick = pickAddress(stored, prefs.serverId)
-        if (pick !is JellyfinAddressPick.Found) Logger.info(TAG, "no address leads to the server: ${pick::class.simpleName}")
+        if (pick !is AddressPick.Found) Logger.info(TAG, "no address leads to the server: ${pick::class.simpleName}")
         when (pick) {
-            is JellyfinAddressPick.Found -> connect(pick.address, prefs.accessToken, prefs.userId, force)
-            JellyfinAddressPick.DifferentServer -> failConnection(SIGN_IN_EXPIRED_MESSAGE)
-            JellyfinAddressPick.Unreachable -> failConnection(UNREACHABLE_MESSAGE)
+            is AddressPick.Found -> connect(pick.address, prefs.accessToken, prefs.userId, force)
+            AddressPick.DifferentServer -> failConnection(SIGN_IN_EXPIRED_MESSAGE)
+            AddressPick.Unreachable -> failConnection(UNREACHABLE_MESSAGE)
         }
     }
 
-    private suspend fun pickAddress(stored: JellyfinAddresses, serverId: String?): JellyfinAddressPick =
+    private suspend fun pickAddress(stored: ServerAddresses, serverId: String?): AddressPick =
         if (stored.second == null) {
-            JellyfinAddressPick.Found(stored.primary)
+            AddressPick.Found(stored.primary)
         } else {
             stored.pick(serverId, ::publicInfoAt)
         }
@@ -198,9 +200,9 @@ class JellyfinConnectionManager @Inject constructor(
      * would otherwise produce relative addresses: no artwork offline, and a cache keyed on those
      * addresses missing bytes it already holds for the same images.
      */
-    private fun adoptStoredIdentity(prefs: JellyfinPreferences): JellyfinAddresses? {
+    private fun adoptStoredIdentity(prefs: JellyfinPreferences): ServerAddresses? {
         val primary = prefs.serverUrl?.takeIf { it.isNotBlank() }?.let(::normalizeServerUrl) ?: return null
-        val stored = JellyfinAddresses(primary, prefs.secondServerUrl?.takeIf { it.isNotBlank() }?.let(::normalizeServerUrl))
+        val stored = ServerAddresses(primary, prefs.secondServerUrl?.takeIf { it.isNotBlank() }?.let(::normalizeServerUrl))
         addresses = stored
         if (baseUrl !in stored.inOrder) baseUrl = primary
         if (userId == null) userId = prefs.userId
@@ -224,7 +226,7 @@ class JellyfinConnectionManager @Inject constructor(
         val prefs = jellyfinPreferencesRepository.preferences.first()
         val stored = adoptStoredIdentity(prefs) ?: return
         if (prefs.accessToken.isNullOrBlank() || isRecentConnect(baseUrl, prefs.accessToken)) return
-        val found = pickAddress(stored, prefs.serverId) as? JellyfinAddressPick.Found ?: return
+        val found = pickAddress(stored, prefs.serverId) as? AddressPick.Found ?: return
         if (isConnected() && found.address == baseUrl) return
         Logger.info(TAG, "network available, retrying the stored session")
         connect(found.address, prefs.accessToken, prefs.userId)
@@ -340,7 +342,7 @@ class JellyfinConnectionManager @Inject constructor(
         val primary = normalizeServerUrl(serverUrl)
         val prefs = jellyfinPreferencesRepository.preferences.first()
         val stored = adoptStoredIdentity(prefs)?.takeIf { it.primary == primary } ?: return primary
-        return (pickAddress(stored, prefs.serverId) as? JellyfinAddressPick.Found)?.address ?: primary
+        return (pickAddress(stored, prefs.serverId) as? AddressPick.Found)?.address ?: primary
     }
 
     private fun Throwable.failureReason(url: String, fallback: String): String =

@@ -11,7 +11,8 @@ private const val GENRE_SEPARATOR = "\n"
 
 /**
  * One account on one Audiobookshelf server. [username] is null for an address nobody has signed in
- * to yet, and [needsSignIn] is true once the server has ended the sign-in.
+ * to yet, and [needsSignIn] is true once the server has ended the sign-in. [secondAddress] is another
+ * way to the same server.
  */
 @Entity(tableName = "audiobook_servers")
 data class AudiobookServerEntity(
@@ -21,7 +22,8 @@ data class AudiobookServerEntity(
     val username: String?,
     val version: String?,
     val needsSignIn: Boolean,
-    val addedAt: Instant
+    val addedAt: Instant,
+    val secondAddress: String? = null
 ) {
     override fun toString(): String = "AudiobookServerEntity(version=$version, needsSignIn=$needsSignIn)"
 }

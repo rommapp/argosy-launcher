@@ -8,7 +8,10 @@ import com.squareup.moshi.JsonEncodingException
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -21,9 +24,11 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
 
 private const val CONNECT_TIMEOUT_SECONDS = 15L
 private const val READ_TIMEOUT_SECONDS = 60L
+private const val PROBE_TIMEOUT_SECONDS = 5L
 private const val APP_NAME = "audiobookshelf"
 private const val STATUS_PATH = "status"
 private const val MAX_ERROR_LENGTH = 200L
@@ -65,6 +70,8 @@ class AudiobookshelfApiClient @Inject constructor(
             .build()
     }
 
+    private val probeClient: OkHttpClient by lazy { newClient { callTimeout(PROBE_TIMEOUT_SECONDS, TimeUnit.SECONDS) } }
+
     internal fun newClient(configure: OkHttpClient.Builder.() -> Unit): OkHttpClient =
         httpClient.newBuilder().apply(configure).build()
 
@@ -84,6 +91,32 @@ class AudiobookshelfApiClient @Inject constructor(
             if (status.app != APP_NAME) throw NotAudiobookshelfException()
             val address = response.request.url.toString().removeSuffix(STATUS_PATH).trimEnd('/')
             status.toServer(address)
+        }
+    }
+
+    /**
+     * Whether Audiobookshelf answers at [serverUrl] within a few seconds.
+     */
+    suspend fun answersAt(serverUrl: String): Boolean = probe({ endpoint(serverUrl, STATUS_PATH) }) { response ->
+        runCatching { decode(response, statusAdapter).app == APP_NAME }.getOrDefault(false)
+    }
+
+    /**
+     * Whether the server at [serverUrl] has a cover for the book with [itemId].
+     */
+    suspend fun showsCover(serverUrl: String, itemId: String): Boolean = probe(
+        { endpoint(serverUrl, "api/items").addPathSegment(itemId).addPathSegment("cover").addQueryParameter("raw", "1") }
+    ) { it.isSuccessful }
+
+    private suspend fun probe(url: () -> HttpUrl.Builder, accepts: (Response) -> Boolean): Boolean {
+        val address = runCatching { url().build() }.getOrElse { return false }
+        val call = probeClient.newCall(Request.Builder().url(address).build())
+        return suspendCancellableCoroutine { waiting ->
+            waiting.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) = waiting.resume(false)
+                override fun onResponse(call: Call, response: Response) = waiting.resume(response.use(accepts))
+            })
         }
     }
 

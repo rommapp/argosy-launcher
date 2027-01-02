@@ -16,7 +16,9 @@ import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfBrowserSignIn
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfHttpException
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfLoginPageException
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfOutOfReachException
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfReturnAddressException
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfRoutes
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
@@ -56,6 +58,7 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
     private val servers: AudiobookshelfServerStore,
     private val api: AudiobookshelfApiClient,
     private val session: AudiobookshelfSession,
+    private val routes: AudiobookshelfRoutes,
     private val browserSignIn: AudiobookshelfBrowserSignIn,
     private val repository: AudiobookRepository,
     private val removal: AudiobookServerRemoval,
@@ -138,6 +141,10 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
 
     fun openAddressForm() = _state.update { it.copy(form = AudiobookshelfForm(AudiobookshelfFormKind.ADDRESS)) }
 
+    fun openSecondAddressForm(current: String?) = _state.update {
+        it.copy(form = AudiobookshelfForm(AudiobookshelfFormKind.SECOND_ADDRESS, address = current.orEmpty()))
+    }
+
     fun openPasswordForm() = _state.update { it.copy(form = AudiobookshelfForm(AudiobookshelfFormKind.PASSWORD)) }
 
     fun closeForm() = _state.update { it.copy(form = null) }
@@ -151,15 +158,17 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
     fun setPassword(password: String) = updateForm { it.copy(password = password, errorRes = null) }
 
     /**
-     * Sends the open form. [onAdded] gets the id of a server whose address was accepted, and
-     * [onSignedIn] runs once a password was.
+     * Sends the open form. [onAdded] gets the id of a server whose address was accepted, which is one
+     * already there when the address is another way to it. [onSaved] runs once a password or a second
+     * address was accepted.
      */
-    fun submitForm(scope: CoroutineScope, onAdded: (serverId: String) -> Unit, onSignedIn: () -> Unit) {
+    fun submitForm(scope: CoroutineScope, onAdded: (serverId: String) -> Unit, onSaved: () -> Unit) {
         val form = _state.value.form ?: return
         if (form.isBusy) return
         when (form.kind) {
             AudiobookshelfFormKind.ADDRESS -> addServer(scope, form.address.trim(), onAdded)
-            AudiobookshelfFormKind.PASSWORD -> signIn(scope, form.username.trim(), form.password, onSignedIn)
+            AudiobookshelfFormKind.SECOND_ADDRESS -> saveSecondAddress(scope, form.address.trim(), onSaved)
+            AudiobookshelfFormKind.PASSWORD -> signIn(scope, form.username.trim(), form.password, onSaved)
         }
     }
 
@@ -220,8 +229,11 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
         }
     }
 
+    private suspend fun reachableAddress(serverId: String): String? =
+        servers.account(serverId)?.server?.let { routes.addressOf(it) }
+
     private suspend fun browserAccount(serverId: String): Result<AudiobookshelfAccount?> {
-        val address = servers.account(serverId)?.server?.address ?: return Result.success(null)
+        val address = reachableAddress(serverId) ?: return Result.failure(AudiobookshelfOutOfReachException())
         browserSignIn.begin(address).onFailure { return Result.failure(it) }
         _state.update { it.copy(opensLoginPage = true) }
         return browserSignIn.finish()
@@ -237,12 +249,32 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
             val address = ServerAddress.resolve(typed) { api.status(it).isSuccess }
             api.status(address)
                 .onSuccess { server ->
-                    val serverId = servers.add(server.address)
+                    val known = routes.knownServerAt(server.address)
+                    known?.let { servers.setSecondAddress(it.id, server.address) }
+                    val serverId = known?.id ?: servers.add(server.address)
                     if (_state.value.form?.kind != AudiobookshelfFormKind.ADDRESS) return@onSuccess
                     closeForm()
                     onAdded(serverId)
                 }
                 .onFailure { error -> updateForm { it.copy(isBusy = false, errorRes = messageFor(error)) } }
+        }
+    }
+
+    private fun saveSecondAddress(scope: CoroutineScope, typed: String, onSaved: () -> Unit) {
+        val serverId = _state.value.page?.serverId ?: return
+        updateForm { it.copy(isBusy = true, errorRes = null) }
+        scope.launch {
+            val server = servers.account(serverId)?.server ?: return@launch closeForm()
+            val resolved = ServerAddress.resolve(typed) { api.status(it).isSuccess }.trimEnd('/')
+            val address = api.status(resolved).getOrNull()?.address ?: resolved
+            if (address.isNotBlank() && routes.leadsElsewhere(server, address)) {
+                updateForm { it.copy(isBusy = false, errorRes = R.string.settings_audiobookshelf_second_error_elsewhere) }
+                return@launch
+            }
+            servers.setSecondAddress(serverId, address.ifBlank { null })
+            closeForm()
+            onSaved()
+            refreshConnection(serverId)
         }
     }
 
@@ -254,8 +286,13 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
         val serverId = _state.value.page?.serverId ?: return
         updateForm { it.copy(isBusy = true, errorRes = null) }
         scope.launch {
-            val address = servers.account(serverId)?.server?.address ?: return@launch closeForm()
-            api.login(address, username, password)
+            val address = reachableAddress(serverId)
+            val answer = if (address == null) {
+                Result.failure(AudiobookshelfOutOfReachException())
+            } else {
+                api.login(address, username, password)
+            }
+            answer
                 .onSuccess { account ->
                     closeForm()
                     onSignedIn()
@@ -272,12 +309,14 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
     }
 
     private suspend fun refreshConnection(serverId: String) {
-        val address = servers.account(serverId)?.server?.address ?: return
+        val server = servers.account(serverId)?.server ?: return
         updatePage(serverId) { it.copy(connection = AudiobookshelfConnection.CHECKING, errorRes = null) }
+        val address = routes.lookAgain(server) ?: return showFailure(serverId, AudiobookshelfOutOfReachException())
         val status = api.status(address).getOrElse { error -> return showFailure(serverId, error) }
-        servers.setVersion(address, status.version)
+        servers.setVersion(server.address, status.version)
         updatePage(serverId) {
             it.copy(
+                reachedAt = address,
                 version = status.version,
                 allowsPassword = status.allowsPassword,
                 allowsBrowser = status.allowsBrowser,
@@ -310,7 +349,8 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
         address = server.address,
         userName = server.username,
         isSignedIn = isSignedIn,
-        needsSignIn = server.needsSignIn
+        needsSignIn = server.needsSignIn,
+        secondAddress = server.secondAddress
     )
 
     @StringRes

@@ -83,6 +83,9 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
     lateinit var jellyfinConnectionManager: com.nendo.argosy.data.remote.jellyfin.JellyfinConnectionManager
 
     @Inject
+    lateinit var audiobookshelfRoutes: dagger.Lazy<com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfRoutes>
+
+    @Inject
     lateinit var socialSyncCoordinator: com.nendo.argosy.data.sync.SocialSyncCoordinator
 
     @Inject
@@ -524,7 +527,12 @@ class ArgosyApp : Application(), Configuration.Provider, ImageLoaderFactory {
             .okHttpClient(okHttpClient)
             .components {
                 add(com.nendo.argosy.ui.coil.PixelLookInterceptor(this@ArgosyApp))
-                add(com.nendo.argosy.ui.coil.JellyfinArtworkInterceptor(jellyfinConnectionManager))
+                add(
+                    com.nendo.argosy.ui.coil.ServerArtworkInterceptor {
+                        jellyfinConnectionManager.addresses?.to(jellyfinConnectionManager.getBaseUrl())
+                    }
+                )
+                add(com.nendo.argosy.ui.coil.ServerArtworkInterceptor { audiobookshelfRoutes.get().liveServerOf(it) })
                 add(AppIconFetcher.Factory(packageManager, iconPackRepository))
                 add(com.nendo.argosy.ui.coil.AppIconKeyer(iconPackRepository))
                 add(UprightBox3dFetcher.Factory())

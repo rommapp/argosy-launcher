@@ -41,6 +41,12 @@
         <item quantity="other">Audiobookshelf %1$s, %2$d títulos</item>
     </plurals>
     <string name="settings_audiobookshelf_connection_unknown">Selecciona para comprobar la conexión</string>
+    <string name="settings_audiobookshelf_connection_through">%1$s, a través de %2$s</string>
+    <string name="settings_audiobookshelf_second_title">Segunda dirección</string>
+    <string name="settings_audiobookshelf_second_none">Para llegar a este servidor en casa y fuera de ella</string>
+    <string name="settings_audiobookshelf_second_label">Segunda dirección (opcional)</string>
+    <string name="settings_audiobookshelf_second_hint">Otra forma de llegar a este servidor, como su dirección en la Wi-Fi de tu casa. Argosy usa la que responda.</string>
+    <string name="settings_audiobookshelf_second_error_elsewhere">Esa dirección lleva a otro servidor</string>
     <string name="settings_audiobookshelf_address_label">Dirección del servidor</string>
     <string name="settings_audiobookshelf_address_save">Guardar</string>
     <string name="settings_audiobookshelf_address_saving">Comprobando el servidor...</string>

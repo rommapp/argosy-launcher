@@ -37,6 +37,12 @@
         <item quantity="other">Audiobookshelf %1$s, %2$d टाइटल</item>
     </plurals>
     <string name="settings_audiobookshelf_connection_unknown">कनेक्शन जाँचने के लिए चुनें</string>
+    <string name="settings_audiobookshelf_connection_through">%1$s, %2$s के ज़रिए</string>
+    <string name="settings_audiobookshelf_second_title">दूसरा एड्रेस</string>
+    <string name="settings_audiobookshelf_second_none">ताकि यह सर्वर घर पर और बाहर दोनों जगह चले</string>
+    <string name="settings_audiobookshelf_second_label">दूसरा एड्रेस (वैकल्पिक)</string>
+    <string name="settings_audiobookshelf_second_hint">इस सर्वर तक पहुँचने का दूसरा रास्ता, जैसे घर के Wi-Fi पर इसका एड्रेस। जो एड्रेस जवाब देता है, Argosy वही इस्तेमाल करता है।</string>
+    <string name="settings_audiobookshelf_second_error_elsewhere">यह एड्रेस किसी और सर्वर पर ले जाता है</string>
     <string name="settings_audiobookshelf_address_label">सर्वर पता</string>
     <string name="settings_audiobookshelf_address_save">सेव करें</string>
     <string name="settings_audiobookshelf_address_saving">सर्वर जाँचा जा रहा है...</string>

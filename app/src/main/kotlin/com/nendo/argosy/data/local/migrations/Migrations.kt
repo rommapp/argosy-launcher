@@ -5020,6 +5020,12 @@ object Migration_259_260 : Migration(259, 260) {
     }
 }
 
+object Migration_260_261 : Migration(260, 261) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `audiobook_servers` ADD COLUMN `secondAddress` TEXT")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

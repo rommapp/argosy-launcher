@@ -216,7 +216,7 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.AudiobookLibraryEntity::class,
         com.nendo.argosy.data.local.entity.AudiobookDownloadEntity::class
     ],
-    version = 260,
+    version = 261,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

@@ -2,6 +2,7 @@ package com.nendo.argosy.ui.screens.settings.sections
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Password
@@ -15,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.R
 import com.nendo.argosy.core.input.SoundType
+import com.nendo.argosy.ui.common.serverName
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.screens.settings.AudiobookServerExit
 import com.nendo.argosy.ui.screens.settings.AudiobookServerPage
@@ -35,7 +37,7 @@ internal val audiobookServerSettings = SettingsSectionList(
         SettingsGroup(
             key = "audiobookServer",
             titleRes = R.string.settings_audiobookshelf_section_server,
-            items = listOf(browserRow(), passwordRow(), connectionRow(), signOutRow(), removeRow())
+            items = listOf(browserRow(), passwordRow(), connectionRow(), secondAddressRow(), signOutRow(), removeRow())
         )
     )
 )
@@ -83,7 +85,32 @@ private fun connectionRow(): SettingsRow = SettingsRow.StatusAction(
         )
     },
     perform = { vm, _ -> vm.audiobookshelfDelegate.checkConnection(vm.viewModelScope) },
-    subtitle = { state -> state.audiobookshelf.page?.let { connectionSubtitle(it) }.orEmpty() }
+    subtitle = { state ->
+        val page = state.audiobookshelf.page
+        val address = page?.reachedAt?.takeIf {
+            state.audiobookshelf.server?.secondAddress != null && page.connection == AudiobookshelfConnection.CONNECTED
+        }
+        val answer = page?.let { connectionSubtitle(it) }.orEmpty()
+        if (address == null) {
+            answer
+        } else {
+            stringResource(R.string.settings_audiobookshelf_connection_through, answer, serverName(address))
+        }
+    }
+)
+
+private fun secondAddressRow(): SettingsRow = SettingsRow.StatusAction(
+    key = "audiobookServerSecondAddress",
+    labelRes = R.string.settings_audiobookshelf_second_title,
+    status = { ActionStatus(icon = Icons.Default.AddLink) },
+    perform = { vm, state ->
+        vm.audiobookshelfDelegate.openSecondAddressForm(state.audiobookshelf.server?.secondAddress)
+        vm.setFocusIndex(0)
+    },
+    subtitle = {
+        it.audiobookshelf.server?.secondAddress ?: stringResource(R.string.settings_audiobookshelf_second_none)
+    },
+    visibleWhen = { it.audiobookshelf.server != null }
 )
 
 private fun signOutRow(): SettingsRow = exitRow(

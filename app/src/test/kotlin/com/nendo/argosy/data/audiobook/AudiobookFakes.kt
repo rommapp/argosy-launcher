@@ -21,6 +21,7 @@ import com.nendo.argosy.data.model.AudiobookDownloadState
 import com.nendo.argosy.data.preferences.AudiobookshelfPreferencesRepository
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfRoutes
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
 import com.nendo.argosy.data.remote.romm.LibrarySyncPace
@@ -28,7 +29,11 @@ import com.nendo.argosy.data.remote.ssl.UserCertStore
 import com.squareup.moshi.Moshi
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -62,6 +67,9 @@ class FakeAudiobookServerDao : AudiobookServerDao {
 
     override suspend fun setVersion(address: String, version: String) =
         change({ it.address == address }) { it.copy(version = version) }
+
+    override suspend fun setSecondAddress(serverId: String, secondAddress: String?) =
+        change({ it.id == serverId }) { it.copy(secondAddress = secondAddress) }
 
     override suspend fun setNeedsSignIn(serverId: String, needsSignIn: Boolean) =
         change({ it.id == serverId }) { it.copy(needsSignIn = needsSignIn) }
@@ -124,6 +132,9 @@ class FakeAudiobookDao : AudiobookDao {
 
     override suspend fun getItemIds(serverId: String, libraryId: String): List<String> =
         books.value.filter { it.serverId == serverId && it.libraryId == libraryId }.map { it.itemId }
+
+    override suspend fun getLatestItemIds(serverId: String, limit: Int): List<String> =
+        books.value.filter { it.serverId == serverId }.sortedByDescending { it.updatedAt }.take(limit).map { it.itemId }
 
     override suspend fun getLibraryIds(serverId: String): List<String> =
         books.value.filter { it.serverId == serverId }.map { it.libraryId }.distinct()
@@ -294,7 +305,11 @@ class AudiobookBench(
     val bookDao = FakeAudiobookDao()
     val progressDao = FakeAudiobookProgressDao(bookDao)
     val servers = AudiobookshelfServerStore(serverDao, preferences)
-    val session = AudiobookshelfSession(servers, api)
+    val networks = MutableSharedFlow<Unit>()
+    val routes = AudiobookshelfRoutes(
+        serverDao, bookDao, api, networks, CoroutineScope(Dispatchers.IO + SupervisorJob()), System::currentTimeMillis
+    )
+    val session = AudiobookshelfSession(servers, api, routes)
     val repository = AudiobookRepository(
         serverStore = servers,
         api = api,

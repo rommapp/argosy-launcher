@@ -33,6 +33,12 @@
         <item quantity="other">Audiobookshelf %1$s，%2$d 本</item>
     </plurals>
     <string name="settings_audiobookshelf_connection_unknown">选择以检查连接</string>
+    <string name="settings_audiobookshelf_connection_through">%1$s，通过 %2$s</string>
+    <string name="settings_audiobookshelf_second_title">第二个地址</string>
+    <string name="settings_audiobookshelf_second_none">在家和外出时都能访问此服务器</string>
+    <string name="settings_audiobookshelf_second_label">第二个地址（可选）</string>
+    <string name="settings_audiobookshelf_second_hint">访问此服务器的另一种方式，例如它在家中 Wi-Fi 上的地址。Argosy 会使用有响应的那个。</string>
+    <string name="settings_audiobookshelf_second_error_elsewhere">该地址指向另一台服务器</string>
     <string name="settings_audiobookshelf_address_label">服务器地址</string>
     <string name="settings_audiobookshelf_address_save">保存</string>
     <string name="settings_audiobookshelf_address_saving">正在检查服务器...</string>

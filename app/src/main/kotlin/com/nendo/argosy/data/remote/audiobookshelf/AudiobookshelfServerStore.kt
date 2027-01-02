@@ -64,7 +64,8 @@ class AudiobookshelfServerStore @Inject constructor(
         val known = dao.getAll().firstOrNull { it.address == asked.address && it.username == account.username }
         val server = known
             ?: asked.takeIf { it.username == null }
-            ?: newServer(asked.address, account.username).copy(version = asked.version)
+            ?: newServer(asked.address, account.username)
+                .copy(version = asked.version, secondAddress = asked.secondAddress)
         if (server.id != asked.id && asked.username == null) dao.delete(asked.id)
         dao.upsert(server.copy(username = account.username, needsSignIn = false))
         preferences.setTokens(server.id, AudiobookshelfTokens(account.accessToken, account.refreshToken))
@@ -92,6 +93,13 @@ class AudiobookshelfServerStore @Inject constructor(
      */
     suspend fun endSignIn(serverId: String, refused: AudiobookshelfTokens) = changes.withLock {
         if (preferences.removeRefusedTokens(serverId, refused)) dao.setNeedsSignIn(serverId, true)
+    }
+
+    /**
+     * Keeps another way to the same server, or only its first address with null.
+     */
+    suspend fun setSecondAddress(serverId: String, address: String?) = changes.withLock {
+        dao.setSecondAddress(serverId, address?.takeIf { it != dao.get(serverId)?.address })
     }
 
     suspend fun setVersion(address: String, version: String?) {

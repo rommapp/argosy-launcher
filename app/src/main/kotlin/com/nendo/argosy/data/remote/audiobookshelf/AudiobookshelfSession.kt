@@ -23,7 +23,8 @@ class AudiobookshelfSignedOutException : IOException("Signed out")
 @Singleton
 class AudiobookshelfSession @Inject constructor(
     private val servers: AudiobookshelfServerStore,
-    private val api: AudiobookshelfApiClient
+    private val api: AudiobookshelfApiClient,
+    private val routes: AudiobookshelfRoutes
 ) {
     private val renewals = KeyedMutex()
 
@@ -52,19 +53,32 @@ class AudiobookshelfSession @Inject constructor(
      * Tells the server that [account] is signed out. Nothing changes on this device.
      */
     suspend fun endOnServer(account: AudiobookshelfServerAccount) {
-        account.tokens?.refresh?.let { api.logout(account.server.address, it) }
+        val refreshToken = account.tokens?.refresh ?: return
+        routes.addressOf(account.server)?.let { api.logout(it, refreshToken) }
     }
 
     suspend fun <T> call(
         serverId: String,
         block: suspend (serverUrl: String, accessToken: String) -> Result<T>
     ): Result<T> {
-        val account = servers.account(serverId) ?: return signedOut()
-        val tokens = account.tokens ?: return signedOut()
-        val answer = block(account.server.address, tokens.access)
+        val server = servers.account(serverId)?.server ?: return signedOut()
+        val address = routes.addressOf(server) ?: return Result.failure(AudiobookshelfOutOfReachException())
+        val answer = callAt(address, serverId, block)
+        if (!answer.exceptionOrNull().isOutOfReach()) return answer
+        val other = routes.otherThan(server, address) ?: return answer
+        return callAt(other, serverId, block)
+    }
+
+    private suspend fun <T> callAt(
+        address: String,
+        serverId: String,
+        block: suspend (serverUrl: String, accessToken: String) -> Result<T>
+    ): Result<T> {
+        val tokens = servers.account(serverId)?.tokens ?: return signedOut()
+        val answer = block(address, tokens.access)
         if (!answer.exceptionOrNull().isUnauthorized()) return answer
         val renewed = renew(serverId, tokens.access)
-        return block(account.server.address, renewed.getOrElse { return Result.failure(it) })
+        return block(address, renewed.getOrElse { return Result.failure(it) })
     }
 
     suspend fun accessToken(serverId: String): String? = servers.account(serverId)?.tokens?.access
@@ -87,7 +101,8 @@ class AudiobookshelfSession @Inject constructor(
             servers.endSignIn(serverId, tokens)
             return signedOut()
         }
-        val answer = api.refresh(account.server.address, refreshToken)
+        val address = routes.addressOf(account.server) ?: return Result.failure(AudiobookshelfOutOfReachException())
+        val answer = api.refresh(address, refreshToken)
         val renewed = answer.getOrElse { error ->
             if (!error.isUnauthorized()) return Result.failure(error)
             Logger.warn(TAG, "The server ended this sign-in")
@@ -103,4 +118,7 @@ class AudiobookshelfSession @Inject constructor(
 
     private fun Throwable?.isUnauthorized(): Boolean =
         this is AudiobookshelfHttpException && code == HTTP_UNAUTHORIZED
+
+    private fun Throwable?.isOutOfReach(): Boolean =
+        this is IOException && this !is AudiobookshelfHttpException && this !is AudiobookshelfSignedOutException
 }

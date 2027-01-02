@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.nendo.argosy.data.download.AudiobookDownload
 import com.nendo.argosy.ui.common.serverName
 
-enum class AudiobookshelfFormKind { ADDRESS, PASSWORD }
+enum class AudiobookshelfFormKind { ADDRESS, SECOND_ADDRESS, PASSWORD }
 
 /**
  * A form open on the Audiobookshelf page. [openField] is the field the on-screen keyboard types into.
@@ -34,7 +34,8 @@ data class AudiobookServerUi(
     val address: String,
     val userName: String?,
     val isSignedIn: Boolean,
-    val needsSignIn: Boolean = false
+    val needsSignIn: Boolean = false,
+    val secondAddress: String? = null
 ) {
     val name: String get() = serverName(address)
 
@@ -42,10 +43,12 @@ data class AudiobookServerUi(
 }
 
 /**
- * What the server with [serverId] last answered, for its own page.
+ * What the server with [serverId] last answered, for its own page. [reachedAt] is the one of its
+ * addresses that answered.
  */
 data class AudiobookServerPage(
     val serverId: String,
+    val reachedAt: String? = null,
     val connection: AudiobookshelfConnection = AudiobookshelfConnection.UNKNOWN,
     val version: String? = null,
     val itemCount: Int? = null,

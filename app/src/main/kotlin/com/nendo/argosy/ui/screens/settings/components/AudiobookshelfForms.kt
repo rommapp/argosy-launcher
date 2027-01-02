@@ -44,7 +44,7 @@ private class FormField(
 
 private val AudiobookshelfFormKind.fieldCount: Int
     get() = when (this) {
-        AudiobookshelfFormKind.ADDRESS -> 1
+        AudiobookshelfFormKind.ADDRESS, AudiobookshelfFormKind.SECOND_ADDRESS -> 1
         AudiobookshelfFormKind.PASSWORD -> 2
     }
 
@@ -72,7 +72,7 @@ private fun submit(viewModel: SettingsViewModel) {
             viewModel.setFocusIndex(servers.indexOfFirst { it.id == serverId }.takeIf { it >= 0 } ?: servers.size)
             openAudiobookServer(viewModel, serverId)
         },
-        onSignedIn = { viewModel.setFocusIndex(0) }
+        onSaved = { viewModel.setFocusIndex(0) }
     )
 }
 
@@ -93,6 +93,15 @@ internal fun AudiobookshelfFormPane(form: AudiobookshelfForm, focusedIndex: Int,
                 onTextChange = delegate::setAddress,
                 type = KeyboardFieldType.URI,
                 placeholder = R.string.settings_audiobookshelf_address_placeholder
+            )
+        )
+        AudiobookshelfFormKind.SECOND_ADDRESS -> listOf(
+            FormField(
+                label = R.string.settings_audiobookshelf_second_label,
+                text = form.address,
+                onTextChange = delegate::setAddress,
+                type = KeyboardFieldType.URI,
+                placeholder = R.string.settings_audiobookshelf_second_placeholder
             )
         )
         AudiobookshelfFormKind.PASSWORD -> listOf(
@@ -128,6 +137,14 @@ internal fun AudiobookshelfFormPane(form: AudiobookshelfForm, focusedIndex: Int,
                 onSubmit = { submit(viewModel) }
             )
         }
+        if (form.kind == AudiobookshelfFormKind.SECOND_ADDRESS) {
+            Text(
+                text = stringResource(R.string.settings_audiobookshelf_second_hint),
+                color = LocalArgosyTheme.current.textSecondary,
+                style = LocalArgosyType.current.caption,
+                modifier = Modifier.padding(start = Dimens.spacingSm)
+            )
+        }
         if (form.errorRes != null) {
             Text(
                 text = stringResource(form.errorRes),
@@ -153,7 +170,7 @@ internal fun AudiobookshelfFormPane(form: AudiobookshelfForm, focusedIndex: Int,
 
 @StringRes
 private fun submitLabel(form: AudiobookshelfForm): Int = when (form.kind) {
-    AudiobookshelfFormKind.ADDRESS ->
+    AudiobookshelfFormKind.ADDRESS, AudiobookshelfFormKind.SECOND_ADDRESS ->
         if (form.isBusy) R.string.settings_audiobookshelf_address_saving else R.string.settings_audiobookshelf_address_save
     AudiobookshelfFormKind.PASSWORD ->
         if (form.isBusy) R.string.settings_audiobookshelf_password_busy else R.string.settings_audiobookshelf_password_submit

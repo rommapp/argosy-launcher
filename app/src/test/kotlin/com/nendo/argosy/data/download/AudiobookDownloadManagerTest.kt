@@ -105,7 +105,7 @@ class AudiobookDownloadManagerTest {
         queue = FakeAudiobookDownloadDao(bench.bookDao),
         books = bench.bookDao,
         repository = bench.repository,
-        files = AudiobookFileAccess(bench.servers, bench.session, bench.api),
+        files = AudiobookFileAccess(bench.servers, bench.session, bench.api, bench.routes),
         folder = bench.folder,
         host = host,
         connectivity = DownloadConnectivity.AlwaysAvailable,
@@ -156,7 +156,7 @@ class AudiobookDownloadManagerTest {
         assertEquals(500_000L, done.downloadedBytes)
         assertTrue(done.isNew)
         val details = bench.repository.observeBook(book.serverId, book.itemId).first()!!
-        val addresses = AudiobookFileAccess(bench.servers, bench.session, bench.api).addressesOf(details)
+        val addresses = AudiobookFileAccess(bench.servers, bench.session, bench.api, bench.routes).addressesOf(details)
         assertTrue(addresses.all { it.startsWith("file:") })
         assertTrue(bench.repository.coverUrl(details.book)!!.startsWith("file:"))
     }

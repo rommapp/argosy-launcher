@@ -24,6 +24,9 @@ interface AudiobookServerDao {
     @Query("UPDATE audiobook_servers SET username = :username WHERE id = :serverId")
     suspend fun setUsername(serverId: String, username: String)
 
+    @Query("UPDATE audiobook_servers SET secondAddress = :secondAddress WHERE id = :serverId")
+    suspend fun setSecondAddress(serverId: String, secondAddress: String?)
+
     @Query("UPDATE audiobook_servers SET version = :version WHERE address = :address")
     suspend fun setVersion(address: String, version: String)
 

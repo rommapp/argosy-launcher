@@ -71,6 +71,20 @@
     </plurals>
     <!-- Second line of that row before the server has been asked. -->
     <string name="settings_audiobookshelf_connection_unknown">Select to check the connection</string>
+    <!-- Second line of that row for a server with two addresses. %1$s is one of the lines above, %2$s the address that answered. -->
+    <string name="settings_audiobookshelf_connection_through">%1$s, through %2$s</string>
+    <!-- Row that opens the form for another address of the same server. Noun phrase. -->
+    <string name="settings_audiobookshelf_second_title">Second Address</string>
+    <!-- Second line of that row without a second address. -->
+    <string name="settings_audiobookshelf_second_none">For reaching this server both at home and away</string>
+    <!-- Label of the second address field. Noun phrase. -->
+    <string name="settings_audiobookshelf_second_label">Second Address (optional)</string>
+    <!-- Example address shown in the empty field. A URL, never translated. -->
+    <string name="settings_audiobookshelf_second_placeholder" translatable="false">http://192.168.1.10:13378</string>
+    <!-- Explanation under the second address field. -->
+    <string name="settings_audiobookshelf_second_hint">Another way to reach this server, like its address on your home Wi-Fi. Argosy picks the one that answers.</string>
+    <!-- Error under the second address field. -->
+    <string name="settings_audiobookshelf_second_error_elsewhere">That address leads to a different server</string>
 
     <!-- Label of the server address field. Noun phrase. -->
     <string name="settings_audiobookshelf_address_label">Server Address</string>

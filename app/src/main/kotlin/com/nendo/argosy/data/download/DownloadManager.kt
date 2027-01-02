@@ -181,7 +181,7 @@ class DownloadManager internal constructor(
     private val soundManager: AppEventFeedback,
     private val m3uManager: M3uManager,
     private val thermalManager: dagger.Lazy<DownloadThermalManager>,
-    private val mediaDownloadManager: dagger.Lazy<MediaDownloadManager>,
+    private val sideQueues: SideDownloadQueues,
     private val musicDirectoryManager: MusicDirectoryManager,
     private val attributionRepository: StorageAttributionRepository,
     private val syncPreferencesRepository: SyncPreferencesRepository,
@@ -206,7 +206,7 @@ class DownloadManager internal constructor(
         soundManager: AppEventFeedback,
         m3uManager: M3uManager,
         thermalManager: dagger.Lazy<DownloadThermalManager>,
-        mediaDownloadManager: dagger.Lazy<MediaDownloadManager>,
+        sideQueues: SideDownloadQueues,
         musicDirectoryManager: MusicDirectoryManager,
         attributionRepository: StorageAttributionRepository,
         syncPreferencesRepository: SyncPreferencesRepository,
@@ -220,7 +220,7 @@ class DownloadManager internal constructor(
     ) : this(
         gameDao, gameDiscDao, gameFileDao, downloadQueueDao, platformDao, romMRepository,
         storagePreferencesRepository, displayPreferencesRepository, soundManager, m3uManager, thermalManager,
-        mediaDownloadManager, musicDirectoryManager, attributionRepository, syncPreferencesRepository,
+        sideQueues, musicDirectoryManager, attributionRepository, syncPreferencesRepository,
         homeTileRepository, homeTilePromptQueue, customGridShapeStore, extContentOrganizer,
         romStagingManager, platformFolderResolver,
         SafeCoroutineScope(Dispatchers.Main, TAG),
@@ -235,12 +235,11 @@ class DownloadManager internal constructor(
     /**
      * How many downloads are running right now, across every queue.
      *
-     * Rom and media downloads share one concurrency budget and one connection, so this is the
-     * only number either of them may compare against it.
+     * All queues share one concurrency budget and one connection, so this is the only number any of
+     * them may compare against it.
      */
     fun totalActiveDownloads(): Int =
-        (_state.value.activeDownloads.map { it.id } + downloadJobs.keys).toSet().size +
-            (if (mediaDownloadManager.get().hasActiveMediaDownload()) 1 else 0)
+        (_state.value.activeDownloads.map { it.id } + downloadJobs.keys).toSet().size + sideQueues.runningCount
 
     /**
      * Whether one more download may start. Asked by every queue before it dispatches, so the budget
@@ -256,7 +255,7 @@ class DownloadManager internal constructor(
     private fun notifySlotFreed() {
         scope.launch {
             processQueue()
-            mediaDownloadManager.get().onDownloadSlotFreed()
+            sideQueues.onDownloadSlotFreed()
         }
     }
 

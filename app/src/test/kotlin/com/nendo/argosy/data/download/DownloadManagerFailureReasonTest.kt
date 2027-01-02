@@ -158,7 +158,7 @@ class DownloadManagerFailureReasonTest {
         return DownloadManager(
             gameDao, gameDiscDao, gameFileDao, dao, mockk(relaxed = true),
             repository, preferences, displayPreferences, mockk(relaxed = true), mockk(relaxed = true), dagger.Lazy { thermal },
-            dagger.Lazy { mockk<MediaDownloadManager>(relaxed = true) }, mockk(relaxed = true),
+            mockk(relaxed = true), mockk(relaxed = true),
             mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true),
             mockk(relaxed = true), mockk(relaxed = true), staging, folders,
             CoroutineScope(job + dispatcher), DownloadConnectivity.AlwaysAvailable

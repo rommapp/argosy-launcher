@@ -893,6 +893,16 @@ fun SettingsScreen(
     )
 
     ArgosyConfirmModalHost(
+        visible = uiState.audiobookshelf.removing != null,
+        title = stringResource(R.string.settings_storage_audiobooks_remove_title),
+        message = uiState.audiobookshelf.removing?.title.orEmpty(),
+        confirmLabel = stringResource(R.string.settings_storage_audiobooks_remove_confirm),
+        destructive = true,
+        onConfirm = { viewModel.audiobookshelfDelegate.confirmRemoval() },
+        onDismiss = { viewModel.audiobookshelfDelegate.cancelRemoval() }
+    )
+
+    ArgosyConfirmModalHost(
         visible = uiState.showImportSettingsConfirm,
         title = stringResource(R.string.settings_shell_modal_import_settings_title),
         message = stringResource(R.string.settings_shell_modal_import_settings_message),

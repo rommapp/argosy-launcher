@@ -1,7 +1,6 @@
 package com.nendo.argosy.data.audiobook
 
 import com.nendo.argosy.data.local.entity.AudiobookFileEntity
-import com.nendo.argosy.data.model.AudiobookDownloadState
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
@@ -11,9 +10,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
+import retrofit2.Call
+import retrofit2.Retrofit
+import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.Headers
+import retrofit2.http.Streaming
+import retrofit2.http.Url
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+
+private const val UNUSED_BASE_URL = "http://localhost/"
+
+private interface AudiobookFileApi {
+    @Streaming
+    @Headers("Accept-Encoding: identity")
+    @GET
+    fun file(
+        @Url url: String,
+        @Header("Range") range: String?,
+        @Header("If-Range") ifRange: String?
+    ): Call<ResponseBody>
+}
 
 /**
  * Where the audio files of a book are, and the connection that may read them from its server.
@@ -30,9 +50,20 @@ class AudiobookFileAccess @Inject constructor(
     suspend fun addressesOf(details: AudiobookDetails): List<String> = withContext(Dispatchers.IO) {
         val address = servers.account(details.book.serverId)?.server?.address
         details.files.sortedBy { it.fileIndex }.mapNotNull { file ->
-            downloadedFile(file)?.toURI()?.toString()
+            file.onDevice()?.toURI()?.toString()
                 ?: address?.let { api.fileUrl(it, file.itemId, file.ino) }
         }
+    }
+
+    /**
+     * Makes calls that download [file], each from a given range on. Null without a server to ask.
+     */
+    suspend fun downloadCalls(file: AudiobookFileEntity): ((range: String?, ifRange: String?) -> Call<ResponseBody>)? {
+        val address = servers.account(file.serverId)?.takeIf { it.isSignedIn }?.server?.address ?: return null
+        val url = api.fileDownloadUrl(address, file.itemId, file.ino) ?: return null
+        val files = Retrofit.Builder().baseUrl(UNUSED_BASE_URL).client(clientFor(file.serverId)).build()
+            .create(AudiobookFileApi::class.java)
+        return { range, ifRange -> files.file(url, range, ifRange) }
     }
 
     /**
@@ -51,7 +82,6 @@ class AudiobookFileAccess @Inject constructor(
             response.request.newBuilder().signedIn(renewed).build()
         }
     }
-
-    private fun downloadedFile(file: AudiobookFileEntity): File? =
-        file.localPath.takeIf { file.downloadState == AudiobookDownloadState.DONE }?.let(::File)?.takeIf { it.isFile }
 }
+
+internal fun AudiobookFileEntity.onDevice(): File? = localPath?.let(::File)?.takeIf { it.isFile }

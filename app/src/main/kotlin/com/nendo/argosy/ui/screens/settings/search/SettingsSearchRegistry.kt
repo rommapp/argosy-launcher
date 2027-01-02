@@ -215,6 +215,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     )
     SettingsSection.STORAGE_GAMES -> SettingsSearchSource.NotSearchable(SettingsSection.STORAGE_GAMES)
     SettingsSection.STORAGE_MEDIA -> SettingsSearchSource.NotSearchable(SettingsSection.STORAGE_MEDIA)
+    SettingsSection.STORAGE_AUDIOBOOKS -> SettingsSearchSource.NotSearchable(SettingsSection.STORAGE_AUDIOBOOKS)
     SettingsSection.STORAGE_PLATFORM_GAMES ->
         SettingsSearchSource.NotSearchable(SettingsSection.STORAGE_PLATFORM_GAMES)
     SettingsSection.STORAGE_CACHES -> SettingsSearchSource.Rows(

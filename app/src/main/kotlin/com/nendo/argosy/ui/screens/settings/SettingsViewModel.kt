@@ -1247,6 +1247,7 @@ class SettingsViewModel @Inject constructor(
     fun navigateToThemeBackdrop() = routeNavigateToThemeBackdrop(this)
     fun navigateToStorageGames() = routeNavigateToStorageGames(this)
     fun navigateToStorageMedia() = routeNavigateToStorageMedia(this)
+    fun navigateToStorageAudiobooks() = routePushSection(this, SettingsSection.STORAGE_AUDIOBOOKS)
     fun navigateToStorageCaches() = routeNavigateToStorageCaches(this)
     fun navigateToPlayTimePlatforms() = routePushSection(this, SettingsSection.PLAY_TIME_PLATFORMS)
     fun navigateToPlayTimeDevices() = routePushSection(this, SettingsSection.PLAY_TIME_DEVICES)

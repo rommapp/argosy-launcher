@@ -81,7 +81,7 @@
     <string name="settings_retro_cover_colors_subtitle">Menos cores parecem mais antigas</string>
     <string name="settings_retro_cover_colors_all">Todas</string>
     <string name="settings_retro_shell_title">Carcaça do console</string>
-    <string name="settings_retro_shell_subtitle">A moldura em volta do Início, da Biblioteca e da Música</string>
+    <string name="settings_retro_shell_subtitle">A moldura em volta do Início, da Biblioteca, da Música e dos Audiolivros</string>
     <string name="settings_retro_shell_match_game">Conforme o jogo</string>
     <string name="settings_retro_shell_match_mode">Conforme o modo</string>
     <string name="settings_retro_backdrop_title">Plano de Fundo</string>

@@ -25,7 +25,8 @@ data class BookUi(
     val addedAtMillis: Long,
     val coverUrl: String?,
     val positionSeconds: Double = 0.0,
-    val isFinished: Boolean = false
+    val isFinished: Boolean = false,
+    val isOnDevice: Boolean = false
 ) {
     val isStarted: Boolean get() = !isFinished && positionSeconds > 0
 
@@ -66,10 +67,15 @@ data class BookShelves(val books: List<BookUi> = emptyList(), val listening: Lis
 internal fun bookShelvesOf(
     library: List<AudiobookEntity>,
     progress: List<AudiobookProgressEntity>,
-    coverUrl: (AudiobookEntity) -> String?
+    onDevice: Set<BookKey> = emptySet(),
+    coverUrl: (AudiobookEntity, Boolean) -> String?
 ): BookShelves {
     val byKey = progress.associateBy { BookKey(it.serverId, it.itemId) }
-    val books = library.map { it.toBookUi(byKey[BookKey(it.serverId, it.itemId)], coverUrl(it)) }
+    val books = library.map { book ->
+        val key = BookKey(book.serverId, book.itemId)
+        val isOnDevice = key in onDevice
+        book.toBookUi(byKey[key], coverUrl(book, isOnDevice)).copy(isOnDevice = isOnDevice)
+    }
     val listening = books.filter { it.isStarted && byKey[it.key]?.isHidden != true }
         .sortedByDescending { byKey[it.key]?.lastUpdate }
     return BookShelves(books, listening)

@@ -6,6 +6,7 @@ enum class StorageCategory {
     GAMES,
     MUSIC,
     MEDIA,
+    AUDIOBOOKS,
     IMAGE_CACHE,
     REMOTE_IMAGE_CACHE,
     SAVE_STATE_CACHE,

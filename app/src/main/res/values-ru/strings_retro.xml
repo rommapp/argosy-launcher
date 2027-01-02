@@ -82,7 +82,7 @@
     <string name="settings_retro_cover_colors_subtitle">Чем меньше цветов, тем старее вид</string>
     <string name="settings_retro_cover_colors_all">Все</string>
     <string name="settings_retro_shell_title">Корпус консоли</string>
-    <string name="settings_retro_shell_subtitle">Рамка вокруг главного экрана, библиотеки и музыки</string>
+    <string name="settings_retro_shell_subtitle">Рамка вокруг главного экрана, библиотеки, музыки и аудиокниг</string>
     <string name="settings_retro_shell_match_game">Под игру</string>
     <string name="settings_retro_shell_match_mode">Под тему</string>
     <string name="settings_retro_backdrop_title">Фон</string>

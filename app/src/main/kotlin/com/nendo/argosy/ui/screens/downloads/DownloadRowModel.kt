@@ -23,13 +23,13 @@ data class DownloadRowModel(
     val removes: Boolean
 )
 
-fun downloadRowModel(download: DownloadProgress, finished: Boolean, isMedia: Boolean): DownloadRowModel {
+fun downloadRowModel(download: DownloadProgress, finished: Boolean, isSideDownload: Boolean): DownloadRowModel {
     val shown = download.state.shownState(download.isAwaitingServer)
     return DownloadRowModel(
         shown = shown,
         icon = downloadRowIcon(download.state, shown),
         bar = downloadRowBar(download.state, shown, finished),
-        mainAction = downloadMainAction(download.state, finished, isMedia),
+        mainAction = downloadMainAction(download.state, finished, isSideDownload),
         removes = finished
     )
 }
@@ -57,15 +57,15 @@ internal fun downloadRowBar(state: DownloadState, shown: DownloadShownState, fin
         else -> DownloadRowBar.NONE
     }
 
-internal fun downloadMainAction(state: DownloadState, finished: Boolean, isMedia: Boolean): DownloadMainAction =
+internal fun downloadMainAction(state: DownloadState, finished: Boolean, isSideDownload: Boolean): DownloadMainAction =
     when (state) {
         DownloadState.FAILED -> DownloadMainAction.RETRY
         DownloadState.COMPLETED ->
-            if (finished && !isMedia) DownloadMainAction.VIEW else DownloadMainAction.NONE
+            if (finished && !isSideDownload) DownloadMainAction.VIEW else DownloadMainAction.NONE
         DownloadState.CANCELLED,
         DownloadState.EXTRACTING,
         DownloadState.MOVING -> DownloadMainAction.NONE
-        DownloadState.QUEUED -> if (finished || isMedia) DownloadMainAction.NONE else DownloadMainAction.PAUSE
+        DownloadState.QUEUED -> if (finished || isSideDownload) DownloadMainAction.NONE else DownloadMainAction.PAUSE
         DownloadState.CONVERTING,
         DownloadState.DOWNLOADING,
         DownloadState.RETRYING,

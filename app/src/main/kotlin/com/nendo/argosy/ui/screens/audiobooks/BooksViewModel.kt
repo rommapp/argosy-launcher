@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.audiobooks
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.audiobook.AudiobookRepository
+import com.nendo.argosy.data.download.AudiobookDownloadManager
 import com.nendo.argosy.data.preferences.DisplayPreferencesRepository
 import com.nendo.argosy.data.preferences.QuickNavigationSource
 import com.nendo.argosy.ui.audio.book.AudiobookPlayer
@@ -36,6 +37,7 @@ private const val FACES_FORWARD_FOR_MS = 350L
 class BooksViewModel @Inject constructor(
     private val repository: AudiobookRepository,
     private val player: AudiobookPlayer,
+    private val downloads: AudiobookDownloadManager,
     private val quickNavigation: QuickNavigationSource,
     displayPreferences: DisplayPreferencesRepository
 ) : ViewModel() {
@@ -73,9 +75,14 @@ class BooksViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(repository.library, repository.progress, repository.servers) { library, progress, servers ->
+            val onDevice = downloads.downloads
+                .map { all -> all.filter { it.isOnDevice }.map { BookKey(it.ref.serverId, it.ref.itemId) }.toSet() }
+                .distinctUntilChanged()
+            combine(repository.library, repository.progress, repository.servers, onDevice) { library, progress, servers, stored ->
                 val byId = servers.associateBy { it.id }
-                bookShelvesOf(library, progress) { book -> byId[book.serverId]?.let { repository.coverUrl(it, book) } }
+                bookShelvesOf(library, progress, stored) { book, isOnDevice ->
+                    byId[book.serverId]?.let { repository.coverUrl(it, book, isOnDevice) }
+                }
             }.distinctUntilChanged().flowOn(Dispatchers.Default).collect { loaded ->
                 shelves.value = loaded
                 filter.setGenres(bookGenresOf(loaded.books))

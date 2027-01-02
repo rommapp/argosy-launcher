@@ -30,6 +30,7 @@ import com.nendo.argosy.ui.screens.audiobooks.page.BookControl
 import com.nendo.argosy.ui.screens.audiobooks.page.BookPageUi
 import com.nendo.argosy.ui.screens.audiobooks.page.BookPageViewModel
 import com.nendo.argosy.ui.screens.audiobooks.page.BookPageZone
+import com.nendo.argosy.ui.screens.audiobooks.page.downloadLabel
 import com.nendo.argosy.ui.screens.audiobooks.page.playLabelRes
 import com.nendo.argosy.ui.screens.music.retro.BUTTON_HEIGHT
 import com.nendo.argosy.ui.screens.music.retro.BUTTON_MARK_GAP
@@ -51,15 +52,15 @@ private const val MS_PER_SECOND = 1000
 
 private fun timeOf(seconds: Double): String = formatPlaybackTime((seconds.coerceAtLeast(0.0) * MS_PER_SECOND).toLong())
 
-private val BookControl.mark: PixelMark?
-    get() = when (this) {
-        BookControl.BACK -> PixelMark.REWIND
-        BookControl.PLAY_PAUSE -> PixelMark.PLAY
-        BookControl.FORWARD -> PixelMark.FAST_FORWARD
-        BookControl.SPEED -> null
-        BookControl.SLEEP -> PixelMark.MOON
-        BookControl.OPTIONS -> PixelMark.DOTS
-    }
+private fun markOf(control: BookControl, state: BookPageUi): PixelMark? = when (control) {
+    BookControl.BACK -> PixelMark.REWIND
+    BookControl.PLAY_PAUSE -> if (state.playback?.isPlaying == true) PixelMark.PAUSE else PixelMark.PLAY
+    BookControl.FORWARD -> PixelMark.FAST_FORWARD
+    BookControl.SPEED -> null
+    BookControl.SLEEP -> PixelMark.MOON
+    BookControl.DOWNLOAD -> if (state.download?.isOnDevice == true) PixelMark.CHECK else PixelMark.DOWNLOAD
+    BookControl.OPTIONS -> PixelMark.DOTS
+}
 
 @Composable
 private fun controlLabel(control: BookControl, state: BookPageUi): String = when (control) {
@@ -67,6 +68,7 @@ private fun controlLabel(control: BookControl, state: BookPageUi): String = when
     BookControl.PLAY_PAUSE -> stringResource(state.playLabelRes)
     BookControl.SPEED -> stringResource(R.string.quick_book_speed_value, state.playback?.speed ?: 1f)
     BookControl.SLEEP -> state.playback?.sleepTimer?.let { sleepLabel(it) } ?: stringResource(R.string.book_page_sleep)
+    BookControl.DOWNLOAD -> downloadLabel(state.download)
     BookControl.OPTIONS -> stringResource(R.string.book_page_options)
 }
 
@@ -90,9 +92,8 @@ private class PlayerButton(val control: BookControl, val left: Int, val width: I
 private fun rememberButtons(state: BookPageUi, width: Int): List<PlayerButton> {
     val lines = LocalPixelLines.current
     val labels = state.controls.map { controlLabel(it, state) }
-    val isPlaying = state.playback?.isPlaying == true
-    return remember(lines, state.controls, labels, isPlaying, width) {
-        val marks = state.controls.map { if (it == BookControl.PLAY_PAUSE && isPlaying) PixelMark.PAUSE else it.mark }
+    val marks = state.controls.map { markOf(it, state) }
+    return remember(lines, state.controls, labels, marks, width) {
         val extras = marks.map { mark -> BUTTON_ROOM + if (mark == null) 0 else mark.width + BUTTON_MARK_GAP }
         val natural = labels.mapIndexed { index, label -> lines.line(label, PixelFont.LABEL).width + extras[index] }
         val widths = sharedWidths(natural, width - 2 * PAD - BUTTONS_GAP * (labels.size - 1))

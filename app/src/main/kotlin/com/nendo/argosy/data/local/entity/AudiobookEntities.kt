@@ -67,6 +67,9 @@ fun joinGenres(genres: List<String>): String? =
 val AudiobookEntity.genreList: List<String>
     get() = genres?.split(GENRE_SEPARATOR).orEmpty()
 
+/**
+ * One audio file of a book. [localPath] is set once the whole file is on this device.
+ */
 @Entity(tableName = "audiobook_files", primaryKeys = ["serverId", "itemId", "ino"])
 data class AudiobookFileEntity(
     val serverId: String,
@@ -77,8 +80,32 @@ data class AudiobookFileEntity(
     val durationSeconds: Double,
     val startOffsetSeconds: Double,
     val sizeBytes: Long?,
-    val localPath: String? = null,
-    val downloadState: AudiobookDownloadState = AudiobookDownloadState.NONE
+    val localPath: String? = null
+)
+
+/**
+ * A book on this device or on its way here. [failure] is a stored
+ * [com.nendo.argosy.data.download.DownloadFailureReason], and the part fields describe the file that
+ * is half done.
+ */
+@Entity(tableName = "audiobook_downloads", primaryKeys = ["serverId", "itemId"])
+data class AudiobookDownloadEntity(
+    val serverId: String,
+    val itemId: String,
+    val state: AudiobookDownloadState,
+    val queuedAt: Instant,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long = 0L,
+    val failure: String? = null,
+    val partIno: String? = null,
+    val partValidator: String? = null,
+    val partTotalBytes: Long? = null
+)
+
+data class AudiobookDownloadRow(
+    @Embedded val download: AudiobookDownloadEntity,
+    val title: String,
+    val author: String?
 )
 
 @Entity(tableName = "audiobook_chapters", primaryKeys = ["serverId", "itemId", "chapterIndex"])

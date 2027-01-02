@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.data.audiobook.AudiobookDetails
 import com.nendo.argosy.data.audiobook.AudiobookRepository
+import com.nendo.argosy.data.download.AudiobookDownloadManager
+import com.nendo.argosy.data.download.AudiobookRef
+import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.data.model.AudiobookPosition
 import com.nendo.argosy.ui.audio.book.AudiobookPlayer
 import com.nendo.argosy.ui.audio.book.BOOK_SKIP_SECONDS
@@ -25,7 +28,8 @@ import javax.inject.Inject
 @HiltViewModel
 class BookPageViewModel @Inject constructor(
     private val repository: AudiobookRepository,
-    private val player: AudiobookPlayer
+    private val player: AudiobookPlayer,
+    private val downloads: AudiobookDownloadManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BookPageUi())
@@ -40,12 +44,19 @@ class BookPageViewModel @Inject constructor(
 
     private var key: BookKey? = null
 
+    private val ref: AudiobookRef? get() = key?.let { AudiobookRef(it.serverId, it.itemId) }
+
     fun load(wanted: BookKey) {
         if (key == wanted) return
         key = wanted
         viewModelScope.launch { repository.observeBook(wanted.serverId, wanted.itemId).collect { show(it) } }
         viewModelScope.launch {
             repository.hasSquareCovers.collect { square -> _uiState.update { it.copy(hasSquareCovers = square) } }
+        }
+        viewModelScope.launch {
+            downloads.downloads.collect { all ->
+                _uiState.update { state -> state.copy(download = all.firstOrNull { it.ref == ref }) }
+            }
         }
         viewModelScope.launch {
             player.state.collect { playing ->
@@ -109,10 +120,27 @@ class BookPageViewModel @Inject constructor(
             BookControl.FORWARD -> player.skip(BOOK_SKIP_SECONDS)
             BookControl.SPEED -> pick(BookPagePicker.SPEED)
             BookControl.SLEEP -> pick(BookPagePicker.SLEEP)
+            BookControl.DOWNLOAD -> pressDownload()
             BookControl.OPTIONS -> pick(BookPagePicker.OPTIONS)
         }
         samplePosition()
     }
+
+    private fun pressDownload() {
+        val book = ref ?: return
+        when (_uiState.value.download?.state) {
+            null, DownloadState.PAUSED, DownloadState.FAILED -> downloads.download(book)
+            DownloadState.COMPLETED -> _uiState.update { it.copy(asksRemoval = true) }
+            else -> downloads.pause(book)
+        }
+    }
+
+    fun confirmRemoval() {
+        closeRemoval()
+        ref?.let(downloads::remove)
+    }
+
+    fun closeRemoval() = _uiState.update { it.copy(asksRemoval = false) }
 
     private fun start() {
         key?.let { player.start(it.serverId, it.itemId) }
@@ -152,6 +180,8 @@ class BookPageViewModel @Inject constructor(
             BookOption.REMOVE_FROM_LISTENING -> key?.let { book ->
                 viewModelScope.launch { repository.removeFromContinueListening(book.serverId, book.itemId) }
             }
+            BookOption.DOWNLOAD -> ref?.let(downloads::download)
+            BookOption.CANCEL_DOWNLOAD -> ref?.let(downloads::remove)
         }
     }
 

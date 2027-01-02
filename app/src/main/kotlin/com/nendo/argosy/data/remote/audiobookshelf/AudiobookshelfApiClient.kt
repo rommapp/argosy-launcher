@@ -158,6 +158,14 @@ class AudiobookshelfApiClient @Inject constructor(
             .build().toString()
     }.getOrNull()
 
+    /**
+     * Where to download a file, which a server refuses to accounts that may only stream.
+     */
+    fun fileDownloadUrl(serverUrl: String, itemId: String, ino: String): String? = runCatching {
+        endpoint(serverUrl, "api/items").addPathSegment(itemId).addPathSegment("file").addPathSegment(ino)
+            .addPathSegment("download").build().toString()
+    }.getOrNull()
+
     suspend fun allProgress(serverUrl: String, accessToken: String): Result<List<AudiobookshelfProgressDto>> =
         request {
             get(endpoint(serverUrl, "api/me").build(), accessToken, meAdapter)

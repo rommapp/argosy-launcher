@@ -37,7 +37,7 @@ data class ThermalStatus(
 class DownloadThermalManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val downloadManager: DownloadManager,
-    private val mediaDownloadManager: MediaDownloadManager,
+    private val sideQueues: SideDownloadQueues,
     private val fanController: FanController
 ) {
     private val _thermalStatus = MutableStateFlow(ThermalStatus())
@@ -91,10 +91,8 @@ class DownloadThermalManager @Inject constructor(
         scope.launch {
             kotlinx.coroutines.flow.combine(
                 downloadManager.state.map(::hasActiveRomDownloads),
-                mediaDownloadManager.downloadState.map { state ->
-                    state is MediaDownloadState.Downloading || state is MediaDownloadState.Preparing
-                }
-            ) { rommActive, mediaActive -> rommActive || mediaActive }
+                sideQueues.observeIsRunning()
+            ) { rommActive, sideActive -> rommActive || sideActive }
                 .collect { hasWork ->
                     if (hasWork && monitorJob?.isActive != true) {
                         startThermalMonitoring()
@@ -263,7 +261,7 @@ class DownloadThermalManager @Inject constructor(
 
     private fun hasActiveDownloads(): Boolean {
         if (hasActiveRomDownloads(downloadManager.state.value)) return true
-        return mediaDownloadManager.hasActiveMediaDownload()
+        return sideQueues.runningCount > 0
     }
 
     private fun acquireWakeLock() {

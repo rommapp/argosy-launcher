@@ -45,7 +45,8 @@ class AudiobookRepository @Inject constructor(
     private val bookDao: AudiobookDao,
     private val progressDao: AudiobookProgressDao,
     private val librarySync: AudiobookLibrarySync,
-    private val progressSync: AudiobookProgressSync
+    private val progressSync: AudiobookProgressSync,
+    private val folder: AudiobookFolder
 ) {
     /**
      * Servers signed in to, and those that ended their sign-in and wait for a new one.
@@ -76,11 +77,21 @@ class AudiobookRepository @Inject constructor(
         progressDao.observe(serverId, itemId)
     ) { book, files, chapters, progress -> book?.let { AudiobookDetails(it, files, chapters, progress) } }
 
-    fun coverUrl(server: AudiobookServer, book: AudiobookEntity): String? =
-        api.coverUrl(server.address, book.itemId, book.updatedAt?.toEpochMilli())
+    /**
+     * Where a book's cover is, which is this device when [isOnDevice] and a cover came with it.
+     */
+    fun coverUrl(server: AudiobookServer, book: AudiobookEntity, isOnDevice: Boolean): String? {
+        val stored = if (isOnDevice) folder.coverFor(book.serverId, book.itemId).takeIf { it.isFile } else null
+        return stored?.toURI()?.toString()
+            ?: api.coverUrl(server.address, book.itemId, book.updatedAt?.toEpochMilli())
+    }
 
-    suspend fun coverUrl(book: AudiobookEntity): String? =
-        servers.first().firstOrNull { it.id == book.serverId }?.let { coverUrl(it, book) }
+    suspend fun coverUrl(book: AudiobookEntity): String? = withContext(Dispatchers.IO) {
+        servers.first().firstOrNull { it.id == book.serverId }
+            ?.let { coverUrl(it, book, bookDao.isOnDevice(book.serverId, book.itemId)) }
+    }
+
+    suspend fun coverUrl(serverId: String, itemId: String): String? = bookDao.getBook(serverId, itemId)?.let { coverUrl(it) }
 
     /**
      * Exchanges progress with a server and then syncs its libraries, the books in progress first.

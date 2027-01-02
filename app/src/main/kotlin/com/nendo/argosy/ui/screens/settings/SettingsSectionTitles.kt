@@ -25,6 +25,7 @@ internal fun settingsSectionTitle(
     SettingsSection.STORAGE -> stringResource(R.string.settings_shell_header_storage)
     SettingsSection.STORAGE_GAMES -> stringResource(R.string.settings_shell_header_storage_games)
     SettingsSection.STORAGE_MEDIA -> stringResource(R.string.settings_shell_header_storage_media)
+    SettingsSection.STORAGE_AUDIOBOOKS -> stringResource(R.string.settings_shell_header_storage_audiobooks)
     SettingsSection.STORAGE_PLATFORM_GAMES -> if (uiState.storagePlatformGames.localOnly) {
         stringResource(R.string.settings_shell_header_storage_local_only)
     } else {

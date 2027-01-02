@@ -264,7 +264,7 @@ internal fun routeObserveDelegateStates(vm: SettingsViewModel) {
     vm.audiobookshelfDelegate.state.onEach { audiobookshelf ->
         vm._uiState.update { state ->
             val updated = state.copy(audiobookshelf = audiobookshelf)
-            if (state.currentSection == SettingsSection.AUDIOBOOKSHELF) {
+            if (state.currentSection in setOf(SettingsSection.AUDIOBOOKSHELF, SettingsSection.STORAGE_AUDIOBOOKS)) {
                 updated.copy(focusedIndex = state.focusedIndex.coerceIn(0, routeMaxFocusIndexOf(vm, updated)))
             } else {
                 updated

@@ -115,11 +115,14 @@ class BookListingTest {
         val shelves = bookShelvesOf(
             library = listOf("a", "b", "c", "d", "e").map(::entity),
             progress = listOf(progress("a", 1), progress("b", 9), progress("c", 5, finished = true), progress("d", 7, hidden = true)),
-            coverUrl = { "cover/${it.itemId}" }
+            onDevice = setOf(BookKey("s", "b")),
+            coverUrl = { book, isOnDevice -> if (isOnDevice) "device/${book.itemId}" else "cover/${book.itemId}" }
         )
 
         assertEquals(listOf("b", "a"), shelves.listening.map { it.title })
         assertEquals(5, shelves.books.size)
         assertEquals("cover/e", shelves.books.last().coverUrl)
+        assertEquals("device/b", shelves.listening.first().coverUrl)
+        assertEquals(listOf("b"), shelves.books.filter(BookShow.DOWNLOADED::admits).map { it.title })
     }
 }

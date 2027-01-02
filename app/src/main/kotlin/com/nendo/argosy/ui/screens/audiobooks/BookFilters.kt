@@ -26,13 +26,15 @@ enum class BookShow(@StringRes val labelRes: Int) {
     ALL(R.string.books_filter_show_all),
     NOT_STARTED(R.string.books_filter_show_not_started),
     STARTED(R.string.books_filter_show_started),
-    FINISHED(R.string.books_filter_show_finished);
+    FINISHED(R.string.books_filter_show_finished),
+    DOWNLOADED(R.string.books_filter_show_downloaded);
 
     fun admits(book: BookUi): Boolean = when (this) {
         ALL -> true
         NOT_STARTED -> !book.isStarted && !book.isFinished
         STARTED -> book.isStarted
         FINISHED -> book.isFinished
+        DOWNLOADED -> book.isOnDevice
     }
 }
 

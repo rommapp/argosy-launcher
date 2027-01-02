@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.downloads
 
 import com.nendo.argosy.data.download.DownloadProgress
+import com.nendo.argosy.data.download.DownloadQueueState
 import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.ui.common.DownloadShownState
 import org.junit.Assert.assertEquals
@@ -31,7 +32,7 @@ class DownloadRowModelTest {
     )
 
     private fun active(state: DownloadState, isAwaitingServer: Boolean = false) =
-        downloadRowModel(download(state, isAwaitingServer = isAwaitingServer), finished = false, isMedia = false)
+        downloadRowModel(download(state, isAwaitingServer = isAwaitingServer), finished = false, isSideDownload = false)
 
     @Test
     fun `each queue state on an unfinished row maps to its shown state, icon and bar`() {
@@ -83,28 +84,37 @@ class DownloadRowModelTest {
             DownloadState.CANCELLED to DownloadMainAction.NONE
         )
         expected.forEach { (state, want) ->
-            assertEquals("$state", want, downloadMainAction(state, finished = false, isMedia = false))
+            assertEquals("$state", want, downloadMainAction(state, finished = false, isSideDownload = false))
         }
     }
 
     @Test
     fun `a finished row views its game, retries a failure and removes on the trash button`() {
-        val installed = downloadRowModel(download(DownloadState.COMPLETED), finished = true, isMedia = false)
+        val installed = downloadRowModel(download(DownloadState.COMPLETED), finished = true, isSideDownload = false)
         assertEquals(DownloadMainAction.VIEW, installed.mainAction)
         assertEquals(DownloadRowIcon.INSTALLED, installed.icon)
         assertEquals(DownloadRowBar.NONE, installed.bar)
         assertTrue(installed.removes)
 
-        val failed = downloadRowModel(download(DownloadState.FAILED), finished = true, isMedia = false)
+        val failed = downloadRowModel(download(DownloadState.FAILED), finished = true, isSideDownload = false)
         assertEquals(DownloadMainAction.RETRY, failed.mainAction)
         assertTrue(failed.removes)
     }
 
     @Test
     fun `a media row has no game to view and no queue pause`() {
-        assertEquals(DownloadMainAction.NONE, downloadMainAction(DownloadState.COMPLETED, finished = true, isMedia = true))
-        assertEquals(DownloadMainAction.NONE, downloadMainAction(DownloadState.QUEUED, finished = false, isMedia = true))
-        assertEquals(DownloadMainAction.PAUSE, downloadMainAction(DownloadState.DOWNLOADING, finished = false, isMedia = true))
+        assertEquals(DownloadMainAction.NONE, downloadMainAction(DownloadState.COMPLETED, finished = true, isSideDownload = true))
+        assertEquals(DownloadMainAction.NONE, downloadMainAction(DownloadState.QUEUED, finished = false, isSideDownload = true))
+        assertEquals(DownloadMainAction.PAUSE, downloadMainAction(DownloadState.DOWNLOADING, finished = false, isSideDownload = true))
+    }
+
+    @Test
+    fun `films and audiobooks stand with the games in the same state, failed ones too`() {
+        val merged = DownloadQueueState().with(DownloadState.entries.map { download(it) })
+
+        assertEquals(setOf(DownloadState.QUEUED, DownloadState.PAUSED), merged.queue.map { it.state }.toSet())
+        assertEquals(setOf(DownloadState.COMPLETED, DownloadState.FAILED), merged.completed.map { it.state }.toSet())
+        assertTrue(DownloadState.WAITING_FOR_NETWORK in merged.activeDownloads.map { it.state })
     }
 
     @Test

@@ -213,9 +213,10 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.AudiobookChapterEntity::class,
         com.nendo.argosy.data.local.entity.AudiobookProgressEntity::class,
         com.nendo.argosy.data.local.entity.AudiobookSessionEntity::class,
-        com.nendo.argosy.data.local.entity.AudiobookLibraryEntity::class
+        com.nendo.argosy.data.local.entity.AudiobookLibraryEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookDownloadEntity::class
     ],
-    version = 258,
+    version = 259,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -305,5 +306,6 @@ abstract class ALauncherDatabase : RoomDatabase() {
     abstract fun audiobookServerDao(): com.nendo.argosy.data.local.dao.AudiobookServerDao
     abstract fun audiobookDao(): com.nendo.argosy.data.local.dao.AudiobookDao
     abstract fun audiobookProgressDao(): com.nendo.argosy.data.local.dao.AudiobookProgressDao
+    abstract fun audiobookDownloadDao(): com.nendo.argosy.data.local.dao.AudiobookDownloadDao
 
 }

@@ -51,7 +51,7 @@ data class VolumeMeterCategory(
  * The chart slot each storage category keeps on every storage screen, as an index into
  * `ChartPalette.series`. A category that is hidden leaves its slot unused.
  */
-enum class StorageChartSlot { GAMES, STEAM, APPS, CACHES, MUSIC, MEDIA }
+enum class StorageChartSlot { GAMES, STEAM, APPS, CACHES, MUSIC, MEDIA, AUDIOBOOKS }
 
 fun storageChartColor(series: List<Color>, slot: StorageChartSlot): Color =
     series[slot.ordinal.mod(series.size)]

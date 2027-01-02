@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.audiobooks.page
 
+import com.nendo.argosy.data.download.AudiobookDownload
 import com.nendo.argosy.ui.audio.book.BOOK_SPEED_STEP
 import com.nendo.argosy.ui.audio.book.BookChapter
 import com.nendo.argosy.ui.audio.book.BookPlaybackState
@@ -9,9 +10,9 @@ import com.nendo.argosy.ui.audio.book.chapterAt
 import com.nendo.argosy.ui.screens.audiobooks.BookUi
 import kotlin.math.roundToInt
 
-enum class BookControl { BACK, PLAY_PAUSE, FORWARD, SPEED, SLEEP, OPTIONS }
+enum class BookControl { BACK, PLAY_PAUSE, FORWARD, SPEED, SLEEP, DOWNLOAD, OPTIONS }
 
-enum class BookOption { START_OVER, MARK_FINISHED, MARK_NOT_FINISHED, REMOVE_FROM_LISTENING }
+enum class BookOption { START_OVER, MARK_FINISHED, MARK_NOT_FINISHED, REMOVE_FROM_LISTENING, DOWNLOAD, CANCEL_DOWNLOAD }
 
 enum class BookPagePicker { SPEED, SLEEP, OPTIONS }
 
@@ -28,12 +29,14 @@ fun speedPlace(speed: Float): Int =
 
 /**
  * One book's page. [playback] is the player while it holds this book, which turns the page into its
- * player.
+ * player. [download] is null for a book that isn't on this device or on its way here.
  */
 data class BookPageUi(
     val book: BookUi? = null,
     val chapters: List<BookChapter> = emptyList(),
     val playback: BookPlaybackState? = null,
+    val download: AudiobookDownload? = null,
+    val asksRemoval: Boolean = false,
     val hasSquareCovers: Boolean = true,
     val zone: BookPageZone = BookPageZone.CONTROLS,
     val control: BookControl = BookControl.PLAY_PAUSE,
@@ -45,7 +48,11 @@ data class BookPageUi(
     val isPlayer: Boolean get() = playback != null
 
     val controls: List<BookControl>
-        get() = if (isPlayer) BookControl.entries else listOf(BookControl.PLAY_PAUSE, BookControl.OPTIONS)
+        get() = if (isPlayer) {
+            BookControl.entries - BookControl.DOWNLOAD
+        } else {
+            listOf(BookControl.PLAY_PAUSE, BookControl.DOWNLOAD, BookControl.OPTIONS)
+        }
 
     /**
      * The chapter the book is on, or null when it hasn't been started.
@@ -64,6 +71,8 @@ data class BookPageUi(
                 BookOption.MARK_FINISHED -> book?.isFinished == false
                 BookOption.MARK_NOT_FINISHED -> book?.isFinished == true && !isPlayer
                 BookOption.REMOVE_FROM_LISTENING -> book?.isStarted == true && !isPlayer
+                BookOption.DOWNLOAD -> isPlayer && download == null
+                BookOption.CANCEL_DOWNLOAD -> download?.isOnDevice == false
             }
         }
 

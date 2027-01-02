@@ -1,6 +1,6 @@
 package com.nendo.argosy.data.audiobook
 
-import com.nendo.argosy.data.local.entity.AudiobookFileEntity
+import com.nendo.argosy.data.local.entity.AudiobookDownloadEntity
 import com.nendo.argosy.data.local.entity.genreList
 import com.nendo.argosy.data.model.AudiobookDownloadState
 import kotlinx.coroutines.flow.first
@@ -16,6 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Instant
 
 private const val PAGE_SIZE = 100
 
@@ -67,6 +68,9 @@ class AudiobookLibrarySyncTest {
         """{"id":"$id","libraryId":"lib","mediaType":"book","updatedAt":1000,
         "media":{"id":"m-$id","metadata":{"title":"$title"},"duration":60,"numTracks":$numTracks}}"""
 
+    private fun download(id: String) =
+        AudiobookDownloadEntity(serverId, id, AudiobookDownloadState.DONE, Instant.ofEpochMilli(1))
+
     private fun storedIds() = bench.bookDao.books.value.map { it.itemId }.toSet()
 
     @Test
@@ -108,13 +112,7 @@ class AudiobookLibrarySyncTest {
     fun `a book gone from the server goes, and one on the device stays`() = runBlocking {
         items += (1..120).map { item("b$it") }
         bench.repository.sync(serverId).getOrThrow()
-        bench.bookDao.upsertFiles(
-            listOf(
-                AudiobookFileEntity(
-                    serverId, "b2", "9", 1, null, 60.0, 0.0, null, "/books/b2.mp3", AudiobookDownloadState.DONE
-                )
-            )
-        )
+        bench.bookDao.downloads.value = listOf(download("b2"))
 
         items.subList(0, 2).clear()
         bench.repository.sync(serverId).getOrThrow()
@@ -175,6 +173,26 @@ class AudiobookLibrarySyncTest {
     }
 
     @Test
+    fun `a book on the device keeps its files and chapters when the server's change`() = runBlocking {
+        fun detailsWith(ino: String, title: String) = """{"id":"b1","libraryId":"lib","mediaType":"book","updatedAt":1000,
+            "media":{"id":"m1","metadata":{"title":"$title"},"duration":60,
+            "tracks":[{"index":1,"ino":"$ino","duration":60,"contentUrl":"/api/items/b1/file/$ino"}],
+            "chapters":[{"id":0,"start":0,"end":60,"title":"$title"}]}}"""
+        details = detailsWith("11", "Old")
+        bench.repository.refreshBook(serverId, "b1").getOrThrow()
+        bench.bookDao.setLocalPath(serverId, "b1", "11", "/books/1.mp3")
+        bench.bookDao.downloads.value = listOf(download("b1"))
+
+        details = detailsWith("77", "New")
+        bench.repository.refreshBook(serverId, "b1").getOrThrow()
+
+        val kept = bench.repository.observeBook(serverId, "b1").first()!!
+        assertEquals("New", kept.book.title)
+        assertEquals(listOf("/books/1.mp3"), kept.files.map { it.localPath })
+        assertEquals(listOf("Old"), kept.chapters.map { it.title })
+    }
+
+    @Test
     fun `one book brings its files and chapters and keeps its download`() = runBlocking {
         details = """{"id":"b1","libraryId":"lib","mediaType":"book","updatedAt":1000,"media":{"id":"m1",
             "metadata":{"title":"Dark","authorName":"Ann Lee","series":[{"id":"s","name":"Night, Day","sequence":"3"}]},
@@ -183,9 +201,7 @@ class AudiobookLibrarySyncTest {
             {"index":1,"duration":60,"contentUrl":"/api/items/b1/file/11","metadata":{"size":500}}],
             "chapters":[{"id":0,"start":0,"end":45.5,"title":"One"},{"id":1,"start":45.5,"end":90,"title":null}]}}"""
         bench.repository.refreshBook(serverId, "b1").getOrThrow()
-        val downloaded = bench.bookDao.getFiles(serverId, "b1").first()
-            .copy(localPath = "/books/1.mp3", downloadState = AudiobookDownloadState.DONE)
-        bench.bookDao.upsertFiles(listOf(downloaded))
+        bench.bookDao.setLocalPath(serverId, "b1", "11", "/books/1.mp3")
 
         bench.repository.refreshBook(serverId, "b1").getOrThrow()
 
@@ -207,7 +223,8 @@ class AudiobookLibrarySyncTest {
 
         val cover = bench.repository.coverUrl(
             bench.repository.servers.first().single(),
-            bench.repository.library.first().single()
+            bench.repository.library.first().single(),
+            isOnDevice = false
         )
         assertEquals(server.url("/api/items/b1/cover?ts=1000").toString(), cover)
     }

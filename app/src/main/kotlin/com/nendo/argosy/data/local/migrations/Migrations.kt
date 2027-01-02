@@ -4994,6 +4994,26 @@ object Migration_257_258 : Migration(257, 258) {
     }
 }
 
+object Migration_258_259 : Migration(258, 259) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE `audiobook_files`")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_files` (" +
+                "`serverId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `ino` TEXT NOT NULL, " +
+                "`fileIndex` INTEGER NOT NULL, `mimeType` TEXT, `durationSeconds` REAL NOT NULL, " +
+                "`startOffsetSeconds` REAL NOT NULL, `sizeBytes` INTEGER, `localPath` TEXT, " +
+                "PRIMARY KEY(`serverId`, `itemId`, `ino`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_downloads` (" +
+                "`serverId` TEXT NOT NULL, `itemId` TEXT NOT NULL, `state` TEXT NOT NULL, " +
+                "`queuedAt` INTEGER NOT NULL, `downloadedBytes` INTEGER NOT NULL, `totalBytes` INTEGER NOT NULL, " +
+                "`failure` TEXT, `partIno` TEXT, `partValidator` TEXT, `partTotalBytes` INTEGER, " +
+                "PRIMARY KEY(`serverId`, `itemId`))"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

@@ -80,7 +80,7 @@
     <string name="settings_retro_cover_colors_subtitle">कम रंग ज़्यादा पुराने लगते हैं</string>
     <string name="settings_retro_cover_colors_all">सभी</string>
     <string name="settings_retro_shell_title">कंसोल का खोल</string>
-    <string name="settings_retro_shell_subtitle">होम, लाइब्रेरी और म्यूज़िक के चारों ओर का फ़्रेम</string>
+    <string name="settings_retro_shell_subtitle">होम, लाइब्रेरी, म्यूज़िक और ऑडियोबुक के चारों ओर का फ़्रेम</string>
     <string name="settings_retro_shell_match_game">गेम के जैसा</string>
     <string name="settings_retro_shell_match_mode">मोड के जैसा</string>
     <string name="settings_retro_backdrop_title">बैकड्रॉप</string>

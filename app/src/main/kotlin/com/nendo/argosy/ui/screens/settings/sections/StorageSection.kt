@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Cached
 import androidx.compose.material.icons.filled.CloudQueue
 import androidx.compose.material.icons.filled.DeleteForever
@@ -84,12 +85,14 @@ import com.nendo.argosy.util.formatBytes
 internal data class StorageLayoutState(
     val steamVisible: Boolean,
     val mediaVisible: Boolean,
+    val audiobooksVisible: Boolean,
     val remoteInstallsLocked: Boolean
 ) {
     companion object {
         fun from(state: SettingsUiState) = StorageLayoutState(
             steamVisible = storageSteamVisible(state),
             mediaVisible = storageMediaVisible(state),
+            audiobooksVisible = storageAudiobooksVisible(state),
             remoteInstallsLocked = storageRemoteInstallsLocked(state)
         )
     }
@@ -136,6 +139,8 @@ internal sealed class StorageItem(
     data object MusicTile : Row("musicTile", "overview", R.string.settings_storage_music_tile_title)
     data object MediaTile :
         Row("mediaTile", "overview", R.string.settings_storage_media_tile_title, { it.mediaVisible })
+    data object AudiobooksTile :
+        Row("audiobooksTile", "overview", R.string.settings_storage_audiobooks_tile_title, { it.audiobooksVisible })
     data object CachesTile : Row("cachesTile", "overview", R.string.settings_storage_caches_tile_title)
     data object SteamTile :
         Row("steamTile", "overview", R.string.settings_storage_steam_tile_title, { it.steamVisible })
@@ -187,7 +192,7 @@ internal sealed class StorageItem(
 
         val ALL: List<StorageItem>
             get() = listOf(
-                RecomputeRow, VolumeHero, GamesTile, MusicTile, MediaTile, CachesTile, SteamTile,
+                RecomputeRow, VolumeHero, GamesTile, MusicTile, MediaTile, AudiobooksTile, CachesTile, SteamTile,
                 LocationsSpacer, LocationsHeader,
                 GlobalRomPath, ImageCache, MusicLocation, BiosFolder, BuiltinSavePath, BuiltinStatePath,
                 DownloadsSpacer, DownloadsHeader, MaxDownloads, RemoteInstalls, RemoteInstallsLocked,
@@ -286,6 +291,7 @@ private val CACHES_CATEGORIES: Set<StorageCategory> = StorageCategory.entries.to
         StorageCategory.GAMES,
         StorageCategory.MUSIC,
         StorageCategory.MEDIA,
+        StorageCategory.AUDIOBOOKS,
         StorageCategory.STEAM,
         StorageCategory.ANDROID_APPS
     )
@@ -390,8 +396,9 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val steamVisible = storageSteamVisible(uiState)
     val mediaVisible = storageMediaVisible(uiState)
     val remoteInstallsLocked = storageRemoteInstallsLocked(uiState)
-    val layoutState = remember(steamVisible, mediaVisible, remoteInstallsLocked) {
-        StorageLayoutState(steamVisible, mediaVisible, remoteInstallsLocked)
+    val audiobooksVisible = storageAudiobooksVisible(uiState)
+    val layoutState = remember(steamVisible, mediaVisible, audiobooksVisible, remoteInstallsLocked) {
+        StorageLayoutState(steamVisible, mediaVisible, audiobooksVisible, remoteInstallsLocked)
     }
     val visibleItems = remember(layoutState) { storageLayout.visibleItems(layoutState) }
     val sections = remember(layoutState, context) { storageLayout.buildSections(layoutState, context) }
@@ -405,6 +412,10 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     val mediaBytes = remember(snapshot, walkProgress) {
         displayBytes(snapshot, walkProgress[StorageCategory.MEDIA], setOf(StorageCategory.MEDIA))
     }
+    val audiobooksBytes = remember(snapshot, walkProgress) {
+        displayBytes(snapshot, walkProgress[StorageCategory.AUDIOBOOKS], setOf(StorageCategory.AUDIOBOOKS))
+    }
+    val audiobooksCount = uiState.audiobookshelf.downloads.count { it.isOnDevice }
     val mediaCount = remember(snapshot) {
         snapshot?.mediaPerLibrary?.sumOf { it.downloadedCount } ?: 0
     }
@@ -431,6 +442,7 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
         walkProgress,
         steamVisible,
         mediaVisible,
+        audiobooksVisible,
         appsVisible,
         categoryColors,
         context
@@ -448,6 +460,14 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                     color = categoryColors.getValue(StorageChartSlot.MEDIA),
                     bytes = mediaBytes,
                     perVolume = groupPerVolume(snapshot, setOf(StorageCategory.MEDIA))
+                ))
+            }
+            if (audiobooksVisible) {
+                add(VolumeMeterCategory(
+                    label = context.getString(R.string.settings_storage_meter_audiobooks),
+                    color = categoryColors.getValue(StorageChartSlot.AUDIOBOOKS),
+                    bytes = audiobooksBytes,
+                    perVolume = groupPerVolume(snapshot, setOf(StorageCategory.AUDIOBOOKS))
                 ))
             }
             if (steamVisible) {
@@ -551,6 +571,21 @@ fun StorageSection(uiState: SettingsUiState, viewModel: SettingsViewModel) {
                 isFocused = isFocused(item),
                 isWorking = walkProgress[StorageCategory.MEDIA].isActiveWalk(),
                 onClick = { openFrom(item) { viewModel.navigateToStorageMedia() } }
+            )
+
+            is StorageItem.AudiobooksTile -> CategoryTile(
+                title = stringResource(item.labelRes),
+                icon = Icons.AutoMirrored.Outlined.MenuBook,
+                swatch = categoryColors.getValue(StorageChartSlot.AUDIOBOOKS),
+                primaryStat = formatBytes(audiobooksBytes),
+                secondaryStat = groupedPluralResource(
+                    R.plurals.settings_storage_audiobooks_tile_count,
+                    audiobooksCount,
+                    audiobooksCount
+                ),
+                isFocused = isFocused(item),
+                isWorking = walkProgress[StorageCategory.AUDIOBOOKS].isActiveWalk(),
+                onClick = { openFrom(item) { viewModel.navigateToStorageAudiobooks() } }
             )
 
             is StorageItem.MusicTile -> CategoryTile(

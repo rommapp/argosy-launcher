@@ -80,7 +80,7 @@
     <string name="settings_retro_cover_colors_subtitle">Weniger Farben wirken älter</string>
     <string name="settings_retro_cover_colors_all">Alle</string>
     <string name="settings_retro_shell_title">Konsolengehäuse</string>
-    <string name="settings_retro_shell_subtitle">Der Rahmen um Home, Bibliothek und Musik</string>
+    <string name="settings_retro_shell_subtitle">Der Rahmen um Home, Bibliothek, Musik und Hörbücher</string>
     <string name="settings_retro_shell_match_game">Wie das Spiel</string>
     <string name="settings_retro_shell_match_mode">Wie der Modus</string>
     <string name="settings_retro_backdrop_title">Hintergrund</string>

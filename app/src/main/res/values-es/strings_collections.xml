@@ -174,6 +174,9 @@
     <string name="downloads_item_status_queued_fallback">En cola</string>
     <string name="downloads_completed_status_failed_fallback">Error al descargar</string>
     <string name="downloads_completed_status_installed">Instalada</string>
+    <string name="downloads_completed_status_downloaded">Descargado</string>
+    <string name="downloads_kind_video">Vídeo</string>
+    <string name="downloads_kind_audiobook">Audiolibro</string>
     <string name="downloads_speed_suffix">%1$s/s</string>
 
     <string name="downloads_action_pause">Pausar</string>

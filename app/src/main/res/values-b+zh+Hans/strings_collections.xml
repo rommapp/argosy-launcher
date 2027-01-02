@@ -158,6 +158,9 @@
     <string name="downloads_item_status_queued_fallback">排队中</string>
     <string name="downloads_completed_status_failed_fallback">下载失败</string>
     <string name="downloads_completed_status_installed">已安装</string>
+    <string name="downloads_completed_status_downloaded">已下载</string>
+    <string name="downloads_kind_video">视频</string>
+    <string name="downloads_kind_audiobook">有声书</string>
     <string name="downloads_speed_suffix">%1$s/秒</string>
 
     <string name="downloads_action_pause">暂停</string>

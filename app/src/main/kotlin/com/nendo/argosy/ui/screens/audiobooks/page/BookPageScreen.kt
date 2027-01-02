@@ -37,6 +37,7 @@ import com.nendo.argosy.ui.dualscreen.presentationTakesSlotsState
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
 import com.nendo.argosy.ui.input.LocalInputDispatcher
 import com.nendo.argosy.ui.navigation.Screen
+import com.nendo.argosy.ui.primitives.ArgosyConfirmModalHost
 import com.nendo.argosy.ui.retro.LocalRetroBarOver
 import com.nendo.argosy.ui.retro.rememberRetroPageInput
 import com.nendo.argosy.ui.screens.audiobooks.BookKey
@@ -60,7 +61,7 @@ fun BookPageScreen(book: BookKey, onBack: () -> Unit, viewModel: BookPageViewMod
     val inputDispatcher = LocalInputDispatcher.current
     val pageInput = remember(viewModel, onBack) { BookPageInputHandler(viewModel, onBack) }
     val inputHandler = rememberRetroPageInput(pageInput, Screen.Audiobooks.route, onCurrent = onBack) {
-        viewModel.uiState.value.picker == null
+        viewModel.uiState.value.let { it.picker == null && !it.asksRemoval }
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(book) { viewModel.load(book) }
@@ -162,6 +163,15 @@ private fun BookPagePickers(state: BookPageUi, viewModel: BookPageViewModel) {
         onDismiss = viewModel::closePicker,
         visible = state.picker == BookPagePicker.OPTIONS
     )
+    ArgosyConfirmModalHost(
+        visible = state.asksRemoval,
+        title = stringResource(R.string.book_page_remove_download_title),
+        message = stringResource(R.string.book_page_remove_download_message),
+        confirmLabel = stringResource(R.string.book_page_remove_download_confirm),
+        onConfirm = viewModel::confirmRemoval,
+        onDismiss = viewModel::closeRemoval,
+        destructive = true
+    )
 }
 
 private val BookOption.labelRes: Int
@@ -170,4 +180,6 @@ private val BookOption.labelRes: Int
         BookOption.MARK_FINISHED -> R.string.book_page_option_finished
         BookOption.MARK_NOT_FINISHED -> R.string.book_page_option_not_finished
         BookOption.REMOVE_FROM_LISTENING -> R.string.book_page_option_remove
+        BookOption.DOWNLOAD -> R.string.book_page_option_download
+        BookOption.CANCEL_DOWNLOAD -> R.string.book_page_option_cancel_download
     }

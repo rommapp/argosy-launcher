@@ -81,7 +81,7 @@
     <string name="settings_retro_cover_colors_subtitle">Moins de couleurs donne un air plus ancien</string>
     <string name="settings_retro_cover_colors_all">Toutes</string>
     <string name="settings_retro_shell_title">Coque de console</string>
-    <string name="settings_retro_shell_subtitle">Le cadre autour de l\'accueil, de la bibliothèque et de la musique</string>
+    <string name="settings_retro_shell_subtitle">Le cadre autour de l\'accueil, de la bibliothèque, de la musique et des livres audio</string>
     <string name="settings_retro_shell_match_game">Selon le jeu</string>
     <string name="settings_retro_shell_match_mode">Selon le mode</string>
     <string name="settings_retro_backdrop_title">Arrière-plan</string>

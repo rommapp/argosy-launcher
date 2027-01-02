@@ -96,7 +96,7 @@ class DownloadRequestAdmissionTest {
             storagePreferencesRepository = preferences, displayPreferencesRepository = displayPreferences,
             soundManager = mockk(relaxed = true),
             m3uManager = mockk(relaxed = true), thermalManager = dagger.Lazy { mockk(relaxed = true) },
-            mediaDownloadManager = dagger.Lazy { mockk(relaxed = true) },
+            sideQueues = mockk(relaxed = true),
             musicDirectoryManager = mockk(relaxed = true), attributionRepository = mockk(relaxed = true),
             syncPreferencesRepository = syncPreferences, homeTileRepository = mockk(relaxed = true),
             homeTilePromptQueue = mockk(relaxed = true), customGridShapeStore = mockk(relaxed = true),

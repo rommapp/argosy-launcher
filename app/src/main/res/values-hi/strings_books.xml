@@ -75,4 +75,32 @@
     <string name="book_page_option_remove">सुनना जारी रखें से हटाएं</string>
     <string name="book_page_hint_chapters">अध्याय</string>
     <string name="book_page_hint_buttons">बटन</string>
+    <string name="books_filter_show_downloaded">डाउनलोड की गई</string>
+    <string name="books_cover_downloaded">डाउनलोड की गई</string>
+    <string name="book_page_download">डाउनलोड करें</string>
+    <string name="book_page_downloaded">डाउनलोड हो गई</string>
+    <string name="book_page_download_running">डाउनलोड हो रही है: %1$d%%</string>
+    <string name="book_page_download_paused">%1$d%% पर रुकी है</string>
+    <string name="book_page_download_queued">कतार में</string>
+    <string name="book_page_download_waiting">नेटवर्क का इंतज़ार है</string>
+    <string name="book_page_download_retry">फिर से डाउनलोड करें</string>
+    <string name="book_page_download_resume">डाउनलोड जारी रखें</string>
+    <string name="book_page_option_download">डाउनलोड करें</string>
+    <string name="book_page_option_cancel_download">डाउनलोड रद्द करें</string>
+    <string name="book_page_remove_download_title">डाउनलोड हटाएं?</string>
+    <string name="book_page_remove_download_message">किताब आपकी लाइब्रेरी में रहेगी और सर्वर से चलेगी।</string>
+    <string name="book_page_remove_download_confirm">हटाएं</string>
+    <string name="settings_shell_header_storage_audiobooks">ऑडियोबुक</string>
+    <string name="settings_storage_audiobooks_tile_title">ऑडियोबुक</string>
+    <string name="settings_storage_meter_audiobooks">ऑडियोबुक</string>
+    <plurals name="settings_storage_audiobooks_tile_count">
+        <item quantity="one">%d किताब डाउनलोड की गई</item>
+        <item quantity="other">%d किताबें डाउनलोड की गईं</item>
+    </plurals>
+    <string name="settings_storage_audiobooks_total">%1$s उपयोग हुआ</string>
+    <string name="settings_storage_audiobooks_unfinished">पूरी डाउनलोड नहीं हुई</string>
+    <string name="settings_storage_audiobooks_empty_title">कोई ऑडियोबुक डाउनलोड नहीं है</string>
+    <string name="settings_storage_audiobooks_empty_message">ऑडियोबुक में किसी किताब के पेज से उसे डाउनलोड करें।</string>
+    <string name="settings_storage_audiobooks_remove_title">डाउनलोड हटाएं?</string>
+    <string name="settings_storage_audiobooks_remove_confirm">हटाएं</string>
 </resources>

@@ -10,6 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.resolve
+import com.nendo.argosy.data.download.AudiobookDownload
+import com.nendo.argosy.data.download.DownloadState
+import com.nendo.argosy.ui.common.toNotificationText
 import com.nendo.argosy.ui.components.InputButton
 import com.nendo.argosy.ui.gamebuttons.overlayShown
 import com.nendo.argosy.ui.input.LocalHintTapDispatch
@@ -74,7 +78,7 @@ fun RetroBookPage(state: BookPageUi, viewModel: BookPageViewModel, modifier: Mod
                 RetroMusicMessage(RetroMessage(stringResource(R.string.book_page_failed)), window)
             }
         } else {
-            BookInfo(bookNow(state, book, viewModel), layout)
+            BookInfo(bookNow(state, book, viewModel), state.download?.failure?.toNotificationText()?.resolve(), layout)
             RetroBookPlayer(state, viewModel, layout.player)
             RetroBookChapters(state, viewModel::playChapter, layout.chapters)
         }
@@ -89,12 +93,13 @@ private fun bookNow(state: BookPageUi, book: BookUi, viewModel: BookPageViewMode
 }
 
 @Composable
-private fun BookInfo(book: BookUi, layout: RetroBookLayout) {
+private fun BookInfo(book: BookUi, downloadFailure: String?, layout: RetroBookLayout) {
     val painter = rememberBookPainter()
     val lines = LocalPixelLines.current
     val accent = LocalRetroAccent.current
     LaunchedEffect(painter, book.coverUrl, layout.cover) { painter.prepare(book, layout.cover) }
     val small = listOfNotNull(
+        downloadFailure,
         book.author,
         book.narrator?.let { stringResource(R.string.book_page_narrator, it) },
         bookSeries(book)
@@ -121,6 +126,14 @@ private fun BookInfo(book: BookUi, layout: RetroBookLayout) {
     }
 }
 
+private fun downloadActionRes(download: AudiobookDownload?): Int = when (download?.state) {
+    null -> R.string.book_page_download
+    DownloadState.COMPLETED -> R.string.book_page_remove_download_confirm
+    DownloadState.PAUSED -> R.string.book_page_download_resume
+    DownloadState.FAILED -> R.string.book_page_download_retry
+    else -> R.string.book_page_pause
+}
+
 @Composable
 private fun bookButtons(state: BookPageUi): List<Pair<InputButton, String>> {
     val back = InputButton.B to stringResource(R.string.book_page_back)
@@ -132,6 +145,7 @@ private fun bookButtons(state: BookPageUi): List<Pair<InputButton, String>> {
         state.control == BookControl.SPEED -> R.string.book_page_speed_title
         state.control == BookControl.SLEEP -> R.string.book_page_sleep
         state.control == BookControl.OPTIONS -> R.string.book_page_options
+        state.control == BookControl.DOWNLOAD -> downloadActionRes(state.download)
         else -> state.playLabelRes
     }
     return listOf(InputButton.A to stringResource(label), back)

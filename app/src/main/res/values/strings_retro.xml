@@ -139,7 +139,7 @@
     <string name="settings_retro_cover_colors_all">All</string>
     <!-- Row title: the frame around the screen, drawn like the plastic case of a game console. -->
     <string name="settings_retro_shell_title">Console Shell</string>
-    <string name="settings_retro_shell_subtitle">The frame around Home, the Library and Music</string>
+    <string name="settings_retro_shell_subtitle">The frame around Home, the Library, Music and Audiobooks</string>
     <!-- Value of that row: the frame looks like the selected game\'s console. -->
     <string name="settings_retro_shell_match_game">Match Game</string>
     <!-- Value of that row: one frame in light mode and another in dark mode. -->

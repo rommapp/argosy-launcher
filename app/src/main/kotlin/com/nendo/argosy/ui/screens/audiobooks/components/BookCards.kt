@@ -1,5 +1,6 @@
 package com.nendo.argosy.ui.screens.audiobooks.components
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DownloadForOffline
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +30,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -151,13 +154,12 @@ private fun BookCoverTile(book: BookUi, isFocused: Boolean, square: Boolean) {
             .boxArtFrame(isFocused = isFocused, background = SolidColor(theme.surfaceRaised))
     ) {
         BookCoverImage(book.title, book.coverUrl, Modifier.fillMaxSize())
-        if (book.isFinished) {
-            Icon(
-                imageVector = Icons.Default.CheckCircle,
-                contentDescription = stringResource(R.string.books_cover_finished),
-                tint = theme.accent,
-                modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.spacingXs).size(Dimens.iconSm)
-            )
+        Row(
+            modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.spacingXs),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingXs)
+        ) {
+            if (book.isOnDevice) CoverMark(Icons.Default.DownloadForOffline, R.string.books_cover_downloaded)
+            if (book.isFinished) CoverMark(Icons.Default.CheckCircle, R.string.books_cover_finished)
         }
         if (book.isStarted) {
             ArgosyProgressBar(
@@ -171,6 +173,14 @@ private fun BookCoverTile(book: BookUi, isFocused: Boolean, square: Boolean) {
         }
     }
 }
+
+@Composable
+private fun CoverMark(icon: ImageVector, @StringRes nameRes: Int) = Icon(
+    imageVector = icon,
+    contentDescription = stringResource(nameRes),
+    tint = LocalArgosyTheme.current.accent,
+    modifier = Modifier.size(Dimens.iconSm)
+)
 
 @Composable
 private fun GroupCoverTile(group: BookGroupUi, isFocused: Boolean, square: Boolean) {

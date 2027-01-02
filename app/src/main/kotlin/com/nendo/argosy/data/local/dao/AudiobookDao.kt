@@ -64,8 +64,20 @@ interface AudiobookDao {
     @Query("SELECT DISTINCT libraryId FROM audiobooks WHERE serverId = :serverId")
     suspend fun getLibraryIds(serverId: String): List<String>
 
-    @Query("SELECT DISTINCT itemId FROM audiobook_files WHERE serverId = :serverId AND localPath IS NOT NULL")
-    suspend fun getItemIdsOnDevice(serverId: String): List<String>
+    @Query("SELECT itemId FROM audiobook_downloads WHERE serverId = :serverId")
+    suspend fun getItemIdsWithDownload(serverId: String): List<String>
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM audiobook_downloads " +
+            "WHERE serverId = :serverId AND itemId = :itemId AND state = 'DONE')"
+    )
+    suspend fun isOnDevice(serverId: String, itemId: String): Boolean
+
+    @Query("UPDATE audiobook_files SET localPath = :path WHERE serverId = :serverId AND itemId = :itemId AND ino = :ino")
+    suspend fun setLocalPath(serverId: String, itemId: String, ino: String, path: String)
+
+    @Query("UPDATE audiobook_files SET localPath = NULL WHERE serverId = :serverId AND itemId = :itemId")
+    suspend fun clearLocalPaths(serverId: String, itemId: String)
 
     @Upsert
     suspend fun upsertBooks(books: List<AudiobookEntity>)
@@ -103,7 +115,8 @@ interface AudiobookDao {
 
     /**
      * Stores one book with its files and chapters. A file keeps its download, and a null list leaves
-     * the stored one as it is.
+     * the stored one as it is. A book on this device keeps the files and chapters it was downloaded
+     * with after the server's files change.
      */
     @Transaction
     suspend fun storeDetails(
@@ -114,12 +127,11 @@ interface AudiobookDao {
         upsertBooks(listOf(book))
         if (files != null) {
             val stored = getFiles(book.serverId, book.itemId).associateBy { it.ino }
+            val hasOtherFiles = files.map { it.ino }.toSet() != stored.keys
+            if (hasOtherFiles && isOnDevice(book.serverId, book.itemId)) return
             deleteFiles(book.serverId, listOf(book.itemId))
             upsertFiles(
-                files.map { file ->
-                    val known = stored[file.ino] ?: return@map file
-                    file.copy(localPath = known.localPath, downloadState = known.downloadState)
-                }
+                files.map { file -> file.copy(localPath = stored[file.ino]?.localPath) }
             )
         }
         if (chapters != null) {
@@ -129,12 +141,12 @@ interface AudiobookDao {
     }
 
     /**
-     * Removes books the server doesn't have, except those with a file on this device.
+     * Removes books the server doesn't have, except those on this device or on their way here.
      */
     @Transaction
     suspend fun removeMissing(serverId: String, itemIds: Collection<String>) {
-        val onDevice = getItemIdsOnDevice(serverId).toSet()
-        itemIds.filterNot { it in onDevice }.chunked(IDS_PER_QUERY).forEach { ids ->
+        val kept = getItemIdsWithDownload(serverId).toSet()
+        itemIds.filterNot { it in kept }.chunked(IDS_PER_QUERY).forEach { ids ->
             deleteBooks(serverId, ids)
             deleteFiles(serverId, ids)
             deleteChapters(serverId, ids)

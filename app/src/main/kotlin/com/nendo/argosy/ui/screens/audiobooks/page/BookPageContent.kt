@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -42,7 +44,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.resolve
+import com.nendo.argosy.data.download.AudiobookDownload
+import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.ui.audio.book.BookChapter
+import com.nendo.argosy.ui.common.toNotificationText
 import com.nendo.argosy.ui.components.animateScrollToItemCentered
 import com.nendo.argosy.ui.components.musicplayer.book.bookTimeLeft
 import com.nendo.argosy.ui.components.musicplayer.book.chapterTitle
@@ -72,6 +78,7 @@ import com.nendo.argosy.ui.util.clickableNoFocus
 import com.nendo.argosy.ui.util.scrollEdgeFade
 
 private const val MS_PER_SECOND = 1000
+private const val PERCENT = 100
 private const val OVERVIEW_KEY = "overview"
 
 @Composable
@@ -143,6 +150,13 @@ private fun BookOverview(state: BookPageUi, book: BookUi, viewModel: BookPageVie
             }
             BookControls(state, viewModel)
             BookProgress(state, book, viewModel)
+            state.download?.failure?.let { failure ->
+                FactLine(
+                    icon = Icons.Default.Download,
+                    modifier = Modifier.padding(top = Dimens.spacingXs),
+                    strong = failure.toNotificationText().resolve()
+                )
+            }
             if (!state.isPlayer) BookDescription(book.description)
         }
     }
@@ -190,6 +204,20 @@ internal val BookPageUi.playLabelRes: Int
     }
 
 @Composable
+internal fun downloadLabel(download: AudiobookDownload?): String {
+    val percent = ((download?.fraction ?: 0f) * PERCENT).toInt()
+    return when (download?.state) {
+        null -> stringResource(R.string.book_page_download)
+        DownloadState.COMPLETED -> stringResource(R.string.book_page_downloaded)
+        DownloadState.QUEUED -> stringResource(R.string.book_page_download_queued)
+        DownloadState.PAUSED -> stringResource(R.string.book_page_download_paused, percent)
+        DownloadState.FAILED -> stringResource(R.string.book_page_download_retry)
+        DownloadState.WAITING_FOR_NETWORK -> stringResource(R.string.book_page_download_waiting)
+        else -> stringResource(R.string.book_page_download_running, percent)
+    }
+}
+
+@Composable
 private fun BookControlButton(
     control: BookControl,
     state: BookPageUi,
@@ -232,6 +260,13 @@ private fun BookControlButton(
             onClick = onClick,
             focused = isFocused,
             icon = Icons.Default.Timer,
+            onArt = true
+        )
+        BookControl.DOWNLOAD -> ActionButton(
+            label = downloadLabel(state.download),
+            onClick = onClick,
+            focused = isFocused,
+            icon = if (state.download?.isOnDevice == true) Icons.Default.DownloadDone else Icons.Default.Download,
             onArt = true
         )
         BookControl.OPTIONS -> ActionButton(

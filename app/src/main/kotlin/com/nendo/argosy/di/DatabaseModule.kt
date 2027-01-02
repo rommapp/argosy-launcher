@@ -422,4 +422,8 @@ object DatabaseModule {
     @Provides
     fun provideAudiobookProgressDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.AudiobookProgressDao =
         database.audiobookProgressDao()
+
+    @Provides
+    fun provideAudiobookDownloadDao(database: ALauncherDatabase): com.nendo.argosy.data.local.dao.AudiobookDownloadDao =
+        database.audiobookDownloadDao()
 }

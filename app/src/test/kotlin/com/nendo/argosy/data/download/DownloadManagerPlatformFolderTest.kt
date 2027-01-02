@@ -91,7 +91,7 @@ class DownloadManagerPlatformFolderTest {
             soundManager = mockk(relaxed = true),
             m3uManager = mockk(relaxed = true),
             thermalManager = dagger.Lazy { mockk(relaxed = true) },
-            mediaDownloadManager = dagger.Lazy { mockk(relaxed = true) },
+            sideQueues = mockk(relaxed = true),
             musicDirectoryManager = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true),

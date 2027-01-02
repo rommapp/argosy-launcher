@@ -1,10 +1,15 @@
 package com.nendo.argosy.ui.screens.audiobooks.page
 
+import com.nendo.argosy.data.download.AudiobookDownload
+import com.nendo.argosy.data.download.AudiobookRef
+import com.nendo.argosy.data.download.DownloadState
 import com.nendo.argosy.ui.audio.book.BookChapter
 import com.nendo.argosy.ui.audio.book.BookPlaybackState
 import com.nendo.argosy.ui.screens.audiobooks.book
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BookPageUiTest {
@@ -17,8 +22,20 @@ class BookPageUiTest {
 
     @Test
     fun `the page has player buttons only while the player holds its book`() {
-        assertEquals(listOf(BookControl.PLAY_PAUSE, BookControl.OPTIONS), page().controls)
-        assertEquals(BookControl.entries, page(playback = playing).controls)
+        assertEquals(listOf(BookControl.PLAY_PAUSE, BookControl.DOWNLOAD, BookControl.OPTIONS), page().controls)
+        assertEquals(BookControl.entries - BookControl.DOWNLOAD, page(playback = playing).controls)
+    }
+
+    @Test
+    fun `a download can be started while the book plays, and cancelled until it is done`() {
+        fun download(state: DownloadState) =
+            AudiobookDownload(AudiobookRef("s", "Ash"), "Ash", null, state, downloadedBytes = 1, totalBytes = 2)
+        val loading = page(playback = playing).copy(download = download(DownloadState.DOWNLOADING))
+
+        assertTrue(BookOption.DOWNLOAD in page(playback = playing).options)
+        assertFalse(BookOption.DOWNLOAD in loading.options)
+        assertTrue(BookOption.CANCEL_DOWNLOAD in loading.options)
+        assertFalse(BookOption.CANCEL_DOWNLOAD in page().copy(download = download(DownloadState.COMPLETED)).options)
     }
 
     @Test
@@ -49,7 +66,10 @@ class BookPageUiTest {
             page(position = 50.0).options
         )
         assertEquals(listOf(BookOption.MARK_NOT_FINISHED), page(isFinished = true).options)
-        assertEquals(listOf(BookOption.START_OVER, BookOption.MARK_FINISHED), page(50.0, playback = playing).options)
+        assertEquals(
+            listOf(BookOption.START_OVER, BookOption.MARK_FINISHED, BookOption.DOWNLOAD),
+            page(50.0, playback = playing).options
+        )
     }
 
     @Test

@@ -8,10 +8,6 @@ import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.data.download.DownloadProgress
 import com.nendo.argosy.data.download.DownloadQueueState
 import com.nendo.argosy.data.download.DownloadState
-import com.nendo.argosy.data.download.MediaDownloadManager
-import com.nendo.argosy.data.download.MediaDownloadProgress
-import com.nendo.argosy.data.download.MediaDownloadState
-import com.nendo.argosy.data.download.QueuedMediaDownload
 import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.ui.input.InputHandler
 import com.nendo.argosy.ui.input.InputResult
@@ -21,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -31,7 +28,7 @@ data class DownloadGroup(val items: List<DownloadProgress>) {
 
     val isGroup: Boolean get() = items.size > 1
 
-    val isMedia: Boolean get() = primary.platformSlug == MEDIA_SLUG
+    val isSideDownload: Boolean get() = primary.isSideDownload
 
     val state: DownloadState
         get() = when {
@@ -185,37 +182,21 @@ data class DownloadsUiState(
 class DownloadsViewModel @Inject constructor(
     private val downloadManager: DownloadManager,
     private val storagePreferencesRepository: StoragePreferencesRepository,
-    private val mediaDownloadManager: MediaDownloadManager
+    private val sideDownloads: SideDownloadRows
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DownloadsUiState())
     val uiState: StateFlow<DownloadsUiState> = _uiState.asStateFlow()
-
-    private val _mediaDownloads = MutableStateFlow<List<DownloadProgress>>(emptyList())
-
-    private var mediaItemIdsByRowId: Map<Long, String> = emptyMap()
 
     init {
         viewModelScope.launch {
             combine(
                 downloadManager.state,
                 storagePreferencesRepository.preferences.map { it.maxConcurrentDownloads },
-                _mediaDownloads
-            ) { downloadState, maxActive, mediaItems ->
-                MergedSources(downloadState, maxActive, mediaItems)
-            }.collect { (downloadState, maxActive, externalItems) ->
-                val merged = downloadState.copy(
-                    activeDownloads = downloadState.activeDownloads + externalItems.filter {
-                        it.state == DownloadState.DOWNLOADING || it.state == DownloadState.EXTRACTING
-                    },
-                    queue = downloadState.queue + externalItems.filter {
-                        it.state == DownloadState.QUEUED || it.state == DownloadState.PAUSED
-                    },
-                    completed = downloadState.completed + externalItems.filter {
-                        it.state == DownloadState.COMPLETED
-                    }
-                )
-
+                sideDownloads.rows.onStart { emit(emptyList()) }
+            ) { downloadState, maxActive, sideRows ->
+                downloadState.with(sideRows) to maxActive
+            }.collect { (merged, maxActive) ->
                 val allItems = buildList {
                     addAll(merged.activeDownloads)
                     addAll(merged.queue)
@@ -239,57 +220,7 @@ class DownloadsViewModel @Inject constructor(
                 }
             }
         }
-
-        viewModelScope.launch {
-            combine(
-                mediaDownloadManager.activeDownload,
-                mediaDownloadManager.downloadState,
-                mediaDownloadManager.downloadQueue,
-                mediaDownloadManager.completedDownloads
-            ) { active, mediaState, queue, completed ->
-                MediaSources(active, mediaState, queue, completed)
-            }.collect { sources ->
-                val items = mutableListOf<DownloadProgress>()
-                val ids = mutableMapOf<Long, String>()
-
-                val active = sources.active
-                val isStaleActive = active != null &&
-                    (sources.state is MediaDownloadState.Completed || sources.state is MediaDownloadState.Idle)
-                if (active != null && !isStaleActive) {
-                    items.add(active.toDownloadProgress())
-                    ids[mediaRowId(active.itemId)] = active.itemId
-                }
-
-                for (queued in sources.queue) {
-                    if (queued.itemId == active?.itemId) continue
-                    items.add(queued.toDownloadProgress())
-                    ids[mediaRowId(queued.itemId)] = queued.itemId
-                }
-
-                for (done in sources.completed) {
-                    if (done.itemId == active?.itemId && !isStaleActive) continue
-                    items.add(done.toDownloadProgress())
-                    ids[mediaRowId(done.itemId)] = done.itemId
-                }
-
-                mediaItemIdsByRowId = ids
-                _mediaDownloads.value = items
-            }
-        }
     }
-
-    private data class MergedSources(
-        val downloadState: DownloadQueueState,
-        val maxActive: Int,
-        val externalItems: List<DownloadProgress>
-    )
-
-    private data class MediaSources(
-        val active: MediaDownloadProgress?,
-        val state: MediaDownloadState,
-        val queue: List<QueuedMediaDownload>,
-        val completed: List<MediaDownloadProgress>
-    )
 
     private fun focus(stop: DownloadsStop, area: DownloadsFocusArea? = null, touch: Boolean = false) {
         _uiState.update { state ->
@@ -357,7 +288,7 @@ class DownloadsViewModel @Inject constructor(
     fun activateRow(rowId: Long, onNavigateToGame: (Long) -> Unit, onFreeSpace: () -> Unit): Boolean {
         val state = _uiState.value
         val group = state.groupOf(rowId) ?: return false
-        when (downloadMainAction(group.state, state.isFinished(group), group.isMedia)) {
+        when (downloadMainAction(group.state, state.isFinished(group), group.isSideDownload)) {
             DownloadMainAction.PAUSE,
             DownloadMainAction.RESUME,
             DownloadMainAction.RETRY -> toggleGroup(group)
@@ -370,13 +301,8 @@ class DownloadsViewModel @Inject constructor(
 
     private fun toggleGroup(group: DownloadGroup) {
         for (item in group.items) {
-            if (group.isMedia) {
-                val itemId = mediaItemIdsByRowId[item.id] ?: continue
-                when (item.state) {
-                    DownloadState.DOWNLOADING -> mediaDownloadManager.pauseActiveDownload()
-                    DownloadState.PAUSED, DownloadState.FAILED -> mediaDownloadManager.resumeDownload(itemId)
-                    else -> Unit
-                }
+            if (group.isSideDownload) {
+                sideDownloads.toggle(item)
                 continue
             }
             when (item.state) {
@@ -399,7 +325,7 @@ class DownloadsViewModel @Inject constructor(
         val state = _uiState.value
         val group = state.groupOf(rowId) ?: return
         when {
-            state.isFinished(group) -> group.items.forEach { removeFromCompleted(it.id) }
+            state.isFinished(group) -> group.items.forEach(::removeFromCompleted)
             cancelNeedsConfirmation(group.items) -> _uiState.update { it.copy(pendingCancelId = rowId) }
             else -> cancelGroup(group)
         }
@@ -417,26 +343,17 @@ class DownloadsViewModel @Inject constructor(
 
     private fun cancelGroup(group: DownloadGroup) {
         for (item in group.items) {
-            when {
-                group.isMedia ->
-                    mediaItemIdsByRowId[item.id]?.let { mediaDownloadManager.cancelDownload(it) }
-                else -> downloadManager.cancelDownload(item.rommId)
-            }
+            if (group.isSideDownload) sideDownloads.cancel(item.id) else downloadManager.cancelDownload(item.rommId)
         }
     }
 
     fun clearFinished() {
         downloadManager.clearFinished()
-        mediaDownloadManager.clearCompletedDownloads()
+        sideDownloads.clearFinished()
     }
 
-    private fun removeFromCompleted(downloadId: Long) {
-        val mediaItemId = mediaItemIdsByRowId[downloadId]
-        if (mediaItemId != null) {
-            mediaDownloadManager.removeFromCompleted(mediaItemId)
-            return
-        }
-        downloadManager.removeFromCompleted(downloadId)
+    private fun removeFromCompleted(download: DownloadProgress) {
+        if (download.isSideDownload) sideDownloads.dismiss(download) else downloadManager.removeFromCompleted(download.id)
     }
 
     fun startAllPaused() {
@@ -513,49 +430,3 @@ class DownloadsViewModel @Inject constructor(
         }
     }
 }
-
-private const val MEDIA_SLUG = "media"
-
-private const val MEDIA_ROW_ID_BASE = -1_000_000_000_000L
-
-private fun mediaRowId(itemId: String): Long =
-    MEDIA_ROW_ID_BASE - (itemId.hashCode().toLong() and Int.MAX_VALUE.toLong())
-
-private fun MediaDownloadProgress.toDownloadProgress(): DownloadProgress {
-    val (mappedState, status) = when (val current = state) {
-        is MediaDownloadState.Preparing -> DownloadState.QUEUED to current.detail
-        is MediaDownloadState.Downloading -> DownloadState.DOWNLOADING to quality.displayName
-        is MediaDownloadState.Paused -> DownloadState.PAUSED to current.reason
-        is MediaDownloadState.Completed -> DownloadState.COMPLETED to quality.displayName
-        is MediaDownloadState.Failed -> DownloadState.FAILED to current.error
-        MediaDownloadState.Idle -> DownloadState.QUEUED to null
-    }
-    return DownloadProgress(
-        id = mediaRowId(itemId),
-        gameId = 0L,
-        rommId = 0L,
-        platformSlug = MEDIA_SLUG,
-        gameTitle = displayTitle,
-        fileName = "",
-        totalBytes = totalBytes,
-        bytesDownloaded = bytesDownloaded,
-        state = mappedState,
-        coverPath = posterUrl,
-        bytesPerSecond = bytesPerSecond,
-        statusMessage = status
-    )
-}
-
-private fun QueuedMediaDownload.toDownloadProgress(): DownloadProgress = DownloadProgress(
-    id = mediaRowId(itemId),
-    gameId = 0L,
-    rommId = 0L,
-    platformSlug = MEDIA_SLUG,
-    gameTitle = if (seriesName.isNullOrBlank()) itemName else "$seriesName - $itemName",
-    fileName = "",
-    totalBytes = 0L,
-    bytesDownloaded = 0L,
-    state = DownloadState.QUEUED,
-    coverPath = posterUrl,
-    statusMessage = quality.displayName
-)

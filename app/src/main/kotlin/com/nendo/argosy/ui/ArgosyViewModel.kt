@@ -200,6 +200,7 @@ class ArgosyViewModel @Inject constructor(
     private val platformSyncQueue: com.nendo.argosy.data.sync.PlatformSyncQueue,
     private val socialRepository: SocialRepository,
     private val mediaDownloadManager: com.nendo.argosy.data.download.MediaDownloadManager,
+    private val audiobookDownloads: com.nendo.argosy.data.download.AudiobookDownloadManager,
     val steamLauncherLinkController: com.nendo.argosy.data.steam.SteamLauncherLinkController,
     val coreCrashController: com.nendo.argosy.libretro.CoreCrashController,
     private val netplayPreflightChecker: NetplayPreflightChecker,
@@ -421,7 +422,8 @@ class ArgosyViewModel @Inject constructor(
             preferencesRepository.userPreferences,
             mediaDownloadManager.activeDownload,
             mediaDownloadManager.downloadQueue,
-            runningCount
+            runningCount,
+            audiobookDownloads.downloads.map { all -> all.count { it.isPending } }.distinctUntilChanged()
         )
     ) { values ->
         val serverState = values[0] as ServerState
@@ -435,7 +437,7 @@ class ArgosyViewModel @Inject constructor(
         val mediaQueue = values[7] as List<com.nendo.argosy.data.download.QueuedMediaDownload>
 
         val downloadCount = downloads.activeDownloads.size + downloads.queue.size +
-            (if (mediaActiveDownload != null) 1 else 0) + mediaQueue.size
+            (if (mediaActiveDownload != null) 1 else 0) + mediaQueue.size + values[9] as Int
         DrawerState(
             serverState = serverState,
             localUser = (socialConnection as? SocialConnectionState.Connected)?.user,

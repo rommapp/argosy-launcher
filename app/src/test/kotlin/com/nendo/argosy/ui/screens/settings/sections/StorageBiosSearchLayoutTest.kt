@@ -10,7 +10,12 @@ import org.junit.Test
 class StorageBiosSearchLayoutTest {
 
     private fun storageState(locked: Boolean) =
-        StorageLayoutState(steamVisible = false, mediaVisible = false, remoteInstallsLocked = locked)
+        StorageLayoutState(
+            steamVisible = false,
+            mediaVisible = false,
+            audiobooksVisible = false,
+            remoteInstallsLocked = locked
+        )
 
     @Test
     fun `a locked remote installs row is shown as a focus stop`() {

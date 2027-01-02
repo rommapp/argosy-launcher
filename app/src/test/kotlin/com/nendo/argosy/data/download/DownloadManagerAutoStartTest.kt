@@ -16,7 +16,6 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -50,7 +49,6 @@ class DownloadManagerAutoStartTest {
     private lateinit var romMRepository: RomMRepository
     private lateinit var storagePreferencesRepository: StoragePreferencesRepository
     private lateinit var displayPreferencesRepository: DisplayPreferencesRepository
-    private lateinit var mediaDownloadManager: MediaDownloadManager
     private val inserted = slot<DownloadQueueEntity>()
     private val rows = linkedMapOf<Long, DownloadQueueEntity>()
     private var nextId = INSERTED_ID
@@ -68,7 +66,6 @@ class DownloadManagerAutoStartTest {
         romMRepository = mockk(relaxed = true)
         storagePreferencesRepository = mockk(relaxed = true)
         displayPreferencesRepository = mockk(relaxed = true)
-        mediaDownloadManager = mockk(relaxed = true)
         every { romMRepository.isConnected() } returns false
         every { romMRepository.connectionState } returns MutableStateFlow(ConnectionState.Disconnected)
         coEvery { downloadQueueDao.getByGameId(any()) } answers {
@@ -136,7 +133,7 @@ class DownloadManagerAutoStartTest {
             soundManager = mockk(relaxed = true),
             m3uManager = mockk(relaxed = true),
             thermalManager = dagger.Lazy { mockk(relaxed = true) },
-            mediaDownloadManager = dagger.Lazy { mediaDownloadManager },
+            sideQueues = mockk(relaxed = true),
             musicDirectoryManager = mockk(relaxed = true),
             attributionRepository = mockk(relaxed = true),
             syncPreferencesRepository = mockk(relaxed = true),
@@ -267,7 +264,6 @@ class DownloadManagerAutoStartTest {
         coVerify(exactly = 1) { downloadQueueDao.updateState(3L, DownloadState.QUEUED.name, any()) }
         coVerify(exactly = 0) { downloadQueueDao.updateState(2L, any(), any()) }
         coVerify(exactly = 0) { downloadQueueDao.updateState(4L, any(), any()) }
-        verify(exactly = 0) { mediaDownloadManager.resumeDownload(any()) }
     }
 
     @Test

@@ -77,4 +77,33 @@
     <string name="book_page_option_remove">Remover de Continuar ouvindo</string>
     <string name="book_page_hint_chapters">Capítulos</string>
     <string name="book_page_hint_buttons">Botões</string>
+    <string name="books_filter_show_downloaded">Baixados</string>
+    <string name="books_cover_downloaded">Baixado</string>
+    <string name="book_page_download">Baixar</string>
+    <string name="book_page_downloaded">Baixado</string>
+    <string name="book_page_download_running">Baixando: %1$d%%</string>
+    <string name="book_page_download_paused">Pausado em %1$d%%</string>
+    <string name="book_page_download_queued">Na fila</string>
+    <string name="book_page_download_waiting">Aguardando a rede</string>
+    <string name="book_page_download_retry">Tentar baixar de novo</string>
+    <string name="book_page_download_resume">Continuar download</string>
+    <string name="book_page_option_download">Baixar</string>
+    <string name="book_page_option_cancel_download">Cancelar download</string>
+    <string name="book_page_remove_download_title">Remover o download?</string>
+    <string name="book_page_remove_download_message">O livro continua na sua biblioteca e toca a partir do servidor.</string>
+    <string name="book_page_remove_download_confirm">Remover</string>
+    <string name="settings_shell_header_storage_audiobooks">Audiolivros</string>
+    <string name="settings_storage_audiobooks_tile_title">Audiolivros</string>
+    <string name="settings_storage_meter_audiobooks">Audiolivros</string>
+    <plurals name="settings_storage_audiobooks_tile_count">
+        <item quantity="one">%d livro baixado</item>
+        <item quantity="many">%d livros baixados</item>
+        <item quantity="other">%d livros baixados</item>
+    </plurals>
+    <string name="settings_storage_audiobooks_total">%1$s utilizado</string>
+    <string name="settings_storage_audiobooks_unfinished">Download incompleto</string>
+    <string name="settings_storage_audiobooks_empty_title">Nenhum audiolivro baixado</string>
+    <string name="settings_storage_audiobooks_empty_message">Baixe um livro na página dele em Audiolivros.</string>
+    <string name="settings_storage_audiobooks_remove_title">Remover o download?</string>
+    <string name="settings_storage_audiobooks_remove_confirm">Remover</string>
 </resources>

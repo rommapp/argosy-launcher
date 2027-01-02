@@ -75,4 +75,32 @@
     <string name="book_page_option_remove">Aus „Weiterhören“ entfernen</string>
     <string name="book_page_hint_chapters">Kapitel</string>
     <string name="book_page_hint_buttons">Tasten</string>
+    <string name="books_filter_show_downloaded">Heruntergeladen</string>
+    <string name="books_cover_downloaded">Heruntergeladen</string>
+    <string name="book_page_download">Herunterladen</string>
+    <string name="book_page_downloaded">Heruntergeladen</string>
+    <string name="book_page_download_running">Lädt herunter: %1$d %%</string>
+    <string name="book_page_download_paused">Pausiert bei %1$d %%</string>
+    <string name="book_page_download_queued">In der Warteschlange</string>
+    <string name="book_page_download_waiting">Wartet auf Netzwerk</string>
+    <string name="book_page_download_retry">Erneut herunterladen</string>
+    <string name="book_page_download_resume">Download fortsetzen</string>
+    <string name="book_page_option_download">Herunterladen</string>
+    <string name="book_page_option_cancel_download">Download abbrechen</string>
+    <string name="book_page_remove_download_title">Download entfernen?</string>
+    <string name="book_page_remove_download_message">Das Buch bleibt in der Bibliothek und wird vom Server abgespielt.</string>
+    <string name="book_page_remove_download_confirm">Entfernen</string>
+    <string name="settings_shell_header_storage_audiobooks">Hörbücher</string>
+    <string name="settings_storage_audiobooks_tile_title">Hörbücher</string>
+    <string name="settings_storage_meter_audiobooks">Hörbücher</string>
+    <plurals name="settings_storage_audiobooks_tile_count">
+        <item quantity="one">%d Buch heruntergeladen</item>
+        <item quantity="other">%d Bücher heruntergeladen</item>
+    </plurals>
+    <string name="settings_storage_audiobooks_total">%1$s belegt</string>
+    <string name="settings_storage_audiobooks_unfinished">Nicht vollständig heruntergeladen</string>
+    <string name="settings_storage_audiobooks_empty_title">Keine heruntergeladenen Hörbücher</string>
+    <string name="settings_storage_audiobooks_empty_message">Bücher lassen sich auf ihrer Seite unter „Hörbücher“ herunterladen.</string>
+    <string name="settings_storage_audiobooks_remove_title">Download entfernen?</string>
+    <string name="settings_storage_audiobooks_remove_confirm">Entfernen</string>
 </resources>

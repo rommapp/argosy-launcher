@@ -134,4 +134,53 @@
     <string name="book_page_hint_chapters">Chapters</string>
     <!-- Button hint: goes back from the chapters to the play buttons. Plural noun. -->
     <string name="book_page_hint_buttons">Buttons</string>
+    <!-- Filter: lists audiobooks that are on this device. -->
+    <string name="books_filter_show_downloaded">Downloaded</string>
+    <!-- Screen reader text of the mark on the cover of an audiobook that is on this device. Adjective. -->
+    <string name="books_cover_downloaded">Downloaded</string>
+    <!-- Button that downloads the audiobook. Verb. -->
+    <string name="book_page_download">Download</string>
+    <!-- The same button once the audiobook is on this device. Adjective. -->
+    <string name="book_page_downloaded">Downloaded</string>
+    <!-- The same button during the download. %1$d is the percentage. -->
+    <string name="book_page_download_running">Downloading %1$d%%</string>
+    <!-- The same button while the download is paused. %1$d is the percentage. -->
+    <string name="book_page_download_paused">Paused at %1$d%%</string>
+    <!-- The same button while other downloads go first. Adjective. -->
+    <string name="book_page_download_queued">Queued</string>
+    <!-- The same button while there is no internet connection. -->
+    <string name="book_page_download_waiting">Waiting for network</string>
+    <!-- The same button after the download failed. Verb. -->
+    <string name="book_page_download_retry">Retry Download</string>
+    <!-- Button that goes on with a paused download. Verb. -->
+    <string name="book_page_download_resume">Resume Download</string>
+    <!-- Menu row that downloads the audiobook. Verb. -->
+    <string name="book_page_option_download">Download</string>
+    <!-- Menu row that stops a download and deletes what it fetched. Verb. -->
+    <string name="book_page_option_cancel_download">Cancel Download</string>
+    <!-- Title of a question before a downloaded audiobook is deleted from this device. -->
+    <string name="book_page_remove_download_title">Remove Download?</string>
+    <string name="book_page_remove_download_message">The book stays in your library and plays from the server.</string>
+    <!-- Answer to that question. Verb. -->
+    <string name="book_page_remove_download_confirm">Remove</string>
+    <!-- Title of the storage page that lists downloaded audiobooks. -->
+    <string name="settings_shell_header_storage_audiobooks">Audiobooks</string>
+    <!-- Tile on the storage page that opens the downloaded audiobooks. Noun. -->
+    <string name="settings_storage_audiobooks_tile_title">Audiobooks</string>
+    <!-- Name of the audiobooks\' part in the chart of used storage. Noun. -->
+    <string name="settings_storage_meter_audiobooks">Audiobooks</string>
+    <plurals name="settings_storage_audiobooks_tile_count">
+        <item quantity="one">%d book downloaded</item>
+        <item quantity="other">%d books downloaded</item>
+    </plurals>
+    <!-- %1$s is a size such as 1.2 GB. -->
+    <string name="settings_storage_audiobooks_total">%1$s used</string>
+    <!-- Second line of an audiobook that is only partly downloaded. -->
+    <string name="settings_storage_audiobooks_unfinished">Not fully downloaded</string>
+    <string name="settings_storage_audiobooks_empty_title">No downloaded audiobooks</string>
+    <string name="settings_storage_audiobooks_empty_message">Download a book from its page in Audiobooks.</string>
+    <!-- Title of a question before an audiobook is deleted from this device. The book\'s title stands below. -->
+    <string name="settings_storage_audiobooks_remove_title">Remove Download?</string>
+    <!-- Answer to that question. Verb. -->
+    <string name="settings_storage_audiobooks_remove_confirm">Remove</string>
 </resources>

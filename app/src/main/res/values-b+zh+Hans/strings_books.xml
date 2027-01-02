@@ -73,4 +73,31 @@
     <string name="book_page_option_remove">从“继续收听”中移除</string>
     <string name="book_page_hint_chapters">章节</string>
     <string name="book_page_hint_buttons">按钮</string>
+    <string name="books_filter_show_downloaded">已下载</string>
+    <string name="books_cover_downloaded">已下载</string>
+    <string name="book_page_download">下载</string>
+    <string name="book_page_downloaded">已下载</string>
+    <string name="book_page_download_running">正在下载 %1$d%%</string>
+    <string name="book_page_download_paused">已暂停 %1$d%%</string>
+    <string name="book_page_download_queued">排队中</string>
+    <string name="book_page_download_waiting">等待网络</string>
+    <string name="book_page_download_retry">重试下载</string>
+    <string name="book_page_download_resume">继续下载</string>
+    <string name="book_page_option_download">下载</string>
+    <string name="book_page_option_cancel_download">取消下载</string>
+    <string name="book_page_remove_download_title">移除下载？</string>
+    <string name="book_page_remove_download_message">这本书仍会保留在书库中，并从服务器播放。</string>
+    <string name="book_page_remove_download_confirm">移除</string>
+    <string name="settings_shell_header_storage_audiobooks">有声书</string>
+    <string name="settings_storage_audiobooks_tile_title">有声书</string>
+    <string name="settings_storage_meter_audiobooks">有声书</string>
+    <plurals name="settings_storage_audiobooks_tile_count">
+        <item quantity="other">已下载%d本书</item>
+    </plurals>
+    <string name="settings_storage_audiobooks_total">已使用%1$s</string>
+    <string name="settings_storage_audiobooks_unfinished">未下载完</string>
+    <string name="settings_storage_audiobooks_empty_title">没有已下载的有声书</string>
+    <string name="settings_storage_audiobooks_empty_message">可在“有声书”中打开某本书的页面进行下载。</string>
+    <string name="settings_storage_audiobooks_remove_title">移除下载？</string>
+    <string name="settings_storage_audiobooks_remove_confirm">移除</string>
 </resources>

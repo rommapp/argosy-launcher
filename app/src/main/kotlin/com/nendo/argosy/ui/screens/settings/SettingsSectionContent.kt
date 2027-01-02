@@ -58,6 +58,7 @@ import com.nendo.argosy.ui.screens.settings.sections.SocialSection
 import com.nendo.argosy.ui.screens.settings.sections.SteamSection
 import com.nendo.argosy.ui.screens.settings.sections.StorageCachesSection
 import com.nendo.argosy.ui.screens.settings.sections.StorageGamesSection
+import com.nendo.argosy.ui.screens.settings.sections.StorageAudiobooksSection
 import com.nendo.argosy.ui.screens.settings.sections.StorageMediaSection
 import com.nendo.argosy.ui.screens.settings.sections.StoragePlatformGamesSection
 import com.nendo.argosy.ui.screens.settings.sections.StorageSection
@@ -89,6 +90,7 @@ internal fun SettingsSectionContent(
         SettingsSection.STORAGE -> StorageSection(uiState, viewModel)
         SettingsSection.STORAGE_GAMES -> StorageGamesSection(uiState, viewModel)
         SettingsSection.STORAGE_MEDIA -> StorageMediaSection(uiState, viewModel)
+        SettingsSection.STORAGE_AUDIOBOOKS -> StorageAudiobooksSection(uiState, viewModel)
         SettingsSection.STORAGE_PLATFORM_GAMES -> StoragePlatformGamesSection(uiState, viewModel)
         SettingsSection.STORAGE_CACHES -> StorageCachesSection(uiState, viewModel)
         SettingsSection.PLAY_TIME -> PlayTimeSection(uiState, viewModel)

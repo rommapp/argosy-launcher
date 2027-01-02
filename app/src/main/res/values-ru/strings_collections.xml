@@ -182,6 +182,9 @@
     <string name="downloads_item_status_queued_fallback">В очереди</string>
     <string name="downloads_completed_status_failed_fallback">Не удалось загрузить</string>
     <string name="downloads_completed_status_installed">Установлено</string>
+    <string name="downloads_completed_status_downloaded">Скачано</string>
+    <string name="downloads_kind_video">Видео</string>
+    <string name="downloads_kind_audiobook">Аудиокнига</string>
     <string name="downloads_speed_suffix">%1$s/с</string>
 
     <string name="downloads_action_pause">Пауза</string>

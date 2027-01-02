@@ -79,7 +79,7 @@
     <string name="settings_retro_cover_colors_subtitle">顏色越少越復古</string>
     <string name="settings_retro_cover_colors_all">全部</string>
     <string name="settings_retro_shell_title">主機外殼</string>
-    <string name="settings_retro_shell_subtitle">首頁、遊戲庫和音樂周圍的邊框</string>
+    <string name="settings_retro_shell_subtitle">首頁、遊戲庫、音樂和有聲書周圍的邊框</string>
     <string name="settings_retro_shell_match_game">跟隨遊戲</string>
     <string name="settings_retro_shell_match_mode">跟隨模式</string>
     <string name="settings_retro_backdrop_title">背景</string>

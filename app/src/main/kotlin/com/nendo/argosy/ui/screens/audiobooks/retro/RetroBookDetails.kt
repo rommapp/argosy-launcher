@@ -35,6 +35,8 @@ private const val TEXT_SHARE = 48
 private const val PERCENT = 100
 private const val NUMBER_ROOM = 24
 private const val TIME_GAP = 8
+private const val MARK_GAP = 7
+private const val MARK_DOWN = 5
 private const val GAUGE_UP = 19
 private const val RULE_ALPHA = 0.22f
 private const val MS_PER_SECOND = 1000
@@ -123,6 +125,15 @@ internal fun RetroBookDetails(
                 else -> accent.quiet
             }
             line.drawShadowed(this, PAD, TOP - 1 + index * ROW, color)
+        }
+        if (book?.isOnDevice == true) {
+            val stateRow = textRows.lastIndex
+            pixelMark(
+                PixelMark.DOWNLOAD,
+                PAD + textRows[stateRow].width + MARK_GAP,
+                TOP + MARK_DOWN + stateRow * ROW,
+                ink.good
+            )
         }
         if (gauge != null) retroGauge(PAD, textBottom - GAUGE_UP, textWidth - PAD, gauge, accent.blockLight, accent.block)
         val ruleInk = ink.text.copy(alpha = RULE_ALPHA)

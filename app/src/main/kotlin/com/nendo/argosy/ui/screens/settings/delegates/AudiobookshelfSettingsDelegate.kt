@@ -2,6 +2,8 @@ package com.nendo.argosy.ui.screens.settings.delegates
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.data.download.AudiobookDownload
+import com.nendo.argosy.data.download.AudiobookDownloadManager
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfBrowserSignIn
@@ -19,9 +21,9 @@ import com.nendo.argosy.ui.screens.settings.AudiobookshelfFormKind
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfState
 import com.nendo.argosy.util.ServerAddress
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,10 +39,22 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
     private val servers: AudiobookshelfServerStore,
     private val api: AudiobookshelfApiClient,
     private val session: AudiobookshelfSession,
-    private val browserSignIn: AudiobookshelfBrowserSignIn
+    private val browserSignIn: AudiobookshelfBrowserSignIn,
+    private val downloads: AudiobookDownloadManager
 ) {
     private val _state = MutableStateFlow(AudiobookshelfState())
-    val state: StateFlow<AudiobookshelfState> = _state.asStateFlow()
+
+    val state: Flow<AudiobookshelfState> =
+        combine(_state, downloads.downloads) { state, books -> state.copy(downloads = books) }
+
+    fun requestRemoval(book: AudiobookDownload) = _state.update { it.copy(removing = book) }
+
+    fun cancelRemoval() = _state.update { it.copy(removing = null) }
+
+    fun confirmRemoval() {
+        _state.value.removing?.let { downloads.remove(it.ref) }
+        cancelRemoval()
+    }
 
     suspend fun hydrate() {
         val account = servers.current.first()

@@ -1,6 +1,7 @@
 package com.nendo.argosy.ui.screens.settings
 
 import androidx.annotation.StringRes
+import com.nendo.argosy.data.download.AudiobookDownload
 
 enum class AudiobookshelfFormKind { ADDRESS, PASSWORD }
 
@@ -35,7 +36,9 @@ data class AudiobookshelfState(
     val isBrowserSignInRunning: Boolean = false,
     val opensLoginPage: Boolean = false,
     @StringRes val errorRes: Int? = null,
-    val showSignOutConfirm: Boolean = false
+    val showSignOutConfirm: Boolean = false,
+    val downloads: List<AudiobookDownload> = emptyList(),
+    val removing: AudiobookDownload? = null
 ) {
     val hasServer: Boolean get() = serverUrl.isNotBlank()
 

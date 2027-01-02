@@ -2,7 +2,7 @@ package com.nendo.argosy.data.model
 
 import java.time.Instant
 
-enum class AudiobookDownloadState { NONE, QUEUED, DOWNLOADING, DONE, FAILED }
+enum class AudiobookDownloadState { QUEUED, PAUSED, FAILED, DONE }
 
 /**
  * An Audiobookshelf account whose books are listed. [needsSignIn] is true once the server has ended

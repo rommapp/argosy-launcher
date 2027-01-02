@@ -77,4 +77,33 @@
     <string name="book_page_option_remove">Retirer de Reprendre l\'écoute</string>
     <string name="book_page_hint_chapters">Chapitres</string>
     <string name="book_page_hint_buttons">Boutons</string>
+    <string name="books_filter_show_downloaded">Téléchargés</string>
+    <string name="books_cover_downloaded">Téléchargé</string>
+    <string name="book_page_download">Télécharger</string>
+    <string name="book_page_downloaded">Téléchargé</string>
+    <string name="book_page_download_running">Téléchargement : %1$d %%</string>
+    <string name="book_page_download_paused">En pause : %1$d %%</string>
+    <string name="book_page_download_queued">En file d\'attente</string>
+    <string name="book_page_download_waiting">En attente du réseau</string>
+    <string name="book_page_download_retry">Réessayer</string>
+    <string name="book_page_download_resume">Reprendre le téléchargement</string>
+    <string name="book_page_option_download">Télécharger</string>
+    <string name="book_page_option_cancel_download">Annuler le téléchargement</string>
+    <string name="book_page_remove_download_title">Supprimer le téléchargement ?</string>
+    <string name="book_page_remove_download_message">Le livre reste dans votre bibliothèque et se lit depuis le serveur.</string>
+    <string name="book_page_remove_download_confirm">Supprimer</string>
+    <string name="settings_shell_header_storage_audiobooks">Livres audio</string>
+    <string name="settings_storage_audiobooks_tile_title">Livres audio</string>
+    <string name="settings_storage_meter_audiobooks">Livres audio</string>
+    <plurals name="settings_storage_audiobooks_tile_count">
+        <item quantity="one">%d livre téléchargé</item>
+        <item quantity="many">%d livres téléchargés</item>
+        <item quantity="other">%d livres téléchargés</item>
+    </plurals>
+    <string name="settings_storage_audiobooks_total">%1$s utilisés</string>
+    <string name="settings_storage_audiobooks_unfinished">Téléchargement incomplet</string>
+    <string name="settings_storage_audiobooks_empty_title">Aucun livre audio téléchargé</string>
+    <string name="settings_storage_audiobooks_empty_message">Téléchargez un livre depuis sa page dans Livres audio.</string>
+    <string name="settings_storage_audiobooks_remove_title">Supprimer le téléchargement ?</string>
+    <string name="settings_storage_audiobooks_remove_confirm">Supprimer</string>
 </resources>

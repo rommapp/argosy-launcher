@@ -285,6 +285,12 @@
     <string name="downloads_completed_status_failed_fallback">Download failed</string>
     <!-- Adjective: the download finished and installed successfully. -->
     <string name="downloads_completed_status_installed">Installed</string>
+    <!-- Status of a film, episode or audiobook that has finished downloading. Adjective. -->
+    <string name="downloads_completed_status_downloaded">Downloaded</string>
+    <!-- What a row downloads: a film or an episode of a show. Noun, singular. -->
+    <string name="downloads_kind_video">Video</string>
+    <!-- What a row downloads. Noun, singular. -->
+    <string name="downloads_kind_audiobook">Audiobook</string>
     <!-- Transfer speed suffix; %1$s is an already-formatted byte rate, for example "2.4 MB". -->
     <string name="downloads_speed_suffix">%1$s/s</string>
 

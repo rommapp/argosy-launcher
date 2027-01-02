@@ -319,7 +319,7 @@ private fun LazyListScope.downloadRows(
         Column {
             DownloadRow(
                 download = download,
-                model = downloadRowModel(download, finished = finished, isMedia = group.isMedia),
+                model = downloadRowModel(download, finished = finished, isSideDownload = group.isSideDownload),
                 availableStorage = availableStorage,
                 rowFocused = focused && !focus.onCancel,
                 cancelFocused = focused && focus.onCancel,
@@ -399,7 +399,7 @@ private fun DownloadRow(
                     MainActionTag(action = model.mainAction, focused = rowFocused)
                 }
                 Text(
-                    text = platformFact(download.platformSlug),
+                    text = download.sideKindRes?.let { stringResource(it) } ?: platformFact(download.platformSlug),
                     style = type.fact,
                     color = theme.textSecondary,
                     maxLines = 1,
@@ -523,8 +523,16 @@ private fun DownloadStatusLine(
             download.statusMessage ?: stringResource(R.string.downloads_item_status_queued_fallback),
             theme.textFaint
         )
-        DownloadRowIcon.INSTALLED ->
-            StatusFact(stringResource(R.string.downloads_completed_status_installed), theme.statusGood)
+        DownloadRowIcon.INSTALLED -> StatusFact(
+            stringResource(
+                if (download.isSideDownload) {
+                    R.string.downloads_completed_status_downloaded
+                } else {
+                    R.string.downloads_completed_status_installed
+                }
+            ),
+            theme.statusGood
+        )
     }
 }
 

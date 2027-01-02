@@ -9,6 +9,7 @@ import android.os.Process
 import android.os.StatFs
 import android.os.storage.StorageManager
 import com.nendo.argosy.core.storage.StorageVolumeType
+import com.nendo.argosy.data.audiobook.AudiobookFolder
 import com.nendo.argosy.data.cache.ImageCacheManager
 import com.nendo.argosy.data.download.RomStagingManager
 import com.nendo.argosy.data.local.dao.GameDao
@@ -83,6 +84,7 @@ private val PC_STORE_PACKAGES = setOf(
 
 private val NIO_CATEGORIES = setOf(
     StorageCategory.MUSIC,
+    StorageCategory.AUDIOBOOKS,
     StorageCategory.IMAGE_CACHE,
     StorageCategory.REMOTE_IMAGE_CACHE
 )
@@ -877,6 +879,7 @@ class StorageAttributionRepository @Inject constructor(
                 )
             ),
             StorageCategory.MUSIC to listOf(musicDir),
+            StorageCategory.AUDIOBOOKS to listOf(AudiobookFolder(context).root),
             StorageCategory.IMAGE_CACHE to listOf(
                 File(imageCacheManager.getCurrentCachePath()),
                 File(filesDir, "steam")

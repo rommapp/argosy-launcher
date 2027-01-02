@@ -169,6 +169,9 @@
     <string name="downloads_item_status_queued_fallback">Na fila</string>
     <string name="downloads_completed_status_failed_fallback">Falha no download</string>
     <string name="downloads_completed_status_installed">Instalado</string>
+    <string name="downloads_completed_status_downloaded">Baixado</string>
+    <string name="downloads_kind_video">Vídeo</string>
+    <string name="downloads_kind_audiobook">Audiolivro</string>
     <string name="downloads_speed_suffix">%1$s/s</string>
 
     <string name="downloads_action_pause">Pausar</string>

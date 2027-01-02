@@ -34,6 +34,9 @@ class DownloadForegroundService : Service() {
     @Inject
     lateinit var mediaDownloadManager: MediaDownloadManager
 
+    @Inject
+    lateinit var audiobookDownloads: AudiobookDownloadManager
+
     private val serviceScope = SafeCoroutineScope(Dispatchers.Main, "DownloadForegroundService")
     private var wakeLock: PowerManager.WakeLock? = null
     private val downloadWakeLock = DownloadWakeLock(
@@ -81,9 +84,10 @@ class DownloadForegroundService : Service() {
             combine(
                 downloadManager.state,
                 mediaDownloadManager.downloadState,
-                mediaDownloadManager.activeDownload
-            ) { rommState, mediaState, mediaDl ->
-                DownloadServiceSnapshot(rommState, mediaState, mediaDl)
+                mediaDownloadManager.activeDownload,
+                audiobookDownloads.active
+            ) { rommState, mediaState, mediaDl, audiobook ->
+                DownloadServiceSnapshot(rommState, mediaState, mediaDl, audiobook)
             }
                 .collect { snapshot ->
                     val rommState = snapshot.rommState
@@ -94,10 +98,16 @@ class DownloadForegroundService : Service() {
                     }
                     val mediaBusy = snapshot.mediaState is MediaDownloadState.Preparing ||
                         snapshot.mediaState is MediaDownloadState.Downloading
-                    downloadWakeLock.update(rommActive.map { it.state }, mediaBusy)
+                    val audiobook = snapshot.audiobook
+                    downloadWakeLock.update(rommActive.map { it.state } + listOfNotNull(audiobook?.state), mediaBusy)
 
-                    if (rommActive.isEmpty() && rommQueued.isEmpty() && !mediaBusy) {
+                    if (rommActive.isEmpty() && rommQueued.isEmpty() && !mediaBusy && !audiobookDownloads.isRunning) {
                         stopSelf()
+                        return@collect
+                    }
+
+                    if (audiobook != null && rommActive.isEmpty() && !mediaBusy) {
+                        updateAudiobookNotification(audiobook)
                         return@collect
                     }
 
@@ -202,10 +212,21 @@ class DownloadForegroundService : Service() {
         }
     }
 
+    private fun updateAudiobookNotification(audiobook: AudiobookDownload) {
+        val text = when (audiobook.state) {
+            DownloadState.RETRYING -> R.string.sync_download_service_retrying
+            DownloadState.WAITING_FOR_NETWORK -> R.string.sync_download_service_waiting_for_network
+            else -> R.string.sync_download_service_downloading
+        }
+        val hasTotal = audiobook.totalBytes > 0
+        updateNotification(getString(text, audiobook.title), (audiobook.fraction * 100).toInt(), if (hasTotal) 100 else 0)
+    }
+
     private data class DownloadServiceSnapshot(
         val rommState: DownloadQueueState,
         val mediaState: MediaDownloadState,
-        val mediaDownload: MediaDownloadProgress?
+        val mediaDownload: MediaDownloadProgress?,
+        val audiobook: AudiobookDownload?
     )
 
     private fun startForegroundWithNotification(

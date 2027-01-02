@@ -79,4 +79,34 @@
     <string name="book_page_option_remove">Убрать из «Продолжить слушать»</string>
     <string name="book_page_hint_chapters">Главы</string>
     <string name="book_page_hint_buttons">Кнопки</string>
+    <string name="books_filter_show_downloaded">Скачанные</string>
+    <string name="books_cover_downloaded">Скачано</string>
+    <string name="book_page_download">Скачать</string>
+    <string name="book_page_downloaded">Скачано</string>
+    <string name="book_page_download_running">Скачивание: %1$d%%</string>
+    <string name="book_page_download_paused">Пауза: %1$d%%</string>
+    <string name="book_page_download_queued">В очереди</string>
+    <string name="book_page_download_waiting">Ожидание сети</string>
+    <string name="book_page_download_retry">Скачать снова</string>
+    <string name="book_page_download_resume">Продолжить скачивание</string>
+    <string name="book_page_option_download">Скачать</string>
+    <string name="book_page_option_cancel_download">Отменить скачивание</string>
+    <string name="book_page_remove_download_title">Удалить скачанную книгу?</string>
+    <string name="book_page_remove_download_message">Книга останется в библиотеке и будет воспроизводиться с сервера.</string>
+    <string name="book_page_remove_download_confirm">Удалить</string>
+    <string name="settings_shell_header_storage_audiobooks">Аудиокниги</string>
+    <string name="settings_storage_audiobooks_tile_title">Аудиокниги</string>
+    <string name="settings_storage_meter_audiobooks">Аудиокниги</string>
+    <plurals name="settings_storage_audiobooks_tile_count">
+        <item quantity="one">%d книга скачана</item>
+        <item quantity="few">%d книги скачано</item>
+        <item quantity="many">%d книг скачано</item>
+        <item quantity="other">%d книги скачано</item>
+    </plurals>
+    <string name="settings_storage_audiobooks_total">Использовано: %1$s</string>
+    <string name="settings_storage_audiobooks_unfinished">Скачано не полностью</string>
+    <string name="settings_storage_audiobooks_empty_title">Нет скачанных аудиокниг</string>
+    <string name="settings_storage_audiobooks_empty_message">Скачать книгу можно на её странице в разделе «Аудиокниги».</string>
+    <string name="settings_storage_audiobooks_remove_title">Удалить скачанную книгу?</string>
+    <string name="settings_storage_audiobooks_remove_confirm">Удалить</string>
 </resources>

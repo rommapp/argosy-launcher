@@ -83,6 +83,8 @@ import com.nendo.argosy.ui.screens.settings.sections.StorageMediaItem
 import com.nendo.argosy.ui.screens.settings.sections.createStorageMediaLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.storageMediaItemAtFocusIndex
 import com.nendo.argosy.ui.screens.settings.sections.storageMediaMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.storageAudiobooksMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.sections.storedAudiobookAt
 import com.nendo.argosy.ui.screens.settings.sections.PlayTimeItem
 import com.nendo.argosy.ui.screens.settings.sections.createPlayTimeLayoutInfo
 import com.nendo.argosy.ui.screens.settings.sections.createPlayTimeListLayoutInfo
@@ -180,6 +182,10 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.STORAGE -> routeStorageConfirm(vm, state)
         SettingsSection.STORAGE_GAMES -> routeStorageGamesConfirm(vm, state)
         SettingsSection.STORAGE_MEDIA -> routeStorageMediaConfirm(vm, state)
+        SettingsSection.STORAGE_AUDIOBOOKS -> {
+            storedAudiobookAt(state)?.let(vm.audiobookshelfDelegate::requestRemoval)
+            InputResult.HANDLED
+        }
         SettingsSection.STORAGE_PLATFORM_GAMES -> routeStoragePlatformGamesConfirm(vm, state)
         SettingsSection.STORAGE_CACHES -> routeStorageCachesConfirm(vm, state)
         SettingsSection.PLAY_TIME -> routePlayTimeConfirm(vm, state)
@@ -521,6 +527,7 @@ private fun routeStorageConfirm(vm: SettingsViewModel, state: SettingsUiState): 
         StorageItem.RecomputeRow -> if (!state.attribution.isRefreshing) vm.refreshStorageAttribution()
         StorageItem.GamesTile -> vm.navigateToStorageGames()
         StorageItem.MediaTile -> vm.navigateToStorageMedia()
+        StorageItem.AudiobooksTile -> vm.navigateToStorageAudiobooks()
         StorageItem.MusicTile -> routeNavigateToMusic(vm)
         StorageItem.CachesTile -> vm.navigateToStorageCaches()
         StorageItem.SteamTile -> vm.navigateToSection(SettingsSection.STEAM_SETTINGS)
@@ -967,6 +974,7 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.STORAGE -> createStorageLayoutInfo(state).let { it.layout.maxFocusIndex(it.state) }
     SettingsSection.STORAGE_GAMES -> storageGamesMaxFocusIndex(createStorageGamesLayoutInfo(state))
     SettingsSection.STORAGE_MEDIA -> storageMediaMaxFocusIndex(createStorageMediaLayoutInfo(state))
+    SettingsSection.STORAGE_AUDIOBOOKS -> storageAudiobooksMaxFocusIndex(state)
     SettingsSection.STORAGE_PLATFORM_GAMES -> storagePlatformGamesMaxFocusIndex(createStoragePlatformGamesLayoutInfo(state))
     SettingsSection.STORAGE_CACHES -> storageCachesMaxFocusIndex(createStorageCachesLayoutInfo(state))
     SettingsSection.PLAY_TIME -> playTimeMaxFocusIndex(createPlayTimeLayoutInfo(state))

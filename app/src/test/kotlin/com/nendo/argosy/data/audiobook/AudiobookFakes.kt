@@ -4,9 +4,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import com.nendo.argosy.data.local.dao.AudiobookDao
+import com.nendo.argosy.data.local.dao.AudiobookDownloadDao
 import com.nendo.argosy.data.local.dao.AudiobookProgressDao
 import com.nendo.argosy.data.local.dao.AudiobookServerDao
 import com.nendo.argosy.data.local.entity.AudiobookChapterEntity
+import com.nendo.argosy.data.local.entity.AudiobookDownloadEntity
+import com.nendo.argosy.data.local.entity.AudiobookDownloadRow
 import com.nendo.argosy.data.local.entity.AudiobookEntity
 import com.nendo.argosy.data.local.entity.AudiobookFileEntity
 import com.nendo.argosy.data.local.entity.AudiobookInProgress
@@ -14,6 +17,7 @@ import com.nendo.argosy.data.local.entity.AudiobookLibraryEntity
 import com.nendo.argosy.data.local.entity.AudiobookProgressEntity
 import com.nendo.argosy.data.local.entity.AudiobookServerEntity
 import com.nendo.argosy.data.local.entity.AudiobookSessionEntity
+import com.nendo.argosy.data.model.AudiobookDownloadState
 import com.nendo.argosy.data.preferences.AudiobookshelfPreferencesRepository
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
@@ -30,6 +34,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import java.io.File
 import java.time.Instant
 
 class MemoryPreferences(initial: Preferences = emptyPreferences()) : DataStore<Preferences> {
@@ -74,6 +79,7 @@ class FakeAudiobookDao : AudiobookDao {
     val files = MutableStateFlow(emptyList<AudiobookFileEntity>())
     val chapters = MutableStateFlow(emptyList<AudiobookChapterEntity>())
     val libraries = MutableStateFlow(emptyList<AudiobookLibraryEntity>())
+    val downloads = MutableStateFlow(emptyList<AudiobookDownloadEntity>())
 
     override fun observeLibrary(serverIds: List<String>): Flow<List<AudiobookEntity>> =
         books.map { all -> all.filter { it.serverId in serverIds }.sortedBy { it.sortTitle.lowercase() } }
@@ -122,8 +128,24 @@ class FakeAudiobookDao : AudiobookDao {
     override suspend fun getLibraryIds(serverId: String): List<String> =
         books.value.filter { it.serverId == serverId }.map { it.libraryId }.distinct()
 
-    override suspend fun getItemIdsOnDevice(serverId: String): List<String> =
-        files.value.filter { it.serverId == serverId && it.localPath != null }.map { it.itemId }.distinct()
+    override suspend fun getItemIdsWithDownload(serverId: String): List<String> =
+        downloads.value.filter { it.serverId == serverId }.map { it.itemId }
+
+    override suspend fun isOnDevice(serverId: String, itemId: String): Boolean =
+        downloads.value.any {
+            it.serverId == serverId && it.itemId == itemId && it.state == AudiobookDownloadState.DONE
+        }
+
+    override suspend fun setLocalPath(serverId: String, itemId: String, ino: String, path: String) =
+        changeFiles({ it.serverId == serverId && it.itemId == itemId && it.ino == ino }) { it.copy(localPath = path) }
+
+    override suspend fun clearLocalPaths(serverId: String, itemId: String) =
+        changeFiles({ it.serverId == serverId && it.itemId == itemId }) { it.copy(localPath = null) }
+
+    private fun changeFiles(
+        matches: (AudiobookFileEntity) -> Boolean,
+        change: (AudiobookFileEntity) -> AudiobookFileEntity
+    ) = files.update { all -> all.map { if (matches(it)) change(it) else it } }
 
     override suspend fun upsertBooks(books: List<AudiobookEntity>) {
         val keys = books.map { it.serverId to it.itemId }.toSet()
@@ -150,6 +172,42 @@ class FakeAudiobookDao : AudiobookDao {
 
     override suspend fun deleteChapters(serverId: String, itemIds: List<String>) =
         chapters.update { all -> all.filterNot { it.serverId == serverId && it.itemId in itemIds } }
+}
+
+class FakeAudiobookDownloadDao(private val books: FakeAudiobookDao) : AudiobookDownloadDao {
+    private val rows = books.downloads
+
+    override fun observeAll(): Flow<List<AudiobookDownloadRow>> = combine(rows, books.books) { rows, books ->
+        rows.sortedBy { it.queuedAt }.mapNotNull { row ->
+            books.firstOrNull { it.serverId == row.serverId && it.itemId == row.itemId }
+                ?.let { AudiobookDownloadRow(row, it.title, it.author) }
+        }
+    }
+
+    override suspend fun get(serverId: String, itemId: String): AudiobookDownloadEntity? =
+        rows.value.firstOrNull { it.serverId == serverId && it.itemId == itemId }
+
+    override suspend fun getByState(state: AudiobookDownloadState): List<AudiobookDownloadEntity> =
+        rows.value.filter { it.state == state }.sortedBy { it.queuedAt }
+
+    override suspend fun upsert(download: AudiobookDownloadEntity) = rows.update { all ->
+        all.filterNot { it.serverId == download.serverId && it.itemId == download.itemId } + download
+    }
+
+    override suspend fun setState(serverId: String, itemId: String, state: AudiobookDownloadState, failure: String?) =
+        change(serverId, itemId) { it.copy(state = state, failure = failure) }
+
+    override suspend fun setBytes(serverId: String, itemId: String, downloadedBytes: Long, totalBytes: Long) =
+        change(serverId, itemId) { it.copy(downloadedBytes = downloadedBytes, totalBytes = totalBytes) }
+
+    override suspend fun setPart(serverId: String, itemId: String, ino: String?, validator: String?, totalBytes: Long?) =
+        change(serverId, itemId) { it.copy(partIno = ino, partValidator = validator, partTotalBytes = totalBytes) }
+
+    override suspend fun delete(serverId: String, itemId: String) =
+        rows.update { all -> all.filterNot { it.serverId == serverId && it.itemId == itemId } }
+
+    private fun change(serverId: String, itemId: String, change: (AudiobookDownloadEntity) -> AudiobookDownloadEntity) =
+        rows.update { all -> all.map { if (it.serverId == serverId && it.itemId == itemId) change(it) else it } }
 }
 
 class FakeAudiobookProgressDao(private val books: FakeAudiobookDao) : AudiobookProgressDao {
@@ -203,7 +261,10 @@ class FakeAudiobookProgressDao(private val books: FakeAudiobookDao) : AudiobookP
 /**
  * The audiobook data layer over in-memory tables, talking to whatever address a test signs in to.
  */
-class AudiobookBench(val store: DataStore<Preferences> = MemoryPreferences()) {
+class AudiobookBench(
+    val store: DataStore<Preferences> = MemoryPreferences(),
+    val folder: AudiobookFolder = AudiobookFolder { File("build/no-audiobooks") }
+) {
     private val moshi = Moshi.Builder().build()
     private val certs = mockk<UserCertStore> { every { trustManager() } returns null }
 
@@ -220,7 +281,8 @@ class AudiobookBench(val store: DataStore<Preferences> = MemoryPreferences()) {
         bookDao = bookDao,
         progressDao = progressDao,
         librarySync = AudiobookLibrarySync(session, api, bookDao, LibrarySyncPace(playingPauseMs = 0L)),
-        progressSync = AudiobookProgressSync(session, api, progressDao, preferences)
+        progressSync = AudiobookProgressSync(session, api, progressDao, preferences),
+        folder = folder
     )
 
     /**

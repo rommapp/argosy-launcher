@@ -1,0 +1,10 @@
+- Audiobooks from Audiobookshelf, with offline downloads
+- Download games in another format, converted by RomM
+- Captive portal support for Wi-Fi
+- Pair Bluetooth headphones and speakers
+- Ready-made Classic backdrops for 17 game series
+- Azahar core support in RetroArch, with save sync
+- Redesigned Manage Cores page
+- Three looks for Classic notices
+- Fix Argosy getting stuck on the in-game panel after a game closes
+- Fix popup buttons being cut off

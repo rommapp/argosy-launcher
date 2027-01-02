@@ -1,6 +1,5 @@
 package com.nendo.argosy.data.remote.audiobookshelf
 
-import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nendo.argosy.data.audiobook.AudiobookBench
 import com.nendo.argosy.data.audiobook.MemoryPreferences
@@ -28,15 +27,10 @@ import java.util.concurrent.atomic.AtomicInteger
 
 class AudiobookshelfServerStoreTest {
 
-    private val url = stringPreferencesKey("audiobookshelf_server_url")
-    private val username = stringPreferencesKey("audiobookshelf_username")
-    private val access = stringPreferencesKey("audiobookshelf_access_token")
-    private val refresh = stringPreferencesKey("audiobookshelf_refresh_token")
     private val serverTokens = stringPreferencesKey("audiobookshelf_server_tokens")
 
     private val first = MockWebServer()
     private val second = MockWebServer()
-    private val cipher = FakeSecretCipher()
 
     @Before
     fun setUp() {
@@ -49,20 +43,6 @@ class AudiobookshelfServerStoreTest {
         first.shutdown()
         second.shutdown()
     }
-
-    private fun signedInBefore(): MemoryPreferences {
-        val vault = SecretVault(cipher)
-        return MemoryPreferences(
-            preferencesOf(
-                url to "https://books.example",
-                username to "reader",
-                access to vault.seal("a1"),
-                refresh to vault.seal("r1")
-            )
-        )
-    }
-
-    private fun bench(disk: MemoryPreferences) = AudiobookBench(SecretPreferencesStore(disk, SecretVault(cipher)))
 
     private fun renewing(server: MockWebServer, fresh: String, renewals: AtomicInteger) {
         server.dispatcher = object : Dispatcher() {
@@ -78,39 +58,15 @@ class AudiobookshelfServerStoreTest {
     }
 
     @Test
-    fun `the sign-in from the settings carries over and its keys go away`() = runBlocking {
-        val disk = signedInBefore()
-        val bench = bench(disk)
+    fun `a login is sealed on disk`() = runBlocking {
+        val disk = MemoryPreferences()
+        val vault = SecretVault(FakeSecretCipher())
+        val bench = AudiobookBench(SecretPreferencesStore(disk, vault))
 
-        val account = bench.servers.current.first()!!
-        assertEquals("https://books.example", account.server.address)
-        assertEquals("reader", account.server.username)
-        assertEquals(AudiobookshelfTokens("a1", "r1"), account.tokens)
+        bench.signIn("https://books.example")
 
-        listOf(url, username, access, refresh).forEach { assertNull(disk.state.value[it]) }
-        assertTrue(SecretVault(cipher).isSealed(disk.state.value[serverTokens]!!))
-        assertEquals(1, bench.serverDao.rows.value.size)
-    }
-
-    @Test
-    fun `an address without a sign-in carries over as an address`() = runBlocking {
-        val disk = MemoryPreferences(preferencesOf(url to "https://books.example"))
-
-        val account = bench(disk).servers.current.first()!!
-        assertEquals("https://books.example", account.server.address)
-        assertNull(account.server.username)
-        assertFalse(account.isSignedIn)
-        assertNull(disk.state.value[url])
-    }
-
-    @Test
-    fun `a login that can't be opened waits for the next start`() = runBlocking {
-        val disk = signedInBefore()
-        cipher.readable = false
-        assertFalse(bench(disk).servers.current.first()!!.isSignedIn)
-
-        cipher.readable = true
-        assertEquals(AudiobookshelfTokens("a1", "r1"), bench(disk).servers.current.first()!!.tokens)
+        assertTrue(vault.isSealed(disk.state.value[serverTokens]!!))
+        assertEquals(AudiobookshelfTokens("a1", "r1"), bench.servers.current.first()!!.tokens)
     }
 
     @Test

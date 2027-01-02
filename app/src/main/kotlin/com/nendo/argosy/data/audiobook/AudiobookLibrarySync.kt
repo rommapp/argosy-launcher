@@ -70,7 +70,7 @@ class AudiobookLibrarySync @Inject constructor(
         val totals = mutableSetOf<Int?>()
         var page = 0
         do {
-            if (page > 0) pace.nextPageSize()
+            if (page > 0) pace.awaitTurn()
             val answer = session.call(serverId) { address, token ->
                 api.items(address, token, libraryId, page, pageSize)
             }.getOrElse { return Result.failure(it) }

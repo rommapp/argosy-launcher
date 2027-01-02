@@ -8,6 +8,7 @@ import com.nendo.argosy.data.local.entity.AudiobookFileEntity
 import com.nendo.argosy.data.local.entity.AudiobookProgressEntity
 import com.nendo.argosy.data.model.AudiobookListening
 import com.nendo.argosy.data.model.AudiobookPosition
+import com.nendo.argosy.data.model.AudiobookServer
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.GameSessionAudio
 import io.mockk.coEvery
@@ -17,6 +18,7 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -41,7 +43,9 @@ class AudiobookPlayerTest {
     private val music = mockk<AmbientAudioManager>(relaxed = true) {
         every { onMusicStarted = captureNullable(musicStarted) } returns Unit
     }
+    private val servers = MutableStateFlow(listOf(AudiobookServer("s", "https://books.example", "reader", null, false)))
     private val repository = mockk<AudiobookRepository>(relaxed = true) {
+        every { servers } returns this@AudiobookPlayerTest.servers
         every { observeBook("s", "b") } answers { flowOf(AudiobookDetails(book, files, chapters, progress)) }
         coEvery { refreshContinueListening("s") } returns Result.success(Unit)
         coEvery { recordPosition("s", "b", any()) } answers { positions += thirdArg<AudiobookPosition>() }
@@ -251,6 +255,32 @@ class AudiobookPlayerTest {
         player.close()
 
         verify(exactly = 1) { music.releaseSilence() }
+    }
+
+    @Test
+    fun `signing out of its server closes the book and keeps the place`() = runTest {
+        val player = player()
+        player.start("s", "b")
+        advanceTimeBy(2_000)
+        output.position = FilePosition(0, 40_000)
+
+        servers.value = emptyList()
+
+        assertNull(player.state.value)
+        assertTrue(output.released)
+        assertEquals(40.0, positions.last().seconds, 0.0)
+        verify(exactly = 1) { music.releaseSilence() }
+    }
+
+    @Test
+    fun `a server that wants a new sign-in leaves the book open`() = runTest {
+        val player = player()
+        player.start("s", "b")
+
+        servers.value = servers.value.map { it.copy(needsSignIn = true) }
+
+        assertTrue(player.state.value!!.isPlaying)
+        player.close()
     }
 
     @Test

@@ -71,8 +71,6 @@ class SecretPreferencesStore(
             "jellyfin_access_token",
             "navidrome_password",
             "audiobookshelf_server_tokens",
-            "audiobookshelf_access_token",
-            "audiobookshelf_refresh_token",
             "igdb_client_secret"
         ).map(::stringPreferencesKey)
     }

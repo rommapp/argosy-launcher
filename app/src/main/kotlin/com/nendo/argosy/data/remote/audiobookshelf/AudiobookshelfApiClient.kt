@@ -29,7 +29,13 @@ private const val STATUS_PATH = "status"
 private const val MAX_ERROR_LENGTH = 200L
 private const val ITEMS_IN_PROGRESS_LIMIT = 100
 private const val HTTP_NOT_FOUND = 404
+private const val AUTHORIZATION = "Authorization"
+private const val BEARER = "Bearer "
 private val JSON = "application/json".toMediaType()
+
+internal fun Request.Builder.signedIn(accessToken: String): Request.Builder = header(AUTHORIZATION, BEARER + accessToken)
+
+internal val Request.accessToken: String? get() = header(AUTHORIZATION)?.removePrefix(BEARER)
 
 @Singleton
 class AudiobookshelfApiClient @Inject constructor(
@@ -181,7 +187,7 @@ class AudiobookshelfApiClient @Inject constructor(
     ): Result<Unit> = request {
         val call = Request.Builder()
             .url(progressUrl(serverUrl, itemId))
-            .header("Authorization", "Bearer $accessToken")
+            .signedIn(accessToken)
             .patch(progressUpdateAdapter.toJson(update).toRequestBody(JSON))
             .build()
         httpClient.newCall(call).execute().use(::requireSuccess)
@@ -197,7 +203,7 @@ class AudiobookshelfApiClient @Inject constructor(
     ): Result<Set<String>> = request {
         val call = Request.Builder()
             .url(endpoint(serverUrl, "api/session/local-all").build())
-            .header("Authorization", "Bearer $accessToken")
+            .signedIn(accessToken)
             .post(sessionsAdapter.toJson(sessions).toRequestBody(JSON))
             .build()
         httpClient.newCall(call).execute().use { decode(it, sessionResultsAdapter) }
@@ -235,7 +241,7 @@ class AudiobookshelfApiClient @Inject constructor(
             .build()
 
     private fun <T : Any> get(url: HttpUrl, accessToken: String, adapter: JsonAdapter<T>): T {
-        val call = Request.Builder().url(url).header("Authorization", "Bearer $accessToken").build()
+        val call = Request.Builder().url(url).signedIn(accessToken).build()
         return httpClient.newCall(call).execute().use { decode(it, adapter) }
     }
 

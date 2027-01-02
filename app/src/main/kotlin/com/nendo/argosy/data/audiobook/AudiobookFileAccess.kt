@@ -5,6 +5,8 @@ import com.nendo.argosy.data.model.AudiobookDownloadState
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
+import com.nendo.argosy.data.remote.audiobookshelf.accessToken
+import com.nendo.argosy.data.remote.audiobookshelf.signedIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -12,9 +14,6 @@ import okhttp3.OkHttpClient
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
-
-private const val AUTHORIZATION = "Authorization"
-private const val BEARER = "Bearer "
 
 /**
  * Where the audio files of a book are, and the connection that may read them from its server.
@@ -43,15 +42,13 @@ class AudiobookFileAccess @Inject constructor(
         addInterceptor { chain ->
             val token = runBlocking { session.accessToken(serverId) }
             val request = chain.request()
-            chain.proceed(
-                if (token == null) request else request.newBuilder().header(AUTHORIZATION, BEARER + token).build()
-            )
+            chain.proceed(if (token == null) request else request.newBuilder().signedIn(token).build())
         }
         authenticator { _, response ->
-            val refused = response.request.header(AUTHORIZATION)?.removePrefix(BEARER)
+            val refused = response.request.accessToken
             if (refused == null || response.priorResponse != null) return@authenticator null
             val renewed = runBlocking { session.renewedAccessToken(serverId, refused) } ?: return@authenticator null
-            response.request.newBuilder().header(AUTHORIZATION, BEARER + renewed).build()
+            response.request.newBuilder().signedIn(renewed).build()
         }
     }
 

@@ -27,11 +27,17 @@ class LibrarySyncPace(private val playingPauseMs: Long) {
     }
 
     /**
-     * Waits for the next page's turn and returns how many games to ask for. The end of play cuts
-     * the wait short.
+     * Waits for the next page's turn. The end of play cuts the wait short.
+     */
+    suspend fun awaitTurn() {
+        if (playing.value) withTimeoutOrNull(playingPauseMs) { playing.first { !it } }
+    }
+
+    /**
+     * Waits for the next page's turn and returns how many items to ask for.
      */
     suspend fun nextPageSize(): Int {
-        if (playing.value) withTimeoutOrNull(playingPauseMs) { playing.first { !it } }
+        awaitTurn()
         return if (playing.value) PLAYING_PAGE_SIZE else FULL_PAGE_SIZE
     }
 }

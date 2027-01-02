@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.audio.book
 import com.nendo.argosy.data.audiobook.AudiobookDetails
 import com.nendo.argosy.data.audiobook.AudiobookRepository
 import com.nendo.argosy.data.model.AudiobookPosition
+import com.nendo.argosy.data.model.AudiobookServer
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.GamePlaybackPolicy
 import com.nendo.argosy.ui.audio.GameSessionAudio
@@ -78,6 +79,7 @@ class AudiobookPlayer(
     init {
         music.onMusicStarted = ::close
         music.onVideoStarted = ::pause
+        scope.launch { repository.servers.collect(::closeWithoutServer) }
     }
 
     /**
@@ -89,17 +91,16 @@ class AudiobookPlayer(
     }
 
     /**
-     * Opens a book where it was left on any device, or at [fromSeconds], and plays it.
+     * Opens a book where it was left on any device and plays it.
      */
-    fun start(serverId: String, itemId: String, fromSeconds: Double? = null) {
+    fun start(serverId: String, itemId: String) {
         val open = _state.value
         if (open != null && open.serverId == serverId && open.itemId == itemId && output != null) {
-            fromSeconds?.let(::seekTo)
             play()
             return
         }
         opening?.cancel()
-        opening = scope.launch { open(serverId, itemId, fromSeconds) }
+        opening = scope.launch { open(serverId, itemId) }
     }
 
     fun play() {
@@ -187,7 +188,12 @@ class AudiobookPlayer(
      */
     fun playsThroughGame(): Boolean = gameSession?.let(::playsThrough) == true
 
-    private suspend fun open(serverId: String, itemId: String, fromSeconds: Double?) {
+    private fun closeWithoutServer(servers: List<AudiobookServer>) {
+        val open = _state.value ?: return
+        if (servers.none { it.id == open.serverId }) close()
+    }
+
+    private suspend fun open(serverId: String, itemId: String) {
         if (_state.value == null) music.holdSilence() else letGo()
         _state.value = BookPlaybackState(serverId, itemId, "", null, null, 0.0, emptyList(), isLoading = true)
         withTimeoutOrNull(SERVER_POSITION_WAIT_MS) { repository.refreshContinueListening(serverId) }
@@ -198,7 +204,7 @@ class AudiobookPlayer(
         }
         val book = BookTimeline(details.files, details.chapters)
         val kept = details.progress?.takeUnless { it.isFinished }?.currentTimeSeconds ?: 0.0
-        val startSeconds = book.clamp(fromSeconds ?: kept)
+        val startSeconds = book.clamp(kept)
         val speed = details.progress?.speed ?: 1f
         timeline = book
         _state.value = BookPlaybackState(

@@ -3,13 +3,10 @@ package com.nendo.argosy.data.remote.audiobookshelf
 import com.nendo.argosy.data.local.dao.AudiobookServerDao
 import com.nendo.argosy.data.local.entity.AudiobookServerEntity
 import com.nendo.argosy.data.preferences.AudiobookshelfPreferencesRepository
-import com.nendo.argosy.data.preferences.AudiobookshelfSingleSignIn
 import com.nendo.argosy.data.preferences.AudiobookshelfTokens
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -37,29 +34,19 @@ class AudiobookshelfServerStore @Inject constructor(
     private val preferences: AudiobookshelfPreferencesRepository
 ) {
     private val changes = Mutex()
-    private val carrying = Mutex()
 
-    @Volatile
-    private var isCarriedOver = false
-
-    val accounts: Flow<List<AudiobookshelfServerAccount>> = flow {
-        carryOverSingleSignIn()
-        emitAll(
-            combine(dao.observeAll(), preferences.tokens) { servers, tokens ->
-                servers.map { AudiobookshelfServerAccount(it, tokens[it.id]) }
-            }
-        )
-    }
+    val accounts: Flow<List<AudiobookshelfServerAccount>> =
+        combine(dao.observeAll(), preferences.tokens) { servers, tokens ->
+            servers.map { AudiobookshelfServerAccount(it, tokens[it.id]) }
+        }
 
     /**
      * The server the settings page shows, which is the one added last.
      */
     val current: Flow<AudiobookshelfServerAccount?> = accounts.map { it.firstOrNull() }
 
-    suspend fun account(serverId: String): AudiobookshelfServerAccount? {
-        carryOverSingleSignIn()
-        return dao.get(serverId)?.let { AudiobookshelfServerAccount(it, preferences.tokens.first()[serverId]) }
-    }
+    suspend fun account(serverId: String): AudiobookshelfServerAccount? =
+        dao.get(serverId)?.let { AudiobookshelfServerAccount(it, preferences.tokens.first()[serverId]) }
 
     /**
      * Makes the server at [address] the current one, and signs out of the one before it.
@@ -118,19 +105,6 @@ class AudiobookshelfServerStore @Inject constructor(
         preferences.removeTokens(server.id)
         if (server.username == null) dao.delete(server.id) else dao.setNeedsSignIn(server.id, false)
     }
-
-    private suspend fun carryOverSingleSignIn() {
-        if (isCarriedOver) return
-        carrying.withLock {
-            if (isCarriedOver) return
-            preferences.singleSignIn()?.let { preferences.carryOver(it, serverFor(it).id) }
-            isCarriedOver = true
-        }
-    }
-
-    private suspend fun serverFor(signIn: AudiobookshelfSingleSignIn): AudiobookServerEntity =
-        dao.getAll().firstOrNull { it.address == signIn.address && it.username == signIn.username }
-            ?: newServer(signIn.address, signIn.username).also { dao.upsert(it) }
 
     private suspend fun newServer(address: String, username: String?) = AudiobookServerEntity(
         id = UUID.randomUUID().toString(),

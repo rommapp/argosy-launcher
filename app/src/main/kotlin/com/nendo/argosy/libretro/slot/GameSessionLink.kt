@@ -7,7 +7,6 @@ import com.nendo.argosy.hardware.PerformanceProfileSession
 import com.nendo.argosy.hardware.pad.PadSessionReport
 import com.nendo.argosy.hardware.pad.VpadSessionPublisher
 import kotlinx.coroutines.launch
-import com.nendo.argosy.ui.screens.running.ResumeOverlay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.CoroutineScope
@@ -70,10 +69,20 @@ interface GameSessionLink {
     fun endSessionIfOwned(gameId: Long, variantFileId: Long?, skipSaveSync: Boolean)
 
     /**
-     * Opens Argosy's Resume overlay over [displayId] in the main process. [onClosed] runs once:
-     * with false at once when the overlay cannot open, with true when it closes.
+     * Gives the quick panel this game opened the rate it draws at; null clears it.
      */
-    fun showResumeOverlay(displayId: Int, onClosed: (shown: Boolean) -> Unit)
+    fun reportFrameRate(fps: Int?)
+
+    /**
+     * Opens [overlay] over [displayId] in the main process. [onClosed] runs once: with false when
+     * the overlay cannot open, with true when it closes.
+     */
+    fun showOverlay(overlay: GameOverlay, displayId: Int, onClosed: (shown: Boolean) -> Unit)
+
+    /**
+     * Closes the quick panel at once when this game opened it.
+     */
+    fun hideQuickPanel()
 
     fun release()
 }
@@ -83,7 +92,7 @@ class LocalGameSessionLink(
     private val tuning: PerformanceProfileSession,
     private val scope: CoroutineScope,
     private val calls: ResumedGameCalls,
-    private val resumeOverlay: () -> ResumeOverlay,
+    private val overlays: () -> GameOverlays,
     private val padSessions: () -> VpadSessionPublisher
 ) : GameSessionLink {
 
@@ -138,9 +147,12 @@ class LocalGameSessionLink(
     override fun endSessionIfOwned(gameId: Long, variantFileId: Long?, skipSaveSync: Boolean) =
         endBuiltInSessionIfOwned(tracker, gameId, variantFileId, skipSaveSync)
 
-    override fun showResumeOverlay(displayId: Int, onClosed: (shown: Boolean) -> Unit) {
-        if (!resumeOverlay().show(displayId) { onClosed(true) }) onClosed(false)
-    }
+    override fun reportFrameRate(fps: Int?) = overlays().reportFrameRate(this, fps)
+
+    override fun showOverlay(overlay: GameOverlay, displayId: Int, onClosed: (shown: Boolean) -> Unit) =
+        overlays().show(this, overlay, displayId, onClosed)
+
+    override fun hideQuickPanel() = overlays().onGameGone(this)
 
     override fun release() {
         ResumedGameRouter.release(this)

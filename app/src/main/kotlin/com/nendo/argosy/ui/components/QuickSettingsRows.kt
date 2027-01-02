@@ -554,22 +554,43 @@ internal fun QuickNoticeRow(
     enabled: Boolean = true
 ) {
     QuickRowFrame(isFocused = isFocused, onClick = onAction, enabled = enabled) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSm)
-        ) {
-            Text(
-                text = message,
-                style = LocalArgosyType.current.body,
-                color = LocalArgosyTheme.current.textPrimary,
-                modifier = Modifier.weight(1f)
-            )
-            RowActionButton(
-                label = actionLabel,
-                icon = actionIcon,
-                focused = isFocused,
-                onClick = onAction,
-                enabled = enabled
+        TextAndAction(
+            text = {
+                Text(
+                    text = message,
+                    style = LocalArgosyType.current.body,
+                    color = LocalArgosyTheme.current.textPrimary
+                )
+            },
+            action = {
+                RowActionButton(
+                    label = actionLabel,
+                    icon = actionIcon,
+                    focused = isFocused,
+                    onClick = onAction,
+                    enabled = enabled
+                )
+            }
+        )
+    }
+}
+
+@Composable
+private fun TextAndAction(text: @Composable () -> Unit, action: @Composable () -> Unit) {
+    val gap = Dimens.spacingSm
+    Layout(contents = listOf(text, action)) { (texts, actions), constraints ->
+        val space = gap.roundToPx()
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val button = actions.first().measure(loose)
+        val stacked = button.width > constraints.maxWidth / 2
+        val textWidth = if (stacked) constraints.maxWidth else constraints.maxWidth - button.width - space
+        val message = texts.first().measure(loose.copy(maxWidth = textWidth))
+        val height = if (stacked) message.height + space + button.height else maxOf(message.height, button.height)
+        layout(constraints.maxWidth, height) {
+            message.placeRelative(0, if (stacked) 0 else (height - message.height) / 2)
+            button.placeRelative(
+                constraints.maxWidth - button.width,
+                if (stacked) height - button.height else (height - button.height) / 2
             )
         }
     }

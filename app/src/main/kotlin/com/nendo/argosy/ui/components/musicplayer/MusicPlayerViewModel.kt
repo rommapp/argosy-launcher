@@ -15,7 +15,7 @@ import com.nendo.argosy.domain.model.MusicSourceFilter
 import com.nendo.argosy.domain.model.MusicTrack
 import com.nendo.argosy.ui.audio.AmbientAudioManager
 import com.nendo.argosy.ui.audio.AmbientMusicSwitch
-import com.nendo.argosy.ui.audio.book.BookControls
+import com.nendo.argosy.ui.audio.book.AudiobookPlayer
 import com.nendo.argosy.ui.components.musicplayer.book.QuickBooksController
 import com.nendo.argosy.ui.components.nowplaying.currentTrackAnalysis
 import com.nendo.argosy.ui.components.nowplaying.resolvedDurationMs
@@ -50,11 +50,11 @@ class MusicPlayerViewModel @Inject constructor(
     private val library: MusicLibrary,
     private val musicPlayback: MusicPlayback,
     private val analysisStore: TrackAnalysisStore,
-    bookControls: BookControls,
+    audiobookPlayer: AudiobookPlayer,
     audiobooks: AudiobookRepository
 ) : ViewModel() {
 
-    val books = QuickBooksController(bookControls, audiobooks, controlsPreferences, viewModelScope)
+    val books = QuickBooksController(audiobookPlayer, audiobooks, controlsPreferences, viewModelScope)
 
     private val _uiState = MutableStateFlow(MusicPlayerUiState())
     val uiState: StateFlow<MusicPlayerUiState> = _uiState.asStateFlow()

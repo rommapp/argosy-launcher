@@ -243,12 +243,11 @@ open class LibretroActivity : ComponentActivity() {
     @Inject lateinit var triggerAxisKeyEmitter: com.nendo.argosy.ui.input.TriggerAxisKeyEmitter
     @Inject lateinit var playSessionTracker: PlaySessionTracker
     @Inject lateinit var keepAlivePolicy: com.nendo.argosy.data.emulator.background.KeepAlivePolicy
-    @Inject lateinit var quickPanelOverlay: com.nendo.argosy.ui.quickpanel.QuickPanelOverlay
     @Inject lateinit var gameOverlayLayouts: com.nendo.argosy.data.repository.GameOverlayLayoutRepository
     @Inject lateinit var hardwareStatsReader: com.nendo.argosy.hardware.HardwareStatsReader
     @Inject lateinit var gameFrameProbe: com.nendo.argosy.hardware.overlay.GameFrameProbe
     @Inject lateinit var performanceProfileSession: com.nendo.argosy.hardware.PerformanceProfileSession
-    @Inject lateinit var resumeOverlay: dagger.Lazy<com.nendo.argosy.ui.screens.running.ResumeOverlay>
+    @Inject lateinit var gameOverlays: dagger.Lazy<com.nendo.argosy.libretro.slot.GameOverlays>
     @Inject lateinit var vpadSessionPublisher: dagger.Lazy<com.nendo.argosy.hardware.pad.VpadSessionPublisher>
     @Inject lateinit var hapticManager: com.nendo.argosy.ui.input.HapticFeedbackManager
     @Inject lateinit var soundManager: com.nendo.argosy.ui.input.SoundFeedbackManager
@@ -306,14 +305,6 @@ open class LibretroActivity : ComponentActivity() {
             loader = gameDocumentLoader,
             highlightStore = documentHighlightStore
         )
-    }
-    private val slotTuningControls by lazy {
-        (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
-            ?.let { com.nendo.argosy.libretro.slot.SlotTuningControls(it) }
-    }
-    private val slotBookControls by lazy {
-        (sessionLink as? com.nendo.argosy.libretro.slot.RemoteGameSessionLink)
-            ?.let { com.nendo.argosy.libretro.slot.SlotBookControls(it, lifecycleScope) }
     }
     private var readerKind by mutableStateOf<com.nendo.argosy.libretro.ui.InGameDocumentKind?>(null)
 
@@ -634,7 +625,7 @@ open class LibretroActivity : ComponentActivity() {
                 performanceProfileSession,
                 lifecycleScope,
                 calls = resumedCalls,
-                resumeOverlay = { resumeOverlay.get() },
+                overlays = { gameOverlays.get() },
                 padSessions = { vpadSessionPublisher.get() }
             )
         }
@@ -856,7 +847,7 @@ open class LibretroActivity : ComponentActivity() {
         inputConfig.initialize(onControllerOrderLoaded = ::promptForSeatsIfNeeded)
         initializeControllerNotices()
         lifecycleScope.launch {
-            quickPanelOverlay.isOpen.collect { open -> if (!open) quickPanelOpen = false }
+            snapshotFlow { measuredFps.takeIf { quickPanelOpen && it > 0 } }.collect(sessionLink::reportFrameRate)
         }
 
         if (settings.rumbleEnabled) {
@@ -1187,19 +1178,6 @@ open class LibretroActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             gameOverlayLayouts.universal.collect { overlayUniversal = it }
-        }
-    }
-
-    private val overlayLiveSource = com.nendo.argosy.ui.components.overlay.OverlayLiveSource {
-        kotlinx.coroutines.flow.combine(
-            sessionLink.playClockStart,
-            snapshotFlow { lastSaveWrittenAtMs to measuredFps }
-        ) { start, (lastSave, fps) ->
-            com.nendo.argosy.ui.components.overlay.OverlayLiveInputs(
-                sessionStartMs = start?.toEpochMilli(),
-                lastSaveAtMs = lastSave,
-                fps = fps.takeIf { it > 0 }
-            )
         }
     }
 
@@ -2199,7 +2177,7 @@ open class LibretroActivity : ComponentActivity() {
                 var saveMarkShowing by androidx.compose.runtime.remember(saveWrittenAt) {
                     mutableStateOf(saveWrittenAt != 0L)
                 }
-                com.nendo.argosy.ui.common.OverlayPanelEffect(open = resumeOverlayOpen)
+                com.nendo.argosy.ui.common.OverlayPanelEffect(open = resumeOverlayOpen || quickPanelOpen)
                 val playerList = overlayLayout.layout.players
                 val overlayPlacements = placeOverlays(
                     listOfNotNull(
@@ -4072,7 +4050,7 @@ open class LibretroActivity : ComponentActivity() {
     private fun openResumeOverlay() {
         resumeOverlayOpen = true
         pauseForMenu()
-        sessionLink.showResumeOverlay(gameDisplayId()) { shown ->
+        sessionLink.showOverlay(com.nendo.argosy.libretro.slot.GameOverlay.RESUME, gameDisplayId()) { shown ->
             if (!shown && !isFinishing) leaveForArgosy(openRunning = true)
             resumeOverlayOpen = false
         }
@@ -4159,19 +4137,12 @@ open class LibretroActivity : ComponentActivity() {
 
     private fun onBackHeld() {
         if (isAnyMenuOpen) return
-        val shown = quickPanelOverlay.show(
-            gameDisplayId(),
-            resultOwner = this,
-            tuningControls = slotTuningControls,
-            overlayLive = overlayLiveSource,
-            bookControls = slotBookControls
-        )
-        if (!shown) {
-            showMenu()
-            return
-        }
         quickPanelOpen = true
         if (!netplay.inSession) pauseForMenu()
+        sessionLink.showOverlay(com.nendo.argosy.libretro.slot.GameOverlay.QUICK_PANEL, gameDisplayId()) { shown ->
+            if (!shown && !isFinishing) showMenu()
+            quickPanelOpen = false
+        }
     }
 
     private fun gameDisplayId(): Int {
@@ -4833,7 +4804,7 @@ open class LibretroActivity : ComponentActivity() {
         Log.d(TAG, "onDestroy: isFinishing=$isFinishing, isChangingConfigurations=$isChangingConfigurations")
         liveInstances.decrementAndGet()
         if (liveGame === ownLiveGame) liveGame = null
-        quickPanelOverlay.hideNow()
+        sessionLink.hideQuickPanel()
         hideSecondScreen()
         endNetplayBeforeCoreDestroy()
         destroyCore()

@@ -107,6 +107,7 @@ data class QuickSettingsState(
     val ledBrightness: Float = 1f,
     val isDualScreenActive: Boolean = false,
     val isRolesSwapped: Boolean = false,
+    val canSwapScreens: Boolean = true,
     val overlay: QuickOverlayUi = QuickOverlayUi(),
     val isSocialLinked: Boolean = false,
     val isSocialConnected: Boolean = false,
@@ -293,7 +294,7 @@ sealed class QuickSettingsItem(
     )
     data object SwapDisplays : QuickSettingsItem(
         "swapDisplays", QuickSettingsPage.QUICK, QuickSettingsGroup.DISPLAY,
-        visibleWhen = { it.isDualScreenActive }
+        visibleWhen = { it.isDualScreenActive && it.canSwapScreens }
     )
     data object ScreenOrientation : QuickSettingsItem(
         "screenOrientation", QuickSettingsPage.QUICK, QuickSettingsGroup.DISPLAY

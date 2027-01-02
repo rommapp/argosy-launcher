@@ -16,19 +16,15 @@ import com.nendo.argosy.data.emulator.LaunchOrigin
 import com.nendo.argosy.data.emulator.PlaySessionTracker
 import com.nendo.argosy.data.emulator.background.TaskSnapshots
 import com.nendo.argosy.hardware.PerformanceProfileSession
-import com.nendo.argosy.hardware.PerformanceTuningControls
-import com.nendo.argosy.hardware.SaveTargets
-import com.nendo.argosy.hardware.TuningPanel
 import com.nendo.argosy.hardware.pad.VpadSessionPublisher
-import kotlinx.coroutines.flow.combine
-import org.json.JSONObject
 import com.nendo.argosy.data.remote.romm.RomMRepository
 import com.nendo.argosy.data.repository.GameDocumentLoader
 import com.nendo.argosy.data.repository.GameRepository
+import com.nendo.argosy.libretro.slot.SlotProtocol.gameOverlay
+import com.nendo.argosy.libretro.slot.SlotProtocol.optionalFps
 import com.nendo.argosy.libretro.slot.SlotProtocol.optionalLong
 import com.nendo.argosy.ui.screens.gamedetail.GameDocument
 import com.nendo.argosy.ui.screens.gamedetail.components.RomMDocumentRemote
-import com.nendo.argosy.ui.screens.running.ResumeOverlay
 import com.nendo.argosy.util.Logger
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -49,33 +45,23 @@ class SlotHostService : Service() {
 
     @Inject lateinit var tracker: PlaySessionTracker
     @Inject lateinit var registry: SlotRegistry
-    @Inject lateinit var resumeOverlay: ResumeOverlay
+    @Inject lateinit var overlays: GameOverlays
     @Inject lateinit var gameRepository: GameRepository
     @Inject lateinit var romMRepository: RomMRepository
     @Inject lateinit var documentLoader: GameDocumentLoader
     @Inject lateinit var tuning: PerformanceProfileSession
     @Inject lateinit var padSessions: VpadSessionPublisher
     @Inject lateinit var socialRelay: SlotSocialRelay
-    @Inject lateinit var bookRelay: SlotBookRelay
 
     private val documentRemote by lazy { RomMDocumentRemote(gameRepository, romMRepository) }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val messenger = Messenger(Handler(Looper.getMainLooper()) { message -> receive(message) })
-    private var tuningState = Bundle()
 
     override fun onCreate() {
         super.onCreate()
         socialRelay.start(scope, socialSlots())
-        bookRelay.start(scope, bookSlots())
         scope.launch { tracker.playClockStart.collect { pushSessionState() } }
-        scope.launch {
-            combine(tuning.panel, tuning.saveTargets) { panel, targets -> tuningBundle(panel, targets) }
-                .collect { state ->
-                    tuningState = state
-                    registry.slots.value.keys.forEach { send(it, SlotProtocol.TUNING_STATE, Bundle(state)) }
-                }
-        }
         scope.launch {
             tracker.saveWrites.collect {
                 ownerSlot()?.let { send(it, SlotProtocol.SAVE_WRITTEN_PUSH, Bundle()) }
@@ -171,25 +157,19 @@ class SlotHostService : Service() {
                 registry.remove(slotIndex)
                 padSessions.onSlotGone(slotIndex)
                 socialRelay.onSlotGone(slotIndex)
-                bookRelay.onSlotGone(slotIndex)
                 ended?.let { retireProcess(it) }
             }
-            SlotProtocol.SHOW_RESUME -> showResume(slotIndex, data.getInt(SlotProtocol.KEY_DISPLAY_ID))
+            SlotProtocol.SHOW_OVERLAY ->
+                data.gameOverlay()?.let { showOverlay(slotIndex, it, data.getInt(SlotProtocol.KEY_DISPLAY_ID)) }
+            SlotProtocol.HIDE_QUICK_PANEL -> overlays.onGameGone(resumedOwner(slotIndex))
+            SlotProtocol.FRAME_RATE -> overlays.reportFrameRate(resumedOwner(slotIndex), data.optionalFps())
             SlotProtocol.CONTENT_FPS -> scope.launch {
-                val fps = data.getInt(SlotProtocol.KEY_FPS, SlotProtocol.NO_FPS).takeIf { it != SlotProtocol.NO_FPS }
-                tuning.reportContentFps(data.getLong(SlotProtocol.KEY_GAME_ID), fps)
+                tuning.reportContentFps(data.getLong(SlotProtocol.KEY_GAME_ID), data.optionalFps())
             }
             SlotProtocol.MENU_PAUSE -> scope.launch {
                 tuning.reportMenuPause(data.getLong(SlotProtocol.KEY_GAME_ID), data.getBoolean(SlotProtocol.KEY_ENABLED))
             }
             SlotProtocol.PAD_SESSION -> PadSessionWire.fromBundle(data)?.let { padSessions.onSlotReport(slotIndex, it) }
-            SlotProtocol.TUNING_CALL -> scope.launch {
-                reply(slotIndex, data, bundleOf(SlotProtocol.KEY_OK to runTuningCall(tuning, data)))
-            }
-            SlotProtocol.BOOK_CALL -> data.getString(SlotProtocol.KEY_TEXT)?.let(bookRelay::onCall)
-            SlotProtocol.BOOK_REFRESH -> scope.launch {
-                reply(slotIndex, data, bundleOf(SlotProtocol.KEY_OK to bookRelay.refresh()))
-            }
             SlotProtocol.SOCIAL_SEND -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialRelay.onSend(slotIndex, it) }
             SlotProtocol.SOCIAL_FRIENDS_WANTED -> socialRelay.onFriendsWanted(slotIndex)
             SlotProtocol.MILESTONE_NOTICE_ENDED -> data.getString(SlotProtocol.KEY_NOTICE_ID)?.let {
@@ -219,9 +199,7 @@ class SlotHostService : Service() {
             return
         }
         pushSessionState()
-        send(slotIndex, SlotProtocol.TUNING_STATE, Bundle(tuningState))
         socialRelay.onRegistered(slotIndex)
-        bookRelay.onRegistered(slotIndex)
         Logger.debug(TAG, "slot $slotIndex holds game ${slot.gameId} in pid ${slot.pid}")
     }
 
@@ -232,8 +210,8 @@ class SlotHostService : Service() {
                 registry.remove(slot.slotIndex)
                 padSessions.onSlotGone(slot.slotIndex)
                 socialRelay.onSlotGone(slot.slotIndex)
-                bookRelay.onSlotGone(slot.slotIndex)
                 ResumedGameRouter.release(resumedOwner(slot.slotIndex))
+                overlays.onGameGone(resumedOwner(slot.slotIndex))
                 registry.reportDied(slot)
             }
             endBuiltInSessionIfOwned(tracker, slot.gameId, slot.variantFileId, skipSaveSync = false)
@@ -255,19 +233,14 @@ class SlotHostService : Service() {
             send(slotIndex, SlotProtocol.SOCIAL_FRIENDS, bundleOf(SlotProtocol.KEY_TEXT to friends))
     }
 
-    private fun bookSlots() = object : SlotBookRelay.Slots {
-        override fun live(): Set<Int> = registry.slots.value.keys
-
-        override fun onBook(slotIndex: Int, book: String?) =
-            send(slotIndex, SlotProtocol.BOOK_STATE, bundleOf(SlotProtocol.KEY_TEXT to book))
-    }
-
-    private fun showResume(slotIndex: Int, displayId: Int) {
-        val shown = resumeOverlay.show(displayId) {
-            send(slotIndex, SlotProtocol.RESUME_CLOSED, bundleOf(SlotProtocol.KEY_SHOWN to true))
+    private fun showOverlay(slotIndex: Int, overlay: GameOverlay, displayId: Int) =
+        overlays.show(resumedOwner(slotIndex), overlay, displayId) { shown ->
+            send(
+                slotIndex,
+                SlotProtocol.OVERLAY_CLOSED,
+                bundleOf(SlotProtocol.KEY_NAME to overlay.name, SlotProtocol.KEY_SHOWN to shown)
+            )
         }
-        if (!shown) send(slotIndex, SlotProtocol.RESUME_CLOSED, bundleOf(SlotProtocol.KEY_SHOWN to false))
-    }
 
     private fun retireProcess(slot: LiveSlot) {
         val pid = processToRetire(slot, android.os.Process.myPid()) ?: return
@@ -349,38 +322,3 @@ class SlotHostService : Service() {
 
 internal fun processToRetire(slot: LiveSlot, myPid: Int): Int? =
     slot.pid.takeIf { it > 0 && it != myPid }
-
-internal fun tuningBundle(panel: TuningPanel?, targets: SaveTargets?): Bundle = bundleOf(
-    SlotProtocol.KEY_TUNING_PANEL to panel?.let(TuningWire::panel),
-    SlotProtocol.KEY_TUNING_TARGETS to targets?.let(TuningWire::targets)
-)
-
-private suspend fun runTuningCall(controls: PerformanceTuningControls, data: Bundle): Boolean =
-    TuningCall(
-        op = data.getString(SlotProtocol.KEY_TUNING_OP),
-        profileId = data.getString(SlotProtocol.KEY_PROFILE_ID),
-        limitsJson = data.getString(SlotProtocol.KEY_LIMITS),
-        name = data.getString(SlotProtocol.KEY_NAME),
-        enabled = data.getBoolean(SlotProtocol.KEY_ENABLED),
-        fps = data.getInt(SlotProtocol.KEY_FPS)
-    ).runOn(controls)
-
-internal data class TuningCall(
-    val op: String?,
-    val profileId: String? = null,
-    val limitsJson: String? = null,
-    val name: String? = null,
-    val enabled: Boolean = false,
-    val fps: Int = 0
-) {
-    suspend fun runOn(controls: PerformanceTuningControls): Boolean = when (op) {
-        SlotProtocol.TUNING_PICK -> profileId?.let { controls.pick(it) } ?: false
-        SlotProtocol.TUNING_SET_LIMITS -> limitsJson?.let { controls.setLimits(TuningWire.limits(JSONObject(it))) } ?: false
-        SlotProtocol.TUNING_SAVE_AS_NEW -> name?.let { controls.saveAsNew(it) } ?: false
-        SlotProtocol.TUNING_SET_THIS_GAME -> controls.setThisGame(enabled)
-        SlotProtocol.TUNING_SAVE_DEVICE -> controls.saveDeviceSettings()
-        SlotProtocol.TUNING_SET_AUTO -> controls.setAuto(enabled)
-        SlotProtocol.TUNING_SET_AUTO_TARGET -> controls.setAutoTarget(fps)
-        else -> false
-    }
-}

@@ -56,7 +56,6 @@ import com.nendo.argosy.hardware.HardwareStatsReader
 import com.nendo.argosy.hardware.RadioController
 import com.nendo.argosy.hardware.VolumeController
 import com.nendo.argosy.ui.audio.AmbientAudioManager
-import com.nendo.argosy.ui.audio.book.BookControls
 import com.nendo.argosy.core.notification.ActivityHistory
 import com.nendo.argosy.data.download.DownloadManager
 import com.nendo.argosy.data.sync.SyncQueueManager
@@ -184,33 +183,34 @@ class QuickPanelOverlay @Inject constructor(
     fun canShow(): Boolean = Settings.canDrawOverlays(context)
 
     /**
-     * Opens the panel on [displayId]; false when overlay permission is missing or the window cannot
-     * be added. [resultOwner] runs its permission requests, which answer declined without one.
-     * [tuningControls], [overlayLive] and [bookControls] stand in for the main process's tuning
-     * session, overlay readings and audiobook player over a game running in its own process.
+     * Opens the panel on [displayId], or joins the one already open. Main process only. False when
+     * overlay permission is missing or the window cannot be added, and [onClosed] never runs; true
+     * runs it once, when the panel closes. [resultOwner] runs the panel's permission requests, which
+     * answer declined without one. [overlayLive] replaces the session readings of its overlay page.
      */
     fun show(
         displayId: Int,
         resultOwner: ActivityResultRegistryOwner?,
-        tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls? = null,
         overlayLive: OverlayLiveSource? = null,
-        bookControls: BookControls? = null
+        onClosed: () -> Unit = {}
     ): Boolean {
-        if (session != null) return true
+        session?.let { open ->
+            open.closeListeners += onClosed
+            return true
+        }
         if (!canShow()) return false
         val windowContext = windowContextFor(displayId) ?: return false
         val next = Session(
             windowContext,
             displayId,
             resultOwner ?: DeclinedResultRegistryOwner(),
-            tuningControls ?: tuningSession,
-            overlayLive ?: OverlayLiveSource.of(playSessionTracker.get()),
-            bookControls ?: audiobookPlayer
+            overlayLive ?: OverlayLiveSource.of(playSessionTracker.get())
         )
         if (!next.attach()) {
             next.detach()
             return false
         }
+        next.closeListeners += onClosed
         session = next
         _isOpen.value = true
         OverlayPanelState.open(next, displayId)
@@ -237,6 +237,7 @@ class QuickPanelOverlay @Inject constructor(
         target.detach()
         _isOpen.value = false
         OverlayPanelState.close(target)
+        target.closeListeners.forEach { it() }
     }
 
     private fun windowContextFor(displayId: Int): Context? {
@@ -254,10 +255,9 @@ class QuickPanelOverlay @Inject constructor(
         private val windowContext: Context,
         private val displayId: Int,
         private val resultOwner: ActivityResultRegistryOwner,
-        private val tuningControls: com.nendo.argosy.hardware.PerformanceTuningControls,
-        private val overlayLive: OverlayLiveSource,
-        private val bookControls: BookControls
+        private val overlayLive: OverlayLiveSource
     ) {
+        val closeListeners = mutableListOf<() -> Unit>()
         private val owner = ComposeWindowOwner()
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         private val prefs: StateFlow<ControlsPreferences> =
@@ -276,7 +276,7 @@ class QuickPanelOverlay @Inject constructor(
             volumeController = volumeController,
             performanceResolver = performanceResolver,
             performanceStore = performanceStore,
-            tuningControls = tuningControls,
+            tuningControls = tuningSession,
             overlayLayouts = gameOverlayLayouts,
             overlayCanDrag = !context.isTelevision(),
             refreshController = refreshController,
@@ -292,7 +292,7 @@ class QuickPanelOverlay @Inject constructor(
             scope = scope,
             overlayLive = overlayLive
         )
-        private val viewModels = ViewModelProvider(owner.viewModelStore, OverlayViewModelFactory(bookControls))
+        private val viewModels = ViewModelProvider(owner.viewModelStore, OverlayViewModelFactory())
         private val music = viewModels[MusicPlayerViewModel::class.java]
         private val theme = viewModels[ThemeViewModel::class.java]
         private val friendsHandler = QuickFriendsInputHandler(
@@ -335,7 +335,8 @@ class QuickPanelOverlay @Inject constructor(
             DualScreenManagerHolder.instance?.let { dsm ->
                 settings.setDualScreen(
                     active = dsm.isDualScreenDevice.value && dsm.isCompanionActive.value,
-                    rolesSwapped = dsm.isRolesSwapped.value
+                    rolesSwapped = dsm.isRolesSwapped.value,
+                    canSwap = dsm.liveSwapAvailable.value || playSessionTracker.get().activeSession.value == null
                 )
             }
             settings.setOpen(true)
@@ -523,7 +524,7 @@ class QuickPanelOverlay @Inject constructor(
         }
     }
 
-    private inner class OverlayViewModelFactory(private val bookControls: BookControls) : ViewModelProvider.Factory {
+    private inner class OverlayViewModelFactory : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T = when (modelClass) {
             MusicPlayerViewModel::class.java -> MusicPlayerViewModel(
@@ -534,7 +535,7 @@ class QuickPanelOverlay @Inject constructor(
                 library = musicLibrary,
                 musicPlayback = musicPlayback,
                 analysisStore = analysisStore,
-                bookControls = bookControls,
+                audiobookPlayer = audiobookPlayer,
                 audiobooks = audiobooks
             )
             ThemeViewModel::class.java -> ThemeViewModel(

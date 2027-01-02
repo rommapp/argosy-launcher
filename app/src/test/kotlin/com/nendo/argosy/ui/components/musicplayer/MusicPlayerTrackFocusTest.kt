@@ -61,7 +61,7 @@ class MusicPlayerTrackFocusTest {
             library = mockk(relaxed = true),
             musicPlayback = mockk(relaxed = true),
             analysisStore = analysis,
-            bookControls = bookPlayer,
+            audiobookPlayer = bookPlayer,
             audiobooks = audiobooks
         )
     }

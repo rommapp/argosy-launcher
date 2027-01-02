@@ -54,9 +54,6 @@ abstract class AppModule {
     abstract fun bindFileAccessLayer(impl: FileAccessLayerImpl): FileAccessLayer
 
     @Binds
-    abstract fun bindBookControls(impl: com.nendo.argosy.ui.audio.book.AudiobookPlayer): com.nendo.argosy.ui.audio.book.BookControls
-
-    @Binds
     @Singleton
     abstract fun bindClientKeyVault(impl: AndroidKeyStoreVault): ClientKeyVault
 

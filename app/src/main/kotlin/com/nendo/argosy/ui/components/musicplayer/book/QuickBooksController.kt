@@ -3,12 +3,11 @@ package com.nendo.argosy.ui.components.musicplayer.book
 import com.nendo.argosy.data.audiobook.AudiobookRepository
 import com.nendo.argosy.data.local.entity.AudiobookInProgress
 import com.nendo.argosy.data.preferences.ControlsPreferencesRepository
+import com.nendo.argosy.ui.audio.book.AudiobookPlayer
 import com.nendo.argosy.ui.audio.book.BOOK_SKIP_SECONDS
 import com.nendo.argosy.ui.audio.book.BOOK_SPEED_STEP
-import com.nendo.argosy.ui.audio.book.BookControls
 import com.nendo.argosy.ui.audio.book.MAX_BOOK_SPEED
 import com.nendo.argosy.ui.audio.book.MIN_BOOK_SPEED
-import com.nendo.argosy.ui.audio.book.nearestBookSpeed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +24,7 @@ private const val VOLUME_STEP = 10
  * State and actions of the audiobook side of the music page.
  */
 class QuickBooksController(
-    private val player: BookControls,
+    private val player: AudiobookPlayer,
     private val repository: AudiobookRepository,
     private val controls: ControlsPreferencesRepository,
     private val scope: CoroutineScope
@@ -78,9 +77,9 @@ class QuickBooksController(
         refresh?.cancel()
         _state.update { it.copy(isShelfOpen = true, shelfFocus = 0, isShelfLoading = true, hasShelfFailed = false) }
         refresh = scope.launch {
-            val answered = player.refreshInProgress()
+            val answers = repository.servers.first().map { repository.refreshContinueListening(it.id) }
             showShelf(repository.continueListening.first())
-            _state.update { it.copy(isShelfLoading = false, hasShelfFailed = !answered) }
+            _state.update { it.copy(isShelfLoading = false, hasShelfFailed = answers.any { answer -> answer.isFailure }) }
         }
     }
 
@@ -205,10 +204,8 @@ class QuickBooksController(
 
     private fun stepSpeed(delta: Int): Boolean {
         val speed = _state.value.book?.speed ?: return false
-        val next = nearestBookSpeed(speed + delta * BOOK_SPEED_STEP)
-        if (next == speed) return false
-        player.setSpeed(next)
-        return true
+        player.setSpeed(speed + delta * BOOK_SPEED_STEP)
+        return _state.value.book?.speed != speed
     }
 
     private fun stepGameVolume(delta: Int): Boolean {

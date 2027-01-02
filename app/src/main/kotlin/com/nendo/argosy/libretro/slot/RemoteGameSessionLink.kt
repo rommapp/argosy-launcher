@@ -16,9 +16,8 @@ import com.nendo.argosy.core.notification.MilestoneNoticeReports
 import com.nendo.argosy.core.notification.ResolvedNotice
 import com.nendo.argosy.data.social.ArgosSocialService
 import com.nendo.argosy.data.social.SocialRepository
-import com.nendo.argosy.hardware.SaveTargets
-import com.nendo.argosy.hardware.TuningPanel
 import com.nendo.argosy.hardware.pad.PadSessionReport
+import com.nendo.argosy.libretro.slot.SlotProtocol.gameOverlay
 import com.nendo.argosy.libretro.slot.SlotProtocol.optionalLong
 import com.nendo.argosy.util.Logger
 import kotlinx.coroutines.CompletableDeferred
@@ -51,22 +50,13 @@ class RemoteGameSessionLink(
     private var host: Messenger? = null
     private var bound = false
     private var socialClient: SlotSocialClient? = null
-    private var resumeOverlayClosed: ((Boolean) -> Unit)? = null
+    private val overlayClosed = mutableMapOf<GameOverlay, (Boolean) -> Unit>()
 
     private val _playClockStart = MutableStateFlow<Instant?>(null)
     override val playClockStart: StateFlow<Instant?> = _playClockStart.asStateFlow()
 
     private val _saveWrites = MutableSharedFlow<Unit>(extraBufferCapacity = 4)
     override val saveWrites: Flow<Unit> = _saveWrites
-
-    private val _tuningPanel = MutableStateFlow<TuningPanel?>(null)
-    internal val tuningPanel: StateFlow<TuningPanel?> = _tuningPanel.asStateFlow()
-
-    private val _tuningTargets = MutableStateFlow<SaveTargets?>(null)
-    internal val tuningTargets: StateFlow<SaveTargets?> = _tuningTargets.asStateFlow()
-
-    private val _book = MutableStateFlow<BookSnapshot?>(null)
-    internal val book: StateFlow<BookSnapshot?> = _book.asStateFlow()
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder) {
@@ -78,8 +68,7 @@ class RemoteGameSessionLink(
             host = null
             Logger.warn(TAG, "slot $slotIndex lost Argosy's session host")
             socialClient?.onConnection(connected = false)
-            _book.value = null
-            finishResumeOverlay(shown = true)
+            overlayClosed.keys.toList().forEach { finishOverlay(it, shown = true) }
         }
     }
 
@@ -179,6 +168,9 @@ class RemoteGameSessionLink(
         bundleOf(SlotProtocol.KEY_GAME_ID to gameId, SlotProtocol.KEY_FPS to (fps ?: SlotProtocol.NO_FPS))
     )
 
+    override fun reportFrameRate(fps: Int?) =
+        send(SlotProtocol.FRAME_RATE, bundleOf(SlotProtocol.KEY_FPS to (fps ?: SlotProtocol.NO_FPS)))
+
     override suspend fun cacheForQuit() {
         if (request(SlotProtocol.CACHE_FOR_QUIT, Bundle(), CACHE_TIMEOUT_MS) == null) {
             Logger.warn(TAG, "slot $slotIndex quit cache timed out")
@@ -209,20 +201,23 @@ class RemoteGameSessionLink(
         )
     )
 
-    override fun showResumeOverlay(displayId: Int, onClosed: (shown: Boolean) -> Unit) {
-        finishResumeOverlay(shown = true)
+    override fun showOverlay(overlay: GameOverlay, displayId: Int, onClosed: (shown: Boolean) -> Unit) {
+        finishOverlay(overlay, shown = true)
         if (!bound) {
             onClosed(false)
             return
         }
-        resumeOverlayClosed = onClosed
-        send(SlotProtocol.SHOW_RESUME, bundleOf(SlotProtocol.KEY_DISPLAY_ID to displayId))
+        overlayClosed[overlay] = onClosed
+        send(
+            SlotProtocol.SHOW_OVERLAY,
+            bundleOf(SlotProtocol.KEY_NAME to overlay.name, SlotProtocol.KEY_DISPLAY_ID to displayId)
+        )
     }
 
-    private fun finishResumeOverlay(shown: Boolean) {
-        val callback = resumeOverlayClosed ?: return
-        resumeOverlayClosed = null
-        callback(shown)
+    override fun hideQuickPanel() = send(SlotProtocol.HIDE_QUICK_PANEL, Bundle())
+
+    private fun finishOverlay(overlay: GameOverlay, shown: Boolean) {
+        overlayClosed.remove(overlay)?.invoke(shown)
     }
 
     override fun release() {
@@ -264,29 +259,15 @@ class RemoteGameSessionLink(
             SlotProtocol.SAVE_AND_CLOSE -> onCloseRequested()
             SlotProtocol.GUIDE_KEY -> calls.onGuideKey(data.getBoolean(SlotProtocol.KEY_PRESSED))
             SlotProtocol.NOTICE -> ResolvedNotice.fromBundle(data)?.let(calls.onNotice)
-            SlotProtocol.OPEN_OVERLAY ->
-                GameOverlay.entries.find { it.name == data.getString(SlotProtocol.KEY_NAME) }?.let(calls.onOverlay)
-            SlotProtocol.RESUME_CLOSED -> finishResumeOverlay(data.getBoolean(SlotProtocol.KEY_SHOWN))
-            SlotProtocol.TUNING_STATE -> receiveTuningState(data)
-            SlotProtocol.BOOK_STATE -> receiveBook(data.getString(SlotProtocol.KEY_TEXT))
+            SlotProtocol.OPEN_OVERLAY -> data.gameOverlay()?.let(calls.onOverlay)
+            SlotProtocol.OVERLAY_CLOSED ->
+                data.gameOverlay()?.let { finishOverlay(it, data.getBoolean(SlotProtocol.KEY_SHOWN)) }
             SlotProtocol.SOCIAL_CONNECTION -> socialClient?.onConnection(data.getBoolean(SlotProtocol.KEY_CONNECTED))
             SlotProtocol.SOCIAL_MESSAGE -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialClient?.onMessage(it) }
             SlotProtocol.SOCIAL_FRIENDS -> data.getString(SlotProtocol.KEY_TEXT)?.let { socialClient?.onFriends(it) }
             else -> return false
         }
         return true
-    }
-
-    private fun receiveTuningState(data: Bundle) {
-        runCatching {
-            _tuningPanel.value = data.getString(SlotProtocol.KEY_TUNING_PANEL)?.let(TuningWire::panel)
-            _tuningTargets.value = data.getString(SlotProtocol.KEY_TUNING_TARGETS)?.let(TuningWire::targets)
-        }.onFailure { Logger.warn(TAG, "slot $slotIndex could not read tuning state", it) }
-    }
-
-    private fun receiveBook(text: String?) {
-        runCatching { _book.value = text?.let { BookWire.toSnapshot(it, last = _book.value) } }
-            .onFailure { Logger.warn(TAG, "slot $slotIndex could not read the book", it) }
     }
 
     private companion object {

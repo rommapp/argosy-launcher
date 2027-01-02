@@ -103,7 +103,11 @@ private data class DeviceSettings(
     val needsRootGrant: Boolean = false
 )
 
-private data class DualScreenFlags(val active: Boolean = false, val rolesSwapped: Boolean = false)
+private data class DualScreenFlags(
+    val active: Boolean = false,
+    val rolesSwapped: Boolean = false,
+    val canSwap: Boolean = true
+)
 
 private data class DeviceReadings(
     val settings: DeviceSettings,
@@ -295,6 +299,7 @@ class QuickSettingsController(
             ledBrightness = prefs.display.ambientLedBrightness / LedBrightnessSteps.MAX.toFloat(),
             isDualScreenActive = screens.active,
             isRolesSwapped = screens.rolesSwapped,
+            canSwapScreens = screens.canSwap,
             overlay = overlayUi,
             isSocialLinked = prefs.isSocialLinked,
             isSocialConnected = social is SocialConnectionState.Connected,
@@ -382,8 +387,8 @@ class QuickSettingsController(
         }
     }
 
-    fun setDualScreen(active: Boolean, rolesSwapped: Boolean) {
-        dualScreen.update { DualScreenFlags(active = active, rolesSwapped = rolesSwapped) }
+    fun setDualScreen(active: Boolean, rolesSwapped: Boolean, canSwap: Boolean = true) {
+        dualScreen.update { DualScreenFlags(active = active, rolesSwapped = rolesSwapped, canSwap = canSwap) }
     }
 
     fun refreshDisplayLevels() {

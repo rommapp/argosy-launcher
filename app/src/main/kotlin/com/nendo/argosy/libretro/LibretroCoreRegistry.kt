@@ -1,6 +1,8 @@
 package com.nendo.argosy.libretro
 
+import com.nendo.argosy.data.emulator.ApkAssetMatcher
 import com.nendo.argosy.data.platform.PlatformDefinitions
+import com.nendo.argosy.data.remote.github.GitHubAsset
 
 enum class NetplaySupportLevel {
     SUPPORTED,
@@ -22,7 +24,19 @@ sealed interface CoreSource {
         val assetSuffix: String,
         val archiveEntry: String? = null
     ) : CoreSource {
-        fun assetNameMatches(name: String, abi: String): Boolean = name.endsWith("$assetSuffix$abi.zip")
+        /**
+         * The zip for [abi], or the only Android core zip that names it another way.
+         */
+        fun assetFor(assets: List<GitHubAsset>, abi: String): GitHubAsset? =
+            assets.firstOrNull { it.name.endsWith("$assetSuffix$abi.zip") }
+                ?: assets.singleOrNull { isAndroidCore(it.name) && ApkAssetMatcher.extractVariantFromAssetName(it.name) == abi }
+
+        private fun isAndroidCore(name: String): Boolean =
+            name.endsWith(".zip", ignoreCase = true) && CORE_NAME_PARTS.all { name.contains(it, ignoreCase = true) }
+
+        private companion object {
+            val CORE_NAME_PARTS = listOf("libretro", "android")
+        }
     }
 }
 

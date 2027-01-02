@@ -42,11 +42,17 @@ class CoreDownloadTest {
 
     private fun core(seed: Int) = Random(seed).nextBytes(400_000).also { byteArrayOf(0x7F, 'E'.code.toByte(), 'L'.code.toByte(), 'F'.code.toByte()).copyInto(it) }
 
-    private fun zipped(core: ByteArray): Buffer {
+    private val info = "gpsp_libretro.info" to "display_name = \"gpSP\"".toByteArray()
+
+    private fun zipped(core: ByteArray): Buffer = zipped(gpsp.archiveEntryName to core)
+
+    private fun zipped(vararg files: Pair<String, ByteArray>): Buffer {
         val bytes = ByteArrayOutputStream()
-        ZipOutputStream(bytes).use {
-            it.putNextEntry(ZipEntry(gpsp.archiveEntryName))
-            it.write(core)
+        ZipOutputStream(bytes).use { zip ->
+            files.forEach { (name, content) ->
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(content)
+            }
         }
         return Buffer().write(bytes.toByteArray())
     }
@@ -95,6 +101,31 @@ class CoreDownloadTest {
         server.enqueue(MockResponse().setBody(zipped(new)))
         assertTrue(manager.downloadCore(gpsp).isSuccess)
         assertOnlyCoreIs(new)
+    }
+
+    @Test
+    fun `a core is found behind other files, in a folder or under a new name`() = runBlocking {
+        val other = "helper.so" to core(seed = 3)
+        val layouts = listOf(
+            zipped(info, gpsp.archiveEntryName to new),
+            zipped(info, "arm64-v8a/${gpsp.archiveEntryName}" to new),
+            zipped(info, "gpsp_renamed.so" to new),
+            zipped(other, gpsp.archiveEntryName to new)
+        )
+        layouts.forEachIndexed { index, zip ->
+            installed.writeBytes(old)
+            server.enqueue(MockResponse().setBody(zip))
+            assertTrue("layout $index", manager.downloadCore(gpsp).isSuccess)
+            assertOnlyCoreIs(new)
+        }
+    }
+
+    @Test
+    fun `a zip with no core in it leaves the installed core as it was`() = runBlocking {
+        server.enqueue(MockResponse().setBody(zipped(info)))
+        val failure = manager.downloadCore(gpsp).exceptionOrNull()
+        assertEquals(CoreDownloadFailure.Corrupted, classifyCoreDownloadFailure(failure))
+        assertOnlyCoreIs(old)
     }
 
     @Test

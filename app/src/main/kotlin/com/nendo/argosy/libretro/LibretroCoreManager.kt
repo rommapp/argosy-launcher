@@ -250,20 +250,7 @@ class LibretroCoreManager @Inject constructor(
                 try {
                     countingInput.use { input ->
                         ZipInputStream(input).use { zip ->
-                            val entry = zip.nextEntry
-                            if (entry != null && entry.name == coreInfo.archiveEntryName) {
-                                partFile.outputStream().use { output ->
-                                    zip.copyTo(output)
-                                }
-                                if (entry.size > 0 && partFile.length() != entry.size) {
-                                    throw CoreDownloadException(
-                                        CoreDownloadFailure.Corrupted,
-                                        "Downloaded core is truncated: ${partFile.length()} of ${entry.size} bytes"
-                                    )
-                                }
-                            } else {
-                                throw IllegalStateException("Expected ${coreInfo.archiveEntryName} in zip, got ${entry?.name}")
-                            }
+                            CoreArchive.extract(zip, coreInfo.archiveEntryName, partFile)
                             if (target.sha256 != null) {
                                 val drain = ByteArray(DRAIN_BUFFER_BYTES)
                                 while (countingInput.read(drain) >= 0) Unit
@@ -348,7 +335,7 @@ class LibretroCoreManager @Inject constructor(
                         "GitHub did not answer the release lookup for ${source.owner}/${source.repo}"
                     )
                 }
-                val asset = release.assets.firstOrNull { source.assetNameMatches(it.name, abi) }
+                val asset = source.assetFor(release.assets, abi)
                     ?: throw CoreDownloadException(
                         CoreDownloadFailure.NotPublished,
                         "${release.tagName} of ${source.owner}/${source.repo} has no $abi build"

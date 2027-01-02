@@ -97,12 +97,26 @@ class CoreSourceTest {
 
     @Test
     fun `each ABI matches only its own Android zip`() {
-        fun matches(abi: String) = publishedNames.filter { source.assetNameMatches(it, abi) }
+        fun match(abi: String) = source.assetFor(release().assets, abi)?.name
 
-        assertEquals(listOf("arq_gba_libretro-2.4-android-arm64-v8a.zip"), matches("arm64-v8a"))
-        assertEquals(listOf("arq_gba_libretro-2.4-android-armeabi-v7a.zip"), matches("armeabi-v7a"))
-        assertEquals(listOf("arq_gba_libretro-2.4-android-x86_64.zip"), matches("x86_64"))
-        assertEquals(emptyList<String>(), matches("x86"))
+        assertEquals("arq_gba_libretro-2.4-android-arm64-v8a.zip", match("arm64-v8a"))
+        assertEquals("arq_gba_libretro-2.4-android-armeabi-v7a.zip", match("armeabi-v7a"))
+        assertEquals("arq_gba_libretro-2.4-android-x86_64.zip", match("x86_64"))
+        assertNull(match("x86"))
+    }
+
+    @Test
+    fun `a zip that names its ABI another way still matches, and another system's never does`() {
+        fun match(abi: String, vararg names: String) = source.assetFor(release(names.toList()).assets, abi)?.name
+
+        val renamed = arrayOf(
+            "arqGBA-3.0-shaders.zip", "arqGBA-3.0-android-arm64.apk", "arq_gba_libretro-3.0-aarch64.zip",
+            "arq_gba_libretro_android_arm64-3.0.zip", "arq_gba_libretro_android_armv7-3.0.zip"
+        )
+        assertEquals("arq_gba_libretro_android_arm64-3.0.zip", match("arm64-v8a", *renamed))
+        assertEquals("arq_gba_libretro_android_armv7-3.0.zip", match("armeabi-v7a", *renamed))
+        assertNull(match("x86_64", *renamed))
+        assertNull(match("arm64-v8a", "arq_gba_libretro-nightly-aarch64.zip"))
     }
 
     @Test

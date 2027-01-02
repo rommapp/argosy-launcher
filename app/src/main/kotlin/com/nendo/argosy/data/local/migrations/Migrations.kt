@@ -5014,6 +5014,12 @@ object Migration_258_259 : Migration(258, 259) {
     }
 }
 
+object Migration_259_260 : Migration(259, 260) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `audiobook_downloads` ADD COLUMN `folder` TEXT")
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

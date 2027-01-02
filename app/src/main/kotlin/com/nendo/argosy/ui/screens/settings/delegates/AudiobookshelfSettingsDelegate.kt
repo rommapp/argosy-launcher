@@ -2,8 +2,13 @@ package com.nendo.argosy.ui.screens.settings.delegates
 
 import androidx.annotation.StringRes
 import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.core.notification.showError
+import com.nendo.argosy.data.audiobook.AudiobookFolder
 import com.nendo.argosy.data.download.AudiobookDownload
 import com.nendo.argosy.data.download.AudiobookDownloadManager
+import com.nendo.argosy.data.preferences.StoragePreferencesRepository
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfAccount
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfApiClient
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfBrowserSignIn
@@ -15,21 +20,27 @@ import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfServerStore
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSession
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSignedOutException
 import com.nendo.argosy.data.remote.audiobookshelf.NotAudiobookshelfException
+import com.nendo.argosy.ui.screens.settings.AudiobookLocationChange
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfConnection
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfForm
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfFormKind
 import com.nendo.argosy.ui.screens.settings.AudiobookshelfState
 import com.nendo.argosy.util.ServerAddress
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 private const val HTTP_SERVER_ERROR = 500
+private const val BOOKS_FOLDER = "Audiobooks"
 
 /**
  * Owns the Audiobookshelf settings page. An address is stored once Audiobookshelf answers on it, and
@@ -40,12 +51,58 @@ class AudiobookshelfSettingsDelegate @Inject constructor(
     private val api: AudiobookshelfApiClient,
     private val session: AudiobookshelfSession,
     private val browserSignIn: AudiobookshelfBrowserSignIn,
-    private val downloads: AudiobookDownloadManager
+    private val downloads: AudiobookDownloadManager,
+    private val folder: AudiobookFolder,
+    private val storagePreferences: StoragePreferencesRepository,
+    private val notifications: NotificationManager
 ) {
     private val _state = MutableStateFlow(AudiobookshelfState())
 
-    val state: Flow<AudiobookshelfState> =
-        combine(_state, downloads.downloads) { state, books -> state.copy(downloads = books) }
+    val state: Flow<AudiobookshelfState> = combine(
+        _state,
+        downloads.downloads,
+        downloads.isMoving,
+        storagePreferences.preferences.map { it.audiobookStoragePath }.distinctUntilChanged()
+    ) { state, books, isMoving, location ->
+        state.copy(downloads = books, isMovingBooks = isMoving, location = location)
+    }
+
+    fun openLocationPicker() = _state.update { it.copy(picksLocation = true) }
+
+    fun closeLocationPicker() = _state.update { it.copy(picksLocation = false) }
+
+    /**
+     * Takes [picked] as the folder for downloads, or internal storage for null, and asks about the
+     * books there are. Books get a folder of their own inside [picked].
+     */
+    fun chooseLocation(scope: CoroutineScope, picked: String?) {
+        closeLocationPicker()
+        scope.launch(Dispatchers.IO) {
+            val path = picked?.let(::File)
+                ?.let { if (it.name.equals(BOOKS_FOLDER, ignoreCase = true)) it else File(it, BOOKS_FOLDER) }
+            if (path != null && !folder.isWritable(path)) {
+                notifications.showError(NotificationText.Res(R.string.settings_audiobookshelf_location_error))
+                return@launch
+            }
+            if (path?.absolutePath == storagePreferences.preferences.first().audiobookStoragePath) return@launch
+            if (downloads.downloads.value.isEmpty()) {
+                storagePreferences.setAudiobookStoragePath(path?.absolutePath)
+            } else {
+                _state.update { it.copy(locationChange = AudiobookLocationChange(path?.absolutePath)) }
+            }
+        }
+    }
+
+    fun applyLocation(scope: CoroutineScope, movesBooks: Boolean) {
+        val change = _state.value.locationChange ?: return
+        cancelLocationChange()
+        scope.launch {
+            storagePreferences.setAudiobookStoragePath(change.path)
+            if (movesBooks) downloads.moveToChosenFolder()
+        }
+    }
+
+    fun cancelLocationChange() = _state.update { it.copy(locationChange = null) }
 
     fun requestRemoval(book: AudiobookDownload) = _state.update { it.copy(removing = book) }
 

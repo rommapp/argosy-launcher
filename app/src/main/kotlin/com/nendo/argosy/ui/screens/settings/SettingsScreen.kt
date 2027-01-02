@@ -62,6 +62,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewModelScope
 import com.nendo.argosy.libretro.frame.FrameRegistry
 import androidx.compose.ui.text.input.KeyboardType
+import com.nendo.argosy.ui.common.groupedPluralResource
 import com.nendo.argosy.ui.common.rememberStorageAccessRequest
 import com.nendo.argosy.ui.components.permissions.rememberPermissionGrantLauncher
 import com.nendo.argosy.ui.common.androidNameRes
@@ -893,6 +894,21 @@ fun SettingsScreen(
     )
 
     ArgosyConfirmModalHost(
+        visible = uiState.audiobookshelf.locationChange != null,
+        title = stringResource(R.string.settings_audiobookshelf_move_title),
+        message = groupedPluralResource(
+            R.plurals.settings_audiobookshelf_move_message,
+            uiState.audiobookshelf.downloads.size,
+            uiState.audiobookshelf.downloads.size
+        ),
+        confirmLabel = stringResource(R.string.settings_audiobookshelf_move_confirm),
+        onConfirm = { viewModel.audiobookshelfDelegate.applyLocation(viewModel.viewModelScope, movesBooks = true) },
+        onDismiss = { viewModel.audiobookshelfDelegate.cancelLocationChange() },
+        neutralLabel = stringResource(R.string.settings_audiobookshelf_move_leave),
+        onNeutral = { viewModel.audiobookshelfDelegate.applyLocation(viewModel.viewModelScope, movesBooks = false) }
+    )
+
+    ArgosyConfirmModalHost(
         visible = uiState.audiobookshelf.removing != null,
         title = stringResource(R.string.settings_storage_audiobooks_remove_title),
         message = uiState.audiobookshelf.removing?.title.orEmpty(),
@@ -1503,6 +1519,16 @@ fun SettingsScreen(
             onDismiss = {
                 showMediaLocationBrowser = false
             }
+        )
+    }
+
+    if (uiState.audiobookshelf.picksLocation) {
+        FileBrowserScreen(
+            mode = FileBrowserMode.FOLDER_SELECTION,
+            title = stringResource(R.string.settings_shell_filebrowser_audiobook_location_title),
+            initialPath = uiState.audiobookshelf.location,
+            onPathSelected = { path -> viewModel.audiobookshelfDelegate.chooseLocation(viewModel.viewModelScope, path) },
+            onDismiss = { viewModel.audiobookshelfDelegate.closeLocationPicker() }
         )
     }
 

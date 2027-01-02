@@ -106,4 +106,25 @@
     <string name="settings_storage_audiobooks_empty_message">Descarga un libro desde su página en Audiolibros.</string>
     <string name="settings_storage_audiobooks_remove_title">¿Eliminar la descarga?</string>
     <string name="settings_storage_audiobooks_remove_confirm">Eliminar</string>
+    <string name="settings_audiobookshelf_section_downloads">Descargas</string>
+    <string name="settings_audiobookshelf_location_title">Ubicación de audiolibros</string>
+    <string name="settings_audiobookshelf_location_internal">Almacenamiento interno</string>
+    <string name="settings_audiobookshelf_location_moving">Moviendo audiolibros…</string>
+    <string name="settings_audiobookshelf_location_reset">Usar almacenamiento interno</string>
+    <string name="settings_audiobookshelf_location_error">Argosy no puede escribir en esa carpeta</string>
+    <string name="settings_shell_filebrowser_audiobook_location_title">Ubicación de audiolibros</string>
+    <string name="settings_audiobookshelf_move_title">¿Mover los audiolibros descargados?</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="one">¿Mover %d libro a la nueva ubicación? Si no, se queda donde está y se puede seguir escuchando.</item>
+        <item quantity="many">¿Mover %d libros a la nueva ubicación? Si no, se quedan donde están y se pueden seguir escuchando.</item>
+        <item quantity="other">¿Mover %d libros a la nueva ubicación? Si no, se quedan donde están y se pueden seguir escuchando.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_move_confirm">Mover</string>
+    <string name="settings_audiobookshelf_move_leave">Dejar</string>
+    <string name="audiobook_download_disconnected">Conecta el almacenamiento donde está este libro para eliminarlo</string>
+    <plurals name="audiobook_download_stayed">
+        <item quantity="one">No se pudo mover %d libro, que sigue donde estaba</item>
+        <item quantity="many">No se pudieron mover %d libros, que siguen donde estaban</item>
+        <item quantity="other">No se pudieron mover %d libros, que siguen donde estaban</item>
+    </plurals>
 </resources>

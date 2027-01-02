@@ -106,7 +106,8 @@ class StorageAttributionRepository @Inject constructor(
     private val gameDiscDao: GameDiscDao,
     private val platformDao: PlatformDao,
     private val permissionHelper: PermissionHelper,
-    private val romStagingManager: RomStagingManager
+    private val romStagingManager: RomStagingManager,
+    private val audiobookFolder: AudiobookFolder
 ) {
     private val scope = SafeCoroutineScope(Dispatchers.IO, "StorageAttribution")
     private val refreshLock = Any()
@@ -879,7 +880,7 @@ class StorageAttributionRepository @Inject constructor(
                 )
             ),
             StorageCategory.MUSIC to listOf(musicDir),
-            StorageCategory.AUDIOBOOKS to listOf(AudiobookFolder(context).root),
+            StorageCategory.AUDIOBOOKS to audiobookFolder.bookFolders(),
             StorageCategory.IMAGE_CACHE to listOf(
                 File(imageCacheManager.getCurrentCachePath()),
                 File(filesDir, "steam")

@@ -106,4 +106,25 @@
     <string name="settings_storage_audiobooks_empty_message">Baixe um livro na página dele em Audiolivros.</string>
     <string name="settings_storage_audiobooks_remove_title">Remover o download?</string>
     <string name="settings_storage_audiobooks_remove_confirm">Remover</string>
+    <string name="settings_audiobookshelf_section_downloads">Downloads</string>
+    <string name="settings_audiobookshelf_location_title">Local dos audiolivros</string>
+    <string name="settings_audiobookshelf_location_internal">Armazenamento interno</string>
+    <string name="settings_audiobookshelf_location_moving">Movendo audiolivros…</string>
+    <string name="settings_audiobookshelf_location_reset">Usar o armazenamento interno</string>
+    <string name="settings_audiobookshelf_location_error">O Argosy não consegue gravar nessa pasta</string>
+    <string name="settings_shell_filebrowser_audiobook_location_title">Local dos audiolivros</string>
+    <string name="settings_audiobookshelf_move_title">Mover os audiolivros baixados?</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="one">Mover %d livro para o novo local? Se não, ele fica onde está e continua tocando.</item>
+        <item quantity="many">Mover %d livros para o novo local? Se não, eles ficam onde estão e continuam tocando.</item>
+        <item quantity="other">Mover %d livros para o novo local? Se não, eles ficam onde estão e continuam tocando.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_move_confirm">Mover</string>
+    <string name="settings_audiobookshelf_move_leave">Manter</string>
+    <string name="audiobook_download_disconnected">Conecte o armazenamento onde este livro está para removê-lo</string>
+    <plurals name="audiobook_download_stayed">
+        <item quantity="one">%d livro não pôde ser movido e continua onde estava</item>
+        <item quantity="many">%d livros não puderam ser movidos e continuam onde estavam</item>
+        <item quantity="other">%d livros não puderam ser movidos e continuam onde estavam</item>
+    </plurals>
 </resources>

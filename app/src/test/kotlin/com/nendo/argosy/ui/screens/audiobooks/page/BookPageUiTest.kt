@@ -11,6 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class BookPageUiTest {
 
@@ -29,7 +30,7 @@ class BookPageUiTest {
     @Test
     fun `a download can be started while the book plays, and cancelled until it is done`() {
         fun download(state: DownloadState) =
-            AudiobookDownload(AudiobookRef("s", "Ash"), "Ash", null, state, downloadedBytes = 1, totalBytes = 2)
+            AudiobookDownload(AudiobookRef("s", "Ash"), "Ash", null, File("ash"), state, downloadedBytes = 1, totalBytes = 2)
         val loading = page(playback = playing).copy(download = download(DownloadState.DOWNLOADING))
 
         assertTrue(BookOption.DOWNLOAD in page(playback = playing).options)

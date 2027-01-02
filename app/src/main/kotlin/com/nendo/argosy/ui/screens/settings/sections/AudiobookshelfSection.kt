@@ -3,8 +3,10 @@ package com.nendo.argosy.ui.screens.settings.sections
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Password
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,8 +55,42 @@ internal val audiobookshelfSettings = SettingsSectionList(
                 connectionRow(),
                 signOutRow()
             )
+        ),
+        SettingsGroup(
+            key = "audiobookshelfDownloads",
+            titleRes = R.string.settings_audiobookshelf_section_downloads,
+            items = listOf(locationRow(), internalStorageRow())
         )
     )
+)
+
+private fun hasDownloadSettings(state: SettingsUiState): Boolean =
+    state.audiobookshelf.hasServer || state.audiobookshelf.downloads.isNotEmpty()
+
+private fun locationRow(): SettingsRow = SettingsRow.StatusAction(
+    key = "audiobookshelfLocation",
+    labelRes = R.string.settings_audiobookshelf_location_title,
+    status = {
+        val isMoving = it.audiobookshelf.isMovingBooks
+        ActionStatus(icon = Icons.Default.Folder, isEnabled = !isMoving, isBusy = isMoving)
+    },
+    perform = { vm, _ -> vm.audiobookshelfDelegate.openLocationPicker() },
+    subtitle = { state ->
+        when {
+            state.audiobookshelf.isMovingBooks -> stringResource(R.string.settings_audiobookshelf_location_moving)
+            else -> state.audiobookshelf.location?.let(::formatStoragePath)
+                ?: stringResource(R.string.settings_audiobookshelf_location_internal)
+        }
+    },
+    visibleWhen = ::hasDownloadSettings
+)
+
+private fun internalStorageRow(): SettingsRow = SettingsRow.StatusAction(
+    key = "audiobookshelfInternalStorage",
+    labelRes = R.string.settings_audiobookshelf_location_reset,
+    status = { ActionStatus(icon = Icons.Default.PhoneAndroid, isEnabled = !it.audiobookshelf.isMovingBooks) },
+    perform = { vm, _ -> vm.audiobookshelfDelegate.chooseLocation(vm.viewModelScope, null) },
+    visibleWhen = { hasDownloadSettings(it) && it.audiobookshelf.location != null }
 )
 
 private fun browserRow(): SettingsRow = SettingsRow.StatusAction(

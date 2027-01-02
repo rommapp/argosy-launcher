@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.time.Instant
 
 class BookListingTest {
@@ -115,8 +116,8 @@ class BookListingTest {
         val shelves = bookShelvesOf(
             library = listOf("a", "b", "c", "d", "e").map(::entity),
             progress = listOf(progress("a", 1), progress("b", 9), progress("c", 5, finished = true), progress("d", 7, hidden = true)),
-            onDevice = setOf(BookKey("s", "b")),
-            coverUrl = { book, isOnDevice -> if (isOnDevice) "device/${book.itemId}" else "cover/${book.itemId}" }
+            onDevice = mapOf(BookKey("s", "b") to File("device")),
+            coverUrl = { book, folder -> "${folder ?: "cover"}/${book.itemId}" }
         )
 
         assertEquals(listOf("b", "a"), shelves.listening.map { it.title })

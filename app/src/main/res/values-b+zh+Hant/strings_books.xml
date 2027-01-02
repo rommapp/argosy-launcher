@@ -100,4 +100,21 @@
     <string name="settings_storage_audiobooks_empty_message">可在「有聲書」中開啟某本書的頁面進行下載。</string>
     <string name="settings_storage_audiobooks_remove_title">移除下載？</string>
     <string name="settings_storage_audiobooks_remove_confirm">移除</string>
+    <string name="settings_audiobookshelf_section_downloads">下載</string>
+    <string name="settings_audiobookshelf_location_title">有聲書位置</string>
+    <string name="settings_audiobookshelf_location_internal">內部儲存空間</string>
+    <string name="settings_audiobookshelf_location_moving">正在移動有聲書…</string>
+    <string name="settings_audiobookshelf_location_reset">使用內部儲存空間</string>
+    <string name="settings_audiobookshelf_location_error">Argosy 無法寫入該資料夾</string>
+    <string name="settings_shell_filebrowser_audiobook_location_title">有聲書位置</string>
+    <string name="settings_audiobookshelf_move_title">要移動已下載的有聲書嗎？</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="other">要將%d本書移動到新位置嗎？否則它們會留在原處，仍可播放。</item>
+    </plurals>
+    <string name="settings_audiobookshelf_move_confirm">移動</string>
+    <string name="settings_audiobookshelf_move_leave">保留原處</string>
+    <string name="audiobook_download_disconnected">請連接這本書所在的儲存裝置後再移除</string>
+    <plurals name="audiobook_download_stayed">
+        <item quantity="other">有%d本書無法移動，仍留在原處</item>
+    </plurals>
 </resources>

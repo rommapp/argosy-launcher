@@ -26,6 +26,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -35,6 +36,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import java.io.File
 import java.io.IOException
 import java.time.Instant
 import javax.inject.Inject
@@ -56,6 +58,7 @@ data class AudiobookDownload(
     val ref: AudiobookRef,
     val title: String,
     val author: String?,
+    val folder: File,
     val state: DownloadState,
     val downloadedBytes: Long,
     val totalBytes: Long,
@@ -109,6 +112,13 @@ class AudiobookDownloadManager internal constructor(
     private val turns = Mutex()
     private var job: Job? = null
 
+    private val _isMoving = MutableStateFlow(false)
+
+    /**
+     * Whether books are on their way to another folder.
+     */
+    val isMoving: StateFlow<Boolean> = _isMoving.asStateFlow()
+
     val downloads: StateFlow<List<AudiobookDownload>> =
         combine(queue.observeAll(), running, fresh) { rows, live, fresh -> rows.map { it.shown(live, fresh) } }
             .stateIn(scope, SharingStarted.Eagerly, emptyList())
@@ -123,13 +133,20 @@ class AudiobookDownloadManager internal constructor(
     val isRunning: Boolean get() = running.value != null
 
     /**
-     * Forgets downloads whose files were deleted outside the app, and goes on with the queue.
+     * Forgets downloads whose files were deleted outside the app, and goes on with the queue. A book
+     * on storage that isn't connected is kept.
      */
     fun start() {
         scope.launch {
-            queue.getByState(AudiobookDownloadState.DONE).forEach { done ->
-                val stored = books.getFiles(done.serverId, done.itemId)
-                if (stored.isEmpty() || stored.any { it.onDevice() == null }) forget(done.ref)
+            turns.withLock {
+                queue.getByState(AudiobookDownloadState.DONE).forEach { done ->
+                    val stored = books.getFiles(done.serverId, done.itemId)
+                    val isWhole = stored.isNotEmpty() && stored.all { it.onDevice() != null }
+                    if (isWhole || !host.isConnected(folder.of(done))) return@forEach
+                    val chosen = folder.bookFolder(folder.root(), done.serverId, done.itemId)
+                    val hasMoved = stored.isNotEmpty() && stored.all { folder.fileIn(chosen, it).isFile }
+                    if (hasMoved) record(done, chosen) else forget(done)
+                }
             }
             goOn()
         }
@@ -139,7 +156,13 @@ class AudiobookDownloadManager internal constructor(
         val known = queue.get(ref.serverId, ref.itemId)
         when (known?.state) {
             null -> queue.upsert(
-                AudiobookDownloadEntity(ref.serverId, ref.itemId, AudiobookDownloadState.QUEUED, Instant.ofEpochMilli(System.currentTimeMillis()))
+                AudiobookDownloadEntity(
+                    serverId = ref.serverId,
+                    itemId = ref.itemId,
+                    state = AudiobookDownloadState.QUEUED,
+                    queuedAt = Instant.ofEpochMilli(System.currentTimeMillis()),
+                    folder = folder.bookFolder(folder.root(), ref.serverId, ref.itemId).absolutePath
+                )
             )
             AudiobookDownloadState.PAUSED, AudiobookDownloadState.FAILED ->
                 queue.setState(ref.serverId, ref.itemId, AudiobookDownloadState.QUEUED)
@@ -154,11 +177,59 @@ class AudiobookDownloadManager internal constructor(
     }
 
     /**
-     * Takes a book off this device, finished or not.
+     * Takes a book off this device, finished or not. A book on storage that isn't connected stays.
      */
     fun remove(ref: AudiobookRef) = change(ref) {
+        val book = queue.get(ref.serverId, ref.itemId) ?: return@change
+        if (!host.isConnected(folder.of(book))) {
+            host.onDisconnected()
+            return@change
+        }
         stop(ref)
-        forget(ref)
+        forget(book)
+    }
+
+    /**
+     * Moves every book to the folder new ones go in now. A book that doesn't fit, or whose storage
+     * isn't connected, stays where it is.
+     */
+    fun moveToChosenFolder() {
+        scope.launch {
+            turns.withLock {
+                _isMoving.value = true
+                try {
+                    running.value?.let { stop(it.ref) }
+                    val root = folder.root()
+                    val stayed = queue.getAll().count { !moved(it, root) }
+                    if (stayed > 0) host.onBooksStayed(stayed)
+                } finally {
+                    _isMoving.value = false
+                }
+            }
+            host.onFilesChanged()
+            goOn()
+        }
+    }
+
+    private suspend fun moved(book: AudiobookDownloadEntity, root: File): Boolean {
+        val from = folder.of(book)
+        val to = folder.bookFolder(root, book.serverId, book.itemId)
+        if (from.canonicalPath == to.canonicalPath) return true
+        if (!host.isConnected(from)) return false
+        if (from.exists()) {
+            val size = from.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+            if (host.freeBytes(root) < size + SPARE_BYTES || !folder.place(from, to)) return false
+        }
+        record(book, to)
+        folder.delete(from)
+        return true
+    }
+
+    private suspend fun record(book: AudiobookDownloadEntity, home: File) {
+        books.getFiles(book.serverId, book.itemId).filter { it.localPath != null }.forEach { file ->
+            books.setLocalPath(file.serverId, file.itemId, file.ino, folder.fileIn(home, file).absolutePath)
+        }
+        queue.setFolder(book.serverId, book.itemId, home.absolutePath)
     }
 
     /**
@@ -183,11 +254,11 @@ class AudiobookDownloadManager internal constructor(
         if (running.value?.ref == ref) job?.cancelAndJoin()
     }
 
-    private suspend fun forget(ref: AudiobookRef) {
-        if (!folder.delete(ref.serverId, ref.itemId)) Logger.warn(TAG, "Some files of a removed book are left")
-        books.clearLocalPaths(ref.serverId, ref.itemId)
-        queue.delete(ref.serverId, ref.itemId)
-        clear(ref)
+    private suspend fun forget(book: AudiobookDownloadEntity) {
+        if (!folder.delete(folder.of(book))) Logger.warn(TAG, "Some files of a removed book are left")
+        books.clearLocalPaths(book.serverId, book.itemId)
+        queue.delete(book.serverId, book.itemId)
+        clear(book.ref)
         host.onFilesChanged()
     }
 
@@ -228,20 +299,20 @@ class AudiobookDownloadManager internal constructor(
         }
         val wanted = books.getFiles(book.serverId, book.itemId)
         if (wanted.isEmpty()) return@withContext DownloadFailureReason.NoDownloadEntryFound
-        val home = folder.of(book.serverId, book.itemId)
+        val home = folder.of(book)
         if (!home.isDirectory && !home.mkdirs()) return@withContext DownloadFailureReason.StorageAccessFailed
         val total = wanted.sumOf { it.sizeBytes ?: 0L }
-        val missing = total - wanted.sumOf { file -> file.onDevice()?.length() ?: folder.partFor(file).length() }
+        val missing = total - wanted.sumOf { file -> file.onDevice()?.length() ?: folder.partIn(home, file).length() }
         val free = host.freeBytes(home)
         if (free < missing + SPARE_BYTES) {
             return@withContext DownloadFailureReason.InsufficientDeploySpace(missing + SPARE_BYTES, free)
         }
-        saveCover(book.ref)
+        saveCover(book.ref, folder.coverIn(home))
         var done = 0L
         for (file in wanted) {
             val stored = file.onDevice()
-            if (stored == null) fetch(file, book.ref, done, total)?.let { return@withContext it }
-            done += (stored ?: folder.fileFor(file)).length()
+            if (stored == null) fetch(file, home, done, total)?.let { return@withContext it }
+            done += (stored ?: folder.fileIn(home, file)).length()
             queue.setBytes(book.serverId, book.itemId, done, maxOf(total, done))
         }
         null
@@ -255,9 +326,10 @@ class AudiobookDownloadManager internal constructor(
         show(DownloadState.DOWNLOADING)
     }
 
-    private suspend fun fetch(file: AudiobookFileEntity, ref: AudiobookRef, before: Long, total: Long): DownloadFailureReason? {
+    private suspend fun fetch(file: AudiobookFileEntity, home: File, before: Long, total: Long): DownloadFailureReason? {
         val calls = files.downloadCalls(file) ?: return DownloadFailureReason.HttpError(HTTP_UNAUTHORIZED)
-        val part = folder.partFor(file)
+        val ref = AudiobookRef(file.serverId, file.itemId)
+        val part = folder.partIn(home, file)
         val known = queue.get(ref.serverId, ref.itemId)?.takeIf { it.partIno == file.ino }
         if (known == null) part.delete()
         val meter = Meter(before, maxOf(total, before))
@@ -277,7 +349,7 @@ class AudiobookDownloadManager internal constructor(
         if (result !is TransferResult.Verified) {
             return (result as? TransferResult.Permanent)?.reason ?: DownloadFailureReason.Unexpected(null)
         }
-        val target = folder.fileFor(file)
+        val target = folder.fileIn(home, file)
         target.delete()
         if (!part.renameTo(target)) return DownloadFailureReason.MoveToStorageFailed
         books.setLocalPath(file.serverId, file.itemId, file.ino, target.absolutePath)
@@ -304,8 +376,7 @@ class AudiobookDownloadManager internal constructor(
 
     private fun show(state: DownloadState) = running.update { it?.copy(state = state, speed = 0L) }
 
-    private suspend fun saveCover(ref: AudiobookRef) {
-        val target = folder.coverFor(ref.serverId, ref.itemId)
+    private suspend fun saveCover(ref: AudiobookRef, target: File) {
         if (target.isFile) return
         val url = repository.coverUrl(ref.serverId, ref.itemId) ?: return
         try {
@@ -337,6 +408,7 @@ class AudiobookDownloadManager internal constructor(
             ref = download.ref,
             title = title,
             author = author,
+            folder = folder.of(download),
             state = state,
             downloadedBytes = now?.bytes ?: download.downloadedBytes,
             totalBytes = now?.total?.takeIf { it > 0 } ?: download.totalBytes,

@@ -22,6 +22,16 @@ data class AudiobookshelfForm(
 
 enum class AudiobookshelfConnection { UNKNOWN, CHECKING, CONNECTED, FAILED }
 
+/**
+ * A new folder for downloads that waits on what to do with the books there are. A null [path] is
+ * internal storage.
+ */
+data class AudiobookLocationChange(val path: String?)
+
+/**
+ * The Audiobookshelf page. [location] is the folder the player chose for downloads, and null for
+ * internal storage.
+ */
 data class AudiobookshelfState(
     val serverUrl: String = "",
     val userName: String = "",
@@ -38,7 +48,11 @@ data class AudiobookshelfState(
     @StringRes val errorRes: Int? = null,
     val showSignOutConfirm: Boolean = false,
     val downloads: List<AudiobookDownload> = emptyList(),
-    val removing: AudiobookDownload? = null
+    val removing: AudiobookDownload? = null,
+    val location: String? = null,
+    val picksLocation: Boolean = false,
+    val locationChange: AudiobookLocationChange? = null,
+    val isMovingBooks: Boolean = false
 ) {
     val hasServer: Boolean get() = serverUrl.isNotBlank()
 

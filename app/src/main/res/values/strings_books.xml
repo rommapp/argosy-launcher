@@ -183,4 +183,33 @@
     <string name="settings_storage_audiobooks_remove_title">Remove Download?</string>
     <!-- Answer to that question. Verb. -->
     <string name="settings_storage_audiobooks_remove_confirm">Remove</string>
+    <!-- Heading over the settings for downloaded audiobooks. Plural noun. -->
+    <string name="settings_audiobookshelf_section_downloads">Downloads</string>
+    <!-- Setting: the folder audiobooks are downloaded to. Noun. -->
+    <string name="settings_audiobookshelf_location_title">Audiobook Location</string>
+    <string name="settings_audiobookshelf_location_internal">Internal storage</string>
+    <!-- Shown while downloaded audiobooks are moved to another folder. -->
+    <string name="settings_audiobookshelf_location_moving">Moving audiobooks…</string>
+    <!-- Setting that puts audiobooks on internal storage again. Verb. -->
+    <string name="settings_audiobookshelf_location_reset">Use Internal Storage</string>
+    <string name="settings_audiobookshelf_location_error">Argosy can\'t write to that folder</string>
+    <!-- Title of the folder picker for downloaded audiobooks. Noun. -->
+    <string name="settings_shell_filebrowser_audiobook_location_title">Audiobook Location</string>
+    <!-- Title of a question after another folder was chosen for audiobooks. -->
+    <string name="settings_audiobookshelf_move_title">Move Downloaded Audiobooks?</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="one">Move %d book to the new location? Otherwise it stays where it is and still plays.</item>
+        <item quantity="other">Move %d books to the new location? Otherwise they stay where they are and still play.</item>
+    </plurals>
+    <!-- Answer to that question. Verb. -->
+    <string name="settings_audiobookshelf_move_confirm">Move</string>
+    <!-- Answer to that question: the books stay in the old folder. Verb. -->
+    <string name="settings_audiobookshelf_move_leave">Leave</string>
+    <!-- Shown when an audiobook can\'t be removed because its memory card or drive isn\'t connected. -->
+    <string name="audiobook_download_disconnected">Connect the storage this book is on to remove it</string>
+    <!-- Shown after moving audiobooks when some could not be moved. -->
+    <plurals name="audiobook_download_stayed">
+        <item quantity="one">%d book couldn\'t be moved and stays where it was</item>
+        <item quantity="other">%d books couldn\'t be moved and stay where they were</item>
+    </plurals>
 </resources>

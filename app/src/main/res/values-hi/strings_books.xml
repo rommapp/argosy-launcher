@@ -103,4 +103,23 @@
     <string name="settings_storage_audiobooks_empty_message">ऑडियोबुक में किसी किताब के पेज से उसे डाउनलोड करें।</string>
     <string name="settings_storage_audiobooks_remove_title">डाउनलोड हटाएं?</string>
     <string name="settings_storage_audiobooks_remove_confirm">हटाएं</string>
+    <string name="settings_audiobookshelf_section_downloads">डाउनलोड</string>
+    <string name="settings_audiobookshelf_location_title">ऑडियोबुक लोकेशन</string>
+    <string name="settings_audiobookshelf_location_internal">इंटरनल स्टोरेज</string>
+    <string name="settings_audiobookshelf_location_moving">ऑडियोबुक ले जाई जा रही हैं…</string>
+    <string name="settings_audiobookshelf_location_reset">इंटरनल स्टोरेज इस्तेमाल करें</string>
+    <string name="settings_audiobookshelf_location_error">Argosy उस फ़ोल्डर में लिख नहीं सकता</string>
+    <string name="settings_shell_filebrowser_audiobook_location_title">ऑडियोबुक लोकेशन</string>
+    <string name="settings_audiobookshelf_move_title">डाउनलोड की गई ऑडियोबुक ले जाएं?</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="one">%d किताब नई लोकेशन पर ले जाएं? नहीं तो वह जहां है वहीं रहेगी और चलती रहेगी।</item>
+        <item quantity="other">%d किताबें नई लोकेशन पर ले जाएं? नहीं तो वे जहां हैं वहीं रहेंगी और चलती रहेंगी।</item>
+    </plurals>
+    <string name="settings_audiobookshelf_move_confirm">ले जाएं</string>
+    <string name="settings_audiobookshelf_move_leave">वहीं रहने दें</string>
+    <string name="audiobook_download_disconnected">इस किताब को हटाने के लिए वह स्टोरेज कनेक्ट करें जिस पर यह है</string>
+    <plurals name="audiobook_download_stayed">
+        <item quantity="one">%d किताब नहीं ले जाई जा सकी और जहां थी वहीं है</item>
+        <item quantity="other">%d किताबें नहीं ले जाई जा सकीं और जहां थीं वहीं हैं</item>
+    </plurals>
 </resources>

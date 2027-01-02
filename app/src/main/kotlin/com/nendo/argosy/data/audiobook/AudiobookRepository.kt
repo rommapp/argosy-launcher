@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -78,17 +79,17 @@ class AudiobookRepository @Inject constructor(
     ) { book, files, chapters, progress -> book?.let { AudiobookDetails(it, files, chapters, progress) } }
 
     /**
-     * Where a book's cover is, which is this device when [isOnDevice] and a cover came with it.
+     * Where a book's cover is, which is the [bookFolder] of a downloaded book that came with one.
      */
-    fun coverUrl(server: AudiobookServer, book: AudiobookEntity, isOnDevice: Boolean): String? {
-        val stored = if (isOnDevice) folder.coverFor(book.serverId, book.itemId).takeIf { it.isFile } else null
+    fun coverUrl(server: AudiobookServer, book: AudiobookEntity, bookFolder: File?): String? {
+        val stored = bookFolder?.let(folder::coverIn)?.takeIf { it.isFile }
         return stored?.toURI()?.toString()
             ?: api.coverUrl(server.address, book.itemId, book.updatedAt?.toEpochMilli())
     }
 
     suspend fun coverUrl(book: AudiobookEntity): String? = withContext(Dispatchers.IO) {
         servers.first().firstOrNull { it.id == book.serverId }
-            ?.let { coverUrl(it, book, bookDao.isOnDevice(book.serverId, book.itemId)) }
+            ?.let { coverUrl(it, book, bookDao.getFinishedDownload(book.serverId, book.itemId)?.let(folder::of)) }
     }
 
     suspend fun coverUrl(serverId: String, itemId: String): String? = bookDao.getBook(serverId, itemId)?.let { coverUrl(it) }

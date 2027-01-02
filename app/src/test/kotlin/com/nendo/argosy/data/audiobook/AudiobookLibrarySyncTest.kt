@@ -224,7 +224,7 @@ class AudiobookLibrarySyncTest {
         val cover = bench.repository.coverUrl(
             bench.repository.servers.first().single(),
             bench.repository.library.first().single(),
-            isOnDevice = false
+            bookFolder = null
         )
         assertEquals(server.url("/api/items/b1/cover?ts=1000").toString(), cover)
     }

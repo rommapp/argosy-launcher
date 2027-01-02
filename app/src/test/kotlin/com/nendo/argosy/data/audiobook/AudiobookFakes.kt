@@ -131,8 +131,8 @@ class FakeAudiobookDao : AudiobookDao {
     override suspend fun getItemIdsWithDownload(serverId: String): List<String> =
         downloads.value.filter { it.serverId == serverId }.map { it.itemId }
 
-    override suspend fun isOnDevice(serverId: String, itemId: String): Boolean =
-        downloads.value.any {
+    override suspend fun getFinishedDownload(serverId: String, itemId: String): AudiobookDownloadEntity? =
+        downloads.value.firstOrNull {
             it.serverId == serverId && it.itemId == itemId && it.state == AudiobookDownloadState.DONE
         }
 
@@ -183,6 +183,11 @@ class FakeAudiobookDownloadDao(private val books: FakeAudiobookDao) : AudiobookD
                 ?.let { AudiobookDownloadRow(row, it.title, it.author) }
         }
     }
+
+    override suspend fun getAll(): List<AudiobookDownloadEntity> = rows.value.sortedBy { it.queuedAt }
+
+    override suspend fun setFolder(serverId: String, itemId: String, folder: String) =
+        change(serverId, itemId) { it.copy(folder = folder) }
 
     override suspend fun get(serverId: String, itemId: String): AudiobookDownloadEntity? =
         rows.value.firstOrNull { it.serverId == serverId && it.itemId == itemId }
@@ -263,7 +268,7 @@ class FakeAudiobookProgressDao(private val books: FakeAudiobookDao) : AudiobookP
  */
 class AudiobookBench(
     val store: DataStore<Preferences> = MemoryPreferences(),
-    val folder: AudiobookFolder = AudiobookFolder { File("build/no-audiobooks") }
+    val folder: AudiobookFolder = AudiobookFolder({ File("build/no-audiobooks") })
 ) {
     private val moshi = Moshi.Builder().build()
     private val certs = mockk<UserCertStore> { every { trustManager() } returns null }

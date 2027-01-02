@@ -2,6 +2,10 @@ package com.nendo.argosy.data.download
 
 import android.content.Context
 import android.os.StatFs
+import com.nendo.argosy.R
+import com.nendo.argosy.core.notification.NotificationManager
+import com.nendo.argosy.core.notification.NotificationText
+import com.nendo.argosy.core.notification.showError
 import com.nendo.argosy.data.storage.StorageAttributionRepository
 import com.nendo.argosy.data.storage.StorageCategory
 import dagger.Lazy
@@ -33,13 +37,23 @@ interface AudiobookDownloadHost {
     suspend fun slowDown()
 
     fun freeBytes(folder: File): Long
+
+    /**
+     * Whether the storage [folder] is on is connected, with the folder itself there or not.
+     */
+    fun isConnected(folder: File): Boolean
+
+    fun onDisconnected()
+
+    fun onBooksStayed(count: Int)
 }
 
 class AppAudiobookDownloadHost @Inject constructor(
     @ApplicationContext private val context: Context,
     private val downloads: Lazy<DownloadManager>,
     private val thermal: Lazy<DownloadThermalManager>,
-    private val storage: Lazy<StorageAttributionRepository>
+    private val storage: Lazy<StorageAttributionRepository>,
+    private val notifications: NotificationManager
 ) : AudiobookDownloadHost {
 
     override suspend fun hasFreeSlot(): Boolean = downloads.get().hasFreeDownloadSlot()
@@ -60,4 +74,17 @@ class AppAudiobookDownloadHost @Inject constructor(
     }
 
     override fun freeBytes(folder: File): Long = runCatching { StatFs(folder.absolutePath).availableBytes }.getOrDefault(0L)
+
+    override fun isConnected(folder: File): Boolean {
+        storage.get().refreshVolumes()
+        return storage.get().isPathAvailable(folder.absolutePath)
+    }
+
+    override fun onDisconnected() = notifications.showError(
+        NotificationText.Res(R.string.audiobook_download_disconnected)
+    )
+
+    override fun onBooksStayed(count: Int) = notifications.showError(
+        NotificationText.Plural(R.plurals.audiobook_download_stayed, count, listOf(count))
+    )
 }

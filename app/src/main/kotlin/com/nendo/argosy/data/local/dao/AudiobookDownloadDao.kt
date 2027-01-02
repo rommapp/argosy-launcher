@@ -18,6 +18,12 @@ interface AudiobookDownloadDao {
     )
     fun observeAll(): Flow<List<AudiobookDownloadRow>>
 
+    @Query("SELECT * FROM audiobook_downloads ORDER BY queuedAt, itemId")
+    suspend fun getAll(): List<AudiobookDownloadEntity>
+
+    @Query("UPDATE audiobook_downloads SET folder = :folder WHERE serverId = :serverId AND itemId = :itemId")
+    suspend fun setFolder(serverId: String, itemId: String, folder: String)
+
     @Query("SELECT * FROM audiobook_downloads WHERE serverId = :serverId AND itemId = :itemId")
     suspend fun get(serverId: String, itemId: String): AudiobookDownloadEntity?
 

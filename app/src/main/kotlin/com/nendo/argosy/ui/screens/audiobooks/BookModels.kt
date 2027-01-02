@@ -3,6 +3,7 @@ package com.nendo.argosy.ui.screens.audiobooks
 import com.nendo.argosy.data.local.entity.AudiobookEntity
 import com.nendo.argosy.data.local.entity.AudiobookProgressEntity
 import com.nendo.argosy.data.local.entity.genreList
+import java.io.File
 
 data class BookKey(val serverId: String, val itemId: String)
 
@@ -67,14 +68,14 @@ data class BookShelves(val books: List<BookUi> = emptyList(), val listening: Lis
 internal fun bookShelvesOf(
     library: List<AudiobookEntity>,
     progress: List<AudiobookProgressEntity>,
-    onDevice: Set<BookKey> = emptySet(),
-    coverUrl: (AudiobookEntity, Boolean) -> String?
+    onDevice: Map<BookKey, File> = emptyMap(),
+    coverUrl: (AudiobookEntity, bookFolder: File?) -> String?
 ): BookShelves {
     val byKey = progress.associateBy { BookKey(it.serverId, it.itemId) }
     val books = library.map { book ->
         val key = BookKey(book.serverId, book.itemId)
-        val isOnDevice = key in onDevice
-        book.toBookUi(byKey[key], coverUrl(book, isOnDevice)).copy(isOnDevice = isOnDevice)
+        val bookFolder = onDevice[key]
+        book.toBookUi(byKey[key], coverUrl(book, bookFolder)).copy(isOnDevice = bookFolder != null)
     }
     val listening = books.filter { it.isStarted && byKey[it.key]?.isHidden != true }
         .sortedByDescending { byKey[it.key]?.lastUpdate }

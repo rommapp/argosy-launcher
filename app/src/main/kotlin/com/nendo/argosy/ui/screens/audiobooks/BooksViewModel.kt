@@ -76,12 +76,12 @@ class BooksViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val onDevice = downloads.downloads
-                .map { all -> all.filter { it.isOnDevice }.map { BookKey(it.ref.serverId, it.ref.itemId) }.toSet() }
+                .map { all -> all.filter { it.isOnDevice }.associate { BookKey(it.ref.serverId, it.ref.itemId) to it.folder } }
                 .distinctUntilChanged()
             combine(repository.library, repository.progress, repository.servers, onDevice) { library, progress, servers, stored ->
                 val byId = servers.associateBy { it.id }
-                bookShelvesOf(library, progress, stored) { book, isOnDevice ->
-                    byId[book.serverId]?.let { repository.coverUrl(it, book, isOnDevice) }
+                bookShelvesOf(library, progress, stored) { book, bookFolder ->
+                    byId[book.serverId]?.let { repository.coverUrl(it, book, bookFolder) }
                 }
             }.distinctUntilChanged().flowOn(Dispatchers.Default).collect { loaded ->
                 shelves.value = loaded

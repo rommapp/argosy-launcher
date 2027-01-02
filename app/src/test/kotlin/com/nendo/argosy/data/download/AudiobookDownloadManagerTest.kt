@@ -56,7 +56,13 @@ class AudiobookDownloadManagerTest {
         override suspend fun awaitCool() = Unit
         override suspend fun slowDown() = Unit
         override fun freeBytes(folder: File) = free
+        override fun isConnected(folder: File) = connected
+        override fun onDisconnected() = Unit
+        override fun onBooksStayed(count: Int) { stayed = count }
+        @Volatile var connected = true
+        @Volatile var stayed = 0
     }
+    @Volatile private var chosen: String? = null
     @Volatile private var fileAnswer: (ino: String, request: RecordedRequest) -> MockResponse = ::wholeOrRest
     @Volatile private var itemCode = 200
     private lateinit var bench: AudiobookBench
@@ -80,7 +86,7 @@ class AudiobookDownloadManagerTest {
             }
         }
         server.start()
-        bench = AudiobookBench(folder = AudiobookFolder { temporary.root })
+        bench = AudiobookBench(folder = AudiobookFolder({ temporary.root }, { chosen }))
         val serverId = bench.signIn(server.url("/").toString().trimEnd('/'))
         book = AudiobookRef(serverId, "b1")
         manager = manager()
@@ -126,6 +132,12 @@ class AudiobookDownloadManagerTest {
 
     private suspend fun stored() = bench.bookDao.getFiles(book.serverId, book.itemId)
 
+    private fun home(root: File = bench.folder.internalRoot) = bench.folder.bookFolder(root, book.serverId, book.itemId)
+
+    private suspend fun awaitMoved(root: File) = withTimeout(WAIT_MS) {
+        manager.downloads.first { all -> all.single().folder == home(root) }
+    }
+
     private fun assertWhole() = runBlocking {
         assertEquals(listOf("11", "22"), stored().map { it.ino })
         stored().forEach { assertArrayEquals(bodies.getValue(it.ino), File(it.localPath!!).readBytes()) }
@@ -169,13 +181,13 @@ class AudiobookDownloadManagerTest {
         }
         manager.download(book)
         withTimeout(WAIT_MS) {
-            while (stored().firstOrNull()?.let { bench.folder.partFor(it).length() > 0 } != true) delay(5)
+            while (stored().firstOrNull()?.let { bench.folder.partIn(home(), it).length() > 0 } != true) delay(5)
         }
 
         manager.pause(book)
         awaitState(DownloadState.PAUSED)
         withTimeout(WAIT_MS) { while (manager.isRunning) delay(5) }
-        val kept = bench.folder.partFor(stored().first()).length()
+        val kept = bench.folder.partIn(home(), stored().first()).length()
         assertTrue(kept in 1 until 300_000)
 
         fileAnswer = ::wholeOrRest
@@ -239,7 +251,7 @@ class AudiobookDownloadManagerTest {
         manager.remove(book)
         withTimeout(WAIT_MS) { manager.downloads.first { it.isEmpty() } }
 
-        assertFalse(bench.folder.of(book.serverId, book.itemId).exists())
+        assertFalse(home().exists())
         assertTrue(stored().all { it.localPath == null })
     }
 
@@ -253,6 +265,98 @@ class AudiobookDownloadManagerTest {
 
         withTimeout(WAIT_MS) { bench.bookDao.downloads.first { it.isEmpty() } }
         assertTrue(stored().all { it.localPath == null })
+    }
+
+    @Test
+    fun `a book on a card that isn't connected is kept, and can't be removed`() = runBlocking {
+        manager.download(book)
+        awaitState(DownloadState.COMPLETED)
+        val away = File(temporary.root, "away")
+        assertTrue(home().renameTo(away))
+        host.connected = false
+
+        val restarted = manager()
+        restarted.start()
+        restarted.remove(book)
+        delay(300)
+        assertEquals(1, bench.bookDao.downloads.value.size)
+
+        assertTrue(away.renameTo(home()))
+        assertWhole()
+    }
+
+    @Test
+    fun `books move to the chosen folder and leave the player's own files alone`() = runBlocking {
+        manager.download(book)
+        awaitState(DownloadState.COMPLETED)
+        val card = temporary.newFolder("card")
+        val own = File(card, "own.mp3").apply { writeText("mine") }
+        chosen = card.absolutePath
+
+        manager.moveToChosenFolder()
+        awaitMoved(card)
+        withTimeout(WAIT_MS) { manager.isMoving.first { !it } }
+
+        assertWhole()
+        assertTrue(stored().all { it.localPath!!.startsWith(home(card).path) })
+        assertTrue(bench.folder.coverIn(home(card)).isFile)
+        assertFalse(home().exists())
+
+        chosen = null
+        manager.moveToChosenFolder()
+        awaitMoved(bench.folder.internalRoot)
+        withTimeout(WAIT_MS) { manager.isMoving.first { !it } }
+        assertWhole()
+        assertEquals("mine", own.readText())
+        assertEquals(listOf("own.mp3"), card.list()!!.toList())
+    }
+
+    @Test
+    fun `a book that doesn't fit stays and still plays`() = runBlocking {
+        manager.download(book)
+        awaitState(DownloadState.COMPLETED)
+        chosen = temporary.newFolder("card").absolutePath
+        host.free = 1_000
+
+        manager.moveToChosenFolder()
+        withTimeout(WAIT_MS) { while (host.stayed == 0) delay(5) }
+
+        assertEquals(1, host.stayed)
+        assertTrue(stored().all { it.localPath!!.startsWith(home().path) })
+        assertWhole()
+    }
+
+    @Test
+    fun `a move the app closed in the middle of is picked up`() = runBlocking {
+        manager.download(book)
+        awaitState(DownloadState.COMPLETED)
+        val card = temporary.newFolder("card")
+        chosen = card.absolutePath
+        assertTrue(bench.folder.place(home(), home(card)))
+
+        manager().start()
+        awaitMoved(card)
+
+        assertWhole()
+    }
+
+    @Test
+    fun `a half done book goes on in the folder it moved to`() = runBlocking {
+        fileAnswer = { ino, request -> wholeOrRest(ino, request).throttleBody(50_000, 200, TimeUnit.MILLISECONDS) }
+        manager.download(book)
+        withTimeout(WAIT_MS) {
+            while (stored().firstOrNull()?.let { bench.folder.partIn(home(), it).length() > 0 } != true) delay(5)
+        }
+        val card = temporary.newFolder("card")
+        chosen = card.absolutePath
+
+        fileAnswer = ::wholeOrRest
+        manager.moveToChosenFolder()
+        awaitState(DownloadState.COMPLETED)
+
+        assertWhole()
+        assertTrue(stored().all { it.localPath!!.startsWith(home(card).path) })
+        assertTrue(ranges[1]!!.removePrefix("bytes=").removeSuffix("-").toLong() > 0)
     }
 
     @Test

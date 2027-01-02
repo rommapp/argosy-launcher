@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.nendo.argosy.data.local.entity.AudiobookChapterEntity
+import com.nendo.argosy.data.local.entity.AudiobookDownloadEntity
 import com.nendo.argosy.data.local.entity.AudiobookEntity
 import com.nendo.argosy.data.local.entity.AudiobookFileEntity
 import com.nendo.argosy.data.local.entity.AudiobookLibraryEntity
@@ -67,11 +68,8 @@ interface AudiobookDao {
     @Query("SELECT itemId FROM audiobook_downloads WHERE serverId = :serverId")
     suspend fun getItemIdsWithDownload(serverId: String): List<String>
 
-    @Query(
-        "SELECT EXISTS(SELECT 1 FROM audiobook_downloads " +
-            "WHERE serverId = :serverId AND itemId = :itemId AND state = 'DONE')"
-    )
-    suspend fun isOnDevice(serverId: String, itemId: String): Boolean
+    @Query("SELECT * FROM audiobook_downloads WHERE serverId = :serverId AND itemId = :itemId AND state = 'DONE'")
+    suspend fun getFinishedDownload(serverId: String, itemId: String): AudiobookDownloadEntity?
 
     @Query("UPDATE audiobook_files SET localPath = :path WHERE serverId = :serverId AND itemId = :itemId AND ino = :ino")
     suspend fun setLocalPath(serverId: String, itemId: String, ino: String, path: String)
@@ -128,7 +126,7 @@ interface AudiobookDao {
         if (files != null) {
             val stored = getFiles(book.serverId, book.itemId).associateBy { it.ino }
             val hasOtherFiles = files.map { it.ino }.toSet() != stored.keys
-            if (hasOtherFiles && isOnDevice(book.serverId, book.itemId)) return
+            if (hasOtherFiles && getFinishedDownload(book.serverId, book.itemId) != null) return
             deleteFiles(book.serverId, listOf(book.itemId))
             upsertFiles(
                 files.map { file -> file.copy(localPath = stored[file.ino]?.localPath) }

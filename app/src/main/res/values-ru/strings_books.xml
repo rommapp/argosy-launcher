@@ -109,4 +109,27 @@
     <string name="settings_storage_audiobooks_empty_message">Скачать книгу можно на её странице в разделе «Аудиокниги».</string>
     <string name="settings_storage_audiobooks_remove_title">Удалить скачанную книгу?</string>
     <string name="settings_storage_audiobooks_remove_confirm">Удалить</string>
+    <string name="settings_audiobookshelf_section_downloads">Скачанное</string>
+    <string name="settings_audiobookshelf_location_title">Папка аудиокниг</string>
+    <string name="settings_audiobookshelf_location_internal">Внутреннее хранилище</string>
+    <string name="settings_audiobookshelf_location_moving">Перемещение аудиокниг…</string>
+    <string name="settings_audiobookshelf_location_reset">Использовать внутреннее хранилище</string>
+    <string name="settings_audiobookshelf_location_error">Argosy не может записывать в эту папку</string>
+    <string name="settings_shell_filebrowser_audiobook_location_title">Папка аудиокниг</string>
+    <string name="settings_audiobookshelf_move_title">Переместить скачанные аудиокниги?</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="one">Переместить %d книгу в новую папку? Иначе она останется на месте, и её можно будет слушать.</item>
+        <item quantity="few">Переместить %d книги в новую папку? Иначе они останутся на месте, и их можно будет слушать.</item>
+        <item quantity="many">Переместить %d книг в новую папку? Иначе они останутся на месте, и их можно будет слушать.</item>
+        <item quantity="other">Переместить %d книги в новую папку? Иначе они останутся на месте, и их можно будет слушать.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_move_confirm">Переместить</string>
+    <string name="settings_audiobookshelf_move_leave">Оставить</string>
+    <string name="audiobook_download_disconnected">Чтобы удалить книгу, подключите накопитель, на котором она лежит</string>
+    <plurals name="audiobook_download_stayed">
+        <item quantity="one">%d книгу не удалось переместить, она осталась на месте</item>
+        <item quantity="few">%d книги не удалось переместить, они остались на месте</item>
+        <item quantity="many">%d книг не удалось переместить, они остались на месте</item>
+        <item quantity="other">%d книги не удалось переместить, они остались на месте</item>
+    </plurals>
 </resources>

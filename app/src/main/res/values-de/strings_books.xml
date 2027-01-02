@@ -103,4 +103,23 @@
     <string name="settings_storage_audiobooks_empty_message">Bücher lassen sich auf ihrer Seite unter „Hörbücher“ herunterladen.</string>
     <string name="settings_storage_audiobooks_remove_title">Download entfernen?</string>
     <string name="settings_storage_audiobooks_remove_confirm">Entfernen</string>
+    <string name="settings_audiobookshelf_section_downloads">Downloads</string>
+    <string name="settings_audiobookshelf_location_title">Hörbuch-Speicherort</string>
+    <string name="settings_audiobookshelf_location_internal">Interner Speicher</string>
+    <string name="settings_audiobookshelf_location_moving">Hörbücher werden verschoben…</string>
+    <string name="settings_audiobookshelf_location_reset">Internen Speicher verwenden</string>
+    <string name="settings_audiobookshelf_location_error">Argosy kann in diesen Ordner nicht schreiben</string>
+    <string name="settings_shell_filebrowser_audiobook_location_title">Hörbuch-Speicherort</string>
+    <string name="settings_audiobookshelf_move_title">Heruntergeladene Hörbücher verschieben?</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="one">%d Buch an den neuen Speicherort verschieben? Sonst bleibt es, wo es ist, und lässt sich weiter abspielen.</item>
+        <item quantity="other">%d Bücher an den neuen Speicherort verschieben? Sonst bleiben sie, wo sie sind, und lassen sich weiter abspielen.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_move_confirm">Verschieben</string>
+    <string name="settings_audiobookshelf_move_leave">Belassen</string>
+    <string name="audiobook_download_disconnected">Zum Entfernen muss der Speicher mit diesem Buch verbunden sein</string>
+    <plurals name="audiobook_download_stayed">
+        <item quantity="one">%d Buch ließ sich nicht verschieben und bleibt, wo es war</item>
+        <item quantity="other">%d Bücher ließen sich nicht verschieben und bleiben, wo sie waren</item>
+    </plurals>
 </resources>

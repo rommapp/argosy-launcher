@@ -86,7 +86,7 @@ data class AudiobookFileEntity(
 /**
  * A book on this device or on its way here. [failure] is a stored
  * [com.nendo.argosy.data.download.DownloadFailureReason], and the part fields describe the file that
- * is half done.
+ * is half done. A null [folder] is the book's place on internal storage.
  */
 @Entity(tableName = "audiobook_downloads", primaryKeys = ["serverId", "itemId"])
 data class AudiobookDownloadEntity(
@@ -99,7 +99,8 @@ data class AudiobookDownloadEntity(
     val failure: String? = null,
     val partIno: String? = null,
     val partValidator: String? = null,
-    val partTotalBytes: Long? = null
+    val partTotalBytes: Long? = null,
+    val folder: String? = null
 )
 
 data class AudiobookDownloadRow(

@@ -106,4 +106,25 @@
     <string name="settings_storage_audiobooks_empty_message">Téléchargez un livre depuis sa page dans Livres audio.</string>
     <string name="settings_storage_audiobooks_remove_title">Supprimer le téléchargement ?</string>
     <string name="settings_storage_audiobooks_remove_confirm">Supprimer</string>
+    <string name="settings_audiobookshelf_section_downloads">Téléchargements</string>
+    <string name="settings_audiobookshelf_location_title">Emplacement des livres audio</string>
+    <string name="settings_audiobookshelf_location_internal">Stockage interne</string>
+    <string name="settings_audiobookshelf_location_moving">Déplacement des livres audio…</string>
+    <string name="settings_audiobookshelf_location_reset">Utiliser le stockage interne</string>
+    <string name="settings_audiobookshelf_location_error">Argosy ne peut pas écrire dans ce dossier</string>
+    <string name="settings_shell_filebrowser_audiobook_location_title">Emplacement des livres audio</string>
+    <string name="settings_audiobookshelf_move_title">Déplacer les livres audio téléchargés ?</string>
+    <plurals name="settings_audiobookshelf_move_message">
+        <item quantity="one">Déplacer %d livre vers le nouvel emplacement ? Sinon, il reste où il est et peut toujours être écouté.</item>
+        <item quantity="many">Déplacer %d livres vers le nouvel emplacement ? Sinon, ils restent où ils sont et peuvent toujours être écoutés.</item>
+        <item quantity="other">Déplacer %d livres vers le nouvel emplacement ? Sinon, ils restent où ils sont et peuvent toujours être écoutés.</item>
+    </plurals>
+    <string name="settings_audiobookshelf_move_confirm">Déplacer</string>
+    <string name="settings_audiobookshelf_move_leave">Laisser</string>
+    <string name="audiobook_download_disconnected">Connectez le stockage où se trouve ce livre pour le supprimer</string>
+    <plurals name="audiobook_download_stayed">
+        <item quantity="one">%d livre n\'a pas pu être déplacé et reste où il était</item>
+        <item quantity="many">%d livres n\'ont pas pu être déplacés et restent où ils étaient</item>
+        <item quantity="other">%d livres n\'ont pas pu être déplacés et restent où ils étaient</item>
+    </plurals>
 </resources>

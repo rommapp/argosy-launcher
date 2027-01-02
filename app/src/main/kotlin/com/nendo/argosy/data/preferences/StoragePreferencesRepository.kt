@@ -20,6 +20,7 @@ data class StoragePreferences(
     val romStoragePathConfirmed: Boolean = false,
     val musicStoragePath: String? = null,
     val mediaStoragePath: String? = null,
+    val audiobookStoragePath: String? = null,
     val maxConcurrentDownloads: Int = 1,
     val allowRemoteInstalls: Boolean = true,
     val autoStartDownloads: Boolean = true,
@@ -43,6 +44,7 @@ class StoragePreferencesRepository @Inject constructor(
         val ROM_STORAGE_PATH_CONFIRMED = booleanPreferencesKey("rom_storage_path_confirmed")
         val MUSIC_STORAGE_PATH = stringPreferencesKey("music_storage_path")
         val MEDIA_STORAGE_PATH = stringPreferencesKey("media_storage_path")
+        val AUDIOBOOK_STORAGE_PATH = stringPreferencesKey("audiobook_storage_path")
         val MAX_CONCURRENT_DOWNLOADS = intPreferencesKey("max_concurrent_downloads")
         val ALLOW_REMOTE_INSTALLS = booleanPreferencesKey("allow_remote_installs")
         val AUTO_START_DOWNLOADS = booleanPreferencesKey("auto_start_downloads")
@@ -67,6 +69,7 @@ class StoragePreferencesRepository @Inject constructor(
             romStoragePathConfirmed = prefs[Keys.ROM_STORAGE_PATH_CONFIRMED] ?: false,
             musicStoragePath = prefs[Keys.MUSIC_STORAGE_PATH],
             mediaStoragePath = prefs[Keys.MEDIA_STORAGE_PATH],
+            audiobookStoragePath = prefs[Keys.AUDIOBOOK_STORAGE_PATH],
             maxConcurrentDownloads = prefs[Keys.MAX_CONCURRENT_DOWNLOADS] ?: 1,
             allowRemoteInstalls = prefs[Keys.ALLOW_REMOTE_INSTALLS] ?: true,
             autoStartDownloads = prefs[Keys.AUTO_START_DOWNLOADS] ?: true,
@@ -115,6 +118,13 @@ class StoragePreferencesRepository @Inject constructor(
         dataStore.edit { prefs ->
             if (path != null) prefs[Keys.MEDIA_STORAGE_PATH] = path
             else prefs.remove(Keys.MEDIA_STORAGE_PATH)
+        }
+    }
+
+    suspend fun setAudiobookStoragePath(path: String?) {
+        dataStore.edit { prefs ->
+            if (path != null) prefs[Keys.AUDIOBOOK_STORAGE_PATH] = path
+            else prefs.remove(Keys.AUDIOBOOK_STORAGE_PATH)
         }
     }
 

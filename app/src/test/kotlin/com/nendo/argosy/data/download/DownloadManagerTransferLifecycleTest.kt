@@ -31,6 +31,7 @@ import java.util.zip.ZipOutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -256,14 +257,16 @@ class DownloadManagerTransferLifecycleTest {
     private val requestedFormats = mutableListOf<String?>()
 
     @Test fun `a converted download waits for the server and takes the copy's name and size`() = runBlocking {
-        askFor(
-            "chd",
-            ConvertedCopy.Converting("0"), ConvertedCopy.Ready("Game.chd", bytes.size.toLong())
-        )
+        val isMade = AtomicBoolean(false)
+        askFor("chd", ConvertedCopy.Converting("0"))
+        coEvery { repository.convertedCopy(100, "Game.iso", "chd") } answers {
+            if (isMade.get()) ConvertedCopy.Ready("Game.chd", bytes.size.toLong()) else ConvertedCopy.Converting("0")
+        }
         server.enqueue(full())
 
         val manager = manager()
         manager.awaitState(DownloadState.CONVERTING)
+        isMade.set(true)
         manager.awaitState(DownloadState.COMPLETED)
 
         assertArrayEquals(bytes, File(destination, "Game.chd").readBytes())

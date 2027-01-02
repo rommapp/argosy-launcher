@@ -573,7 +573,8 @@ fun ArgosyApp(
 
     QuickConnectionsEffects(
         controller = viewModel.quickConnections,
-        pageVisible = isQuickSettingsOpen && quickSettingsPage == QuickSettingsPage.CONNECTIONS
+        pageVisible = isQuickSettingsOpen && quickSettingsPage == QuickSettingsPage.CONNECTIONS,
+        resumeResetGate = resumeResetGate
     )
 
     val openQuickSettings = remember(quickSettingsInputHandler) {

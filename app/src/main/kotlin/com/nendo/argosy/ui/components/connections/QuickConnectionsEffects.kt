@@ -23,18 +23,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.nendo.argosy.ui.input.LocalResumeResetGate
+import com.nendo.argosy.ui.input.ResumeResetGate
 import com.nendo.argosy.ui.screens.webpage.WifiSignInActivity
 
 /**
- * Drives [controller] from the host: page shown and hidden, re-reads when the host resumes, the
- * runtime permission prompts, and the Android screens the page sends the player to. A host whose
- * window sits above activities passes [onLeave], which runs after each of those screens opens,
- * and gets the Bluetooth prompt as a plain launch without a result.
+ * Drives [controller] from the host, and opens Android's permission prompts and settings screens for
+ * it. [resumeResetGate] keeps the page open when the player comes back. A host whose window sits
+ * above activities passes [onLeave] instead, which runs after each of those screens opens.
  */
 @Composable
 fun QuickConnectionsEffects(
     controller: QuickConnectionsController,
     pageVisible: Boolean,
+    resumeResetGate: ResumeResetGate = LocalResumeResetGate.current,
     onLeave: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -81,6 +83,7 @@ fun QuickConnectionsEffects(
                 controller.onPermissionResult(request.radio, permanentlyDenied = false)
             } else {
                 pendingRadio = request.radio
+                resumeResetGate.keepModalsOnNextResume()
                 permissionLauncher.launch(request.permissions.toTypedArray())
             }
         }
@@ -95,7 +98,8 @@ fun QuickConnectionsEffects(
             } else {
                 openOutside(context, launch)
             }
-            if (opened) leave?.invoke()
+            if (!opened) return@collect
+            if (leave != null) leave() else resumeResetGate.keepModalsOnNextResume()
         }
     }
 }

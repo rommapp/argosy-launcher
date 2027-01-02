@@ -76,10 +76,16 @@ class QuickConnectionsController(
     private val _outsideLaunches = MutableSharedFlow<OutsideLaunch>(extraBufferCapacity = 1)
     val outsideLaunches: SharedFlow<OutsideLaunch> = _outsideLaunches.asSharedFlow()
 
-    private var scanJob: Job? = null
     private var bluetoothWatch: AutoCloseable? = null
     private var portalWatch: AutoCloseable? = null
+
+    @Volatile
+    private var scanJob: Job? = null
+
+    @Volatile
     private var searchAfterPermission = false
+
+    @Volatile
     private var shown = false
 
     @Volatile
@@ -521,7 +527,7 @@ class QuickConnectionsController(
 
     private fun scanIfReadable() {
         val state = _state.value
-        if (state.wifiEnabled && state.canReadNearbyWifi) startScan()
+        if (shown && state.wifiEnabled && state.canReadNearbyWifi) startScan()
     }
 
     private fun startScan() {

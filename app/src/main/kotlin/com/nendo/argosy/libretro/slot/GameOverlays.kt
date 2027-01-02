@@ -45,17 +45,20 @@ class GameOverlays @Inject constructor(
     }
 
     private fun showQuickPanel(owner: Any, displayId: Int, onClosed: () -> Unit): Boolean {
+        val opensIt = !quickPanel.isOpen.value
         val shown = quickPanel.show(
             displayId,
             resultOwner = null,
             overlayLive = OverlayLiveSource.of(tracker, frameRate),
             onClosed = {
-                panelOwner = null
-                frameRate.value = null
+                if (opensIt) {
+                    panelOwner = null
+                    frameRate.value = null
+                }
                 onClosed()
             }
         )
-        if (shown) panelOwner = owner
+        if (shown && opensIt) panelOwner = owner
         return shown
     }
 }

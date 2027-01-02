@@ -26,6 +26,7 @@ class GameOverlaysTest {
     private val answers = mutableListOf<Boolean>()
 
     private val quickPanel = mockk<QuickPanelOverlay> {
+        every { isOpen } answers { MutableStateFlow(closePanel.isNotEmpty()) }
         every { show(any(), any(), any(), any()) } answers {
             if (canOpen) {
                 readings = thirdArg()
@@ -73,6 +74,18 @@ class GameOverlaysTest {
         verify(exactly = 0) { quickPanel.hideNow() }
 
         overlays.onGameGone(GAME)
+        assertEquals(listOf(true), answers)
+    }
+
+    @Test
+    fun `a game that only joined an open panel leaves it open`() {
+        quickPanel.show(DISPLAY, null, null) {}
+        openPanel()
+
+        overlays.onGameGone(GAME)
+        verify(exactly = 0) { quickPanel.hideNow() }
+
+        quickPanel.hideNow()
         assertEquals(listOf(true), answers)
     }
 

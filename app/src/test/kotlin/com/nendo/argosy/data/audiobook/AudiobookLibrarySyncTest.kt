@@ -158,6 +158,23 @@ class AudiobookLibrarySyncTest {
     }
 
     @Test
+    fun `covers are as tall as the library with books says`() = runBlocking {
+        items += item("b1")
+        suspend fun squareWith(vararg settings: String): Boolean {
+            libraries = settings.withIndex().joinToString(",", "[", "]") { (index, value) ->
+                """{"id":"${if (index == 0) "lib" else "empty"}","mediaType":"book"$value}"""
+            }
+            bench.repository.sync(serverId)
+            return bench.repository.hasSquareCovers.first()
+        }
+
+        assertTrue(squareWith(""))
+        assertTrue(squareWith(""","settings":{"coverAspectRatio":1}"""))
+        assertFalse(squareWith(""","settings":{"coverAspectRatio":0}"""))
+        assertTrue(squareWith(""","settings":{"coverAspectRatio":1}""", ""","settings":{"coverAspectRatio":0}"""))
+    }
+
+    @Test
     fun `one book brings its files and chapters and keeps its download`() = runBlocking {
         details = """{"id":"b1","libraryId":"lib","mediaType":"book","updatedAt":1000,"media":{"id":"m1",
             "metadata":{"title":"Dark","authorName":"Ann Lee","series":[{"id":"s","name":"Night, Day","sequence":"3"}]},

@@ -39,14 +39,14 @@ class AudiobookPlayerTest {
     private val heard = mutableListOf<AudiobookListening>()
     private val musicStarted = slot<(() -> Unit)?>()
     private val output = FakeOutput()
-    private var progress: AudiobookProgressEntity? = null
+    private var leftAt: AudiobookProgressEntity? = null
     private val music = mockk<AmbientAudioManager>(relaxed = true) {
         every { onMusicStarted = captureNullable(musicStarted) } returns Unit
     }
     private val servers = MutableStateFlow(listOf(AudiobookServer("s", "https://books.example", "reader", null, false)))
     private val repository = mockk<AudiobookRepository>(relaxed = true) {
         every { servers } returns this@AudiobookPlayerTest.servers
-        every { observeBook("s", "b") } answers { flowOf(AudiobookDetails(book, files, chapters, progress)) }
+        every { observeBook("s", "b") } answers { flowOf(AudiobookDetails(book, files, chapters, leftAt)) }
         coEvery { refreshContinueListening("s") } returns Result.success(Unit)
         coEvery { recordPosition("s", "b", any()) } answers { positions += thirdArg<AudiobookPosition>() }
         coEvery { recordListening("s", "b", any()) } answers { heard += thirdArg<AudiobookListening>() }
@@ -109,7 +109,7 @@ class AudiobookPlayerTest {
     private val scopes = mutableListOf<TestScope>()
 
     private fun progressAt(seconds: Double, isFinished: Boolean = false, speed: Float? = null) {
-        progress = AudiobookProgressEntity("s", "b", seconds, 600.0, isFinished = isFinished, speed = speed)
+        leftAt = AudiobookProgressEntity("s", "b", seconds, 600.0, isFinished = isFinished, speed = speed)
     }
 
     private fun game(builtIn: Boolean) = GameSessionAudio(

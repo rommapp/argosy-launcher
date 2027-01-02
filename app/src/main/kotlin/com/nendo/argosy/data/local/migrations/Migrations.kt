@@ -4984,6 +4984,16 @@ object Migration_256_257 : Migration(256, 257) {
     }
 }
 
+object Migration_257_258 : Migration(257, 258) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `audiobook_libraries` (" +
+                "`serverId` TEXT NOT NULL, `libraryId` TEXT NOT NULL, `hasSquareCovers` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`serverId`, `libraryId`))"
+        )
+    }
+}
+
 object Migration_203_204 : Migration(203, 204) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(

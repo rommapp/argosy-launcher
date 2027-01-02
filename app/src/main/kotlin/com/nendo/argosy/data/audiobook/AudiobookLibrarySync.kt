@@ -31,7 +31,9 @@ class AudiobookLibrarySync @Inject constructor(
      */
     suspend fun sync(serverId: String): Result<Unit> = syncs[serverId].withLock {
         val libraries = session.call(serverId, api::libraries).getOrElse { return Result.failure(it) }
-        val libraryIds = libraries.filterNot { it.isPodcasts }.mapNotNull { it.id }
+        val shelves = libraries.filterNot { it.isPodcasts }.mapNotNull { it.toLibrary(serverId) }
+        dao.replaceLibraries(serverId, shelves)
+        val libraryIds = shelves.map { it.libraryId }
         libraryIds.forEach { libraryId ->
             syncLibrary(serverId, libraryId).onFailure { return Result.failure(it) }
         }

@@ -212,9 +212,10 @@ import com.nendo.argosy.data.local.entity.SteamLicenseEntity
         com.nendo.argosy.data.local.entity.AudiobookFileEntity::class,
         com.nendo.argosy.data.local.entity.AudiobookChapterEntity::class,
         com.nendo.argosy.data.local.entity.AudiobookProgressEntity::class,
-        com.nendo.argosy.data.local.entity.AudiobookSessionEntity::class
+        com.nendo.argosy.data.local.entity.AudiobookSessionEntity::class,
+        com.nendo.argosy.data.local.entity.AudiobookLibraryEntity::class
     ],
-    version = 257,
+    version = 258,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

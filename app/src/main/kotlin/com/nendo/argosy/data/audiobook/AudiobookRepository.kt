@@ -61,6 +61,14 @@ class AudiobookRepository @Inject constructor(
 
     val library: Flow<List<AudiobookEntity>> = serverIds.flatMapLatest { bookDao.observeLibrary(it) }
 
+    val progress: Flow<List<AudiobookProgressEntity>> = serverIds.flatMapLatest { progressDao.observeAll(it) }
+
+    /**
+     * Whether covers are drawn square, as the servers' libraries are set up.
+     */
+    val hasSquareCovers: Flow<Boolean> =
+        serverIds.flatMapLatest { bookDao.observeHasTallCovers(it) }.map { !it }.distinctUntilChanged()
+
     fun observeBook(serverId: String, itemId: String): Flow<AudiobookDetails?> = combine(
         bookDao.observeBook(serverId, itemId),
         bookDao.observeFiles(serverId, itemId),

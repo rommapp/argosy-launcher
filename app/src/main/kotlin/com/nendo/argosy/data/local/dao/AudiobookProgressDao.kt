@@ -26,6 +26,9 @@ interface AudiobookProgressDao {
     )
     fun observeContinueListening(serverIds: List<String>): Flow<List<AudiobookInProgress>>
 
+    @Query("SELECT * FROM audiobook_progress WHERE serverId IN (:serverIds)")
+    fun observeAll(serverIds: List<String>): Flow<List<AudiobookProgressEntity>>
+
     @Query("SELECT * FROM audiobook_progress WHERE serverId = :serverId AND itemId = :itemId")
     fun observe(serverId: String, itemId: String): Flow<AudiobookProgressEntity?>
 

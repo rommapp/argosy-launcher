@@ -26,6 +26,13 @@ data class AudiobookServerEntity(
     override fun toString(): String = "AudiobookServerEntity(version=$version, needsSignIn=$needsSignIn)"
 }
 
+@Entity(tableName = "audiobook_libraries", primaryKeys = ["serverId", "libraryId"])
+data class AudiobookLibraryEntity(
+    val serverId: String,
+    val libraryId: String,
+    val hasSquareCovers: Boolean
+)
+
 @Entity(
     tableName = "audiobooks",
     primaryKeys = ["serverId", "itemId"],

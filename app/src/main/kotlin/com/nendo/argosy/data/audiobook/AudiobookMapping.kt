@@ -3,10 +3,12 @@ package com.nendo.argosy.data.audiobook
 import com.nendo.argosy.data.local.entity.AudiobookChapterEntity
 import com.nendo.argosy.data.local.entity.AudiobookEntity
 import com.nendo.argosy.data.local.entity.AudiobookFileEntity
+import com.nendo.argosy.data.local.entity.AudiobookLibraryEntity
 import com.nendo.argosy.data.local.entity.AudiobookProgressEntity
 import com.nendo.argosy.data.local.entity.AudiobookSessionEntity
 import com.nendo.argosy.data.local.entity.joinGenres
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfItemDto
+import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfLibraryDto
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfMediaDto
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfMetadataDto
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfProgressDto
@@ -14,7 +16,12 @@ import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfProgressUpdate
 import com.nendo.argosy.data.remote.audiobookshelf.AudiobookshelfSessionDto
 import java.time.Instant
 
+private const val TALL_COVERS = 0
+
 private val FIRST_SERIES = Regex("^(.+?) #([^,#]+)(?:, .*)?$")
+
+internal fun AudiobookshelfLibraryDto.toLibrary(serverId: String): AudiobookLibraryEntity? =
+    id?.let { AudiobookLibraryEntity(serverId, it, hasSquareCovers = settings?.coverAspectRatio != TALL_COVERS) }
 
 internal fun AudiobookshelfItemDto.toBook(serverId: String, fallbackLibraryId: String? = null): AudiobookEntity? {
     val itemId = id ?: return null

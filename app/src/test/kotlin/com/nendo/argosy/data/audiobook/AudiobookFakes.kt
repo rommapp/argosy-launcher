@@ -10,6 +10,7 @@ import com.nendo.argosy.data.local.entity.AudiobookChapterEntity
 import com.nendo.argosy.data.local.entity.AudiobookEntity
 import com.nendo.argosy.data.local.entity.AudiobookFileEntity
 import com.nendo.argosy.data.local.entity.AudiobookInProgress
+import com.nendo.argosy.data.local.entity.AudiobookLibraryEntity
 import com.nendo.argosy.data.local.entity.AudiobookProgressEntity
 import com.nendo.argosy.data.local.entity.AudiobookServerEntity
 import com.nendo.argosy.data.local.entity.AudiobookSessionEntity
@@ -25,6 +26,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -71,9 +73,26 @@ class FakeAudiobookDao : AudiobookDao {
     val books = MutableStateFlow(emptyList<AudiobookEntity>())
     val files = MutableStateFlow(emptyList<AudiobookFileEntity>())
     val chapters = MutableStateFlow(emptyList<AudiobookChapterEntity>())
+    val libraries = MutableStateFlow(emptyList<AudiobookLibraryEntity>())
 
     override fun observeLibrary(serverIds: List<String>): Flow<List<AudiobookEntity>> =
         books.map { all -> all.filter { it.serverId in serverIds }.sortedBy { it.sortTitle.lowercase() } }
+
+    override fun observeHasTallCovers(serverIds: List<String>): Flow<Boolean> =
+        combine(libraries, books) { libraries, books ->
+            val withBooks = books.map { it.serverId to it.libraryId }.toSet()
+            libraries.any {
+                it.serverId in serverIds && !it.hasSquareCovers && (it.serverId to it.libraryId) in withBooks
+            }
+        }
+
+    override suspend fun upsertLibraries(libraries: List<AudiobookLibraryEntity>) {
+        val keys = libraries.map { it.serverId to it.libraryId }.toSet()
+        this.libraries.update { all -> all.filterNot { (it.serverId to it.libraryId) in keys } + libraries }
+    }
+
+    override suspend fun deleteLibraries(serverId: String) =
+        libraries.update { all -> all.filterNot { it.serverId == serverId } }
 
     override fun observeBook(serverId: String, itemId: String): Flow<AudiobookEntity?> =
         books.map { all -> all.firstOrNull { it.serverId == serverId && it.itemId == itemId } }
@@ -143,6 +162,9 @@ class FakeAudiobookProgressDao(private val books: FakeAudiobookDao) : AudiobookP
                 .sortedByDescending { it.lastUpdate }
                 .mapNotNull { row -> books.getBook(row.serverId, row.itemId)?.let { AudiobookInProgress(it, row) } }
         }
+
+    override fun observeAll(serverIds: List<String>): Flow<List<AudiobookProgressEntity>> =
+        rows.map { all -> all.filter { it.serverId in serverIds } }
 
     override fun observe(serverId: String, itemId: String): Flow<AudiobookProgressEntity?> =
         rows.map { all -> all.firstOrNull { it.serverId == serverId && it.itemId == itemId } }

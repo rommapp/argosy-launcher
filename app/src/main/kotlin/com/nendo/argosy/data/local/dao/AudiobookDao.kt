@@ -7,6 +7,7 @@ import androidx.room.Upsert
 import com.nendo.argosy.data.local.entity.AudiobookChapterEntity
 import com.nendo.argosy.data.local.entity.AudiobookEntity
 import com.nendo.argosy.data.local.entity.AudiobookFileEntity
+import com.nendo.argosy.data.local.entity.AudiobookLibraryEntity
 import kotlinx.coroutines.flow.Flow
 
 private const val IDS_PER_QUERY = 500
@@ -19,6 +20,25 @@ interface AudiobookDao {
             "ORDER BY sortTitle COLLATE NOCASE, serverId, itemId"
     )
     fun observeLibrary(serverIds: List<String>): Flow<List<AudiobookEntity>>
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM audiobook_libraries l WHERE l.serverId IN (:serverIds) " +
+            "AND l.hasSquareCovers = 0 AND EXISTS(SELECT 1 FROM audiobooks b " +
+            "WHERE b.serverId = l.serverId AND b.libraryId = l.libraryId))"
+    )
+    fun observeHasTallCovers(serverIds: List<String>): Flow<Boolean>
+
+    @Upsert
+    suspend fun upsertLibraries(libraries: List<AudiobookLibraryEntity>)
+
+    @Query("DELETE FROM audiobook_libraries WHERE serverId = :serverId")
+    suspend fun deleteLibraries(serverId: String)
+
+    @Transaction
+    suspend fun replaceLibraries(serverId: String, libraries: List<AudiobookLibraryEntity>) {
+        deleteLibraries(serverId)
+        upsertLibraries(libraries)
+    }
 
     @Query("SELECT * FROM audiobooks WHERE serverId = :serverId AND itemId = :itemId")
     fun observeBook(serverId: String, itemId: String): Flow<AudiobookEntity?>

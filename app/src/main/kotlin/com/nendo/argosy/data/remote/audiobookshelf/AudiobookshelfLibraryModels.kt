@@ -8,10 +8,14 @@ data class AudiobookshelfLibrariesDto(val libraries: List<AudiobookshelfLibraryD
 @JsonClass(generateAdapter = true)
 data class AudiobookshelfLibraryDto(
     val id: String? = null,
-    val mediaType: String? = null
+    val mediaType: String? = null,
+    val settings: AudiobookshelfLibrarySettingsDto? = null
 ) {
     val isPodcasts: Boolean get() = mediaType == MEDIA_TYPE_PODCAST
 }
+
+@JsonClass(generateAdapter = true)
+data class AudiobookshelfLibrarySettingsDto(val coverAspectRatio: Int? = null)
 
 @JsonClass(generateAdapter = true)
 data class AudiobookshelfItemPageDto(

@@ -1506,7 +1506,7 @@
     <string name="settings_builtin_saves_subtitle">即時存檔、伺服器存檔、資料夾</string>
 
     <string name="settings_builtin_cores_title">管理核心</string>
-    <string name="settings_builtin_cores_subtitle">已安裝%2$d個核心中的%1$d個</string>
+    <string name="settings_builtin_cores_subtitle">已下載%2$d個核心中的%1$d個</string>
     <plurals name="settings_builtin_cores_updates_badge">
         <item quantity="other">%d個更新</item>
     </plurals>

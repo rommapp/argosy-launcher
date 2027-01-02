@@ -22,7 +22,6 @@ private const val TAG = "CoreUpdateCheck"
 class CoreUpdateCheckWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted params: WorkerParameters,
-    private val coreManager: LibretroCoreManager,
     private val updateCheck: CoreUpdateCheck
 ) : CoroutineWorker(context, params) {
 
@@ -59,26 +58,8 @@ class CoreUpdateCheckWorker @AssistedInject constructor(
         Logger.info(TAG, "Starting core update check")
 
         try {
-            val downloadedCores = coreManager.getDownloadedCores()
-            if (downloadedCores.isEmpty()) {
-                Logger.info(TAG, "No downloaded cores to check")
-                return@withContext Result.success()
-            }
-
-            Logger.info(TAG, "Checking ${downloadedCores.size} downloaded cores")
-            var updatesFound = 0
-            var corruptFound = 0
-
-            for (coreInfo in downloadedCores) {
-                if (coreManager.verifyDownloadedCore(coreInfo) == false) {
-                    corruptFound++
-                    Logger.warn(TAG, "Core ${coreInfo.displayName} failed integrity check")
-                }
-
-                if (updateCheck.hasUpdate(coreInfo) == true) updatesFound++
-            }
-
-            Logger.info(TAG, "Core update check complete | checked=${downloadedCores.size} | updates=$updatesFound | corrupt=$corruptFound")
+            val result = updateCheck.checkAll()
+            Logger.info(TAG, "Core update check complete | $result")
             Result.success()
         } catch (e: Exception) {
             Logger.error(TAG, "Core update check failed", e)

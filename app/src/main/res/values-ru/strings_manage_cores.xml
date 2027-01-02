@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cores_search_keywords">ядра эмулятора LibRetro, обновить, скачать, удалить, старая версия</string>
+
+    <string name="settings_cores_check">Проверить обновления</string>
+    <string name="settings_cores_checking">Проверка обновлений</string>
+    <plurals name="settings_cores_checking_detail">
+        <item quantity="one">Проверяется %1$d ядро</item>
+        <item quantity="few">Проверяются %1$d ядра</item>
+        <item quantity="many">Проверяются %1$d ядер</item>
+        <item quantity="other">Проверяются %1$d ядра</item>
+    </plurals>
+    <string name="settings_cores_check_failed">Сервер не ответил.</string>
+    <string name="settings_cores_checked_just_now">Всё обновлено, проверено только что</string>
+    <string name="settings_cores_checked_today">Всё обновлено, проверено сегодня</string>
+    <string name="settings_cores_checked_on">Всё обновлено, проверено %1$s</string>
+    <string name="settings_cores_never_checked">Ещё не проверялось</string>
+    <string name="settings_cores_none_downloaded">Нет скачанных ядер</string>
+    <plurals name="settings_cores_update_all">
+        <item quantity="one">Обновить %1$d ядро</item>
+        <item quantity="few">Обновить %1$d ядра</item>
+        <item quantity="many">Обновить %1$d ядер</item>
+        <item quantity="other">Обновить %1$d ядра</item>
+    </plurals>
+    <string name="settings_cores_updating">Обновление %1$s</string>
+    <string name="settings_cores_update_waiting">Ожидание обновления</string>
+    <string name="settings_cores_update_position">%1$d из %2$d</string>
+    <string name="settings_cores_update_failed">Не удалось обновить: %1$s. %2$s</string>
+
+    <string name="settings_cores_downloaded_title">Скачанные ядра</string>
+    <string name="settings_cores_downloaded_header">Скачанные ядра</string>
+    <string name="settings_cores_downloaded_none_detail">Пока нет</string>
+    <plurals name="settings_cores_downloaded_detail">
+        <item quantity="one">%1$d ядро, %2$s</item>
+        <item quantity="few">%1$d ядра, %2$s</item>
+        <item quantity="many">%1$d ядер, %2$s</item>
+        <item quantity="other">%1$d ядра, %2$s</item>
+    </plurals>
+    <plurals name="settings_cores_downloaded_detail_older">
+        <item quantity="one">%1$d ядро, %2$s со старыми версиями</item>
+        <item quantity="few">%1$d ядра, %2$s со старыми версиями</item>
+        <item quantity="many">%1$d ядер, %2$s со старыми версиями</item>
+        <item quantity="other">%1$d ядра, %2$s со старыми версиями</item>
+    </plurals>
+    <string name="settings_cores_downloaded_empty">Нет скачанных ядер</string>
+    <string name="settings_cores_downloaded_unused">Не используется ни одной платформой</string>
+    <string name="settings_cores_downloaded_update_ready">Есть обновление</string>
+    <string name="settings_cores_downloaded_downloading">Скачивается новая версия, %1$d %%</string>
+    <string name="settings_cores_downloaded_waiting">Ожидание обновления</string>
+    <string name="settings_cores_downloaded_failed">Не обновилось. %1$s</string>
+    <string name="settings_cores_downloaded_damaged">Файл повреждён. Скачайте его ещё раз.</string>
+
+    <string name="settings_cores_section_platforms">Платформы</string>
+    <string name="settings_cores_not_downloaded_desc">Не скачано</string>
+    <string name="settings_cores_platform_downloading">Скачивается %1$s, %2$d %%</string>
+    <string name="settings_cores_platform_waiting">%1$s ждёт скачивания</string>
+    <string name="settings_cores_platform_failed">Не удалось скачать %1$s. %2$s</string>
+    <string name="settings_cores_platform_damaged">Файл ядра повреждён</string>
+    <string name="settings_cores_platform_needs_bios">Нужен файл BIOS</string>
+
+    <string name="settings_cores_choice_in_use_desc">Используется</string>
+    <string name="settings_cores_choice_use">Использовать</string>
+    <string name="settings_cores_choice_download">Скачать</string>
+    <string name="settings_cores_choice_download_again">Скачать снова</string>
+    <string name="settings_cores_choice_try_again">Повторить</string>
+    <string name="settings_cores_choice_downloading">Скачивается, %1$d %%</string>
+    <string name="settings_cores_choice_waiting">Ждёт скачивания</string>
+    <string name="settings_cores_choice_failed">Не скачалось</string>
+    <string name="settings_cores_choice_damaged">Повреждено</string>
+    <string name="settings_cores_choice_about_size">около %1$s</string>
+    <string name="settings_cores_choice_default">по умолчанию</string>
+    <string name="settings_cores_choice_netplay">сетевая игра</string>
+    <string name="settings_cores_choice_bios_missing">нет файла BIOS</string>
+    <string name="settings_cores_bios_title">Файлы BIOS</string>
+    <string name="settings_cores_bios_any">Добавьте файл BIOS для этой платформы</string>
+    <string name="settings_cores_bios_one">Добавьте %1$s</string>
+    <string name="settings_cores_bios_two">Добавьте %1$s или %2$s</string>
+    <string name="settings_cores_bios_three">Добавьте %1$s, %2$s или %3$s</string>
+
+    <string name="settings_cores_build_from">Эта версия от %1$s.</string>
+    <string name="settings_cores_build_named">Это версия %1$s.</string>
+    <string name="settings_cores_newer_from">Есть новее, от %1$s.</string>
+    <string name="settings_cores_newer_named">Есть новее, %1$s.</string>
+    <string name="settings_cores_skipped_from">Версия от %1$s пропускается.</string>
+    <string name="settings_cores_skipped_named">%1$s пропускается.</string>
+    <string name="settings_cores_action_update">Обновить</string>
+    <string name="settings_cores_action_download_again">Скачать снова</string>
+    <string name="settings_cores_action_gets_newest">Скачает самую новую версию</string>
+    <string name="settings_cores_action_replaces_damaged">Заменит повреждённый файл</string>
+    <string name="settings_cores_action_older">Старые версии</string>
+    <string name="settings_cores_action_delete">Удалить ядро</string>
+    <string name="settings_cores_action_delete_detail">Освободит %1$s</string>
+    <string name="settings_cores_older_title">Старые версии</string>
+    <string name="settings_cores_older_detail">Если вернуться, нынешняя версия будет пропускаться, пока не выйдет новее.</string>
+    <string name="settings_cores_older_go_back">Вернуться к этой</string>
+
+    <string name="settings_cores_delete_title">Удалить %1$s?</string>
+    <string name="settings_cores_delete_message">%1$s Сохранения и настройки останутся.</string>
+    <plurals name="settings_cores_delete_used_by">
+        <item quantity="one">Его использует %1$s.</item>
+        <item quantity="few">Его используют %1$s.</item>
+        <item quantity="many">Его используют %1$s.</item>
+        <item quantity="other">Его используют %1$s.</item>
+    </plurals>
+    <string name="settings_cores_delete_unused">Его не использует ни одна платформа.</string>
+    <string name="settings_cores_delete_confirm">Удалить</string>
+
+    <string name="settings_cores_hint_reset">Вернуть по умолчанию</string>
+    <string name="settings_cores_hint_update">Обновить</string>
+    <string name="settings_cores_hint_download_again">Скачать снова</string>
+
+    <string name="settings_cores_load_failed">Не удалось прочитать ядра. Откройте страницу ещё раз.</string>
+    <string name="settings_cores_go_back_failed">Не удалось вернуть эту версию.</string>
+
+    <string name="settings_cores_failure_not_published">Для этого устройства нет версии.</string>
+    <string name="settings_cores_failure_server">Сервер не ответил.</string>
+    <string name="settings_cores_failure_damaged">Файл скачался повреждённым.</string>
+    <string name="settings_cores_failure_timeout">Это заняло слишком много времени.</string>
+    <string name="settings_cores_failure_offline">Нет соединения.</string>
+    <string name="settings_cores_failure_unknown">Что-то пошло не так.</string>
+</resources>

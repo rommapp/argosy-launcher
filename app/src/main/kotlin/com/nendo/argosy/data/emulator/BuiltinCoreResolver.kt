@@ -1,50 +1,33 @@
 package com.nendo.argosy.data.emulator
 
-import android.content.Context
 import com.nendo.argosy.data.local.dao.EmulatorConfigDao
-import com.nendo.argosy.data.local.dao.FirmwareDao
-import com.nendo.argosy.data.local.dao.getDownloadedForPlatformFamily
 import com.nendo.argosy.data.platform.PlatformDefinitions
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.libretro.InstalledCores
 import com.nendo.argosy.libretro.LibretroCoreRegistry
-import com.nendo.argosy.util.AppPaths
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The core the built-in libretro path will actually load: game override, then platform
- * default, then the Manage Cores selection, then the registry default. Every candidate
- * must be a core registered for the platform; anything else is rejected and reported so
- * the caller can tell the user their choice was dropped. A registry default with a BIOS fallback
- * counts a BIOS present when the system directory holds it or the downloaded firmware library
- * holds a file distribution would copy there under that name.
- *
- * Settings, game detail and save sync all resolve through this so no screen can show a
- * core the launcher would not load.
+ * The core the built-in emulator loads: the game's own, then the platform's, then the Manage Cores
+ * pick, then the registry default or an installed core of the platform when the default isn't there.
+ * A choice that isn't registered for the platform is reported as rejected.
  */
 @Singleton
-class BuiltinCoreResolver(
+class BuiltinCoreResolver @Inject constructor(
     private val emulatorConfigDao: EmulatorConfigDao,
     private val builtinPreferences: BuiltinEmulatorPreferencesRepository,
-    private val firmwareDao: FirmwareDao,
-    private val systemDir: File
+    private val biosFiles: BuiltinBiosFiles,
+    private val installedCores: InstalledCores
 ) {
-    @Inject
-    constructor(
-        emulatorConfigDao: EmulatorConfigDao,
-        builtinPreferences: BuiltinEmulatorPreferencesRepository,
-        firmwareDao: FirmwareDao,
-        @ApplicationContext context: Context
-    ) : this(emulatorConfigDao, builtinPreferences, firmwareDao, AppPaths.libretroSystemDir(context.filesDir))
-
+    /**
+     * [isPicked] is true when the player chose the core for the game or the platform.
+     */
     data class Resolution(
         val coreId: String?,
-        val rejectedCoreId: String? = null
+        val rejectedCoreId: String? = null,
+        val isPicked: Boolean = false
     )
 
     suspend fun resolve(gameId: Long?, platformId: Long, platformSlug: String): Resolution {
@@ -64,34 +47,38 @@ class BuiltinCoreResolver(
 
         if (gameId != null) {
             accept(emulatorConfigDao.getByGameId(gameId)?.coreName)
-                ?.let { return Resolution(it, rejected) }
+                ?.let { return Resolution(it, rejected, isPicked = true) }
         }
         accept(emulatorConfigDao.getDefaultForPlatform(platformId)?.coreName)
-            ?.let { return Resolution(it, rejected) }
+            ?.let { return Resolution(it, rejected, isPicked = true) }
         accept(builtinPreferences.getBuiltinCoreSelections().first()[platformSlug])
-            ?.let { return Resolution(it, rejected) }
+            ?.let { return Resolution(it, rejected, isPicked = true) }
 
-        return Resolution(defaultCoreFor(platformSlug)?.coreId, rejected)
-    }
-
-    private suspend fun defaultCoreFor(platformSlug: String): LibretroCoreRegistry.CoreInfo? {
-        val default = LibretroCoreRegistry.getDefaultCoreForPlatform(platformSlug) ?: return null
-        val fallbackId = default.biosFallbackCoreId ?: return default
-        if (hasAnyBios(platformSlug, default.requiresBios.toSet())) return default
-        return LibretroCoreRegistry.getCoreById(fallbackId) ?: default
-    }
-
-    private suspend fun hasAnyBios(platformSlug: String, biosNames: Set<String>): Boolean {
-        val library = firmwareDao.getDownloadedForPlatformFamily(platformSlug)
-        val builtinSlug = PlatformDefinitions.getCanonicalSlug(platformSlug)
-        val systemPaths = biosNames.mapTo(mutableSetOf()) { BiosPathRegistry.exactSystemFileName(it, builtinSlug) { null } }
-        return withContext(Dispatchers.IO) {
-            systemPaths.any { File(systemDir, it).isFile } || library.any { firmware ->
-                BiosPathRegistry.exactSystemFileName(firmware.fileName, builtinSlug) { firmware.md5Hash } in systemPaths
-            }
-        }
+        return Resolution(unpickedCoreFor(platformSlug)?.coreId, rejected)
     }
 
     suspend fun resolveCoreId(gameId: Long?, platformId: Long, platformSlug: String): String? =
         resolve(gameId, platformId, platformSlug).coreId
+
+    /**
+     * The core Argosy recommends for the platform with the BIOS files at hand.
+     */
+    suspend fun defaultCoreFor(platformSlug: String): LibretroCoreRegistry.CoreInfo? {
+        val default = LibretroCoreRegistry.getDefaultCoreForPlatform(platformSlug) ?: return null
+        val fallbackId = default.biosFallbackCoreId ?: return default
+        if (biosFiles.hasAny(platformSlug, default.requiresBios)) return default
+        return LibretroCoreRegistry.getCoreById(fallbackId) ?: default
+    }
+
+    private suspend fun unpickedCoreFor(platformSlug: String): LibretroCoreRegistry.CoreInfo? {
+        val default = defaultCoreFor(platformSlug) ?: return null
+        if (installedCores.has(default.coreId)) return default
+        val usable = installedCores.usableIds()
+        val canonical = PlatformDefinitions.getCanonicalSlug(platformSlug)
+        return LibretroCoreRegistry.getCoresForPlatform(platformSlug)
+            .filter { it.coreId in usable }
+            .sortedBy { canonical in it.nonDefaultPlatforms }
+            .firstOrNull { biosFiles.missingFor(platformSlug, it) == null }
+            ?: default
+    }
 }

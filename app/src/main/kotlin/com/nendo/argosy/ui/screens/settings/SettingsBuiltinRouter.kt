@@ -10,6 +10,8 @@ import com.nendo.argosy.data.platform.PlatformWeightRegistry
 import com.nendo.argosy.libretro.ControllerTypeSelection
 import com.nendo.argosy.libretro.CorePortDeviceCatalog
 import com.nendo.argosy.libretro.LibretroCoreRegistry
+import com.nendo.argosy.libretro.classifyCoreDownloadFailure
+import com.nendo.argosy.ui.common.reasonRes
 import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.input.stepOption
 import com.nendo.argosy.libretro.shader.ShaderChainConfig
@@ -885,7 +887,6 @@ internal fun routeDownloadCoreWithNotification(vm: SettingsViewModel, coreId: St
         val coreInfo = LibretroCoreRegistry.getCoreById(coreId) ?: return@launch
         vm._uiState.update {
             it.copy(
-                coreManagement = it.coreManagement.copy(isDownloading = true, downloadingCoreId = coreId),
                 coreOptions = it.coreOptions.copy(isDownloading = true, downloadingCoreId = coreId)
             )
         }
@@ -912,15 +913,13 @@ internal fun routeDownloadCoreWithNotification(vm: SettingsViewModel, coreId: St
                     type = NotificationType.SUCCESS
                 )
                 vm.emulatorDelegate.updateCoreCounts()
-                vm.loadCoreManagementState(preserveFocus = true)
                 refreshCoreOptionsInstallState(vm)
             },
             onFailure = { error ->
                 vm.notificationManager.completePersistent(
                     key = notificationKey,
                     title = NotificationText.Res(R.string.settings_shell_router_core_download_failed_title),
-                    subtitle = error.message?.let { NotificationText.Raw(it) }
-                        ?: NotificationText.Res(R.string.settings_shell_router_core_download_failed_fallback),
+                    subtitle = NotificationText.Res(classifyCoreDownloadFailure(error).reasonRes),
                     type = NotificationType.ERROR
                 )
             }
@@ -928,7 +927,6 @@ internal fun routeDownloadCoreWithNotification(vm: SettingsViewModel, coreId: St
 
         vm._uiState.update {
             it.copy(
-                coreManagement = it.coreManagement.copy(isDownloading = false, downloadingCoreId = null),
                 coreOptions = it.coreOptions.copy(isDownloading = false, downloadingCoreId = null)
             )
         }

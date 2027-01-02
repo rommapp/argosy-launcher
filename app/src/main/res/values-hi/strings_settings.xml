@@ -1614,7 +1614,7 @@
     <string name="settings_builtin_saves_subtitle">सेव स्टेट, सर्वर सेव, फ़ोल्डर</string>
 
     <string name="settings_builtin_cores_title">कोर मैनेज करें</string>
-    <string name="settings_builtin_cores_subtitle">%2$d में से %1$d कोर इंस्टॉल हैं</string>
+    <string name="settings_builtin_cores_subtitle">%2$d में से %1$d कोर डाउनलोड हैं</string>
     <plurals name="settings_builtin_cores_updates_badge">
         <item quantity="one">%d अपडेट</item>
         <item quantity="other">%d अपडेट</item>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cores_search_keywords">LibRetro-Emulator-Cores, aktualisieren, Update, herunterladen, löschen, ältere Version</string>
+
+    <string name="settings_cores_check">Nach Updates suchen</string>
+    <string name="settings_cores_checking">Suche nach Updates</string>
+    <plurals name="settings_cores_checking_detail">
+        <item quantity="one">%1$d Core wird geprüft</item>
+        <item quantity="other">%1$d Cores werden geprüft</item>
+    </plurals>
+    <string name="settings_cores_check_failed">Der Server hat nicht geantwortet.</string>
+    <string name="settings_cores_checked_just_now">Aktuell, gerade geprüft</string>
+    <string name="settings_cores_checked_today">Aktuell, heute geprüft</string>
+    <string name="settings_cores_checked_on">Aktuell, geprüft am %1$s</string>
+    <string name="settings_cores_never_checked">Noch nicht geprüft</string>
+    <string name="settings_cores_none_downloaded">Keine Cores heruntergeladen</string>
+    <plurals name="settings_cores_update_all">
+        <item quantity="one">%1$d Core aktualisieren</item>
+        <item quantity="other">%1$d Cores aktualisieren</item>
+    </plurals>
+    <string name="settings_cores_updating">%1$s wird aktualisiert</string>
+    <string name="settings_cores_update_waiting">Update wartet</string>
+    <string name="settings_cores_update_position">%1$d von %2$d</string>
+    <string name="settings_cores_update_failed">%1$s: Update fehlgeschlagen. %2$s</string>
+
+    <string name="settings_cores_downloaded_title">Heruntergeladene Cores</string>
+    <string name="settings_cores_downloaded_header">Heruntergeladene Cores</string>
+    <string name="settings_cores_downloaded_none_detail">Noch keine</string>
+    <plurals name="settings_cores_downloaded_detail">
+        <item quantity="one">%1$d Core, %2$s</item>
+        <item quantity="other">%1$d Cores, %2$s</item>
+    </plurals>
+    <plurals name="settings_cores_downloaded_detail_older">
+        <item quantity="one">%1$d Core, %2$s mit älteren Versionen</item>
+        <item quantity="other">%1$d Cores, %2$s mit älteren Versionen</item>
+    </plurals>
+    <string name="settings_cores_downloaded_empty">Keine Cores heruntergeladen</string>
+    <string name="settings_cores_downloaded_unused">Von keiner Plattform genutzt</string>
+    <string name="settings_cores_downloaded_update_ready">Update verfügbar</string>
+    <string name="settings_cores_downloaded_downloading">Neue Version wird heruntergeladen, %1$d %%</string>
+    <string name="settings_cores_downloaded_waiting">Update wartet</string>
+    <string name="settings_cores_downloaded_failed">Update fehlgeschlagen. %1$s</string>
+    <string name="settings_cores_downloaded_damaged">Die Datei ist beschädigt. Lade sie erneut herunter.</string>
+
+    <string name="settings_cores_section_platforms">Plattformen</string>
+    <string name="settings_cores_not_downloaded_desc">Nicht heruntergeladen</string>
+    <string name="settings_cores_platform_downloading">%1$s wird heruntergeladen, %2$d %%</string>
+    <string name="settings_cores_platform_waiting">%1$s wartet auf den Download</string>
+    <string name="settings_cores_platform_failed">%1$s wurde nicht heruntergeladen. %2$s</string>
+    <string name="settings_cores_platform_damaged">Die Datei des Cores ist beschädigt</string>
+    <string name="settings_cores_platform_needs_bios">Braucht eine BIOS-Datei</string>
+
+    <string name="settings_cores_choice_in_use_desc">In Benutzung</string>
+    <string name="settings_cores_choice_use">Verwenden</string>
+    <string name="settings_cores_choice_download">Herunterladen</string>
+    <string name="settings_cores_choice_download_again">Erneut herunterladen</string>
+    <string name="settings_cores_choice_try_again">Erneut versuchen</string>
+    <string name="settings_cores_choice_downloading">Wird heruntergeladen, %1$d %%</string>
+    <string name="settings_cores_choice_waiting">Wartet auf den Download</string>
+    <string name="settings_cores_choice_failed">Nicht heruntergeladen</string>
+    <string name="settings_cores_choice_damaged">Beschädigt</string>
+    <string name="settings_cores_choice_about_size">etwa %1$s</string>
+    <string name="settings_cores_choice_default">Standard</string>
+    <string name="settings_cores_choice_netplay">Netplay</string>
+    <string name="settings_cores_choice_bios_missing">BIOS-Datei fehlt</string>
+    <string name="settings_cores_bios_title">BIOS-Dateien</string>
+    <string name="settings_cores_bios_any">Füge eine BIOS-Datei für diese Plattform hinzu</string>
+    <string name="settings_cores_bios_one">%1$s hinzufügen</string>
+    <string name="settings_cores_bios_two">%1$s oder %2$s hinzufügen</string>
+    <string name="settings_cores_bios_three">%1$s, %2$s oder %3$s hinzufügen</string>
+
+    <string name="settings_cores_build_from">Diese Version ist vom %1$s.</string>
+    <string name="settings_cores_build_named">Das ist Version %1$s.</string>
+    <string name="settings_cores_newer_from">Eine neuere ist vom %1$s.</string>
+    <string name="settings_cores_newer_named">Neuer ist %1$s.</string>
+    <string name="settings_cores_skipped_from">Die vom %1$s wird übersprungen.</string>
+    <string name="settings_cores_skipped_named">%1$s wird übersprungen.</string>
+    <string name="settings_cores_action_update">Aktualisieren</string>
+    <string name="settings_cores_action_download_again">Erneut herunterladen</string>
+    <string name="settings_cores_action_gets_newest">Holt die neueste Version</string>
+    <string name="settings_cores_action_replaces_damaged">Ersetzt die beschädigte Datei</string>
+    <string name="settings_cores_action_older">Ältere Versionen</string>
+    <string name="settings_cores_action_delete">Core löschen</string>
+    <string name="settings_cores_action_delete_detail">Gibt %1$s frei</string>
+    <string name="settings_cores_older_title">Ältere Versionen</string>
+    <string name="settings_cores_older_detail">Wenn du zurückgehst, wird die jetzige Version übersprungen, bis es eine neuere gibt.</string>
+    <string name="settings_cores_older_go_back">Auf diese zurückgehen</string>
+
+    <string name="settings_cores_delete_title">%1$s löschen?</string>
+    <string name="settings_cores_delete_message">%1$s Spielstände und Einstellungen bleiben.</string>
+    <plurals name="settings_cores_delete_used_by">
+        <item quantity="one">%1$s nutzt ihn.</item>
+        <item quantity="other">%1$s nutzen ihn.</item>
+    </plurals>
+    <string name="settings_cores_delete_unused">Keine Plattform nutzt ihn.</string>
+    <string name="settings_cores_delete_confirm">Löschen</string>
+
+    <string name="settings_cores_hint_reset">Auf Standard zurücksetzen</string>
+    <string name="settings_cores_hint_update">Aktualisieren</string>
+    <string name="settings_cores_hint_download_again">Erneut herunterladen</string>
+
+    <string name="settings_cores_load_failed">Die Cores konnten nicht gelesen werden. Öffne die Seite erneut.</string>
+    <string name="settings_cores_go_back_failed">Diese Version konnte nicht wiederhergestellt werden.</string>
+
+    <string name="settings_cores_failure_not_published">Für dieses Gerät gibt es keine Version.</string>
+    <string name="settings_cores_failure_server">Der Server hat nicht geantwortet.</string>
+    <string name="settings_cores_failure_damaged">Der Download war beschädigt.</string>
+    <string name="settings_cores_failure_timeout">Es hat zu lange gedauert.</string>
+    <string name="settings_cores_failure_offline">Keine Verbindung.</string>
+    <string name="settings_cores_failure_unknown">Etwas ist schiefgelaufen.</string>
+</resources>

@@ -162,6 +162,7 @@ enum class SettingsSection {
     SHADER_STACK,
     FRAME_PICKER,
     CORE_MANAGEMENT,
+    DOWNLOADED_CORES,
     CORE_OPTIONS,
     PLATFORM_DETAIL,
     EMULATOR_OPTIONS,
@@ -1161,58 +1162,6 @@ data class BuiltinControlsState(
     val touchGenesis6Button: Boolean = false,
     val showTouchLayoutEditorModal: Boolean = false
 )
-
-enum class CoreChipStatus {
-    OFFLINE_NOT_DOWNLOADED,
-    ONLINE_NOT_DOWNLOADED,
-    DOWNLOADED,
-    ACTIVE
-}
-
-data class CoreUpdateBuilds(
-    val installedVersion: String,
-    val latestVersion: String
-)
-
-data class CoreChipState(
-    val coreId: String,
-    val displayName: String,
-    val isInstalled: Boolean,
-    val isActive: Boolean,
-    val netplaySupported: Boolean = false,
-    val pendingUpdate: CoreUpdateBuilds? = null
-) {
-    val updateAvailable: Boolean get() = pendingUpdate != null
-}
-
-data class CoreBulkUpdateProgress(
-    val coreName: String? = null,
-    val position: Int = 0,
-    val total: Int = 0
-)
-
-data class PlatformCoreRow(
-    val platformId: Long,
-    val platformSlug: String,
-    val platformName: String,
-    val cores: List<CoreChipState>
-) {
-    val activeCoreIndex: Int get() = cores.indexOfFirst { it.isActive }.coerceAtLeast(0)
-}
-
-data class CoreManagementState(
-    val platforms: List<PlatformCoreRow> = emptyList(),
-    val focusedRowIndex: Int = 0,
-    val focusedCoreIndex: Int = 0,
-    val isOnline: Boolean = false,
-    val isDownloading: Boolean = false,
-    val downloadingCoreId: String? = null,
-    val pendingUpdateCount: Int = 0,
-    val bulkUpdate: CoreBulkUpdateProgress? = null,
-    val bulkUpdateFailedCount: Int = 0
-) {
-    val showUpdateAll: Boolean get() = pendingUpdateCount > 0 || bulkUpdate != null
-}
 
 data class CoreOptionsCoreContext(
     val coreId: String,
@@ -2448,7 +2397,6 @@ data class SettingsUiState(
     val emulatorOptions: EmulatorOptionsState = EmulatorOptionsState(),
     val builtinVideo: BuiltinVideoState = BuiltinVideoState(),
     val builtinControls: BuiltinControlsState = BuiltinControlsState(),
-    val coreManagement: CoreManagementState = CoreManagementState(),
     val coreOptions: CoreOptionsState = CoreOptionsState(),
     val server: ServerState = ServerState(),
     val storage: StorageState = StorageState(),

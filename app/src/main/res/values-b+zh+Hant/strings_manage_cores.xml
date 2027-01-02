@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cores_search_keywords">LibRetro 模擬器核心、更新、下載、刪除、舊版本</string>
+
+    <string name="settings_cores_check">檢查更新</string>
+    <string name="settings_cores_checking">正在檢查更新</string>
+    <plurals name="settings_cores_checking_detail">
+        <item quantity="other">正在查詢 %1$d 個核心</item>
+    </plurals>
+    <string name="settings_cores_check_failed">伺服器沒有回應。</string>
+    <string name="settings_cores_checked_just_now">已是最新，剛剛檢查過</string>
+    <string name="settings_cores_checked_today">已是最新，今天檢查過</string>
+    <string name="settings_cores_checked_on">已是最新，%1$s檢查過</string>
+    <string name="settings_cores_never_checked">尚未檢查過</string>
+    <string name="settings_cores_none_downloaded">沒有已下載的核心</string>
+    <plurals name="settings_cores_update_all">
+        <item quantity="other">更新 %1$d 個核心</item>
+    </plurals>
+    <string name="settings_cores_updating">正在更新 %1$s</string>
+    <string name="settings_cores_update_waiting">等待更新</string>
+    <string name="settings_cores_update_position">第 %1$d 個，共 %2$d 個</string>
+    <string name="settings_cores_update_failed">%1$s 沒有更新成功。%2$s</string>
+
+    <string name="settings_cores_downloaded_title">已下載的核心</string>
+    <string name="settings_cores_downloaded_header">已下載的核心</string>
+    <string name="settings_cores_downloaded_none_detail">尚無</string>
+    <plurals name="settings_cores_downloaded_detail">
+        <item quantity="other">%1$d 個核心，%2$s</item>
+    </plurals>
+    <plurals name="settings_cores_downloaded_detail_older">
+        <item quantity="other">%1$d 個核心，含舊版本共 %2$s</item>
+    </plurals>
+    <string name="settings_cores_downloaded_empty">沒有已下載的核心</string>
+    <string name="settings_cores_downloaded_unused">沒有平台使用</string>
+    <string name="settings_cores_downloaded_update_ready">有更新</string>
+    <string name="settings_cores_downloaded_downloading">正在下載新版本，%1$d%%</string>
+    <string name="settings_cores_downloaded_waiting">等待更新</string>
+    <string name="settings_cores_downloaded_failed">沒有更新成功。%1$s</string>
+    <string name="settings_cores_downloaded_damaged">檔案已損毀，請重新下載。</string>
+
+    <string name="settings_cores_section_platforms">平台</string>
+    <string name="settings_cores_not_downloaded_desc">未下載</string>
+    <string name="settings_cores_platform_downloading">正在下載 %1$s，%2$d%%</string>
+    <string name="settings_cores_platform_waiting">等待下載 %1$s</string>
+    <string name="settings_cores_platform_failed">%1$s 沒有下載成功。%2$s</string>
+    <string name="settings_cores_platform_damaged">核心檔案已損毀</string>
+    <string name="settings_cores_platform_needs_bios">需要 BIOS 檔案</string>
+
+    <string name="settings_cores_choice_in_use_desc">使用中</string>
+    <string name="settings_cores_choice_use">使用</string>
+    <string name="settings_cores_choice_download">下載</string>
+    <string name="settings_cores_choice_download_again">重新下載</string>
+    <string name="settings_cores_choice_try_again">重試</string>
+    <string name="settings_cores_choice_downloading">正在下載，%1$d%%</string>
+    <string name="settings_cores_choice_waiting">等待下載</string>
+    <string name="settings_cores_choice_failed">沒有下載成功</string>
+    <string name="settings_cores_choice_damaged">已損毀</string>
+    <string name="settings_cores_choice_about_size">約 %1$s</string>
+    <string name="settings_cores_choice_default">預設</string>
+    <string name="settings_cores_choice_netplay">連線遊玩</string>
+    <string name="settings_cores_choice_bios_missing">缺少 BIOS 檔案</string>
+    <string name="settings_cores_bios_title">BIOS 檔案</string>
+    <string name="settings_cores_bios_any">為此平台加入 BIOS 檔案</string>
+    <string name="settings_cores_bios_one">加入 %1$s</string>
+    <string name="settings_cores_bios_two">加入 %1$s 或 %2$s</string>
+    <string name="settings_cores_bios_three">加入 %1$s、%2$s 或 %3$s</string>
+
+    <string name="settings_cores_build_from">此版本的日期是 %1$s。</string>
+    <string name="settings_cores_build_named">此版本是 %1$s。</string>
+    <string name="settings_cores_newer_from">有較新的版本，日期是 %1$s。</string>
+    <string name="settings_cores_newer_named">有較新的版本 %1$s。</string>
+    <string name="settings_cores_skipped_from">已略過 %1$s的版本。</string>
+    <string name="settings_cores_skipped_named">已略過 %1$s。</string>
+    <string name="settings_cores_action_update">更新</string>
+    <string name="settings_cores_action_download_again">重新下載</string>
+    <string name="settings_cores_action_gets_newest">下載最新版本</string>
+    <string name="settings_cores_action_replaces_damaged">取代損毀的檔案</string>
+    <string name="settings_cores_action_older">舊版本</string>
+    <string name="settings_cores_action_delete">刪除核心</string>
+    <string name="settings_cores_action_delete_detail">可釋出 %1$s</string>
+    <string name="settings_cores_older_title">舊版本</string>
+    <string name="settings_cores_older_detail">退回後會略過現在的版本，直到有更新的版本。</string>
+    <string name="settings_cores_older_go_back">退回此版本</string>
+
+    <string name="settings_cores_delete_title">刪除 %1$s？</string>
+    <string name="settings_cores_delete_message">%1$s存檔和設定會保留。</string>
+    <plurals name="settings_cores_delete_used_by">
+        <item quantity="other">%1$s正在使用它。</item>
+    </plurals>
+    <string name="settings_cores_delete_unused">沒有平台使用它。</string>
+    <string name="settings_cores_delete_confirm">刪除</string>
+
+    <string name="settings_cores_hint_reset">恢復預設</string>
+    <string name="settings_cores_hint_update">更新</string>
+    <string name="settings_cores_hint_download_again">重新下載</string>
+
+    <string name="settings_cores_load_failed">無法讀取核心，請重新開啟此頁面。</string>
+    <string name="settings_cores_go_back_failed">無法退回該版本。</string>
+
+    <string name="settings_cores_failure_not_published">沒有適用於此裝置的版本。</string>
+    <string name="settings_cores_failure_server">伺服器沒有回應。</string>
+    <string name="settings_cores_failure_damaged">下載的檔案已損毀。</string>
+    <string name="settings_cores_failure_timeout">花了太多時間。</string>
+    <string name="settings_cores_failure_offline">沒有網路連線。</string>
+    <string name="settings_cores_failure_unknown">發生了一點問題。</string>
+</resources>

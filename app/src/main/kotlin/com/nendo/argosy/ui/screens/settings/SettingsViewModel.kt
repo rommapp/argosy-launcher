@@ -152,6 +152,7 @@ class SettingsViewModel @Inject constructor(
     val displayDelegate: DisplaySettingsDelegate,
     val homeSections: com.nendo.argosy.ui.home.sections.HomeSectionsEditor,
     val patternBrowser: com.nendo.argosy.ui.screens.pattern.PatternBrowser,
+    val manageCores: com.nendo.argosy.ui.screens.settings.cores.ManageCores,
     val screensaverDelegate: com.nendo.argosy.ui.screens.settings.delegates.ScreensaverSettingsDelegate,
     val controlsDelegate: ControlsSettingsDelegate,
     val installerDelegate: com.nendo.argosy.ui.screens.settings.delegates.ManagedInstallerSettingsDelegate,
@@ -358,6 +359,10 @@ class SettingsViewModel @Inject constructor(
         aboutTools.bind(viewModelScope)
         virtualControllers.bind(viewModelScope)
         patternBrowser.start(viewModelScope)
+        manageCores.start(viewModelScope) {
+            emulatorDelegate.updateCoreCounts()
+            refreshCoreOptionsInstallState(this)
+        }
         screensaverDelegate.start(viewModelScope)
         routeObserveDelegateStates(this)
         routeObserveDelegateEvents(this)
@@ -977,12 +982,6 @@ class SettingsViewModel @Inject constructor(
     fun installVulkanDriver(fileName: String) = routeInstallVulkanDriver(this, fileName)
     fun updatePlatformLibretroSetting(setting: LibretroSettingDef, value: String?) = routeUpdatePlatformLibretroSetting(this, setting, value)
     fun resetAllPlatformLibretroSettings() = routeResetAllPlatformLibretroSettings(this)
-    fun loadCoreManagementState(preserveFocus: Boolean = false) = routeLoadCoreManagementState(this, preserveFocus)
-    fun moveCoreManagementPlatformFocus(delta: Int): Boolean = routeMoveCoreManagementPlatformFocus(this, delta)
-    fun moveCoreManagementCoreFocus(delta: Int): Boolean = routeMoveCoreManagementCoreFocus(this, delta)
-    fun confirmCoreManagement() = routeCoreManagementConfirm(this)
-    fun selectCoreAt(rowIndex: Int, coreIndex: Int) = routeSelectCoreAt(this, rowIndex, coreIndex)
-    fun updateAllCores() = routeTapUpdateAllCores(this)
 
     fun loadCoreOptionsState() = routeLoadCoreOptionsState(this)
     fun cycleCoreOptionsPlatformContext(direction: Int) = routeCycleCoreOptionsPlatformContext(this, direction)

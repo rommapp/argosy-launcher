@@ -76,6 +76,7 @@ internal fun settingsSectionTitle(
     SettingsSection.BUILTIN_CONTROLS -> stringResource(R.string.settings_shell_header_builtin_controls)
     SettingsSection.BUILTIN_SAVES -> stringResource(R.string.settings_shell_header_builtin_saves)
     SettingsSection.CORE_MANAGEMENT -> stringResource(R.string.settings_shell_header_core_management)
+    SettingsSection.DOWNLOADED_CORES -> stringResource(R.string.settings_cores_downloaded_header)
     SettingsSection.CORE_OPTIONS -> stringResource(R.string.settings_shell_header_core_options)
     SettingsSection.BIOS -> stringResource(R.string.settings_shell_header_bios)
     SettingsSection.SHADER_STACK -> stringResource(R.string.settings_shell_header_shader_stack)

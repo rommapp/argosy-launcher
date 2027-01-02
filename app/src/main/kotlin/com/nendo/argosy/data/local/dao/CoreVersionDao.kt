@@ -16,9 +16,6 @@ interface CoreVersionDao {
     @Query("SELECT * FROM core_versions")
     suspend fun getAll(): List<CoreVersionEntity>
 
-    @Query("SELECT * FROM core_versions WHERE updateAvailable = 1")
-    suspend fun getWithUpdatesAvailable(): List<CoreVersionEntity>
-
     @Query("SELECT * FROM core_versions")
     fun observeAll(): Flow<List<CoreVersionEntity>>
 

@@ -46,7 +46,6 @@ internal class LightSectionsInput(
             SettingsSection.ACCOUNTS -> handleAccountsLeftRight(direction)
             SettingsSection.BIOS -> handleBiosLeftRight(direction)
             SettingsSection.STEAM_SETTINGS -> handleSteamLeftRight(direction)
-            SettingsSection.CORE_MANAGEMENT -> handleCoreManagementLeftRight(direction)
             SettingsSection.EMULATOR_OPTIONS -> handleEmulatorOptionsLeftRight(direction)
             else -> InputResult.UNHANDLED
         }
@@ -106,11 +105,6 @@ internal class LightSectionsInput(
             return InputResult.HANDLED
         }
         return InputResult.UNHANDLED
-    }
-
-    private fun handleCoreManagementLeftRight(direction: Int): InputResult {
-        viewModel.moveCoreManagementCoreFocus(direction)
-        return InputResult.HANDLED
     }
 
     private fun handleSectionJump(direction: Int): InputResult {

@@ -58,26 +58,6 @@
     <string name="settings_shell_coreoptions_delete_core_subtitle">इसकी सेटिंग्स रखते हुए जगह खाली करें</string>
     <string name="settings_shell_coreoptions_reset_all">सभी को डिफ़ॉल्ट पर रीसेट करें</string>
 
-    <!-- ===== CoreManagementSection ===== -->
-
-    <string name="settings_shell_coremanagement_no_platforms">सिंक के लिए कोई समर्थित प्लेटफ़ॉर्म चालू नहीं</string>
-    <string name="settings_shell_coremanagement_header">हर प्लेटफ़ॉर्म के लिए कोर चुनें</string>
-    <string name="settings_shell_coremanagement_active_desc">सक्रिय</string>
-    <string name="settings_shell_coremanagement_download_required_desc">डाउनलोड आवश्यक</string>
-    <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
-    <string name="settings_shell_coremanagement_update_tag">अपडेट</string>
-    <plurals name="settings_shell_coremanagement_update_all_title">
-        <item quantity="one">%d कोर अपडेट करें</item>
-        <item quantity="other">सभी %d कोर अपडेट करें</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_all_starting">शुरू हो रहा है&#8230;</string>
-    <string name="settings_shell_coremanagement_update_all_progress">%1$s अपडेट हो रहा है (%3$d में से %2$d)</string>
-    <plurals name="settings_shell_coremanagement_update_all_failed">
-        <item quantity="one">%d कोर अपडेट नहीं हो सका</item>
-        <item quantity="other">%d कोर अपडेट नहीं हो सके</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_builds">%1$s: इंस्टॉल %2$s -> उपलब्ध %3$s</string>
-
     <!-- ===== BuiltinVideoSection: per-platform save/state path rows ===== -->
 
     <string name="settings_shell_builtinvideo_reset_all_to_global">सभी को ग्लोबल पर रीसेट करें</string>
@@ -458,27 +438,12 @@
 
     <!-- ===== Routers: SettingsBuiltinRouter ===== -->
 
-    <string name="settings_shell_router_cores_load_failed">कोर लोड नहीं हो सके। कृपया फिर से कोशिश करें।</string>
     <string name="settings_shell_router_frame_import_failed">उस छवि को फ़्रेम के रूप में आयात नहीं किया जा सका।</string>
-    <string name="settings_shell_router_cannot_download_offline">ऑफ़लाइन रहते हुए डाउनलोड नहीं किया जा सकता</string>
-    <string name="settings_shell_router_cannot_update_offline">ऑफ़लाइन रहते हुए अपडेट नहीं किया जा सकता</string>
     <string name="settings_shell_router_core_downloading_title">%1$s डाउनलोड हो रहा है</string>
     <string name="settings_shell_router_core_downloading_subtitle">कृपया प्रतीक्षा करें&#8230;</string>
     <string name="settings_shell_router_core_downloaded_title">%1$s डाउनलोड हो गया</string>
     <string name="settings_shell_router_core_downloaded_subtitle">कोर अब उपलब्ध है</string>
     <string name="settings_shell_router_core_download_failed_title">डाउनलोड विफल</string>
-    <string name="settings_shell_router_core_download_failed_fallback">अज्ञात त्रुटि</string>
-    <string name="settings_shell_router_cannot_update_all_offline">ऑफ़लाइन रहते हुए कोर अपडेट नहीं किए जा सकते</string>
-    <string name="settings_shell_router_cores_updating_title">कोर अपडेट हो रहे हैं</string>
-    <plurals name="settings_shell_router_cores_updated_title">
-        <item quantity="one">%d कोर अपडेट हुआ</item>
-        <item quantity="other">%d कोर अपडेट हुए</item>
-    </plurals>
-    <plurals name="settings_shell_router_cores_update_failed_title">
-        <item quantity="one">%d कोर अपडेट नहीं हो सका</item>
-        <item quantity="other">%d कोर अपडेट नहीं हो सके</item>
-    </plurals>
-    <string name="settings_shell_router_cores_update_error_title">कोर अपडेट रुक गया</string>
 
     <!-- ===== Routers: SettingsAboutRouter ===== -->
 

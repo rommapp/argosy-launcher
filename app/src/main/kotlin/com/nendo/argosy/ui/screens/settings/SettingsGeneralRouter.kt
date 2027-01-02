@@ -141,6 +141,7 @@ internal fun routeApplySectionExit(vm: SettingsViewModel, section: SettingsSecti
         SettingsSection.SHADER_STACK -> routeFlushShaderChain(vm)
         SettingsSection.STEAM_SETTINGS -> vm.cancelSteamQrAuth()
         SettingsSection.DRIVERS -> routeRefreshBuiltinGraphics(vm)
+        SettingsSection.BIOS -> vm.manageCores.open()
         SettingsSection.SCREENS -> {
             routeRefreshLaunchTargets(vm)
             routeRefreshScreenPins(vm)
@@ -166,6 +167,7 @@ internal fun routeApplySectionEntry(vm: SettingsViewModel, section: SettingsSect
         }
         SettingsSection.PLATFORMS -> vm.refreshEmulators()
         SettingsSection.HOME_SECTIONS -> vm.homeSections.open(vm.viewModelScope)
+        SettingsSection.CORE_MANAGEMENT -> vm.manageCores.open()
         SettingsSection.ROMM -> {
             vm.serverDelegate.checkRommConnection(vm.viewModelScope)
             vm.syncDelegate.loadLibrarySettings(vm.viewModelScope)
@@ -300,7 +302,6 @@ internal fun routeDeleteCore(vm: SettingsViewModel, coreId: String) {
         vm.coreManager.deleteCore(coreId)
         vm.emulatorDelegate.updateCoreCounts()
         refreshCoreOptionsInstallState(vm)
-        vm.loadCoreManagementState(preserveFocus = true)
     }
 }
 

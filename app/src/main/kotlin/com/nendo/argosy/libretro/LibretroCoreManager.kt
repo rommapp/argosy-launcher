@@ -53,6 +53,7 @@ class LibretroCoreManager @Inject constructor(
     private val nativeLibDir = context.applicationInfo.nativeLibraryDir
     private val abiMarkerFile = File(downloadedCoresDir, ".abi")
     private val downloads = ConcurrentHashMap<String, Mutex>()
+    private val installedCores = InstalledCores(context, coreVersionDao)
 
     init {
         Log.i(TAG, "Device ABI: ${LibretroBuildbot.deviceAbi}, nativeLibDir: $nativeLibDir")
@@ -69,6 +70,8 @@ class LibretroCoreManager @Inject constructor(
                 ?.filter { it.name != ".abi" }
                 ?.forEach { it.delete() }
             coreVersionDao.deleteAll()
+            coreHistoryDir.listFiles()?.forEach { it.deleteRecursively() }
+            coreVersionHistoryDao.deleteAll()
             abiMarkerFile.writeText(currentAbi)
             attributionRepository.markDirty(StorageCategory.CORES_SYSTEM)
         }
@@ -120,12 +123,7 @@ class LibretroCoreManager @Inject constructor(
     fun isPlatformSupported(platformSlug: String): Boolean =
         LibretroCoreRegistry.isPlatformSupported(platformSlug)
 
-    fun getInstalledCores(): List<LibretroCoreRegistry.CoreInfo> {
-        val downloadedFiles = downloadedCoresDir.listFiles()?.map { it.name }?.toSet() ?: emptySet()
-        return LibretroCoreRegistry.getAllCores().filter { core ->
-            core.fileName in downloadedFiles || File(nativeLibDir, "lib${core.fileName}").exists()
-        }
-    }
+    fun getInstalledCores(): List<LibretroCoreRegistry.CoreInfo> = installedCores.all()
 
     fun getMissingCoresForPlatforms(platformSlugs: Set<String>): List<LibretroCoreRegistry.CoreInfo> {
         val neededCores = platformSlugs.mapNotNull { LibretroCoreRegistry.getDefaultCoreForPlatform(it) }
@@ -143,8 +141,13 @@ class LibretroCoreManager @Inject constructor(
     ): Result<String> {
         val coreInfo = resolveCoreForPlatform(platformSlug, selectedCoreId)
             ?: return Result.failure(IllegalArgumentException("No core registered for platform $platformSlug"))
-        return downloadSizedCore(coreInfo, onProgress).map { it.absolutePath }
+        return lockFor(coreInfo.coreId).withLock {
+            getCorePath(coreInfo.fileName)?.let { Result.success(it) }
+                ?: fetchCore(coreInfo, onProgress).map { it.absolutePath }
+        }
     }
+
+    private fun lockFor(coreId: String): Mutex = downloads.getOrPut(coreId) { Mutex() }
 
     suspend fun downloadCoreById(coreId: String): Result<File> {
         val coreInfo = LibretroCoreRegistry.getCoreById(coreId)
@@ -185,12 +188,9 @@ class LibretroCoreManager @Inject constructor(
     suspend fun downloadCore(
         coreInfo: LibretroCoreRegistry.CoreInfo,
         onProgress: ((Float) -> Unit)? = null
-    ): Result<File> = downloadSizedCore(coreInfo, onProgress?.let { report -> { fraction, _ -> report(fraction) } })
-
-    private suspend fun downloadSizedCore(
-        coreInfo: LibretroCoreRegistry.CoreInfo,
-        onProgress: ((fraction: Float, zipBytes: Long) -> Unit)?
-    ): Result<File> = downloads.getOrPut(coreInfo.coreId) { Mutex() }.withLock { fetchCore(coreInfo, onProgress) }
+    ): Result<File> = lockFor(coreInfo.coreId).withLock {
+        fetchCore(coreInfo, onProgress?.let { report -> { fraction, _ -> report(fraction) } })
+    }
 
     private suspend fun fetchCore(
         coreInfo: LibretroCoreRegistry.CoreInfo,
@@ -411,7 +411,9 @@ class LibretroCoreManager @Inject constructor(
     }
 
     private suspend fun archiveToHistory(coreId: String, file: File, hash: String) {
-        val version = coreVersionDao.getByCoreId(coreId)?.installedVersion ?: return
+        val installed = coreVersionDao.getByCoreId(coreId) ?: return
+        val version = installed.installedVersion ?: return
+        if (installed.installedHash != null && !installed.installedHash.equals(hash, ignoreCase = true)) return
         if (coreVersionHistoryDao.getByCoreAndVersion(coreId, version) != null) return
         val dir = File(coreHistoryDir, coreId).apply { mkdirs() }
         val archived = File(dir, "$hash.so")
@@ -443,7 +445,12 @@ class LibretroCoreManager @Inject constructor(
             if (!archived.exists()) return@withContext false
             val crashedVersion = coreVersionDao.getByCoreId(coreId)?.installedVersion
             val target = File(downloadedCoresDir, coreInfo.fileName)
-            archived.copyTo(target, overwrite = true)
+            val partFile = File(downloadedCoresDir, "${coreInfo.fileName}.part")
+            val isInPlace = runCatching { archived.copyTo(partFile, overwrite = true).renameTo(target) }.getOrDefault(false)
+            if (!isInPlace) {
+                partFile.delete()
+                return@withContext false
+            }
             target.setExecutable(true)
             coreVersionDao.upsert(
                 CoreVersionEntity(
@@ -500,51 +507,26 @@ class LibretroCoreManager @Inject constructor(
     private val systemDir: File
         get() = AppPaths.libretroSystemDir(context.filesDir).apply { mkdirs() }
 
-    fun getDownloadedCores(): List<LibretroCoreRegistry.CoreInfo> {
-        val downloadedFiles = downloadedCoresDir.listFiles()?.map { it.name }?.toSet() ?: emptySet()
-        return downloadedFiles.mapNotNull { LibretroCoreRegistry.getCoreByFileName(it) }
-    }
+    fun getDownloadedCores(): List<LibretroCoreRegistry.CoreInfo> = installedCores.downloaded()
 
-    suspend fun deleteCore(coreId: String): Boolean {
-        val coreInfo = LibretroCoreRegistry.getCoreById(coreId) ?: return false
-        val deleted = File(downloadedCoresDir, coreInfo.fileName).delete()
-        if (deleted) {
-            coreVersionDao.delete(coreId)
-            attributionRepository.markDirty(StorageCategory.CORES_SYSTEM)
+    /**
+     * Deletes the downloaded core together with its older builds.
+     */
+    suspend fun deleteCore(coreId: String): Boolean = withContext(Dispatchers.IO) {
+        val coreInfo = LibretroCoreRegistry.getCoreById(coreId) ?: return@withContext false
+        lockFor(coreId).withLock {
+            val deleted = File(downloadedCoresDir, coreInfo.fileName).delete()
+            if (deleted) {
+                coreVersionDao.delete(coreId)
+                File(coreHistoryDir, coreId).deleteRecursively()
+                coreVersionHistoryDao.deleteByCore(coreId)
+                attributionRepository.markDirty(StorageCategory.CORES_SYSTEM)
+            }
+            deleted
         }
-        return deleted
     }
 
     fun getCoresDir(): File = downloadedCoresDir
-
-    suspend fun getPendingCoreUpdates(): List<PendingCoreUpdate> =
-        withContext(Dispatchers.IO) {
-            coreVersionDao.getWithUpdatesAvailable().mapNotNull(::pendingUpdateOf)
-        }
-
-    /**
-     * Downloads the latest build of every core [getPendingCoreUpdates] reports, one at a time.
-     * [onCoreStarted] receives each core with its 1-based position and the total before its
-     * download begins.
-     */
-    suspend fun updateInstalledCores(
-        onCoreStarted: (core: LibretroCoreRegistry.CoreInfo, position: Int, total: Int) -> Unit
-    ): CoreBulkUpdateResult {
-        val pending = getPendingCoreUpdates().map { it.coreInfo }
-        val updated = mutableListOf<LibretroCoreRegistry.CoreInfo>()
-        val failed = mutableListOf<LibretroCoreRegistry.CoreInfo>()
-        pending.forEachIndexed { index, coreInfo ->
-            onCoreStarted(coreInfo, index + 1, pending.size)
-            downloadCore(coreInfo).fold(
-                onSuccess = { updated += coreInfo },
-                onFailure = { error ->
-                    Log.w(TAG, "Bulk update failed for ${coreInfo.coreId}: ${error.message}")
-                    failed += coreInfo
-                }
-            )
-        }
-        return CoreBulkUpdateResult(updated = updated, failed = failed)
-    }
 
     companion object {
         /**

@@ -3,6 +3,7 @@ package com.nendo.argosy.libretro
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import com.nendo.argosy.data.emulator.CoreSystemDataManager
+import com.nendo.argosy.data.local.entity.CoreVersionHistoryEntity
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -17,6 +18,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -24,6 +26,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.time.Instant
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -126,6 +129,46 @@ class CoreDownloadTest {
         val failure = manager.downloadCore(gpsp).exceptionOrNull()
         assertEquals(CoreDownloadFailure.Corrupted, classifyCoreDownloadFailure(failure))
         assertOnlyCoreIs(old)
+    }
+
+    @Test
+    fun `a game that waited for a running download uses it instead of fetching again`() = runBlocking {
+        installed.delete()
+        server.enqueue(MockResponse().setBody(zipped(new)).throttleBody(100_000, 100, TimeUnit.MILLISECONDS))
+        val both = listOf(
+            async { manager.downloadCore(gpsp) },
+            async { manager.downloadCoreForPlatform("gba", "gpsp") }
+        ).awaitAll()
+        assertTrue(both.toString(), both.all { it.isSuccess })
+        assertEquals(1, server.requestCount)
+        assertOnlyCoreIs(new)
+    }
+
+    @Test
+    fun `deleting a core takes its older builds along`() = runBlocking {
+        val older = File(temp.root, "libretro/core_history/gpsp/old.so").apply {
+            parentFile?.mkdirs()
+            writeBytes(old)
+        }
+        assertTrue(manager.deleteCore("gpsp"))
+        assertFalse(installed.exists())
+        assertFalse(older.exists())
+    }
+
+    @Test
+    fun `going back puts the older build in place, and a missing one changes nothing`() = runBlocking {
+        val build = CoreVersionHistoryEntity(
+            coreId = "gpsp", version = "monday", hash = "h", size = 1L, fileName = "old.so", archivedAt = Instant.EPOCH
+        )
+        assertFalse(manager.rollbackToHistory("gpsp", build))
+        assertOnlyCoreIs(old)
+
+        File(temp.root, "libretro/core_history/gpsp/old.so").apply {
+            parentFile?.mkdirs()
+            writeBytes(new)
+        }
+        assertTrue(manager.rollbackToHistory("gpsp", build))
+        assertOnlyCoreIs(new)
     }
 
     @Test

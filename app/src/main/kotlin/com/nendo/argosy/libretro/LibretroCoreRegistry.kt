@@ -95,7 +95,7 @@ object LibretroCoreRegistry {
             fileName = "fceumm_libretro_android.so",
             displayName = "FCEUmm",
             platforms = setOf("nes", "fds"),
-            estimatedSizeBytes = 1_500_000L,
+            estimatedSizeBytes = 3_000_000L,
             isDefault = true,
             netplaySupport = NetplaySupportLevel.SUPPORTED
         ),
@@ -104,7 +104,7 @@ object LibretroCoreRegistry {
             fileName = "nestopia_libretro_android.so",
             displayName = "Nestopia",
             platforms = setOf("nes", "fds"),
-            estimatedSizeBytes = 1_200_000L,
+            estimatedSizeBytes = 5_100_000L,
             netplaySupport = NetplaySupportLevel.SUPPORTED
         ),
 
@@ -146,7 +146,7 @@ object LibretroCoreRegistry {
             fileName = "gambatte_libretro_android.so",
             displayName = "Gambatte",
             platforms = setOf("gb", "gbc"),
-            estimatedSizeBytes = 800_000L
+            estimatedSizeBytes = 3_400_000L
         ),
         CoreInfo(
             coreId = "vbam",
@@ -161,7 +161,8 @@ object LibretroCoreRegistry {
             fileName = "gba_ds_libretro_android.so",
             displayName = "GBA DS",
             platforms = setOf("gb", "gbc", "gba"),
-            estimatedSizeBytes = 2_400_000L
+            estimatedSizeBytes = 14_700_000L,
+            nonDefaultPlatforms = setOf("gb", "gbc", "gba")
         ),
         CoreInfo(
             coreId = "vba_next",
@@ -213,7 +214,7 @@ object LibretroCoreRegistry {
             fileName = "parallel_n64_libretro_android.so",
             displayName = "ParaLLEl N64",
             platforms = setOf("n64", "n64dd"),
-            estimatedSizeBytes = 6_000_000L
+            estimatedSizeBytes = 9_000_000L
         ),
 
         // Nintendo GameCube/Wii
@@ -222,7 +223,7 @@ object LibretroCoreRegistry {
             fileName = "dolphin_libretro_android.so",
             displayName = "Dolphin",
             platforms = setOf("gc", "ngc", "gamecube", "wii"),
-            estimatedSizeBytes = 5_500_000L,
+            estimatedSizeBytes = 15_000_000L,
             isDefault = true
         ),
 
@@ -232,7 +233,7 @@ object LibretroCoreRegistry {
             fileName = "genesis_plus_gx_libretro_android.so",
             displayName = "Genesis Plus GX",
             platforms = setOf("genesis", "megadrive", "sms", "gg", "scd", "segacd", "sg1000", "pico", "nomad"),
-            estimatedSizeBytes = 2_000_000L,
+            estimatedSizeBytes = 11_000_000L,
             isDefault = true,
             netplaySupport = NetplaySupportLevel.SUPPORTED
         ),
@@ -251,7 +252,7 @@ object LibretroCoreRegistry {
             fileName = "mednafen_psx_hw_libretro_android.so",
             displayName = "Beetle PSX HW",
             platforms = setOf("psx", "ps1", "playstation"),
-            estimatedSizeBytes = 4_000_000L,
+            estimatedSizeBytes = 8_000_000L,
             requiresBios = listOf("scph5500.bin", "scph5501.bin", "scph5502.bin"),
             isDefault = true,
             biosFallbackCoreId = "pcsx_rearmed"
@@ -261,7 +262,7 @@ object LibretroCoreRegistry {
             fileName = "pcsx_rearmed_libretro_android.so",
             displayName = "PCSX ReARMed",
             platforms = setOf("psx", "ps1", "playstation"),
-            estimatedSizeBytes = 3_000_000L,
+            estimatedSizeBytes = 1_600_000L,
             requiresBios = listOf("scph5501.bin")
         ),
         CoreInfo(
@@ -289,7 +290,7 @@ object LibretroCoreRegistry {
             fileName = "mednafen_saturn_libretro_android.so",
             displayName = "Beetle Saturn",
             platforms = setOf("saturn"),
-            estimatedSizeBytes = 4_000_000L,
+            estimatedSizeBytes = 9_900_000L,
             requiresBios = listOf("sega_101.bin", "mpr-17933.bin"),
             isDefault = true
         ),
@@ -300,7 +301,7 @@ object LibretroCoreRegistry {
             fileName = "flycast_libretro_android.so",
             displayName = "Flycast",
             platforms = setOf("dreamcast", "dc", "naomi", "atomiswave"),
-            estimatedSizeBytes = 5_000_000L,
+            estimatedSizeBytes = 19_400_000L,
             isDefault = true
         ),
 
@@ -310,7 +311,7 @@ object LibretroCoreRegistry {
             fileName = "stella_libretro_android.so",
             displayName = "Stella",
             platforms = setOf("atari2600", "2600"),
-            estimatedSizeBytes = 1_000_000L,
+            estimatedSizeBytes = 6_900_000L,
             isDefault = true,
             netplaySupport = NetplaySupportLevel.SUPPORTED
         ),
@@ -319,7 +320,7 @@ object LibretroCoreRegistry {
             fileName = "virtualjaguar_libretro_android.so",
             displayName = "Virtual Jaguar",
             platforms = setOf("jaguar"),
-            estimatedSizeBytes = 1_700_000L,
+            estimatedSizeBytes = 2_800_000L,
             isDefault = true
         ),
 
@@ -329,7 +330,7 @@ object LibretroCoreRegistry {
             fileName = "mednafen_pce_libretro_android.so",
             displayName = "Beetle PCE",
             platforms = setOf("tg16", "pce", "turbografx16", "pcengine", "tgcd", "supergrafx"),
-            estimatedSizeBytes = 1_500_000L,
+            estimatedSizeBytes = 4_200_000L,
             isDefault = true,
             netplaySupport = NetplaySupportLevel.SUPPORTED,
             controllers = 4
@@ -350,7 +351,7 @@ object LibretroCoreRegistry {
             fileName = "melonds_libretro_android.so",
             displayName = "melonDS",
             platforms = setOf("nds", "ds", "dsi"),
-            estimatedSizeBytes = 4_000_000L,
+            estimatedSizeBytes = 2_100_000L,
             requiresBios = listOf("bios7.bin", "bios9.bin", "firmware.bin"),
             isDefault = true,
             saveFlushWindowMs = 2_500L
@@ -360,6 +361,7 @@ object LibretroCoreRegistry {
             fileName = "melondsds_libretro_android.so",
             displayName = "melonDS DS",
             platforms = setOf("nds", "ds", "dsi"),
+            estimatedSizeBytes = 6_100_000L,
             requiresBios = listOf("bios7.bin", "bios9.bin", "firmware.bin")
         ),
 
@@ -378,7 +380,7 @@ object LibretroCoreRegistry {
             fileName = "ppsspp_libretro_android.so",
             displayName = "PPSSPP",
             platforms = setOf("psp"),
-            estimatedSizeBytes = 10_000_000L,
+            estimatedSizeBytes = 21_000_000L,
             isDefault = true
         ),
 
@@ -399,7 +401,7 @@ object LibretroCoreRegistry {
             fileName = "a5200_libretro_android.so",
             displayName = "a5200",
             platforms = setOf("atari5200"),
-            estimatedSizeBytes = 500_000L,
+            estimatedSizeBytes = 260_000L,
             requiresBios = listOf("5200.rom"),
             isDefault = true
         ),
@@ -410,7 +412,7 @@ object LibretroCoreRegistry {
             fileName = "prosystem_libretro_android.so",
             displayName = "ProSystem",
             platforms = setOf("atari7800"),
-            estimatedSizeBytes = 500_000L,
+            estimatedSizeBytes = 180_000L,
             requiresBios = listOf("7800 BIOS (U).rom"),
             isDefault = true
         ),
@@ -421,7 +423,7 @@ object LibretroCoreRegistry {
             fileName = "handy_libretro_android.so",
             displayName = "Handy",
             platforms = setOf("lynx"),
-            estimatedSizeBytes = 500_000L,
+            estimatedSizeBytes = 740_000L,
             requiresBios = listOf("lynxboot.img"),
             isDefault = true
         ),
@@ -430,7 +432,7 @@ object LibretroCoreRegistry {
             fileName = "mednafen_lynx_libretro_android.so",
             displayName = "Beetle Lynx",
             platforms = setOf("lynx"),
-            estimatedSizeBytes = 800_000L,
+            estimatedSizeBytes = 340_000L,
             requiresBios = listOf("lynxboot.img")
         ),
 
@@ -451,7 +453,7 @@ object LibretroCoreRegistry {
             fileName = "mednafen_ngp_libretro_android.so",
             displayName = "Beetle NGP",
             platforms = setOf("ngp", "ngpc"),
-            estimatedSizeBytes = 1_000_000L,
+            estimatedSizeBytes = 520_000L,
             isDefault = true
         ),
 
@@ -469,7 +471,7 @@ object LibretroCoreRegistry {
             fileName = "gearcoleco_libretro_android.so",
             displayName = "Gearcoleco",
             platforms = setOf("coleco"),
-            estimatedSizeBytes = 500_000L
+            estimatedSizeBytes = 960_000L
         ),
 
         // Intellivision
@@ -510,7 +512,7 @@ object LibretroCoreRegistry {
             fileName = "fbneo_libretro_android.so",
             displayName = "FBNeo",
             platforms = setOf("arcade", "fbneo", "mame", "neogeo", "neogeocd", "cps1", "cps2", "cps3"),
-            estimatedSizeBytes = 15_000_000L,
+            estimatedSizeBytes = 82_000_000L,
             isDefault = true,
             nonDefaultPlatforms = setOf("mame", "neogeocd"),
             netplaySupport = NetplaySupportLevel.SUPPORTED,
@@ -534,7 +536,7 @@ object LibretroCoreRegistry {
             fileName = "mame2003_plus_libretro_android.so",
             displayName = "MAME 2003+",
             platforms = setOf("arcade", "mame"),
-            estimatedSizeBytes = 8_000_000L
+            estimatedSizeBytes = 43_000_000L
         ),
 
         // PC Engine SuperGrafx
@@ -543,7 +545,7 @@ object LibretroCoreRegistry {
             fileName = "mednafen_supergrafx_libretro_android.so",
             displayName = "Beetle SuperGrafx",
             platforms = setOf("supergrafx", "tg16", "tgcd"),
-            estimatedSizeBytes = 1_500_000L
+            estimatedSizeBytes = 3_000_000L
         ),
 
         // NOTE: Vectrex is predominantly single-player; core is netplay-compliant
@@ -553,7 +555,7 @@ object LibretroCoreRegistry {
             fileName = "vecx_libretro_android.so",
             displayName = "vecx",
             platforms = setOf("vectrex"),
-            estimatedSizeBytes = 300_000L,
+            estimatedSizeBytes = 150_000L,
             isDefault = true
         ),
 
@@ -563,7 +565,7 @@ object LibretroCoreRegistry {
             fileName = "o2em_libretro_android.so",
             displayName = "O2EM",
             platforms = setOf("odyssey2"),
-            estimatedSizeBytes = 500_000L,
+            estimatedSizeBytes = 310_000L,
             requiresBios = listOf("o2rom.bin"),
             isDefault = true
         ),
@@ -574,7 +576,7 @@ object LibretroCoreRegistry {
             fileName = "vice_x64_libretro_android.so",
             displayName = "VICE x64",
             platforms = setOf("c64"),
-            estimatedSizeBytes = 5_000_000L,
+            estimatedSizeBytes = 3_800_000L,
             isDefault = true
         ),
 
@@ -584,7 +586,7 @@ object LibretroCoreRegistry {
             fileName = "puae_libretro_android.so",
             displayName = "PUAE",
             platforms = setOf("amiga", "amigacd32", "cdtv"),
-            estimatedSizeBytes = 3_000_000L,
+            estimatedSizeBytes = 19_400_000L,
             requiresBios = listOf("kick34005.A500"),
             isDefault = true
         ),
@@ -614,7 +616,7 @@ object LibretroCoreRegistry {
             fileName = "fuse_libretro_android.so",
             displayName = "Fuse",
             platforms = setOf("zx"),
-            estimatedSizeBytes = 1_000_000L,
+            estimatedSizeBytes = 1_400_000L,
             isDefault = true
         ),
 
@@ -624,7 +626,7 @@ object LibretroCoreRegistry {
             fileName = "cap32_libretro_android.so",
             displayName = "Caprice32",
             platforms = setOf("amstradcpc"),
-            estimatedSizeBytes = 1_000_000L,
+            estimatedSizeBytes = 1_600_000L,
             isDefault = true
         ),
 
@@ -646,7 +648,7 @@ object LibretroCoreRegistry {
             fileName = "pokemini_libretro_android.so",
             displayName = "PokeMini",
             platforms = setOf("pokemini"),
-            estimatedSizeBytes = 500_000L,
+            estimatedSizeBytes = 300_000L,
             requiresBios = listOf("bios.min"),
             isDefault = true
         ),
@@ -657,7 +659,7 @@ object LibretroCoreRegistry {
             fileName = "gw_libretro_android.so",
             displayName = "GW",
             platforms = setOf("gameandwatch"),
-            estimatedSizeBytes = 300_000L,
+            estimatedSizeBytes = 490_000L,
             isDefault = true
         ),
 
@@ -677,7 +679,7 @@ object LibretroCoreRegistry {
             fileName = "retro8_libretro_android.so",
             displayName = "Retro-8",
             platforms = setOf("pico8"),
-            estimatedSizeBytes = 500_000L,
+            estimatedSizeBytes = 680_000L,
             isDefault = true
         ),
     )

@@ -5,6 +5,7 @@ import com.nendo.argosy.data.local.dao.FirmwareDao
 import com.nendo.argosy.data.local.entity.EmulatorConfigEntity
 import com.nendo.argosy.data.local.entity.FirmwareEntity
 import com.nendo.argosy.data.preferences.BuiltinEmulatorPreferencesRepository
+import com.nendo.argosy.libretro.InstalledCores
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -24,11 +25,15 @@ class BuiltinCoreResolverTest {
     private val emulatorConfigDao = mockk<EmulatorConfigDao>()
     private val preferences = mockk<BuiltinEmulatorPreferencesRepository>()
     private val firmwareDao = mockk<FirmwareDao>()
+    private val installedCores = mockk<InstalledCores>()
 
     private fun resolver(
         vararg biosFiles: String,
         gameCore: String? = null,
-        library: List<FirmwareEntity> = emptyList()
+        picks: Map<String, String> = emptyMap(),
+        library: List<FirmwareEntity> = emptyList(),
+        installed: Set<String>? = null,
+        damaged: Set<String> = emptySet()
     ): BuiltinCoreResolver {
         val systemDir = tempFolder.newFolder()
         biosFiles.forEach { name ->
@@ -39,8 +44,58 @@ class BuiltinCoreResolverTest {
         }
         coEvery { emulatorConfigDao.getDefaultForPlatform(platformId) } returns null
         coEvery { firmwareDao.getDownloaded() } returns library
-        every { preferences.getBuiltinCoreSelections() } returns flowOf(emptyMap())
-        return BuiltinCoreResolver(emulatorConfigDao, preferences, firmwareDao, systemDir)
+        every { preferences.getBuiltinCoreSelections() } returns flowOf(picks)
+        coEvery { installedCores.has(any()) } answers { installed == null || firstArg() in installed }
+        coEvery { installedCores.usableIds() } returns installed.orEmpty() - damaged
+        return BuiltinCoreResolver(emulatorConfigDao, preferences, BuiltinBiosFiles(firmwareDao, systemDir), installedCores)
+    }
+
+    @Test
+    fun `a platform whose default isn't downloaded uses the core that is`() = runTest {
+        assertEquals("vbam", resolver(installed = setOf("vbam")).resolveCoreId(1L, platformId, "gba"))
+    }
+
+    @Test
+    fun `a core that is never a default comes last`() = runTest {
+        assertEquals("armgba", resolver(installed = setOf("gba_ds", "armgba")).resolveCoreId(1L, platformId, "gba"))
+        assertEquals("gba_ds", resolver(installed = setOf("gba_ds")).resolveCoreId(1L, platformId, "gba"))
+    }
+
+    @Test
+    fun `the default wins over other downloaded cores`() = runTest {
+        assertEquals("mgba", resolver(installed = setOf("vbam", "mgba")).resolveCoreId(1L, platformId, "gba"))
+    }
+
+    @Test
+    fun `nothing downloaded keeps the default`() = runTest {
+        assertEquals("mgba", resolver(installed = emptySet()).resolveCoreId(1L, platformId, "gba"))
+    }
+
+    @Test
+    fun `a damaged core isn't used in place of the default`() = runTest {
+        val resolver = resolver(installed = setOf("vbam"), damaged = setOf("vbam"))
+        assertEquals("mgba", resolver.resolveCoreId(1L, platformId, "gba"))
+    }
+
+    @Test
+    fun `a downloaded core missing the BIOS it can't start without isn't used`() = runTest {
+        assertEquals("handy", resolver(installed = setOf("mednafen_lynx")).resolveCoreId(1L, platformId, "lynx"))
+        assertEquals(
+            "mednafen_lynx",
+            resolver("lynxboot.img", installed = setOf("mednafen_lynx")).resolveCoreId(1L, platformId, "lynx")
+        )
+    }
+
+    @Test
+    fun `a picked core stays picked when it isn't downloaded`() = runTest {
+        val resolver = resolver(picks = mapOf("gba" to "gpsp"), installed = setOf("mgba"))
+        assertEquals(BuiltinCoreResolver.Resolution("gpsp", isPicked = true), resolver.resolve(null, platformId, "gba"))
+    }
+
+    @Test
+    fun `a game's own core wins when it isn't downloaded`() = runTest {
+        val resolver = resolver(gameCore = "gpsp", installed = setOf("mgba", "vbam"))
+        assertEquals("gpsp", resolver.resolveCoreId(1L, platformId, "gba"))
     }
 
     private fun libraryFirmware(

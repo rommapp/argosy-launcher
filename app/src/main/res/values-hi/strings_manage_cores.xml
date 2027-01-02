@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cores_search_keywords">LibRetro एमुलेटर कोर, अपडेट, डाउनलोड, हटाएं, पुराना वर्शन</string>
+
+    <string name="settings_cores_check">अपडेट देखें</string>
+    <string name="settings_cores_checking">अपडेट देखे जा रहे हैं</string>
+    <plurals name="settings_cores_checking_detail">
+        <item quantity="one">%1$d कोर की जांच हो रही है</item>
+        <item quantity="other">%1$d कोर की जांच हो रही है</item>
+    </plurals>
+    <string name="settings_cores_check_failed">सर्वर ने जवाब नहीं दिया।</string>
+    <string name="settings_cores_checked_just_now">अप टू डेट, अभी जांचा गया</string>
+    <string name="settings_cores_checked_today">अप टू डेट, आज जांचा गया</string>
+    <string name="settings_cores_checked_on">अप टू डेट, %1$s को जांचा गया</string>
+    <string name="settings_cores_never_checked">अभी तक नहीं जांचा गया</string>
+    <string name="settings_cores_none_downloaded">कोई कोर डाउनलोड नहीं है</string>
+    <plurals name="settings_cores_update_all">
+        <item quantity="one">%1$d कोर अपडेट करें</item>
+        <item quantity="other">%1$d कोर अपडेट करें</item>
+    </plurals>
+    <string name="settings_cores_updating">%1$s अपडेट हो रहा है</string>
+    <string name="settings_cores_update_waiting">अपडेट का इंतज़ार</string>
+    <string name="settings_cores_update_position">%2$d में से %1$d</string>
+    <string name="settings_cores_update_failed">%1$s अपडेट नहीं हुआ। %2$s</string>
+
+    <string name="settings_cores_downloaded_title">डाउनलोड किए गए कोर</string>
+    <string name="settings_cores_downloaded_header">डाउनलोड किए गए कोर</string>
+    <string name="settings_cores_downloaded_none_detail">अभी कोई नहीं</string>
+    <plurals name="settings_cores_downloaded_detail">
+        <item quantity="one">%1$d कोर, %2$s</item>
+        <item quantity="other">%1$d कोर, %2$s</item>
+    </plurals>
+    <plurals name="settings_cores_downloaded_detail_older">
+        <item quantity="one">%1$d कोर, पुराने वर्शन के साथ %2$s</item>
+        <item quantity="other">%1$d कोर, पुराने वर्शन के साथ %2$s</item>
+    </plurals>
+    <string name="settings_cores_downloaded_empty">कोई कोर डाउनलोड नहीं है</string>
+    <string name="settings_cores_downloaded_unused">कोई प्लेटफ़ॉर्म इसका इस्तेमाल नहीं करता</string>
+    <string name="settings_cores_downloaded_update_ready">अपडेट तैयार</string>
+    <string name="settings_cores_downloaded_downloading">नया वर्शन डाउनलोड हो रहा है, %1$d%%</string>
+    <string name="settings_cores_downloaded_waiting">अपडेट का इंतज़ार</string>
+    <string name="settings_cores_downloaded_failed">अपडेट नहीं हुआ। %1$s</string>
+    <string name="settings_cores_downloaded_damaged">फ़ाइल खराब है। इसे फिर से डाउनलोड करें।</string>
+
+    <string name="settings_cores_section_platforms">प्लेटफ़ॉर्म</string>
+    <string name="settings_cores_not_downloaded_desc">डाउनलोड नहीं है</string>
+    <string name="settings_cores_platform_downloading">%1$s डाउनलोड हो रहा है, %2$d%%</string>
+    <string name="settings_cores_platform_waiting">%1$s डाउनलोड होने का इंतज़ार</string>
+    <string name="settings_cores_platform_failed">%1$s डाउनलोड नहीं हुआ। %2$s</string>
+    <string name="settings_cores_platform_damaged">कोर की फ़ाइल खराब है</string>
+    <string name="settings_cores_platform_needs_bios">BIOS फ़ाइल चाहिए</string>
+
+    <string name="settings_cores_choice_in_use_desc">इस्तेमाल में है</string>
+    <string name="settings_cores_choice_use">इस्तेमाल करें</string>
+    <string name="settings_cores_choice_download">डाउनलोड करें</string>
+    <string name="settings_cores_choice_download_again">फिर से डाउनलोड करें</string>
+    <string name="settings_cores_choice_try_again">फिर कोशिश करें</string>
+    <string name="settings_cores_choice_downloading">डाउनलोड हो रहा है, %1$d%%</string>
+    <string name="settings_cores_choice_waiting">डाउनलोड का इंतज़ार</string>
+    <string name="settings_cores_choice_failed">डाउनलोड नहीं हुआ</string>
+    <string name="settings_cores_choice_damaged">खराब</string>
+    <string name="settings_cores_choice_about_size">लगभग %1$s</string>
+    <string name="settings_cores_choice_default">डिफ़ॉल्ट</string>
+    <string name="settings_cores_choice_netplay">नेटप्ले</string>
+    <string name="settings_cores_choice_bios_missing">BIOS फ़ाइल नहीं है</string>
+    <string name="settings_cores_bios_title">BIOS फ़ाइलें</string>
+    <string name="settings_cores_bios_any">इस प्लेटफ़ॉर्म के लिए BIOS फ़ाइल जोड़ें</string>
+    <string name="settings_cores_bios_one">%1$s जोड़ें</string>
+    <string name="settings_cores_bios_two">%1$s या %2$s जोड़ें</string>
+    <string name="settings_cores_bios_three">%1$s, %2$s या %3$s जोड़ें</string>
+
+    <string name="settings_cores_build_from">यह वर्शन %1$s का है।</string>
+    <string name="settings_cores_build_named">यह वर्शन %1$s है।</string>
+    <string name="settings_cores_newer_from">एक नया वर्शन %1$s का है।</string>
+    <string name="settings_cores_newer_named">नया वर्शन %1$s है।</string>
+    <string name="settings_cores_skipped_from">%1$s वाला वर्शन छोड़ दिया गया है।</string>
+    <string name="settings_cores_skipped_named">%1$s छोड़ दिया गया है।</string>
+    <string name="settings_cores_action_update">अपडेट करें</string>
+    <string name="settings_cores_action_download_again">फिर से डाउनलोड करें</string>
+    <string name="settings_cores_action_gets_newest">सबसे नया वर्शन लाता है</string>
+    <string name="settings_cores_action_replaces_damaged">खराब फ़ाइल को बदलता है</string>
+    <string name="settings_cores_action_older">पुराने वर्शन</string>
+    <string name="settings_cores_action_delete">कोर हटाएं</string>
+    <string name="settings_cores_action_delete_detail">%1$s जगह खाली होगी</string>
+    <string name="settings_cores_older_title">पुराने वर्शन</string>
+    <string name="settings_cores_older_detail">वापस जाने पर अभी का वर्शन तब तक छोड़ दिया जाता है, जब तक नया वर्शन न आए।</string>
+    <string name="settings_cores_older_go_back">इस पर वापस जाएं</string>
+
+    <string name="settings_cores_delete_title">%1$s हटाएं?</string>
+    <string name="settings_cores_delete_message">%1$s सेव और सेटिंग बनी रहेंगी।</string>
+    <plurals name="settings_cores_delete_used_by">
+        <item quantity="one">%1$s इसका इस्तेमाल करता है।</item>
+        <item quantity="other">%1$s इसका इस्तेमाल करते हैं।</item>
+    </plurals>
+    <string name="settings_cores_delete_unused">कोई प्लेटफ़ॉर्म इसका इस्तेमाल नहीं करता।</string>
+    <string name="settings_cores_delete_confirm">हटाएं</string>
+
+    <string name="settings_cores_hint_reset">डिफ़ॉल्ट पर वापस जाएं</string>
+    <string name="settings_cores_hint_update">अपडेट करें</string>
+    <string name="settings_cores_hint_download_again">फिर से डाउनलोड करें</string>
+
+    <string name="settings_cores_load_failed">कोर पढ़े नहीं जा सके। पेज फिर से खोलें।</string>
+    <string name="settings_cores_go_back_failed">उस वर्शन पर वापस नहीं जा सके।</string>
+
+    <string name="settings_cores_failure_not_published">इस डिवाइस के लिए कोई वर्शन नहीं है।</string>
+    <string name="settings_cores_failure_server">सर्वर ने जवाब नहीं दिया।</string>
+    <string name="settings_cores_failure_damaged">डाउनलोड खराब था।</string>
+    <string name="settings_cores_failure_timeout">बहुत ज़्यादा समय लगा।</string>
+    <string name="settings_cores_failure_offline">कनेक्शन नहीं है।</string>
+    <string name="settings_cores_failure_unknown">कुछ गड़बड़ हो गई।</string>
+</resources>

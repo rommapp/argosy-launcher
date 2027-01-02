@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cores_search_keywords">núcleos de emulador LibRetro, core, atualizar, baixar, excluir, versão anterior</string>
+
+    <string name="settings_cores_check">Procurar atualizações</string>
+    <string name="settings_cores_checking">Procurando atualizações</string>
+    <plurals name="settings_cores_checking_detail">
+        <item quantity="one">Verificando %1$d núcleo</item>
+        <item quantity="many">Verificando %1$d núcleos</item>
+        <item quantity="other">Verificando %1$d núcleos</item>
+    </plurals>
+    <string name="settings_cores_check_failed">O servidor não respondeu.</string>
+    <string name="settings_cores_checked_just_now">Em dia, verificado agora</string>
+    <string name="settings_cores_checked_today">Em dia, verificado hoje</string>
+    <string name="settings_cores_checked_on">Em dia, verificado em %1$s</string>
+    <string name="settings_cores_never_checked">Ainda não verificado</string>
+    <string name="settings_cores_none_downloaded">Nenhum núcleo baixado</string>
+    <plurals name="settings_cores_update_all">
+        <item quantity="one">Atualizar %1$d núcleo</item>
+        <item quantity="many">Atualizar %1$d núcleos</item>
+        <item quantity="other">Atualizar %1$d núcleos</item>
+    </plurals>
+    <string name="settings_cores_updating">Atualizando %1$s</string>
+    <string name="settings_cores_update_waiting">Aguardando para atualizar</string>
+    <string name="settings_cores_update_position">%1$d de %2$d</string>
+    <string name="settings_cores_update_failed">Não deu para atualizar %1$s. %2$s</string>
+
+    <string name="settings_cores_downloaded_title">Núcleos baixados</string>
+    <string name="settings_cores_downloaded_header">Núcleos baixados</string>
+    <string name="settings_cores_downloaded_none_detail">Nenhum ainda</string>
+    <plurals name="settings_cores_downloaded_detail">
+        <item quantity="one">%1$d núcleo, %2$s</item>
+        <item quantity="many">%1$d núcleos, %2$s</item>
+        <item quantity="other">%1$d núcleos, %2$s</item>
+    </plurals>
+    <plurals name="settings_cores_downloaded_detail_older">
+        <item quantity="one">%1$d núcleo, %2$s com versões anteriores</item>
+        <item quantity="many">%1$d núcleos, %2$s com versões anteriores</item>
+        <item quantity="other">%1$d núcleos, %2$s com versões anteriores</item>
+    </plurals>
+    <string name="settings_cores_downloaded_empty">Nenhum núcleo baixado</string>
+    <string name="settings_cores_downloaded_unused">Nenhuma plataforma usa</string>
+    <string name="settings_cores_downloaded_update_ready">Atualização pronta</string>
+    <string name="settings_cores_downloaded_downloading">Baixando a nova versão, %1$d%%</string>
+    <string name="settings_cores_downloaded_waiting">Aguardando para atualizar</string>
+    <string name="settings_cores_downloaded_failed">Não atualizou. %1$s</string>
+    <string name="settings_cores_downloaded_damaged">O arquivo está danificado. Baixe de novo.</string>
+
+    <string name="settings_cores_section_platforms">Plataformas</string>
+    <string name="settings_cores_not_downloaded_desc">Não baixado</string>
+    <string name="settings_cores_platform_downloading">Baixando %1$s, %2$d%%</string>
+    <string name="settings_cores_platform_waiting">Aguardando para baixar %1$s</string>
+    <string name="settings_cores_platform_failed">%1$s não foi baixado. %2$s</string>
+    <string name="settings_cores_platform_damaged">O arquivo do núcleo está danificado</string>
+    <string name="settings_cores_platform_needs_bios">Precisa de um arquivo de BIOS</string>
+
+    <string name="settings_cores_choice_in_use_desc">Em uso</string>
+    <string name="settings_cores_choice_use">Usar</string>
+    <string name="settings_cores_choice_download">Baixar</string>
+    <string name="settings_cores_choice_download_again">Baixar de novo</string>
+    <string name="settings_cores_choice_try_again">Tentar de novo</string>
+    <string name="settings_cores_choice_downloading">Baixando, %1$d%%</string>
+    <string name="settings_cores_choice_waiting">Aguardando para baixar</string>
+    <string name="settings_cores_choice_failed">Não foi baixado</string>
+    <string name="settings_cores_choice_damaged">Danificado</string>
+    <string name="settings_cores_choice_about_size">cerca de %1$s</string>
+    <string name="settings_cores_choice_default">padrão</string>
+    <string name="settings_cores_choice_netplay">netplay</string>
+    <string name="settings_cores_choice_bios_missing">falta o arquivo de BIOS</string>
+    <string name="settings_cores_bios_title">Arquivos de BIOS</string>
+    <string name="settings_cores_bios_any">Adicione um arquivo de BIOS para esta plataforma</string>
+    <string name="settings_cores_bios_one">Adicione %1$s</string>
+    <string name="settings_cores_bios_two">Adicione %1$s ou %2$s</string>
+    <string name="settings_cores_bios_three">Adicione %1$s, %2$s ou %3$s</string>
+
+    <string name="settings_cores_build_from">Esta versão é de %1$s.</string>
+    <string name="settings_cores_build_named">Esta versão é a %1$s.</string>
+    <string name="settings_cores_newer_from">Há uma mais nova de %1$s.</string>
+    <string name="settings_cores_newer_named">Há uma mais nova, %1$s.</string>
+    <string name="settings_cores_skipped_from">A de %1$s é ignorada.</string>
+    <string name="settings_cores_skipped_named">%1$s é ignorada.</string>
+    <string name="settings_cores_action_update">Atualizar</string>
+    <string name="settings_cores_action_download_again">Baixar de novo</string>
+    <string name="settings_cores_action_gets_newest">Traz a versão mais nova</string>
+    <string name="settings_cores_action_replaces_damaged">Substitui o arquivo danificado</string>
+    <string name="settings_cores_action_older">Versões anteriores</string>
+    <string name="settings_cores_action_delete">Excluir núcleo</string>
+    <string name="settings_cores_action_delete_detail">Libera %1$s</string>
+    <string name="settings_cores_older_title">Versões anteriores</string>
+    <string name="settings_cores_older_detail">Ao voltar, a versão atual é ignorada até sair uma mais nova.</string>
+    <string name="settings_cores_older_go_back">Voltar para esta</string>
+
+    <string name="settings_cores_delete_title">Excluir %1$s?</string>
+    <string name="settings_cores_delete_message">%1$s Os saves e as configurações ficam.</string>
+    <plurals name="settings_cores_delete_used_by">
+        <item quantity="one">%1$s usa este núcleo.</item>
+        <item quantity="many">%1$s usam este núcleo.</item>
+        <item quantity="other">%1$s usam este núcleo.</item>
+    </plurals>
+    <string name="settings_cores_delete_unused">Nenhuma plataforma usa este núcleo.</string>
+    <string name="settings_cores_delete_confirm">Excluir</string>
+
+    <string name="settings_cores_hint_reset">Voltar ao padrão</string>
+    <string name="settings_cores_hint_update">Atualizar</string>
+    <string name="settings_cores_hint_download_again">Baixar de novo</string>
+
+    <string name="settings_cores_load_failed">Não deu para ler os núcleos. Abra a página de novo.</string>
+    <string name="settings_cores_go_back_failed">Não deu para voltar para essa versão.</string>
+
+    <string name="settings_cores_failure_not_published">Não há versão para este aparelho.</string>
+    <string name="settings_cores_failure_server">O servidor não respondeu.</string>
+    <string name="settings_cores_failure_damaged">O download veio danificado.</string>
+    <string name="settings_cores_failure_timeout">Demorou demais.</string>
+    <string name="settings_cores_failure_offline">Sem conexão.</string>
+    <string name="settings_cores_failure_unknown">Algo deu errado.</string>
+</resources>

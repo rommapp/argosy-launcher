@@ -97,34 +97,6 @@
     <string name="settings_shell_coreoptions_delete_core_subtitle">Free up space, keeping your settings for it</string>
     <string name="settings_shell_coreoptions_reset_all">Reset All to Defaults</string>
 
-    <!-- ===== CoreManagementSection ===== -->
-
-    <string name="settings_shell_coremanagement_no_platforms">No supported platforms enabled for sync</string>
-    <string name="settings_shell_coremanagement_header">Select cores for each platform</string>
-    <!-- Icon description on the core currently in use for a platform. Adjective. -->
-    <string name="settings_shell_coremanagement_active_desc">Active</string>
-    <string name="settings_shell_coremanagement_download_required_desc">Download required</string>
-    <!-- Small tag on a core chip that supports online multiplayer. Proper feature name. -->
-    <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
-    <!-- Small tag on a core chip that has an update available. Noun. -->
-    <string name="settings_shell_coremanagement_update_tag">Update</string>
-    <!-- Action row at the top of core management. Verb. %d is how many installed cores have a newer build. -->
-    <plurals name="settings_shell_coremanagement_update_all_title">
-        <item quantity="one">Update %d core</item>
-        <item quantity="other">Update all %d cores</item>
-    </plurals>
-    <!-- Subtitle of the update-all row before the first core starts downloading. -->
-    <string name="settings_shell_coremanagement_update_all_starting">Starting&#8230;</string>
-    <!-- Subtitle of the update-all row while it runs. %1$s is the core name, %2$d its position, %3$d the total. -->
-    <string name="settings_shell_coremanagement_update_all_progress">Updating %1$s (%2$d of %3$d)</string>
-    <!-- Subtitle of the update-all row after a run where some cores did not update. %d is how many. -->
-    <plurals name="settings_shell_coremanagement_update_all_failed">
-        <item quantity="one">%d core failed to update</item>
-        <item quantity="other">%d cores failed to update</item>
-    </plurals>
-    <!-- Line under a platform's cores. %1$s is the core name, %2$s the build date installed, %3$s the newer build date. -->
-    <string name="settings_shell_coremanagement_update_builds">%1$s: installed %2$s -> available %3$s</string>
-
     <!-- ===== BuiltinVideoSection: per-platform save/state path rows ===== -->
 
     <string name="settings_shell_builtinvideo_reset_all_to_global">Reset All to Global</string>
@@ -644,32 +616,13 @@
 
     <!-- ===== Routers: SettingsBuiltinRouter ===== -->
 
-    <string name="settings_shell_router_cores_load_failed">Couldn\'t load cores. Please try again.</string>
     <string name="settings_shell_router_frame_import_failed">Couldn\'t import that image as a frame.</string>
-    <string name="settings_shell_router_cannot_download_offline">Cannot download while offline</string>
-    <string name="settings_shell_router_cannot_update_offline">Cannot update while offline</string>
     <!-- Persistent notification title while a core downloads. %1$s is the core's display name. -->
     <string name="settings_shell_router_core_downloading_title">Downloading %1$s</string>
     <string name="settings_shell_router_core_downloading_subtitle">Please wait&#8230;</string>
     <string name="settings_shell_router_core_downloaded_title">Downloaded %1$s</string>
     <string name="settings_shell_router_core_downloaded_subtitle">Core is now available</string>
     <string name="settings_shell_router_core_download_failed_title">Download failed</string>
-    <string name="settings_shell_router_core_download_failed_fallback">Unknown error</string>
-    <string name="settings_shell_router_cannot_update_all_offline">Cannot update cores while offline</string>
-    <!-- Persistent notification title while every core with a newer build downloads. -->
-    <string name="settings_shell_router_cores_updating_title">Updating cores</string>
-    <!-- Notification after updating every core succeeded. %d is how many cores updated. -->
-    <plurals name="settings_shell_router_cores_updated_title">
-        <item quantity="one">Updated %d core</item>
-        <item quantity="other">Updated %d cores</item>
-    </plurals>
-    <!-- Error notification title; the subtitle lists the core names. %d is how many cores did not update. -->
-    <plurals name="settings_shell_router_cores_update_failed_title">
-        <item quantity="one">%d core failed to update</item>
-        <item quantity="other">%d cores failed to update</item>
-    </plurals>
-    <!-- Error notification title when updating every core stopped before finishing. -->
-    <string name="settings_shell_router_cores_update_error_title">Core update stopped</string>
 
     <!-- ===== Routers: SettingsAboutRouter ===== -->
 

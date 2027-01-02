@@ -65,24 +65,6 @@
     <string name="settings_shell_coreoptions_delete_core_subtitle">釋放空間，並保留其設定</string>
     <string name="settings_shell_coreoptions_reset_all">全部重設為預設值</string>
 
-    <!-- ===== CoreManagementSection ===== -->
-
-    <string name="settings_shell_coremanagement_no_platforms">沒有已啟用同步的支援平台</string>
-    <string name="settings_shell_coremanagement_header">為各平台選擇核心</string>
-    <string name="settings_shell_coremanagement_active_desc">使用中</string>
-    <string name="settings_shell_coremanagement_download_required_desc">需要下載</string>
-    <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
-    <string name="settings_shell_coremanagement_update_tag">更新</string>
-    <plurals name="settings_shell_coremanagement_update_all_title">
-        <item quantity="other">更新全部 %d 個核心</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_all_starting">正在開始&#8230;</string>
-    <string name="settings_shell_coremanagement_update_all_progress">正在更新%1$s (%2$d/%3$d)</string>
-    <plurals name="settings_shell_coremanagement_update_all_failed">
-        <item quantity="other">%d 個核心更新失敗</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_builds">%1$s：已安裝 %2$s -> 可用 %3$s</string>
-
     <!-- ===== BuiltinVideoSection: per-platform save/state path rows ===== -->
 
     <string name="settings_shell_builtinvideo_reset_all_to_global">全部重設為全域設定</string>
@@ -456,25 +438,12 @@
 
     <!-- ===== Routers: SettingsBuiltinRouter ===== -->
 
-    <string name="settings_shell_router_cores_load_failed">無法載入核心，請再試一次。</string>
     <string name="settings_shell_router_frame_import_failed">無法將該圖片匯入為邊框。</string>
-    <string name="settings_shell_router_cannot_download_offline">離線時無法下載</string>
-    <string name="settings_shell_router_cannot_update_offline">離線時無法更新</string>
     <string name="settings_shell_router_core_downloading_title">正在下載%1$s</string>
     <string name="settings_shell_router_core_downloading_subtitle">請稍候&#8230;</string>
     <string name="settings_shell_router_core_downloaded_title">已下載%1$s</string>
     <string name="settings_shell_router_core_downloaded_subtitle">核心現在可以使用</string>
     <string name="settings_shell_router_core_download_failed_title">下載失敗</string>
-    <string name="settings_shell_router_core_download_failed_fallback">未知錯誤</string>
-    <string name="settings_shell_router_cannot_update_all_offline">離線時無法更新核心</string>
-    <string name="settings_shell_router_cores_updating_title">正在更新核心</string>
-    <plurals name="settings_shell_router_cores_updated_title">
-        <item quantity="other">已更新 %d 個核心</item>
-    </plurals>
-    <plurals name="settings_shell_router_cores_update_failed_title">
-        <item quantity="other">%d 個核心更新失敗</item>
-    </plurals>
-    <string name="settings_shell_router_cores_update_error_title">核心更新已中止</string>
 
     <!-- ===== Routers: SettingsAboutRouter ===== -->
 

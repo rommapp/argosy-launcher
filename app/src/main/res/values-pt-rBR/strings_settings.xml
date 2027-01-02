@@ -2825,7 +2825,7 @@
     <!-- Row opening the list of emulation engines. Verb phrase. -->
     <string name="settings_builtin_cores_title">Gerenciar Núcleos</string>
     <!-- Second line of that row. %1$d is how many are on the device, %2$d how many exist. -->
-    <string name="settings_builtin_cores_subtitle">%1$d de %2$d núcleos instalados</string>
+    <string name="settings_builtin_cores_subtitle">%1$d de %2$d núcleos baixados</string>
     <!-- Small badge on that row when newer engines are available. -->
     <plurals name="settings_builtin_cores_updates_badge">
         <item quantity="one">%d atualização</item>

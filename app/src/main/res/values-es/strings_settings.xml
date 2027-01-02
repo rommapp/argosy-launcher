@@ -1670,7 +1670,7 @@
     <string name="settings_builtin_saves_subtitle">Estados guardados, partidas del servidor, carpetas</string>
 
     <string name="settings_builtin_cores_title">Gestionar cores</string>
-    <string name="settings_builtin_cores_subtitle">%1$d de %2$d cores instalados</string>
+    <string name="settings_builtin_cores_subtitle">%1$d de %2$d cores descargados</string>
     <plurals name="settings_builtin_cores_updates_badge">
         <item quantity="one">%d actualización</item>
         <item quantity="many">%d actualizaciones</item>

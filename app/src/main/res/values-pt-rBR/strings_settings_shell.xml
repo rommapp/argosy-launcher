@@ -45,14 +45,6 @@
     <string name="settings_shell_coreoptions_delete_core">Excluir core</string>
     <string name="settings_shell_coreoptions_delete_core_subtitle">Liberar espaço, mantendo suas configurações para o core</string>
     <string name="settings_shell_coreoptions_reset_all">Redefinir tudo para os padrões</string>
-    <string name="settings_shell_coremanagement_no_platforms">Nenhuma plataforma suportada habilitada para sincronização</string>
-    <string name="settings_shell_coremanagement_header">Selecionar cores para cada plataforma</string>
-    <string name="settings_shell_coremanagement_active_desc">Ativo</string>
-    <string name="settings_shell_coremanagement_download_required_desc">Download necessário</string>
-    <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
-    <string name="settings_shell_coremanagement_update_tag">Atualização</string>
-    <string name="settings_shell_coremanagement_update_all_starting">Iniciando…</string>
-    <string name="settings_shell_coremanagement_update_all_progress">Atualizando %1$s (%2$d de %3$d)</string>
     <string name="settings_shell_builtinvideo_reset_all_to_global">Redefinir tudo para global</string>
     <string name="settings_shell_builtinvideo_save_path_title">Caminho do Arquivo de Save</string>
     <string name="settings_shell_builtinvideo_state_path_title">Caminho de states</string>
@@ -142,19 +134,12 @@
     <string name="settings_shell_bgm_disabled_desc">Desativado - excluído da reprodução</string>
     <string name="settings_shell_bgm_remove_desc">Remover</string>
     <string name="settings_shell_bgm_empty_state">Sem músicas - adicione pelo navegador de música ou arquivos locais</string>
-    <string name="settings_shell_router_cores_load_failed">Não foi possível carregar os cores. Tente novamente.</string>
     <string name="settings_shell_router_frame_import_failed">Não foi possível importar essa imagem como um frame.</string>
-    <string name="settings_shell_router_cannot_download_offline">Não é possível baixar enquanto estiver offline</string>
-    <string name="settings_shell_router_cannot_update_offline">Não é possível atualizar enquanto estiver offline</string>
     <string name="settings_shell_router_core_downloading_title">Baixando %1$s</string>
     <string name="settings_shell_router_core_downloading_subtitle">Aguardando&#8230;</string>
     <string name="settings_shell_router_core_downloaded_title">Baixado %1$s</string>
     <string name="settings_shell_router_core_downloaded_subtitle">O core está disponível agora</string>
     <string name="settings_shell_router_core_download_failed_title">Falha no download</string>
-    <string name="settings_shell_router_core_download_failed_fallback">Erro desconhecido</string>
-    <string name="settings_shell_router_cannot_update_all_offline">Não é possível atualizar os cores enquanto estiver offline</string>
-    <string name="settings_shell_router_cores_updating_title">Atualizando cores</string>
-    <string name="settings_shell_router_cores_update_error_title">Atualização do core interrompida</string>
     <string name="settings_shell_router_settings_exported_title">Configurações exportadas</string>
     <string name="settings_shell_router_settings_exported_subtitle">%1$d configurações gravadas em %2$s</string>
     <string name="settings_shell_router_settings_imported_title">Configurações importadas</string>
@@ -420,16 +405,6 @@
     <string name="settings_shell_vm_not_signed_in_subtitle">Faça login no RetroAchievements primeiro</string>
     <string name="settings_shell_vm_files_removed_title">Arquivos Removidos</string>
     <string name="settings_shell_vm_bios_copied_title">BIOS Copiada</string>
-    <plurals name="settings_shell_coremanagement_update_all_title">
-        <item quantity="one">Atualizar %d core</item>
-        <item quantity="many">Atualizar todos os %d cores</item>
-        <item quantity="other">Atualizar todos os %d cores</item>
-    </plurals>
-    <plurals name="settings_shell_coremanagement_update_all_failed">
-        <item quantity="one">%d core falhou ao atualizar</item>
-        <item quantity="many">%d cores falharam ao atualizar</item>
-        <item quantity="other">%d cores falharam ao atualizar</item>
-    </plurals>
     <string name="settings_shell_unsynced_progress_note">O progresso ainda não sincronizado será enviado depois. Se passar de 100 MB, ele só é mantido por 72 horas.</string>
     <plurals name="settings_shell_romm_signout_pending_message">
         <item quantity="one">%1$d save será carregado primeiro. Depois que tudo estiver no seu servidor, os saves, os states e as configurações em cache desta conta serão removidos deste dispositivo. Seus jogos baixados permanecerão.</item>
@@ -450,16 +425,6 @@
         <item quantity="one">(%1$d desativado)</item>
         <item quantity="many">(%1$d desativados)</item>
         <item quantity="other">(%1$d desativados)</item>
-    </plurals>
-    <plurals name="settings_shell_router_cores_updated_title">
-        <item quantity="one">%d core atualizado</item>
-        <item quantity="many">%d cores atualizados</item>
-        <item quantity="other">%d cores atualizados</item>
-    </plurals>
-    <plurals name="settings_shell_router_cores_update_failed_title">
-        <item quantity="one">%d core falhou ao atualizar</item>
-        <item quantity="many">%d cores falharam ao atualizar</item>
-        <item quantity="other">%d cores falharam ao atualizar</item>
     </plurals>
     <plurals name="settings_shell_vm_scan_found_template">
         <item quantity="one">%1$d encontrado</item>
@@ -496,7 +461,6 @@
         <item quantity="many">%1$d arquivos copiados</item>
         <item quantity="other">%1$d arquivos copiados</item>
     </plurals>
-    <string name="settings_shell_coremanagement_update_builds">%1$s: instalado %2$s -> disponível %3$s</string>
     <string name="settings_shell_header_storage_local_only">JOGOS SOMENTE LOCAIS</string>
 
 </resources>

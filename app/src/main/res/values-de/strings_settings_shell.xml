@@ -65,26 +65,6 @@
     <string name="settings_shell_coreoptions_delete_core_subtitle">Gibt Speicherplatz frei, Einstellungen bleiben erhalten</string>
     <string name="settings_shell_coreoptions_reset_all">Alle auf Standard zurücksetzen</string>
 
-    <!-- ===== CoreManagementSection ===== -->
-
-    <string name="settings_shell_coremanagement_no_platforms">Keine unterstützten Plattformen für Sync aktiviert</string>
-    <string name="settings_shell_coremanagement_header">Wählen Sie für jede Plattform einen Core aus</string>
-    <string name="settings_shell_coremanagement_active_desc">Aktiv</string>
-    <string name="settings_shell_coremanagement_download_required_desc">Download erforderlich</string>
-    <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
-    <string name="settings_shell_coremanagement_update_tag">Update</string>
-    <plurals name="settings_shell_coremanagement_update_all_title">
-        <item quantity="one">%d Core aktualisieren</item>
-        <item quantity="other">Alle %d Cores aktualisieren</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_all_starting">Wird gestartet&#8230;</string>
-    <string name="settings_shell_coremanagement_update_all_progress">%1$s wird aktualisiert (%2$d von %3$d)</string>
-    <plurals name="settings_shell_coremanagement_update_all_failed">
-        <item quantity="one">%d Core konnte nicht aktualisiert werden</item>
-        <item quantity="other">%d Cores konnten nicht aktualisiert werden</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_builds">%1$s: installiert %2$s -> verfügbar %3$s</string>
-
     <!-- ===== BuiltinVideoSection: per-platform save/state path rows ===== -->
 
     <string name="settings_shell_builtinvideo_reset_all_to_global">Alle auf Global zurücksetzen</string>
@@ -465,27 +445,12 @@
 
     <!-- ===== Routers: SettingsBuiltinRouter ===== -->
 
-    <string name="settings_shell_router_cores_load_failed">Cores konnten nicht geladen werden. Bitte versuchen Sie es erneut.</string>
     <string name="settings_shell_router_frame_import_failed">Dieses Bild konnte nicht als Rahmen importiert werden.</string>
-    <string name="settings_shell_router_cannot_download_offline">Download offline nicht möglich</string>
-    <string name="settings_shell_router_cannot_update_offline">Update offline nicht möglich</string>
     <string name="settings_shell_router_core_downloading_title">%1$s wird heruntergeladen</string>
     <string name="settings_shell_router_core_downloading_subtitle">Bitte warten…</string>
     <string name="settings_shell_router_core_downloaded_title">%1$s heruntergeladen</string>
     <string name="settings_shell_router_core_downloaded_subtitle">Core ist jetzt verfügbar</string>
     <string name="settings_shell_router_core_download_failed_title">Download fehlgeschlagen</string>
-    <string name="settings_shell_router_core_download_failed_fallback">Unbekannter Fehler</string>
-    <string name="settings_shell_router_cannot_update_all_offline">Cores können offline nicht aktualisiert werden</string>
-    <string name="settings_shell_router_cores_updating_title">Cores werden aktualisiert</string>
-    <plurals name="settings_shell_router_cores_updated_title">
-        <item quantity="one">%d Core aktualisiert</item>
-        <item quantity="other">%d Cores aktualisiert</item>
-    </plurals>
-    <plurals name="settings_shell_router_cores_update_failed_title">
-        <item quantity="one">%d Core konnte nicht aktualisiert werden</item>
-        <item quantity="other">%d Cores konnten nicht aktualisiert werden</item>
-    </plurals>
-    <string name="settings_shell_router_cores_update_error_title">Core-Update abgebrochen</string>
 
     <!-- ===== Routers: SettingsAboutRouter ===== -->
 

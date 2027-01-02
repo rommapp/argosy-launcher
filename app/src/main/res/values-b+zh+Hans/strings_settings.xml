@@ -1572,7 +1572,7 @@
     <string name="settings_builtin_saves_subtitle">即时存档、服务器存档、文件夹</string>
 
     <string name="settings_builtin_cores_title">管理核心</string>
-    <string name="settings_builtin_cores_subtitle">已安装%1$d/%2$d个核心</string>
+    <string name="settings_builtin_cores_subtitle">已下载%1$d/%2$d个核心</string>
     <plurals name="settings_builtin_cores_updates_badge">
         <item quantity="other">%d个更新</item>
     </plurals>

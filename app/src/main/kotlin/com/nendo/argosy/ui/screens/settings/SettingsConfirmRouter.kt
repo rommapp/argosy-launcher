@@ -120,7 +120,7 @@ import com.nendo.argosy.ui.screens.settings.sections.navidromeFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.navidromeSettings
 import com.nendo.argosy.ui.screens.settings.sections.savesSettings
 import com.nendo.argosy.ui.screens.settings.sections.shortcutsSettings
-import com.nendo.argosy.ui.screens.settings.sections.coreManagementMaxFocusIndex
+import com.nendo.argosy.ui.screens.settings.cores.CoresPage
 import com.nendo.argosy.ui.screens.settings.sections.raFormOpen
 import com.nendo.argosy.ui.screens.settings.sections.raSettings
 import com.nendo.argosy.ui.screens.settings.sections.rommSettings
@@ -241,10 +241,7 @@ internal fun routeConfirm(vm: SettingsViewModel): InputResult {
         SettingsSection.BUILTIN_SAVES -> builtinSavesSettings.confirm(vm, state)
         SettingsSection.SHADER_STACK -> InputResult.HANDLED
         SettingsSection.FRAME_PICKER -> routeFramePickerConfirm(vm, state)
-        SettingsSection.CORE_MANAGEMENT -> {
-            vm.confirmCoreManagement()
-            InputResult.HANDLED
-        }
+        SettingsSection.CORE_MANAGEMENT, SettingsSection.DOWNLOADED_CORES -> InputResult.HANDLED
         SettingsSection.CORE_OPTIONS -> InputResult.HANDLED
         SettingsSection.SOCIAL -> routeSocialConfirm(vm, state)
         SettingsSection.MANAGED_INSTALLERS -> routeInstallersConfirm(vm, state)
@@ -898,9 +895,6 @@ internal fun routeMoveFocus(vm: SettingsViewModel, delta: Int): Boolean {
     if (vm._uiState.value.emulators.showEmulatorPicker) {
         vm.emulatorDelegate.moveEmulatorPickerFocus(delta); return true
     }
-    if (vm._uiState.value.currentSection == SettingsSection.CORE_MANAGEMENT) {
-        vm.moveCoreManagementPlatformFocus(delta); return true
-    }
     var moved = false
     vm._uiState.update { state ->
         val maxIndex = routeMaxFocusIndexOf(vm, state)
@@ -1024,7 +1018,8 @@ internal fun routeMaxFocusIndexOf(
     SettingsSection.BUILTIN_VIDEO -> builtinVideoMaxFocusIndex(state.builtinVideo, state.platformLibretro.platformSettings)
     SettingsSection.BUILTIN_CONTROLS -> builtinControlsSettings.layout.maxFocusIndex(state)
     SettingsSection.BUILTIN_SAVES -> builtinSavesSettings.layout.maxFocusIndex(state)
-    SettingsSection.CORE_MANAGEMENT -> coreManagementMaxFocusIndex(state.coreManagement)
+    SettingsSection.CORE_MANAGEMENT -> vm.manageCores.state.value.lastIndex(CoresPage.PLATFORMS)
+    SettingsSection.DOWNLOADED_CORES -> vm.manageCores.state.value.lastIndex(CoresPage.DOWNLOADED)
     SettingsSection.CORE_OPTIONS -> com.nendo.argosy.ui.screens.settings.sections.coreOptionsMaxFocusIndex(state.coreOptions)
     SettingsSection.SHADER_STACK -> com.nendo.argosy.ui.screens.settings.sections.shaderStackMaxFocusIndex(vm.shaderChainManager.shaderStack)
     SettingsSection.FRAME_PICKER -> com.nendo.argosy.ui.screens.settings.sections.framePickerMaxFocusIndex(vm.getFrameRegistry())

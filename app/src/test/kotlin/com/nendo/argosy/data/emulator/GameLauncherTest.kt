@@ -160,10 +160,13 @@ class GameLauncherTest {
             builtinCoreResolver = BuiltinCoreResolver(
                 emulatorConfigDao,
                 builtinPreferences,
-                mockk(relaxed = true),
-                kotlin.io.path.createTempDirectory("system").toFile().also {
-                    java.io.File(it, "scph5501.bin").writeBytes(byteArrayOf(0))
-                }
+                BuiltinBiosFiles(
+                    mockk(relaxed = true),
+                    kotlin.io.path.createTempDirectory("system").toFile().also {
+                        java.io.File(it, "scph5501.bin").writeBytes(byteArrayOf(0))
+                    }
+                ),
+                mockk { coEvery { has(any()) } returns true }
             ),
             m3uManager = m3uManager,
             libretroCoreMgr = libretroCoreMgr,

@@ -67,9 +67,11 @@ object ColorTokens {
     object Semantic {
         object Dark {
             val progress = Color(0xFF3FD9A8)
+            val caution = Color(0xFFF2B45C)
         }
         object Light {
             val progress = Color(0xFF189C76)
+            val caution = Color(0xFF8A4B00)
         }
     }
 

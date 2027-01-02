@@ -281,7 +281,7 @@ class BuiltinEmulatorPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.BUILTIN_DPAD_AS_ANALOG] = enabled }
     }
 
-    suspend fun setBuiltinCoreForPlatform(platformSlug: String, coreId: String) {
+    suspend fun setBuiltinCoreForPlatform(platformSlug: String, coreId: String?) {
         dataStore.edit { prefs ->
             val current = prefs[Keys.BUILTIN_CORE_SELECTIONS]
                 ?.split(",")
@@ -293,7 +293,7 @@ class BuiltinEmulatorPreferencesRepository @Inject constructor(
                 ?.toMutableMap()
                 ?: mutableMapOf()
 
-            current[platformSlug] = coreId
+            if (coreId == null) current.remove(platformSlug) else current[platformSlug] = coreId
 
             prefs[Keys.BUILTIN_CORE_SELECTIONS] = current.entries
                 .joinToString(",") { "${it.key}:${it.value}" }

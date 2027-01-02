@@ -65,28 +65,6 @@
     <string name="settings_shell_coreoptions_delete_core_subtitle">Libère de l\'espace tout en conservant vos réglages</string>
     <string name="settings_shell_coreoptions_reset_all">Réinitialiser tout par défaut</string>
 
-    <!-- ===== CoreManagementSection ===== -->
-
-    <string name="settings_shell_coremanagement_no_platforms">Aucune plateforme prise en charge activée pour la synchro</string>
-    <string name="settings_shell_coremanagement_header">Sélectionnez un core pour chaque plateforme</string>
-    <string name="settings_shell_coremanagement_active_desc">Actif</string>
-    <string name="settings_shell_coremanagement_download_required_desc">Téléchargement requis</string>
-    <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
-    <string name="settings_shell_coremanagement_update_tag">Mise à jour</string>
-    <plurals name="settings_shell_coremanagement_update_all_title">
-        <item quantity="one">Mettre à jour %d core</item>
-        <item quantity="many">Mettre à jour les %d cores</item>
-        <item quantity="other">Mettre à jour les %d cores</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_all_starting">Démarrage&#8230;</string>
-    <string name="settings_shell_coremanagement_update_all_progress">Mise à jour de %1$s (%2$d sur %3$d)</string>
-    <plurals name="settings_shell_coremanagement_update_all_failed">
-        <item quantity="one">Échec de la mise à jour de %d core</item>
-        <item quantity="many">Échec de la mise à jour de %d cores</item>
-        <item quantity="other">Échec de la mise à jour de %d cores</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_builds">%1$s : installé %2$s -> disponible %3$s</string>
-
     <!-- ===== BuiltinVideoSection: per-platform save/state path rows ===== -->
 
     <string name="settings_shell_builtinvideo_reset_all_to_global">Tout réinitialiser au global</string>
@@ -474,29 +452,12 @@
 
     <!-- ===== Routers: SettingsBuiltinRouter ===== -->
 
-    <string name="settings_shell_router_cores_load_failed">Impossible de charger les cores. Veuillez réessayer.</string>
     <string name="settings_shell_router_frame_import_failed">Impossible d\'importer cette image comme cadre.</string>
-    <string name="settings_shell_router_cannot_download_offline">Téléchargement impossible hors ligne</string>
-    <string name="settings_shell_router_cannot_update_offline">Mise à jour impossible hors ligne</string>
     <string name="settings_shell_router_core_downloading_title">Téléchargement de %1$s</string>
     <string name="settings_shell_router_core_downloading_subtitle">Veuillez patienter…</string>
     <string name="settings_shell_router_core_downloaded_title">%1$s téléchargé</string>
     <string name="settings_shell_router_core_downloaded_subtitle">Le core est maintenant disponible</string>
     <string name="settings_shell_router_core_download_failed_title">Échec du téléchargement</string>
-    <string name="settings_shell_router_core_download_failed_fallback">Erreur inconnue</string>
-    <string name="settings_shell_router_cannot_update_all_offline">Mise à jour des cores impossible hors ligne</string>
-    <string name="settings_shell_router_cores_updating_title">Mise à jour des cores</string>
-    <plurals name="settings_shell_router_cores_updated_title">
-        <item quantity="one">%d core mis à jour</item>
-        <item quantity="many">%d cores mis à jour</item>
-        <item quantity="other">%d cores mis à jour</item>
-    </plurals>
-    <plurals name="settings_shell_router_cores_update_failed_title">
-        <item quantity="one">Échec de la mise à jour de %d core</item>
-        <item quantity="many">Échec de la mise à jour de %d cores</item>
-        <item quantity="other">Échec de la mise à jour de %d cores</item>
-    </plurals>
-    <string name="settings_shell_router_cores_update_error_title">Mise à jour des cores interrompue</string>
 
     <!-- ===== Routers: SettingsAboutRouter ===== -->
 

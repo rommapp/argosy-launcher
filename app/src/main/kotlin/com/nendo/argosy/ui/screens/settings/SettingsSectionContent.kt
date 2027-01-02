@@ -16,6 +16,7 @@ import com.nendo.argosy.ui.screens.settings.sections.ControllerGripSection
 import com.nendo.argosy.ui.screens.settings.sections.ControllerSection
 import com.nendo.argosy.ui.screens.settings.sections.ControlsGuideSection
 import com.nendo.argosy.ui.screens.settings.sections.CoreManagementSection
+import com.nendo.argosy.ui.screens.settings.sections.DownloadedCoresSection
 import com.nendo.argosy.ui.screens.settings.sections.CoreOptionsSection
 import com.nendo.argosy.ui.screens.settings.sections.DisplaysSection
 import com.nendo.argosy.ui.screens.settings.sections.DriversSection
@@ -141,6 +142,7 @@ internal fun SettingsSectionContent(
         SettingsSection.BUILTIN_CONTROLS -> BuiltinControlsSection(uiState, viewModel)
         SettingsSection.BUILTIN_SAVES -> BuiltinSavesSection(uiState, viewModel)
         SettingsSection.CORE_MANAGEMENT -> CoreManagementSection(uiState, viewModel)
+        SettingsSection.DOWNLOADED_CORES -> DownloadedCoresSection(uiState, viewModel)
         SettingsSection.CORE_OPTIONS -> CoreOptionsSection(uiState, viewModel)
         SettingsSection.BIOS -> BiosSection(uiState, viewModel)
         SettingsSection.SHADER_STACK -> ShaderStackSection(

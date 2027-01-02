@@ -21,4 +21,10 @@ interface CoreVersionHistoryDao {
 
     @Query("DELETE FROM core_version_history WHERE coreId = :coreId")
     suspend fun deleteByCore(coreId: String)
+
+    @Query("SELECT * FROM core_version_history ORDER BY archivedAt DESC")
+    suspend fun getAll(): List<CoreVersionHistoryEntity>
+
+    @Query("DELETE FROM core_version_history")
+    suspend fun deleteAll()
 }

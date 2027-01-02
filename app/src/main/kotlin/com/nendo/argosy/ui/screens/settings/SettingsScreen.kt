@@ -128,7 +128,8 @@ import com.nendo.argosy.ui.screens.settings.sections.FrameSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinVideoSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinControlsSection
 import com.nendo.argosy.ui.screens.settings.sections.BuiltinSavesSection
-import com.nendo.argosy.ui.screens.settings.sections.CoreManagementSection
+import com.nendo.argosy.ui.screens.settings.cores.CorePopups
+import com.nendo.argosy.ui.screens.settings.cores.coresFooterHints
 import com.nendo.argosy.ui.screens.settings.sections.CoreOptionItem
 import com.nendo.argosy.ui.screens.settings.sections.CoreOptionsSection
 import com.nendo.argosy.ui.screens.settings.sections.coreOptionsItemAtFocusIndex
@@ -638,10 +639,7 @@ fun SettingsScreen(
                 BuiltinNavigationTarget.VIDEO_SETTINGS -> viewModel.navigateToSection(SettingsSection.BUILTIN_VIDEO)
                 BuiltinNavigationTarget.CONTROLS_SETTINGS -> viewModel.navigateToSection(SettingsSection.BUILTIN_CONTROLS)
                 BuiltinNavigationTarget.SAVES_SETTINGS -> viewModel.navigateToSection(SettingsSection.BUILTIN_SAVES)
-                BuiltinNavigationTarget.CORE_MANAGEMENT -> {
-                    viewModel.loadCoreManagementState()
-                    viewModel.navigateToSection(SettingsSection.CORE_MANAGEMENT)
-                }
+                BuiltinNavigationTarget.CORE_MANAGEMENT -> viewModel.navigateToSection(SettingsSection.CORE_MANAGEMENT)
                 BuiltinNavigationTarget.CORE_OPTIONS -> {
                     viewModel.loadCoreOptionsState()
                     viewModel.navigateToSection(SettingsSection.CORE_OPTIONS)
@@ -709,6 +707,7 @@ fun SettingsScreen(
                     quickConnectionsFocusedRow(networkState)
                         ?.let { quickConnectionsCanForget(networkState, it) } == true,
                 patternFocused = uiState.currentSection == SettingsSection.BACKDROP_PATTERNS && patternState.focused != null,
+                coreHints = coresFooterHints(uiState, viewModel.manageCores),
                 onHintClick = { button ->
                     when (button) {
                         InputButton.A -> { inputHandler.onConfirm() }
@@ -884,6 +883,7 @@ fun SettingsScreen(
     )
 
     AudiobookshelfDialogs(uiState.audiobookshelf, viewModel)
+    CorePopups(viewModel)
 
     ArgosyConfirmModalHost(
         visible = uiState.showImportSettingsConfirm,
@@ -1766,6 +1766,7 @@ private fun SettingsFooter(
     customFrameFocused: Boolean = false,
     networkForgetFocused: Boolean = false,
     patternFocused: Boolean = false,
+    coreHints: List<Pair<InputButton, String>> = emptyList(),
     onHintClick: ((InputButton) -> Unit)? = null
 ) {
     if (uiState.emulators.showSavePathModal || uiState.emulators.showEmulatorPicker ||
@@ -1869,6 +1870,7 @@ private fun SettingsFooter(
         if (networkForgetFocused) {
             add(InputButton.X to networkForgetHint)
         }
+        addAll(coreHints)
         if (patternFocused) {
             add(InputButton.X to patternDuplicateHint)
             add(InputButton.Y to patternDeleteHint)

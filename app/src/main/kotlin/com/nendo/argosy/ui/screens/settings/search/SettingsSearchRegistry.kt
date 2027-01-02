@@ -505,6 +505,7 @@ internal fun settingsSearchSource(section: SettingsSection): SettingsSearchSourc
     SettingsSection.SHADER_STACK -> SettingsSearchSource.NotSearchable(SettingsSection.SHADER_STACK)
     SettingsSection.FRAME_PICKER -> SettingsSearchSource.NotSearchable(SettingsSection.FRAME_PICKER)
     SettingsSection.CORE_MANAGEMENT -> SettingsSearchSource.NotSearchable(SettingsSection.CORE_MANAGEMENT)
+    SettingsSection.DOWNLOADED_CORES -> SettingsSearchSource.NotSearchable(SettingsSection.DOWNLOADED_CORES)
     SettingsSection.CORE_OPTIONS ->
         SettingsSearchSource.Provided(SettingsSection.CORE_OPTIONS, SettingsSearchProvider.DOWNLOADED_CORE_OPTIONS)
     SettingsSection.PLATFORM_DETAIL ->

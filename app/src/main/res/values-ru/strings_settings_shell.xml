@@ -65,30 +65,6 @@
     <string name="settings_shell_coreoptions_delete_core_subtitle">Освобождает место, сохраняя ваши настройки для него</string>
     <string name="settings_shell_coreoptions_reset_all">Сбросить всё по умолчанию</string>
 
-    <!-- ===== CoreManagementSection ===== -->
-
-    <string name="settings_shell_coremanagement_no_platforms">Нет поддерживаемых платформ, включённых для синхронизации</string>
-    <string name="settings_shell_coremanagement_header">Выберите ядро для каждой платформы</string>
-    <string name="settings_shell_coremanagement_active_desc">Активно</string>
-    <string name="settings_shell_coremanagement_download_required_desc">Требуется загрузка</string>
-    <string name="settings_shell_coremanagement_netplay_tag">Netplay</string>
-    <string name="settings_shell_coremanagement_update_tag">Обновление</string>
-    <plurals name="settings_shell_coremanagement_update_all_title">
-        <item quantity="one">Обновить %d ядро</item>
-        <item quantity="few">Обновить все %d ядра</item>
-        <item quantity="many">Обновить все %d ядер</item>
-        <item quantity="other">Обновить все %d ядра</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_all_starting">Запуск&#8230;</string>
-    <string name="settings_shell_coremanagement_update_all_progress">Обновление %1$s (%2$d из %3$d)</string>
-    <plurals name="settings_shell_coremanagement_update_all_failed">
-        <item quantity="one">Не удалось обновить %d ядро</item>
-        <item quantity="few">Не удалось обновить %d ядра</item>
-        <item quantity="many">Не удалось обновить %d ядер</item>
-        <item quantity="other">Не удалось обновить %d ядра</item>
-    </plurals>
-    <string name="settings_shell_coremanagement_update_builds">%1$s: установлено %2$s -> доступно %3$s</string>
-
     <!-- ===== BuiltinVideoSection: per-platform save/state path rows ===== -->
 
     <string name="settings_shell_builtinvideo_reset_all_to_global">Сбросить всё к общим</string>
@@ -483,31 +459,12 @@
 
     <!-- ===== Routers: SettingsBuiltinRouter ===== -->
 
-    <string name="settings_shell_router_cores_load_failed">Не удалось загрузить ядра. Попробуйте снова.</string>
     <string name="settings_shell_router_frame_import_failed">Не удалось импортировать это изображение как рамку.</string>
-    <string name="settings_shell_router_cannot_download_offline">Нельзя скачать без подключения к сети</string>
-    <string name="settings_shell_router_cannot_update_offline">Нельзя обновить без подключения к сети</string>
     <string name="settings_shell_router_core_downloading_title">Скачивание %1$s</string>
     <string name="settings_shell_router_core_downloading_subtitle">Пожалуйста, подождите&#8230;</string>
     <string name="settings_shell_router_core_downloaded_title">%1$s скачано</string>
     <string name="settings_shell_router_core_downloaded_subtitle">Ядро теперь доступно</string>
     <string name="settings_shell_router_core_download_failed_title">Ошибка загрузки</string>
-    <string name="settings_shell_router_core_download_failed_fallback">Неизвестная ошибка</string>
-    <string name="settings_shell_router_cannot_update_all_offline">Нельзя обновить ядра без подключения к сети</string>
-    <string name="settings_shell_router_cores_updating_title">Обновление ядер</string>
-    <plurals name="settings_shell_router_cores_updated_title">
-        <item quantity="one">Обновлено %d ядро</item>
-        <item quantity="few">Обновлено %d ядра</item>
-        <item quantity="many">Обновлено %d ядер</item>
-        <item quantity="other">Обновлено %d ядра</item>
-    </plurals>
-    <plurals name="settings_shell_router_cores_update_failed_title">
-        <item quantity="one">Не удалось обновить %d ядро</item>
-        <item quantity="few">Не удалось обновить %d ядра</item>
-        <item quantity="many">Не удалось обновить %d ядер</item>
-        <item quantity="other">Не удалось обновить %d ядра</item>
-    </plurals>
-    <string name="settings_shell_router_cores_update_error_title">Обновление ядер прервано</string>
 
     <!-- ===== Routers: SettingsAboutRouter ===== -->
 

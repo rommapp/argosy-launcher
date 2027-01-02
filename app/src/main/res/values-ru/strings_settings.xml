@@ -1703,7 +1703,7 @@
     <string name="settings_builtin_saves_subtitle">Состояния, сохранения на сервере, папки</string>
 
     <string name="settings_builtin_cores_title">Управление ядрами</string>
-    <string name="settings_builtin_cores_subtitle">Установлено %1$d из %2$d ядер</string>
+    <string name="settings_builtin_cores_subtitle">Скачано %1$d из %2$d ядер</string>
     <plurals name="settings_builtin_cores_updates_badge">
         <item quantity="one">%d обновление</item>
         <item quantity="few">%d обновления</item>

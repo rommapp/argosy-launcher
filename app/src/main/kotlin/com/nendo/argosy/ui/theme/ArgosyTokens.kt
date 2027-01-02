@@ -140,6 +140,9 @@ fun ArgosyThemeTokens.focusLabelFor(tint: Color, ground: Color): Color =
 val ArgosyThemeTokens.progressColor: Color
     get() = if (isDark) ColorTokens.Semantic.Dark.progress else ColorTokens.Semantic.Light.progress
 
+val ArgosyThemeTokens.cautionColor: Color
+    get() = if (isDark) ColorTokens.Semantic.Dark.caution else ColorTokens.Semantic.Light.caution
+
 val ArgosyThemeTokens.focusGlow: Color
     get() = accent.copy(alpha = ComponentDefaults.Launcher.focusGlowAlpha)
 

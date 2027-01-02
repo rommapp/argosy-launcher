@@ -161,6 +161,7 @@ private fun architectureRow() = SettingsRow.Custom(
 private fun coreManagementRow() = SettingsRow.Custom(
     key = "builtin_cores",
     labelRes = R.string.settings_builtin_cores_title,
+    keywordsRes = R.string.settings_cores_search_keywords,
     visibleWhen = ::isBuiltinOn,
     onConfirm = { vm, _ ->
         vm.emulatorDelegate.navigateToCoreManagement(vm.viewModelScope)

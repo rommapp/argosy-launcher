@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Core" everywhere in this file is an emulator core of the built-in emulator, such as mGBA. -->
+
+    <!-- Never shown. Words that find the Manage Cores row in the settings search. -->
+    <string name="settings_cores_search_keywords">LibRetro emulator cores, update, download, delete, older version</string>
+
+    <!-- Top row when nothing needs an update. Verb phrase. -->
+    <string name="settings_cores_check">Check for Updates</string>
+    <string name="settings_cores_checking">Checking for Updates</string>
+    <!-- Second line of that row while the check runs. %1$d is how many cores it looks up. -->
+    <plurals name="settings_cores_checking_detail">
+        <item quantity="one">Asking about %1$d core</item>
+        <item quantity="other">Asking about %1$d cores</item>
+    </plurals>
+    <string name="settings_cores_check_failed">The server didn\'t answer.</string>
+    <string name="settings_cores_checked_just_now">Up to date, checked just now</string>
+    <string name="settings_cores_checked_today">Up to date, checked today</string>
+    <!-- %1$s is a date. -->
+    <string name="settings_cores_checked_on">Up to date, checked on %1$s</string>
+    <string name="settings_cores_never_checked">Not checked yet</string>
+    <!-- Second line of the update row when there is nothing to update. -->
+    <string name="settings_cores_none_downloaded">No cores downloaded</string>
+    <!-- Top row when newer builds are out. Verb phrase. -->
+    <plurals name="settings_cores_update_all">
+        <item quantity="one">Update %1$d Core</item>
+        <item quantity="other">Update %1$d Cores</item>
+    </plurals>
+    <!-- Top row while it updates. %1$s is the core's name. -->
+    <string name="settings_cores_updating">Updating %1$s</string>
+    <!-- Top row while another download has to end first. -->
+    <string name="settings_cores_update_waiting">Waiting to Update</string>
+    <!-- Which core of all the ones to update it is at. -->
+    <string name="settings_cores_update_position">%1$d of %2$d</string>
+    <!-- %1$s is one or more core names, %2$s a whole sentence with the reason. -->
+    <string name="settings_cores_update_failed">%1$s didn\'t update. %2$s</string>
+
+    <!-- Row that opens the list of downloaded cores. Noun phrase. -->
+    <string name="settings_cores_downloaded_title">Downloaded Cores</string>
+    <!-- Title of the page with the downloaded cores. -->
+    <string name="settings_cores_downloaded_header">Downloaded Cores</string>
+    <string name="settings_cores_downloaded_none_detail">None yet</string>
+    <!-- %1$d is how many cores, %2$s the space they take, such as 120 MB. -->
+    <plurals name="settings_cores_downloaded_detail">
+        <item quantity="one">%1$d core, %2$s</item>
+        <item quantity="other">%1$d cores, %2$s</item>
+    </plurals>
+    <!-- The same when the size also counts the older versions Argosy keeps. -->
+    <plurals name="settings_cores_downloaded_detail_older">
+        <item quantity="one">%1$d core, %2$s with older versions</item>
+        <item quantity="other">%1$d cores, %2$s with older versions</item>
+    </plurals>
+    <!-- Shown on the page when no core is downloaded. -->
+    <string name="settings_cores_downloaded_empty">No cores downloaded</string>
+    <string name="settings_cores_downloaded_unused">Not used by any platform</string>
+    <!-- On a core with a newer build. Status. -->
+    <string name="settings_cores_downloaded_update_ready">Update Ready</string>
+    <!-- %1$d is the percentage. -->
+    <string name="settings_cores_downloaded_downloading">Downloading the new build, %1$d%%</string>
+    <string name="settings_cores_downloaded_waiting">Waiting to update</string>
+    <!-- %1$s is a whole sentence with the reason. -->
+    <string name="settings_cores_downloaded_failed">Didn\'t update. %1$s</string>
+    <string name="settings_cores_downloaded_damaged">The file is damaged. Download it again.</string>
+
+    <!-- Heading over the list of platforms, such as Game Boy. -->
+    <string name="settings_cores_section_platforms">Platforms</string>
+    <!-- Spoken description of the arrow beside a core that isn\'t downloaded. -->
+    <string name="settings_cores_not_downloaded_desc">Not downloaded</string>
+    <!-- %1$s is the core\'s name, %2$d the percentage. -->
+    <string name="settings_cores_platform_downloading">Downloading %1$s, %2$d%%</string>
+    <string name="settings_cores_platform_waiting">Waiting to download %1$s</string>
+    <!-- %1$s is the core\'s name, %2$s a whole sentence with the reason. -->
+    <string name="settings_cores_platform_failed">%1$s didn\'t download. %2$s</string>
+    <string name="settings_cores_platform_damaged">The core\'s file is damaged</string>
+    <string name="settings_cores_platform_needs_bios">Needs a BIOS file</string>
+
+    <!-- Spoken description of the check mark on the core a platform uses. -->
+    <string name="settings_cores_choice_in_use_desc">In use</string>
+    <!-- What pressing a downloaded core does. Verb. -->
+    <string name="settings_cores_choice_use">Use</string>
+    <!-- What pressing a core that isn\'t downloaded does. Verb. -->
+    <string name="settings_cores_choice_download">Download</string>
+    <string name="settings_cores_choice_download_again">Download Again</string>
+    <string name="settings_cores_choice_try_again">Try Again</string>
+    <!-- The facts below are joined with commas under a core\'s name, such as "3.1 MB, default, netplay". -->
+    <string name="settings_cores_choice_downloading">Downloading, %1$d%%</string>
+    <string name="settings_cores_choice_waiting">Waiting to download</string>
+    <string name="settings_cores_choice_failed">Didn\'t download</string>
+    <string name="settings_cores_choice_damaged">Damaged</string>
+    <!-- %1$s is a size, such as 4 MB. -->
+    <string name="settings_cores_choice_about_size">about %1$s</string>
+    <!-- The core Argosy recommends for the platform. -->
+    <string name="settings_cores_choice_default">default</string>
+    <!-- The core can play with others online. -->
+    <string name="settings_cores_choice_netplay">netplay</string>
+    <string name="settings_cores_choice_bios_missing">BIOS file missing</string>
+    <!-- Row that opens the BIOS page. -->
+    <string name="settings_cores_bios_title">BIOS Files</string>
+    <string name="settings_cores_bios_any">Add a BIOS file for this platform</string>
+    <!-- The %s parts are file names. Any one of them is enough. -->
+    <string name="settings_cores_bios_one">Add %1$s</string>
+    <string name="settings_cores_bios_two">Add %1$s or %2$s</string>
+    <string name="settings_cores_bios_three">Add %1$s, %2$s or %3$s</string>
+
+    <!-- %1$s is a date. -->
+    <string name="settings_cores_build_from">This build is from %1$s.</string>
+    <!-- %1$s is a version name, such as v1.4. -->
+    <string name="settings_cores_build_named">This build is %1$s.</string>
+    <string name="settings_cores_newer_from">A newer one is from %1$s.</string>
+    <string name="settings_cores_newer_named">A newer one is %1$s.</string>
+    <!-- The player went back from this build, so Argosy doesn\'t offer it again. -->
+    <string name="settings_cores_skipped_from">The one from %1$s is skipped.</string>
+    <string name="settings_cores_skipped_named">%1$s is skipped.</string>
+    <!-- Row in a core\'s list of actions. Verb. -->
+    <string name="settings_cores_action_update">Update</string>
+    <string name="settings_cores_action_download_again">Download Again</string>
+    <string name="settings_cores_action_gets_newest">Gets the newest build</string>
+    <string name="settings_cores_action_replaces_damaged">Replaces the damaged file</string>
+    <string name="settings_cores_action_older">Older Versions</string>
+    <string name="settings_cores_action_delete">Delete Core</string>
+    <!-- %1$s is a size, such as 3.1 MB. -->
+    <string name="settings_cores_action_delete_detail">Frees up %1$s</string>
+    <string name="settings_cores_older_title">Older Versions</string>
+    <string name="settings_cores_older_detail">Going back skips the build you have now until a newer one is out.</string>
+    <!-- What pressing an older version does. -->
+    <string name="settings_cores_older_go_back">Go Back to This</string>
+
+    <!-- %1$s is the core\'s name. -->
+    <string name="settings_cores_delete_title">Delete %1$s?</string>
+    <!-- %1$s is the sentence about the platforms that use the core. "Saves" are game saves. -->
+    <string name="settings_cores_delete_message">%1$s Saves and settings stay.</string>
+    <!-- %1$s is one or more platform names. The count is how many. -->
+    <plurals name="settings_cores_delete_used_by">
+        <item quantity="one">%1$s uses it.</item>
+        <item quantity="other">%1$s use it.</item>
+    </plurals>
+    <string name="settings_cores_delete_unused">No platform uses it.</string>
+    <string name="settings_cores_delete_confirm">Delete</string>
+
+    <!-- Button hints for the selected row. -->
+    <string name="settings_cores_hint_reset">Reset to Default</string>
+    <string name="settings_cores_hint_update">Update</string>
+    <string name="settings_cores_hint_download_again">Download Again</string>
+
+    <string name="settings_cores_load_failed">The cores couldn\'t be read. Open the page again.</string>
+    <string name="settings_cores_go_back_failed">That version couldn\'t be put back.</string>
+
+    <!-- Reasons a download failed. They follow "mGBA didn\'t download." -->
+    <string name="settings_cores_failure_not_published">There\'s no build for this device.</string>
+    <string name="settings_cores_failure_server">The server didn\'t answer.</string>
+    <string name="settings_cores_failure_damaged">The download was damaged.</string>
+    <string name="settings_cores_failure_timeout">It took too long.</string>
+    <string name="settings_cores_failure_offline">There\'s no connection.</string>
+    <string name="settings_cores_failure_unknown">Something went wrong.</string>
+</resources>

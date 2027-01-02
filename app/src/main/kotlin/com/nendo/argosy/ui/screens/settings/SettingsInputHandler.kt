@@ -9,6 +9,8 @@ import com.nendo.argosy.ui.input.InputResult
 import com.nendo.argosy.ui.primitives.ValueRowHorizontal
 import com.nendo.argosy.ui.primitives.valueEditAdjustResult
 import com.nendo.argosy.ui.primitives.valueEditResult
+import com.nendo.argosy.ui.screens.settings.cores.CoresPage
+import com.nendo.argosy.ui.screens.settings.cores.ManageCoresInput
 import com.nendo.argosy.ui.screens.settings.sections.aboutSettings
 import com.nendo.argosy.ui.screens.settings.sections.ambientLedSettings
 import com.nendo.argosy.ui.screens.settings.sections.audioSettings
@@ -90,6 +92,8 @@ class SettingsInputHandler(
         put(SettingsSection.BUILTIN_SAVES, PlatformContextSectionInput(viewModel, builtinSavesSettings))
         put(SettingsSection.BOX_ART, BoxArtSectionInput(viewModel))
         put(SettingsSection.BACKDROP_PATTERNS, PatternBrowserInput(viewModel.patternBrowser, viewModel::setUsesReadyMadePatterns))
+        put(SettingsSection.CORE_MANAGEMENT, ManageCoresInput(viewModel, CoresPage.PLATFORMS))
+        put(SettingsSection.DOWNLOADED_CORES, ManageCoresInput(viewModel, CoresPage.DOWNLOADED))
         put(SettingsSection.SYNC_SETTINGS, SyncSettingsSectionInput(viewModel))
         for ((section, list) in listOf(
             SettingsSection.THEME to themeSettings,
@@ -173,7 +177,6 @@ class SettingsInputHandler(
             SettingsSection.ACCOUNTS,
             SettingsSection.BIOS,
             SettingsSection.STEAM_SETTINGS,
-            SettingsSection.CORE_MANAGEMENT,
             SettingsSection.EMULATOR_OPTIONS
         )) {
             put(s, lightHandler)

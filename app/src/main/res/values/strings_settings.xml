@@ -3127,7 +3127,7 @@
     <!-- Row opening the list of emulation engines. Verb phrase. -->
     <string name="settings_builtin_cores_title">Manage Cores</string>
     <!-- Second line of that row. %1$d is how many are on the device, %2$d how many exist. -->
-    <string name="settings_builtin_cores_subtitle">%1$d of %2$d cores installed</string>
+    <string name="settings_builtin_cores_subtitle">%1$d of %2$d cores downloaded</string>
     <!-- Small badge on that row when newer engines are available. -->
     <plurals name="settings_builtin_cores_updates_badge">
         <item quantity="one">%d update</item>
